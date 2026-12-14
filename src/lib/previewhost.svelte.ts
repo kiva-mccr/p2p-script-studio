@@ -2,12 +2,12 @@
 // under it, the text over it, and the videos to copy ahead. See previewhost.svelte.md.
 import { untrack } from 'svelte';
 import { dialogueShown, onScreenShown, type Caption } from './caption';
-import { inSlot, type ClipEdit } from './clipedit';
-import { plain } from './format';
+import type { ClipEdit } from './clipedit';
+import { editsOf, shotOf, type OnScreen } from './onscreen';
 import type { Row } from './script';
 import { editOf } from './shown';
 import { spokenTimes } from './spoken';
-import { coveredAt, isVideo, turnOf, type TimeBlock } from './timeline';
+import { coveredAt, isVideo, type TimeBlock } from './timeline';
 import { want } from './videokeep.svelte';
 import type { VoiceOver } from './voice.svelte';
 
@@ -18,13 +18,6 @@ type Stage = {
   blocks: TimeBlock[]; byId: Map<string, Row>; numbers: Map<string, number>; now: TimeBlock | undefined; into: number;
   drag: number | null; voice: VoiceOver; caption: Caption; looked: boolean;
 };
-
-// The picture(s) on screen: a sequence's shot of the moment, a collage's all, a hold the last one before it; `from`,
-// the row whose Files hold them, for a video's edit (AS-5); `at`, how far into its shot the playhead is, so a video
-// shows that moment (SB-25: the preview is there paused too, and its video must follow the playhead, not autoplay).
-// `ats` (AS-12): a collage with a place whose pictures take turns gives each picture its own time instead, as its
-// pictures change at different moments.
-type OnScreen = { paths: string[]; card: string; tag: string; from?: string; at?: number; ats?: number[] };
 
 const AHEAD = 3;
 
@@ -118,43 +111,9 @@ export class PreviewHost {
     });
   }
 
-  // A row's last shot from the top of the script: where a video running on (SB-20) or held after its row started.
-  #lastShotStart(rowId: string) {
-    const b = this.#at.blocks.find((x) => x.id === rowId);
-    return b?.kind === 'row' && b.shots.length ? b.start + b.shots.at(-1)!.start : null;
-  }
-  #sinceShot(rowId: string, b: TimeBlock, t: number) {
-    const s = this.#lastShotStart(rowId);
-    return s === null ? undefined : Math.max(0, b.start + t - s);
-  }
-  // What block `b` shows `t` seconds into it.
+  // What block `b` shows `t` seconds into it (lib/onscreen.ts, shared with the video export's test).
   #shotOf(b: TimeBlock, t: number): OnScreen {
-    const { blocks, numbers, byId } = this.#at;
-    // SB-20: a video running on from an earlier row (or its row waiting for it) stays on screen.
-    if (b.kind === 'hold' && b.clip) return { paths: [b.clip], card: '', tag: `Row ${numbers.get(b.after)} · clip plays on`, from: b.after, at: this.#sinceShot(b.after, b, t) };
-    const covered = coveredAt(b, t);
-    if (covered) return { paths: [covered.path], card: '', tag: `Row ${numbers.get(covered.from)} · clip runs on`, from: covered.from, at: this.#sinceShot(covered.from, b, t) };
-    if (b.kind !== 'row') {
-      if (b.kind === 'placeholder') return { paths: [], card: `Placeholder${b.label ? `: ${b.label}` : ''}`, tag: 'Placeholder' };
-      const before = blocks.slice(0, blocks.indexOf(b)).findLast((x) => x.kind === 'row');
-      // After a collage: each place's last picture, and (AS-12) with turns each one's own time since its turn began.
-      const ends = before?.kind === 'row' && before.collage ? before.places.map((p) => p.at(-1)!) : null;
-      const last = ends ? ends.map((x) => x.path) : before?.kind === 'row' ? before.shots.slice(-1).map((x) => x.path) : [];
-      const ats = ends && before!.kind === 'row' && before!.places.some((p) => p.length > 1) ? ends.map((x) => Math.max(0, b.start + t - before!.start - x.start)) : undefined;
-      return { paths: last, card: last.length ? '' : 'Hold', tag: 'Hold', from: before?.id, at: before ? this.#sinceShot(before.id, b, t) : undefined, ...(ats ? { ats } : {}) };
-    }
-    const n = numbers.get(b.id);
-    if (!b.picks.length) return { paths: [], card: plain(byId.get(b.id)?.onScreen ?? '').trim() || `Row ${n}`, tag: `Row ${n}` };
-    if (b.collage) {
-      // Each place's picture of the moment (AS-12). A collage with turns says when each is (`ats`); one without is
-      // handed the row's time (`at`, PB-24a), as every picture in it starts with the row: a clip in it that waited for
-      // its file is put back on its row's time, as a plain clip is (MediaPlayer `catchUp`).
-      const now = b.places.map((p) => p[Math.max(0, p.findLastIndex((x) => x.start <= t))]);
-      const turning = b.places.some((p) => p.length > 1);
-      return { paths: now.map((x) => x.path), card: '', tag: `Row ${n} · collage`, from: b.id, ...(turning ? { ats: now.map((x) => Math.max(0, t - x.start)) } : { at: t }) };
-    }
-    const i = Math.max(0, b.shots.findLastIndex((x) => x.start <= t));
-    return { paths: [b.shots[i].path], card: '', tag: `Row ${n}${b.shots.length > 1 ? ` · ${i + 1} of ${b.shots.length}` : ''}`, from: b.id, at: Math.max(0, t - b.shots[i].start) };
+    return shotOf(this.#at, b, t);
   }
   // Where the next cut after `t` seconds into `b` falls: the block, and seconds into it.
   #nextCut(b: TimeBlock, t: number): { b: TimeBlock; t: number } | null {
@@ -173,9 +132,7 @@ export class PreviewHost {
   // A shot's pictures, card, tag and each file's edit (a video's, or a picture's turn and crop, AS-6): what makes it a new layer in the preview.
   // A clip fitted to its turn (AS-20) is handed that turn's seconds, from its row's block.
   #describe(shot: OnScreen) {
-    const row = shot.from ? this.#at.byId.get(shot.from) : undefined;
-    const b = row ? this.#at.blocks.find((x) => x.kind === 'row' && x.id === row.id) : undefined;
-    return JSON.stringify([shot.paths, shot.card, shot.tag, shot.paths.map((p) => (row ? inSlot(editOf(row, p), b && turnOf(b, p)) : null))]);
+    return JSON.stringify([shot.paths, shot.card, shot.tag, editsOf(this.#at, shot)]);
   }
   #unpack(key: string) {
     const [paths, card, tag, edits] = JSON.parse(key) as [string[], string, string, (ClipEdit | null)[]];

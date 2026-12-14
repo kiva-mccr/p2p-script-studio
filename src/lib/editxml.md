@@ -32,6 +32,13 @@ chosen, your own (#217) included, or null while a Custom box isn't one.
   so a typed 23.976 is timebase 24 NTSC and 12.5 is rounded to 13.
 - A picture whose size is known and isn't the frame's gets a Basic Motion scale to fit; made PNGs (cards, collages,
   .svg) are drawn at the frame's size and need none. A video or take shorter than its turn ends early (a gap).
+- What `plan` puts on screen at each moment is what the timeline's preview shows (lib/onscreen.ts), held every quarter
+  second by tests/unit/onscreen.test.ts: a collage's videos carry their edits (`clips`), a video whose start an
+  earlier row's clip covered shows from where the preview has it (`into`), and an edit fitted to its row gets its turn
+  (`turnOf`), as in the preview. Kiva saw the MP4 differ from the timeline on both (2026-12-14).
+- In the XML a covered clip's `<in>` is how far it has played (backwards: its `<out>` is the cut's end less that), and
+  `<out>` is always `<in>` plus its length at its speed. One that ended under the clip before is left out (a gap; the
+  MP4 holds its last frame there), never an empty clip.
 - SB-20: a clip running on is one item as long as the video; what it covers starts after it (a row's pictures, a
   hold's last frame, a placeholder's card), and a row wholly covered adds nothing. A wait (`clip` on a hold) lengthens
   the video's item. The takes, captions and markers keep their rows' times.

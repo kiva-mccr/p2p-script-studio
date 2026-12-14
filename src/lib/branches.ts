@@ -5,22 +5,25 @@
 import { subpath } from './dirs';
 import { named, once } from './renamed';
 import { randomId, stamp } from './files';
-import { writeScriptFile } from './folder';
-import { addVersion, listVersions, versionNames, type Version } from './history';
+import { readScript, writeScriptFile } from './folder';
+import { addVersion, listVersions, versionNames, type Taken, type Version } from './history';
+import { listChanges } from './changefiles';
+import { othersEditing, readEditing } from './editing';
 import { shelf } from './records';
 
 // `closed`: when it was closed (its lines were joined into another branch); absent while it is open. `renamed`: on
-// the record a rename wrote, who renamed it and the name it had.
-export type Branch = { v: 1; id: string; name: string; who: string; when: string; from: string; closed?: string; renamed?: { by: string; was: string } };
+// the record a rename wrote, who renamed it and the name it had. `removed`: when it was deleted while nothing was
+// in it yet (HI-9); a deleted branch isn't listed.
+export type Branch = { v: 1; id: string; name: string; who: string; when: string; from: string; closed?: string; renamed?: { by: string; was: string }; removed?: string };
 
 const records = shelf<Branch>({ folder: 'branches', whole: (b) => b.v === 1 && typeof b.id === 'string' && typeof b.name === 'string' });
 
-/** A script's branches, oldest first. The newest record about a branch counts. */
+/** A script's branches, oldest first. The newest record about a branch counts; a deleted one (HI-9) is left out. */
 export async function listBranches(dir: FileSystemDirectoryHandle): Promise<Branch[]> {
   const found = new Map<string, Branch>();
   for (const [, branch] of await records.readAll(dir)) found.set(branch.id, branch);
   // Under the names people have now (ME-1, lib/renamed.md).
-  return [...found.values()].map((b) => once(b, () => {
+  return [...found.values()].filter((b) => !b.removed).map((b) => once(b, () => {
     const as = named(b, ['who']);
     const renamed = b.renamed && named(b.renamed, ['by']);
     return renamed && renamed !== b.renamed ? { ...as, renamed } : as;
@@ -54,8 +57,42 @@ export async function splitOff(dir: FileSystemDirectoryHandle, typed: string, wh
 /** Closes a branch whose lines were joined into another (or opens it again, for Undo): one more record, the newest
  * about a branch counts. Its working copy and versions stay. */
 export async function closeBranch(dir: FileSystemDirectoryHandle, branch: Branch, closed: boolean, now = new Date()): Promise<void> {
-  const { closed: _was, renamed: _renamed, ...rest } = branch;
+  const { closed: _was, renamed: _renamed, removed: _removed, ...rest } = branch;
   await records.write(dir, `${stamp(now)}_${branch.id}.json`, { ...rest, ...(closed ? { closed: now.toISOString() } : {}) });
+}
+
+/** Deletes a branch with nothing in it yet (HI-9), or brings it back (Undo): one more record, as a close is. Its
+ * split version is removed by the caller (history.ts `takeVersion`); its working copy stays, a folder nobody opens. */
+export async function removeBranch(dir: FileSystemDirectoryHandle, branch: Branch, removed: boolean, now = new Date()): Promise<void> {
+  const { removed: _was, renamed: _renamed, ...rest } = branch;
+  await records.write(dir, `${stamp(now)}_${branch.id}.json`, { ...rest, ...(removed ? { removed: now.toISOString() } : {}) });
+}
+
+/** A branch's working copy still holds only its split (HI-9): its script.md is the split's text, no save waits in its
+ * changes/, and nobody but `me` has it open. Read fresh, just before deleting it. */
+export async function stillEmpty(dir: FileSystemDirectoryHandle, branch: Branch, split: Version, me: string): Promise<boolean> {
+  const copy = await branchFolder(dir, branch.id);
+  if (!copy) return false; // not here yet (still syncing): it may hold more than its split
+  const [text, waiting, open] = await Promise.all([readScript(copy).catch(() => null), listChanges(copy), readEditing(copy)]);
+  return text === split.text && !waiting.length && !othersEditing(open, me).length;
+}
+
+/** The newest record about a branch says it was deleted (HI-9). False while it can't be read (still syncing). */
+export async function wasRemoved(dir: FileSystemDirectoryHandle, id: string): Promise<boolean> {
+  let newest: Branch | undefined;
+  for (const [, branch] of await records.readAll(dir)) if (branch.id === id) newest = branch;
+  return !!newest?.removed;
+}
+
+// A branch deleted while it was open here (HI-9): the script opens again on the line it came from, on History, with
+// Undo. Only in this tab, and only for the next opening, as a join's `land`.
+export type Removed = { branch: Branch; split: Taken };
+let removedHere: Removed | null = null;
+export const leaveRemoved = (removed: Removed) => void (removedHere = removed);
+export function removedLeft(): Removed | null {
+  const was = removedHere;
+  removedHere = null;
+  return was;
 }
 
 /** Renames an open branch: one more record, the newest about a branch counts. Null, and nothing written, when the

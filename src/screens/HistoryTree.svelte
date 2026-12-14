@@ -1,5 +1,6 @@
 <script lang="ts">
   import IcPencil from '@lucide/svelte/icons/pencil';
+  import IcTrash from '@lucide/svelte/icons/trash-2';
   import IcMinus from '@lucide/svelte/icons/minus';
   import Icon from './Icon.svelte';
   import IcPlus from '@lucide/svelte/icons/plus';
@@ -26,6 +27,8 @@
     onBase,
     onGo,
     onRename,
+    removable,
+    onRemove,
     bar,
   }: {
     versions: Version[]; // newest first, as History has them
@@ -42,6 +45,8 @@
     onBase: (i: number) => void; // the base's ring dropped on a dot
     onGo: (branch: string) => void; // a click on another line's name: work in it
     onRename: (branch: string, typed: string) => void; // an open branch's name edited in place
+    removable: Set<string>; // branches that hold only their split (HI-9): a bin beside the pencil deletes them
+    onRemove: (branch: string) => void;
     bar: Snippet; // what is said and offered above the timeline
   } = $props();
 
@@ -212,7 +217,8 @@
               onkeydown={renamable ? (e) => e.key === 'F2' && (renaming = branch.go!) : undefined}
               ondblclick={renamable ? () => (renaming = branch.go!) : undefined}>{branch.name}</span>
           {/if}{#if renamable && renaming !== branch.go}<button class="pen pencil" aria-label="Rename {branch.name}" title="Rename" onclick={() => (renaming = branch.go!)}>
-              <Icon of={IcPencil} size={12} /></button>{/if}{#if who}{' · '}<span
+              <Icon of={IcPencil} size={12} /></button>{/if}{#if renamable && renaming !== branch.go && removable.has(branch.go!)}<button class="pen bin" aria-label="Delete {branch.name}"
+              title="Delete this branch: nothing is saved in it yet" onclick={() => onRemove(branch.go!)}><Icon of={IcTrash} size={12} /></button>{/if}{#if who}{' · '}<span
               data-hide={who === branch.who && branch.id !== MAIN ? '' : undefined}>{who}</span>{/if}{#if sent}{' · '}in review{/if}
         </span>
       {/each}
@@ -314,6 +320,7 @@
   .pen { min-height: 0; padding: 4px; margin-left: 2px; border: 0; border-radius: var(--radius-s); background: none; color: var(--muted); vertical-align: middle; line-height: 0; opacity: 0; }
   .name:hover .pen, .pen:focus-visible { opacity: 1; }
   .pen:hover { color: var(--ink); background: var(--line); }
+  .bin:hover { color: var(--danger); }
   .rename { padding: 2px 9px; border: 1px solid; border-radius: var(--pill); background: var(--ground); color: var(--ink); font: inherit; outline: 2px solid color-mix(in srgb, var(--accent) 20%, transparent); }
   .dot { touch-action: none; user-select: none; position: absolute; display: flex; align-items: center; justify-content: center; height: 44px; min-height: 0; padding: 0; border: 0; border-radius: var(--round); background: none; }
   .mark { width: 12px; height: 12px; border-radius: var(--round); background: var(--dot); box-shadow: 0 0 0 3px var(--white); }

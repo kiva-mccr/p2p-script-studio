@@ -377,6 +377,39 @@ test("a collage's video moves in the file; a video that won't decode is named in
   expect(sizes[Math.floor(sizes.length / 2)]).toBeGreaterThan(500);
 });
 
+// Kiva (2026-12-14): the video looked very different from the timeline. A collage's video plays with its edit, as the
+// timeline's preview plays it: cut to its first second, it moves for that second and then stands on its last frame
+// (before, a collage's video played uncut, the whole push-in).
+test("a collage's video plays its edit in the file, as on the timeline", async ({ page }) => {
+  test.setTimeout(90_000);
+  const own = '# Cut\n\n## 1 <!-- id: c1 -->\nDialogue:\nRow one says a few words, so it lasts a few seconds on screen.\n\nFiles:\n- assets/leaf-push-in.mp4 (edit: 0:00 to 0:01)\n- assets/glucose-model.png\n\nTimeline: collage\n';
+  await setUp(page, '#/Cut', {
+    'Cut/script.md': own,
+    'Cut/assets/leaf-push-in.mp4': files['Episode 03/assets/leaf-push-in.mp4'],
+    'Cut/assets/glucose-model.png': files['Episode 03/assets/glucose-model.png'],
+  });
+  await expect(page.getByLabel('Dialogue, row 1', { exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'Export / Share' }).click();
+  await page.getByRole('button', { name: 'Video (.mp4)' }).click();
+  await page.getByLabel('720p').check();
+  const [download] = await Promise.all([page.waitForEvent('download', { timeout: 80_000 }), page.getByRole('button', { name: 'Save video' }).click()]);
+
+  // A frame like the one before encodes to a few bytes; a moving one carries the push-in's change.
+  const input = new Input({ source: new BufferSource(readFileSync(await download.path())), formats: ALL_FORMATS });
+  const { EncodedPacketSink } = await import('mediabunny');
+  const moving: number[] = [], after: number[] = [];
+  for await (const packet of new EncodedPacketSink((await input.getPrimaryVideoTrack())!).packets()) {
+    if (packet.timestamp >= 2.5) break;
+    if (packet.type !== 'delta') continue;
+    if (packet.timestamp > 0.1 && packet.timestamp < 0.9) moving.push(packet.byteLength);
+    if (packet.timestamp > 1.3) after.push(packet.byteLength);
+  }
+  const median = (xs: number[]) => xs.sort((a, b) => a - b)[Math.floor(xs.length / 2)];
+  expect(median(moving)).toBeGreaterThan(500);
+  expect(after.length).toBeGreaterThan(20);
+  expect(median(after)).toBeLessThan(200);
+});
+
 // AS-12: pictures linked into one place of a collage take turns there in the video, while the other place stays.
 test("a collage's linked pictures take turns in their place in the video, beside the one that stays", async ({ page }) => {
   const svg = (fill: string) => `<svg xmlns="http://www.w3.org/2000/svg" width="160" height="90"><rect width="160" height="90" fill="${fill}"/></svg>`;

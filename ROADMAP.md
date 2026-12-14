@@ -536,6 +536,14 @@ and suggestions, keeps every version, and exports them for production.
     label under a lit dot sits below its yellow ring (Kiva: "the Row label is occluding the yellow dot highlight").
     Also fixes zoomed-in labels running into each other. Not picked: labels only on hover (A), one line under the
     box (C). No library fits (labella moves labels with leader lines and is stale): `roomFor` in lib/tree.ts.
+  - [x] **HI-9** Delete a version or branch you just made, built 2026-12-14 (Kiva: "I want to be able to delete a node
+    I just made, like when I start a branch", "for any node or branch which has no changes yet", "essentially if
+    nothing differs from base and isn't a status change"; mock-up https://claude.ai/artifact/Kz5X1LitEGe8mmgYbqhjEg):
+    a branch holding only its Split off dot has a bin beside its pencil; any version whose text is the one it was made
+    from's, that isn't a send, approval, published video or start, and that nothing is built on yet, has Delete this
+    version beside Restore. Undo brings it back. A branch deleted while you are in it takes you to the line it came
+    from. Not picked: deleting a newest save that changed something (Restore already undoes one). No library: our own
+    folder format (a `removed` branch record; the version's file removed, written back by Undo).
 - [x] **SB-1** Animatic / storyboard timeline: the rows' images laid out in order along a timeline, with timings.
   More from the user: a timeline view on the Write page, at the very bottom of the script while editing or
   reviewing, and locked to the bottom of the screen while the script plays (AU-2). Later it holds the photos of a
@@ -1901,6 +1909,10 @@ Fixes with no new look (UX-3, 5, 6, 8, 9) need no board.
     (a length typed once only), C (a length box with a lock).
   Ideas left out (unranked): tags / bins / favourites / a Recent group; dragging a tile straight onto a row (the window
   covers the page); dropping files into the browser without a row; a "same file in 3 scripts" badge.
+  - [ ] **AS-21** (idea, unranked; Kiva, 2026-12-14: "add a find a loop feature"): in a video's Edit window, find
+    the in and out points where the clip loops without a visible jump (the last frame matches the first), so a short
+    clip can repeat smoothly to fill its row. Our reading of the ask, to confirm with Kiva before any mock-up.
+    Not built.
 - [x] **UX-1** A voice-over take is gone in one click: the × beside it deletes the recording file at once, with no
   Undo (seen). The same × sits in "Outdated" on that line, where it only hides the label. Fix: Undo for a few
   seconds, as rows have (keep the file until it ends), and words instead of × for "the take still matches".
@@ -3459,6 +3471,18 @@ Found by a code audit (2026-12-12, PRs 666 to 697 read against their notes; noth
   its width. Now each take gets one 2 px bar every 3 px on screen at any length or zoom (`evenBars`, lib/waveform.ts),
   the spacing of Reuse a file's waveforms; the user's pick A (bars, not a filled shape). Tests: waveform.test.ts,
   takesound.spec "spaced the same on screen".
+- [x] **KP-37** Done 2026-12-14 (the user's report: "what I see exporting and on the timeline are very different"):
+  the MP4 played a collage's videos uncut (their cut, speed, backwards, crop and `fit row` were dropped), and a clip
+  whose start an earlier row's clip covered started from its first frame where the timeline shows it partway in. The
+  export used the right version of the script all along. What the timeline shows is now one function
+  (lib/onscreen.ts) and a test holds the export's plan to it every quarter second; the Resolve / Premiere zip's
+  covered clips start partway in too. Tests: onscreen.test.ts, video.spec "a collage's video plays its edit".
+- [ ] **KP-38** (seen 2026-12-14, not built) The video's "Rows with no take: Left out" also leaves out silent rows
+  and rows given a length by hand (SB-30), and its other choice still reads "Silent, for their read time".
+- [ ] **KP-39** (seen 2026-12-14, not built) The `speed` check (not required) fails at tests/speed/session.spec.ts:103
+  "the session at 4× slower": an element is not found in time. It failed on the main build in the same run as well as
+  the branch (PR 756, a text-only change), so main has it, not one PR. Likely a wait in the test too short under the
+  4× CPU slowdown; find the root cause, no retries (rules/tests.md).
 
 ### Improvement ideas (overnight survey, 2026-12-12; the user: "check for any opportunities to better the UX/UI, functionality, speed"; unranked, nothing built)
 

@@ -469,3 +469,10 @@ drive (SMB) rather than OneDrive: where a line says "real OneDrive", read "the r
 - Our spell check (SP-1a, 2026-12-14): seen only in test Chromium on Linux, never in Edge on Windows, where Edge's
   own checker ("Microsoft Editor") might still draw over our boxes if it ignores `spellcheck="false"`. Harper's first
   download (about 8 MB) was never timed on the work PC, and two people adding words to one script at once was never tried.
+- The MP4 matching the timeline (KP-37, 2026-12-14): checked by a unit test against the preview's own function and a
+  test-Chromium MP4 read back; not watched side by side in Edge on Windows with Kiva's scripts. A clip Edge can't
+  decode is still drawn still (named on the page). The Resolve / Premiere zip's in-point for a covered clip was
+  checked in the XML only.
+- Deleting a version or an empty branch (HI-9, 2026-12-14): checked in test Chromium on a pretend folder. Not seen on
+  the Windows network drive, where removing a version file another computer has open may be refused (the page then
+  says it couldn't be deleted), nor with a second person watching History while it goes.

@@ -16,6 +16,10 @@ Otherwise it says why in a dark line beside it and shakes; it is never `disabled
 - **Tour:** its own cards, declared at the top of the file (lib/tour.md).
 
 ## Rules and pitfalls
+
+- HI-9: Delete this version (or Delete this branch, on a split) sits beside Restore for a version `unchanged` allows,
+  not while the script is locked; the timeline gets the same branches in `removable`, for the bin on their name. The
+  Editor (`onDelete`) reads fresh, deletes, and draws History again; Undo is the Editor's.
 - The versions Join Lines reads have repeated ids mended (`parseVersion`, lib/script.md) as they are parsed, base included: an
   old version can hold one row id twice (saved before KP-22), and the Join panel's rows are keyed by id (KP-23).
 

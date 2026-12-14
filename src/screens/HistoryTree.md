@@ -19,6 +19,9 @@ on the newest save, the join is previewed in dashes. What is said and offered ab
 
 ## Rules and pitfalls
 
+- HI-9: a bin (`.pen.bin`) after the pencil on a branch in `removable` (only its split, nothing built on it): shown on
+  hover or focus like the pencil, but not hidden with the pencils helper (it has no `.pencil`). `onRemove` deletes it.
+
 - Moved and zoomed like a map (Kiva, 2026-12-11, lib/panzoom.svelte.md): `.view` is looked through, `.box` is moved
   and scaled by the zoom, and every child of the box but the svgs is scaled back by `--s` round its own anchor
   (`transform-origin`: a dot's middle, a label's dot, a name's bottom-left), so a new item drawn in the box needs its

@@ -190,6 +190,9 @@ and its working copy in a folder beside it, shaped like a script folder:
 - Closing a branch (a join can close the branches it took from) is one more record with `"closed"`, the time it
   was closed; opening it again (the join's Undo) is another without it. A closed branch keeps its working copy and
   versions, but nobody works in it: someone who had it open gets `script.md` at their next opening.
+- Deleting a branch while nothing is in it yet (HI-9: only its `split`, nothing built on it, nobody else in it) is
+  one more record with `"removed"`, the time; a deleted branch isn't listed. Its `split` version's file is removed,
+  its working copy stays (a folder nobody opens). Undo writes the version back, then another record without it.
 - A join made in a branch is a `merge` version there, as in `script.md`. A join that starts a new branch is a
   `split` from the base, then the `merge` in the new branch.
 - Which branch a person works in is kept in their browser, per script. A copy of the app from before branches knows
@@ -224,6 +227,9 @@ and its working copy in a folder beside it, shaped like a script folder:
 - `message` is only there on a send for review with a note for the reviewers (RV-8), or a send back with a note for
   the writer (RV-13): what they should look at.
 - `sha256` is the text's fingerprint, used to tell whether `script.md` still matches.
+- The one file in `versions/` ever removed (HI-9): a version with nothing of its own (its text is the one it was made
+  from's, a `split` only made draft), not a `review`, `restart` or `outside` entry, while no version or branch is made
+  from it yet. Undo writes it back under the same name, as it was.
 - `kind` and what History shows for it:
 
 | kind | Made when | History shows |

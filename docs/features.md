@@ -182,6 +182,10 @@ Status: a first working version. What it does today:
   files are shared by all branches.
   To rename an open branch, hover its name on the timeline and click the pencil: Enter keeps the new name, Esc puts
   the old one back, and Undo is offered.
+  A branch split off by mistake, with nothing saved in it yet, has a bin beside the pencil: it goes, you are back on
+  the line it came from, and Undo brings it back. The same goes for any version that changed nothing and is no status
+  change (say, one published by hand a moment too soon): Delete this version, beside Restore, while nothing is built
+  on it yet.
   Join Lines lands where the base is: at the newest version of a branch it joins onto that branch (and takes you
   there); at any older version it starts a new branch, which you name first. When you took cells from another
   branch's newest version, a tick box offers to close that branch at the join; Undo opens it again.

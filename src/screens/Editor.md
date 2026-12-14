@@ -15,6 +15,14 @@ bottom (`Toasts.svelte`).
 
 ## Rules and pitfalls
 
+- HI-9 `deleteVersion`: saves what waits (`file.leave`), reads History and the branches fresh and refuses ("it stays")
+  when something was built on the version meanwhile or, for a split, the working copy has typing or someone else in
+  it. A branch open here is handed over (`leaveRemoved`) and the script opens on the line it came from, on History,
+  where Undo is offered (its origin closed meanwhile: script.md); otherwise History is drawn again (`historyAt`) and
+  Undo doesn't move you. A record still being written is put back when the version can't be taken. Undo of a version
+  refuses when someone saved on its base meanwhile (two newest). An opening whose chosen branch is missing goes back
+  to script.md only when its newest record says deleted (`wasRemoved`), not while one is still syncing.
+
 - PB-27's notice (`STOPPED`: the browser paused a take, headphones gone) is set by `player.onstopped` and cleared by
   the `player.on` effect when the script plays again; AR-8 may move notices elsewhere.
 - The bottom message (`Toasts.svelte`) shows `CopyDetails` (AP-41): it appears only for messages given to `problem()`, so hints
