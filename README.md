@@ -1,6 +1,6 @@
 # Script Studio: steps, what shipped, and the numbers
 
-Written on every merge to main (newest: PR 753, 2026-12-14). The numbers are in [tally.csv](tally.csv) (the app's size) and [index.csv](index.csv) (the speed session).
+Written on every merge to main (newest: PR 754, 2026-12-14). The numbers are in [tally.csv](tally.csv) (the app's size) and [index.csv](index.csv) (the speed session).
 
 ## Steps
 
@@ -34,6 +34,7 @@ A step drops off once a merged PR names its ID.
 
 ## Merged
 
+- 2026-12-14 · [PR 754](https://github.com/kiva-mccr/p2p-script-studio/pull/754): SB-30: set a row's length by hand; a script default for silent rows
 - 2026-12-14 · [PR 753](https://github.com/kiva-mccr/p2p-script-studio/pull/753): KP-36: timeline waveforms all look alike (evenly spaced bars)
 - 2026-12-14 · [PR 752](https://github.com/kiva-mccr/p2p-script-studio/pull/752): Icons a little bolder: line weight 2.5, help ? in the ⋯'s ink (UI-7b)
 - 2026-12-14 · [PR 751](https://github.com/kiva-mccr/p2p-script-studio/pull/751): AS-20: speed a clip to a length, or fit it to its row
@@ -73,7 +74,6 @@ A step drops off once a merged PR names its ID.
 - 2026-12-12 · [PR 711](https://github.com/kiva-mccr/p2p-script-studio/pull/711): ME-1a: your name and colour in Settings › You; older work follows a new name
 - 2026-12-12 · [PR 710](https://github.com/kiva-mccr/p2p-script-studio/pull/710): PL-1c: a plugin's adapter and Penpal messages (read the words, suggest changes)
 - 2026-12-12 · [PR 709](https://github.com/kiva-mccr/p2p-script-studio/pull/709): PL-1b: a row's file opens in a plugin; its download comes back as Save as a new file
-- 2026-12-12 · [PR 708](https://github.com/kiva-mccr/p2p-script-studio/pull/708): KP-14: a collage's places are counted over the shown pictures, so + links over a left-out one
 
 ## The app's size
 
