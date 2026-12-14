@@ -18,11 +18,14 @@ history is in git (`git log -- .claude/status.md`).
   KP-33 is done (the timeline stays on the bottom edge of a short script with a side panel open).
   KP-36 is done (every timeline waveform has its bars spaced alike on screen; the user's pick A, 2026-12-14).
   SB-29 is done (a clip's run-on joined to its tile in one outline; a long clip stops at its row's end by default).
+  SB-31 is done (away from 1×, a bubble beside the timeline's length says how long it takes to watch; the user's pick A).
   SB-30 is done (a row's length set by hand from its voice-over box, any row, amber warning on a take or read
   time; the script's length for every silent row in its front matter; a pencil helper; the user's picks 2026-12-14).
   KP-37 is done (the MP4 export shows what the timeline shows: a collage's videos keep their edits, a covered clip
   starts partway in; the user's report 2026-12-14). KP-38 (Left out drops silent rows) waits to be ranked.
   RV-34 is done (Review's pictures carry their names on hover, as in Write, the user's pick 2026-12-14).
+  PW-1 is done (the page stays still behind any open window; the timeline no longer unfolds behind one; the user's
+  pick 2026-12-14).
   AS-24 is done (a clip's speed uncapped: 0.05× to 1000×, stepped where a browser can't play it; the user's ask 2026-12-14).
   EQ-3 is done (the user's report, 2026-12-14): MathLive's ☰ menu closes on Esc, ☰ again or a click in the
   equation; its keyboard no longer covers the row; ∑ Equation adds an empty one (samples gone). EQ-4 is done by SP-1a.

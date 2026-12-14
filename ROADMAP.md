@@ -770,6 +770,12 @@ and suggestions, keeps every version, and exports them for production.
   matter (`silent rows: 4 s`, the user's pick over a browser setting). Helper `row-length` (helper mock-up
   https://claude.ai/artifact/VSKfGPpZwV5PWF6vrYcJj8, the user's pick): a pencil takes the length's place under the
   pointer; a box too narrow for "no words · 3 s" shows only "3 s". No library (one number per row).
+- [x] **SB-31** How long the script takes to watch at the playback speed (asked by the user, 2026-12-14: "when you
+  change the timeline's playback speed the timeline total duration should show a lil bubble next to it"). Mock-up
+  https://claude.ai/artifact/D1xFmugzG1XtM9xbbAMBM8, the user's pick A (stays, over a bubble that pops and fades):
+  away from 1×, a small bubble beside the timeline bar's length says "0:13 at 2.00×", in the Add button's look with a
+  gauge icon, open or folded; it follows the slider and goes at 1×. The length, the ruler, Play's clock and the
+  export stay in the script's own time. No library (one division).
 - [x] **AP-64** The tour's Feedback step lights the outlined row (issue #328, board 92 agreed by the user): the row with
   the orange outline is lit instead of dimmed, and the tour's card always sits on top of the outline, below or above
   the row, clear of Feedback's strip. Done 2026-11-19.
@@ -3799,6 +3805,15 @@ Settings › You; older work follows a new name; the picture is centred, and can
   font (OFL) and the speech models; ? › Licences shows it on the website and in the sealed file (lib/licences.md). The
   build fails on a GPL, AGPL or unlicensed piece. Copyleft shipping today: mediabunny (MPL-2.0), LAME (LGPL) and heic-to
   (PR 714, LGPL-3.0, with libheif and libde265 inside, added by hand), each in a file of its own.
+
+### Scrolling in pop-up windows (asked by the user, 2026-12-14: "We need to work on scroll logic when in other windows like the asset browser")
+
+- [x] **PW-1** The page stays still behind a window (Kiva's pick and Go on the cards, 2026-12-14): a wheel past the
+  end of a window's list (Reuse a file), or over the dimmed page, title or footer, scrolled the script behind, and that
+  unfolded the timeline's drawer behind the window. Now `html:has(dialog[open], [role="dialog"][aria-modal="true"])`
+  holds the page (app.css, lib/held.md) and the drawer's push and Play's following ignore scrolls while a window is
+  open. No library: the scroll-lock ones (body-scroll-lock, tua-body-scroll-lock) work around iPhone Safari; Chrome
+  and Edge do it with CSS. See it big and the teleprompter are held the same way.
 
 ### Which window sits on top (asked by the user, 2026-12-14: "work on the ordering of the preview and the asset browser and stuff"; mock-up https://claude.ai/artifact/GHh4JfBRtTTJZfckzim8HS)
 - [x] **LY-1** One order for what floats (Kiva's picks 2026-12-14: a window covers the big preview; the big preview

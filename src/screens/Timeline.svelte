@@ -9,6 +9,7 @@
 
 <script lang="ts">
   import IcChevronUp from '@lucide/svelte/icons/chevron-up';
+  import IcGauge from '@lucide/svelte/icons/gauge';
   import IcImage from '@lucide/svelte/icons/image';
   import IcMinus from '@lucide/svelte/icons/minus';
   import Icon from './Icon.svelte';
@@ -25,6 +26,7 @@
   import Spin from './Spin.svelte';
   import { speaking } from '../lib/readtime.svelte';
   import { clock } from '../lib/time';
+  import { playback, rateText } from '../lib/speed.svelte';
   import { keep, recall } from '../lib/remember';
   import { rows, type Row, type Script } from '../lib/script';
   import { fitZoom, insetsOf, layout, pictureFiles, shapeOf, ZOOM_MAX, type Shape, type TimeBlock } from '../lib/timeline';
@@ -279,6 +281,8 @@
       <Icon of={IcChevronUp} size={16} class="chev" />
       <span class="title">Timeline</span>
       {#if total}<span class="sum" title={readOnly ? 'Click a block to comment on its row' : 'From the takes, read time where there is none'}>{clock(total)}</span>{/if}
+      <!-- SB-31 (Kiva's pick A): at a playback speed other than 1×, how long the script takes to watch, beside its own length. -->
+      {#if total && canPlay && playback.rate !== 1}<span class="watch" title="How long it takes to watch at this speed"><Icon of={IcGauge} size={12} />{clock(total / playback.rate)} at {rateText(playback.rate)}</span>{/if}
       {#if hidden && total}
         <TimelineStrip open={false} blocks={laid.blocks} lanes={laid.lanes} {pct} {selected} playing={player.on} {head} {scroll} {numbers} />
       {:else}
@@ -342,6 +346,9 @@
   .top { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; padding: 2px 0; }
   .timeline:not(.folded) .top { margin-bottom: 6px; }
   .sum { font-size: var(--text-m); color: var(--muted); font-variant-numeric: tabular-nums; }
+  /* The bubble: the Add button's look (AddMenu.svelte), small, with a point towards the length beside it. */
+  .watch { position: relative; flex: none; display: inline-flex; align-items: center; gap: 5px; height: 24px; margin-left: -4px; padding: 0 8px; border: 1px solid var(--accent); border-radius: var(--radius-m); background: var(--ground); color: var(--accent); font-size: var(--text-s); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .watch::before { content: ''; position: absolute; left: -5px; top: 50%; width: 8px; height: 8px; border-left: 1px solid var(--accent); border-bottom: 1px solid var(--accent); background: var(--ground); transform: translateY(-50%) rotate(45deg); }
   .grow { flex: 1; }
   /* HP-5: basis 0, so the words take only room that is free and never wrap the line or push − +. */
   .wheel-words { flex: 1 1 0; text-align: right; min-width: 0; margin-right: -8px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--text-s); color: var(--muted); }

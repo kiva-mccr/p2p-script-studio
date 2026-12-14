@@ -186,4 +186,9 @@ describe('standing rules', () => {
     const unexplained = specs.flatMap((f) => readFileSync(f, 'utf8').split('\n').flatMap((line, i) => (/waitForTimeout\(/.test(line) && !/\/\/ \S/.test(line) ? [`${f}:${i + 1}`] : [])));
     expect(unexplained, 'Wait for the thing itself (tests/e2e/folder.ts: readsDone, checkRounds, still), or say on the line what the time holds').toEqual([]);
   });
+
+  it('app.css holds the page still behind the same windows lib/held.ts knows (PW-1, lib/held.md)', async () => {
+    const { WINDOWS } = await import('../../src/lib/held');
+    expect(readFileSync('src/app.css', 'utf8')).toContain(`html:has(${WINDOWS}) { overflow: hidden; }`);
+  });
 });

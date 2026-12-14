@@ -13,6 +13,7 @@ it; the ↗ icon opens the file itself in a new tab.
 
 ## Rules and pitfalls
 
+- `aria-modal="true"`: the page behind stands still while it is open (PW-1, lib/held.md), also over the Assets tab.
 - It only views (Kiva, 2026-12-13: "view should just view, not add to row or anything"): no Tick, no Add, and Enter
   does nothing here. Ticking and adding stay on the tiles and the window's own button.
 - Its buttons are icons with tooltips (screens/IconButton.md); an arrow is not drawn when there is no file that way
