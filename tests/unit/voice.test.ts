@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { outdated, takesSpeed, wpm } from '../../src/lib/voice.svelte';
+import { outdated, rowLength, takesSpeed, wpm } from '../../src/lib/voice.svelte';
+import type { Row } from '../../src/lib/script';
 
 describe('wpm', () => {
   const take = (text: string, seconds: number) => ({ by: 'Sam', at: 0, seconds, text });
@@ -37,5 +38,18 @@ describe('takesSpeed', () => {
   it('is 0 with no takes, and skips a take with no words', () => {
     expect(takesSpeed({})).toBe(0);
     expect(takesSpeed({ a: take('', 3), b: take('one two', 1) })).toBe(120);
+  });
+});
+
+describe('rowLength with a length set by hand (SB-30)', () => {
+  const row = (id: string, timeline: string, dialogue = ''): Row => ({ type: 'row', id, speaker: '', dialogue, onScreen: '', files: ['assets/a.png'], timeline, note: '', more: '' });
+  const none = () => undefined;
+  it('uses the script default for silent rows and lets `lasts` win over everything', () => {
+    expect(rowLength({}, 150, none, 5)(row('a', '')).seconds).toBe(5);
+    expect(rowLength({}, 150, none, 5)(row('b', 'lasts 2 s')).seconds).toBe(2);
+    expect(rowLength({}, 60, none)(row('c', 'lasts 7 s', 'one two')).seconds).toBe(7);
+    const take = { by: 'Sam', at: 0, seconds: 4, text: 'one two' };
+    const long = rowLength({ d: take }, 150, none)(row('d', 'lasts 9 s', 'one two'));
+    expect(long).toMatchObject({ seconds: 9, take: true });
   });
 });

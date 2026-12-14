@@ -750,6 +750,18 @@ and suggestions, keeps every version, and exports them for production.
   chose now stop; the made-up example's row 1 gets `clip runs`. The big example's row 10 (scripts/bigexample) gets
   `clip runs` too, so it still runs under row 11; row 12 keeps `clip stops` as the older written form. No library
   (CSS only).
+- [x] **SB-30** Pace rows by hand, above all runs of pictures with no voice-over or dialogue (asked by the user,
+  2026-12-14: "I need an option to change the default minimum ... no audio no dialogue, just image or video after
+  image and video and I need a way to pace the timeline"; "simple, unobtrusive, and only really present when I need
+  it"). Mock-up https://claude.ai/artifact/H65SsEKyG4uL679SECwEto, built on the user's own idea: the dashed box under
+  each row in the voice lane is the control, nothing new takes room. A click on the box (never on the pictures)
+  opens − 4 s + (half seconds, fixed in size so + stays put), a double-click on the number types a length, and a
+  blue edge at the row's end drags it. Any row can be set (`lasts 4 s` in its Timeline line), with a small warning
+  on a take ("5 s of silence after the take", "Cuts the last 1 s of the take", the waveform kept with a dotted
+  line for the silence) or a read time. "Use 4 s for every silent row" keeps the script's default in its front
+  matter (`silent rows: 4 s`, the user's pick over a browser setting). Helper `row-length` (helper mock-up
+  https://claude.ai/artifact/VSKfGPpZwV5PWF6vrYcJj8, the user's pick): a pencil takes the length's place under the
+  pointer; a box too narrow for "no words · 3 s" shows only "3 s". No library (one number per row).
 - [x] **AP-64** The tour's Feedback step lights the outlined row (issue #328, board 92 agreed by the user): the row with
   the orange outline is lit instead of dimmed, and the tour's card always sits on top of the outline, below or above
   the row, clear of Feedback's strip. Done 2026-11-19.

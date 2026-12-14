@@ -33,15 +33,17 @@ type Choices = {
   cuts: string[]; // words in the dialogue where the next picture starts, in order
   after: After | null; // a hold or placeholder after the row
   clip: Clip; // what a last picture that is a video longer than the row does (SB-20)
+  lasts: number | null; // SB-30: the row's length set by hand, over its take, read time or silent length
   rest: string[]; // parts the app doesn't understand, kept as typed
 };
 
 const SECONDS = '(\\d+(?:\\.\\d+)?) ?s';
 const HOLD = new RegExp(`^then hold ${SECONDS}$`, 'i');
 const PLACEHOLDER = new RegExp(`^then placeholder ${SECONDS}(?: "([^"]*)")?$`, 'i');
+const LASTS = new RegExp(`^lasts ${SECONDS}$`, 'i');
 
 export function readChoices(line: string): Choices {
-  const choices: Choices = { collage: false, without: [], same: [], cuts: [], after: null, clip: 'stops', rest: [] };
+  const choices: Choices = { collage: false, without: [], same: [], cuts: [], after: null, clip: 'stops', lasts: null, rest: [] };
   for (const part of split(line)) {
     let m: RegExpMatchArray | null;
     if (/^(sequence|collage)$/i.test(part)) choices.collage = part.toLowerCase() === 'collage';
@@ -49,6 +51,7 @@ export function readChoices(line: string): Choices {
     else if ((m = part.match(/^same place (.+)$/i))) choices.same.push(m[1].trim());
     else if ((m = part.match(/^cuts? at ((?:"[^"]+"\s*)+)$/i))) choices.cuts.push(...[...m[1].matchAll(/"([^"]+)"/g)].map((w) => w[1]));
     else if ((m = part.match(/^clip (runs|waits|stops)$/i))) choices.clip = m[1].toLowerCase() as Clip;
+    else if ((m = part.match(LASTS)) && Number(m[1]) > 0) choices.lasts = Number(m[1]);
     else if ((m = part.match(HOLD))) choices.after = { kind: 'hold', seconds: Number(m[1]) };
     else if ((m = part.match(PLACEHOLDER))) choices.after = { kind: 'placeholder', seconds: Number(m[1]), label: m[2] ?? '' };
     else choices.rest.push(part);
@@ -63,6 +66,7 @@ export function writeChoices(c: Choices): string {
   for (const path of c.same) parts.push(`same place ${path}`);
   if (c.cuts.length) parts.push(`cuts at ${c.cuts.map((w) => `"${unquote(w)}"`).join(' ')}`);
   if (c.clip !== 'stops') parts.push(`clip ${c.clip}`);
+  if (c.lasts) parts.push(`lasts ${round(c.lasts)} s`);
   parts.push(...c.rest);
   if (c.after?.kind === 'hold') parts.push(`then hold ${round(c.after.seconds)} s`);
   if (c.after?.kind === 'placeholder') {
@@ -104,17 +108,45 @@ export function picks(row: Row): string[] {
 }
 
 // A row with no take and no dialogue (SB-22, the user's lengths): its On screen words' reading time (`READ_WPM`, at
-// least `STILL` s), a picture `STILL` s, a video (a sequence's last picture) its own length once known; the longer of
-// these. 0 for a row with nothing to show, so it is skipped.
+// least `still` s), a picture `still` s, a video (a sequence's last picture) its own length once known; the longer of
+// these. 0 for a row with nothing to show, so it is skipped. `still` is the script's silent row length (SB-30,
+// `stillOf`), `STILL` unless set.
 const READ_WPM = 200;
-const STILL = 3;
-export function placeholderLength(row: Row, clip: (path: string) => number | undefined): number {
+export const STILL = 3;
+export function placeholderLength(row: Row, clip: (path: string) => number | undefined, still = STILL): number {
   const words = shown(row).seen.split(/\s+/).filter(Boolean).length; // as countWords (no runes here: e2e specs import this file)
-  const reading = words ? Math.max(STILL, (words / READ_WPM) * 60) : 0;
+  const reading = words ? Math.max(still, (words / READ_WPM) * 60) : 0;
   const pictures = picks(row);
   const last = pictures.at(-1);
   const video = last && isVideo(last) ? editedClip(row, last, clip) ?? 0 : 0;
-  return Math.max(reading, pictures.length ? video || STILL : 0);
+  return Math.max(reading, pictures.length ? video || still : 0);
+}
+
+// SB-30: the script's length for a silent row (no take, no dialogue), its front matter's `silent rows: 4 s`; `STILL`
+// (3 s) is the default and is never written.
+const SILENT = 'silent rows';
+export function stillOf(front: string | null): number {
+  const n = Number(frontValue(front, SILENT).replace(/\s*s$/i, ''));
+  return n > 0 ? n : STILL;
+}
+export function withStill(front: string | null, seconds: number): string | null {
+  if (seconds > 0 && Math.round(seconds * 10) / 10 !== STILL) return setFrontValue(front, SILENT, `${round(seconds)} s`);
+  return (front ?? '').split('\n').filter((l) => !l.startsWith(`${SILENT}:`)).join('\n') || null;
+}
+
+// SB-30: a length set by hand, snapped as the timeline's control does: at least `LEAST`, at most `MOST`.
+export const LEAST = 0.5;
+export const MOST = 600;
+export const pace = (seconds: number, step = 0.1): number => Math.min(MOST, Math.max(LEAST, Math.round(Math.round(seconds / step) * step * 10) / 10));
+
+// SB-30: what a length set by hand does to a row with a take or dialogue, for the small warning ('' when nothing).
+// `auto`: what the row would last without it (its take, or its read time).
+export type Pacing = 'take' | 'read' | 'silent';
+export function paceWarning(kind: Pacing, auto: number, lasts: number | null): string {
+  if (!lasts || kind === 'silent' || Math.abs(lasts - auto) < 0.05) return '';
+  const d = secs(Math.abs(lasts - auto));
+  if (kind === 'take') return lasts < auto ? `Cuts the last ${d} of the take` : `${d} of silence after the take`;
+  return lasts < auto ? `${d} shorter than the read time` : `${d} longer than the read time`;
 }
 
 export type Shot = { path: string; start: number; seconds: number }; // one picture's turn in a sequence, in seconds from the row's start

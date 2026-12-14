@@ -3,6 +3,8 @@
   import IcChevronLeft from '@lucide/svelte/icons/chevron-left';
   import IcChevronRight from '@lucide/svelte/icons/chevron-right';
   import IcImageOff from '@lucide/svelte/icons/image-off';
+  import IcPencil from '@lucide/svelte/icons/pencil';
+  import IcWarn from '@lucide/svelte/icons/triangle-alert';
   import Icon from './Icon.svelte';
   import IcPlay from '@lucide/svelte/icons/play';
   import type { Snippet } from 'svelte';
@@ -11,14 +13,15 @@
   import { plain } from '../lib/format';
   import type { Player } from '../lib/play.svelte';
   import type { Playhead } from '../lib/playhead.svelte';
-  import { countWords } from '../lib/readtime.svelte';
+  import { countWords, speaking } from '../lib/readtime.svelte';
   import type { Row } from '../lib/script';
   import { sense } from '../lib/sense';
   import { clock } from '../lib/time';
-  import { changeChoices, clipBars, clipEnds, editedClip, isVideo, secs, type Clip, type Lane, type TimeBlock } from '../lib/timeline';
+  import { changeChoices, clipBars, clipEnds, editedClip, isVideo, paceWarning, secs, type Clip, type Lane, type Pacing, type TimeBlock } from '../lib/timeline';
   import type { TracksScroll } from '../lib/timelinescroll.svelte';
   import { kept } from '../lib/videokeep.svelte';
-  import type { VoiceOver } from '../lib/voice.svelte';
+  import { autoLength, lastsOf, type VoiceOver } from '../lib/voice.svelte';
+  import RowLength from './RowLength.svelte';
   import ClipBar from './ClipBar.svelte';
   import ClipEnd from './ClipEnd.svelte';
   import TimelinePanel from './TimelinePanel.svelte';
@@ -32,13 +35,13 @@
   // the Timeline's) and the picked block's panel. The Timeline keeps what must outlive folding (zoom, the scroll, the
   // pictures and waveforms) and passes it in. `fit` sets the zoom the first time the tracks show (issue #243); the wheel zooms through `zoomBy` (lib/wheelzoom.md).
   let { laid, byId, numbers, span, widen, zoom, zoomBy, fit, small, waves, dir, voice, player, canPlay, upright, head, scroll, docked,
-    selected = $bindable(), readOnly, onTimeline, onFiles, onRemoveAfter, onShow, onComment, onPlayFrom, onNotice }: {
+    selected = $bindable(), pacing = $bindable(), readOnly, onTimeline, onFiles, onRemoveAfter, onShow, onComment, onStill, onPlayFrom, onNotice }: {
     laid: { blocks: TimeBlock[]; lanes: Lane[] }; byId: Map<string, Row>; numbers: Map<string, number>; span: number; widen: number; zoom: number; zoomBy: (f: number) => boolean;
     fit: (node: HTMLElement) => { destroy: () => void } | void; small: Record<string, string>; waves: Record<string, number[]>; dir: FileSystemDirectoryHandle;
     voice: VoiceOver; player: Player; canPlay: boolean; upright: boolean; head: Playhead; scroll: TracksScroll; docked: Snippet;
-    selected: string; readOnly: boolean; onTimeline: (id: string, line: string) => void; onFiles: (id: string, files: string[], line?: string) => void;
-    onRemoveAfter: (id: string) => void; onShow?: (id: string) => void; onComment?: (row: string) => void; onPlayFrom: (id: string) => void;
-    onNotice: (message: string) => void;
+    selected: string; pacing: { id: string; seconds: number } | null; readOnly: boolean; onTimeline: (id: string, line: string) => void; onFiles: (id: string, files: string[], line?: string) => void;
+    onRemoveAfter: (id: string) => void; onShow?: (id: string) => void; onComment?: (row: string) => void; onStill: (seconds: number) => void;
+    onPlayFrom: (id: string) => void; onNotice: (message: string) => void;
   } = $props();
 
   const pct = (seconds: number) => (span ? (seconds / span) * 100 : 0);
@@ -68,6 +71,35 @@
   // Each take's width on screen, so its waveform gets one bar every few pixels at any zoom (lib/waveform.ts evenBars).
   let voWidth = $state<Record<string, number>>({});
 
+  // SB-30: a row's length set by hand, from its box in the voice lane (RowLength.svelte). `auto`: what each row would
+  // last without it, and from what (its take, its read time, or the script's silent length).
+  const autoOf = $derived(autoLength(voice.takes, speaking.wpm));
+  const kindOf = (row: Row): Pacing => (voice.takes[row.id] ? 'take' : countWords(row.dialogue) ? 'read' : 'silent');
+  let paced = $state(''); // the row whose length control is open
+  let trackW = $state(0); // the tracks' width in pixels, for the control's place and its drag
+  const pxPer = $derived(span ? trackW / span : 0);
+  const voBox = (id: string) => () => document.querySelector(`.vo[data-row-length="${CSS.escape(id)}"]`);
+  function setLasts(id: string, seconds: number | null) {
+    const row = byId.get(id);
+    if (row) onTimeline(id, changeChoices(row, (c) => (c.lasts = seconds)));
+  }
+  function openPace(id: string) {
+    paced = paced === id ? '' : id;
+    if (paced) helpers.used('row-length');
+  }
+  // The box's words: "no words · 3 s" where it all fits, else only "3 s" (Kiva, 2026-12-14: never a cut-off
+  // "no word…"). Measured from a ResizeObserver's entries (rules/screens.md), the words' own width kept while shown.
+  function fits(node: HTMLElement) {
+    let need = 0;
+    const words = node.querySelector<HTMLElement>('.say'), dur = node.querySelector<HTMLElement>('.dur');
+    const look = new ResizeObserver(([entry]) => {
+      if (!node.classList.contains('tight') && words && dur) need = words.offsetWidth + dur.offsetWidth;
+      node.classList.toggle('tight', need + 14 > entry.contentRect.width);
+    });
+    look.observe(node);
+    return () => look.disconnect();
+  }
+
   let tipFor = $state(''); // the block hovered or focused, whose dialogue shows above it
   let tipEnd = $state(false); // the block is near the timeline's right edge: its text lines up with the block's right (UX-8)
   function showTip(b: TimeBlock, e: Event) {
@@ -79,6 +111,7 @@
   const TIP = 280; // the hover text's width, padding included
 
   function pick(b: TimeBlock) {
+    paced = '';
     if (readOnly) return (canPlay && player.pick(b.id), onComment?.(b.kind === 'row' ? b.id : b.after));
     const id = b.kind === 'hold' && b.clip ? b.after : b.id; // a row waiting for its clip (SB-20) is the row's choice
     selected = selected === id ? '' : id;
@@ -112,7 +145,7 @@
       <div class="beside">
       <div class="lanes">
       <div class="scroll" id={tracksId} use:fit use:scroll.inView use:scroll.tracksBox use:wheelZoom={{ zoomIn: () => wheeled(2), zoomOut: () => wheeled(1 / 2) }}>
-        <div class="tracks" style:width="{zoom * widen * 100}%">
+        <div class="tracks" style:width="{zoom * widen * 100}%" bind:clientWidth={trackW}>
           <!-- svelte-ignore a11y_no_static_element_interactions -->
           <div class="ruler" class:grab={canPlay} aria-hidden="true" onpointerdown={head.grab} onpointermove={head.move} onpointerup={head.drop} onpointercancel={head.drop}>
             {#each ticks as t (t)}<span style:left="{pct(t)}%">{clock(t)}</span>{/each}
@@ -169,22 +202,33 @@
             <button class="grip" class:held={head.drag !== null} style:left="{pct(head.headTime)}%" aria-label="Playhead at {clock(head.headTime)}: drag to play from somewhere else"
               title="Drag to play from somewhere else" onpointerdown={head.grab} onpointermove={head.move} onpointerup={head.drop} onpointercancel={head.drop} onkeydown={head.nudge}></button>
           {/if}
-          <div class="lane voice">
+          <div class="lane voice" class:penned={!readOnly && helpers.on('row-length')}>
             {#each laid.blocks as b (b.id)}
               {#if b.kind === 'row'}
-                <span class="vo" class:said={b.take} class:rec={b.id === voice.recording} style:left="{pct(b.start)}%" style:width="{pct(b.seconds)}%" bind:clientWidth={voWidth[b.id]}>
-                  {#if b.id === voice.recording}
-                    <span class="recording" role="img" aria-label="Recording, {secs(b.seconds)}"></span>
-                  {:else if b.take && waves[b.id]}
-                    <svg viewBox="0 0 100 40" preserveAspectRatio="none" role="img" aria-label="Take, {secs(b.seconds)}"><path d={wavePath(evenBars(waves[b.id], voWidth[b.id] ?? 0))} /></svg>
-                  {:else if !b.take && !countWords(byId.get(b.id)?.dialogue ?? '')}
-                    <span class="read">no words · {secs(b.seconds)}</span>
-                  {:else if !b.take}
-                    <span class="read">no take · read time {secs(b.seconds)}</span>
-                  {/if}
-                </span>
+                {@const row = byId.get(b.id)}
+                {@const kind = row ? kindOf(row) : 'silent'}
+                {@const auto = row ? autoOf(row).seconds : b.seconds}
+                {@const warn = row ? paceWarning(kind, auto, lastsOf(row)) : ''}
+                {#if readOnly || b.id === voice.recording}
+                  <span class="vo" class:said={b.take} class:rec={b.id === voice.recording} style:left="{pct(b.start)}%" style:width="{pct(b.seconds)}%" bind:clientWidth={voWidth[b.id]}>
+                    {@render said(b, kind, auto, warn)}
+                  </span>
+                {:else}
+                  <button class="vo" class:said={b.take} class:open={paced === b.id} data-row-length={b.id} style:left="{pct(b.start)}%" style:width="{pct(b.seconds)}%" bind:clientWidth={voWidth[b.id]}
+                    aria-label="Row {numbers.get(b.id)} lasts {secs(b.seconds)}{warn ? `: ${warn}` : ''}. Change its length" onclick={() => openPace(b.id)}>
+                    {@render said(b, kind, auto, warn)}
+                  </button>
+                {/if}
               {/if}
             {/each}
+            {#if paced && !readOnly}
+              {@const b = laid.blocks.find((x) => x.id === paced)}
+              {@const row = byId.get(paced)}
+              {#if b && row}
+                <RowLength start={b.start} seconds={b.seconds} {pxPer} warn={!!paceWarning(kindOf(row), autoOf(row).seconds, lastsOf(row))} box={voBox(b.id)}
+                  onSet={(s) => setLasts(b.id, s)} onPreview={(s) => (pacing = s === null ? null : { id: b.id, seconds: s })} onClose={() => (paced = '')} />
+              {/if}
+            {/if}
           </div>
         </div>
       </div>
@@ -201,12 +245,33 @@
       {#if readOnly}
         <!-- In Review, only the tracks. Playing or not, the panel stays (SB-25). -->
       {:else if block}
-        <TimelinePanel {block} {byId} {numbers} {dir} {voice} {canPlay} {picture} {upright} bind:selected {onTimeline} {onFiles} {onRemoveAfter} {onPlayFrom} {onNotice} />
+        <TimelinePanel {block} {byId} {numbers} {dir} {voice} {canPlay} {picture} {upright} bind:selected {onTimeline} {onFiles} {onRemoveAfter} {onStill} {onPlayFrom} {onNotice} />
       {/if}
 
 <!-- PF-22: a thin bar along a video's foot while it is copied into memory. -->
 {#snippet copying(path: string)}
   {#if path in kept.loading}<span class="copying" aria-hidden="true"><span style:width="{kept.loading[path] * 100}%"></span></span>{/if}
+{/snippet}
+
+<!-- A row's box in the voice lane: its take's waveform (a row set longer than its take: a dotted line for the
+     silence after it; shorter: cut at the row's end), or its read time or silent length; the warning when a length set
+     by hand overrides a take or a read time (SB-30). -->
+{#snippet said(b: Extract<TimeBlock, { kind: 'row' }>, kind: Pacing, auto: number, warn: string)}
+  {#if b.id === voice.recording}
+    <span class="recording" role="img" aria-label="Recording, {secs(b.seconds)}"></span>
+  {:else if b.take}
+    {#if waves[b.id]}
+      {@const part = b.seconds ? auto / b.seconds : 1}
+      <span class="wave" style:width="{part * 100}%"><svg viewBox="0 0 100 40" preserveAspectRatio="none" role="img" aria-label="Take, {secs(auto)}"><path d={wavePath(evenBars(waves[b.id], (voWidth[b.id] ?? 0) * part))} /></svg></span>
+    {/if}
+    {#if auto < b.seconds - 0.05}<span class="hush" aria-hidden="true"></span>{/if}
+    {#if warn}<span class="warn" title={warn}><Icon of={IcWarn} size={12} /></span>{/if}
+    <span class="pen mid" aria-hidden="true"><Icon of={IcPencil} size={13} /></span>
+  {:else}
+    <span class="read" class:warned={!!warn} title={warn || null} {@attach fits}>
+      {#if warn}<Icon of={IcWarn} size={11} />{/if}<span class="say">{kind === 'silent' ? 'no words · ' : 'no take · read time '}</span><span class="dur"><span class="t">{secs(b.seconds)}</span><span class="pen" aria-hidden="true"><Icon of={IcPencil} size={12} /></span></span>
+    </span>
+  {/if}
 {/snippet}
 
 {#snippet picture(path: string)}
@@ -282,12 +347,29 @@
   .tip.end { left: auto; right: 0; }
   .tip { position: absolute; left: 0; bottom: calc(100% + 8px); z-index: 6; width: 260px; padding: 8px 10px; border-radius: var(--radius-l); background: var(--ink); color: var(--surface-sunken); font-size: var(--text-s); line-height: 1.45; box-shadow: var(--lift-shadow); }
   .vo { display: flex; align-items: center; justify-content: center; border-radius: var(--radius-m); background: var(--surface); overflow: hidden; }
+  .vo.said { justify-content: flex-start; }
   .vo.said { background: var(--accent-tint); }
   .vo.rec { background: var(--danger); box-shadow: inset 0 0 0 1px var(--danger); }
   .recording { width: 100%; height: 100%; }
-  .vo svg { width: 100%; height: 30px; }
+  .vo svg { height: 30px; }
   .vo path { stroke: var(--accent); stroke-width: 2; vector-effect: non-scaling-stroke; fill: none; }
-  .read { width: calc(100% - 12px); padding: 3px 0; border: 1px dashed var(--faint); border-radius: var(--radius-s); color: var(--muted); font-size: var(--text-xs); text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .read { width: calc(100% - 12px); display: flex; align-items: center; justify-content: center; gap: 3px; box-sizing: border-box; padding: 3px 0; border: 1px dashed var(--faint); border-radius: var(--radius-s); color: var(--muted); font-size: var(--text-xs); white-space: pre; overflow: hidden; }
+  /* SB-30: a box too narrow for all its words shows only the length (`fits`). */
+  .read:global(.tight) .say { display: none; }
+  .read.warned { border: 1px solid var(--flag-line); background: var(--flag-tint); color: var(--flag); }
+  .dur { position: relative; font-variant-numeric: tabular-nums; }
+  button.vo { padding: 0; cursor: pointer; font: inherit; }
+  button.vo:hover .read { border-color: var(--accent); color: var(--accent-dark); }
+  button.vo.open { box-shadow: inset 0 0 0 2px var(--accent); }
+  .wave { flex: none; display: flex; align-self: stretch; align-items: center; overflow: hidden; }
+  .wave svg { flex: none; width: 100%; }
+  .hush { flex: 1; align-self: center; margin: 0 4px 0 2px; border-top: 2px dotted var(--flag-mark); }
+  .warn { position: absolute; right: 3px; top: 50%; transform: translateY(-50%); display: inline-flex; padding: 1px; border-radius: var(--radius-s); background: var(--flag-tint); color: var(--flag-mark); }
+  /* The `row-length` helper (Kiva's pick, 2026-12-14): on hover a pencil takes the length's place, or sits on the waveform. */
+  .pen { display: none; }
+  .penned button.vo:hover .dur .t { visibility: hidden; }
+  .penned button.vo:hover .dur .pen { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: var(--accent); }
+  .penned button.vo:hover .pen.mid { position: absolute; left: 50%; top: 50%; display: flex; padding: 2px 4px; transform: translate(-50%, -50%); background: var(--accent-tint); color: var(--accent); }
   /* A video's still (#205), with a small ▶ so it reads as a clip. */
   .copying { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: var(--white-a20); }
   .copying span { display: block; height: 100%; background: var(--accent); }

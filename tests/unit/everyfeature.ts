@@ -43,7 +43,7 @@ export function readAll(lib: Lib, text: string, mineText = mine(text), theirsTex
     'the script written back': script.writeScript(script.parseScript(text)),
     'front matter': {
       title: script.frontValue(parsed.front, 'title'), status: script.frontValue(parsed.front, 'status'), authors: script.frontList(parsed.front, 'authors'),
-      credits: people.readCredits(parsed.front), speakers: people.speakers(parsed.front), shape: timeline.shapeOf(parsed.front), 'preview text': caption.captionOf(parsed.front),
+      credits: people.readCredits(parsed.front), speakers: people.speakers(parsed.front), shape: timeline.shapeOf(parsed.front), 'silent rows': timeline.stillOf(parsed.front), 'preview text': caption.captionOf(parsed.front),
       'unknown key': script.frontValue(parsed.front, 'a key the app does not know'),
     },
     'each Files line': Object.fromEntries(rows.flatMap((row, r) => row.files.map((line, i) => [`row ${r + 1}, line ${i + 1}: ${line}`, {

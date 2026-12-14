@@ -9,7 +9,7 @@ import { decoder } from './voiceexport';
 import { announce } from './news';
 import { eachAtOnce } from './atonce';
 import { subdir } from './dirs';
-import { heardWords, picks, placeholderLength, turnsIn, type Heard, type Words } from './timeline';
+import { heardWords, picks, placeholderLength, readChoices, STILL, turnsIn, type Heard, type Words } from './timeline';
 import { perRow } from './rowmemo';
 import { clipSeconds } from './cliplength.svelte';
 import type { Row } from './script';
@@ -107,6 +107,10 @@ export function wpm(take: Take, dialogue: string): number {
 // How long a take plays: cropped or whole, as set in Settings.
 export const takeLength = (take: Take): number => played(take).seconds;
 
+// The open script's length for a silent row (SB-30): its front matter's `silent rows`, set by the Editor (`stillOf`).
+// Kept as state, so the timeline, Play and the exports follow a change, as they follow the speaking speed.
+export const silent = $state({ seconds: STILL });
+
 // How long a row lasts on the timeline, in Play and in the Resolve / Premiere export: its take, or without one its
 // dialogue's read time at `wpm` words a minute. With a heard take, also when each word is said (SB-8).
 const timed = perRow(
@@ -117,7 +121,10 @@ const timed = perRow(
   },
   (row, take, from, seconds, wpm) => [row.dialogue, take, take?.words, from, seconds, wpm],
 );
-export function rowLength(takes: Record<string, Take>, wpm: number, clip: (path: string) => number | undefined = clipSeconds) {
+// SB-30: a length set by hand on the row (`lasts 4 s` in its Timeline line), kept with the row.
+export const lastsOf = perRow((row: Row) => readChoices(row.timeline).lasts, (row) => [row.timeline]);
+// What a row would last without a length set by hand: its take, its read time, or its silent length (SB-22).
+export function autoLength(takes: Record<string, Take>, wpm: number, clip: (path: string) => number | undefined = clipSeconds, still = silent.seconds) {
   const crop = cleaning.crop;
   return (row: Row) => {
     const take = takes[row.id];
@@ -125,7 +132,16 @@ export function rowLength(takes: Record<string, Take>, wpm: number, clip: (path:
     // Kept with the row (CR-3, lib/rowmemo.ts): matching a take's heard words to the line is the slow part.
     const length = timed(row, take, from, seconds, wpm);
     // No take and no dialogue: a placeholder length (SB-22), in silence.
-    return !take && !length.seconds ? { seconds: placeholderLength(row, clip), take: false } : length;
+    return !take && !length.seconds ? { seconds: placeholderLength(row, clip, still), take: false } : length;
+  };
+}
+// A length set by hand wins (SB-30): a take longer is cut at the row's end, a shorter one has silence after it.
+export function rowLength(takes: Record<string, Take>, wpm: number, clip: (path: string) => number | undefined = clipSeconds, still = silent.seconds) {
+  const auto = autoLength(takes, wpm, clip, still);
+  return (row: Row) => {
+    const length = auto(row);
+    const lasts = lastsOf(row);
+    return lasts ? { ...length, seconds: lasts } : length;
   };
 }
 

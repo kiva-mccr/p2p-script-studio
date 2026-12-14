@@ -22,3 +22,5 @@ addresses, hearing new takes for their word times, the keys (Space, Esc) and "Ba
 - Hearing is background work (PB-16): an effect tells the voice to wait while the player is on or a take is being
   recorded. In Kiva's reading it ran beside Play the whole time, and the page froze 24 times.
 - Leaving the script: the Editor stops the player and the voice, and frees the videos (`forgetVideos`).
+- SB-30: it sets `silent.seconds` (lib/voice.md) from the open script's front matter (`stillOf`), so every length
+  worked out while the script is open uses its silent row length.

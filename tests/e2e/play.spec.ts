@@ -290,3 +290,25 @@ test('with the sensors on, Play records each take starting, the gap from row to 
   expect(named('play: drift').length).toBeGreaterThan(0);
   expect(named('play: drift').every((r) => typeof r.data.drift === 'number' && r.ms === Math.abs(r.data.drift as number))).toBe(true);
 });
+
+test('a row set longer than its take plays on in silence after it; set shorter, the take is cut (SB-30)', async ({ page }) => {
+  const longer = example.replace('Timeline: clip runs', 'Timeline: clip runs, lasts 4 s');
+  // Row 1's take is about a second; set by hand to 4 s, row 1 is still playing well after the take has ended.
+  await openWithTakes(page, [1], { 'Episode 03/script.md': longer });
+  await page.getByRole('button', { name: 'Play the script' }).click();
+  await expect(playing(page).getByLabel('Dialogue, row 1')).toBeVisible();
+  const started = Date.now();
+  await page.waitForTimeout(2500); // past the take's end: the time itself is what is tested
+  await expect(playing(page).getByLabel('Dialogue, row 1')).toBeVisible();
+  await expect(playing(page).getByLabel('Dialogue, row 2')).toBeVisible({ timeout: 10000 });
+  expect(Date.now() - started).toBeGreaterThan(3000);
+});
+
+test('a row set shorter than its take moves on at its length, the rest of the take unheard (SB-30)', async ({ page }) => {
+  // Row 1 at a fifth of a second: without the cut, its take of about a second would keep it playing.
+  await openWithTakes(page, [1], { 'Episode 03/script.md': example.replace('Timeline: clip runs', 'Timeline: clip runs, lasts 0.2 s') });
+  await page.getByRole('button', { name: 'Play the script' }).click();
+  await expect(playing(page).getByLabel('Dialogue, row 2')).toBeVisible({ timeout: 10000 });
+  const clock = await page.getByRole('button', { name: 'Pause the script' }).textContent();
+  expect(clock).toMatch(/^\s*0:00 \//);
+});

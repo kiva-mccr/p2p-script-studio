@@ -9,15 +9,15 @@
   import { lift, moved, slotTo } from '../lib/lift.svelte';
   import { keys } from '../lib/keys';
   import { shows } from '../lib/opening.svelte';
-  import { sense } from '../lib/sense';
+  import { sense, sensed } from '../lib/sense';
   import { floor } from '../lib/floor';
   import { reveal } from '../lib/reveal';
   import { problem } from '../lib/problems';
   import { tick, untrack } from 'svelte';
   import { shortcuts, type Action } from '../lib/shortcuts.svelte';
-  import { dialogueWords, sectionWords, speaking } from '../lib/readtime.svelte';
+  import { dialogueWords, rowWords, sectionWords, speaking } from '../lib/readtime.svelte';
   import { clock } from '../lib/time';
-  import { emptyRow, type Block, type Script } from '../lib/script';
+  import { emptyRow, rows, type Block, type Script } from '../lib/script';
   import type { Offer } from '../lib/undo.svelte';
   import type { Act, Place } from '../lib/steps';
   import { bring } from '../lib/followrow';
@@ -32,7 +32,7 @@
   import { speakers } from '../lib/people';
   import { whoShown } from '../lib/whoshown';
   import { chosenMic } from '../lib/mic';
-  import { NotSound, TakeKept, type VoiceOver } from '../lib/voice.svelte';
+  import { autoLength, lastsOf, NotSound, TakeKept, type VoiceOver } from '../lib/voice.svelte';
   import Find from './Find.svelte';
   import { titlePieces, type TitleMark } from '../lib/find';
   import FlagIcon from './FlagIcon.svelte';
@@ -45,7 +45,7 @@
   import FoldHeads from './FoldHeads.svelte';
   import Timeline from './Timeline.svelte';
   import TimelineBar from './TimelineBar.svelte';
-  import { changeChoices, readChoices, shapeOf, withShape, type After, type Shape } from '../lib/timeline';
+  import { changeChoices, readChoices, shapeOf, withShape, withStill, type After, type Shape } from '../lib/timeline';
   import { withCaption, type Caption } from '../lib/caption';
   import { lock } from '../lib/lock.svelte';
   import Lift from './Lift.svelte';
@@ -538,6 +538,18 @@
     script.front = withShape(script.front, shape);
     onChange();
   }
+  // SB-30: the script's length for every silent row; rows set to that same length by hand go back to it.
+  // SB-30: "Use 4 s for every silent row". A row's own length is dropped only where the new default gives it the same
+  // length (a silent row of pictures), never on a row a video or On screen words make longer.
+  const setStill = sensed('write: setStill', (seconds: number) => {
+    if (lock.on) return;
+    script.front = withStill(script.front, seconds);
+    const auto = autoLength(voice.takes, speaking.wpm, undefined, seconds);
+    for (const row of rows(script)) {
+      if (lastsOf(row) === seconds && !voice.takes[row.id] && !rowWords(row) && Math.abs(auto(row).seconds - seconds) < 0.05) row.timeline = changeChoices(row, (c) => (c.lasts = null));
+    }
+    onChange();
+  });
   function setCaption(caption: Caption) {
     if (lock.on) return;
     script.front = withCaption(script.front, caption);
@@ -656,7 +668,7 @@
 </Lift>
 <!-- Put aside (TS-1), Write has no timeline: Review draws its own, and two would both follow the player. -->
 {#if shown}
-  <Timeline {script} {dir} {voice} {player} {canPlay} readOnly={lock.on} bind:selected={chosen} onTimeline={setTimeline} onFiles={setFiles} onRemoveAfter={removeAfter} onShape={setShape} onCaption={setCaption}
+  <Timeline {script} {dir} {voice} {player} {canPlay} readOnly={lock.on} bind:selected={chosen} onTimeline={setTimeline} onFiles={setFiles} onRemoveAfter={removeAfter} onShape={setShape} onCaption={setCaption} onStill={setStill}
     onShow={showRow} {onPlayFrom} {onNotice} />
 {/if}
 

@@ -10,9 +10,9 @@ import { rows, type Script } from './script';
 import { sense } from './sense';
 import { playback } from './speed.svelte';
 import { clock } from './time';
-import { pictureFiles } from './timeline';
+import { pictureFiles, stillOf } from './timeline';
 import { keepVideos } from './videokeep.svelte';
-import { takeLength, VoiceOver } from './voice.svelte';
+import { silent, takeLength, VoiceOver } from './voice.svelte';
 
 // What it reads of the script's screen, as getters (so each is followed on its own): `tab` is the Editor's mode, `clash` a clash being shown,
 // `busy` a screen over the script (the teleprompter, Credits, Export, Print), where Space and Esc are not the player's.
@@ -73,6 +73,10 @@ export class Playing {
   // Made while the screen is being set up: its effects end with the screen.
   constructor(at: Screen) {
     this.#at = at;
+    // SB-30: the script's silent row length, for every length worked out while it is open (`rowLength`).
+    $effect(() => {
+      silent.seconds = stillOf(this.#at.script?.front ?? null);
+    });
     $effect(() => {
       if (!this.can || this.voice.recording) untrack(() => this.player.stop());
     });

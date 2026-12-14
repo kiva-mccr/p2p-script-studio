@@ -10,6 +10,10 @@ again whenever the settings change. Split out of
 
 ## Rules and pitfalls
 
+- The joined voice-over is the takes back to back (its own gap, silence for a row with no take at its read time),
+  not the timeline's timing: it never had holds, placeholders or a clip's wait, and it ignores a length set by hand
+  and the silent-row default too (SB-30). Resolve / Premiere and the video carry the timeline's timing.
+
 - Made in a component's setup (by `ExportSession`): its constructor starts `$effect`s.
 - A file being made when the settings change is dropped (`stale`), so Save never gets an old one; Save waits for
   `saved`, the .mp3 or the .wav as picked.
