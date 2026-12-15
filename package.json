@@ -13,12 +13,14 @@
     "e2e": "playwright test",
     "knip": "knip",
     "imports": "depcruise src",
+    "size": "vite build && size-limit",
     "speed": "playwright test -c playwright.speed.config.ts",
     "speed:rest": "playwright test -c playwright.speedrest.config.ts",
     "speed:pictures": "playwright test -c playwright.speedpictures.config.ts"
   },
   "devDependencies": {
     "@playwright/test": "1.63.0",
+    "@size-limit/file": "14.3.0",
     "@sveltejs/vite-plugin-svelte": "^7.3.1",
     "@types/d3-selection": "3.0.14",
     "@types/d3-transition": "3.0.9",
@@ -29,6 +31,7 @@
     "magic-string": "^1.4.5",
     "onnxruntime-web": "1.22.0-dev.20250409-89f8206ba4",
     "rollup-plugin-license": "3.7.2",
+    "size-limit": "14.3.0",
     "svelte": "^5.57.3",
     "svelte-check": "^4.7.8",
     "typescript": "^6.0.3",

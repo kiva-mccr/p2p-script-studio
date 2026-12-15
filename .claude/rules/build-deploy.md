@@ -35,6 +35,11 @@ test for it when a look at the files can hold it (`tests/unit/rules.test.ts`).
   when its loop is undone, never add one); a worker never reaches a `.svelte.ts` file; the carrying library only
   through lib/carrylib.ts; the app never imports tests/, scripts/ or src/box. A new "only X may import Y" rule goes
   there, not in a regex in rules.test.ts: it follows the real imports, through `.svelte` files too.
+- Size ceilings (LK-2): `tests/unit/sizes.test.ts` holds every code file under 400 lines or under its own number
+  there (its length on 2026-12-15 plus a tenth), and a number comes down when its file shrinks by a quarter.
+  `npm run size` (size-limit, `.size-limit.json`) builds the app and holds the start-up download (index.html, the
+  first script, the styles; brotlied) under 510 kB: 464 kB on 2026-12-15. To pass either, split the file or load
+  the new part lazily (`import()`); raise a number only on purpose, in the same pull request, with the reason.
 
 - Every job runs on `ubuntu-24.04`, never `ubuntu-latest` (`supplychain.test.ts`): ubuntu-latest began landing on
   26.04, where `playwright install --with-deps` fails on missing font packages (the speed check on PR 568,

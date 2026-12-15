@@ -1,0 +1,49 @@
+import { readdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { expect, it } from 'vitest';
+
+// Size ceilings (LK-2, .claude/rules/build-deploy.md): a code file grows a little at every step and nobody sees the
+// day it became too long to read. A file stays under ROOM lines, or under its own number here: its length on
+// 2026-12-15 plus a tenth. A pull request that has to pass one raises the number on purpose, in its own diff, and
+// says why (or splits the file, as RL-3 did the timeline). The start-up download has its ceiling in .size-limit.json.
+const ROOM = 400;
+const CEILINGS: Record<string, number> = {
+  'src/screens/Editor.svelte': 1040,
+  'src/screens/EditClip.svelte': 950,
+  'src/screens/Write.svelte': 800,
+  'src/screens/History.svelte': 780,
+  'src/screens/FilesCell.svelte': 780,
+  'src/lib/saving.svelte.ts': 770,
+  'src/lib/timeline.ts': 730,
+  'src/lib/video.ts': 680,
+  'src/lib/voice.svelte.ts': 620,
+  'src/lib/history.ts': 620,
+  'src/lib/shotstage.ts': 570,
+  'src/screens/Feedback.svelte': 550,
+  'src/screens/WriteRow.svelte': 540,
+  'src/screens/TimelineTracks.svelte': 540,
+  'src/screens/SharedFiles.svelte': 530,
+  'src/lib/livemd.ts': 530,
+  'src/screens/Tour.svelte': 510,
+  'src/screens/Review.svelte': 480,
+  'src/screens/TextField.svelte': 480,
+  'src/screens/Header.svelte': 460,
+  'src/screens/Assets.svelte': 450,
+  'src/screens/ReviewComments.svelte': 450,
+};
+
+function walk(dir: string): string[] {
+  return readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(join(dir, e.name)) : [join(dir, e.name)]));
+}
+const lines = new Map(walk('src').map((f) => f.replaceAll('\\', '/')).filter((f) => /\.(ts|svelte)$/.test(f) && !f.endsWith('.d.ts'))
+  .map((f) => [f, readFileSync(f, 'utf8').split('\n').length - 1]));
+
+it(`no code file grows past its ceiling: ${ROOM} lines, or its own number in this file`, () => {
+  const over = [...lines].filter(([f, n]) => n > (CEILINGS[f] ?? ROOM)).map(([f, n]) => `${f}: ${n} lines, ceiling ${CEILINGS[f] ?? ROOM}`);
+  expect(over, 'Split the file, or raise its number in tests/unit/sizes.test.ts on purpose and say why in the pull request').toEqual([]);
+});
+
+it('a ceiling comes down with its file: no number is left far above a file that shrank, or for one that is gone', () => {
+  const slack = Object.entries(CEILINGS).filter(([f, top]) => (lines.get(f) ?? 0) < top * 0.75 || top <= ROOM).map(([f, top]) => `${f}: ${lines.get(f) ?? 'gone'} lines, ceiling ${top}`);
+  expect(slack, 'Lower the number to the file’s length plus a tenth, or take its line out once it is under the shared ceiling').toEqual([]);
+});
