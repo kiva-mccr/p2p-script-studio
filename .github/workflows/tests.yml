@@ -57,7 +57,8 @@ jobs:
       - run: npm run knip
       # Import rules (LK-1, .dependency-cruiser.cjs): lib never imports a screen, no new import loop, and the like.
       - run: npm run imports
-      - run: npm test
+      # The unit tests, with the test floor (LK-3, vite.config.ts): a core file's share of lines tested can't drop.
+      - run: npm run floor
       # The start-up download's ceiling (LK-2, .size-limit.json): the page, its first script and its styles, brotlied.
       - run: npm run size
 

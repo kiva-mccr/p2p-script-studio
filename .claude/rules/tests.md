@@ -74,6 +74,9 @@ look at the files can hold it (`tests/unit/rules.test.ts`).
 - Routing the site's files to 404 also fails the lazy chunks still on their way (PixiJS's `browserAll`, `init`), and
   each failure rightly asks for a new version: a test that counts those checks 404s only the entry
   (`/assets/index-`), not every file (newversion.spec, 2 in 16 under load, KP-26).
+- The test floor (LK-3): Tests runs `npm run floor` (the unit tests with coverage). Twelve core `lib` files and
+  `lib` as a whole have a floor in vite.config.ts (`coverage.thresholds`, lines): new code in one of them needs a
+  unit test, or the check fails naming the file. Raise a floor when a file's share rises; never lower one to pass.
 
 ## Docs to read first (for Claude)
 - Playwright (the app pins @playwright/test 1.63.0): https://playwright.dev/docs/intro and
