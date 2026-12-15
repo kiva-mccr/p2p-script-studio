@@ -25,8 +25,9 @@ describe('stretch (AU-15: faster or slower at the same pitch)', () => {
   });
   // A clip's speed is uncapped (2026-12-14): its sound in the export is stretched far past 4× and under 0.25× too.
   it.each([0.05, 40])('at %s× (a clip past the old limits) it lasts 1/rate as long', (rate) => {
-    const [out] = stretch([tone(220, 4)], RATE, rate);
-    expect(out.length).toBe(Math.round((RATE * 4) / rate));
+    // One second of sound, not four: at 0.05× four took 4.7 s with the test floor's coverage on, against Vitest's 5 s (LK-3).
+    const [out] = stretch([tone(220, 1)], RATE, rate);
+    expect(out.length).toBe(Math.round(RATE / rate));
     expect(out.every(Number.isFinite)).toBe(true);
   });
   it('at 1× it is a copy', () => {
