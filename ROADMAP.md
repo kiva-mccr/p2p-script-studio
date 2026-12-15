@@ -3648,8 +3648,12 @@ mutation testing (Stryker: too slow for every pull request), ESLint for import r
   added to); a worker never reaches a `.svelte.ts` file and the carrying library comes only through lib/carrylib.ts
   (both moved from regexes in rules.test.ts: the tool follows real imports, through `.svelte` files too); the app
   never imports tests/, scripts/ or src/box. Six rules, each seen to fail on a break made on purpose; 5 s in Tests.
-- [ ] **LK-2** Size ceilings: no code file grows past today's size plus 10% unless the pull request raises its number
-  on purpose (Editor.svelte is 938 lines), and a budget for the start-up download (size-limit, MIT).
+- [x] **LK-2** Size ceilings. A code file stays under 400 lines, or under its own number in tests/unit/sizes.test.ts
+  (22 files are over today; each gets its length on 2026-12-15 plus a tenth, Editor.svelte 938 → 1,040), and a number
+  comes down when its file shrinks by a quarter. The start-up download (index.html, the first script, the styles;
+  brotlied) stays under 510 kB: 464 kB today (`npm run size`, .size-limit.json; size-limit 14.3.0 with its file
+  plugin, MIT; the file lengths are a few lines of our own test, since no library holds a ceiling per file without a
+  linter). A pull request that must pass one raises the number in its own diff and says why. Both seen to fail on purpose.
 - [ ] **LK-3** A test floor that only goes up: each core file (the script format, saving, History, the timeline)
   keeps at least today's share of lines reached by the unit tests (@vitest/coverage-v8, MIT).
 - [ ] **LK-4** More locked pictures: the timeline's states, windows on top of each other and the Edit clip window (the

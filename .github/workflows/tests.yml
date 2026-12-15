@@ -58,6 +58,8 @@ jobs:
       # Import rules (LK-1, .dependency-cruiser.cjs): lib never imports a screen, no new import loop, and the like.
       - run: npm run imports
       - run: npm test
+      # The start-up download's ceiling (LK-2, .size-limit.json): the page, its first script and its styles, brotlied.
+      - run: npm run size
 
   e2e:
     needs: changes
