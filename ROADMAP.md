@@ -3636,6 +3636,25 @@ and the big files (Editor.svelte 844 lines; splitting saves no lines).
 - [ ] **SM-6** ROADMAP.md is 368 kB: 348 ticked steps, 43 open. Ticked phases move to docs/roadmap-done.md (IDs kept,
   searchable), Decisions and everything open stay here. Small, text only. Every session reads less. Risk: low. Opus.
 
+### Locked against getting worse (asked by the user, 2026-12-15: "we need to lock off more parts of the codebase to prevent degradation"; the user's picks: automatic guards only, no approval gates; all four, safest first)
+
+Guards in the required `test` check, so a later change can't quietly make a finished part worse. No app code changes.
+Each guard is shown to fail on a break made on purpose. Left out: stricter type settings (1,630 errors to fix first),
+mutation testing (Stryker: too slow for every pull request), ESLint for import rules alone (a whole linter for one job).
+
+- [x] **LK-1** Import rules (`npm run imports`, `.dependency-cruiser.cjs`; dependency-cruiser 18.9.1, MIT, picked over
+  ESLint with eslint-plugin-boundaries, which needs a linter the app doesn't have, and madge, last released 2024):
+  `lib` never imports a screen; no new import loop (History's known loop of three files is named, to be undone, never
+  added to); a worker never reaches a `.svelte.ts` file and the carrying library comes only through lib/carrylib.ts
+  (both moved from regexes in rules.test.ts: the tool follows real imports, through `.svelte` files too); the app
+  never imports tests/, scripts/ or src/box. Six rules, each seen to fail on a break made on purpose; 5 s in Tests.
+- [ ] **LK-2** Size ceilings: no code file grows past today's size plus 10% unless the pull request raises its number
+  on purpose (Editor.svelte is 938 lines), and a budget for the start-up download (size-limit, MIT).
+- [ ] **LK-3** A test floor that only goes up: each core file (the script format, saving, History, the timeline)
+  keeps at least today's share of lines reached by the unit tests (@vitest/coverage-v8, MIT).
+- [ ] **LK-4** More locked pictures: the timeline's states, windows on top of each other and the Edit clip window (the
+  areas that slipped lately), as small region pictures beside tests/screens/.
+
 ### Queued for the user's Go (2026-12-11 evening; plans in the project files, queue-work/plans-2026-12-11.md)
 
 New IDs for picks that had none; the others keep theirs (KP-1, RL-3a, CR-12, AR-7e, PB-23, PB-24, KP-11, AR-8, AS-6).

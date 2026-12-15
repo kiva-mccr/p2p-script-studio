@@ -26,7 +26,7 @@ the new name).
 
 ## Run and test
 - Svelte 5 + TypeScript, built with Vite. `npm ci`, `npm run dev`.
-- `npm run check` (types), `npm run knip` (dead code), `npm test` (Vitest, `tests/unit/`), `npm run e2e`
+- `npm run check` (types), `npm run knip` (dead code), `npm run imports` (import rules), `npm test` (Vitest, `tests/unit/`), `npm run e2e`
   (Playwright, `tests/e2e/`, builds and serves the app itself). For a text-only change, run only the tests that
   cover it.
 - `noUnusedLocals` is on: an unused import or variable fails `npm run check`.

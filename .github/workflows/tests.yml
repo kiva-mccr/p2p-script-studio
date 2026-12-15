@@ -55,6 +55,8 @@ jobs:
       - run: npm run check
       # Dead code (knip.jsonc): a file nothing imports, an export nothing uses or a package used but not listed fails.
       - run: npm run knip
+      # Import rules (LK-1, .dependency-cruiser.cjs): lib never imports a screen, no new import loop, and the like.
+      - run: npm run imports
       - run: npm test
 
   e2e:
