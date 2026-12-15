@@ -56,6 +56,10 @@ export default defineConfig(({ mode }) => {
     worker: { plugins: () => [licencesWorker()] }, // the licences list (LI-1) sees what each worker bundles
     test: {
       include: ['tests/unit/**/*.test.ts'],
+      // Counting the lines reached (the floor, below) slows the heavy tests two to three times on GitHub's runner:
+      // rowspan and layoutmemo, which try hundreds of made-up scripts, passed Vitest's 5 s alone and took 5.1 and 5.8 s
+      // with it (PR 775). A ceiling for a test that hangs, not a wait: a test still ends when its work does.
+      testTimeout: 20_000,
       // The test floor (LK-3, .claude/rules/tests.md): `npm run floor` (Tests runs it) fails when the unit tests reach a
       // smaller share of a core file's lines than its number here: the share on 2026-12-15, rounded down. A floor only
       // goes up: raise it when a file's share rises; a pull request that lowers one says why. Not the browser tests'
