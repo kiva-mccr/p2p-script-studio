@@ -3654,8 +3654,14 @@ mutation testing (Stryker: too slow for every pull request), ESLint for import r
   brotlied) stays under 510 kB: 464 kB today (`npm run size`, .size-limit.json; size-limit 14.3.0 with its file
   plugin, MIT; the file lengths are a few lines of our own test, since no library holds a ceiling per file without a
   linter). A pull request that must pass one raises the number in its own diff and says why. Both seen to fail on purpose.
-- [ ] **LK-3** A test floor that only goes up: each core file (the script format, saving, History, the timeline)
-  keeps at least today's share of lines reached by the unit tests (@vitest/coverage-v8, MIT).
+- [x] **LK-3** A test floor (`npm run floor`, the unit tests with Vitest's own coverage, @vitest/coverage-v8, MIT;
+  floors in vite.config.ts). Twelve core files keep at least the share of their lines the unit tests reach on
+  2026-12-15: the script format (script.ts 99%, version.ts and exported.ts 100%), History (history.ts 96%, chapters,
+  joining and merge 100%, comments 89%), the timeline (timeline.ts 100%), saving and the folder (changefiles 80%,
+  folder 58%, saving 55%: mostly held by the browser tests), and all of `lib` together 54% (55.4% today). A floor
+  only goes up; a pull request that lowers one says why. Seen to fail with merge's tests taken away (95% under 100%).
+  Found on the way, not built: the unit tests reach none of 61 `lib` files (shotstage, most of video and voice:
+  playback is held by the browser tests and playguard instead).
 - [ ] **LK-4** More locked pictures: the timeline's states, windows on top of each other and the Edit clip window (the
   areas that slipped lately), as small region pictures beside tests/screens/.
 

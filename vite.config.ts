@@ -54,6 +54,32 @@ export default defineConfig(({ mode }) => {
     plugins: [titled(), marks(), svelte(), csp(), sri(), box(), ...licences(), licencesModule(false)], // marks: each element names its .svelte file, for feedback (AP-48)
     define,
     worker: { plugins: () => [licencesWorker()] }, // the licences list (LI-1) sees what each worker bundles
-    test: { include: ['tests/unit/**/*.test.ts'] },
+    test: {
+      include: ['tests/unit/**/*.test.ts'],
+      // The test floor (LK-3, .claude/rules/tests.md): `npm run floor` (Tests runs it) fails when the unit tests reach a
+      // smaller share of a core file's lines than its number here: the share on 2026-12-15, rounded down. A floor only
+      // goes up: raise it when a file's share rises; a pull request that lowers one says why. Not the browser tests'
+      // reach (saving and the folder are mostly tested there), only what the quick tests hold.
+      coverage: {
+        provider: 'v8',
+        include: ['src/lib/**/*.ts'],
+        reporter: ['text-summary'],
+        thresholds: {
+          lines: 54, // all of src/lib together: 55.4
+          'src/lib/script.ts': { lines: 99 },
+          'src/lib/version.ts': { lines: 100 },
+          'src/lib/exported.ts': { lines: 100 },
+          'src/lib/history.ts': { lines: 96 },
+          'src/lib/chapters.ts': { lines: 100 },
+          'src/lib/joining.ts': { lines: 100 },
+          'src/lib/merge.ts': { lines: 100 },
+          'src/lib/comments.ts': { lines: 89 },
+          'src/lib/timeline.ts': { lines: 100 },
+          'src/lib/changefiles.ts': { lines: 80 },
+          'src/lib/folder.ts': { lines: 58 },
+          'src/lib/saving.svelte.ts': { lines: 55 },
+        },
+      },
+    },
   };
 });
