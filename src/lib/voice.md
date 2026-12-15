@@ -13,6 +13,8 @@ id as state, with start, stop, current, remove and load), `readTakes` (a folder'
   played part or the speed changes; a take's `words` are replaced, never changed in place.
 - Undo (UX-1, UX-2): `hold` reads a take's sound into memory (a `Held`) before it is deleted or recorded over;
   `putBack` writes those bytes and the JSON back. Write holds the old take just before `stop` writes the new one.
+  `stop` and `useFile` resolve with the new take as written (a `Held`), never read back from the folder: the row
+  shows the take the moment it is written, and Undo must be ready by then (KP-43).
 - `readTakes` reads the take files eight at a time (PF-10, `lib/atonce.ts`).
 - `fitTurns` (AS-20) gives a row's tiles and Edit window each clip's turn as the timeline lays it out (`rowLength`,
   then `turnsIn`), and what decides it, for a clip fitted to its row (lib/clipedit.md).

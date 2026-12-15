@@ -3549,7 +3549,8 @@ Found by a code audit (2026-12-12, PRs 666 to 697 read against their notes; noth
   0.5 s and ran 0.4 s behind the clock all row ("play: drift" -398 ms; every later row 0 to 14 ms), so PB-15 came
   back there; the 4K clip started 2.3 s behind its row and was put back ("video: resync" 2267 ms), its cut changed
   nothing for 1 s, and it stood 350 ms once.
-- [ ] **KP-43** (seen 2026-12-14 on PR 760's CI, not built) tests/e2e/voice.spec.ts:107, a double click on Stop (KP-27),
+- [x] **KP-43** Done 2026-12-15: `stop` and `useFile` hand Write the take as written, so its Undo is offered the
+  moment the row shows it, with no read back (a new test slows the folder's reads; 80/80 under load). Was: (seen 2026-12-14 on PR 760's CI) tests/e2e/voice.spec.ts:107, a double click on Stop (KP-27),
   fails about 3 runs in 20 on main under load (`--repeat-each=20 --workers=8`): "Record row 1 again" shows before
   Write's `newTake` has read the take back (`voice.hold`) and registered its Undo, so a quick Ctrl+Z finds nothing to
   undo. The same gap is real for a person pressing Ctrl+Z at once. Find the root cause, no retries (rules/tests.md).

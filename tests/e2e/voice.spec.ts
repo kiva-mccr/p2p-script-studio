@@ -119,6 +119,22 @@ test('a double click on Stop saves the take once, and the row is free again (KP-
   await expect(page.getByRole('button', { name: 'Record row 1', exact: true })).toBeVisible(); // undone, not back
 });
 
+test('Ctrl+Z as soon as a new take shows undoes it, however slow the folder (KP-43)', async ({ page }) => {
+  await openExample(page);
+  // Sound read slowly, as from a busy shared drive: Undo once waited on reading the new take back, after it showed.
+  await page.evaluate(() => {
+    const read = Blob.prototype.arrayBuffer;
+    Blob.prototype.arrayBuffer = function () {
+      return read.call(this).then((data) => new Promise((done) => setTimeout(() => done(data), 300)));
+    };
+  });
+  await page.getByRole('button', { name: 'Record row 1', exact: true }).click();
+  await page.getByRole('button', { name: 'Stop recording row 1' }).click();
+  await expect(page.getByRole('button', { name: 'Record row 1 again' })).toBeVisible();
+  await page.keyboard.press('Control+z');
+  await expect(page.getByRole('button', { name: 'Record row 1', exact: true })).toBeVisible();
+});
+
 test('Esc during the cue after Stop keeps the take: Stop came first (KP-27)', async ({ page }) => {
   await openExample(page);
   await oneStop(page);
