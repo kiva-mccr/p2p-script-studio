@@ -77,6 +77,9 @@ look at the files can hold it (`tests/unit/rules.test.ts`).
 - The test floor (LK-3): Tests runs `npm run floor` (the unit tests with coverage). Twelve core `lib` files and
   `lib` as a whole have a floor in vite.config.ts (`coverage.thresholds`, lines): new code in one of them needs a
   unit test, or the check fails naming the file. Raise a floor when a file's share rises; never lower one to pass.
+- A picture of the whole page (`toHaveScreenshot`) first puts the page at its top and waits for `still`: where the
+  page rests under the timeline differed by a few pixels one run in 30 (lockedlooks.spec, LK-4). No real video in a
+  locked picture: use flat-coloured pictures (`bmp`).
 
 ## Docs to read first (for Claude)
 - Playwright (the app pins @playwright/test 1.63.0): https://playwright.dev/docs/intro and
