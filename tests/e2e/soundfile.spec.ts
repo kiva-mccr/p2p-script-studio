@@ -61,6 +61,17 @@ test('a sound file over a take can be undone to keep the old one; a file that is
   await page.getByRole('button', { name: 'Undo, keep the old take' }).click();
   await expect(page.locator('.take .about')).toContainText('from first.wav');
   await expect.poll(async () => JSON.parse(await readFile(page, 'Episode 03/voice/row-p8x2m.json')).file).toBe('first.wav');
+  // Redo writes back the new take as it was picked (KP-43: kept in memory, never read back from the folder).
+  await page.keyboard.press('Control+y');
+  await expect(page.locator('.take .about')).toContainText('from second.wav');
+  await expect.poll(async () => JSON.parse(await readFile(page, 'Episode 03/voice/row-p8x2m.json')).file).toBe('second.wav');
+  const bytes = await page.evaluate(async () => {
+    const dir = await (await (await (await navigator.storage.getDirectory()).getDirectoryHandle('Video Scripts')).getDirectoryHandle('Episode 03')).getDirectoryHandle('voice');
+    return [...new Uint8Array(await (await (await dir.getFileHandle('row-p8x2m.webm')).getFile()).arrayBuffer())];
+  });
+  expect(Buffer.from(bytes).equals(wav(0.5, 2))).toBe(true);
+  await page.keyboard.press('Control+z');
+  await expect(page.locator('.take .about')).toContainText('from first.wav');
 
   await pick('notes.wav', Buffer.from('not a sound at all'));
   await expect(page.getByRole('alert')).toContainText("notes.wav couldn't be read as sound. Use a .wav, .mp3, .m4a or .webm file.");

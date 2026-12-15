@@ -3554,6 +3554,13 @@ Found by a code audit (2026-12-12, PRs 666 to 697 read against their notes; noth
   fails about 3 runs in 20 on main under load (`--repeat-each=20 --workers=8`): "Record row 1 again" shows before
   Write's `newTake` has read the take back (`voice.hold`) and registered its Undo, so a quick Ctrl+Z finds nothing to
   undo. The same gap is real for a person pressing Ctrl+Z at once. Find the root cause, no retries (rules/tests.md).
+- [ ] **KP-45** (found in KP-43's review, 2026-12-15, not built) Stop on a row that already has a take reads the old
+  take's sound for Undo (`voice.hold` in Write's `newTake`) before it stops the recorder: on a slow shared drive the
+  mic keeps recording through that read, so the take runs long and Stop looks slow. Stop first, then hold the old take.
+- [ ] **KP-46** (found in KP-43's review, not built) Two new takes on one row in quick succession (a recording, then a
+  sound file before it is written): the second's Undo holds the take before the first, so Undo skips the first.
+  Also `useFile` doesn't check `#gone` as `stop` does, so a file queued behind a save is written after a delete or
+  Undo on that row. Narrow timing on a slow drive; hold after the row's queued saves.
 - [x] **KP-44** Done 2026-12-14 (the user's report: the timeline's View "gets longer on cuts and flickers back"; their
   pick A): "Loading videos for smooth playing" showed while any clip was being copied into memory, and a copy from this
   computer takes about 13 ms, so at each cut it flashed in beside View for a frame and View, zoom and Fold jumped left
