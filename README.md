@@ -1,6 +1,6 @@
 # Script Studio: steps, what shipped, and the numbers
 
-Written on every merge to main (newest: PR 771, 2026-12-15). The numbers are in [tally.csv](tally.csv) (the app's size) and [index.csv](index.csv) (the speed session).
+Written on every merge to main (newest: PR 774, 2026-12-15). The numbers are in [tally.csv](tally.csv) (the app's size) and [index.csv](index.csv) (the speed session).
 
 ## Steps
 
@@ -34,6 +34,7 @@ A step drops off once a merged PR names its ID.
 
 ## Merged
 
+- 2026-12-15 · [PR 774](https://github.com/kiva-mccr/p2p-script-studio/pull/774): Offer a new take's Undo the moment it shows (KP-43)
 - 2026-12-15 · [PR 771](https://github.com/kiva-mccr/p2p-script-studio/pull/771): LK-1: import rules held by dependency-cruiser in Tests
 - 2026-12-14 · [PR 770](https://github.com/kiva-mccr/p2p-script-studio/pull/770): KP-44: "Loading videos" shows only after half a second, so View no longer jumps at cuts
 - 2026-12-14 · [PR 767](https://github.com/kiva-mccr/p2p-script-studio/pull/767): PW-1: the page stays still behind an open window
@@ -73,7 +74,6 @@ A step drops off once a merged PR names its ID.
 - 2026-12-13 · [PR 721](https://github.com/kiva-mccr/p2p-script-studio/pull/721): UI-4: the speaker joins the dialogue
 - 2026-12-13 · [PR 722](https://github.com/kiva-mccr/p2p-script-studio/pull/722): SM-4: one way to write a size, in lib/time.ts, on every screen
 - 2026-12-13 · [PR 720](https://github.com/kiva-mccr/p2p-script-studio/pull/720): SM-2: word lining-up by jsdiff (History's Join and the heard words)
-- 2026-12-13 · [PR 719](https://github.com/kiva-mccr/p2p-script-studio/pull/719): SM-1: the voice-over's .mp3 by Mediabunny's own MP3 encoder (wasm-media-encoders had no release since 2024)
 
 ## The app's size
 

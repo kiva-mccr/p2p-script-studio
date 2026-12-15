@@ -134,3 +134,4 @@ date,commit,pr,files,lines,functions,tokens_k,sensors,title
 2026-12-14,9d675d7,767,427,39614,7050,909,101,"PW-1: the page stays still behind an open window"
 2026-12-14,ff23aa3,770,430,39692,7066,912,101,"KP-44: ""Loading videos"" shows only after half a second, so View no longer jumps at cuts"
 2026-12-15,1c6740d,771,430,39692,7066,912,101,"LK-1: import rules held by dependency-cruiser in Tests"
+2026-12-15,41a0817,774,430,39694,7066,913,101,"Offer a new take's Undo the moment it shows (KP-43)"
