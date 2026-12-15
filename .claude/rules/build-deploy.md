@@ -30,6 +30,11 @@ test for it when a look at the files can hold it (`tests/unit/rules.test.ts`).
   the main ruleset requires the `test` check (merge only through a PR, no force-push or deletion).
 - Tests (about 4 minutes): types and unit tests on one machine, the browser tests over 4 (`--shard`, 2 at a time each),
   and `test` passes when all have. A PR of only `.md` files outside `docs/example/` and `tests/` skips the browser tests.
+- Import rules (LK-1): `npm run imports` (dependency-cruiser, `.dependency-cruiser.cjs`) runs in Tests' unit job. `lib`
+  never imports a screen; no new import loop (the three files of History's known loop are named there: take one out
+  when its loop is undone, never add one); a worker never reaches a `.svelte.ts` file; the carrying library only
+  through lib/carrylib.ts; the app never imports tests/, scripts/ or src/box. A new "only X may import Y" rule goes
+  there, not in a regex in rules.test.ts: it follows the real imports, through `.svelte` files too.
 
 - Every job runs on `ubuntu-24.04`, never `ubuntu-latest` (`supplychain.test.ts`): ubuntu-latest began landing on
   26.04, where `playwright install --with-deps` fails on missing font packages (the speed check on PR 568,

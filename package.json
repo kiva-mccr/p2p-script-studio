@@ -12,6 +12,7 @@
     "test": "vitest run",
     "e2e": "playwright test",
     "knip": "knip",
+    "imports": "depcruise src",
     "speed": "playwright test -c playwright.speed.config.ts",
     "speed:rest": "playwright test -c playwright.speedrest.config.ts",
     "speed:pictures": "playwright test -c playwright.speedpictures.config.ts"
@@ -23,6 +24,7 @@
     "@types/d3-transition": "3.0.9",
     "@types/d3-zoom": "3.0.9",
     "@types/node": "^22.20.5",
+    "dependency-cruiser": "18.9.1",
     "knip": "^6.54.0",
     "magic-string": "^1.4.5",
     "onnxruntime-web": "1.22.0-dev.20250409-89f8206ba4",

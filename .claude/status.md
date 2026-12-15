@@ -45,6 +45,8 @@ history is in git (`git log -- .claude/status.md`).
 - HI-9 is done (delete a version or branch with nothing of its own yet, with Undo; the user's ask 2026-12-14).
 - AS-22 is done (an inset track of clips, picture-in-picture, the user's picks 2026-12-14: its own track, four corners
   and S / M / L, sound off). AS-23 (drag the box freely) waits to be ranked.
+- Locked against getting worse (the user's go, 2026-12-15: automatic guards only, all four): LK-1 (import rules,
+  `npm run imports`) is done; LK-2 (size ceilings), LK-3 (a test floor), LK-4 (more locked pictures) follow, one PR each.
 - AS-12b is done (the collage line's join button is one chain, open or closed, held square; the user's pick, 2026-12-14).
 
 ## Next

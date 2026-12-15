@@ -81,19 +81,6 @@ describe('standing rules', () => {
     expect(using(/AudioWorklet|audioWorklet/)).toEqual([]);
   });
 
-  it('a worker never imports a .svelte.ts file, even through another: $state is not defined there (lib/wav.md)', () => {
-    const reached = (file: string, seen = new Set<string>()): Set<string> => {
-      for (const [, path] of bare(text.get(file) ?? '').matchAll(/^import (?!type )[^;]*?from '(\.[^']+)'/gm)) {
-        const next = join(file, '..', path).replaceAll('\\', '/') + (path.endsWith('.ts') ? '' : '.ts');
-        if (!seen.has(next)) (seen.add(next), reached(next, seen));
-      }
-      return seen;
-    };
-    const workers = code.filter((f) => f.endsWith('.worker.ts'));
-    expect(workers.length).toBeGreaterThan(2);
-    expect(workers.flatMap((w) => [...reached(w)].filter((f) => f.endsWith('.svelte.ts')).map((f) => `${w} > ${f}`))).toEqual([]);
-  });
-
   it('a worker is made the one way the sealed file can build in (lib/sealed.md)', () => {
     const made = /new Worker\(/g;
     const right = /new Worker\(new URL\('\.\/[\w.]+\.worker\.ts', import\.meta\.url\), \{ type: 'module' \}\)/g;
@@ -177,8 +164,16 @@ describe('standing rules', () => {
     const glyph = /<(?:button|span)\b[^>]*>\s*(?:[×✕−+↑↓‹›▾▸▶✓⠿⋯?]|\{[^}]*'[×✕−↑↓‹›▾▸▶✓⠿⋯]'[^}]*\})\s*<\/(?:button|span)>/;
     expect(code.filter((f) => f.startsWith('src/screens/')).filter((f) => glyph.test(bare(text.get(f)!)))).toEqual([]);
   });
-  it('the carrying library is imported only by lib/carrylib.ts, so the start never holds it (screens.md, AR-7e)', () => {
-    expect(using(/import\s+(?!type\b)[^;]*from\s+'@dnd-kit\//, ['src/lib/carrylib.ts'])).toEqual([]);
+  it('the import rules are held by dependency-cruiser, and Tests runs them (LK-1, rules/build-deploy.md)', () => {
+    // Which file may import which (a worker and .svelte.ts, the carrying library, lib and screens, import loops) is in
+    // .dependency-cruiser.cjs, not here: it follows the real imports, through .svelte files too.
+    const rules = readFileSync('.dependency-cruiser.cjs', 'utf8');
+    for (const name of ['lib-never-imports-a-screen', 'no-new-import-loop', 'worker-never-reaches-svelte-state', 'carrying-library-only-through-carrylib']) {
+      expect(rules).toContain(`name: '${name}'`);
+    }
+    expect(rules.match(/severity: '(\w+)'/g)!.every((s) => s === "severity: 'error'")).toBe(true);
+    expect(JSON.parse(readFileSync('package.json', 'utf8')).scripts.imports).toBe('depcruise src');
+    expect(readFileSync('.github/workflows/tests.yml', 'utf8')).toContain('- run: npm run imports');
   });
 
   it('a fixed wait in an e2e test says why: a wait on what it waits for comes first (rules/tests.md, AR-9)', () => {
