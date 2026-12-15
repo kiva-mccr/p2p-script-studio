@@ -481,3 +481,5 @@ drive (SMB) rather than OneDrive: where a line says "real OneDrive", read "the r
   preview kept clear of side panels, seen only in test Chromium at 1280 × 800. Unseen in real Edge on the work PC, on a
   very narrow window with both sides open (the preview's room can shrink to its smallest), and with the Feedback
   panel open over a window.
+- KP-43 (2026-12-15): Ctrl+Z straight after a take shows was seen to undo it only with slow reads simulated in test
+  Chromium; unseen on the real shared drive in Edge on Windows.
