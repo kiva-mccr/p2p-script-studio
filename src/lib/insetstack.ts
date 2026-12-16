@@ -21,7 +21,7 @@ export const playsHigh = (i: Pick<Inset, 'corner' | 'size' | 'box'>): boolean =>
 
 // The script's stack: its lines (bottom first, as `placeOrder`), and for each place its line, its band and its step in
 // the band (0 nearest the tile's edge; steps go round after `STEPS`, so a crowded band never runs off the tile).
-export type StackLine = { key: string; words: string };
+export type StackLine = { key: string; words: string; place: Pick<Inset, 'corner' | 'size' | 'box'> };
 export type StackPlace = { line: number; high: boolean; step: number };
 const STEPS = 3;
 export function stackOf(insets: InsetClip[]): { lines: StackLine[]; places: Map<string, StackPlace> } {
@@ -33,7 +33,50 @@ export function stackOf(insets: InsetClip[]): { lines: StackLine[]; places: Map<
     const c = first.get(key)!;
     const high = playsHigh(c);
     places.set(key, { line, high, step: inBand[high ? 'high' : 'low']++ % STEPS });
-    return { key, words: placeWords(c) };
+    return { key, words: placeWords(c), place: { corner: c.corner, size: c.size, ...(c.box ? { box: c.box } : {}) } };
   });
   return { lines, places };
+}
+
+// AS-29 (Kiva's picks 2026-12-16): no two clips overlap in one line. Where a clip `seconds` long would start at
+// `start` in a line holding `others`, the nearest start from which it fits in a free gap (the last gap has no end: the
+// tracks keep a clip before the script's end), or null when no gap is long enough (then nothing changes).
+type Span = { start: number; seconds: number };
+const NUDGE = 1e-6;
+export function fitIn(others: Span[], start: number, seconds: number): number | null {
+  const sorted = [...others].sort((a, b) => a.start - b.start);
+  const gaps: [number, number][] = [];
+  let from = 0;
+  for (const o of sorted) {
+    gaps.push([from, o.start]);
+    from = Math.max(from, o.start + o.seconds);
+  }
+  gaps.push([from, Infinity]);
+  let best: number | null = null;
+  for (const [a, b] of gaps) {
+    if (b - a < seconds - NUDGE) continue;
+    const at = Math.max(a, Math.min(start, b - seconds));
+    if (best === null || Math.abs(at - start) < Math.abs(best - start)) best = at;
+  }
+  return best;
+}
+
+// How far a clip's ends may be trimmed in its line (AS-29): its start no earlier than the end of the clip before it
+// (or 0), its end no later than the start of the clip after it (or `end`).
+export function trimRoom(others: Span[], clip: Span, end: number): { min: number; max: number } {
+  const stop = clip.start + clip.seconds;
+  let min = 0, max = end;
+  for (const o of others) {
+    if (o.start + o.seconds <= clip.start + NUDGE) min = Math.max(min, o.start + o.seconds);
+    else if (o.start >= stop - NUDGE) max = Math.min(max, o.start);
+  }
+  return { min, max: Math.max(max, stop) };
+}
+
+// The clips on show at `t` (the "Now at the playhead" badge, AS-29): one per place, the later where two in one place
+// overlap (as lib/onscreen.ts `insetsAt`), front first (the last place in `placeOrder` is drawn on top).
+export function showingAt(insets: InsetClip[], t: number): InsetClip[] {
+  const on = new Map<string, InsetClip>();
+  for (const c of insets) if (c.start <= t + NUDGE && t < c.start + c.seconds - NUDGE) on.set(placeKey(c), c);
+  return placeOrder(insets).flatMap((key) => on.get(key) ?? []).reverse();
 }

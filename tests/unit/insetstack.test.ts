@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { placeWords, playsHigh, stackOf } from '../../src/lib/insetstack';
+import { fitIn, placeWords, playsHigh, showingAt, stackOf, trimRoom } from '../../src/lib/insetstack';
 import type { InsetClip } from '../../src/lib/timeline';
 
 // AS-26: where the inset clips' strips lie on the Pictures track, and their lines in the open stack.
@@ -38,5 +38,33 @@ describe('the stack of clips on top (AS-26)', () => {
     const all = corners.flatMap((corner) => sizes.map((size) => clip(`${corner}${size}`, { corner, size })));
     expect([...stackOf(all).places.values()].map((p) => p.step)).toEqual([0, 1, 2, 0, 1, 2]);
     expect(stackOf([]).lines).toEqual([]);
+  });
+});
+
+describe('editing the stack (AS-29)', () => {
+  const at = (start: number, seconds: number) => ({ start, seconds });
+  it('slides a clip to the nearest free gap of its line, or nowhere when no gap is long enough', () => {
+    const line = [at(2, 2), at(6, 1)]; // taken: 2-4 and 6-7
+    expect(fitIn(line, 0.5, 1)).toBe(0.5); // fits before the first
+    expect(fitIn(line, 1.5, 1)).toBe(1); // slid back to end at 2
+    expect(fitIn(line, 3.5, 1.5)).toBe(4); // slid on into 4-6
+    expect(fitIn(line, 5.5, 3)).toBe(7); // only after the last
+    expect(fitIn([at(0, 2), at(2, 5)], 1, 3)).toBe(7);
+    expect(fitIn([], 3, 2)).toBe(3);
+    expect(fitIn(line, -1, 1)).toBe(0);
+  });
+  it('stops a trimmed end at the next clip in its line', () => {
+    const line = [at(1, 1), at(6, 2)];
+    expect(trimRoom(line, at(3, 2), 20)).toEqual({ min: 2, max: 6 });
+    expect(trimRoom([], at(3, 2), 20)).toEqual({ min: 0, max: 20 });
+    expect(trimRoom([at(4, 1)], at(1, 3), 20)).toEqual({ min: 0, max: 4 }); // touching ends count as next
+  });
+  it('lists the clips on show at a moment, one per place, front first', () => {
+    const a = clip('a', { corner: 'top left', size: 'small', start: 0, seconds: 5 });
+    const b = clip('b', { corner: 'bottom left', size: 'small', start: 1, seconds: 5 });
+    const c = clip('c', { corner: 'top left', size: 'small', start: 2, seconds: 1 });
+    expect(showingAt([a, b, c], 2.5).map((x) => x.path)).toEqual(['b', 'c']); // c over a in its place; b's place on top
+    expect(showingAt([a, b, c], 0.5).map((x) => x.path)).toEqual(['a']);
+    expect(showingAt([a, b, c], 9)).toEqual([]);
   });
 });

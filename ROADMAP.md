@@ -1972,8 +1972,15 @@ Fixes with no new look (UX-3, 5, 6, 8, 9) need no board.
     pictures with a line where each starts; drag a line (or ← →) to cut there at a time, Delete takes it off. Written
     among the words, `cuts at "water" 4.5 s`; a time cut needs no take or word timings.
   - [ ] **AS-29** Handier stacked insets (Kiva 2026-12-16: "any quality of life changes we could make?"; mock-up
-    https://claude.ai/artifact/RsbhotP5jsD5AiF1YcTJVd): opens after a short pause with a click picking at once, a Pin,
-    dragging a clip to another line to change its place, trimming its left end. Cards waiting on Kiva.
+    https://claude.ai/artifact/RsbhotP5jsD5AiF1YcTJVd; Kiva's picks and go 15:36Z). Two steps:
+    - [x] **AS-29a** Editing the stack: opens on a click only (a hover shows its name, place and length); Esc, a press
+      outside or × Close closes it; Pin keeps it open, remembered on this computer; the playhead runs up through it;
+      pointing at a clip outlines its box on the preview (dashed when not on show then); closed, a "Now" badge by the
+      playhead picks a clip on show; a file dragged in from the computer lands on the line under the pointer; a clip
+      dragged along its line or onto another (its place changes), lifted with a dashed landing box; both ends trim;
+      no two clips overlap in one line (a moved one slides to the nearest gap, a trimmed end stops at the next clip).
+    - [ ] **AS-29b** Lines as layers: the top line in front in the picture, lines reordered by picking one up (and ↑ ↓),
+      "+ Line placed by hand". A format change.
 - [x] **UX-1** A voice-over take is gone in one click: the × beside it deletes the recording file at once, with no
   Undo (seen). The same × sits in "Outdated" on that line, where it only hides the label. Fix: Undo for a few
   seconds, as rows have (keep the file until it ends), and words instead of × for "the take still matches".

@@ -29,7 +29,7 @@
   import { playback, rateText } from '../lib/speed.svelte';
   import { keep, recall } from '../lib/remember';
   import { rows, type Row, type Script } from '../lib/script';
-  import { fitZoom, insetsOf, layout, pictureFiles, shapeOf, ZOOM_MAX, type Shape, type TimeBlock } from '../lib/timeline';
+  import { fitZoom, insetsOf, layout, pictureFiles, shapeOf, ZOOM_MAX, type InsetClip, type Shape, type TimeBlock } from '../lib/timeline';
   import { clipSeconds } from '../lib/cliplength.svelte';
   import type { Player } from '../lib/play.svelte';
   import { CUE, rowLength, type VoiceOver } from '../lib/voice.svelte';
@@ -178,6 +178,8 @@
   const span = $derived.by(() => (held ? Math.max(total, idle) : (idle = total)));
   const widen = $derived(held && idle ? span / idle : 1);
   const pct = (seconds: number) => (span ? (seconds / span) * 100 : 0);
+  // AS-29: the clip on top under the pointer in the tracks; the preview outlines its box.
+  let pointed = $state<InsetClip | null>(null);
 
   // The pictures, as blob URLs from the script's folder, made while the timeline is open and freed after. Like the
   // previews (AP-39), only once it comes near the screen: opening a script doesn't wait on the timeline's work.
@@ -317,7 +319,7 @@
       <p class="empty help">The timeline fills in as rows get dialogue or a take.</p>
     {:else}
       <TimelineTracks {insets} {laid} {byId} {numbers} {span} {widen} {zoom} {zoomBy} {fit} {small} {waves} {dir} {root} {here} {voice} {player} {canPlay} {upright} {head} {scroll}
-        docked={dockedPreview} bind:selected bind:pacing {readOnly} {onTimeline} {onFiles} {onRemoveAfter} {onShow} {onComment} {onStill} {onPlayFrom} {onNotice} />
+        docked={dockedPreview} bind:selected bind:pacing bind:pointed {readOnly} {onTimeline} {onFiles} {onRemoveAfter} {onShow} {onComment} {onStill} {onPlayFrom} {onNotice} />
     {/if}
   </div>
   {/if}
@@ -326,7 +328,7 @@
 <!-- The preview while playing (#226, board 85): docked in the open drawer, right of the tracks; folded, above the
      drawer's right end; big, floating where it was left. -->
 {#snippet preview(docked: boolean)}
-  <TimelinePreview insets={host.insets} paths={host.showing.paths} edits={host.showing.edits} at={host.onScreen.at} ats={host.onScreen.ats} next={host.upcoming} urls={playUrls} card={host.showing.card} placeholder={head.now?.kind === 'placeholder'} tag={host.showing.tag} said={host.words} title={host.title}
+  <TimelinePreview insets={host.insets} {pointed} paths={host.showing.paths} edits={host.showing.edits} at={host.onScreen.at} ats={host.onScreen.ats} next={host.upcoming} urls={playUrls} card={host.showing.card} placeholder={head.now?.kind === 'placeholder'} tag={host.showing.tag} said={host.words} title={host.title}
     time={head.headTime} total={player.started ? player.total : total} on={player.on} onPlay={() => player.playPause()} {upright} {docked} drawer={drawerH} end={() => section?.getBoundingClientRect().right ?? innerWidth} bind:big onClose={() => showPreview(false)} />
 {/snippet}
 

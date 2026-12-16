@@ -53,7 +53,9 @@ history is in git (`git log -- .claude/status.md`).
   the Pictures track that open upward into a line per place (screens/InsetStack.svelte, lib/insetstack.ts).
 - Unification (the user's go for steps 1 and 2, 2026-12-16): AS-27 is done (a clip on top runs on or stops, the row
   clip's choice and words, `RunOn.svelte`); AS-28 is done (cuts at a time in a row's sequence, `TimeCuts.svelte`). AS-29 (handier stacked
-  insets) waits on the user's cards.
+  insets, the user's go 2026-12-16): AS-29a is done (editing the stack: open on a click, Pin, Now badge, preview
+  outline, drop from the computer, drag to another line, both ends trim, no overlaps); AS-29b (lines as layers, a
+  format change) is next. Steps 3-7 of the unification need a new go.
 - AS-22 is done (an inset track of clips, picture-in-picture, the user's picks 2026-12-14: its own track, four corners
   and S / M / L, sound off). AS-23 (drag the box freely) waits to be ranked.
 - Locked against getting worse (the user's go, 2026-12-15: automatic guards only, all four): LK-1 (import rules,
