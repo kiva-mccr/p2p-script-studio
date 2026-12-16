@@ -20,3 +20,4 @@ is exact. A collage place has its number and colour ("1 · river.mp4"); pointing
 - The layer takes clicks only while a box is picked (`holding`); the boxes carry `data-stack-keeps` so a press there
   doesn't close the open stack of clips on top.
 - Shown only while not playing, and never in Review (Timeline.svelte gives no boxes then).
+- Use as (AS-31a, Kiva 2026-12-16, lib/swap.ts): a box's right-click is its `Grab.acts` (its clip's Use as ways; a collage place's by its first picture).

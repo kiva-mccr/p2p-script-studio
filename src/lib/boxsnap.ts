@@ -1,4 +1,5 @@
 import type { FreeBox } from './timeline';
+import type { Act } from './acts';
 
 // Box snapping on the big preview (clip unification step 7, Kiva's picks 2026-12-16 15:51-15:55Z). Boxes are in
 // percents of the frame, in the frame's own shape (`FreeBox`: x across, y down, w the same share of each), like a
@@ -8,7 +9,8 @@ import type { FreeBox } from './timeline';
 export type Guide = { axis: 'x' | 'y'; at: number };
 // A box on the preview that can be grabbed (screens/PreviewBoxes.svelte): its key, its box, its name, and for a collage
 // place its colour and whether it is lit.
-export type Grab = { key: string; box: FreeBox; label: string; colour?: string; lit?: boolean };
+// `acts`: its right-click list (lib/acts.ts): the clip's Use as ways (lib/swap.ts).
+export type Grab = { key: string; box: FreeBox; label: string; colour?: string; lit?: boolean; acts?: () => Act[] };
 const NEAR = 1.5; // % of the frame
 const SIZES = [25, 100 / 3, 50, 200 / 3, 75, 100];
 const LINES = [0, 4, 100 / 3, 50, 200 / 3, 96, 100];

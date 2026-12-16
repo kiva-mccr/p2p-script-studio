@@ -25,3 +25,4 @@ with ← and →) goes where that one is: the order they play in. Its own file s
   its icon is tip.css's 18 px; `timeline.spec.ts` measures both.
 - The small pictures are Timeline's `picture` snippet; the file names are in the `aria-label` only (Feedback's Cover
   sees no text).
+- Use as (AS-31a, Kiva 2026-12-16, lib/swap.ts): a chip's right-click is `actsOf(path)` (its Use as ways); a left-out picture has none.

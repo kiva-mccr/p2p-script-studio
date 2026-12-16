@@ -1797,6 +1797,9 @@ Fixes with no new look (UX-3, 5, 6, 8, 9) need no board.
   Built so: Copy from another video in the Edit window's header (shown when the script has another edited video) opens
   a panel: the script's edited videos with their badges, a tick box for each part the picked one changed, and Copy. A
   note says what was copied, with Undo; Done writes it as any edit. A copied cut is kept inside this file's length.
+  - [x] **AS-7b** Copy edits between pictures (Kiva, 2026-12-16: "copy edits to other photos just like I can with
+    other videos"; mock-up https://claude.ai/artifact/6RF874CtDQRDPfpA1joMdv; picks: pictures copy from pictures only,
+    one at a time like videos). Built so: a picture's Edit window has Copy from another picture, with Turn and Crop.
 - [x] **AS-8** Slide the cut along the video (Kiva, 2026-12-08: "drag the in out box back and forth to reposition";
   mock-up https://claude.ai/artifact/VkwAzZQ4kxEuu3rXyiMeAa agreed, pick A: grab the box anywhere). Built so: the yellow
   box on the Edit window's filmstrip is dragged anywhere inside to move the whole cut, its length kept, stopping at the
@@ -2016,6 +2019,17 @@ Fixes with no new look (UX-3, 5, 6, 8, 9) need no board.
       BD-1). Kept in the old words: cuts mixing words and times (`cuts at "w" 4.5 s`), a picture left in `same place`
       that no place lists. Place keys did not change, so `layers:` needs no rename. The inset edits moved to
       lib/insetedit.ts (timeline.ts at its ceiling).
+  - [ ] **AS-31** Swap a clip between the row's pictures and the clips on top (Kiva 2026-12-16 19:59Z: "easy ways to
+    swap stuff between being used as a collage/sequence or inset"; mock-up https://claude.ai/artifact/BjUKe7nm4uyMfsZuWmCRtB;
+    her picks: Use as and drag, "stays where it was"; Go 20:06Z). Two steps:
+    - [x] **AS-31a** Use as (lib/swap.ts, UseAs.svelte, the add dropdown's style): on a clip on top's panel and a row's
+      pictures line, and as "Use as: …" on the right-click of a clip on top's strip, a picture in the row panel, a chip
+      in the Order line and a box on the big preview. A clip on top becomes its own place in the collage (where it
+      showed, set by hand) or joins a place (plays last there); a picture goes on top at its box, from its turn for its
+      turn, stopping at the row's end (a picture that filled the frame: top right, small), or the whole place goes as one
+      line; a picture leaves a shared place for one of its own (layout for the new count). The other places keep where
+      they showed when the count changes. Its Files line is untouched; one Undo step.
+    - [ ] **AS-31b** Drag between: a picture's tile up onto Clips on top, a strip down onto a place or "its own place".
 - [x] **UX-1** A voice-over take is gone in one click: the × beside it deletes the recording file at once, with no
   Undo (seen). The same × sits in "Outdated" on that line, where it only hides the label. Fix: Undo for a few
   seconds, as rows have (keep the file until it ends), and words instead of × for "the take still matches".

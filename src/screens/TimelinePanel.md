@@ -45,3 +45,4 @@ placeholder, its seconds and words (`AfterEditor.svelte`) and ✕ Remove. Split 
 - Saved layouts are read from the picked folder (`root`) when the panel shows and after each save or delete; a delete
   offers Undo through `onUndo` (a Ctrl+Z step too, `again`).
 - Step 7 (AS-30d): the collage place picked (`picked`) and lit (`lit`) are bound up through TimelineTracks to Timeline.svelte, so the big preview's boxes pick and light them; a place set by hand is `placeByHand` (lib/places.ts), shared with the preview.
+- Use as (AS-31a, Kiva 2026-12-16, lib/swap.ts): the pictures line ends with `UseAs` for every shown picture (each way named "name: way"), and each shown picture's button and Order-line chip has the same ways on its right-click (`waysOf`, `onSwap`).

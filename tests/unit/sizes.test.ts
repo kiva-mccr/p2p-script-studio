@@ -29,6 +29,7 @@ const CEILINGS: Record<string, number> = {
   'src/screens/TextField.svelte': 480,
   'src/screens/Header.svelte': 460,
   'src/screens/Assets.svelte': 450,
+  'src/screens/Timeline.svelte': 430, // swapping a clip between the row and on top: the one place that knows the blocks, the picks and the preview's boxes
   'src/screens/ReviewComments.svelte': 450,
 };
 

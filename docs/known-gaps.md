@@ -502,3 +502,4 @@ drive (SMB) rather than OneDrive: where a line says "real OneDrive", read "the r
 - Steady drawer and the clips on top closing only when asked (KP-55, 2026-12-16): tiles measured still frame by frame
   in test Chromium at 1280 × 720 and 1600 × 900 only. Unseen: Edge on Windows with display scaling, a slow work PC
   (the drawer's growth and a short page's pin settle a frame apart there too), a touch screen.
+- Use as (AS-31a): the right-click on a box on the big preview was only checked in code, not by a test or by hand; the swap was seen only in test Chromium on Linux, never on the work PC.

@@ -11,12 +11,13 @@
   import IconButton from './IconButton.svelte';
   import Lift from './Lift.svelte';
   import { placeColour } from '../lib/collage';
+  import { acts, type Act } from '../lib/acts';
 
   // places: the collage's places, each with its pictures' paths. onLink: this picture joins, or leaves, the place of
   // the one before it. onMove: this picture goes where that one is in the line.
   // lit (step 3): the place pointed at here or in the panel's other columns, lit in both.
-  let { places, picture, lit = $bindable(-1), onLink, onMove }: {
-    places: string[][]; picture: Snippet<[string]>; lit?: number; onLink: (path: string) => void; onMove: (path: string, to: string) => void;
+  let { places, picture, lit = $bindable(-1), actsOf = () => [], onLink, onMove }: {
+    places: string[][]; picture: Snippet<[string]>; lit?: number; actsOf?: (path: string) => Act[]; onLink: (path: string) => void; onMove: (path: string, to: string) => void;
   } = $props();
 
   // The line: every picture, with its place, and whether it shares the place of the one before it, and of the one after.
@@ -52,7 +53,7 @@
         <button class="chip grip" class:joined={p.joined} class:joins={p.joins} class:over={over === p.path} class:lit={places.length > 1 && lit === p.at} data-picture={p.path}
           style:--place={placeColour(p.at)} onpointerenter={() => (lit = p.at)} onpointerleave={() => (lit = -1)}
           title="Drag onto another picture to move it there" aria-label="Picture {i + 1}: {name(p.path)}. Arrow keys move it along the line."
-          onkeydown={(e) => key(e, i)} {@attach chip(carrier, p.path)}>
+          onkeydown={(e) => key(e, i)} {@attach chip(carrier, p.path)} {@attach acts(() => actsOf(p.path))}>
           <span class="pic">{@render picture(p.path)}</span>{i + 1}{#if places.length > 1}<span class="badge" title="Place {p.at + 1}">{p.at + 1}</span>{/if}
         </button>
         {#if i < line.length - 1}

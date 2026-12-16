@@ -9,6 +9,7 @@
   import { snapMove, snapSize, type Grab, type Guide } from '../lib/boxsnap';
   import { freeBox, type FreeBox } from '../lib/timeline';
   import { sameBox } from '../lib/spots';
+  import { acts } from '../lib/acts';
 
   let { items, picked, live = $bindable(null), onPick, onPlace, onHover }: {
     items: Grab[]; picked: string; live?: { key: string; box: FreeBox } | null;
@@ -77,7 +78,7 @@
     <span class="grab" class:on class:lit={g.lit} class:place={!!g.colour} style:--place={g.colour} data-grab={g.key}
       style:left="{b.x}%" style:top="{b.y}%" style:width="{b.w}%" style:height="{b.w}%" title="{g.label}: drag to move, click to pick (Alt: no snapping)"
       onpointerdown={(e) => press(e, g, 'move')} onpointermove={drag} onpointerup={letGo} onpointercancel={cancel} onlostpointercapture={() => held && cancel()}
-      onpointerenter={() => onHover?.(g.key)} onpointerleave={() => onHover?.('')}>
+      onpointerenter={() => onHover?.(g.key)} onpointerleave={() => onHover?.('')} {@attach acts(() => g.acts?.() ?? [])}>
       {#if g.colour}<span class="label" data-hide>{g.label}</span>{/if}
       {#if on}
         {#each CORNERS as c (c)}

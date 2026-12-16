@@ -16,3 +16,4 @@ its row's Edit window.
 - Fit its turn (Kiva 18:42Z): the run-on choice shows for it too (`turnBy` 'row', or past its row): running on, it fills the gap to the next clip in its place across rows; stopping, it ends at its row's end.
 - AS-27 (unification step 1): a clip whose own length reaches past its row's end (`past`) shows the row clip's choice, the same buttons and words (`RunOn.svelte`), runs or stops (a clip on top can't make its row wait); `onStops` writes ` stops`. Remove's hover text no longer names the retired inset track.
 - Step 4: its Timing line is `ClipTiming` (Speed | Length | Fit its turn); `edit` and `raw` come from the tracks.
+- Use as (AS-31a, Kiva 2026-12-16, lib/swap.ts): the clip's \`UseAs\` menu sits on its first line, before Edit…; \`ways\` and \`onSwap\` come from Timeline.svelte through the tracks.
