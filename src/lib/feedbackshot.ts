@@ -35,9 +35,9 @@ export function makePictures(el: Element): { covered: Promise<Blob>; plain: Prom
   const tall = whole.height > innerHeight;
   const at = tall ? onScreen(whole) : whole;
   const part = el.getBoundingClientRect();
-  const off = tall ? offScreen(root) : null;
-  const copy = copied(root, at, off);
-  return { covered: draw(copy, ground, at, part, true), plain: draw(copy, ground, at, part, false) };
+  const copy = copied(root, at, hidden(root));
+  const words = !!(root as HTMLElement).innerText?.trim();
+  return { covered: draw(copy, ground, at, part, true, words), plain: draw(copy, ground, at, part, false, words) };
 }
 
 /** Loads modern-screenshot ahead, when Feedback starts, so the first picture doesn't wait for it. */
@@ -55,29 +55,36 @@ function onScreen(r: DOMRect): DOMRect {
   return new DOMRect(r.left, top, r.width, Math.max(1, Math.min(r.bottom, innerHeight) - top));
 }
 
-/** What is wholly above or below the window, from the moment of the pick: left out of the copy, so the rows on screen
- * move up to where the window's top was and the picture is cut at the window's height. */
-function offScreen(root: Element): Set<Element> {
+/** What can't be seen at the pick: wholly above or below the window, or scrolled out of a box that scrolls (the
+ * comments beside the script, issue #779). Left out of the copy, so what shows moves up to the top: a long script
+ * is cut at the window's height, and a scrolled panel is pictured where it was scrolled to, not at its top. Leaving it
+ * out also keeps the copy small: a panel of comments with pasted screenshots copied every picture in it. */
+function hidden(root: Element): Set<Element> {
   const off = new Set<Element>();
-  const walk = (el: Element) => {
+  const walk = (el: Element, top: number, bottom: number) => {
+    if (el.scrollHeight > el.clientHeight + 1 && getComputedStyle(el).overflowY !== 'visible') {
+      const r = el.getBoundingClientRect();
+      top = Math.max(top, r.top);
+      bottom = Math.min(bottom, r.bottom);
+    }
     for (const c of el.children) {
       const r = c.getBoundingClientRect();
-      if (r.height > 0 && (r.bottom < 0 || r.top > innerHeight)) off.add(c);
-      else walk(c);
+      if (r.height > 0 && (r.bottom < top || r.top > bottom)) off.add(c);
+      else walk(c, top, bottom);
     }
   };
-  walk(root);
+  walk(root, 0, innerHeight);
   return off;
 }
 
 /** The page's copy (modern-screenshot's SVG of `root`), made once for both pictures. */
-async function copied(root: Element, at: DOMRect, off: Set<Element> | null): Promise<SVGElement> {
+async function copied(root: Element, at: DOMRect, off: Set<Element>): Promise<SVGElement> {
   const { domToForeignObjectSvg } = await lib();
   return domToForeignObjectSvg(root, {
     width: at.width,
     height: at.height,
     font: false,
-    filter: (n) => !(n instanceof Element && (off?.has(n) || n.closest('[data-feedback-ui]'))),
+    filter: (n) => !(n instanceof Element && (off.has(n) || n.closest('[data-feedback-ui]'))),
   });
 }
 
@@ -91,13 +98,20 @@ function groundOf(root: Element): string {
   return '#ffffff';
 }
 
-async function drawNow(copy: Promise<SVGElement>, ground: string, at: DOMRect, part: DOMRect, cover: boolean): Promise<Blob> {
+async function drawNow(copy: Promise<SVGElement>, ground: string, at: DOMRect, part: DOMRect, cover: boolean, words: boolean): Promise<Blob> {
   const [{ domToCanvas }, svg] = await Promise.all([lib(), copy]);
   const scale = Math.min(2, devicePixelRatio || 1);
   // Covered, a copy of the copy is covered, so the plain picture keeps the words.
   const shown = cover ? (svg.cloneNode(true) as SVGElement) : svg;
   if (cover) coverWords(shown.querySelector('foreignObject')!.firstElementChild!);
-  const drawn = await domToCanvas(shown, { scale, width: at.width, height: at.height });
+  let drawn = await domToCanvas(shown, { scale, width: at.width, height: at.height });
+  // Edge on Windows once drew the comments beside the script as a blank picture (issue #779): a picture of a part with
+  // words in it that came out one flat colour is drawn again once, then given up on ("couldn't be made").
+  if (flat(drawn) && words) {
+    await new Promise((r) => setTimeout(r, 300));
+    drawn = await domToCanvas(shown, { scale, width: at.width, height: at.height });
+    if (flat(drawn)) throw new Error('The picture came out blank');
+  }
   const canvas = document.createElement('canvas');
   canvas.width = drawn.width + PAD * 2 * scale;
   canvas.height = drawn.height + PAD * 2 * scale;
@@ -113,6 +127,13 @@ async function drawNow(copy: Promise<SVGElement>, ground: string, at: DOMRect, p
   const top = Math.max(part.top, at.top), bottom = Math.min(part.bottom, at.bottom);
   c.strokeRect((part.left - at.left + PAD - 4) * scale, (top - at.top + PAD - 4) * scale, (part.width + 8) * scale, (bottom - top + 8) * scale);
   return new Promise((resolve, reject) => canvas.toBlob((b) => (b ? resolve(b) : reject(new Error('No picture'))), 'image/png'));
+}
+/** Every pixel the same: nothing was drawn. */
+function flat(canvas: HTMLCanvasElement): boolean {
+  if (!canvas.width || !canvas.height) return true;
+  const px = new Uint32Array(canvas.getContext('2d')!.getImageData(0, 0, canvas.width, canvas.height).data.buffer);
+  for (let i = 1; i < px.length; i++) if (px[i] !== px[0]) return false;
+  return true;
 }
 // From the pick until this picture is made (AR-10): the page can't move while it is drawn.
 const draw = sensed('feedback: picture', drawNow, (...a) => ({ covered: a[4] }));
