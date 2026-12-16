@@ -3814,8 +3814,12 @@ mutation testing (Stryker: too slow for every pull request), ESLint for import r
   only goes up; a pull request that lowers one says why. Seen to fail with merge's tests taken away (95% under 100%).
   Found on the way, not built: the unit tests reach none of 61 `lib` files (shotstage, most of video and voice:
   playback is held by the browser tests and playguard instead).
-- [ ] **LK-4** More locked pictures: the timeline's states, windows on top of each other and the Edit clip window (the
-  areas that slipped lately), as small region pictures beside tests/screens/.
+- [x] **LK-4** More locked pictures (tests/e2e/lockedlooks.spec.ts, eight pictures beside tests/screens/, Playwright as
+  before): the timeline open, with a block chosen and folded; the big preview, Reuse a file over it and a file shown
+  big over both; the Edit window on a picture, whole and cropped to a rectangle. A made-up script of flat-coloured
+  pictures, so nothing waits on a video; the page behind is put at its top before each picture (where it rests under
+  the timeline differed by a few pixels one run in 30, which made the first try flaky). 180 runs of 180 alike under
+  load. Not locked: anything with a real video in it (its frames differ run to run; playguard holds playback).
 
 ### Queued for the user's Go (2026-12-11 evening; plans in the project files, queue-work/plans-2026-12-11.md)
 
