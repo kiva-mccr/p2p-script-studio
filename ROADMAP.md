@@ -3936,7 +3936,10 @@ KP-47 to KP-51 in Known problems.
 - [x] **CM-4** Done 2026-12-16 (the user's pick A): a comment's highlight stays on its words, faint (the comment yellow
   at half strength), while the cell is typed in, and follows the words through every change (issue #785). Mock-up
   https://claude.ai/artifact/AzzSbQgPGGNM7VWkyjykC6. lib/quotefollow.ts.
-- [ ] **CM-5** Comment news on the front page: replies to comments you're in (issue #777). Needs scoping and a mock-up.
+- [x] **CM-5** Done 2026-12-16 (the user's pick A): "Replies to you · newest first" above the scripts in For me (issue
+  #777): who replied, on which script, row and column, the first words and when; a click opens the script in Write at
+  that comment, and the reply leaves the list. Mock-up https://claude.ai/artifact/9RtenBBZd5iJ8i8pap52cb.
+  screens/ListReplies.svelte.
 - [ ] **CM-6** A lesson saved before its comment is resolved fills in "How it ended" later (issue #783).
 - [ ] **CM-7** Pasting text from the script into a reply quotes and links its row (issue #786).
 - [ ] **CM-8** Warn when a comment undoes an earlier one, with a link to it and a pick from earlier text (issue #787).

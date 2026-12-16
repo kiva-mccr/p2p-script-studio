@@ -40,3 +40,5 @@ screen first, four at a time.
 - `counts.lines` (YT-1c): how many branches are open, so the list knows to look at video.md for a video published
   from a branch. Missing in counts and summaries kept before it: such a script is read again once its files change,
   which a publish from a branch always does (it writes a version).
+- CM-5: counts or a summary with replies waiting but no `said` (kept before it) count as `stale` and are read again,
+  so Replies to you fills in without waiting for the script to change.

@@ -31,6 +31,7 @@
   import { length, ScriptList, type Entry } from '../lib/scriptlist.svelte';
   import { readAhead, resting } from '../lib/readahead';
   import { routeHash } from '../lib/route';
+  import ListReplies from './ListReplies.svelte';
   import { ago } from '../lib/when';
   import Loading from './Loading.svelte';
   import { untrack } from 'svelte';
@@ -64,6 +65,7 @@
   const forMe = (s: Entry) => !s.template && waiting(s.counts?.mine);
   let mineCount = $derived(scripts?.filter(forMe).length ?? 0);
   let shown = $derived(view === '1' ? (scripts ?? []).filter(forMe) : (scripts ?? []));
+
 
   // Published videos (YT-1): each published script's video.md, read once the list shows and again with each look.
   // svelte-ignore state_referenced_locally
@@ -256,6 +258,7 @@
       </div>
       {#if list.busy}<Loading text="Checking the scripts for changes…" />{/if}
     {:else}
+    {#if view === '1'}<ListReplies {folder} scripts={scripts} />{/if}
     <div {@attach glide} class="scroll">
       <div class="table" aria-busy={list.busy}>
         <div class="head"><span>Script</span><span>Status</span><span>Length</span><span>Last edited</span></div>

@@ -84,7 +84,8 @@
 
   // review: opened from a shared link, so it starts on the Review tab (RV-10). tour: in the example only, the guided
   // tour (AP-34), a count that goes up when Take the tour is clicked.
-  let { folder, path, name, review = false, tour, onBranch = () => {} }: { folder: FileSystemDirectoryHandle; path: string[]; name: string; review?: boolean; tour?: number; onBranch?: () => void } =
+  // comment: a reply picked on the script list (CM-5): Write opens with that comment open in Comments.
+  let { folder, path, name, review = false, comment = '', tour, onBranch = () => {} }: { folder: FileSystemDirectoryHandle; path: string[]; name: string; review?: boolean; comment?: string; tour?: number; onBranch?: () => void } =
     $props();
   opens('screen: script', () => !!script && !!dir);
 
@@ -221,6 +222,16 @@
     goTo++;
     side.show('comments');
   }
+  // Opened from a reply on the script list (CM-5): once the comments are read, its card, and its row in Write.
+  let wanted = untrack(() => comment);
+  $effect(() => {
+    if (!wanted || !noted.read || !script) return;
+    const id = wanted;
+    wanted = '';
+    const row = untrack(() => noted.threads.find((t) => t.comment.id === id)?.comment.row);
+    untrack(() => showComment(id));
+    if (row) tick().then(() => showRow(row));
+  });
   // A card in the panel: Write scrolls to its row.
   // Only when the row isn't already in view (UX-6): picking a card for a row on screen left the page moving.
   function showRow(id: string) {
