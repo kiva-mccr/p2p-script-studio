@@ -1790,3 +1790,32 @@ test('the wheel words are a helper: off, nothing says so and the wheel still zoo
   await scroll.evaluate((el) => el.dispatchEvent(new WheelEvent('wheel', { deltaY: -100, bubbles: true, cancelable: true })));
   await expect.poll(() => scroll.evaluate((el) => el.scrollWidth)).toBeGreaterThan(whole * 1.8);
 });
+
+test('cut at a time: a line in the sequence bar dragged or moved by key replaces the word cut (AS-28)', async ({ page }) => {
+  await setUp(page, '#/Episode%2003', files);
+  const t = timeline(page);
+  await t.getByRole('button', { name: /^Row 2 · / }).click();
+  await t.getByRole('group', { name: 'Cut on a word' }).getByRole('button', { name: 'water,' }).click();
+  await saved(page).toContain('Timeline: cuts at "water"\n');
+  const bar = t.getByRole('group', { name: 'Cut at a time' });
+  const line = bar.getByRole('button', { name: /^Picture 2 starts at/ });
+  // A key moves it a tenth of a second: the word cut becomes a cut at a time.
+  await line.focus();
+  await page.keyboard.press('ArrowRight');
+  await saved(page).toMatch(/Timeline: cuts at [\d.]+ s\n/);
+  await expect(bar.getByRole('button', { name: /cut at a time/ })).toBeVisible();
+  const before = (await readFile(page, 'Episode 03/script.md')).match(/Timeline: cuts at ([\d.]+) s/)![1];
+  // Dragged, it follows the pointer and lands where let go.
+  const b = (await bar.locator('.bar').boundingBox())!, at = (await line.boundingBox())!;
+  await page.mouse.move(at.x + at.width / 2, at.y + at.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(b.x + b.width * 0.25, at.y + at.height / 2, { steps: 5 });
+  await page.mouse.up();
+  await saved(page).not.toContain(`cuts at ${before} s`);
+  const cut = Number((await readFile(page, 'Episode 03/script.md')).match(/Timeline: cuts at ([\d.]+) s/)![1]);
+  expect(cut).toBeLessThan(Number(before));
+  // Delete takes the cut at a time off: the pictures share the time again.
+  await bar.getByRole('button', { name: /cut at a time/ }).focus();
+  await page.keyboard.press('Delete');
+  await saved(page).not.toContain('cuts at');
+});

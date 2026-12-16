@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { parseScript, readFileRef, rows, timelineOnly, markTimelineOnly, writeScript, type Row } from '../../src/lib/script';
-import { changeChoices, clipBars, clipEnds, coveredAt, cutPlace, cutPositions, cutTimes, cutWords, dialogueWords, estimateWords, fitZoom, heardWords, pace, paceWarning, stillOf, withStill, layout, picks, pictureFiles, placeShots, placeholderLength, placesOf, readChoices, shots, writeChoices } from '../../src/lib/timeline';
+import { changeChoices, clipBars, clipEnds, coveredAt, cutPlace, cutPositions, cutTimes, cutWords, dialogueWords, estimateWords, fitZoom, heardWords, pace, paceWarning, stillOf, withStill, layout, picks, pictureFiles, placeShots, placeholderLength, placesOf, readChoices, shots, writeChoices, moveCut, cutLines } from '../../src/lib/timeline';
 
 const source = `# Intro
 
@@ -111,6 +111,19 @@ describe('pictures', () => {
     // One cut for three pictures: the rest share what's left.
     const one = readChoices('cuts at "carbon"');
     expect(shots(['a', 'b', 'c'], 5, one, words).map((s) => s.start)).toEqual([0, 2.5, 3.75]);
+  });
+
+  it('AS-28: cuts at a time, beside cuts on a word or without any word timings', () => {
+    const words = [{ word: 'It', start: 0 }, { word: 'needs', start: 0.3 }, { word: 'water,', start: 1.6 }, { word: 'and', start: 2.2 }, { word: 'carbon', start: 2.5 }];
+    const c = readChoices('cuts at "carbon" 1 s');
+    expect([c.cuts, c.at]).toEqual([['carbon'], [1]]);
+    expect(writeChoices(c)).toBe('cuts at "carbon" 1 s');
+    // In time order, whichever kind: 1 s, then "carbon" at 2.5 s.
+    expect(shots(['a', 'b', 'c'], 5, c, words).map((s) => s.start)).toEqual([0, 1, 2.5]);
+    // No word timings: the time still cuts; the rest share what's left.
+    expect(shots(['a', 'b', 'c'], 5, readChoices('cuts at 2s'), null).map((s) => s.start)).toEqual([0, 2, 3.5]);
+    // A time outside the row is no cut.
+    expect(shots(['a', 'b'], 5, readChoices('cuts at 6 s'), null).map((s) => s.start)).toEqual([0, 2.5]);
   });
 
   it('AS-12: pictures that share a place in a collage take turns there, the others stay the whole row', () => {
@@ -464,5 +477,30 @@ Files:
     expect(layout(mid, len, clip).blocks[1].covered).toBeUndefined();
     const collage = parseScript(three.replace('- assets/drone.mp4', '- assets/sky.png\n- assets/drone.mp4\n\nTimeline: collage, clip runs'));
     expect(layout(collage, len, clip).blocks[1].covered).toBeUndefined();
+  });
+});
+
+describe('moving a cut to a time (AS-28)', () => {
+  const said = ['It', 'needs', 'water,', 'and', 'carbon'];
+  it('turns the word cut at that line into a cut at a time, keeps the others', () => {
+    // Three pictures: picture 2 on "water" (1.6 s), picture 3 at 3 s.
+    expect(moveCut({ cuts: ['water'], at: [3] }, said, [0, 1.6, 3], 1, 1.24)).toEqual({ cuts: [], at: [1.2, 3] });
+    expect(moveCut({ cuts: ['water'], at: [3] }, said, [0, 1.6, 3], 2, 3.5)).toEqual({ cuts: ['water'], at: [3.5] });
+  });
+  it('adds a cut at a time where the pictures only shared the time', () => {
+    expect(moveCut({ cuts: [] }, said, [0, 2.5], 1, 2)).toEqual({ cuts: [], at: [2] });
+  });
+  it('keeps the equal shares before a dragged line where they are, so the cut lands on its own picture (review)', () => {
+    expect(moveCut({ cuts: [] }, said, [0, 1.67, 3.33], 2, 4)).toEqual({ cuts: [], at: [1.7, 4] });
+    expect(shots(['a', 'b', 'c'], 5, readChoices('cuts at 1.7 s 4 s'), null).map((s) => s.start)).toEqual([0, 1.7, 4]);
+  });
+  it('drops a cut at a time past the row’s end on the next change (review)', () => {
+    expect(moveCut({ cuts: [], at: [7] }, said, [0, 2.5], 1, 2, 5)).toEqual({ cuts: [], at: [2] });
+  });
+  it('a cut repeated at one moment still leaves the next picture its share (review)', () => {
+    expect(shots(['a', 'b', 'c', 'd'], 4, readChoices('cuts at 1 s 1 s 3 s'), null).map((s) => s.start)).toEqual([0, 1, 2, 3]);
+  });
+  it('says which cut drew each line', () => {
+    expect(cutLines([0, 1, 1.6, 3], [1], 1)).toEqual([null, 'time', 0, null]);
   });
 });
