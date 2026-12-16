@@ -1,9 +1,9 @@
 // The comment cards' side of saving a lesson (WL-1, lib/lessons.ts): which comments are saved (read when a comments
 // list opens, and kept for the folder), and each card's `LessonKit` (what it carries, Save, and Open in Write).
-import { SvelteMap } from 'svelte/reactivity';
+import { SvelteMap, SvelteSet } from 'svelte/reactivity';
 import type { Thread } from './comments';
 import type { Row } from './script';
-import { saveLesson, savedLessons } from './lessons';
+import { endLesson, saveLesson, savedLessons } from './lessons';
 import { openInWiki, wikiNav } from './wikinav.svelte';
 
 export type LessonKit = {
@@ -21,16 +21,46 @@ export const asking = $state<{ kit: LessonKit | null; id: string }>({ kit: null,
 const saved = new SvelteMap<string, string>();
 const written = new Set<string>(); // saved here since the last read began: a read that started before keeps them
 let readFor: FileSystemDirectoryHandle | null = null;
+// Saved while their comment was open or on hold (CM-6): filled in once it ends (`endLessons`). A reactive set, so a
+// list's effect runs again once the folder has been read.
+const unended = new SvelteSet<string>();
+const ending = new Set<string>(); // being written now
 
 /** Reads which comments are saved as lessons (a list of comments opening calls it): `saved` becomes what the folder
  *  holds, so a page deleted or a `comment:` line taken out makes the bookmark plain again. */
 export async function readLessons(root: FileSystemDirectoryHandle): Promise<void> {
-  if (readFor !== root) (saved.clear(), (readFor = root));
+  if (readFor !== root) (saved.clear(), unended.clear(), (readFor = root));
   written.clear();
-  const got = await savedLessons(root).catch(() => null);
+  const open = new Set<string>();
+  const got = await savedLessons(root, open).catch(() => null);
   if (!got || readFor !== root) return;
   for (const id of [...saved.keys()]) if (!got.has(id) && !written.has(id)) saved.delete(id);
   for (const [id, path] of got) saved.set(id, path);
+  for (const id of [...unended]) if (!open.has(id) && !written.has(id)) unended.delete(id);
+  for (const id of open) unended.add(id);
+}
+
+/** Lessons saved before their comment ended get "How it ended" filled in, by whichever computer's comments list
+ *  first sees it ended (CM-6). Called with the list's threads whenever they change; one that has just ended is
+ *  looked at again after its Undo has passed (`SETTLE`), so an undone resolve writes nothing. */
+let latest: Thread[] = [];
+const SETTLE = 6000; // longer than a card's Undo (5 s, lib/linger.svelte.ts)
+export function endLessons(root: FileSystemDirectoryHandle, threads: Thread[]): void {
+  latest = threads;
+  if (readFor !== root) return;
+  for (const t of threads) {
+    const id = t.comment.id;
+    if (!saved.has(id) || !unended.has(id) || ending.has(id) || !(t.resolved || t.decision)) continue;
+    ending.add(id);
+    setTimeout(() => {
+      const now = latest.find((x) => x.comment.id === id);
+      const path = saved.get(id);
+      if (readFor !== root || !now || !path || !(now.resolved || now.decision)) return void ending.delete(id);
+      endLesson(root, path, now)
+        .then(() => unended.delete(id), () => {}) // not written (the folder away): tried again at the next change
+        .finally(() => ending.delete(id));
+    }, SETTLE);
+  }
 }
 
 /** A card's kit. `n`: its row's number (0: deleted); `rows`: the script's rows. */
@@ -51,6 +81,7 @@ export function lessonKit(root: FileSystemDirectoryHandle, script: string, me: s
       try {
         saved.set(id, await saveLesson(root, { lesson, script, row, n, t, saver: me, when: new Date() }));
         written.add(id);
+        if (!t.resolved && !t.decision) unended.add(id);
         return true;
       } catch {
         return false;

@@ -17,7 +17,7 @@
   import type { Row, Script } from '../lib/script';
   import { ago } from '../lib/when';
   import CommentCard from './CommentCard.svelte';
-  import { lessonKit, readLessons } from '../lib/lessons.svelte';
+  import { endLessons, lessonKit, readLessons } from '../lib/lessons.svelte';
   import SortSwitch from './SortSwitch.svelte';
   import { heading, newestResolved, sortThreads, toSort, SORT_KEY } from '../lib/commentsort';
   import { recall } from '../lib/remember';
@@ -111,6 +111,8 @@
 
   // Save as a lesson (WL-1): which comments are saved is read when the tab opens.
   $effect(() => void readLessons(root));
+  // A lesson saved while its comment was open fills in how it ended (CM-6).
+  $effect(() => endLessons(root, all));
   // Its words typed over in the cell still being typed in (CM-2, the user's pick B): the card stays, faded, showing
   // the old and new words it will be resolved with when the cell is left.
   function leaving(t: Thread): [string, string] | null {
