@@ -39,6 +39,14 @@ describe('the stack of clips on top (AS-26)', () => {
     expect([...stackOf(all).places.values()].map((p) => p.step)).toEqual([0, 1, 2, 0, 1, 2]);
     expect(stackOf([]).lines).toEqual([]);
   });
+  it('orders its lines by the script\'s layers, a listed place with no clips an empty line where it is listed (AS-29b)', () => {
+    const a = clip('a', { corner: 'top left', size: 'small' }), b = clip('b', { corner: 'bottom left', size: 'small' });
+    const { lines } = stackOf([a, b], ['top left small', 'at 35% 35% size 30%', 'bottom left small']);
+    expect(lines.map((l) => l.words)).toEqual(['Bottom left · small', 'Placed by hand', 'Top left · small']); // bottom first
+    expect(lines[1].place).toEqual({ corner: 'bottom right', size: 'medium', box: { x: 35, y: 35, w: 30 } });
+    expect(stackOf([a, b], ['at 35% 35% size 30%']).lines.map((l) => l.key)).toEqual(['at 35% 35% size 30%', 'top left small', 'bottom left small']);
+    expect(showingAt([a, b], 0.5, ['top left small', 'bottom left small']).map((c) => c.path)).toEqual(['a', 'b']);
+  });
 });
 
 describe('editing the stack (AS-29)', () => {

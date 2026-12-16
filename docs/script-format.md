@@ -55,6 +55,7 @@ The block between the `---` lines at the very top.
 | `template` | A template to start new scripts from (AP-15) | `true`, or left out |
 | `shape` | The video's shape on the storyboard timeline and in the video export (SB-3) | `upright` (9:16), or left out for wide (16:9) |
 | `silent rows` | How long a row with no voice-over and no dialogue lasts: a picture's time, and the least for On screen words read (SB-30) | `4 s`, or left out for 3 s |
+| `layers` | The places of the clips on top as layers, front first (AS-29b): the first is drawn in front in the preview, the video and the Resolve / Premiere zip; a place not listed goes in front of the listed ones; a listed place with no clips is an empty line on the timeline | `[at 40% 50% size 30%, top left small]`, or left out: then the place first used is at the back |
 | `preview text` | Text over the timeline's preview while playing, the same for everyone (SB-23) | `dialogue`, `on screen`, `dialogue, on screen` (both, SB-26), or left out for none |
 
 All are optional; a missing title falls back to the folder's name, a missing status means `draft`. Other keys

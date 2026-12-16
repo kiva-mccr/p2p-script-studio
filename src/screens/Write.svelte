@@ -45,6 +45,7 @@
   import FoldHeads from './FoldHeads.svelte';
   import Timeline from './Timeline.svelte';
   import TimelineBar from './TimelineBar.svelte';
+  import { readLayers, withLayers } from '../lib/layers';
   import { changeChoices, readChoices, shapeOf, withShape, withStill, type After, type Shape } from '../lib/timeline';
   import { withCaption, type Caption } from '../lib/caption';
   import { lock } from '../lib/lock.svelte';
@@ -533,6 +534,12 @@
     row.timeline = line;
     onChange();
   }
+  // AS-29b: the places as layers, front first, in the front matter.
+  function setLayers(keys: string[]) {
+    if (lock.on || readLayers(script.front).join('|') === keys.join('|')) return;
+    script.front = withLayers(script.front, keys);
+    onChange();
+  }
   function setShape(shape: Shape) {
     if (shapeOf(script.front) === shape) return;
     script.front = withShape(script.front, shape);
@@ -668,7 +675,7 @@
 </Lift>
 <!-- Put aside (TS-1), Write has no timeline: Review draws its own, and two would both follow the player. -->
 {#if shown}
-  <Timeline {script} {dir} {root} here={folderName} {voice} {player} {canPlay} readOnly={lock.on} bind:selected={chosen} onTimeline={setTimeline} onFiles={setFiles} onRemoveAfter={removeAfter} onShape={setShape} onCaption={setCaption} onStill={setStill}
+  <Timeline {script} {dir} {root} here={folderName} {voice} {player} {canPlay} readOnly={lock.on} bind:selected={chosen} onTimeline={setTimeline} onFiles={setFiles} onRemoveAfter={removeAfter} onShape={setShape} onLayers={setLayers} onCaption={setCaption} onStill={setStill}
     onShow={showRow} {onPlayFrom} {onNotice} />
 {/if}
 

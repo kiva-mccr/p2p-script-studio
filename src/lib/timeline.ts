@@ -655,7 +655,14 @@ export function insetsOf(blocks: TimeBlock[], byId: Map<string, Row>, clip: (pat
 
 // AS-25: the places the script's inset clips play in (`placeKey`), bottom to top: in the order each is first used.
 // The preview, the MP4 and Resolve / Premiere all stack them by this, so where two places overlap they agree.
-export const placeOrder = (insets: InsetClip[]): string[] => [...new Set(insets.map(placeKey))];
+// AS-29b: with `layers` (front first, `readLayers`), the listed places go at the back in that order (the first on top
+// of them), the rest in front of them in the order each is first used.
+export function placeOrder(insets: InsetClip[], layers: string[] = []): string[] {
+  const used = [...new Set(insets.map(placeKey))];
+  if (!layers.length) return used;
+  const listed = new Set(layers);
+  return [...layers.filter((k) => used.includes(k)).reverse(), ...used.filter((k) => !listed.has(k))];
+}
 
 // The script's insets as a row's Timeline line changes them: the `n`th of row `id`'s set to `to` (null removes it).
 export function changeInset(row: Row, n: number, to: Inset | null): string {

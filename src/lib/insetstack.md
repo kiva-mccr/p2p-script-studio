@@ -5,6 +5,9 @@ gives the script's lines (one per place in use, bottom first, as `placeOrder`) a
 line, whether it plays in the top half of the picture (`playsHigh`, from `insetBox`) and its step in that band.
 `placeWords` names a place for its line's label: "Top left · small", or "Placed by hand".
 
+AS-29b: `stackOf(insets, layers)` puts the lines in the script's layers order (`placeOrder`), and a listed place with
+no clips becomes an empty line where it is listed; `showingAt` takes the layers too.
+
 AS-29: `fitIn` (where a clip fits in a line without overlapping: the nearest free gap, or null), `trimRoom` (how far
 a clip's ends may go before the next clip in its line) and `showingAt` (the clips on show at a moment, one per place,
 front first: the "Now" badge). Each line carries its place (`corner`, `size`, `box`) for a clip dragged onto it.

@@ -7,6 +7,7 @@ import { insetsAt } from '../../src/lib/onscreen';
 import { parseScript, rows } from '../../src/lib/script';
 import { changeInset, dropInset, freeBox, insetEdit, insetsOf, isVideo, layout, picks, placeInset, placeKey, placeOrder, readChoices, snapTo, withInsetEdit, writeChoices, writeInset } from '../../src/lib/timeline';
 import { NO_EDIT } from '../../src/lib/clipedit';
+import { placeFrom, readLayers, withLayers } from '../../src/lib/layers';
 import { itemAt } from '../../src/lib/video';
 
 const raw = `## 1 <!-- id: aaaaa -->
@@ -118,6 +119,34 @@ describe('places for inset clips (AS-25)', () => {
     const same = all.map((c) => ({ ...c, corner: 'top left' as const, size: 'small' as const }));
     expect(insetsAt(same, byId, 5.5).map((n) => n.clip.path)).toEqual(['assets/face.png']);
     expect(placeKey({ corner: 'top left', size: 'small', box: { x: 1, y: 2, w: 30 } })).toBe('at 1% 2% size 30%');
+  });
+});
+
+describe('places as layers (AS-29b)', () => {
+  it('reads and writes the layers line, front first, leaving out words that are no place', () => {
+    const front = withLayers('title: A', ['at 40% 50% size 30%', 'top left small']);
+    expect(front).toBe('title: A\nlayers: [at 40% 50% size 30%, top left small]');
+    expect(readLayers(front)).toEqual(['at 40% 50% size 30%', 'top left small']);
+    expect(readLayers('layers: [Top Left Small, nowhere, top left small, at 90% 95% size 30%]')).toEqual(['top left small', 'at 70% 70% size 30%']);
+    expect(withLayers(front, [])).toBe('title: A');
+    expect(withLayers('layers: [top left small]', [])).toBeNull();
+    expect(placeFrom('bottom right large')).toEqual({ corner: 'bottom right', size: 'large' });
+    expect(placeFrom('at 1% 2% size 30%')).toMatchObject({ box: { x: 1, y: 2, w: 30 } });
+    expect(placeFrom('middle')).toBeNull();
+  });
+  it('stacks the listed places at the back, front first, and the rest in front of them; the preview and the export agree', () => {
+    const laid = layout(script, len, clip);
+    const byId = new Map(rows(script).map((r) => [r.id, r]));
+    const all = insetsOf(laid.blocks, byId, clip, laid.total);
+    // Without layers: first used at the back. Listed the other way round, the presenter is in front.
+    expect(placeOrder(all, ['top left small', 'bottom right medium'])).toEqual(['bottom right medium', 'top left small']);
+    expect(placeOrder(all, ['top left small'])).toEqual(['top left small', 'bottom right medium']); // unlisted in front
+    expect(placeOrder(all, ['bottom left large', 'bottom right medium'])).toEqual(['bottom right medium', 'top left small']);
+    expect(insetsAt(all, byId, 5.5, ['top left small']).map((n) => n.clip.path)).toEqual(['assets/my presenter.mp4', 'assets/face.png']);
+    expect(insetsAt(all, byId, 5.5, ['top left small', 'bottom right medium']).map((n) => n.clip.path)).toEqual(['assets/face.png', 'assets/my presenter.mp4']);
+    const layered = { ...script, front: withLayers(script.front, ['top left small', 'bottom right medium']) };
+    const p = plan(layered, laid, { ...EDIT, stacked: false, markers: false, captions: false }, undefined, clip);
+    expect(p.insets.map((track) => track[0].box)).toEqual([insetBox('bottom right', 'medium'), insetBox('top left', 'small')]);
   });
 });
 
