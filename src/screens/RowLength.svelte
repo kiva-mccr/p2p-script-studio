@@ -4,7 +4,8 @@
   import Icon from './Icon.svelte';
   import { keys } from '../lib/keys';
   import { outside } from '../lib/outside';
-  import { LEAST, MOST, pace, secs } from '../lib/timeline';
+  import { LEAST, MOST, pace, secs, snapTo } from '../lib/timeline';
+  import { NEAR_PX } from '../lib/snaps';
 
   // SB-30 (the user's design, 2026-12-14): a row's length set by hand, opened by a click on its box in the timeline's
   // voice lane. − and + step half seconds, the number double-clicked takes a typed length, the blue edge at the row's
@@ -12,8 +13,10 @@
   // row's start, so + stays under the pointer as the row grows; over a row too narrow for it, it sits just above.
   // `start`, `seconds`: the row on the tracks; `pxPer`: the tracks' pixels a second. `warn`: the length overrides a
   // take or a read time (amber). `box`: the voice lane's box that opened it, which counts as inside.
-  let { start, seconds, pxPer, warn, box, onSet, onPreview, onClose }: {
-    start: number; seconds: number; pxPer: number; warn: boolean; box: () => Element | null;
+  // `snaps` (step 5, lib/snaps.ts): the timeline's snapping points; the dragged end lands on one within 8 px (Alt: exact),
+  // shown by a dashed blue edge.
+  let { start, seconds, pxPer, warn, box, snaps = [], onSet, onPreview, onClose }: {
+    start: number; seconds: number; pxPer: number; warn: boolean; box: () => Element | null; snaps?: number[];
     onSet: (seconds: number) => void; onPreview: (seconds: number | null) => void; onClose: () => void;
   } = $props();
 
@@ -21,6 +24,7 @@
   let typing = $state<string | null>(null);
   let drag: { x: number; from: number; per: number } | null = null;
   let dragged = $state<number | null>(null);
+  let snapped = $state(false);
   let edge = $state<HTMLElement>();
   const now = $derived(dragged ?? seconds);
   const above = $derived(now * pxPer < WIDTH + 16);
@@ -36,7 +40,10 @@
   }
   function move(e: PointerEvent) {
     if (!drag || !drag.per) return;
-    dragged = pace(drag.from + (e.clientX - drag.x) / drag.per, 0.5);
+    const want = drag.from + (e.clientX - drag.x) / drag.per, from = drag.from;
+    const at = e.altKey ? null : snapTo(start + want, snaps.filter((p) => p > start + LEAST - 1e-6 && Math.abs(p - start - from) > 1e-6), NEAR_PX / drag.per);
+    snapped = at !== null;
+    dragged = at !== null ? pace(at - start, 0.01) : pace(want, e.altKey ? 0.1 : 0.5);
     onPreview(dragged);
   }
   function drop(e: PointerEvent) {
@@ -45,6 +52,7 @@
     drag = null;
     const to = dragged;
     dragged = null;
+    snapped = false;
     onPreview(null);
     if (!cancelled && to !== null && to !== seconds) onSet(to);
   }
@@ -76,7 +84,7 @@
   {/if}
   <button class="step" aria-label="Longer by half a second" onclick={up}><Icon of={IcPlus} size={12} /></button>
 </div>
-<button class="edge" bind:this={edge} style:left="{(start + now) * pxPer}px" aria-label="Drag to change the row's length; the arrow keys step it" title="Drag to change the row's length"
+<button class="edge" class:snapped bind:this={edge} style:left="{(start + now) * pxPer}px" aria-label="Drag to change the row's length; the arrow keys step it" title="Drag to change the row's length"
   onpointerdown={grab} onpointermove={move} onpointerup={drop} onpointercancel={drop} onkeydown={nudge}><span></span></button>
 
 <style>
@@ -89,4 +97,6 @@
   input { width: 44px; min-width: 0; height: 20px; padding: 0; box-sizing: border-box; border: 1px solid var(--accent); border-radius: var(--radius-s); font: inherit; font-weight: 600; text-align: center; font-variant-numeric: tabular-nums; }
   .edge { position: absolute; top: 2px; z-index: 4; width: 12px; height: 28px; min-height: 0; margin-left: -12px; padding: 0; display: flex; align-items: center; justify-content: center; border: 0; background: none; cursor: ew-resize; touch-action: none; }
   .edge span { width: 4px; height: 18px; border-radius: var(--radius-s); background: var(--accent); }
+  /* On a snapping point: the timeline's one guide, a dashed blue line (step 5). */
+  .edge.snapped span { width: 0; height: 28px; border-left: 2px dashed var(--accent); border-radius: 0; background: none; }
 </style>

@@ -1992,8 +1992,9 @@ Fixes with no new look (UX-3, 5, 6, 8, 9) need no board.
       everyone in the folder (`.studio/layouts/`), × or right-click deletes it, Undo brings it back. Written
       `collage big and small`, `a.mp4 at 0% 25% size 50%`; a collage without them is drawn as before. Panel
       arrangement B (Where | Size | Arrange). Not decided yet: layouts for four places or more; renaming a saved one.
-    - [ ] **AS-30b** (step 5) One snapping rule on the timeline: row edges, playhead, cut markers, clip ends (never
-      spoken words); Alt is exact.
+    - [x] **AS-30b** (step 5) One snapping rule on the timeline (lib/snaps.ts): a row's length, a cut at a time and a
+      clip on top snap to rows' edges, the playhead, cut markers and clips' ends within 8 px (never spoken words);
+      Alt is exact; a dashed blue guide shows the point.
     - [ ] **AS-30c** (step 4) Speed | Length | Fit its turn for clips on top.
     - [ ] **AS-30d** (step 7, AS-23) Clips on top and collage places dragged and sized on the big preview, with box
       snapping and corner and centre handles; the clip-on-top panel in arrangement B.

@@ -37,6 +37,7 @@
   import ClipEnd from './ClipEnd.svelte';
   import SharedFiles from './SharedFiles.svelte';
   import TimelinePanel from './TimelinePanel.svelte';
+  import { snapPoints } from '../lib/snaps';
   import type { Offer } from '../lib/undo.svelte';
   import TimelineStrip from './TimelineStrip.svelte';
   import { wheelZoom } from '../lib/wheelzoom';
@@ -136,12 +137,10 @@
     if (!changes.length) onNotice('That row already shows this file as one of its pictures.');
     apply(changes);
   }
-  // Snapping (Kiva's pick A, 2026-12-14): row starts, where a clip running on ends, the script's end and the playhead;
-  // InsetStack adds the other insets' starts and ends.
-  const snaps = $derived([
-    ...laid.blocks.flatMap((b) => (b.covered ? [b.start, b.start + b.covered.seconds] : [b.start])),
-    ending, ...(head.now ? [head.headTime] : []),
-  ]);
+  // One snapping rule (step 5, lib/snaps.ts): rows' edges, cut markers, where a clip running on ends, the playhead;
+  // InsetStack adds the other clips on top's starts and ends, and a row's length and a cut at a time snap to them too.
+  const snaps = $derived(snapPoints(laid.blocks, ending, head.now ? head.headTime : null));
+  const allSnaps = $derived([...snaps, ...insets.flatMap((x) => [x.start, x.start + x.seconds])]);
   // Edit… on the inset panel (Kiva, 2026-12-14): the clip's own Edit window (cut, speed, crop), written on its Files line.
   let editingInset = $state<{ clip: InsetClip; url: string } | null>(null);
   async function editInset(c: InsetClip) {
@@ -322,7 +321,7 @@
               {@const b = laid.blocks.find((x) => x.id === paced)}
               {@const row = byId.get(paced)}
               {#if b && row}
-                <RowLength start={b.start} seconds={b.seconds} {pxPer} warn={!!paceWarning(kindOf(row), autoOf(row).seconds, lastsOf(row))} box={voBox(b.id)}
+                <RowLength start={b.start} seconds={b.seconds} {pxPer} snaps={allSnaps} warn={!!paceWarning(kindOf(row), autoOf(row).seconds, lastsOf(row))} box={voBox(b.id)}
                   onSet={(s) => setLasts(b.id, s)} onPreview={(s) => (pacing = s === null ? null : { id: b.id, seconds: s })} onClose={() => (paced = '')} />
               {/if}
             {/if}
@@ -351,7 +350,7 @@
           onFree={() => setInset(pickedInset, { for: null })} onEdit={() => editInset(pickedInset)}
           onDelay={(from) => setInset(pickedInset, { from })} onOver={(over) => setInset(pickedInset, { over })} onStops={(stops) => setInset(pickedInset, { stops })} onShow={() => onShow?.(pickedInset.id)} onDrop={() => dropIt(pickedInset)} /></div>
       {:else if block}
-        <TimelinePanel {block} {byId} {numbers} {dir} {root} {onUndo} {voice} {canPlay} {picture} {upright} bind:selected {onTimeline} {onFiles} {onRemoveAfter} {onStill} {onPlayFrom} {onNotice} />
+        <TimelinePanel snaps={allSnaps} {block} {byId} {numbers} {dir} {root} {onUndo} {voice} {canPlay} {picture} {upright} bind:selected {onTimeline} {onFiles} {onRemoveAfter} {onStill} {onPlayFrom} {onNotice} />
       {/if}
       {#if editingInset}
         {@const e = editingInset}

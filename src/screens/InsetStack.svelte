@@ -8,6 +8,7 @@
   import { holdStill } from '../lib/holdstill';
   import { carried, fitIn, freeSpot, showingAt, stackOf, trimRoom, type Outline } from '../lib/insetstack';
   import { placeKey, secs, snapTo, STILL, type Inset, type InsetClip } from '../lib/timeline';
+  import { NEAR_PX } from '../lib/snaps';
 
   // The clips on top as strips on the Pictures track (`children`), opening upward into a line for each place (AS-26,
   // AS-29, AS-29b; what each part does and its pitfalls: InsetStack.md). `picked`: the picked clip's key
@@ -106,7 +107,6 @@
   // Then (AS-29) no overlaps in a line: a moved clip slides to the nearest free gap of the line under the pointer (no
   // gap long enough: `start` null, nothing changes), a trimmed end stops at the next clip in its line.
   // `land` is where the held clip would land now, its line, and the time it snapped to (the blue line).
-  const NEAR_PX = 8;
   // The latest a clip may start: the tracks keep it half a second before the script's end (TimelineTracks `moveInset`).
   const latest = $derived(Math.max(0, end - 0.5));
   const pointsBut = (c: InsetClip | null) => [...snaps, ...insets.filter((x) => x !== c).flatMap((x) => [x.start, x.start + x.seconds])];
@@ -393,7 +393,7 @@
   .end.right { right: 0; }
   .end::after { content: ''; position: absolute; left: 3px; top: 25%; bottom: 25%; width: 2px; border-radius: var(--radius-s); background: var(--accent-line); }
   .ghost { position: absolute; height: 24px; box-sizing: border-box; display: flex; align-items: center; justify-content: center; border: 2px dashed var(--accent); border-radius: var(--radius-m); background: color-mix(in srgb, var(--accent) 10%, transparent); color: var(--accent-dark); font-size: var(--text-xs); font-weight: 600; white-space: nowrap; overflow: hidden; pointer-events: none; }
-  .snapped { position: absolute; height: 32px; width: 0; border-left: 2px solid var(--accent); pointer-events: none; z-index: 2; }
+  .snapped { position: absolute; height: 32px; width: 0; border-left: 2px dashed var(--accent); pointer-events: none; z-index: 2; }
   @media (prefers-reduced-motion: reduce) {
     .room, .clip, .line { transition: none; }
   }

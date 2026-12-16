@@ -30,8 +30,9 @@
   // picture: TimelineTracks' small picture of a file (a still, a stand-in), drawn with its styles. upright: the video's shape,
   // for the collage's arrange box.
   // root: the picked folder, where saved collage layouts are kept for everyone (step 3). onUndo: a saved layout deleted.
-  let { block, byId, numbers, dir, root, voice, canPlay, picture, upright = false, selected = $bindable(), onTimeline, onFiles, onRemoveAfter, onStill, onPlayFrom, onNotice, onUndo }: {
-    block: TimeBlock; byId: Map<string, Row>; numbers: Map<string, number>; dir: FileSystemDirectoryHandle; root?: FileSystemDirectoryHandle; voice: VoiceOver; canPlay: boolean;
+  // snaps: the timeline's snapping points (step 5, lib/snaps.ts), seconds from the script's start, for a cut at a time.
+  let { block, byId, numbers, dir, root, snaps = [], voice, canPlay, picture, upright = false, selected = $bindable(), onTimeline, onFiles, onRemoveAfter, onStill, onPlayFrom, onNotice, onUndo }: {
+    block: TimeBlock; byId: Map<string, Row>; numbers: Map<string, number>; dir: FileSystemDirectoryHandle; root?: FileSystemDirectoryHandle; snaps?: number[]; voice: VoiceOver; canPlay: boolean;
     picture: Snippet<[string]>; upright?: boolean; selected: string; onTimeline: (id: string, line: string) => void; onFiles: (id: string, files: string[], line?: string) => void;
     onRemoveAfter: (id: string) => void; onStill: (seconds: number) => void; onPlayFrom: (id: string) => void; onNotice: (message: string) => void;
     onUndo?: (offer: Offer) => void;
@@ -297,7 +298,7 @@
         {@const starts = turnShots.map((s) => s.start)}
         <div class="line" role="group" aria-label="Cut at a time">
           <span class="muted">Cut at a time:</span>
-          <TimeCuts shots={turnShots} seconds={block.seconds} at={c.at ?? []} {first} onMove={(k, to) => timeCut(selRow, starts, k, to)} onDrop={(t) => dropTimeCut(selRow, t)} />
+          <TimeCuts shots={turnShots} seconds={block.seconds} snaps={snaps.map((p) => p - block.start)} at={c.at ?? []} {first} onMove={(k, to) => timeCut(selRow, starts, k, to)} onDrop={(t) => dropTimeCut(selRow, t)} />
           <span class="help">Drag a line, or pick it and press ← →, to start the next picture at a time instead. A cut at a time has a dot; Delete takes it off.</span>
         </div>
       {/if}
