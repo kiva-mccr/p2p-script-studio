@@ -13,6 +13,9 @@ is exact. A collage place has its number and colour ("1 · river.mp4"); pointing
 
 - It keeps only the drag: `live` (bound up) is the box being moved, so the picture in it follows; the place is written
   once, on letting go (`onPlace`), as one change and one Undo step.
+- A corner never sizes past the frame's edge from the corner kept still (else `freeBox` moved that corner); a drop
+  that rounds back to where it was writes nothing (`sameBox`); `live` is cleared on a lost capture and when the boxes
+  go mid-drag (Space plays), so the picture never stays at a half-dragged box (fresh-eyes review on PR 819).
 - A press that moves under 3 px is a click. The middle dot sits in the box's middle: a drag from there sizes it.
 - The layer takes clicks only while a box is picked (`holding`); the boxes carry `data-stack-keeps` so a press there
   doesn't close the open stack of clips on top.

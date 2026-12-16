@@ -664,11 +664,11 @@ export function insetsOf(blocks: TimeBlock[], byId: Map<string, Row>, clip: (pat
     });
   }
   out.sort((a, b) => a.start - b.start);
-  // Fit its turn (`turnEnd`, own `for` wins): fills the gap to its place's next clip, across rows unless `stops` (Kiva 18:42Z).
-  for (const c of out) if (c.turnEnd !== undefined) {
-    const ends = ([[out.find((x) => x !== c && x.start > c.start + 0.001 && placeKey(x) === placeKey(c))?.start ?? Infinity, 'next'], [total, 'end'], [c.stops && c.turnEnd > c.start + 0.001 ? c.turnEnd : Infinity, 'row']] as const).reduce((a, b) => (b[0] < a[0] - 1e-6 ? b : a));
+  for (const c of out) if (c.turnEnd !== undefined) { // Fit its turn (own `for` wins): to its place's next clip, across rows unless `stops` (Kiva 18:42Z); none: row end
+    const next = out.find((x) => x !== c && x.start > c.start + 0.001 && placeKey(x) === placeKey(c))?.start;
+    const ends = ([[next ?? Infinity, 'next'], [(c.stops || next === undefined) && c.turnEnd > c.start + 0.001 ? c.turnEnd : Infinity, 'row'], [total, 'end']] as const).reduce((a, b) => (b[0] < a[0] - 1e-6 ? b : a));
     const to = Number.isFinite(ends[0]) ? Math.max(ends[0], c.start + 0.1) : c.start + STILL; // no end known: a still's time
-    Object.assign(c, { seconds: to - c.start, past: Math.max(0, to - c.turnEnd), cut: 0, for: null, turnBy: Number.isFinite(ends[0]) ? ends[1] : 'end' });
+    Object.assign(c, { seconds: to - c.start, past: Math.max(0, to - c.turnEnd), cut: 0, for: null, turnBy: ends[1] });
   }
   return out;
 }

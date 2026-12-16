@@ -6,6 +6,7 @@
   import ClipTiming from './ClipTiming.svelte';
   import PlaceSize from './PlaceSize.svelte';
   import type { ComponentProps } from 'svelte';
+  import { SvelteMap } from 'svelte/reactivity';
   import type { ClipEdit } from '../lib/clipedit';
   import { boxOf, placeOf, sameBox, spotBox, spotOf, SPOTS } from '../lib/spots';
   import { freeBox, placeKey, secs, type Inset, type InsetClip } from '../lib/timeline';
@@ -26,7 +27,7 @@
   const spot = $derived(spotOf(clip));
   // A spot is an anchor (Kiva 16:03Z): remembered by place while the panel is open, so S M L Full keep it even where
   // the box fills the frame (Full sits in every spot).
-  const anchors = new Map<string, number>();
+  const anchors = new SvelteMap<string, number>(); // reactive: at Full every spot is the same box, so nothing else changes
   const anchor = $derived(anchors.get(placeKey(clip)) ?? (spot >= 0 ? spot : -1));
   function put(b: { x: number; y: number; w: number }, s = -1) {
     const to = placeOf(freeBox(b.x, b.y, b.w));
@@ -81,7 +82,7 @@
       <ClipTiming {clip} {edit} {raw} {number} {onTiming} />
     </div>
   </div>
-  {#if clip.past > 0.05 || clip.turnBy === 'row'}
+  {#if clip.past > 0.05 || (clip.turnBy === 'row' && clip.stops)}
     <div class="line">
       <span class="muted">{clip.turnEnd !== undefined ? `Fitting its turn, past row ${number}’s end it:` : `It lasts ${secs(clip.past)} past row ${number}’s end:`}</span>
       <RunOn value={clip.stops ? 'stops' : 'runs'} ways={['runs', 'stops']} onChoose={(w) => onStops(w === 'stops')} />

@@ -8,6 +8,7 @@
   // same place in the panel. See PreviewBoxes.md.
   import { snapMove, snapSize, type Grab, type Guide } from '../lib/boxsnap';
   import { freeBox, type FreeBox } from '../lib/timeline';
+  import { sameBox } from '../lib/spots';
 
   let { items, picked, live = $bindable(null), onPick, onPlace, onHover }: {
     items: Grab[]; picked: string; live?: { key: string; box: FreeBox } | null;
@@ -42,7 +43,10 @@
       const sx = h.how.endsWith('e') ? 1 : -1, sy = h.how.startsWith('s') ? 1 : -1;
       const fixed = { x: sx > 0 ? f.x : f.x + f.w, y: sy > 0 ? f.y : f.y + f.w };
       const px = (sx > 0 ? f.x + f.w : f.x) + dx, py = (sy > 0 ? f.y + f.w : f.y) + dy;
-      next = snapSize(Math.max(5, (px - fixed.x) * sx, (py - fixed.y) * sy), fixed, sx, sy, others, e.altKey);
+      // Never past the frame's edge from the corner kept still, or freeBox would move that corner (fresh-eyes review).
+      const room = Math.min(sx > 0 ? 100 - fixed.x : fixed.x, sy > 0 ? 100 - fixed.y : fixed.y);
+      next = snapSize(Math.min(room, Math.max(5, (px - fixed.x) * sx, (py - fixed.y) * sy)), fixed, sx, sy, others, e.altKey);
+      if (next.box.w > room) next = { box: { ...next.box, w: room, x: sx > 0 ? fixed.x : fixed.x - room, y: sy > 0 ? fixed.y : fixed.y - room }, guides: [] };
     }
     guides = next.guides;
     live = { key: h.key, box: freeBox(next.box.x, next.box.y, next.box.w) };
@@ -54,9 +58,11 @@
     live = null;
     if (!h) return;
     if (!h.moved) return onPick(h.key);
-    if (l && (l.box.x !== h.from.x || l.box.y !== h.from.y || l.box.w !== h.from.w)) onPlace(h.key, l.box);
+    if (l && !sameBox(l.box, h.from)) onPlace(h.key, l.box); // `from` may be unrounded (a third): never a change by rounding
   }
   const cancel = () => ((held = null), (guides = []), (live = null));
+  // Gone mid-drag (Space plays, and the boxes go): the picture must not stay drawn at the half-dragged box.
+  $effect(() => cancel);
   const CORNERS: Handle[] = ['nw', 'ne', 'sw', 'se'];
   const NAMES: Record<string, string> = { nw: 'top left', ne: 'top right', sw: 'bottom left', se: 'bottom right' };
 </script>
@@ -70,16 +76,16 @@
     {@const on = picked === g.key}
     <span class="grab" class:on class:lit={g.lit} class:place={!!g.colour} style:--place={g.colour} data-grab={g.key}
       style:left="{b.x}%" style:top="{b.y}%" style:width="{b.w}%" style:height="{b.w}%" title="{g.label}: drag to move, click to pick (Alt: no snapping)"
-      onpointerdown={(e) => press(e, g, 'move')} onpointermove={drag} onpointerup={letGo} onpointercancel={cancel}
+      onpointerdown={(e) => press(e, g, 'move')} onpointermove={drag} onpointerup={letGo} onpointercancel={cancel} onlostpointercapture={() => held && cancel()}
       onpointerenter={() => onHover?.(g.key)} onpointerleave={() => onHover?.('')}>
       {#if g.colour}<span class="label" data-hide>{g.label}</span>{/if}
       {#if on}
         {#each CORNERS as c (c)}
           <span class="handle {c}" title="Drag to size from the {NAMES[c]} corner" data-handle={c}
-            onpointerdown={(e) => press(e, g, c)} onpointermove={drag} onpointerup={letGo} onpointercancel={cancel}></span>
+            onpointerdown={(e) => press(e, g, c)} onpointermove={drag} onpointerup={letGo} onpointercancel={cancel} onlostpointercapture={() => held && cancel()}></span>
         {/each}
         <span class="handle mid" title="Drag to size around the middle: right or down grows it" data-handle="mid"
-          onpointerdown={(e) => press(e, g, 'mid')} onpointermove={drag} onpointerup={letGo} onpointercancel={cancel}></span>
+          onpointerdown={(e) => press(e, g, 'mid')} onpointermove={drag} onpointerup={letGo} onpointercancel={cancel} onlostpointercapture={() => held && cancel()}></span>
       {/if}
     </span>
   {/each}

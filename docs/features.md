@@ -513,7 +513,8 @@ Status: a first working version. What it does today:
   opens) and size it by a corner (the opposite corner stays) or the dot in its middle (it grows or shrinks around the
   middle). Boxes snap to a quarter, a third, half, two thirds, three quarters and the whole frame, to the edges, the
   margin, thirds, the middle and each other, with a yellow line; hold Alt to place exactly. Fit its turn fills the gap
-  until the next clip in its place, across rows, unless the clip stops at its row's end.
+  until the next clip in its place, across rows, unless the clip stops at its row's end (with no next clip, it
+  ends with its row).
 - **Playback speed:** the timeline bar's View button opens a Speed slider that stops at 0.25×, 0.5×, 0.75×, 1×, 1.25×, 1.5×, 2×, 3×
   and 4×; double-click the value to type any speed from 0.25 to 4. Everything that plays follows it: takes (the
   voice keeps its pitch), rows with no take, the lit words, the playhead and the preview's video clips. Away from 1×, a small

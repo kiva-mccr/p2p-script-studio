@@ -1999,7 +1999,7 @@ Fixes with no new look (UX-3, 5, 6, 8, 9) need no board.
       Length typed (`for`; a video sped to fit), Fit its turn (`(edit: fit turn)`: until the next clip in its place
       starts, else its row's end), with a short note of what each does. Changed in AS-30d (Kiva 18:42Z, "choose for
       me based on other video editor behavior"): Fit its turn fills the gap to the next clip in its place like an
-      editor's fit to fill, across rows while the clip runs on (the default), to the script's end when none follows;
+      editor's fit to fill, across rows while the clip runs on (the default), to its row's end when none follows;
       with "Stops at the row's end" it ends there at most. A use with its own length keeps it.
     - [x] **AS-30d** (step 7, AS-23) Clips on top and collage places dragged and sized on the big preview
       (PreviewBoxes.svelte): a click picks (its panel opens) and shows four corner handles (sizing from the opposite

@@ -3,7 +3,7 @@
 A clip on top's timing (clip unification step 4, Kiva's pick 2026-12-16 15:49Z): Speed (its own length at a speed,
 from a list), Length (exactly the seconds typed: `for`, a video fitted to it with `fit row`) or Fit its turn (`fit turn`
 on its Files line: filling the gap until the next clip in its place starts, across rows while it runs on, at most to its
-row's end when it stops; Kiva 18:42Z, "choose ... based on other video editor behavior": fit to fill), with a short
+row's end when it stops or when no clip follows (fresh-eyes review: a slot to the script's end slowed it to 0.05×); Kiva 18:42Z, "choose ... based on other video editor behavior": fit to fill), with a short
 note of what it does (`turnBy`: where it ends, its row, the next clip or the script's end).
 
 - **Used by:** `screens/InsetPanel.svelte` (its Timing column).
