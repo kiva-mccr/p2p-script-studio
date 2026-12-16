@@ -10,7 +10,9 @@ history is in git (`git log -- .claude/status.md`).
 - AS-32 is done (the user's go 2026-12-16 21:14Z): several files added at once join what the row is (lib/addas.ts),
   Add as in Reuse a file, and the clips on top take several at once.
 - AS-31 (swap a clip between the row's pictures and the clips on top, the user's go 2026-12-16 20:06Z, picks: Use as
-  and drag, "stays where it was"): AS-31a Use as is done (lib/swap.ts); AS-31b drag between is next.
+  and drag, "stays where it was"): AS-31a Use as is done (lib/swap.ts); AS-31b the one picture line in the row
+  panel (places as boxes, Use as only for the picked picture; Kiva's go 22:50Z) is done; AS-31c the Clips on top box
+  at the end of that line is next (hand-off /mnt/project-files/clip-swap/handoff-one-line.md).
 - AS-7b is done: a picture's Edit window copies turn and crop from another edited picture (Kiva's picks 2026-12-16).
 - AS-30 (clip unification steps 3 to 7, Kiva's go 2026-12-16, spec /mnt/project-files/unify-3-7/handoff.md): AS-30a
   (collage layouts, places by hand, saved layouts), AS-30b snapping, AS-30c Fit its turn and AS-30d (preview drag and

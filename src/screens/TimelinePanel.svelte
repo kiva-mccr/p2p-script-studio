@@ -3,7 +3,7 @@
   import Icon from './Icon.svelte';
   import IcCheck from '@lucide/svelte/icons/check';
   import IcCircle from '@lucide/svelte/icons/circle';
-  import type { Snippet } from 'svelte';
+  import { untrack, type Snippet } from 'svelte';
   import { problem } from '../lib/problems';
   import { addAsset } from '../lib/folder';
   import { usable } from '../lib/usable';
@@ -15,16 +15,15 @@
   import { autoLength, lastsOf, silent, type VoiceOver } from '../lib/voice.svelte';
   import AfterEditor from './AfterEditor.svelte';
   import CollagePlaces from './CollagePlaces.svelte';
-  import PlaceLine from './PlaceLine.svelte';
+  import PictureLine from './PictureLine.svelte';
   import RunOn from './RunOn.svelte';
   import TimeCuts from './TimeCuts.svelte';
-  import { frameCell, layoutsFor, movePicture, orderPictures, placeCells, sameAfter, swapPlaces, type Cell, type Layout } from '../lib/collage';
+  import { frameCell, layoutsFor, movePicture, orderPictures, placeCells, placeColour, sameAfter, swapPlaces, type Cell, type Layout } from '../lib/collage';
   import { savedLayouts, saveLayout, type Saved } from '../lib/layouts';
   import { placeByHand } from '../lib/places';
   import { freeBox } from '../lib/timeline';
   import type { Offer } from '../lib/undo.svelte';
   import { who } from '../lib/who.svelte';
-  import { acts } from '../lib/acts';
   import { swapActs, type SwapTo, type Way } from '../lib/swap';
   import UseAs from './UseAs.svelte';
 
@@ -51,6 +50,42 @@
   const warning = $derived(paceWarning(kind, auto, lasts));
   const unset = () => selRow && onTimeline(selRow.id, changeChoices(selRow, (c) => (c.lasts = null)));
   const selAfter = $derived(block.kind !== 'row' ? readChoices(byId.get(block.after)?.timeline ?? '').after : null);
+
+  // The row's pictures as one line (AS-31b, PictureLine): its places (a sequence is one), the pictures left out, and the
+  // picture picked. The picked picture and the collage's place picked (`picked`, bound up to the preview) follow each
+  // other: picking a chip picks its place; a place picked elsewhere (the preview, the spot card) picks its first picture.
+  const rowNow = $derived(block.kind === 'row' && selRow ? { b: block, row: selRow, c: readChoices(selRow.timeline) } : null);
+  const linePlaces = $derived(!rowNow ? [] : rowNow.c.collage ? rowPlaces(rowNow.row, rowNow.c, rowNow.b.picks) : rowNow.b.picks.length ? [rowNow.b.picks] : []);
+  const leftOut = $derived(!rowNow ? [] : pictureFiles(rowNow.row).map((f) => f.path).filter((p) => rowNow.c.without.includes(p) && !rowNow.c.insets.some((i) => i.path === p)));
+  let pickPath = $state('');
+  const placeOf = (path: string) => linePlaces.findIndex((p) => p.includes(path));
+  const shownPlace = $derived(Math.max(0, Math.min(picked, linePlaces.length - 1)));
+  const chosen = $derived(leftOut.includes(pickPath) || (pickPath && placeOf(pickPath) === shownPlace) ? pickPath : (linePlaces[shownPlace]?.[0] ?? leftOut[0] ?? ''));
+  $effect(() => {
+    const k = placeOf(pickPath);
+    if (k >= 0) untrack(() => picked !== k && (picked = k));
+  });
+  $effect(() => {
+    const at = picked;
+    untrack(() => {
+      const p = linePlaces[at];
+      if (p && !p.includes(pickPath)) pickPath = p[0];
+    });
+  });
+  // What the picked picture is now, in the bar under the line.
+  function whatIs(path: string, k: number, collage: boolean) {
+    if (k < 0) return 'left out of the timeline';
+    const g = linePlaces[k], j = g.indexOf(path) + 1;
+    const turn = g.length > 1 ? `plays ${j} of ${g.length} in turn` : '';
+    return collage && linePlaces.length > 1 ? `Place ${k + 1}, ${turn || 'its own place'}` : turn || 'fills the row';
+  }
+  // A chain in a place's box: the picture after it starts a place of its own. In a sequence that makes a collage.
+  function split(row: Row, path: string) {
+    if (readChoices(row.timeline).collage) return link(row, path);
+    const all = linePlaces[0] ?? [], i = all.indexOf(path);
+    if (i < 1) return;
+    onTimeline(row.id, changeChoices(row, (c) => ((c.collage = true), (c.same = sameAfter(c.same, [all.slice(0, i), all.slice(i)])))));
+  }
 
   // Where a row's cut times come from (SB-8): heard in its take, or estimated from the line.
   function timedBy(row: Row) {
@@ -230,16 +265,24 @@
         <span class="muted">{block.take ? 'from its take' : countWords(selRow.dialogue) ? 'read time (no take yet)' : countWords(selRow.onScreen) ? 'On screen words’ reading time (no dialogue)' : silent.seconds !== STILL && Math.abs(block.seconds - silent.seconds) < 0.05 ? 'every silent row’s length' : 'a picture’s time (no dialogue)'}</span>
       {/if}
     </div>
-    <div class="line">
-      {#each files as f (f.path)}
-        {@const on = !c.without.includes(f.path)}
-        <button class="pick" class:off={!on} aria-pressed={on} onclick={() => toggle(selRow, f.path)} {@attach acts(() => (on ? swapActs(waysOf(f.path), (to) => onSwap(f.path, to)) : []))}>
-          <span class="mini">{@render picture(f.path)}</span><span><Icon of={on ? IcCheck : IcCircle} /> <span data-hide>{f.path.split('/').at(-1)}</span></span>{#if f.timelineOnly}<span class="muted"> · timeline only</span>{/if}
-        </button>
-      {/each}
-      <button class="add" onclick={() => picker?.click()}>+ Add a picture</button>
-      <UseAs what="a picture of row {numbers.get(selRow.id)}" ways={block.picks.flatMap((path) => waysOf(path).map((w) => ({ ...w, path })))} onSwap={(to, path) => path && onSwap(path, to)} />
-      <input type="file" accept="image/*,video/*" multiple hidden bind:this={picker} onchange={() => addPictures(selRow)} />
+    {#if files.length}
+      <PictureLine places={linePlaces} out={leftOut} many={c.collage && linePlaces.length > 1} {picture} bind:pick={pickPath} bind:lit
+        actsOf={(path) => swapActs(waysOf(path), (to) => onSwap(path, to))} onSplit={(path) => split(selRow, path)} onJoin={(path) => link(selRow, path)}
+        onMove={(path, to) => (c.collage ? setPlaces(selRow, movePicture(linePlaces, path, to), linePlaces) : onFiles(selRow.id, orderPictures(selRow.files, movePicture(linePlaces, path, to).flat())))}
+        onInto={(path, i) => onSwap(path, { kind: 'join', place: i })} onOwn={(path) => onSwap(path, { kind: 'own' })} onAdd={() => picker?.click()} />
+    {/if}
+    <input type="file" accept="image/*,video/*" multiple hidden bind:this={picker} onchange={() => addPictures(selRow)} />
+    <div class="line bar" role="group" aria-label="The picture picked">
+      {#if chosen}
+        {@const k = linePlaces.findIndex((p) => p.includes(chosen))}
+        {@const f = files.find((x) => x.path === chosen)}
+        <span class="dot" style:--place={k < 0 ? 'var(--line-strong)' : placeColour(k)}></span>
+        <span><span class="named" data-hide>{chosen.split("/").at(-1)}</span> <span class="muted">· {whatIs(chosen, k, c.collage)}{f?.timelineOnly ? ' · timeline only' : ''}</span></span>
+        <button class="shown" aria-pressed={k >= 0} onclick={() => toggle(selRow, chosen)}><Icon of={k >= 0 ? IcCheck : IcCircle} /> In the timeline</button>
+        <UseAs what={chosen.split('/').at(-1) ?? chosen} ways={k >= 0 ? waysOf(chosen) : []} onSwap={(to) => onSwap(chosen, to)} />
+      {:else}
+        <button class="add" onclick={() => picker?.click()}>+ Add a picture</button>
+      {/if}
       <span class="grow"></span>
       {#if block.picks.length > 1}
         <span class="segs" role="group" aria-label="How the pictures show">
@@ -249,23 +292,13 @@
       {/if}
       {#if canPlay}<button class="play" onclick={() => onPlayFrom(selRow.id)}><Icon of={IcPlay} on /> Play from here</button>{/if}
     </div>
-    {#if block.picks.length > 1 && c.collage}
-      {#snippet order()}
-        <span class="share">
-          <PlaceLine {places} {picture} bind:lit actsOf={(path) => swapActs(waysOf(path), (to) => onSwap(path, to))} onLink={(path) => link(selRow, path)} onMove={(path, to) => setPlaces(selRow, movePicture(places, path, to), places)} />
-          <span class="help">Click the chain between two pictures: the second plays after the first, in the same place. Drag a picture along the line to change the order{places.length > 1 ? ', or click another place on the spot card to swap them' : ''}. The order is the row’s Files order, so Write follows it too.</span>
-        </span>
-      {/snippet}
-      {#if places.length > 1}
-        {@const hand = handOf(c, places)}
-        {@const cells = placeCells(places.length, c.layout, hand, upright)}
-        <CollagePlaces {places} {cells} {upright} {order} layouts={layoutsFor(places.length, upright)} saved={root ? saved.filter((l) => l.cells.length === places.length) : []}
-          on={layoutOn(c, places, cells)} hand={hand.map(Boolean)} bind:picked bind:lit
-          onLayout={(l) => useLayout(selRow, places, l)} onPlace={(i, box) => onTimeline(selRow.id, placeByHand(selRow, places, cells, i, box, upright))} onSwap={(a, b) => setPlaces(selRow, swapPlaces(places, a, b), places)}
-          onSave={(name) => keepLayout(name, cells.map(frameCell))} onForget={forget} />
-      {:else}
-        <div class="line">{@render order()}</div>
-      {/if}
+    {#if block.picks.length > 1 && c.collage && places.length > 1}
+      {@const hand = handOf(c, places)}
+      {@const cells = placeCells(places.length, c.layout, hand, upright)}
+      <CollagePlaces {places} {cells} {upright} layouts={layoutsFor(places.length, upright)} saved={root ? saved.filter((l) => l.cells.length === places.length) : []}
+        on={layoutOn(c, places, cells)} hand={hand.map(Boolean)} bind:picked bind:lit
+        onLayout={(l) => useLayout(selRow, places, l)} onPlace={(i, box) => onTimeline(selRow.id, placeByHand(selRow, places, cells, i, box, upright))} onSwap={(a, b) => setPlaces(selRow, swapPlaces(places, a, b), places)}
+        onSave={(name) => keepLayout(name, cells.map(frameCell))} onForget={forget} />
     {/if}
     {#if turn && turn.length > 1}
       {@const first = block.picks.indexOf(turn[0])}
@@ -328,12 +361,11 @@
   .warning { display: inline-flex; align-items: center; gap: 4px; padding: 1px 8px; border: 1px solid var(--flag-line); border-radius: var(--pill); background: var(--flag-tint); color: var(--flag); font-size: var(--text-s); }
   .back { font-size: var(--text-s); }
   .grow { flex: 1; }
-  .pick { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 12px 0 6px; border: 1px solid var(--accent); border-radius: var(--radius-l); background: var(--white); font-size: var(--text-m); }
-  .pick.off { border-color: var(--line-strong); opacity: 0.65; }
-  /* The picture comes from Timeline's snippet, so it carries Timeline's styles: only its size is set here. */
-  .mini { display: inline-flex; width: 28px; height: 28px; border-radius: var(--radius-s); overflow: hidden; background: var(--line); }
-  .mini :global(img), .mini :global(.vid), .mini :global(.still) { width: 100%; height: 100%; object-fit: cover; }
-  .mini :global(.still .badge) { display: none; }
+  /* The picked picture's bar under the line (AS-31b): its place's colour, what it is, In the timeline, Use as. */
+  .bar { padding-top: 8px; border-top: 1px solid var(--line); }
+  .named { font-weight: 600; }
+  .dot { flex: none; width: 10px; height: 10px; border-radius: var(--round); background: var(--place); }
+  .shown { display: inline-flex; align-items: center; gap: 6px; min-height: 28px; padding: 0 10px; border: 1px solid var(--line-strong); border-radius: var(--radius-m); background: var(--white); font-size: var(--text-s); }
   .add { min-height: 40px; padding: 0 12px; border: 1px dashed var(--line-strong); border-radius: var(--radius-l); background: none; font-size: var(--text-m); color: var(--ink-2); }
   .segs { display: inline-flex; gap: 2px; padding: 3px; border-radius: var(--radius-xl); background: var(--line); }
   .segs button { min-height: 34px; padding: 0 12px; border: 0; border-radius: var(--radius-l); background: none; font-size: var(--text-m); font-weight: 500; }
@@ -349,8 +381,6 @@
   .mark { display: inline-flex; align-items: center; align-self: stretch; gap: 3px; margin-left: 4px; }
   .mark::before { content: ''; align-self: stretch; width: 2px; border-radius: var(--radius-s); background: var(--accent); }
   .num { min-width: 16px; height: 16px; padding: 0 3px; box-sizing: border-box; border-radius: var(--radius-l); background: var(--accent); color: var(--white); font-size: var(--text-xs); font-weight: 600; display: inline-flex; align-items: center; justify-content: center; }
-  .share { display: flex; flex-direction: column; gap: 6px; flex: 1 1 260px; min-width: 0; }
-  .share .help { font-size: var(--text-s); color: var(--muted); }
   .words .help, .words .timed { flex-basis: 100%; font-size: var(--text-s); color: var(--muted); }
   .foot { margin: 0; font-size: var(--text-s); color: var(--muted); }
   .foot .link { font-size: var(--text-s); }

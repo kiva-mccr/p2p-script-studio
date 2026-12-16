@@ -1,8 +1,9 @@
 # `src/screens/TimelinePanel.svelte`
 
-The panel under the storyboard timeline's tracks (SB-1) for the block picked: a row's pictures (✓ / ○ each),
-+ Add a picture (only for the timeline), Sequence or Collage, the collage's places (`CollagePlaces.svelte`: Where, Size,
-Arrange with its layouts, step 3) and its pictures as a numbered line to link and reorder (`PlaceLine.svelte`, AS-12), ▶ Play from here, cut on a word (SB-6), what a clip
+The panel under the storyboard timeline's tracks (SB-1) for the block picked: a row's pictures as one line by place
+(`PictureLine.svelte`, AS-31b: link, split, reorder, + Add, only for the timeline), the picked picture's bar (In the
+timeline, Use as, Sequence or Collage, ▶ Play from here), the collage's places (`CollagePlaces.svelte`: Where, Size,
+Arrange with its layouts, step 3), cut on a word (SB-6), what a clip
 longer than the row does (SB-20: runs on, the row waits, or stops), and + Hold or + Placeholder; for a hold or
 placeholder, its seconds and words (`AfterEditor.svelte`) and ✕ Remove. Split out of `Timeline.svelte` (CU-1).
 
@@ -45,4 +46,12 @@ placeholder, its seconds and words (`AfterEditor.svelte`) and ✕ Remove. Split 
 - Saved layouts are read from the picked folder (`root`) when the panel shows and after each save or delete; a delete
   offers Undo through `onUndo` (a Ctrl+Z step too, `again`).
 - Step 7 (AS-30d): the collage place picked (`picked`) and lit (`lit`) are bound up through TimelineTracks to Timeline.svelte, so the big preview's boxes pick and light them; a place set by hand is `placeByHand` (lib/places.ts), shared with the preview.
-- Use as (AS-31a, Kiva 2026-12-16, lib/swap.ts): the pictures line ends with `UseAs` for every shown picture (each way named "name: way"), and each shown picture's button and Order-line chip has the same ways on its right-click (`waysOf`, `onSwap`).
+- Use as (AS-31a, lib/swap.ts): the picked picture's bar has `UseAs` with only that picture's ways (AS-31b: Kiva 21:20Z
+  called the old one, every picture × every way, "in no way usable"); each chip has the same ways on its right-click
+  (`waysOf`, `onSwap`). A chip carried into a place's box or onto "Drop here: own place" is the same swap (join, own).
+- AS-31b: the picture picked (`pickPath`) and the collage's place picked (`picked`, bound up to the preview) follow
+  each other through two `$effect`s, each writing only the other inside `untrack`: picking a chip picks its place, a
+  place picked elsewhere picks its first picture. `chosen` falls back to the place's first picture when `pickPath`
+  is another row's.
+- A sequence is one place in the line: a move there changes only the Files order (never `same place`, which would
+  join them all when Collage is switched on), and a split turns Collage on with the two places.
