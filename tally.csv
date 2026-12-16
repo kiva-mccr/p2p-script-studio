@@ -141,3 +141,4 @@ date,commit,pr,files,lines,functions,tokens_k,sensors,title
 2026-12-16,56903f1,801,435,40046,7150,924,101,"AS-28: cut a sequence at a time, beside cutting on a word (unification step 2)"
 2026-12-16,541c734,802,435,40053,7151,925,101,"A row's Add in Write is the Add dropdown (AS-19)"
 2026-12-16,6de469f,805,437,40154,7168,928,101,"Comments: a quote stays marked, faint, while its cell is typed in (CM-4)"
+2026-12-16,b3e695b,808,439,40365,7219,933,101,"Lessons: one saved while its comment was open fills in how it ended by itself (CM-6, #783)"
