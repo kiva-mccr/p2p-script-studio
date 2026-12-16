@@ -4,7 +4,7 @@ An outlined accent button with its icon that opens a small menu: a grey line say
 its icon (AS-18). Kiva, 2026-12-14: "I adore the add dropdown style, we should use it more elsewhere": it is its own
 part so other places can use it (an idea on ROADMAP.md, not built).
 
-- **Used by:** `screens/QuickAdd.svelte`, `screens/InsetAdd.svelte` (`small`), `screens/FilesCell.svelte` (a row's Add, `align="start"`, AS-19). **Tests:** `tests/e2e/quickadd.spec.ts`, `tests/e2e/inset.spec.ts`, `tests/e2e/editor.spec.ts`.
+- **Used by:** `screens/QuickAdd.svelte`, `screens/InsetAdd.svelte` (`small`), `screens/FilesCell.svelte` (a row's Add, `align="start"`, AS-19), `screens/WikiPage.svelte` (Add by the page title, WK-2). **Tests:** `tests/e2e/quickadd.spec.ts`, `tests/e2e/inset.spec.ts`, `tests/e2e/editor.spec.ts`, `tests/e2e/wiki.spec.ts`.
 - **Tour:** none.
 
 ## Rules and pitfalls

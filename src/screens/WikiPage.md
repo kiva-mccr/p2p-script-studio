@@ -20,8 +20,10 @@ shown read-only with `lib/wikitext.ts`) and Bring this version back.
   with `combinePlans` (their new lines after yours), as the plan does. A failed save tries again every 6 s.
 - No History for every save (the user): only "Save as a major version" keeps one. Bring back keeps the page as it is
   now as a version first.
-- + Add a file copies a file from the computer into wiki/assets; Reuse a file… opens the asset browser in its wiki
-  mode. Either puts `![[name]]` on its own line after the caret's line.
+- The ways to add are one Add dropdown by the title (WK-2, issue #776, the user's pick B; `AddMenu`): Choose a file…
+  copies a file from the computer into wiki/assets; Reuse a file… opens the asset browser in its wiki mode; Build a
+  calculator… opens its brief. A file goes in as `![[name]]` on its own line after the caret's line. Versions sits in
+  the line under the title, beside Save as a major version: the page has no row of tools of its own.
 - Each HTML piece is wrapped in `data-hide`, not the whole page, so a calculator's caption (the app's words) shows in
   Feedback's picture.
 - "wiki: page" (AR-10): each page from the click until its text is read and drawn (`shows`, as the page stays
