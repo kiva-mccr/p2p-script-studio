@@ -30,26 +30,36 @@ export function addAsFor(row: Row, count: number): AddAs {
 }
 
 const pathOf = (line: string) => { const r = shownFiles([line])[0]?.ref; return r?.kind === 'path' ? r.target : ''; };
+// The pictures among `lines` the row doesn't have yet: only they count for what the row becomes (a PDF or a file
+// already there added beside one new picture doesn't make a collage).
+function newPictures(row: Row, lines: string[]): string[] {
+  const had = new Set(row.files.map(pathOf).filter(Boolean));
+  return [...new Set(lines.map(pathOf))].filter((p) => p && !had.has(p) && picks({ ...row, files: [...row.files, p], timeline: '' }).includes(p));
+}
+export const addAsForLines = (row: Row, lines: string[]) => addAsFor(row, newPictures(row, lines).length);
 
-// The row's Files and Timeline line with `lines` added `as` said, in their order. A file the row already has is not
-// added again; a file that isn't a picture (a PDF, a link) is only added to Files.
-export function addedAs(row: Row, lines: string[], as: AddAs): { files: string[]; line: string } {
+// The row's Files and Timeline line with `lines` added `as` said, in their order, and a line saying what couldn't be
+// done, if anything. A file the row already has is not added again; a file that isn't a picture (a PDF, a link) is
+// only added to Files, as it is.
+export function addedAs(row: Row, lines: string[], as: AddAs): { files: string[]; line: string; said?: string } {
   const c = readChoices(row.timeline), shown = picks(row);
   const places = c.collage ? rowPlaces(row, c, shown) : shown.length ? [shown] : [];
-  const had = new Set(row.files.map(pathOf).filter(Boolean));
-  const fresh = lines.filter((l) => { const p = pathOf(l); return !p || !had.has(p); });
+  const fresh = new Set(newPictures(row, lines));
   if (as === 'top') {
-    const files = fresh.reduce((list, l) => withLine(list, pathOf(l) ? markTimelineOnly(l) : l), row.files);
-    const tops = fresh.map(pathOf).filter((p) => p && picks({ ...row, files: withLine(row.files, p) }).includes(p));
-    return { files, line: changeChoices({ ...row, files }, (x) => {
-      for (const path of tops) {
+    const files = lines.reduce((list, l) => withLine(list, fresh.has(pathOf(l)) ? markTimelineOnly(l) : l), row.files);
+    let said: string | undefined;
+    const line = changeChoices({ ...row, files }, (x) => {
+      for (const path of fresh) {
         const one: Inset = { path, from: 0, for: null, corner: 'top right', size: 'small' };
-        x.insets.push({ ...one, ...(freeSpot(x.insets, one) ?? {}) });
+        const free = freeSpot(x.insets, one);
+        if (!free) said = 'Every corner already has a clip on top then: some of the new clips share one. Move them on the preview.';
+        x.insets.push({ ...one, ...free });
       }
-    }) };
+    });
+    return { files, line, ...(said ? { said } : {}) };
   }
-  const files = fresh.reduce((list, l) => withLine(list, l), row.files);
-  const after = picks({ ...row, files }), added = after.filter((p) => !shown.includes(p));
+  const files = lines.reduce((list, l) => withLine(list, l), row.files);
+  const added = picks({ ...row, files }).filter((p) => fresh.has(p));
   if (!added.length) return { files, line: row.timeline };
   let next: string[][];
   if (as === 'collage') next = [...places, ...added.map((p) => [p])];
@@ -58,9 +68,18 @@ export function addedAs(row: Row, lines: string[], as: AddAs): { files: string[]
     next = places.length ? places.map((p, i) => (i === k ? [...p, ...added] : p)) : [added];
   }
   const ordered = orderPictures(files, next.flat());
-  return { files: ordered, line: changeChoices({ ...row, files: ordered }, (x) => {
+  let said: string | undefined;
+  const line = changeChoices({ ...row, files: ordered }, (x) => {
     const collage = next.length > 1;
     x.collage = collage;
     x.same = sameAfter(x.same, collage ? next : []);
-  }) };
+    // A ready-made layout is for its count of places: with more, it is dropped (places set by hand keep their boxes).
+    if (next.length !== places.length) delete x.layout;
+    // `clip runs` / `waits` is the last picture's: a new last picture doesn't take it over (as lib/swap.ts).
+    if (x.clip !== 'stops' && places.flat().at(-1) !== next.flat().at(-1)) {
+      x.clip = 'stops';
+      said = 'The row’s last picture changed: it no longer runs on under the next rows.';
+    }
+  });
+  return { files: ordered, line, ...(said ? { said } : {}) };
 }

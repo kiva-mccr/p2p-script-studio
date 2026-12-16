@@ -30,7 +30,7 @@
   import type { Outline } from '../lib/insetstack';
   import InsetAdd from './InsetAdd.svelte';
   import InsetPanel from './InsetPanel.svelte';
-  import type { Swapping, SwapTo, Way } from '../lib/swap';
+  import { freeSpot, type Swapping, type SwapTo, type Way } from '../lib/swap';
   import type { TracksScroll } from '../lib/timelinescroll.svelte';
   import { kept } from '../lib/videokeep.svelte';
   import { autoLength, lastsOf, type VoiceOver } from '../lib/voice.svelte';
@@ -175,12 +175,26 @@
   }
   // Reuse a file (SharedFiles, `one`: a single file, never a link): this script's files as they are, another's copied in.
   let reusing = $state(false);
-  // Several at once (Kiva 2026-12-16: "a collage on top"): all at the playhead, each in its own small corner.
-  const CORNERS_AROUND = ['top right', 'top left', 'bottom right', 'bottom left'] as const;
-  const spotOf = (k: number, n: number): InsetPlace | undefined => (n > 1 ? { corner: CORNERS_AROUND[k % 4], size: 'small' } : undefined);
-  const reusedInset = (added: { line: string }[]) => added.forEach((a, k) => putInset(a.line, undefined, spotOf(k, added.length)));
+  // Several at once (Kiva 2026-12-16: "a collage on top"): all at the playhead, each in the first small corner no
+  // clip on top of that row plays in then (lib/swap.ts `freeSpot`); one alone keeps the bottom right, medium. A link
+  // can't be a clip on top: Reuse a file's links are left out.
+  function spotOf(n: number): InsetPlace | undefined {
+    if (n < 2) return undefined;
+    const at = head.now ? head.headTime : 0;
+    const b = laid.blocks.findLast((x) => x.kind === 'row' && x.start <= at + 1e-6) ?? laid.blocks.find((x) => x.kind === 'row');
+    const row = b && byId.get(b.id);
+    const one: Inset = { path: '', from: b ? Math.max(0, at - b.start) : 0, for: null, corner: 'top right', size: 'small' };
+    const free = row ? freeSpot(readChoices(row.timeline).insets, one) : {};
+    if (!free) onNotice('Every corner already has a clip on top there: some of the new clips share one. Move them on the preview.');
+    const spot = { ...one, ...free };
+    return { corner: spot.corner, size: spot.size, ...(spot.box ? { box: spot.box } : {}) };
+  }
+  const reusedInset = (added: { line: string }[]) => {
+    const clips = added.filter((a) => shownFiles([a.line])[0]?.ref.kind === 'path');
+    clips.forEach((a) => putInset(a.line, undefined, spotOf(clips.length)));
+  };
   async function addInsets(files: File[]) {
-    for (const [k, f] of files.entries()) await addInset(f, undefined, spotOf(k, files.length));
+    for (const f of files) await addInset(f, undefined, spotOf(files.length));
   }
   // Each take's width on screen, so its waveform gets one bar every few pixels at any zoom (lib/waveform.ts evenBars).
   let voWidth = $state<Record<string, number>>({});

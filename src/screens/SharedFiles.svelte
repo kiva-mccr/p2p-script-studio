@@ -42,11 +42,11 @@
 
   // The wiki's files come first (AP-69). `wiki`: adding to a wiki page, so a picked file goes into wiki/assets and
   // onAdd gets its name (links are left out: a page links with Markdown).
-  // `addAs` (Kiva 2026-12-16): what files added to a row become, for this many; with it the footer has "Add as", which
+  // `addAs` (Kiva 2026-12-16): what files added to a row become, given the lines they'd get; with it the footer has "Add as", which
   // starts on it and can be changed (Sequence, Collage, On top), and onAdd gets the choice.
   let { root, here = '', dir, row = 0, where = '', one = false, wiki = false, addAs, onAdd, onClose }: {
     root: FileSystemDirectoryHandle; here?: string; dir?: FileSystemDirectoryHandle; row?: number; where?: string; one?: boolean; wiki?: boolean;
-    addAs?: (count: number) => AddAs; onAdd?: (added: { line: string; from: string }[], as?: AddAs) => void; onClose: () => void;
+    addAs?: (lines: string[]) => AddAs; onAdd?: (added: { line: string; from: string }[], as?: AddAs) => void; onClose: () => void;
   } = $props();
   opens('window: Shared files', () => !!groups);
   // Where the files go, on the Add button: the page, a row, or `where` (AS-18: the rows a note in Assets is in).
@@ -60,7 +60,8 @@
   type Pick = { group: SharedScript; file: SharedFile };
   let picked = $state<Pick[]>([]);
   let asSet = $state<AddAs | null>(null); // picked in Add as; till then what the row is
-  const as = $derived(asSet ?? addAs?.(Math.max(1, picked.length)) ?? 'sequence');
+  // Each ticked file as the line it would get (another script's: its name in assets/), links left out.
+  const as = $derived(asSet ?? addAs?.(picked.filter((p) => p.file.kind !== 'link').map((p) => (p.group.here ? p.file.target : `assets/${p.file.name}`))) ?? 'sequence');
   const AS_ICON = { sequence: Film, collage: LayoutGrid, top: Layers };
   const same = (p: Pick, g: SharedScript, f: SharedFile) => p.group.folder === g.folder && p.file.kind === f.kind && p.file.target === f.target;
   const placeOf = (g: SharedScript, f: SharedFile) => picked.findIndex((p) => same(p, g, f));

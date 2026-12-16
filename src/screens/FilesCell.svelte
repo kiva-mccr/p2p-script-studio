@@ -45,7 +45,7 @@
   import { click, double } from '../lib/clicks';
   import { acts } from '../lib/acts';
   import { plugging } from '../lib/plugged.svelte';
-  import { addAsFor, addedAs, type AddAs } from '../lib/addas';
+  import { addAsForLines, addedAs, type AddAs } from '../lib/addas';
   import type { Row } from '../lib/script';
 
   // files: the row's Files lines. root and here: the picked folder and this script's folder name, for "Reuse a
@@ -348,16 +348,18 @@
   const copyOf = (id: number) => copies.find((c) => c.id === id);
 
   // Files added join what the row is, decided once for them all (Kiva 2026-12-16, lib/addas.md): each as it lands.
-  const asNow = (count: number): AddAs => (whole ? addAsFor({ ...whole, files }, count) : 'sequence');
+  // Only new pictures count (lib/addas.md): a chosen file's line is taken as its name in assets/ until it is copied.
+  const asNow = (lines: string[]): AddAs => (whole ? addAsForLines({ ...whole, files }, lines) : 'sequence');
   function join(lines: string[], as: AddAs) {
     if (!whole) return onChange(lines.reduce((list, l) => withLine(list, l), files));
     const out = addedAs({ ...whole, files }, lines, as);
     onChange(out.files, out.line === whole.timeline ? undefined : out.line);
+    if (out.said) onNotice(out.said);
   }
   function addFiles(chosen: File[]) {
     if (!chosen.length) return;
     adding = false;
-    const as = asNow(chosen.length);
+    const as = asNow(chosen.map((f) => `assets/${f.name}`));
     for (const file of chosen) {
       const id = ++copyId;
       copies.push({ id, file, done: 0, stop: new AbortController(), as });
@@ -419,7 +421,7 @@
 
   // One or more files from Reuse a file, in the order picked; this script's own ones were not copied (no "from").
   function addShared(added: { line: string; from: string }[], as?: AddAs) {
-    join(added.map((a) => a.line), as ?? asNow(added.length));
+    join(added.map((a) => a.line), as ?? asNow(added.map((a) => a.line)));
     copied = added.filter((a) => a.from);
     adding = false; // the window closes itself once every file is in (KP-13)
   }

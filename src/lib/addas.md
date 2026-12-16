@@ -19,3 +19,7 @@ Timeline line with the files added that way. `ADD_AS`: the three names for "Add 
 - Files copied one at a time (FilesCell) decide once for the batch, then each joins as it lands: collage and sequence
   both give the same result one by one as all at once.
 - A file the row has already, or one that isn't a picture (a PDF, a link), adds no place: only its Files line.
+- Fresh-eyes review (PR 824): only new pictures count for what the row becomes (`addAsForLines`; a chosen file is
+  taken as `assets/<its name>` before it is copied); On top marks only the pictures, a PDF stays a plain line; with
+  every corner taken, `said` says the new clips share one; a ready-made layout is dropped when the count of places
+  changes; `clip runs`/`waits` goes back to `stops` when a new picture becomes last, and says so (as lib/swap.ts).

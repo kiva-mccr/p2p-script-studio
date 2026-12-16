@@ -1,7 +1,7 @@
 // Several files added at once (Kiva 2026-12-16): they join what the row already is (a sequence takes them in turn, a
 // collage gives each a place, an empty row or one picture gets a collage), and "Add as" can say otherwise.
 import { describe, expect, it } from 'vitest';
-import { addAsFor, addedAs, type AddAs } from '../../src/lib/addas';
+import { addAsFor, addAsForLines, addedAs, type AddAs } from '../../src/lib/addas';
 import { parseScript, rows, type Row } from '../../src/lib/script';
 import { picks, readChoices, rowPlaces } from '../../src/lib/timeline';
 
@@ -60,5 +60,36 @@ describe('Add as says otherwise', () => {
     const { places, after } = add(rowOf(['assets/a.png']), ['assets/a.png', 'assets/notes.pdf'], 'collage');
     expect(places).toEqual([['assets/a.png']]);
     expect(after.files).toEqual(['assets/a.png', 'assets/notes.pdf']);
+  });
+});
+
+describe('fresh-eyes review (PR 824)', () => {
+  it('only new pictures count: one new picture beside a PDF and a file the row has joins in turn', () => {
+    const r = rowOf(['assets/a.png']);
+    expect(addAsForLines(r, ['assets/b.png', 'assets/notes.pdf', 'assets/a.png'])).toBe('sequence');
+    expect(addAsForLines(r, ['assets/b.png', 'assets/c.png'])).toBe('collage');
+  });
+  it('On top marks only the pictures for the timeline; a PDF stays a plain Files line', () => {
+    const { after, c } = add(rowOf(['assets/a.png']), ['assets/b.png', 'assets/notes.pdf'], 'top');
+    expect(after.files).toEqual(['assets/a.png', 'assets/b.png (timeline)', 'assets/notes.pdf']);
+    expect(c.insets.map((i) => i.path)).toEqual(['assets/b.png']);
+  });
+  it('more clips on top than free corners says so', () => {
+    const out = addedAs(rowOf(['assets/a.png']), ['assets/b.png', 'assets/c.png', 'assets/d.png', 'assets/e.png', 'assets/f.png'], 'top');
+    expect(out.said).toMatch(/Every corner/);
+  });
+  it('a ready-made layout for fewer places is dropped when places are added', () => {
+    const r = rowOf(['assets/a.png', 'assets/b.png'], 'collage side by side');
+    expect(readChoices(r.timeline).layout).toBe('side by side');
+    const { c } = add(r, ['assets/c.png'], 'collage');
+    expect(c.collage).toBe(true);
+    expect(c.layout).toBeUndefined();
+  });
+  it('a run-on of the last picture goes back to stopping when a new picture becomes last, and says so', () => {
+    const r = rowOf(['assets/a.mp4'], 'clip runs');
+    expect(readChoices(r.timeline).clip).not.toBe('stops');
+    const out = addedAs(r, ['assets/b.png', 'assets/c.png'], 'collage');
+    expect(readChoices(out.line).clip).toBe('stops');
+    expect(out.said).toMatch(/no longer runs on/);
   });
 });

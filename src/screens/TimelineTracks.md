@@ -11,7 +11,8 @@ preview beside them (the Timeline's `docked` snippet) and the picked block's pan
 ## Rules and pitfalls
 
 - Several files for the clips on top at once (AS-32, Choose a file… or Reuse a file…): all at the playhead, each in
-  its own small corner (`spotOf`, top right first); one file keeps the bottom right, medium.
+  the first small corner no clip on top of the row plays in then (`spotOf`, lib/swap.ts `freeSpot`), a notice when
+  none is; one file keeps the bottom right, medium. Reuse a file's links are left out (it lists them; a link can't be on top).
 
 - It is made again on every unfold: anything that must outlast folding (zoom, the view box, the follow, the
   pictures, the waveforms, the playhead) is the Timeline's and comes in as props. Keep it that way.
