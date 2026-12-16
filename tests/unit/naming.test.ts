@@ -40,7 +40,7 @@ describe('renameInRows', () => {
     expect(renameInRows(script, 'assets/IMG_1.mp4', 'assets/waves.mp4')).toBe(true);
     const text = writeScript(script);
     expect(text).toContain('- assets/waves.mp4 (edit: 0:01 to 0:03) [@credit] (timeline)\n- assets/other.png');
-    expect(text).toContain('Timeline: collage, without assets/waves.mp4');
+    expect(text).toContain('Timeline: without assets/waves.mp4, place shares: assets/other.png');
     expect(text.match(/assets\/waves\.mp4/g)).toHaveLength(3);
     expect(text).not.toContain('IMG_1');
     expect(renameInRows(script, 'assets/IMG_1.mp4', 'assets/x.mp4')).toBe(false);
@@ -49,6 +49,6 @@ describe('renameInRows', () => {
   it('AS-12: a renamed picture keeps the place it shares in a collage', () => {
     const script = parseScript('# A\n\n## 1 <!-- id: a1 -->\nFiles:\n- assets/leaf.png\n- assets/a.mp4\n- assets/b.mp4\n\nTimeline: collage, same place assets/b.mp4\n');
     expect(renameInRows(script, 'assets/b.mp4', 'assets/river.mp4')).toBe(true);
-    expect(writeScript(script)).toContain('- assets/river.mp4\n\nTimeline: collage, same place assets/river.mp4\n');
+    expect(writeScript(script)).toContain('- assets/river.mp4\n\nTimeline: place shares: assets/leaf.png, place shares: assets/a.mp4 then assets/river.mp4\n');
   });
 });

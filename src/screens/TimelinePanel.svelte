@@ -112,7 +112,8 @@
   // A place set by hand keeps its box (step 3): the box is the place's, so the pictures now there take it.
   function setPlaces(row: Row, places: string[][], was: string[][]) {
     if (places === was) return; // put down where it was: nothing to save
-    onFiles(row.id, orderPictures(row.files, places.flat()), changeChoices(row, (c) => ((c.same = sameAfter(c.same, places)), handOn(c, was, places))));
+    const files = orderPictures(row.files, places.flat()); // the line is written with the Files it goes with (step 6)
+    onFiles(row.id, files, changeChoices({ ...row, files }, (c) => ((c.same = sameAfter(c.same, places)), handOn(c, was, places))));
   }
   // The places' boxes set by hand, handed on by place (place 2's box stays place 2's) after a swap, a move, a link or a
   // picture left out; a box on a picture that no longer starts a place goes.

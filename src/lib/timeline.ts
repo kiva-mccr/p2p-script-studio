@@ -5,10 +5,11 @@
 import { diffArrays } from 'diff';
 import { sensed } from './sense';
 import { perRow } from './rowmemo';
-import { editedLength, inSlot, readEdit, withEdit, type ClipEdit } from './clipedit';
+import { editedLength, inSlot, readEdit, type ClipEdit } from './clipedit';
 import { editOf, plain as unmarked, shown, shownFiles } from './shown';
-import { frontValue, setFrontValue, withLine, type Row, type Script } from './script';
+import { frontValue, setFrontValue, type Row, type Script } from './script';
 import { placedBoxes, type Box } from './collage';
+import { assignCuts, readPlace, topPart, turnsPart, type PlacePart } from './placewords';
 
 // The video's shape (SB-3), kept with the script in its front matter: `shape: upright` (9:16), else wide (16:9).
 export type Shape = 'wide' | 'upright';
@@ -89,8 +90,9 @@ export function writeInset(i: Inset): string {
 export function readChoices(line: string): Choices {
   const choices: Choices = { collage: false, without: [], same: [], cuts: [], after: null, clip: 'stops', lasts: null, insets: [], rest: [] };
   for (const part of split(line)) {
-    let m: RegExpMatchArray | null;
+    let m: RegExpMatchArray | null, p: PlacePart | null;
     if ((m = part.match(PLACED))) (choices.boxes ??= {})[m[1]] = freeBox(Number(m[2]), Number(m[3]), Number(m[4]));
+    else if ((p = readPlace(part))) addPlace(choices, p);
     else if ((m = part.match(/^layout (.+)$/i))) choices.layout = m[1].trim().toLowerCase();
     else if (/^(sequence|collage)$/i.test(part)) choices.collage = part.toLowerCase() === 'collage';
     else if ((m = part.match(/^collage (.+)$/i))) { choices.collage = true; if (!/^by hand$/i.test(m[1].trim())) choices.layout = m[1].trim().toLowerCase(); }
@@ -135,11 +137,42 @@ export function writeChoices(c: Choices): string {
   return parts.join(', ');
 }
 
-// A row's line with one choice changed.
+// Step 6 (AS-30e, lib/placewords.ts): a `place` part read into the choices: a collage's place shares (its pictures after
+// the first share it; its box), a sequence fills, and each turn's cut; clips on top are insets.
+function addPlace(c: Choices, p: PlacePart) {
+  const fit = (b?: FreeBox) => (b ? freeBox(b.x, b.y, b.w) : undefined);
+  if (p.kind === 'top') return void c.insets.push(...p.clips.map((x) => ({ ...x, ...(x.box ? { box: fit(x.box) } : {}) })));
+  if (p.kind === 'shares') (c.collage = true), c.same.push(...p.clips.slice(1).map((x) => x.path));
+  if (p.kind === 'shares' && p.box) (c.boxes ??= {})[p.clips[0].path] = fit(p.box)!;
+  for (const t of p.clips) if (typeof t.cut === 'string') c.cuts.push(t.cut); else if (t.cut) (c.at ??= []).push(t.cut);
+}
+// A row's line with one choice changed, in the `place` words (step 6: only a row that changes gets them). `row.files`
+// must be the Files the line goes with: a caller changing both passes the new ones.
 export function changeChoices(row: Row, change: (c: Choices) => void): string {
   const c = readChoices(row.timeline);
   change(c);
-  return writeChoices(c);
+  return writeRow(row, c);
+}
+function writeRow(row: Row, c: Choices): string {
+  const all = pictureFiles(row).map((f) => f.path), off = new Set([...c.without, ...c.insets.map((i) => i.path)]);
+  const shown = all.filter((path) => !off.has(path)), parts: string[] = [];
+  const left: Choices = { ...c, insets: [], rest: [], after: null };
+  if (c.collage && shown.length) {
+    const places = placesOf(all, c.same, shown), turning = cutPlace(places);
+    const cuts = turning ? assignCuts(turning.length, c.cuts, c.at ?? []) : null, heads = new Set(places.map((x) => x[0]));
+    for (const x of places) parts.push(turnsPart('shares', x, x === turning && cuts ? cuts : [], c.boxes?.[x[0]]));
+    const said = new Set(places.flatMap((x) => x.slice(1)));
+    Object.assign(left, { collage: false, same: c.same.filter((x) => !said.has(x)), boxes: Object.fromEntries(Object.entries(c.boxes ?? {}).filter(([k]) => !heads.has(k))) });
+    if (cuts) Object.assign(left, { cuts: [], at: undefined });
+  } else if (!c.collage && shown.length > 1 && (c.cuts.length || c.at?.length)) {
+    const cuts = assignCuts(shown.length, c.cuts, c.at ?? []);
+    if (cuts) parts.push(turnsPart('fills', shown, cuts)), Object.assign(left, { cuts: [], at: undefined });
+  }
+  // Clips on top: one part for each run of clips in one place, in the line's order (their `n`), starting later each.
+  const runs: Inset[][] = [];
+  for (const i of c.insets) { const run = runs.at(-1); if (run && placeKey(run[0]) === placeKey(i) && i.from >= run.at(-1)!.from) run.push(i); else runs.push([i]); }
+  const tail = writeChoices({ collage: false, without: [], same: [], cuts: [], after: c.after, clip: 'stops', lasts: null, insets: [], rest: c.rest });
+  return [writeChoices(left), ...parts, ...runs.map(topPart), tail].filter(Boolean).join(', ');
 }
 
 const IMAGE = /\.(jpe?g|png|gif|webp|svg|avif|bmp)$/i;
@@ -647,7 +680,7 @@ export function clipEnds(blocks: TimeBlock[], clip: (path: string, id: string, s
 // what `stops` took off, so a clip fitted to its slot keeps its pace (the cut drops its end, never speeds it up).
 export type InsetClip = Inset & { id: string; n: number; start: number; seconds: number; video: boolean; past: number; cut: number; turnEnd?: number; turnBy?: 'row' | 'next' | 'end' };
 // How long an inset waits after its row starts: the run-on covering the row (unless `over`).
-const waitFor = (b: TimeBlock, i: { over?: boolean }) => (i.over ? 0 : Math.min(b.covered?.seconds ?? 0, b.seconds));
+export const waitFor = (b: TimeBlock, i: { over?: boolean }) => (i.over ? 0 : Math.min(b.covered?.seconds ?? 0, b.seconds));
 export function insetsOf(blocks: TimeBlock[], byId: Map<string, Row>, clip: (path: string) => number | undefined, total = Infinity): InsetClip[] {
   const out: InsetClip[] = [];
   for (const b of blocks) {
@@ -684,51 +717,12 @@ export function placeOrder(insets: InsetClip[], layers: string[] = []): string[]
   return [...layers.filter((k) => used.includes(k)).reverse(), ...used.filter((k) => !listed.has(k))];
 }
 
-// The script's insets as a row's Timeline line changes them: the `n`th of row `id`'s set to `to` (null removes it).
-export function changeInset(row: Row, n: number, to: Inset | null): string {
-  return changeChoices(row, (c) => (c.insets = to ? c.insets.map((x, k) => (k === n ? to : x)) : c.insets.filter((_, k) => k !== n)));
-}
-
-// AS-22: an inset clip moved to start at `start` (seconds from the script's start), or added there (`n` -1, `line` its
-// Files line): it belongs to the row whose block is under that moment (a hold or placeholder's, the row before it;
-// before every row, the first). Each row it changes, with its Files and Timeline line: one, or two when it moves rows
-// (its Files line goes with it, edit and all).
-export type InsetChange = { id: string; files: string[]; line: string };
-export function placeInset(blocks: TimeBlock[], byId: Map<string, Row>, clip: Inset & { id: string; n: number }, start: number, line?: string): InsetChange[] {
-  const rowsIn = blocks.filter((b) => b.kind === 'row');
-  const at = rowsIn.findLast((b) => b.start <= start + 1e-6) ?? rowsIn[0];
-  const to = at && byId.get(at.id);
-  if (!to) return [];
-  const inset: Inset = { path: clip.path, from: Math.max(0, Math.round((start - at.start - waitFor(at, clip)) * 10) / 10), for: clip.for, corner: clip.corner, size: clip.size, ...(clip.box ? { box: clip.box } : {}), ...(clip.over ? { over: true } : {}), ...(clip.stops ? { stops: true } : {}) };
-  const from = clip.n >= 0 ? byId.get(clip.id) : undefined;
-  // A file the row already shows as a picture stays its picture (its Files line is the row's own, not the inset's).
-  if (to.id !== from?.id && picks(to).includes(clip.path)) return [];
-  if (from && from.id === to.id) return [{ id: to.id, files: to.files, line: changeInset(to, clip.n, inset) }];
-  const own = line ?? (from && from.files.find((_, k) => fileIs(from.files, k, clip.path)));
-  if (!own) return [];
-  const out: InsetChange[] = [];
-  if (from) {
-    const others = readChoices(from.timeline).insets.filter((x, k) => k !== clip.n && x.path === clip.path).length;
-    out.push({ id: from.id, files: others ? from.files : from.files.filter((_, k) => !fileIs(from.files, k, clip.path)), line: changeInset(from, clip.n, null) });
-  }
-  out.push({ id: to.id, files: withLine(to.files, own), line: changeChoices(to, (c) => c.insets.push(inset)) });
-  return out;
-}
-
-// AS-22: a row with one of its inset clips taken off: its part, and its Files line unless another inset there uses it.
-export function dropInset(row: Row, n: number): InsetChange {
-  const c = readChoices(row.timeline), path = c.insets[n]?.path;
-  const kept = c.insets.some((x, k) => k !== n && x.path === path);
-  return { id: row.id, files: kept || !path ? row.files : row.files.filter((_, k) => !fileIs(row.files, k, path)), line: changeInset(row, n, null) };
-}
 // An inset clip's edit (cut, speed, crop: its Files line's, Kiva 2026-12-14 "Edit…" on the inset panel): read, and
 // the row's Files with it changed. The line is found by path; none (a hand-edited script): null, and the files as they were.
 export const insetEdit = (row: Row, path: string): ClipEdit | null => {
   const k = row.files.findIndex((_, i) => fileIs(row.files, i, path));
   return k < 0 ? null : readEdit(row.files[k]);
 };
-export const withInsetEdit = (row: Row, path: string, edit: ClipEdit): string[] =>
-  row.files.map((l, i) => (fileIs(row.files, i, path) ? withEdit(l, edit) : l));
 
 // Snapping (Kiva's pick A, 2026-12-14): the nearest of `points` within `near` seconds of `t`, or null.
 export function snapTo(t: number, points: number[], near: number): number | null {
@@ -737,4 +731,4 @@ export function snapTo(t: number, points: number[], near: number): number | null
   return best;
 }
 // Whether the `k`th of a row's Files lines is the file at `path` (read through lib/shown.ts, the one door).
-const fileIs = (files: string[], k: number, path: string) => { const r = shownFiles(files)[k]?.ref; return r?.kind === 'path' && r.target === path; };
+export const fileIs = (files: string[], k: number, path: string) => { const r = shownFiles(files)[k]?.ref; return r?.kind === 'path' && r.target === path; };

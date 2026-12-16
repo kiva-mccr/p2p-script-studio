@@ -17,7 +17,8 @@
   import type { Row } from '../lib/script';
   import { sense } from '../lib/sense';
   import { clock } from '../lib/time';
-  import { changeChoices, changeInset, readChoices, clipBars, clipEnds, dropInset, editedClip, insetEdit, isVideo, withInsetEdit, paceWarning, placeInset, secs, type Clip, type Inset, type InsetChange, type InsetClip, type Lane, type Pacing, type TimeBlock } from '../lib/timeline';
+  import { changeChoices, readChoices, clipBars, clipEnds, editedClip, insetEdit, isVideo, paceWarning, secs, type Clip, type Inset, type InsetClip, type Lane, type Pacing, type TimeBlock } from '../lib/timeline';
+  import { changeInset, dropInset, placeInset, withInsetEdit, type InsetChange } from '../lib/insetedit';
   import { addAsset, assetFile } from '../lib/folder';
   import EditClip from './EditClip.svelte';
   import { NO_EDIT, type ClipEdit } from '../lib/clipedit';

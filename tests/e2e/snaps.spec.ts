@@ -29,7 +29,7 @@ test('a cut at a time snaps to a clip on top’s start, with a dashed guide; wit
   await page.mouse.move(x(1) + 5, at.y + at.height / 2, { steps: 6 });
   await expect(bar.locator('[data-snapped]')).toBeVisible();
   await page.mouse.up();
-  await saved(page).toContain('Timeline: cuts at 1 s, inset');
+  await saved(page).toContain('Timeline: place fills: assets/icons-ingredients.svg then assets/sun.svg at 1 s, place on top');
   // With Alt held, no snapping.
   const now = (await line.boundingBox())!;
   await page.keyboard.down('Alt');
@@ -55,6 +55,6 @@ test('a row’s length dragged snaps to where a clip on top ends', async ({ page
   await page.mouse.move(at.x + at.width / 2 - 0.8 * per + 5, at.y + at.height / 2, { steps: 5 });
   await expect(t.locator('.edge.snapped')).toBeVisible();
   await page.mouse.up();
-  await saved2(page).toContain('Timeline: lasts 2.2 s, inset assets/face.svg for 2.2 s');
+  await saved2(page).toContain('Timeline: lasts 2.2 s, place on top: assets/face.svg for 2.2 s');
 });
 const saved2 = (page: Page) => expect.poll(() => readFile(page, 'Quiet/script.md'), { timeout: 15000 });

@@ -51,10 +51,16 @@ export function renameInRows(script: Script, from: string, to: string): boolean 
     if (files.some((line, i) => line !== block.files[i])) (block.files = files), (any = true);
     const low = from.toLowerCase();
     const named = readChoices(block.timeline);
-    // Every part of the line that names the file: left out, or sharing a place (AS-12).
-    if ([...named.without, ...named.same].some((p) => p.toLowerCase() === low)) {
+    // Every part of the line that names the file: left out, sharing a place (AS-12), a place set by hand (step 3), a clip
+    // on top (AS-22), or a place's turns (step 6, written again from the renamed Files).
+    if ([...named.without, ...named.same, ...Object.keys(named.boxes ?? {}), ...named.insets.map((i) => i.path)].some((p) => p.toLowerCase() === low) || block.timeline.toLowerCase().includes(low)) {
       const renamed = (paths: string[]) => paths.map((p) => (p.toLowerCase() === low ? to : p));
-      block.timeline = changeChoices(block, (c) => ((c.without = renamed(c.without)), (c.same = renamed(c.same))));
+      block.timeline = changeChoices(block, (c) => {
+        c.without = renamed(c.without);
+        c.same = renamed(c.same);
+        if (c.boxes) c.boxes = Object.fromEntries(Object.entries(c.boxes).map(([k, b]) => [renamed([k])[0], b]));
+        c.insets = c.insets.map((i) => ({ ...i, path: renamed([i.path])[0] }));
+      });
       any = true;
     }
   }

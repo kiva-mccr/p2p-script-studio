@@ -5,7 +5,8 @@ import { insetBox } from '../../src/lib/collage';
 import { EDIT, plan } from '../../src/lib/editxml';
 import { insetsAt } from '../../src/lib/onscreen';
 import { parseScript, rows } from '../../src/lib/script';
-import { changeInset, dropInset, freeBox, insetEdit, insetsOf, isVideo, layout, picks, placeInset, placeKey, placeOrder, readChoices, snapTo, withInsetEdit, writeChoices, writeInset } from '../../src/lib/timeline';
+import { freeBox, insetEdit, insetsOf, isVideo, layout, picks, placeKey, placeOrder, readChoices, snapTo, writeChoices, writeInset } from '../../src/lib/timeline';
+import { changeInset, dropInset, placeInset, withInsetEdit } from '../../src/lib/insetedit';
 import { NO_EDIT } from '../../src/lib/clipedit';
 import { placeFrom, readLayers, withLayers } from '../../src/lib/layers';
 import { itemAt } from '../../src/lib/video';
@@ -71,7 +72,7 @@ describe('the inset track (AS-22)', () => {
 
   it('changes or removes one inset of a row', () => {
     const row = rows(script)[0];
-    expect(changeInset(row, 0, { path: 'assets/my presenter.mp4', from: 2, for: null, corner: 'bottom left', size: 'large' })).toBe('inset assets/my presenter.mp4 from 2 s bottom left large');
+    expect(changeInset(row, 0, { path: 'assets/my presenter.mp4', from: 2, for: null, corner: 'bottom left', size: 'large' })).toBe('place on bottom left large: assets/my presenter.mp4 from 2 s'); // step 6: the place words
     expect(changeInset(row, 0, null)).toBe('');
   });
 
@@ -156,7 +157,7 @@ describe('moving an inset clip (AS-22)', () => {
   const all = insetsOf(laid.blocks, byId, clip, laid.total);
 
   it('stays in its row when it moves inside it', () => {
-    expect(placeInset(laid.blocks, byId, all[0], 2.04)).toEqual([{ id: 'aaaaa', files: rows(script)[0].files, line: 'inset assets/my presenter.mp4 from 2 s top left small' }]);
+    expect(placeInset(laid.blocks, byId, all[0], 2.04)).toEqual([{ id: 'aaaaa', files: rows(script)[0].files, line: 'place on top left small: assets/my presenter.mp4 from 2 s' }]);
   });
 
   it('goes to the row under it, its Files line with it', () => {
@@ -164,13 +165,13 @@ describe('moving an inset clip (AS-22)', () => {
     expect(from).toEqual({ id: 'aaaaa', files: ['assets/leaf.jpg'], line: '' });
     expect(to.id).toBe('bbbbb');
     expect(to.files.at(-1)).toBe('assets/my presenter.mp4 (timeline)');
-    expect(to.line).toBe('inset assets/face.png from 1 s for 2 s, inset assets/my presenter.mp4 from 2.5 s top left small');
+    expect(to.line).toBe('place on top: assets/face.png from 1 s for 2 s, place on top left small: assets/my presenter.mp4 from 2.5 s');
   });
 
   it('is added with its Files line, and dropped with it', () => {
     const add = { path: 'assets/new.png', from: 0, for: null, corner: 'bottom right' as const, size: 'medium' as const, id: '', n: -1 };
     expect(placeInset(laid.blocks, byId, add, 4, 'assets/new.png (timeline)')).toEqual([
-      { id: 'bbbbb', files: [...rows(script)[1].files, 'assets/new.png (timeline)'], line: 'inset assets/face.png from 1 s for 2 s, inset assets/new.png' },
+      { id: 'bbbbb', files: [...rows(script)[1].files, 'assets/new.png (timeline)'], line: 'place on top: assets/face.png from 1 s for 2 s, place on top: assets/new.png' }, // it starts earlier: a part of its own
     ]);
     expect(dropInset(rows(script)[1], 0)).toEqual({ id: 'bbbbb', files: ['assets/sun.jpg'], line: '' });
   });
@@ -229,7 +230,7 @@ Timeline: inset assets/face.png from 1 s for 2 s
     expect(insetsOf(laid.blocks, new Map([...byId, ['bbbbb', over]]), long, laid.total)[0].start).toBeCloseTo(b2.start + 1);
     // Placed by time, `from` counts from where the run-on ends.
     const moved = placeInset(laid.blocks, byId, { ...readChoices(row2.timeline).insets[0], id: 'bbbbb', n: 0 }, b2.start + covered + 2.5);
-    expect(moved.at(-1)!.line).toBe('inset assets/face.png from 2.5 s for 2 s');
+    expect(moved.at(-1)!.line).toBe('place on top: assets/face.png from 2.5 s for 2 s');
   });
   it('snaps to the nearest point within reach', () => {
     expect(snapTo(4.1, [0, 4, 4.3], 0.2)).toBe(4);

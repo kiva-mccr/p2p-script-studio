@@ -83,9 +83,18 @@ describe('readChoices and writeChoices', () => {
     expect(writeChoices({ collage: false, without: [], same: [], cuts: ['say "hi"'], after: { kind: 'hold', seconds: 2.25 }, clip: 'stops', lasts: null, insets: [], rest: [] })).toBe('cuts at "say ”hi”", then hold 2.3 s');
   });
 
+  it('writes a hand-typed place line as the app shows it: places by Files order, cuts in order (AS-30e review)', () => {
+    const row = (line: string) => rows(parseScript(`# T\n\n## 1 <!-- id: r1 -->\nFiles:\n- a.png\n- b.png\n- c.png\n- d.png\n\nTimeline: ${line}\n`))[0];
+    const same = (line: string) => { const r = row(line), again = { ...r, timeline: changeChoices(r, (c) => (c.lasts = 9)) }; expect(placesOf(pictureFiles(again).map((f) => f.path), readChoices(again.timeline).same, picks(again))).toEqual(placesOf(pictureFiles(r).map((f) => f.path), readChoices(r.timeline).same, picks(r))); return again.timeline; };
+    expect(same('place shares: a.png then c.png, place shares: b.png')).toBe('lasts 9 s, place shares: a.png, place shares: b.png then c.png, place shares: d.png');
+    expect(same('place fills: a.png then b.png then c.png at 2 s')).toBe('cuts at 2 s, lasts 9 s');
+    // Two places taking turns: the cuts are kept, in the old words.
+    expect(same('place shares: a.png then b.png at 2 s, place shares: c.png then d.png at 3 s')).toBe('cuts at 2 s 3 s, lasts 9 s, place shares: a.png then b.png, place shares: c.png then d.png');
+  });
+
   it('changes one choice of a row', () => {
     const row = rows(parseScript(source))[1];
-    expect(changeChoices(row, (c) => (c.after = null))).toBe('collage');
+    expect(changeChoices(row, (c) => (c.after = null))).toBe('place shares: assets/cell.png, place shares: assets/chloroplast.jpg'); // step 6
   });
 });
 
