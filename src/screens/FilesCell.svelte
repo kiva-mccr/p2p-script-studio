@@ -350,11 +350,12 @@
   // Files added join what the row is, decided once for them all (Kiva 2026-12-16, lib/addas.md): each as it lands.
   // Only new pictures count (lib/addas.md): a chosen file's line is taken as its name in assets/ until it is copied.
   const asNow = (lines: string[]): AddAs => (whole ? addAsForLines({ ...whole, files }, lines) : 'sequence');
-  function join(lines: string[], as: AddAs) {
+  // `told`: a notice already given for these files (a HEIC saved as a JPEG), kept in front of one this adds.
+  function join(lines: string[], as: AddAs, told = '') {
     if (!whole) return onChange(lines.reduce((list, l) => withLine(list, l), files));
     const out = addedAs({ ...whole, files }, lines, as);
     onChange(out.files, out.line === whole.timeline ? undefined : out.line);
-    if (out.said) onNotice(out.said);
+    if (out.said) onNotice(told ? `${told} ${out.said}` : out.said);
   }
   function addFiles(chosen: File[]) {
     if (!chosen.length) return;
@@ -393,7 +394,7 @@
       const path = await addAsset(dir, file, { signal: copy.stop.signal, onProgress: (done) => (copy.done = done) });
       if (copy.preview !== undefined && !made.has(path)) keep(path, copy.preview, file.size);
       copies = copies.filter((c) => c.id !== id);
-      join([path], copy.as);
+      join([path], copy.as, said);
     } catch (e) {
       if (copy.stop.signal.aborted) return;
       copy.error = problem("Couldn't copy it into the script's folder.", 'copying a file into the script', e);
