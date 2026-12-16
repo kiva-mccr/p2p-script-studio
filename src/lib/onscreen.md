@@ -10,6 +10,7 @@ turns); `editsOf` gives each picture's edit as shown, a clip fitted to its row (
 
 ## Rules and pitfalls
 
+- `insetsAt` takes the script's `layers` (AS-29b): the preview's host passes them (lib/previewhost.svelte.ts `layers`), as the export's plan does.
 - The export's plan is the timeline's promise: a change here that the plan doesn't follow (or the other way round)
   fails onscreen.test.ts. Kiva saw the MP4 differ from the timeline (2026-12-14): a collage's videos had lost their
   edits, and a clip whose start an earlier row's clip covered started from its first frame.

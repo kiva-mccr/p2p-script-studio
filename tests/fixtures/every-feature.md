@@ -6,6 +6,7 @@ credits: [{"id":"p1","name":"Ana Lima","role":"Science reviewer","as":"Ana"},{"i
 shape: upright
 preview text: dialogue, on screen
 silent rows: 4 s
+layers: [at 60% 8% size 30%, at 35% 35% size 30%, top left small]
 a key the app does not know: kept as typed
 ---
 

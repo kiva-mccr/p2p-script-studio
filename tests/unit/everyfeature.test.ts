@@ -13,6 +13,7 @@ import * as cite from '../../src/lib/cite';
 import * as timeline from '../../src/lib/timeline';
 import * as people from '../../src/lib/people';
 import * as caption from '../../src/lib/caption';
+import * as layers from '../../src/lib/layers';
 import * as changes from '../../src/lib/changes';
 import * as merge from '../../src/lib/merge';
 import * as format from '../../src/lib/format';
@@ -20,7 +21,7 @@ import text from '../fixtures/every-feature.md?raw';
 
 type Data = Record<string, unknown>;
 const GOLDEN = 'tests/fixtures/every-feature.json';
-const lib: Lib = { script, clip, finders, cite, timeline, people, caption, changes, merge, format };
+const lib: Lib = { script, clip, finders, cite, timeline, people, caption, changes, merge, format, layers };
 const now = readAll(lib, text) as Data;
 if (process.env.UPDATE_GOLDEN) writeFileSync(GOLDEN, JSON.stringify(now, null, 1) + '\n');
 const before = JSON.parse(readFileSync(GOLDEN, 'utf8')) as Data;
@@ -28,7 +29,7 @@ const before = JSON.parse(readFileSync(GOLDEN, 'utf8')) as Data;
 const WHERE: Record<string, string> = {
   'the script as read': 'lib/script.ts parseScript and lib/fields.ts',
   'the script written back': 'lib/script.ts writeScript: script.md must be saved byte for byte',
-  'front matter': 'lib/script.ts frontValue / frontList, lib/people.ts, lib/timeline.ts shapeOf, lib/caption.ts',
+  'front matter': 'lib/script.ts frontValue / frontList, lib/people.ts, lib/timeline.ts shapeOf, lib/layers.ts, lib/caption.ts',
   'each Files line': 'how a Files line is read: lib/script.ts readFileRef, lib/clipedit.ts, lib/finders.ts, lib/cite.ts',
   'each row for the timeline': 'lib/timeline.ts (readChoices, pictureFiles, picks), lib/format.ts clearMarks, lib/caption.ts',
   'citations in order': 'lib/cite.ts citeOrder',

@@ -16,7 +16,7 @@ import type { VoiceOver } from './voice.svelte';
 // looked at (no videos are copied before).
 type Stage = {
   blocks: TimeBlock[]; byId: Map<string, Row>; numbers: Map<string, number>; now: TimeBlock | undefined; into: number;
-  drag: number | null; voice: VoiceOver; caption: Caption; looked: boolean; insets: InsetClip[];
+  drag: number | null; voice: VoiceOver; caption: Caption; looked: boolean; insets: InsetClip[]; layers: string[];
 };
 
 const AHEAD = 3;
@@ -31,8 +31,8 @@ export class PreviewHost {
   // AS-22, AS-25: the inset clips of the moment, one for each place in use (lib/onscreen.ts `insetsAt`), and how far
   // into each the playhead is.
   readonly insets = $derived.by(() => {
-    const { now, into, insets, byId } = this.#at;
-    return now && insets.length ? insetsAt(insets, byId, now.start + into) : [];
+    const { now, into, insets, byId, layers } = this.#at;
+    return now && insets.length ? insetsAt(insets, byId, now.start + into, layers) : [];
   });
   // The inset videos on show and the next to start after the playhead, as one key: not a new list every frame.
   #insetSoon = $derived.by(() => {

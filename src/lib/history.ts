@@ -492,7 +492,7 @@ export function changes(beforeText: string | undefined, afterText: string): Chan
   const before = parseVersion(beforeText);
   const list: Change[] = [];
   // The video's settings too (HI-5): a save that only changed one would otherwise show no change at all.
-  for (const [key, where] of [['title', 'Title'], ['status', 'Status'], ['shape', 'Shape'], ['preview text', 'Text over the preview']]) {
+  for (const [key, where] of [['title', 'Title'], ['status', 'Status'], ['shape', 'Shape'], ['preview text', 'Text over the preview'], ['layers', 'Clips on top, front first']]) {
     const old = frontValue(before.front, key);
     const now = frontValue(after.front, key);
     if (old !== now) list.push({ where, old: old || '(none)', new: now || '(none)' });

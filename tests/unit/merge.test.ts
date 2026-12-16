@@ -71,4 +71,13 @@ describe('merge', () => {
     expect(merge(example, theirs, upright).text({})).toContain('\nshape: upright\n');
     expect(merge(upright, example, upright).text({})).not.toContain('shape:');
   });
+
+  it('keeps the clips-on-top layers (AS-29b) whichever side changed them, never a clash', () => {
+    const layered = swap(example, '---\n', '---\nlayers: [top left small, at 5% 60% size 30%]\n');
+    const theirs = swap(example, sugar, 'Theirs.');
+    expect(merge(example, layered, theirs).clashes).toEqual([]);
+    expect(merge(example, layered, theirs).text({})).toContain('\nlayers: [top left small, at 5% 60% size 30%]\n');
+    expect(merge(example, theirs, layered).text({})).toContain('\nlayers: [top left small, at 5% 60% size 30%]\n');
+    expect(merge(layered, example, layered).text({})).not.toContain('layers:');
+  });
 });

@@ -15,7 +15,8 @@
   import type { ClipEdit } from '../lib/clipedit';
   import type { InsetNow } from '../lib/onscreen';
   import { insetBox } from '../lib/collage';
-  import { isVideo, type InsetClip } from '../lib/timeline';
+  import { freeBox, isVideo, placeKey, type FreeBox } from '../lib/timeline';
+  import type { Outline } from '../lib/insetstack';
   import { playback } from '../lib/speed.svelte';
   import MediaPlayer from './MediaPlayer.svelte';
 
@@ -23,11 +24,12 @@
   // of the tracks; above the folded drawer's right end; or big (⤢), floating over the script, moved by its bar and
   // resized by its corner, where it was left kept in this browser (one box for wide, one for upright).
   let {
-    insets = [], pointed = null, paths, edits = {}, at, ats, next = null, urls, card, placeholder, tag, said = null, title = null, time, total, on, onPlay, upright, docked, drawer, end, big = $bindable(), onClose,
+    insets = [], pointed = null, onBox, paths, edits = {}, at, ats, next = null, urls, card, placeholder, tag, said = null, title = null, time, total, on, onPlay, upright, docked, drawer, end, big = $bindable(), onClose,
   }: {
     paths: string[]; urls: Record<string, string>;
     insets?: InsetNow[]; // AS-22, AS-25: the inset clips of the moment, bottom to top, each in its box over the picture, muted
-    pointed?: InsetClip | null; // AS-29: the clip on top pointed at in the tracks: its box outlined, dashed if not on show now
+    pointed?: Outline | null; // AS-29: the place pointed at or picked in the tracks: its box outlined, dashed if not on show now
+    onBox?: (key: string, box: FreeBox) => void; // AS-29b: a place set by hand, dragged here to a new spot
     edits?: Record<string, ClipEdit | null>; // each video's edit (AS-5)
     at?: number; // seconds into the shot, for a video: it shows that moment and plays only while `on` (SB-25)
     ats?: number[]; // each picture's own seconds, in a collage whose pictures take turns (AS-12)
@@ -86,6 +88,28 @@
     e.preventDefault();
     save(fitBox(size ? { ...box, w: box.w + dx - dy } : { ...box, x: box.x + dx, y: box.y + dy }, room, ratio, BAR));
   }
+
+  // AS-29b: a place set by hand, outlined, dragged to a new spot in the picture: drawn there while held, written on
+  // letting go (every clip in that place moves with it, Timeline.svelte `placeBox`).
+  let moving = $state<{ key: string; box: FreeBox; x: number; y: number; from: FreeBox; w: number; h: number } | null>(null);
+  function grabBox(e: PointerEvent, o: Outline) {
+    const box = o.place.box, screen = (e.currentTarget as HTMLElement).parentElement;
+    if (!box || !onBox || !screen || e.button !== 0) return;
+    e.stopPropagation();
+    (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
+    const r = screen.getBoundingClientRect();
+    moving = { key: o.key, box, from: box, x: e.clientX, y: e.clientY, w: r.width, h: r.height };
+  }
+  function moveBox(e: PointerEvent) {
+    if (!moving) return;
+    const m = moving;
+    m.box = freeBox(m.from.x + ((e.clientX - m.x) / m.w) * 100, m.from.y + ((e.clientY - m.y) / m.h) * 100, m.from.w);
+  }
+  function dropBox() {
+    const m = moving;
+    moving = null;
+    if (m && (m.box.x !== m.from.x || m.box.y !== m.from.y)) onBox?.(m.key, m.box);
+  }
 </script>
 
 <svelte:window bind:innerWidth={vw} bind:innerHeight={vh} />
@@ -123,9 +147,14 @@
       {/if}
     {/each}
     {#if pointed}
-      {@const b = insetBox(pointed.corner, pointed.size, pointed.box)}
-      {@const here = insets.some((i) => i.clip.id === pointed.id && i.clip.n === pointed.n)}
-      <span class="outline" class:away={!here} data-outline={here ? 'on' : 'away'} style:left="{b.x * 100}%" style:top="{b.y * 100}%" style:width="{b.w * 100}%" style:height="{b.h * 100}%"></span>
+      {@const p = pointed.place}
+      {@const b = insetBox(p.corner, p.size, moving?.key === pointed.key ? moving.box : p.box)}
+      {@const here = insets.some((i) => (pointed.clip ? `${i.clip.id}/${i.clip.n}` === pointed.clip : placeKey(i.clip) === pointed.key))}
+      <!-- svelte-ignore a11y_no_static_element_interactions -->
+      <span class="outline" class:away={!here} class:movable={!!p.box && !!onBox} data-outline={here ? 'on' : 'away'} data-stack-keeps
+        style:left="{b.x * 100}%" style:top="{b.y * 100}%" style:width="{b.w * 100}%" style:height="{b.h * 100}%"
+        title={p.box && onBox ? 'Drag to move this place' : undefined}
+        onpointerdown={(e) => grabBox(e, pointed)} onpointermove={moveBox} onpointerup={dropBox} onpointercancel={() => (moving = null)}></span>
     {/if}
     <span class="tag">{tag}</span>
     <!-- SB-23 / SB-26: the row's words, the on-screen text at the top and the dialogue at the foot. Script words, so
@@ -163,6 +192,7 @@
   /* AS-29: the pointed clip's box, over the pictures; dashed when it isn't on show at this moment. */
   .outline { position: absolute; box-sizing: border-box; border: 3px solid var(--accent); box-shadow: 0 0 0 2px var(--white); pointer-events: none; }
   .outline.away { border-style: dashed; }
+  .outline.movable { pointer-events: auto; cursor: move; touch-action: none; }
   .inset :global(video), .inset img { width: 100%; height: 100%; object-fit: contain; }
   .tag { position: absolute; left: 8px; top: 8px; padding: 2px 6px; border-radius: var(--radius-s); background: var(--black-a60); color: var(--white); font-size: var(--text-xs); }
   /* SB-23: the caption, in the picture's lower part; at most three lines. Before the word being said is white, it is

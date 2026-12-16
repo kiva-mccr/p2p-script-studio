@@ -1979,8 +1979,11 @@ Fixes with no new look (UX-3, 5, 6, 8, 9) need no board.
       playhead picks a clip on show; a file dragged in from the computer lands on the line under the pointer; a clip
       dragged along its line or onto another (its place changes), lifted with a dashed landing box; both ends trim;
       no two clips overlap in one line (a moved one slides to the nearest gap, a trimmed end stops at the next clip).
-    - [ ] **AS-29b** Lines as layers: the top line in front in the picture, lines reordered by picking one up (and ↑ ↓),
-      "+ Line placed by hand". A format change.
+    - [x] **AS-29b** Lines as layers: the top line in front in the picture (preview, MP4, XML), kept in the front
+      matter (`layers: [...]`, front first); a line picked up and dragged up or down (the others slide, its clips go
+      with it), or chosen and moved with ↑ ↓ in the header (a picked clip's line too, and its right-click menu);
+      "+ Line placed by hand" adds an empty line on top, its box dragged on the preview (a place set by hand moves
+      there with all its clips); an empty line can be taken off.
 - [x] **UX-1** A voice-over take is gone in one click: the × beside it deletes the recording file at once, with no
   Undo (seen). The same × sits in "Outdated" on that line, where it only hides the label. Fix: Undo for a few
   seconds, as rows have (keep the file until it ends), and words instead of × for "the take still matches".

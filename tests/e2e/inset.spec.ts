@@ -247,7 +247,7 @@ test('a click on a strip opens the stack upward: a line for each place, the tile
   expect(moon.y).toBeGreaterThan(face.y);
   expect(map.y).toBeGreaterThan(face.y); // map, from 0.5 s, the next line; face, from 1 s, the top
   await expect(t.getByRole('group', { name: 'Clips on top' }).getByText('Top left · small')).toBeVisible();
-  await expect(t.getByRole('group', { name: 'Clips on top' }).getByText('Placed by hand')).toBeVisible();
+  await expect(t.getByRole('group', { name: 'Clips on top' }).getByText('Placed by hand', { exact: true })).toBeVisible();
   // From the strip's rest place up to its line, it stays open.
   await page.mouse.move(rest.x + 4, rest.y + rest.height / 2);
   await page.mouse.move(face.x + 4, face.y + face.height / 2, { steps: 8 });
@@ -496,4 +496,76 @@ test('a file dragged in from the computer opens the stack and lands on the line 
   await target.dispatchEvent('drop', at);
   await script(page).toMatch(/inset assets\/sky\.svg from [\d.]+ s top left small/);
   await script(page).toContain('- assets/sky.svg (timeline)');
+});
+
+// AS-29b: the lines as layers, front first in the front matter.
+const lineName = (page: Page, key: string) => timeline(page).locator(`[data-line="${key}"] .lname`);
+test('a line picked up by its name and dragged to the top goes in front, its clips with it; ↑ ↓ move it a line (AS-29b)', async ({ page }) => {
+  await setUp(page, '#/Inset', manyFiles);
+  const t = timeline(page);
+  await opened(page, strip(page, 'moon'));
+  // Bottom first: moon's place (bottom left), map's (by hand), face's (top left, in front).
+  await expect(t.locator('[data-line="top left small"] .lname')).toContainText('front');
+  // Picked up where it holds no clip (moon covers its name, at its start).
+  const line = await box(t.locator('[data-line="bottom left small"]'));
+  await page.mouse.move(line.x + line.width - 20, line.y + line.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(line.x + line.width - 20, line.y + line.height / 2 - 60, { steps: 8 });
+  await expect(t.locator('.slot')).toBeVisible(); // a dashed slot where it lands
+  await page.mouse.up();
+  await script(page).toContain('layers: [bottom left small, top left small, at 40% 50% size 30%]');
+  await expect(lineName(page, 'bottom left small')).toContainText('front');
+  await expect.poll(async () => (await box(strip(page, 'moon'))).y).toBeLessThan((await box(strip(page, 'face'))).y);
+  // A click on a line (where it holds no clip) chooses it: its ↑ ↓ are in the header.
+  const top = await box(t.locator('[data-line="top left small"]'));
+  await page.mouse.click(top.x + top.width - 20, top.y + top.height / 2);
+  await t.getByRole('button', { name: 'Move Top left · small down a line, further back' }).click();
+  await script(page).toContain('layers: [bottom left small, at 40% 50% size 30%, top left small]');
+  await expect(t.getByRole('button', { name: 'Move Top left · small down a line, further back' })).toBeDisabled();
+  // A picked clip's line is chosen too.
+  await strip(page, 'map').click();
+  await t.getByRole('button', { name: 'Move Placed by hand up a line, further in front' }).click();
+  await script(page).toContain('layers: [at 40% 50% size 30%, bottom left small, top left small]');
+});
+
+test('a new line placed by hand goes on top; its box is dragged on the preview, and an empty line can go (AS-29b)', async ({ page }) => {
+  await setUp(page, '#/Inset', manyFiles);
+  const t = timeline(page);
+  const face = await box(strip(page, 'face'));
+  const ruler = await box(t.locator('.ruler'));
+  await page.mouse.click(face.x + 6, ruler.y + ruler.height / 2); // the playhead in: the preview shows
+  await opened(page, strip(page, 'face'));
+  await t.getByRole('button', { name: 'Line placed by hand' }).click();
+  await script(page).toContain('layers: [at 35% 35% size 30%, top left small, at 40% 50% size 30%, bottom left small]');
+  // Picked, its place is outlined on the preview, dashed (nothing on show there), and dragged to a new spot.
+  const outline = page.locator('.screen [data-outline="away"]');
+  await expect(outline).toBeVisible();
+  await page.locator('.screen:has([data-outline])').scrollIntoViewIfNeeded();
+  const o = await box(outline), screen = await box(page.locator('.screen:has([data-outline])'));
+  await page.mouse.move(o.x + o.width / 2, o.y + o.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(o.x + o.width / 2 - screen.width * 0.3, o.y + o.height / 2 + screen.height * 0.25, { steps: 6 });
+  await page.mouse.up();
+  await script(page).toContain('layers: [at 5% 60% size 30%, top left small');
+  await expect(stack(page)).toHaveAttribute('data-open', 'true');
+  // A clip in a place set by hand moves with its place: map's, from the preview too.
+  await strip(page, 'map').click();
+  const m = await box(page.locator('.screen [data-outline]'));
+  await page.mouse.move(m.x + m.width / 2, m.y + m.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(m.x + m.width / 2 + screen.width * 0.1, m.y + m.height / 2, { steps: 4 });
+  await page.mouse.up();
+  await script(page).toMatch(/inset assets\/map\.svg from 0\.5 s for 3 s at 50% 50% size 30%/);
+  await script(page).toContain('at 50% 50% size 30%, bottom left small]');
+  // One Ctrl+Z puts the place back whole, its clips and its line; Ctrl+Y moves it again.
+  await page.keyboard.press('Control+z');
+  await script(page).toMatch(/inset assets\/map\.svg from 0\.5 s for 3 s at 40% 50% size 30%/);
+  await script(page).toContain('at 40% 50% size 30%, bottom left small]');
+  await page.keyboard.press('Control+y');
+  await script(page).toContain('at 50% 50% size 30%, bottom left small]');
+  // The empty line goes with its ×.
+  const empty = await box(t.locator('[data-line="at 5% 60% size 30%"]'));
+  await page.mouse.click(empty.x + empty.width - 20, empty.y + empty.height / 2);
+  await t.getByRole('button', { name: 'Take off the empty line Placed by hand' }).click();
+  await script(page).toContain('layers: [top left small, at 50% 50% size 30%, bottom left small]');
 });

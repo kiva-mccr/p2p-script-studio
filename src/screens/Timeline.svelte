@@ -29,7 +29,9 @@
   import { playback, rateText } from '../lib/speed.svelte';
   import { keep, recall } from '../lib/remember';
   import { rows, type Row, type Script } from '../lib/script';
-  import { fitZoom, insetsOf, layout, pictureFiles, shapeOf, ZOOM_MAX, type InsetClip, type Shape, type TimeBlock } from '../lib/timeline';
+  import { changeChoices, fitZoom, insetsOf, readChoices, layout, pictureFiles, placeKey, shapeOf, ZOOM_MAX, type FreeBox, type Shape, type TimeBlock } from '../lib/timeline';
+  import type { Outline } from '../lib/insetstack';
+  import { readLayers } from '../lib/layers';
   import { clipSeconds } from '../lib/cliplength.svelte';
   import type { Player } from '../lib/play.svelte';
   import { CUE, rowLength, type VoiceOver } from '../lib/voice.svelte';
@@ -59,10 +61,10 @@
   // onStill sets the script's length for every silent row (SB-30, `silent rows` in its front matter).
   // root and here: the shared folder and this script's folder, for Reuse a file on the inset track (Write only).
   let { script, dir, root, here = '', voice, player, canPlay, selected = $bindable(), readOnly = false, onTimeline = () => {}, onFiles = () => {},
-    onRemoveAfter = () => {}, onShow, onComment, onShape = () => {}, onCaption = () => {}, onStill = () => {}, onPlayFrom, onNotice }: {
+    onRemoveAfter = () => {}, onShow, onComment, onShape = () => {}, onCaption = () => {}, onLayers = () => {}, onPlace = () => {}, onStill = () => {}, onPlayFrom, onNotice }: {
     script: Script; dir: FileSystemDirectoryHandle; root?: FileSystemDirectoryHandle; here?: string; voice: VoiceOver; player: Player; canPlay: boolean; selected: string; readOnly?: boolean;
     onTimeline?: (id: string, line: string) => void; onFiles?: (id: string, files: string[], line?: string) => void; onRemoveAfter?: (id: string) => void;
-    onShow?: (id: string) => void; onComment?: (row: string) => void; onShape?: (shape: Shape) => void; onCaption?: (caption: Caption) => void; onStill?: (seconds: number) => void; onPlayFrom: (id: string) => void; onNotice: (message: string) => void;
+    onShow?: (id: string) => void; onComment?: (row: string) => void; onShape?: (shape: Shape) => void; onLayers?: (keys: string[]) => void; onPlace?: (lines: [string, string][], keys: string[]) => void; onCaption?: (caption: Caption) => void; onStill?: (seconds: number) => void; onPlayFrom: (id: string) => void; onNotice: (message: string) => void;
   } = $props();
   opens('panel: Timeline');
 
@@ -169,6 +171,8 @@
   const byId = $derived.by(() => (void order, untrack(() => sense('timeline: byId', () => new Map(rows(script).map((r) => [r.id, r]))))));
   // AS-22: the inset track's clips, laid out from their rows (read through the script, which a typed change replaces).
   const insets = $derived(sense('timeline: insets', () => insetsOf(laid.blocks, new Map(rows(script).map((r) => [r.id, r])), clipSeconds, total)));
+  // AS-29b: the places as layers, front first (the script's front matter).
+  const layers = $derived(readLayers(script.front));
   const numbers = $derived.by(() => (void order, untrack(() => new Map(rows(script).map((r, i) => [r.id, i + 1])))));
   // The seconds the tracks' width stands for: the length before recording, kept while recording (see `lengths`), or
   // more once the recording outgrows it, the tracks then widening by as much.
@@ -179,7 +183,22 @@
   const widen = $derived(held && idle ? span / idle : 1);
   const pct = (seconds: number) => (span ? (seconds / span) * 100 : 0);
   // AS-29: the clip on top under the pointer in the tracks; the preview outlines its box.
-  let pointed = $state<InsetClip | null>(null);
+  let pointed = $state<Outline | null>(null);
+  let pickedLine = $state(''); // the line picked in the stack: picked still once its place has moved
+  // AS-29b: a place set by hand moved on the preview: every clip in it, in whichever row, and its line in the layers.
+  function placeBox(key: string, box: FreeBox) {
+    const to = placeKey({ corner: 'bottom right', size: 'medium', box });
+    if (to === key) return;
+    const lines: [string, string][] = [];
+    for (const row of rows(script)) {
+      const { insets: mine } = readChoices(row.timeline);
+      // A box dropped exactly on another place would join the two lines: it stays where it was.
+      if (mine.some((i) => placeKey(i) === to) || layers.includes(to)) return;
+      if (mine.some((i) => placeKey(i) === key)) lines.push([row.id, changeChoices(row, (c) => (c.insets = c.insets.map((i) => (placeKey(i) === key ? { ...i, box } : i))))]);
+    }
+    onPlace(lines, layers.map((k) => (k === key ? to : k)));
+    if (pickedLine === key) pickedLine = to;
+  }
 
   // The pictures, as blob URLs from the script's folder, made while the timeline is open and freed after. Like the
   // previews (AP-39), only once it comes near the screen: opening a script doesn't wait on the timeline's work.
@@ -228,7 +247,7 @@
   const head: Playhead = new Playhead(at, scroll);
   const host = new PreviewHost({ get blocks() { return laid.blocks; }, get byId() { return byId; }, get numbers() { return numbers; },
     get now() { return head.now; }, get into() { return head.into; }, get drag() { return head.drag; }, get voice() { return voice; },
-    get caption() { return caption; }, get looked() { return looked; }, get insets() { return insets; } });
+    get caption() { return caption; }, get looked() { return looked; }, get insets() { return insets; }, get layers() { return layers; } });
   // The reversed clips two shots ahead start decoding now (lib/backwards.ts `early`); all closed as the script goes.
   $effect(() => {
     const list = host.backSoon, u = playUrls;
@@ -319,7 +338,7 @@
       <p class="empty help">The timeline fills in as rows get dialogue or a take.</p>
     {:else}
       <TimelineTracks {insets} {laid} {byId} {numbers} {span} {widen} {zoom} {zoomBy} {fit} {small} {waves} {dir} {root} {here} {voice} {player} {canPlay} {upright} {head} {scroll}
-        docked={dockedPreview} bind:selected bind:pacing bind:pointed {readOnly} {onTimeline} {onFiles} {onRemoveAfter} {onShow} {onComment} {onStill} {onPlayFrom} {onNotice} />
+        docked={dockedPreview} bind:selected bind:pacing bind:pointed bind:pickedLine {layers} {onLayers} {readOnly} {onTimeline} {onFiles} {onRemoveAfter} {onShow} {onComment} {onStill} {onPlayFrom} {onNotice} />
     {/if}
   </div>
   {/if}
@@ -328,7 +347,7 @@
 <!-- The preview while playing (#226, board 85): docked in the open drawer, right of the tracks; folded, above the
      drawer's right end; big, floating where it was left. -->
 {#snippet preview(docked: boolean)}
-  <TimelinePreview insets={host.insets} {pointed} paths={host.showing.paths} edits={host.showing.edits} at={host.onScreen.at} ats={host.onScreen.ats} next={host.upcoming} urls={playUrls} card={host.showing.card} placeholder={head.now?.kind === 'placeholder'} tag={host.showing.tag} said={host.words} title={host.title}
+  <TimelinePreview insets={host.insets} {pointed} onBox={readOnly ? undefined : placeBox} paths={host.showing.paths} edits={host.showing.edits} at={host.onScreen.at} ats={host.onScreen.ats} next={host.upcoming} urls={playUrls} card={host.showing.card} placeholder={head.now?.kind === 'placeholder'} tag={host.showing.tag} said={host.words} title={host.title}
     time={head.headTime} total={player.started ? player.total : total} on={player.on} onPlay={() => player.playPause()} {upright} {docked} drawer={drawerH} end={() => section?.getBoundingClientRect().right ?? innerWidth} bind:big onClose={() => showPreview(false)} />
 {/snippet}
 
