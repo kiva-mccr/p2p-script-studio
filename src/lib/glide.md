@@ -30,6 +30,9 @@ are still the browser's.
   scrolls while picking; Feedback's own panel's bar carries `data-feedback-ui`.
 - Play's following stops on a press on the page's bar (`lib/followrow.ts` looks for `.glide-track`).
 - A glide stops when the wheel, a touch or a key takes over; with reduced motion the drag jumps, as Chrome's did.
+- A box under a CSS `zoom` (Export > Print / PDF's shrunk page): the screen's pixels (`getBoundingClientRect`, the
+  mouse) are divided by the track's `currentCSSZoom` before they're used as its own; else its bar sat at the zoom's
+  share of the way across, mid-page (#826, `glide.spec`).
 - Thirds would never reach a whole-pixel target: the last 3 px are one step (`ease`).
 - A fast drag (Kiva, 2026-12-07: "speed up to match your cursor"): the thumb is drawn where the list is going
   (`target`), so it stays under the cursor, and `ease` takes a bigger share of the way the further behind the list is
