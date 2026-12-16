@@ -439,7 +439,7 @@ export function shots(paths: string[], seconds: number, c: Choices, words: Words
 function turns(paths: string[], seconds: number, cuts: string[], words: Words | null, at: number[] = []): Shot[] {
   if (paths.length === 1) return [{ path: paths[0], start: 0, seconds }];
   const starts = [0];
-  const times = [...new Set([...(words && cuts.length ? cutTimes(cuts, words) : []), ...at])].sort((a, b) => a - b);
+  const times = [...(words && cuts.length ? cutTimes(cuts, words) : []), ...at].sort((a, b) => a - b);
   for (let i = 1; i < paths.length; i++) {
     const at = times[i - 1];
     starts.push(at !== undefined && at > starts[i - 1] && at < seconds ? at : NaN);
@@ -456,18 +456,23 @@ function turns(paths: string[], seconds: number, cuts: string[], words: Words | 
   return paths.map((path, i) => ({ path, start: starts[i], seconds: (i + 1 < starts.length ? starts[i + 1] : seconds) - starts[i] }));
 }
 
-// AS-28: a row's cuts after the line where picture `k` starts (`starts`: each picture's start, the layout's) is dragged
-// to `to`: it becomes a cut at a time. A cut at a time there moves; a cut on a word there is taken off (its words are
-// matched in order, so the k-th line that isn't timed is the word cut of that rank, if there is one); a line from an
-// equal share just gains the cut.
-export function moveCut(c: Pick<Choices, 'cuts' | 'at'>, dialogue: string[], starts: number[], k: number, to: number): { cuts: string[]; at: number[] } {
-  const at = c.at ?? [], from = starts[k], timed = (t: number) => at.some((x) => Math.abs(x - t) < 0.001);
-  let cuts = c.cuts;
-  if (!timed(from)) {
-    const j = starts.slice(1, k + 1).filter((t) => !timed(t)).length - 1, on = cutPositions(dialogue, c.cuts);
-    if (j >= 0 && j < on.length) cuts = cutWords(dialogue, on.filter((_, i) => i !== j));
-  }
-  return { cuts, at: [...at.filter((x) => Math.abs(x - from) >= 0.001), Math.round(to * 10) / 10].sort((a, b) => a - b) };
+// AS-28: which cut drew each line of a row's turns (`starts`: each picture's start, the layout's; line k starts
+// picture k, from 1): 'time' for a cut at a time, a number for the word cut of that rank (word cuts are matched in
+// order, so the untimed lines take the word cuts in turn), null for an equal share. `words`: how many word cuts there are.
+export function cutLines(starts: number[], at: number[], words: number): ('time' | number | null)[] {
+  let j = 0;
+  return starts.map((t, k) => (k === 0 ? null : at.some((x) => Math.abs(x - t) < 0.001) ? 'time' : j < words ? j++ : null));
+}
+// AS-28: a row's cuts after line `k` is dragged to `to`: it becomes a cut at a time. A cut at a time there moves; a
+// word cut there is taken off; an equal share gains the cut, and the equal shares before it are kept where they are
+// as cuts at a time, so the cut lands on that picture, not an earlier one. A cut at a time past the row's end
+// (`seconds`: the row got shorter) is dropped.
+export function moveCut(c: Pick<Choices, 'cuts' | 'at'>, dialogue: string[], starts: number[], k: number, to: number, seconds = Infinity): { cuts: string[]; at: number[] } {
+  const on = cutPositions(dialogue, c.cuts), lines = cutLines(starts, c.at ?? [], on.length), by = lines[k];
+  const kept = (c.at ?? []).filter((x) => Math.abs(x - starts[k]) >= 0.001 && x < seconds);
+  const shares = by === null ? starts.filter((_, i) => i > 0 && i < k && lines[i] === null) : [];
+  const cuts = typeof by === 'number' ? cutWords(dialogue, on.filter((_, i) => i !== by)) : c.cuts;
+  return { cuts, at: [...kept, ...shares, to].map((t) => Math.round(t * 10) / 10).sort((a, b) => a - b) };
 }
 
 // When each cut word is said: the first time it is heard after the previous cut.

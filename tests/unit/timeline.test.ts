@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { parseScript, readFileRef, rows, timelineOnly, markTimelineOnly, writeScript, type Row } from '../../src/lib/script';
-import { changeChoices, clipBars, clipEnds, coveredAt, cutPlace, cutPositions, cutTimes, cutWords, dialogueWords, estimateWords, fitZoom, heardWords, pace, paceWarning, stillOf, withStill, layout, picks, pictureFiles, placeShots, placeholderLength, placesOf, readChoices, shots, writeChoices, moveCut } from '../../src/lib/timeline';
+import { changeChoices, clipBars, clipEnds, coveredAt, cutPlace, cutPositions, cutTimes, cutWords, dialogueWords, estimateWords, fitZoom, heardWords, pace, paceWarning, stillOf, withStill, layout, picks, pictureFiles, placeShots, placeholderLength, placesOf, readChoices, shots, writeChoices, moveCut, cutLines } from '../../src/lib/timeline';
 
 const source = `# Intro
 
@@ -489,5 +489,18 @@ describe('moving a cut to a time (AS-28)', () => {
   });
   it('adds a cut at a time where the pictures only shared the time', () => {
     expect(moveCut({ cuts: [] }, said, [0, 2.5], 1, 2)).toEqual({ cuts: [], at: [2] });
+  });
+  it('keeps the equal shares before a dragged line where they are, so the cut lands on its own picture (review)', () => {
+    expect(moveCut({ cuts: [] }, said, [0, 1.67, 3.33], 2, 4)).toEqual({ cuts: [], at: [1.7, 4] });
+    expect(shots(['a', 'b', 'c'], 5, readChoices('cuts at 1.7 s 4 s'), null).map((s) => s.start)).toEqual([0, 1.7, 4]);
+  });
+  it('drops a cut at a time past the row’s end on the next change (review)', () => {
+    expect(moveCut({ cuts: [], at: [7] }, said, [0, 2.5], 1, 2, 5)).toEqual({ cuts: [], at: [2] });
+  });
+  it('a cut repeated at one moment still leaves the next picture its share (review)', () => {
+    expect(shots(['a', 'b', 'c', 'd'], 4, readChoices('cuts at 1 s 1 s 3 s'), null).map((s) => s.start)).toEqual([0, 1, 2, 3]);
+  });
+  it('says which cut drew each line', () => {
+    expect(cutLines([0, 1, 1.6, 3], [1], 1)).toEqual([null, 'time', 0, null]);
   });
 });

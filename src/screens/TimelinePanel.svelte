@@ -8,7 +8,7 @@
   import { addAsset } from '../lib/folder';
   import { usable } from '../lib/usable';
   import { markTimelineOnly, withLine, type Row } from '../lib/script';
-  import { changeChoices, cutPlace, cutPositions, cutWords, dialogueWords, moveCut, editedClip, heardWords, isVideo, overrun, paceWarning, pictureFiles, picks, readChoices, rowPlaces, secs, STILL, type After, type Clip, type TimeBlock } from '../lib/timeline';
+  import { changeChoices, cutPlace, cutPositions, cutWords, dialogueWords, cutLines, moveCut, editedClip, heardWords, isVideo, overrun, paceWarning, pictureFiles, picks, readChoices, rowPlaces, secs, STILL, type After, type Clip, type TimeBlock } from '../lib/timeline';
   import IcWarn from '@lucide/svelte/icons/triangle-alert';
   import { clipSeconds } from '../lib/cliplength.svelte';
   import { countWords, speaking } from '../lib/readtime.svelte';
@@ -67,7 +67,7 @@
     const on = cutPositions(words, c.cuts);
     let next = on.includes(at) ? on.filter((i) => i !== at) : [...on, at];
     // Cuts at a time (AS-28) count too: past the room, the latest of them go first.
-    const times = [...(c.at ?? [])];
+    const times = (c.at ?? []).filter((t) => t < block.seconds); // past the row's end (it got shorter): dropped
     while (next.length + times.length > room && times.length) times.pop();
     // More cuts than there is room for (always one; more when pictures were left out or linked since, AS-12): the
     // nearest go, never the word just clicked.
@@ -80,11 +80,11 @@
   }
   // AS-28: a line in the bar of a row's sequence dragged to `to` (a cut at a time), or a cut at a time taken off.
   function timeCut(row: Row, starts: number[], k: number, to: number) {
-    const next = moveCut(readChoices(row.timeline), dialogueWords(row.dialogue), starts, k, to);
+    const next = moveCut(readChoices(row.timeline), dialogueWords(row.dialogue), starts, k, to, block.seconds);
     onTimeline(row.id, changeChoices(row, (x) => ((x.cuts = next.cuts), (x.at = next.at))));
   }
   const dropTimeCut = (row: Row, t: number) =>
-    onTimeline(row.id, changeChoices(row, (x) => { const at = (x.at ?? []).filter((y) => Math.abs(y - t) >= 0.001); x.at = at.length ? at : undefined; }));
+    onTimeline(row.id, changeChoices(row, (x) => { const at = (x.at ?? []).filter((y) => Math.abs(y - t) >= 0.001 && y < block.seconds); x.at = at.length ? at : undefined; }));
   let quiet = $state(-1); // the word just clicked: no "a cut would go here" line until the pointer leaves it
 
   // A picture left out of a collage leaves the others' places as they were (KP-14): places are counted over the shown
@@ -183,11 +183,14 @@
       {@const first = block.picks.indexOf(turn[0])}
       {@const words = dialogueWords(selRow.dialogue)}
       {@const cuts = cutPositions(words, c.cuts)}
+      {@const turnShots = block.collage ? block.places.find((p) => p[0]?.path === turn[0] && p.length === turn.length) : block.shots}
+      {@const lines = turnShots ? cutLines(turnShots.map((s) => s.start), c.at ?? [], cuts.length) : []}
       <div class="line words" role="group" aria-label="Cut on a word">
         <span class="muted">Cut on a word:</span>
         <span class="said">
           {#each words as w, i (i)}
-            {@const n = cuts.filter((x) => x <= i).length}
+            <!-- The picture a word cut starts: its line among every cut in time order (AS-28), else its rank. -->
+            {@const n = lines.includes(cuts.filter((x) => x < i).length) ? lines.indexOf(cuts.filter((x) => x < i).length) : cuts.filter((x) => x <= i).length}
             {#if cuts.includes(i)}<span class="mark" aria-hidden="true"><span class="num">{first + n + 1}</span></span>{/if}
             <button class="word" class:cut={cuts.includes(i)} class:quiet={quiet === i} onmouseleave={() => (quiet = -1)}
               aria-pressed={cuts.includes(i)} disabled={i === 0}
@@ -198,7 +201,6 @@
         <span class="help">{turn.length} pictures{c.collage ? ' in one place' : ''}: up to {turn.length - 1} cuts. Each starts the next picture just before its word; without them they share the time equally.</span>
         <span class="timed">{timedBy(selRow)}</span>
       </div>
-      {@const turnShots = c.collage ? block.places.find((p) => p[0]?.path === turn[0] && p.length === turn.length) : block.shots}
       {#if turnShots && turnShots.length > 1}
         {@const starts = turnShots.map((s) => s.start)}
         <div class="line" role="group" aria-label="Cut at a time">
