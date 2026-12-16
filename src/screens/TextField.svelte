@@ -442,7 +442,7 @@
   .squiggles { white-space: pre-wrap; overflow-wrap: break-word; line-height: 1.55; pointer-events: none; color: transparent; user-select: none; }
   /* The comments' quotes while typing (CM-4, the user's pick A): the comment yellow at half strength. */
   .quotes { white-space: pre-wrap; overflow-wrap: break-word; line-height: 1.55; pointer-events: none; color: transparent; user-select: none; }
-  .quotes mark { color: transparent; background: color-mix(in srgb, var(--comment-on) 45%, transparent); border-radius: 3px; }
+  .quotes mark { color: transparent; background: color-mix(in srgb, var(--comment-on) 45%, transparent); border-radius: var(--radius-s); }
   .miss { text-decoration: underline wavy var(--danger); text-decoration-skip-ink: none; text-underline-offset: 3px; }
   .focused .shown, .empty .shown { visibility: hidden; }
   .shown :global(a) { color: var(--accent); }
