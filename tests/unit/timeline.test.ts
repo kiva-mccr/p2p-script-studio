@@ -85,7 +85,7 @@ describe('readChoices and writeChoices', () => {
 
   it('changes one choice of a row', () => {
     const row = rows(parseScript(source))[1];
-    expect(changeChoices(row, (c) => (c.after = null))).toBe('collage');
+    expect(changeChoices(row, (c) => (c.after = null))).toBe('place shares: assets/cell.png, place shares: assets/chloroplast.jpg'); // step 6
   });
 });
 

@@ -496,3 +496,6 @@ drive (SMB) rather than OneDrive: where a line says "real OneDrive", read "the r
   middle handles and snapped, seen only in test Chromium with a mouse at 1280 and 1440 wide. Unseen: Edge on Windows, a
   touch screen or pen, a high-DPI screen, and the small docked preview (its handles are tiny). Resolve / Premiere
   placing a box at S/M/L/Full is unchanged code (a box set by hand), not opened in either.
+- The `place` word (AS-30e, 2026-12-16): a copy of the app from before it, still open on another computer, keeps a
+  `place …` part as text it doesn't know, so that row shows no collage places, cuts or clips on top there until the
+  page is reloaded. Seen only in tests; two computers on the shared drive not tried.

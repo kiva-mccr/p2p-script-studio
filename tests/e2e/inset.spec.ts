@@ -51,9 +51,9 @@ test('an inset clip shows on its track and over the preview; the panel moves it 
   await clip.click();
   // A spot in the old words' place keeps the old words; a size keeps the spot (step 7: S M L Full, a quarter to whole).
   await t.getByRole('group', { name: 'Spot' }).getByRole('button', { name: 'Bottom right' }).click();
-  await script(page).toContain('Timeline: inset assets/face.svg from 1 s for 4 s small');
+  await script(page).toContain('Timeline: place on bottom right small: assets/face.svg from 1 s for 4 s');
   await t.getByRole('group', { name: 'Size' }).getByRole('button', { name: 'L', exact: true }).click();
-  await script(page).toContain('Timeline: inset assets/face.svg from 1 s for 4 s at 46% 46% size 50%');
+  await script(page).toContain('Timeline: place on top at 46% 46% size 50%: assets/face.svg from 1 s for 4 s');
   // The preview shows it in its box while the playhead is over it, and not before.
   await t.getByRole('button', { name: /^Row 1 · / }).click();
   await expect(page.locator('.screen [data-inset]')).toHaveCount(0);
@@ -61,7 +61,7 @@ test('an inset clip shows on its track and over the preview; the panel moves it 
   await clip.click();
   await clip.focus();
   await page.keyboard.press('ArrowLeft');
-  await script(page).toContain('inset assets/face.svg from 0.9 s for 4 s at 46% 46% size 50%');
+  await script(page).toContain('place on top at 46% 46% size 50%: assets/face.svg from 0.9 s for 4 s');
 });
 
 test('dragging an inset clip past its row moves it, its file line with it; Delete takes it off (AS-22)', async ({ page }) => {
@@ -75,7 +75,7 @@ test('dragging an inset clip past its row moves it, its file line with it; Delet
   await page.mouse.down();
   await page.mouse.move(at.x + 10 + row1.width, at.y + at.height / 2, { steps: 6 });
   await page.mouse.up();
-  await script(page).toMatch(/## 2 [\s\S]*- assets\/face\.svg \(timeline\)[\s\S]*Timeline: inset assets\/face\.svg from [\d.]+ s for 4 s top left small/);
+  await script(page).toMatch(/## 2 [\s\S]*- assets\/face\.svg \(timeline\)[\s\S]*Timeline: place on top left small: assets\/face\.svg from [\d.]+ s for 4 s/);
   expect(await readFile(page, 'Inset/script.md')).not.toMatch(/## 1 [\s\S]*face\.svg[\s\S]*## 2/);
   // It stays picked in its new row.
   const moved = t.getByRole('button', { name: /^Inset face\.svg/ });
@@ -113,7 +113,7 @@ test('an inset dragged far past the end stays on the track, near the end (AS-22)
   await page.mouse.down();
   await page.mouse.move(at.x + 3000, at.y + at.height / 2, { steps: 6 });
   await page.mouse.up();
-  await script(page).toMatch(/## 2 [\s\S]*Timeline: inset assets\/face\.svg from [\d.]+ s/);
+  await script(page).toMatch(/## 2 [\s\S]*Timeline: place on top left small: assets\/face\.svg from [\d.]+ s/);
   await expect(t.getByRole('button', { name: /^Inset face\.svg/ })).toBeVisible();
 });
 
@@ -126,7 +126,7 @@ test('Add on the inset track chooses a new file or reuses one from another scrip
   const box = page.getByRole('dialog');
   await box.getByRole('button', { name: /moon\.svg/ }).first().click();
   await box.getByRole('button', { name: 'Add to the inset track' }).click();
-  await script(page).toMatch(/## 1 [\s\S]*- assets\/moon\.svg \(timeline\)[\s\S]*Timeline: .*inset assets\/moon\.svg[\s\S]*## 2/);
+  await script(page).toMatch(/## 1 [\s\S]*- assets\/moon\.svg \(timeline\)[\s\S]*Timeline: .*place on top: assets\/moon\.svg[\s\S]*## 2/);
   expect(await readFile(page, 'Inset/assets/moon.svg')).toContain('#777777');
   await expect(t.getByRole('button', { name: /^Inset moon\.svg/ })).toBeVisible();
   // Choose a file… still copies a new one in.
@@ -134,7 +134,7 @@ test('Add on the inset track chooses a new file or reuses one from another scrip
   const chooser = page.waitForEvent('filechooser');
   await page.getByRole('menuitem', { name: 'Choose a file…' }).click();
   await (await chooser).setFiles({ name: 'star.svg', mimeType: 'image/svg+xml', buffer: Buffer.from(svg('#ffcc00')) });
-  await script(page).toContain('inset assets/star.svg');
+  await script(page).toContain('then assets/star.svg');
 });
 
 test('an inset snaps to a row start; its panel sets a delay, the wait for a run-on, and opens Edit (Kiva, 2026-12-14)', async ({ page }) => {
@@ -150,14 +150,14 @@ test('an inset snaps to a row start; its panel sets a delay, the wait for a run-
   await page.mouse.move(row2.x - 5 + 10, at.y + at.height / 2, { steps: 6 });
   await expect(t.locator('[data-snapped]')).toBeVisible();
   await page.mouse.up();
-  await script(page).toMatch(/## 2 [\s\S]*Timeline: inset assets\/face\.svg for 4 s top left small/);
+  await script(page).toMatch(/## 2 [\s\S]*Timeline: place on top left small: assets\/face\.svg for 4 s/);
   // The panel: a delay typed, then the tick box off (`over run-on`).
   const delay = t.getByRole('spinbutton', { name: 'Delay in seconds' });
   await delay.fill('2');
   await delay.press('Enter');
-  await script(page).toContain('inset assets/face.svg from 2 s for 4 s top left small');
+  await script(page).toContain('place on top left small: assets/face.svg from 2 s for 4 s');
   await t.getByRole('checkbox', { name: /a clip running on ends/ }).uncheck();
-  await script(page).toContain('inset assets/face.svg from 2 s for 4 s top left small over run-on');
+  await script(page).toContain('place on top left small: assets/face.svg from 2 s for 4 s over run-on');
   await t.getByRole('button', { name: 'Edit…' }).click();
   await expect(page.getByRole('dialog')).toBeVisible();
   await page.keyboard.press('Escape');
@@ -178,7 +178,7 @@ test('an inset is placed anywhere from its panel and the preview, and two in dif
   await t.getByRole('button', { name: /^Inset face\.svg/ }).click({ position: { x: 6, y: 10 } });
   await t.getByRole('spinbutton', { name: 'Across, % of the frame' }).fill('5');
   await page.keyboard.press('Tab');
-  await script(page).toContain('inset assets/face.svg from 1 s for 4 s at 5% 4% size 24%');
+  await script(page).toContain('place on top at 5% 4% size 24%: assets/face.svg from 1 s for 4 s');
   await expect(t.locator('[data-place-free]')).toHaveText('Custom');
   // Its box on the preview dragged with Alt held (no snapping) follows the pointer exactly.
   const grab = page.locator('.screen [data-grab="at 5% 4% size 24%"]');
@@ -195,9 +195,9 @@ test('an inset is placed anywhere from its panel and the preview, and two in dif
   expect((shown.x - screen.x) / screen.width).toBeCloseTo(0.35, 1);
   // A spot takes it to one of the nine, at its size: back in the old words where they fit.
   await t.getByRole('group', { name: 'Spot' }).getByRole('button', { name: 'Top right' }).click();
-  await script(page).toContain('inset assets/face.svg from 1 s for 4 s top right small,');
+  await script(page).toContain('place on top right small: assets/face.svg from 1 s for 4 s,');
   await t.getByRole('group', { name: 'Spot' }).getByRole('button', { name: 'Top', exact: true }).click();
-  await script(page).toContain('inset assets/face.svg from 1 s for 4 s at 38% 4% size 24%,');
+  await script(page).toContain('place on top at 38% 4% size 24%: assets/face.svg from 1 s for 4 s,');
 });
 
 test('a clip on top clicked on the preview opens its panel; a click away lets its handles go (step 7)', async ({ page }) => {
@@ -327,7 +327,7 @@ test('Add in the open stack keeps it open until the chosen file is in (AS-26 rev
   await page.getByRole('menuitem', { name: 'Choose a file…' }).click();
   await page.waitForTimeout(400); // time itself is tested: the stack may close while the picker is up, its input must stay
   await (await chooser).setFiles({ name: 'sky.svg', mimeType: 'image/svg+xml', buffer: Buffer.from(svg('#87ceeb')) });
-  await script(page).toContain('inset assets/sky.svg');
+  await script(page).toContain(': assets/sky.svg');
 });
 
 test('a focused strip taken off with Delete lets the stack close (AS-26 review)', async ({ page }) => {
@@ -353,16 +353,16 @@ test('a clip on top lasting past its row runs on, or stops at the row’s end, w
   await expect(choice.getByRole('button', { name: 'Run on under the next row' })).toHaveAttribute('aria-pressed', 'true');
   const long = (await clip.boundingBox())!.width;
   await choice.getByRole('button', { name: 'Stop at the row’s end' }).click();
-  await script(page).toContain('inset assets/face.svg from 1 s for 12 s top left small stops');
+  await script(page).toContain('place on top left small: assets/face.svg from 1 s for 12 s stops');
   await expect.poll(async () => (await clip.boundingBox())!.width).toBeLessThan(long - 20);
   await choice.getByRole('button', { name: 'Run on under the next row' }).click();
-  await script(page).toContain('inset assets/face.svg from 1 s for 12 s top left small\n');
+  await script(page).toContain('place on top left small: assets/face.svg from 1 s for 12 s\n');
   // A trim sets its length by hand: it no longer stops at the row's end (fresh-eyes review).
   await choice.getByRole('button', { name: 'Stop at the row’s end' }).click();
-  await script(page).toContain('top left small stops');
+  await script(page).toContain('assets/face.svg from 1 s for 12 s stops');
   await clip.focus();
   await page.keyboard.press('Shift+ArrowLeft');
-  await script(page).toMatch(/inset assets\/face\.svg from 1 s for [\d.]+ s top left small\n/);
+  await script(page).toMatch(/place on top left small: assets\/face\.svg from 1 s for [\d.]+ s\n/);
 });
 
 // AS-29 (Kiva's picks, 2026-12-16): editing the stack.
@@ -415,7 +415,7 @@ test('a clip dragged onto another line takes that place, sliding past a clip the
   expect(Math.abs(landing.y - face.y)).toBeLessThan(2);
   expect(landing.x).toBeGreaterThanOrEqual(face.x + face.width - 2);
   await page.mouse.up();
-  await script(page).toMatch(/inset assets\/moon\.svg from [\d.]+ s for 1\.5 s top left small/);
+  await script(page).toMatch(/place on top left small: assets\/moon\.svg from [\d.]+ s for 1\.5 s/);
   expect(await readFile(page, 'Inset/script.md')).not.toContain('moon.svg for 1.5 s bottom left small');
 
   // The left end of face, dragged right with Alt (no snapping): it starts later and ends where it did. The stack is
@@ -428,8 +428,8 @@ test('a clip dragged onto another line takes that place, sliding past a clip the
   await page.mouse.move(f.x + 3 + f.width / 4, f.y + f.height / 2, { steps: 5 });
   await page.mouse.up();
   await page.keyboard.up('Alt');
-  await script(page).toMatch(/inset assets\/face\.svg from (?!1 s)[\d.]+ s for (?!4 s)[\d.]+ s top left small/);
-  const [, from, len] = (await readFile(page, 'Inset/script.md')).match(/inset assets\/face\.svg from ([\d.]+) s for ([\d.]+) s/)!;
+  await script(page).toMatch(/place on top left small: assets\/face\.svg from (?!1 s)[\d.]+ s for (?!4 s)[\d.]+ s/);
+  const [, from, len] = (await readFile(page, 'Inset/script.md')).match(/: assets\/face\.svg from ([\d.]+) s for ([\d.]+) s/)!;
   expect(Number(from) + Number(len)).toBeCloseTo(5, 0);
   expect(Number(from)).toBeGreaterThan(1.5);
 
@@ -449,13 +449,13 @@ test('a clip dragged onto another line takes that place, sliding past a clip the
   expect(Math.abs(grown.y - next.y)).toBeLessThan(2); // one line
   expect(grown.x + grown.width).toBeLessThanOrEqual(next.x + 2);
   await trim(0, -2000);
-  await script(page).toMatch(/inset assets\/face\.svg for 5 s top left small/);
+  await script(page).toMatch(/place on top left small: assets\/face\.svg for 5 s/);
   // The keys keep to the line too: Shift+→ can't grow face into moon, → can't move it there.
   await strip(page, 'face').focus();
   await page.keyboard.press('Shift+ArrowRight');
   await page.keyboard.press('ArrowRight');
   await page.waitForTimeout(500); // time itself is tested: nothing is written
-  expect(await readFile(page, 'Inset/script.md')).toMatch(/inset assets\/face\.svg for 5 s top left small/);
+  expect(await readFile(page, 'Inset/script.md')).toMatch(/place on top left small: assets\/face\.svg for 5 s/);
 });
 
 test('a press on a closed strip that slips a few pixels only opens it, never moves it (AS-29 review)', async ({ page }) => {
@@ -509,7 +509,7 @@ test('a file dragged in from the computer opens the stack and lands on the line 
   await target.dispatchEvent('dragover', at);
   await expect(t.locator('[data-landing]')).toBeVisible();
   await target.dispatchEvent('drop', at);
-  await script(page).toMatch(/inset assets\/sky\.svg from [\d.]+ s top left small/);
+  await script(page).toMatch(/place on top left small: assets\/sky\.svg from [\d.]+ s/);
   await script(page).toContain('- assets/sky.svg (timeline)');
 });
 
@@ -571,7 +571,7 @@ test('a new line placed by hand goes on top; its box is dragged on the preview, 
   await page.mouse.down();
   await page.mouse.move(m.x + m.width / 4 + screen.width * 0.1, m.y + m.height / 2, { steps: 4 });
   await page.mouse.up();
-  await script(page).toMatch(/inset assets\/map\.svg from 0\.5 s for 3 s at 50% 50% size 30%/);
+  await script(page).toMatch(/place on top at 50% 50% size 30%: assets\/map\.svg from 0\.5 s for 3 s/);
   await script(page).toContain('at 50% 50% size 30%, bottom left small]');
   // One Ctrl+Z puts the place back whole, its clips and its line; Ctrl+Y moves it again.
   await page.keyboard.press('Control+z');

@@ -399,9 +399,9 @@ test('pictures: collage, leave one out', async ({ page }) => {
   await t.getByRole('button', { name: /^Row 2 · / }).click();
   await t.getByRole('button', { name: 'Collage' }).click();
   await expect(t.getByRole('button', { name: /^Row 2 · / }).getByText('Collage')).toBeVisible();
-  await saved(page).toContain('Timeline: collage\n');
+  await saved(page).toContain('Timeline: place shares: assets/icons-ingredients.svg, place shares: assets/sun.svg\n'); // step 6: the place words
   await t.getByRole('button', { name: /^icons-ingredients\.svg/ }).click();
-  await saved(page).toContain('Timeline: collage, without assets/icons-ingredients.svg\n');
+  await saved(page).toContain('Timeline: without assets/icons-ingredients.svg, place shares: assets/sun.svg\n');
 });
 
 test('a collage of four is a 2×2 grid; on its spot card, a click on another place swaps their pictures', async ({ page }) => {
@@ -443,7 +443,7 @@ test('a collage: linked pictures share a place and take turns there; the line re
   const line = t.getByRole('group', { name: 'Pictures that share a place' });
   // Link 2 and 3: two places, the second holding both.
   await line.getByRole('button', { name: 'Play picture 3 after picture 2, in the same place' }).click();
-  await saved(page).toContain('Timeline: collage, same place assets/a.svg\n');
+  await saved(page).toContain('Timeline: place shares: assets/icons-ingredients.svg, place shares: assets/sun.svg then assets/a.svg\n');
   await expect(spots).toHaveCount(2);
   await expect(spots.nth(1)).toHaveAccessibleName(/^Place 2: sun\.svg, then a\.svg\./);
   await expect(row2.getByText('Collage · 3')).toBeVisible();
@@ -451,12 +451,12 @@ test('a collage: linked pictures share a place and take turns there; the line re
   // The one place with turns cuts on a word, numbered as in the line.
   const words = t.getByRole('group', { name: 'Cut on a word' });
   await words.getByRole('button', { name: 'water,' }).click();
-  await saved(page).toContain('Timeline: collage, same place assets/a.svg, cuts at "water"\n');
+  await saved(page).toContain('Timeline: place shares: assets/icons-ingredients.svg, place shares: assets/sun.svg then assets/a.svg at "water"\n');
   await expect(words.locator('.num')).toHaveText('3');
   // ← moves picture 3 before picture 2: the Files order changes, and the places keep their sizes.
   await line.getByRole('button', { name: /^Picture 3: a\.svg/ }).focus();
   await page.keyboard.press('ArrowLeft');
-  await saved(page).toContain('- assets/icons-ingredients.svg\n- assets/a.svg\n- assets/sun.svg\n- assets/music-bed.mp3\n\nTimeline: collage, same place assets/sun.svg, cuts at "water"\n');
+  await saved(page).toContain('- assets/icons-ingredients.svg\n- assets/a.svg\n- assets/sun.svg\n- assets/music-bed.mp3\n\nTimeline: place shares: assets/icons-ingredients.svg, place shares: assets/a.svg then assets/sun.svg at "water"\n');
   await expect(line.getByRole('button', { name: /^Picture 2: a\.svg/ })).toBeFocused();
   // Carried onto another, a picture goes where that one is.
   const from = (await line.getByRole('button', { name: /^Picture 3: sun\.svg/ }).boundingBox())!, to = (await line.getByRole('button', { name: /^Picture 2: a\.svg/ }).boundingBox())!;
@@ -465,7 +465,7 @@ test('a collage: linked pictures share a place and take turns there; the line re
   await page.mouse.move(from.x + from.width / 2 - 8, from.y + from.height / 2, { steps: 3 });
   await page.mouse.move(to.x + to.width / 2, to.y + to.height / 2, { steps: 8 });
   await page.mouse.up();
-  await saved(page).toContain('- assets/icons-ingredients.svg\n- assets/sun.svg\n- assets/a.svg\n- assets/music-bed.mp3\n\nTimeline: collage, same place assets/a.svg, cuts at "water"\n');
+  await saved(page).toContain('- assets/icons-ingredients.svg\n- assets/sun.svg\n- assets/a.svg\n- assets/music-bed.mp3\n\nTimeline: place shares: assets/icons-ingredients.svg, place shares: assets/sun.svg then assets/a.svg at "water"\n');
   // The preview: the first place keeps its picture (blue) while the second goes from the sun (orange) to a (green).
   const screen = page.locator('.preview.big .screen');
   const sides = async () => (await colourAt(page, screen, [[0.3, 0.5], [0.7, 0.5]])).map(([r, g, b]) => (b > 130 && r < 90 ? 'blue' : r > 150 && b < 70 ? 'orange' : g > 120 && r < 110 && b < 110 ? 'green' : 'other')).join();
@@ -476,7 +476,7 @@ test('a collage: linked pictures share a place and take turns there; the line re
   await page.keyboard.press('Escape');
   // The chain gives each its own place again.
   await line.getByRole('button', { name: 'Pictures 2 and 3 share a place: give each its own' }).click();
-  await saved(page).not.toContain('same place');
+  await saved(page).not.toMatch(/same place| then /);
   await expect(spots).toHaveCount(3);
 });
 
@@ -519,21 +519,21 @@ test('a collage with a picture left out between two: + links its neighbours, and
   await expect(line.getByRole('button', { name: /^Picture 2: a\.svg/ })).toBeVisible();
   // + between 1 and 2 (the left-out sun sits between them in Files): they share a place.
   await line.getByRole('button', { name: 'Play picture 2 after picture 1, in the same place' }).click();
-  await saved(page).toContain('Timeline: collage, without assets/sun.svg, same place assets/a.svg\n');
+  await saved(page).toContain('Timeline: without assets/sun.svg, place shares: assets/icons-ingredients.svg then assets/a.svg, place shares: assets/b.svg\n');
   await expect(spots).toHaveCount(2);
   await expect(spots.first()).toHaveAccessibleName(/^Place 1: icons-ingredients\.svg, then a\.svg\./);
   // ← moves picture 3 before picture 2: the places keep their sizes, so b now shares the first place; sun stays put.
   await line.getByRole('button', { name: /^Picture 3: b\.svg/ }).focus();
   await page.keyboard.press('ArrowLeft');
-  await saved(page).toContain('- assets/icons-ingredients.svg\n- assets/sun.svg\n- assets/b.svg\n- assets/a.svg\n- assets/music-bed.mp3\n\nTimeline: collage, without assets/sun.svg, same place assets/b.svg\n');
+  await saved(page).toContain('- assets/icons-ingredients.svg\n- assets/sun.svg\n- assets/b.svg\n- assets/a.svg\n- assets/music-bed.mp3\n\nTimeline: without assets/sun.svg, place shares: assets/icons-ingredients.svg then assets/b.svg, place shares: assets/a.svg\n');
   await expect(spots).toHaveCount(2);
   await expect(spots.first()).toHaveAccessibleName(/^Place 1: icons-ingredients\.svg, then b\.svg\./);
   // Leaving out the first picture of a shared place leaves the others where they were: a keeps its own place.
   await line.getByRole('button', { name: 'Pictures 1 and 2 share a place: give each its own' }).click();
   await line.getByRole('button', { name: 'Play picture 3 after picture 2, in the same place' }).click();
-  await saved(page).toContain('Timeline: collage, without assets/sun.svg, same place assets/a.svg\n');
+  await saved(page).toContain('Timeline: without assets/sun.svg, place shares: assets/icons-ingredients.svg, place shares: assets/b.svg then assets/a.svg\n');
   await t.getByRole('button', { name: /^b\.svg/ }).click();
-  await saved(page).toContain('Timeline: collage, without assets/sun.svg, without assets/b.svg\n');
+  await saved(page).toContain('Timeline: without assets/sun.svg, without assets/b.svg, place shares: assets/icons-ingredients.svg, place shares: assets/a.svg\n');
   await expect(spots).toHaveCount(2);
 });
 
@@ -725,15 +725,15 @@ test('cut on a word: a click on a word starts the next picture there', async ({ 
   const words = t.getByRole('group', { name: 'Cut on a word' });
   await words.getByRole('button', { name: 'water,' }).click();
   await expect(words.getByRole('button', { name: 'water,' })).toHaveAttribute('aria-pressed', 'true');
-  await saved(page).toContain('Timeline: cuts at "water"\n');
+  await saved(page).toContain('Timeline: place fills: assets/icons-ingredients.svg then assets/sun.svg at "water"\n');
   // Two pictures: one cut at most, so a click on another word moves it there (board 78).
   await words.getByRole('button', { name: 'carbon' }).click();
-  await saved(page).toContain('Timeline: cuts at "carbon"\n');
+  await saved(page).toContain('Timeline: place fills: assets/icons-ingredients.svg then assets/sun.svg at "carbon"\n');
   await expect(words.getByRole('button', { name: 'water,' })).toHaveAttribute('aria-pressed', 'false');
   // The first word takes no cut: picture 1 already starts there.
   await expect(words.getByRole('button', { name: 'It', exact: true })).toBeDisabled();
   await words.getByRole('button', { name: 'carbon' }).click();
-  await saved(page).not.toContain('cuts at');
+  await saved(page).not.toMatch(/cuts at| at "/);
   // Taken off, the word under the pointer shows no "a cut would go here" line until the pointer leaves it.
   const line = () => words.getByRole('button', { name: 'carbon' }).evaluate((b) => getComputedStyle(b, '::before').content);
   expect(await line()).toBe('none');
@@ -749,7 +749,7 @@ test('cut on a repeated word: the cut stays on the one picked', async ({ page })
   await t.getByRole('button', { name: /^Row 2 · / }).click();
   const words = t.getByRole('group', { name: 'Cut on a word' });
   await words.getByRole('button', { name: 'water,' }).nth(1).click();
-  await saved(page).toContain('Timeline: cuts at "water and"\n');
+  await saved(page).toContain('Timeline: place fills: assets/icons-ingredients.svg then assets/sun.svg at "water and"\n');
   await expect(words.getByRole('button', { name: 'water,' }).nth(1)).toHaveAttribute('aria-pressed', 'true');
   await expect(words.getByRole('button', { name: 'water,' }).first()).toHaveAttribute('aria-pressed', 'false');
 });
@@ -1791,26 +1791,26 @@ test('cut at a time: a line in the sequence bar dragged or moved by key replaces
   const t = timeline(page);
   await t.getByRole('button', { name: /^Row 2 · / }).click();
   await t.getByRole('group', { name: 'Cut on a word' }).getByRole('button', { name: 'water,' }).click();
-  await saved(page).toContain('Timeline: cuts at "water"\n');
+  await saved(page).toContain('Timeline: place fills: assets/icons-ingredients.svg then assets/sun.svg at "water"\n');
   const bar = t.getByRole('group', { name: 'Cut at a time' });
   const line = bar.getByRole('button', { name: /^Picture 2 starts at/ });
   // A key moves it a tenth of a second: the word cut becomes a cut at a time.
   await line.focus();
   await page.keyboard.press('ArrowRight');
-  await saved(page).toMatch(/Timeline: cuts at [\d.]+ s\n/);
+  await saved(page).toMatch(/Timeline: place fills: .* at [\d.]+ s\n/);
   await expect(bar.getByRole('button', { name: /cut at a time/ })).toBeVisible();
-  const before = (await readFile(page, 'Episode 03/script.md')).match(/Timeline: cuts at ([\d.]+) s/)![1];
+  const before = (await readFile(page, 'Episode 03/script.md')).match(/Timeline: place fills: .* at ([\d.]+) s/)![1];
   // Dragged, it follows the pointer and lands where let go.
   const b = (await bar.locator('.bar').boundingBox())!, at = (await line.boundingBox())!;
   await page.mouse.move(at.x + at.width / 2, at.y + at.height / 2);
   await page.mouse.down();
   await page.mouse.move(b.x + b.width * 0.25, at.y + at.height / 2, { steps: 5 });
   await page.mouse.up();
-  await saved(page).not.toContain(`cuts at ${before} s`);
-  const cut = Number((await readFile(page, 'Episode 03/script.md')).match(/Timeline: cuts at ([\d.]+) s/)![1]);
+  await saved(page).not.toContain(`at ${before} s\n`);
+  const cut = Number((await readFile(page, 'Episode 03/script.md')).match(/Timeline: place fills: .* at ([\d.]+) s/)![1]);
   expect(cut).toBeLessThan(Number(before));
   // Delete takes the cut at a time off: the pictures share the time again.
   await bar.getByRole('button', { name: /cut at a time/ }).focus();
   await page.keyboard.press('Delete');
-  await saved(page).not.toContain('cuts at');
+  await saved(page).not.toMatch(/cuts at|place fills/);
 });

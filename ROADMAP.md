@@ -2009,7 +2009,13 @@ Fixes with no new look (UX-3, 5, 6, 8, 9) need no board.
       in arrangement B: Where (nine spots or Custom, H, V) | Size (S M L Full, marker, number) | Timing; the small
       frame retired. Old words (`top left small`) are kept wherever a box is exactly one of them. Not built: the
       keyboard on the preview's boxes (the panel's numbers do it), handles in the small docked preview are tiny.
-    - [ ] **AS-30e** (step 6) The format word `place`; only rows changed get the new words.
+    - [x] **AS-30e** (step 6) The format word `place`; only rows changed get the new words (lib/placewords.ts):
+      `place fills: a then b at "w"`, `place shares[ at X% Y% size W%]: a then b at 2.5 s`, `place on top[ left small |
+      at X% Y% size W%]: a from 1 s for 4 s then b at 6 s`. Old words still read, a row nobody changes keeps them; a
+      row changed is written whole in the new words. Each cut stays its own clip with its own time or word (for
+      BD-1). Kept in the old words: cuts mixing words and times (`cuts at "w" 4.5 s`), a picture left in `same place`
+      that no place lists. Place keys did not change, so `layers:` needs no rename. The inset edits moved to
+      lib/insetedit.ts (timeline.ts at its ceiling).
 - [x] **UX-1** A voice-over take is gone in one click: the × beside it deletes the recording file at once, with no
   Undo (seen). The same × sits in "Outdated" on that line, where it only hides the label. Fix: Undo for a few
   seconds, as rows have (keep the file until it ends), and words instead of × for "the take still matches".
@@ -4003,7 +4009,8 @@ KP-47 to KP-51 in Known problems.
   2026-12-16: "Not now", save the idea.
 - [ ] **BD-1** Storyboard view (the user, 2026-12-16): every row a pane in a big grid, left to right, top to bottom,
   like an animation storyboard. The user, 2026-12-16: each cut (each clip's turn in each place) is its own frame, in a
-  2D "snake" page; the clip unification's "place" format (step 6) must keep per-cut detail for it.
+  2D "snake" page; the clip unification's "place" format (step 6) must keep per-cut detail for it (it does, AS-30e:
+  every clip of a place keeps its own start, by a word or a time).
 - [ ] **DR-1** A plugin for a free, open-source, HTML-based drawing tool (the user, 2026-12-16), e.g. to sketch
   storyboard panes; through the plugin system (PL-1).
 - [ ] **DR-2** Drawing on footage as review markup on a frame or clip (the user, 2026-12-16).

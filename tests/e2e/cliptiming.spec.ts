@@ -49,7 +49,7 @@ test('a clip on top fits its turn: to the next clip in its place, else its rowâ€
   await expect(timing.getByRole('button', { name: 'Speed' })).toBeDisabled();
   await timing.getByRole('button', { name: 'Fit its turn' }).click();
   await script(page).toContain('- assets/face.svg (edit: fit turn) (timeline)');
-  await script(page).toContain('Timeline: inset assets/face.svg from 1 s top left small, inset assets/moon.svg');
+  await script(page).toContain('Timeline: place on top left small: assets/face.svg from 1 s then assets/moon.svg');
   // Until moon starts, 2 s later.
   await expect(t.getByRole('button', { name: /^Inset face\.svg, 1 s in, for 2 s/ })).toBeVisible();
   await expect(t.getByText('where the next clip in its place starts')).toBeVisible();
@@ -57,6 +57,6 @@ test('a clip on top fits its turn: to the next clip in its place, else its rowâ€
   await timing.getByRole('button', { name: 'Length' }).click();
   await t.getByLabel('Length in seconds').fill('1.5');
   await t.getByLabel('Length in seconds').press('Enter');
-  await script(page).toContain('Timeline: inset assets/face.svg from 1 s for 1.5 s top left small');
+  await script(page).toContain('Timeline: place on top left small: assets/face.svg from 1 s for 1.5 s');
   await script(page).not.toContain('fit turn');
 });

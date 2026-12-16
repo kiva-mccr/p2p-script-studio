@@ -19,4 +19,5 @@ safe, with the file's own extension), `renameInRows` (every Files line and Timel
   the one step, so Ctrl+Z puts back the file and the rows together. Every move calls `announce`.
 - Only the file's path changes on a line: its edit, credit and ` (timeline)` stay as they were.
 - AS-12: a rename changes every part of the Timeline line that names the file: `without` and `same place`. A new
-  part that holds a path goes in `renameInRows` too.
+  part that holds a path goes in `renameInRows` too. AS-30e: `place …` parts hold paths, so a row whose Timeline line
+  mentions the old path anywhere is renamed (and its boxes' keys, its clips on top).

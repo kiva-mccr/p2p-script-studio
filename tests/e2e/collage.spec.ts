@@ -24,7 +24,7 @@ test('a collage: a layout picked, a place sized and moved by hand, drawn so in t
   const layouts = places.getByRole('group', { name: 'Layouts' });
   await expect(layouts.getByRole('button', { name: 'Side by side' })).toHaveAttribute('aria-pressed', 'true');
   await layouts.getByRole('button', { name: 'Big and small' }).click();
-  await saved(page).toContain('Timeline: collage big and small\n');
+  await saved(page).toContain('Timeline: layout big and small, place shares: assets/icons-ingredients.svg, place shares: assets/sun.svg\n');
   await expect(places.locator('[data-spot]').nth(1)).toHaveAccessibleName(/^Place 2: sun\.svg\. Small/);
   // In the preview: the big place fills the top left, the small one sits right of it.
   await t.getByRole('button', { name: 'Make the preview big' }).click();
@@ -35,14 +35,14 @@ test('a collage: a layout picked, a place sized and moved by hand, drawn so in t
   // Place 2 picked: L (kept inside the frame), then H 10 by hand. The spot card says so; the layout stays named.
   await places.getByRole('button', { name: 'Place 2', exact: true }).click();
   await places.getByRole('group', { name: 'Size' }).getByRole('button', { name: 'L', exact: true }).click();
-  await saved(page).toContain('Timeline: collage big and small, "assets/sun.svg" at 50% 25% size 50%\n');
+  await saved(page).toContain('Timeline: layout big and small, place shares: assets/icons-ingredients.svg, place shares at 50% 25% size 50%: assets/sun.svg\n');
   await places.getByLabel('Across, % of the frame').fill('10');
   await places.getByLabel('Across, % of the frame').press('Enter');
-  await saved(page).toContain('Timeline: collage big and small, "assets/sun.svg" at 10% 25% size 50%\n');
+  await saved(page).toContain('Timeline: layout big and small, place shares: assets/icons-ingredients.svg, place shares at 10% 25% size 50%: assets/sun.svg\n');
   await expect(places.locator('.word')).toHaveText('By hand');
   // The app's own layout again: back to no words, every place as before.
   await layouts.getByRole('button', { name: 'Side by side' }).click();
-  await saved(page).toContain('Timeline: collage\n');
+  await saved(page).toContain('Timeline: place shares: assets/icons-ingredients.svg, place shares: assets/sun.svg\n');
 });
 
 test('a collage layout saved for everyone; × deletes it and Undo brings it back', async ({ page }) => {
@@ -52,7 +52,7 @@ test('a collage layout saved for everyone; × deletes it and Undo brings it back
   const places = t.getByRole('group', { name: 'The collage’s places' });
   await expect(places.getByRole('button', { name: '+ Save layout' })).toBeDisabled();
   await places.getByRole('group', { name: 'Size' }).getByRole('button', { name: 'S', exact: true }).click();
-  await saved(page).toContain('icons-ingredients.svg" at 13% 38% size 25%');
+  await saved(page).toContain('place shares at 13% 38% size 25%: assets/icons-ingredients.svg');
   await places.getByRole('button', { name: '+ Save layout' }).click();
   await places.getByLabel('The layout’s name').fill('Small left');
   await places.getByLabel('The layout’s name').press('Enter');
@@ -61,9 +61,9 @@ test('a collage layout saved for everyone; × deletes it and Undo brings it back
   await expect.poll(async () => (await readJsonFiles(page, '.studio/layouts')).map((l) => l.name)).toEqual(['Small left']);
   // Another layout, then the saved one again: every place written by hand.
   await places.getByRole('button', { name: 'Corners' }).click();
-  await saved(page).toContain('Timeline: collage corners\n');
+  await saved(page).toContain('Timeline: layout corners, place shares: assets/icons-ingredients.svg, place shares: assets/sun.svg\n');
   await mine.click();
-  await saved(page).toContain('Timeline: collage by hand, "assets/icons-ingredients.svg" at 13% 38% size 25%, "assets/sun.svg" at 50% 25% size 50%\n');
+  await saved(page).toContain('Timeline: place shares at 13% 38% size 25%: assets/icons-ingredients.svg, place shares at 50% 25% size 50%: assets/sun.svg\n');
   // × deletes it; Undo writes it back.
   await places.getByRole('button', { name: 'Delete Small left' }).click();
   await expect(mine).toHaveCount(0);
@@ -98,7 +98,7 @@ test('a collage’s places dragged, picked and sized on the big preview (step 7)
   await page.mouse.down();
   await page.mouse.move(a.x + 20 + s.width * 0.3, a.y + a.height - 20, { steps: 5 });
   await page.mouse.up();
-  await saved(page).toContain('"assets/icons-ingredients.svg" at 30% 25% size 50%');
+  await saved(page).toContain('place shares at 30% 25% size 50%: assets/icons-ingredients.svg');
   // Place 2's top left corner pulled in: sized from its bottom right, snapping to a quarter of the frame.
   await two.click();
   const corner = (await two.locator('[data-handle="nw"]').boundingBox())!;
@@ -107,7 +107,7 @@ test('a collage’s places dragged, picked and sized on the big preview (step 7)
   await page.mouse.move(corner.x + corner.width / 2 + s.width * 0.24, corner.y + corner.height / 2 + s.height * 0.24, { steps: 5 });
   await expect(screen.locator('.guide')).not.toHaveCount(0);
   await page.mouse.up();
-  await saved(page).toContain('"assets/sun.svg" at 75% 50% size 25%');
+  await saved(page).toContain('place shares at 75% 50% size 25%: assets/sun.svg');
   // A click on the picture away from the boxes lets it go.
   await page.mouse.click(s.x + s.width * 0.1, s.y + s.height * 0.1);
   await expect(screen.locator('[data-handle]')).toHaveCount(0);
