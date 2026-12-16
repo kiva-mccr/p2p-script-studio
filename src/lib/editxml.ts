@@ -248,7 +248,7 @@ export function plan(script: Script, laid: { blocks: TimeBlock[]; lanes: Lane[];
       if (prev?.c === c) return void (prev.item.seconds = to - prev.item.start);
       const row = rowsById.get(c.id)!;
       const item: Item = { name: picture(c.path, c.video, pictureEdit(row, c.path)), start: from, seconds: to - from, box: insetBox(c.corner, c.size, c.box) };
-      const edit = c.video ? inSlot(editOf(row, c.path), c.seconds) : null;
+      const edit = c.video ? inSlot(editOf(row, c.path), c.seconds + c.cut) : null;
       if (edit) item.edit = edit;
       if (c.video && from - c.start > 0.001) item.into = [from - c.start];
       track.push(item);
