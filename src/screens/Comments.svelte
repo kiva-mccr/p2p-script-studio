@@ -23,6 +23,7 @@
   import { flipTick } from '../lib/planning';
   import NoteText from './NoteText.svelte';
   import Loading from './Loading.svelte';
+  import { cheer, roundProgress } from '../lib/roundprogress';
 
   // Write's Comments tab (RV-13, board 37 idea A): the writer replies, resolves and accepts or rejects suggestions
   // beside the text. New comments are started in Review. A card takes you to its row (onShow).
@@ -36,6 +37,7 @@
     ends,
     me,
     back,
+    since = '',
     looks = 0,
     active = $bindable(),
     goTo = 0,
@@ -54,6 +56,7 @@
     ends: string[]; // sends for review and official versions: holds before one are over (RV-19)
     me: string;
     back?: Version; // the send back (its notes at the top), while the script is a draft again
+    since?: string; // when it was last sent for review: the round's comments are the ones made since (CM-1)
     looks?: number; // the Editor's rounds that looked inside the script: the notes' ticks are read again then
     active: string; // the card being read; its quote is marked darker in Write
     goTo?: number; // bumped each time Write asks for `active` (a bubble or a quote), even the same one again (RV-17)
@@ -85,6 +88,8 @@
   const held = $derived(sorted.filter((t) => !t.resolved && t.held && !recent.has(t.comment.id)));
   const resolved = $derived(newestResolved(all.filter((t) => t.resolved && !recent.has(t.comment.id))));
   const numbers = $derived(new Map(rows.map((row, i) => [row.id, i + 1])));
+  // CM-1 (issue #788, the user's pick A): how far through this review round, at the top.
+  const round = $derived(roundProgress(all, since));
 
   // Only the cards near the panel's view are drawn (AR-1b, lib/cardwindow.md): code that looks for a card draws it first.
   const cards = cardWindow();
@@ -169,6 +174,13 @@
     {@render backed({ id: back.id, by: back.who, made: back.when, text: back.message ?? '' }, ' sent it back')}
     {#each back.notes ?? [] as n (n.id)}{@render backed(n, "'s note")}{/each}
   {/if}
+  {#if round}
+    <div class="round" class:all={round.done === round.of}>
+      <p><b>{round.done === round.of ? `All ${round.of}` : `${round.done} of ${round.of}`}</b> from this round resolved</p>
+      <div class="track" role="progressbar" aria-label="This round resolved" aria-valuemin={0} aria-valuemax={round.of} aria-valuenow={round.done}><div class="fill" style:width="{(round.done / round.of) * 100}%"></div></div>
+      {#if cheer(round)}<p class="cheer" aria-live="polite">{cheer(round)}</p>{/if}
+    </div>
+  {/if}
   {#if all.length}<div class="bar"><SortSwitch bind:sort /></div>{/if}
   {#each shown as t, i (t.comment.id)}
     {#if heading(shown, i, sort)}<h3 class="kind">{heading(shown, i, sort)}</h3>{/if}
@@ -233,5 +245,12 @@
   .group { display: flex; flex-direction: column; gap: inherit; }
   .quiet { margin: 0; font-size: var(--text-s); color: var(--muted); }
   .bar { display: flex; justify-content: flex-end; }
+  .round { display: flex; flex-direction: column; gap: 6px; }
+  .round p { margin: 0; font-size: var(--text-m); color: var(--ink-2); }
+  .round b { font-weight: 600; color: var(--ink); }
+  .track { height: 8px; border-radius: var(--radius-xl); background: var(--line); overflow: hidden; }
+  .fill { height: 100%; border-radius: inherit; background: var(--status-approved); transition: width 0.4s; }
+  .round .cheer { font-size: var(--text-s); color: var(--added); }
+  @media (prefers-reduced-motion: reduce) { .fill { transition: none; } }
   .kind { margin: 4px 0 0; font-size: var(--text-s); font-weight: 600; color: var(--muted); }
 </style>

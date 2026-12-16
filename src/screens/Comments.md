@@ -10,6 +10,10 @@ the script is a draft again: the sender's, then the other reviewers' (#248), for
 
 ## Rules and pitfalls
 
+- The round bar (CM-1, lib/roundprogress.md) sits at the top while the script has been sent for review at least once
+  and a comment has been made since (`since`, the Editor's `roundFrom`). It counts from `all`, so a card resolved a
+  moment ago counts at once though it stays in place with Undo.
+
 - `active` is bound to the Editor (`talking`): a bubble or a quote in Write sets it and bumps `goTo`, and this
   scrolls that card into view and flashes it (`flash` in `lib/quotehit.ts`, yellow since RV-29). `lit` (from the
   Editor) are all the cards on a clicked quote's words, lit with `active`; picking a card here clears it. The scroll follows `goTo`, not `active`, so asking for the card that is

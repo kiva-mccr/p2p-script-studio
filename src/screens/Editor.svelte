@@ -913,7 +913,7 @@
 {#if plugs.win}<PluginWindow plugged={plugs} />{/if}
 {#snippet comments()}
   {#if script && dir}
-    <Comments {dir} root={folder} title={title ?? ''} {script} {notes} ready={noted.read} ends={noted.ends} me={name} {back} looks={session.looks} bind:active={() => talking, (id) => ((talking = id), (talkLit = []))} lit={talkLit} {goTo} onAdd={noted.add} onApply={apply} onShow={showRow} onUse={useFile} />
+    <Comments {dir} root={folder} title={title ?? ''} {script} {notes} ready={noted.read} ends={noted.ends} me={name} {back} since={roundFrom} looks={session.looks} bind:active={() => talking, (id) => ((talking = id), (talkLit = []))} lit={talkLit} {goTo} onAdd={noted.add} onApply={apply} onShow={showRow} onUse={useFile} />
   {/if}
 {/snippet}
 </div>

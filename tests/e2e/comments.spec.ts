@@ -434,3 +434,31 @@ test('a reply answers without listing the comments folder again; others still he
   await expect.poll(lists, { timeout: 15000 }).toBeGreaterThan(before);
   await expect(ana).toContainText('We can, next week.');
 });
+
+// CM-1 (issue #788, the user's pick A): a bar at the top of Comments says how far through this review round the writer
+// is: the comments made since the last send for review; an older one and a held one don't count.
+test('a bar at the top of Comments fills as this round is resolved; older and held comments don\'t count (CM-1)', async ({ page }) => {
+  const sent: [string, string] = [`${VERSIONS}/20261110T085000Z_sent0000.json`,
+    JSON.stringify({ v: 1, id: 'sent0000', parents: [], who: 'Sam', when: '2026-11-10T08:50:00Z', kind: 'review', note: 'Sent for review', sha256: '', text: example })];
+  const old = note({ id: 'old00001', kind: 'comment', who: 'Ana', when: '2026-11-01T09:00:00Z', row: id(2), field: 'dialogue', quote: '', text: 'From the round before.' });
+  await open(page, [sent, old, ANA, BEN, sentBack('Sam')]);
+  await page.getByRole('button', { name: /^Open comments/ }).click();
+  const panel = page.getByRole('complementary', { name: 'Comments' });
+  const bar = panel.getByRole('progressbar', { name: 'This round resolved' });
+  await expect(panel.getByText('0 of 2 from this round resolved')).toBeVisible();
+  await expect(bar).toHaveAttribute('aria-valuenow', '0');
+  await panel.getByRole('article', { name: 'Comment by Ana' }).filter({ hasText: 'Could we shoot' }).getByRole('button', { name: 'Resolve' }).click();
+  await expect(panel.getByText('1 of 2 from this round resolved')).toBeVisible();
+  await expect(panel.getByText('One left.')).toBeVisible();
+  await panel.getByRole('article', { name: 'Comment by Ben' }).getByRole('button', { name: 'Resolve' }).click();
+  await expect(panel.getByText('All 2 from this round resolved')).toBeVisible();
+  await expect(panel.getByText('All resolved. Send it back for review when ready.')).toBeVisible();
+  await expect(bar).toHaveAttribute('aria-valuenow', '2');
+});
+
+test('with no send for review yet there is no round bar (CM-1)', async ({ page }) => {
+  await open(page, [ANA, BEN]);
+  await page.getByRole('button', { name: /^Open comments/ }).click();
+  await expect(page.getByRole('complementary', { name: 'Comments' }).getByRole('article')).toHaveCount(2);
+  await expect(page.getByRole('progressbar', { name: 'This round resolved' })).toHaveCount(0);
+});

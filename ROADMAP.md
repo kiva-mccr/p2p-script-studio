@@ -3920,8 +3920,10 @@ Settings › You; older work follows a new name; the picture is centred, and can
 Plans and Claude's picks: /mnt/project-files/overnight-1216/decisions-issues.md. Bugs from the same issues are
 KP-47 to KP-51 in Known problems.
 
-- [ ] **CM-1** How far through a review round (issue #788): a bar at the top of Comments, "4 of 6 resolved", for the
-  comments made since the last send for review. Mock-up https://claude.ai/artifact/3BGUudCQHb5X2y1xLe73Kp (pick A).
+- [x] **CM-1** Done 2026-12-16 (the user's pick A): how far through a review round (issue #788): a bar at the top of
+  Write's Comments, "4 of 6 from this round resolved", for the comments made since the last send for review (held
+  and older ones don't count), green "All 6" at the end, a few words at the start, halfway, one left and the end (the
+  user: kept "for now"). Mock-up https://claude.ai/artifact/3BGUudCQHb5X2y1xLe73Kp. lib/roundprogress.ts.
 - [ ] **CM-2** A comment resolved by an edit waits until you leave the cell (issue #784), "Resolves when you leave
   this cell · Keep open". Mock-up https://claude.ai/artifact/6kAmHngew4JViwemZZn5WQ (pick A).
 - [ ] **CM-3** A plain comment's resolve records what changed on its line (issue #781), shown as "old → new".
@@ -3939,7 +3941,8 @@ KP-47 to KP-51 in Known problems.
 - [x] **WK-2** Done 2026-12-16: the wiki page's tools take less room (issue #776; the user's pick B, mock-up
   https://claude.ai/artifact/R7agc9hYTQtae97RNFznUu). One Add dropdown by the page's title (Choose a file…, Reuse a
   file…, Build a calculator…), and Versions in the line under the title; the row of four buttons is gone.
-- [ ] **TA-1** Template shot sketches (SVG) that come with the app, for quick previs (issue #246).
+- [ ] **TA-1** Template shot sketches (SVG) that come with the app, for quick previs (issue #246). The user,
+  2026-12-16: "Not now", save the idea.
 - [ ] **BD-1** Storyboard view (the user, 2026-12-16): every row a pane in a big grid, left to right, top to bottom,
   like an animation storyboard.
 - [ ] **DR-1** A plugin for a free, open-source, HTML-based drawing tool (the user, 2026-12-16), e.g. to sketch
