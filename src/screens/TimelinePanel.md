@@ -1,7 +1,7 @@
 # `src/screens/TimelinePanel.svelte`
 
 The panel under the storyboard timeline's tracks (SB-1) for the block picked: a row's pictures as one line by place
-(`PictureLine.svelte`, AS-31b: link, split, reorder, + Add, only for the timeline), the picked picture's bar (In the
+(`PictureLine.svelte`, AS-31b: link, split, reorder, + Add, only for the timeline), the picked picture's bar (`PickedPicture.svelte`: In the
 timeline, Use as, Sequence or Collage, ▶ Play from here), the collage's places (`CollagePlaces.svelte`: Where, Size,
 Arrange with its layouts, step 3), cut on a word (SB-6), what a clip
 longer than the row does (SB-20: runs on, the row waits, or stops), and + Hold or + Placeholder; for a hold or

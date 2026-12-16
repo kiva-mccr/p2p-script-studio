@@ -1,8 +1,6 @@
 <script lang="ts">
   import IcPlay from '@lucide/svelte/icons/play';
   import Icon from './Icon.svelte';
-  import IcCheck from '@lucide/svelte/icons/check';
-  import IcCircle from '@lucide/svelte/icons/circle';
   import { untrack, type Snippet } from 'svelte';
   import { problem } from '../lib/problems';
   import { addAsset } from '../lib/folder';
@@ -18,14 +16,14 @@
   import PictureLine from './PictureLine.svelte';
   import RunOn from './RunOn.svelte';
   import TimeCuts from './TimeCuts.svelte';
-  import { frameCell, layoutsFor, movePicture, orderPictures, placeCells, placeColour, sameAfter, swapPlaces, type Cell, type Layout } from '../lib/collage';
+  import { frameCell, layoutsFor, movePicture, orderPictures, placeCells, sameAfter, swapPlaces, type Cell, type Layout } from '../lib/collage';
   import { savedLayouts, saveLayout, type Saved } from '../lib/layouts';
   import { placeByHand } from '../lib/places';
   import { freeBox } from '../lib/timeline';
   import type { Offer } from '../lib/undo.svelte';
   import { who } from '../lib/who.svelte';
   import { swapActs, type SwapTo, type Way } from '../lib/swap';
-  import UseAs from './UseAs.svelte';
+  import PickedPicture from './PickedPicture.svelte';
 
   // The panel under the timeline's tracks (SB-1) for the block picked: a row's pictures, Sequence or Collage, its cuts
   // on a word, a clip longer than the row, + Hold or + Placeholder; or a hold's or placeholder's seconds and words.
@@ -72,13 +70,6 @@
       if (p && !p.includes(pickPath)) pickPath = p[0];
     });
   });
-  // What the picked picture is now, in the bar under the line.
-  function whatIs(path: string, k: number, collage: boolean) {
-    if (k < 0) return 'left out of the timeline';
-    const g = linePlaces[k], j = g.indexOf(path) + 1;
-    const turn = g.length > 1 ? `plays ${j} of ${g.length} in turn` : '';
-    return collage && linePlaces.length > 1 ? `Place ${k + 1}, ${turn || 'its own place'}` : turn || 'fills the row';
-  }
   // A chain in a place's box: the picture after it starts a place of its own. In a sequence that makes a collage.
   function split(row: Row, path: string) {
     if (readChoices(row.timeline).collage) return link(row, path);
@@ -289,12 +280,8 @@
     <input type="file" accept="image/*,video/*" multiple hidden bind:this={picker} onchange={() => addPictures(selRow)} />
     <div class="line bar" role="group" aria-label="The picture picked">
       {#if chosen}
-        {@const k = linePlaces.findIndex((p) => p.includes(chosen))}
-        {@const f = files.find((x) => x.path === chosen)}
-        <span class="dot" style:--place={k < 0 ? 'var(--line-strong)' : placeColour(k)}></span>
-        <span><span class="named" data-hide>{chosen.split("/").at(-1)}</span> <span class="muted">· {whatIs(chosen, k, c.collage)}{f?.timelineOnly ? ' · timeline only' : ''}</span></span>
-        <button class="shown" aria-pressed={k >= 0} onclick={() => ((pickPath = chosen), toggle(selRow, chosen))}><Icon of={k >= 0 ? IcCheck : IcCircle} /> In the timeline</button>
-        <UseAs what={chosen.split('/').at(-1) ?? chosen} ways={k >= 0 ? waysOf(chosen) : []} onSwap={(to) => onSwap(chosen, to)} />
+        <PickedPicture path={chosen} places={linePlaces} collage={c.collage} timelineOnly={files.find((x) => x.path === chosen)?.timelineOnly} ways={waysOf(chosen)}
+          onToggle={() => ((pickPath = chosen), toggle(selRow, chosen))} onSwap={(to) => onSwap(chosen, to)} />
       {:else}
         <button class="add" onclick={() => picker?.click()}>+ Add a picture</button>
       {/if}
@@ -376,11 +363,8 @@
   .warning { display: inline-flex; align-items: center; gap: 4px; padding: 1px 8px; border: 1px solid var(--flag-line); border-radius: var(--pill); background: var(--flag-tint); color: var(--flag); font-size: var(--text-s); }
   .back { font-size: var(--text-s); }
   .grow { flex: 1; }
-  /* The picked picture's bar under the line (AS-31b): its place's colour, what it is, In the timeline, Use as. */
+  /* The picked picture's bar under the line (AS-31b, PickedPicture.svelte). */
   .bar { padding-top: 8px; border-top: 1px solid var(--line); }
-  .named { font-weight: 600; }
-  .dot { flex: none; width: 10px; height: 10px; border-radius: var(--round); background: var(--place); }
-  .shown { display: inline-flex; align-items: center; gap: 6px; min-height: 28px; padding: 0 10px; border: 1px solid var(--line-strong); border-radius: var(--radius-m); background: var(--white); font-size: var(--text-s); }
   .add { min-height: 40px; padding: 0 12px; border: 1px dashed var(--line-strong); border-radius: var(--radius-l); background: none; font-size: var(--text-m); color: var(--ink-2); }
   .segs { display: inline-flex; gap: 2px; padding: 3px; border-radius: var(--radius-xl); background: var(--line); }
   .segs button { min-height: 34px; padding: 0 12px; border: 0; border-radius: var(--radius-l); background: none; font-size: var(--text-m); font-weight: 500; }
