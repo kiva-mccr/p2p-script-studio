@@ -35,10 +35,10 @@ test('a collage: a layout picked, a place sized and moved by hand, drawn so in t
   // Place 2 picked: L (kept inside the frame), then H 10 by hand. The spot card says so; the layout stays named.
   await places.getByRole('button', { name: 'Place 2', exact: true }).click();
   await places.getByRole('group', { name: 'Size' }).getByRole('button', { name: 'L', exact: true }).click();
-  await saved(page).toContain('Timeline: collage big and small, assets/sun.svg at 50% 25% size 50%\n');
+  await saved(page).toContain('Timeline: collage big and small, "assets/sun.svg" at 50% 25% size 50%\n');
   await places.getByLabel('Across, % of the frame').fill('10');
   await places.getByLabel('Across, % of the frame').press('Enter');
-  await saved(page).toContain('Timeline: collage big and small, assets/sun.svg at 10% 25% size 50%\n');
+  await saved(page).toContain('Timeline: collage big and small, "assets/sun.svg" at 10% 25% size 50%\n');
   await expect(places.locator('.word')).toHaveText('By hand');
   // The app's own layout again: back to no words, every place as before.
   await layouts.getByRole('button', { name: 'Side by side' }).click();
@@ -52,7 +52,7 @@ test('a collage layout saved for everyone; × deletes it and Undo brings it back
   const places = t.getByRole('group', { name: 'The collage’s places' });
   await expect(places.getByRole('button', { name: '+ Save layout' })).toBeDisabled();
   await places.getByRole('group', { name: 'Size' }).getByRole('button', { name: 'S', exact: true }).click();
-  await saved(page).toContain('icons-ingredients.svg at 13% 38% size 25%');
+  await saved(page).toContain('icons-ingredients.svg" at 13% 38% size 25%');
   await places.getByRole('button', { name: '+ Save layout' }).click();
   await places.getByLabel('The layout’s name').fill('Small left');
   await places.getByLabel('The layout’s name').press('Enter');
@@ -63,7 +63,7 @@ test('a collage layout saved for everyone; × deletes it and Undo brings it back
   await places.getByRole('button', { name: 'Corners' }).click();
   await saved(page).toContain('Timeline: collage corners\n');
   await mine.click();
-  await saved(page).toContain('Timeline: collage by hand, assets/icons-ingredients.svg at 13% 38% size 25%, assets/sun.svg at 50% 25% size 50%\n');
+  await saved(page).toContain('Timeline: collage by hand, "assets/icons-ingredients.svg" at 13% 38% size 25%, "assets/sun.svg" at 50% 25% size 50%\n');
   // × deletes it; Undo writes it back.
   await places.getByRole('button', { name: 'Delete Small left' }).click();
   await expect(mine).toHaveCount(0);

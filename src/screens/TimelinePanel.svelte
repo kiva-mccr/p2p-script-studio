@@ -8,7 +8,7 @@
   import { addAsset } from '../lib/folder';
   import { usable } from '../lib/usable';
   import { markTimelineOnly, withLine, type Row } from '../lib/script';
-  import { changeChoices, cutPlace, cutPositions, cutWords, dialogueWords, cutLines, moveCut, editedClip, heardWords, isVideo, overrun, paceWarning, pictureFiles, picks, readChoices, rowPlaces, secs, STILL, type After, type Clip, type TimeBlock } from '../lib/timeline';
+  import { changeChoices, writeChoices, cutPlace, cutPositions, cutWords, dialogueWords, cutLines, moveCut, editedClip, heardWords, isVideo, overrun, paceWarning, pictureFiles, picks, readChoices, rowPlaces, secs, STILL, type After, type Clip, type TimeBlock } from '../lib/timeline';
   import IcWarn from '@lucide/svelte/icons/triangle-alert';
   import { clipSeconds } from '../lib/cliplength.svelte';
   import { countWords, speaking } from '../lib/readtime.svelte';
@@ -18,7 +18,7 @@
   import PlaceLine from './PlaceLine.svelte';
   import RunOn from './RunOn.svelte';
   import TimeCuts from './TimeCuts.svelte';
-  import { layoutsFor, movePicture, orderPictures, placeCells, sameAfter, swapPlaces, type Cell, type Layout } from '../lib/collage';
+  import { frameCell, layoutsFor, movePicture, orderPictures, placeCells, sameAfter, swapPlaces, type Cell, type Layout } from '../lib/collage';
   import { savedLayouts, saveLayout, type Saved } from '../lib/layouts';
   import { freeBox, type FreeBox } from '../lib/timeline';
   import type { Offer } from '../lib/undo.svelte';
@@ -98,9 +98,10 @@
   function toggle(row: Row, path: string) {
     onTimeline(row.id, changeChoices(row, (c) => {
       if (c.without.includes(path)) return void (c.without = c.without.filter((p) => p !== path));
-      const shown = picks(row);
-      c.same = sameAfter(c.same, rowPlaces(row, c, shown).map((p) => p.filter((q) => q !== path)).filter((p) => p.length));
+      const shown = picks(row), was = rowPlaces(row, c, shown);
+      c.same = sameAfter(c.same, was.map((p) => p.filter((q) => q !== path)).filter((p) => p.length));
       c.without = [...c.without, path];
+      handOn(c, was, rowPlaces(row, c, picks({ ...row, timeline: writeChoices(c) })));
     }));
   }
   const setClip = (row: Row, clip: Clip) => onTimeline(row.id, changeChoices(row, (c) => (c.clip = clip)));
@@ -109,25 +110,34 @@
   // A place set by hand keeps its box (step 3): the box is the place's, so the pictures now there take it.
   function setPlaces(row: Row, places: string[][], was: string[][]) {
     if (places === was) return; // put down where it was: nothing to save
-    onFiles(row.id, orderPictures(row.files, places.flat()), changeChoices(row, (c) => {
-      c.same = sameAfter(c.same, places);
-      if (!c.boxes) return;
-      const boxes = was.map((p) => c.boxes?.[p[0]]), shown = new Set(was.map((p) => p[0]));
-      const kept = Object.entries(c.boxes).filter(([path]) => !shown.has(path));
-      c.boxes = Object.fromEntries([...kept, ...places.flatMap((p, i) => (boxes[i] ? [[p[0], boxes[i]]] : []))]);
-    }));
+    onFiles(row.id, orderPictures(row.files, places.flat()), changeChoices(row, (c) => ((c.same = sameAfter(c.same, places)), handOn(c, was, places))));
+  }
+  // The places' boxes set by hand, handed on by place (place 2's box stays place 2's) after a swap, a move, a link or a
+  // picture left out; a box on a picture that no longer starts a place goes.
+  function handOn(c: ReturnType<typeof readChoices>, was: string[][], places: string[][]) {
+    if (!c.boxes) return;
+    const boxes = was.map((p) => c.boxes?.[p[0]]), shown = new Set(was.flat());
+    const kept = Object.entries(c.boxes).filter(([path]) => !shown.has(path));
+    const now = Object.fromEntries([...kept, ...places.flatMap((p, i) => (boxes[i] ? [[p[0], boxes[i]]] : []))]);
+    c.boxes = Object.keys(now).length ? now : undefined;
   }
 
   // Step 3 (Kiva's go 2026-12-16): a collage's layout, a place set by hand, and the folder's saved layouts.
   let picked = $state(0), lit = $state(-1);
   let saved = $state<Saved[]>([]);
-  const refresh = () => root && savedLayouts(root).then((l) => (saved = l)).catch(() => {});
+  let reading = 0; // only the newest read of the folder's layouts counts (a save and an Undo can overlap)
+  function refresh() {
+    if (!root) return;
+    const n = ++reading;
+    return savedLayouts(root).then((l) => void (n === reading && (saved = l)))
+      .catch((e) => onNotice(problem("The saved layouts couldn't be read from the shared folder.", 'reading collage layouts', e)));
+  }
   $effect(() => void refresh());
   const handOf = (c: ReturnType<typeof readChoices>, places: string[][]) => places.map((p) => c.boxes?.[p[0]]);
   const same = (a: Cell[], b: Cell[]) => a.length === b.length && a.every((x, i) => Math.abs(x.x - b[i].x) < 0.6 && Math.abs(x.y - b[i].y) < 0.6 && Math.abs(x.w - b[i].w) < 0.6);
   // The layout in use: a saved one whose boxes these are, else the ready-made one named (the app's own when none).
   function layoutOn(c: ReturnType<typeof readChoices>, places: string[][], cells: Cell[]) {
-    const mine = saved.find((l) => l.cells.length === places.length && same(l.cells, cells));
+    const mine = saved.find((l) => l.cells.length === places.length && same(l.cells, cells.map(frameCell)));
     if (mine) return mine.id;
     const list = layoutsFor(places.length, upright);
     return (list.find((l) => l.name.toLowerCase() === c.layout) ?? list[0])?.name ?? '';
@@ -135,7 +145,7 @@
   function useLayout(row: Row, places: string[][], l: Layout | Saved) {
     onTimeline(row.id, changeChoices(row, (c) => {
       const boxes = { ...c.boxes };
-      for (const p of places) delete boxes[p[0]];
+      for (const p of places.flat()) delete boxes[p];
       if ('id' in l) places.forEach((p, i) => (boxes[p[0]] = freeBox(l.cells[i].x, l.cells[i].y, l.cells[i].w)));
       c.boxes = Object.keys(boxes).length ? boxes : undefined;
       c.layout = 'id' in l || l === layoutsFor(places.length, upright)[0] ? undefined : l.name.toLowerCase();
@@ -147,7 +157,7 @@
       const own = layoutsFor(places.length, upright)[0];
       if (!c.layout && own) c.layout = own.name.toLowerCase();
       const boxes = { ...c.boxes };
-      if (!own) places.forEach((p, k) => (boxes[p[0]] ??= freeBox(cells[k].x, cells[k].y, cells[k].w)));
+      if (!own) places.forEach((p, k) => { const f = frameCell(cells[k]); boxes[p[0]] ??= freeBox(f.x, f.y, f.w); });
       boxes[places[i][0]] = box;
       c.boxes = boxes;
     }));
@@ -173,7 +183,11 @@
       onNotice(problem("The layout couldn't be deleted from the shared folder.", 'deleting a collage layout', e));
     }
   }
-  const link = (row: Row, path: string) => onTimeline(row.id, changeChoices(row, (c) => (c.same = c.same.includes(path) ? c.same.filter((p) => p !== path) : [...c.same, path])));
+  const link = (row: Row, path: string) => onTimeline(row.id, changeChoices(row, (c) => {
+    const shown = picks(row), was = rowPlaces(row, c, shown);
+    c.same = c.same.includes(path) ? c.same.filter((p) => p !== path) : [...c.same, path];
+    handOn(c, was, rowPlaces(row, c, shown));
+  }));
   const setCollage = (row: Row, on: boolean) => onTimeline(row.id, changeChoices(row, (c) => (c.collage = on)));
   function addAfter(row: Row, kind: After['kind']) {
     onTimeline(row.id, changeChoices(row, (c) => (c.after = kind === 'hold' ? { kind, seconds: 2 } : { kind, seconds: 3, label: '' })));
@@ -252,7 +266,7 @@
         <CollagePlaces {places} {cells} {upright} {order} layouts={layoutsFor(places.length, upright)} saved={root ? saved.filter((l) => l.cells.length === places.length) : []}
           on={layoutOn(c, places, cells)} hand={hand.map(Boolean)} bind:picked bind:lit
           onLayout={(l) => useLayout(selRow, places, l)} onPlace={(i, box) => place(selRow, places, cells, i, box)} onSwap={(a, b) => setPlaces(selRow, swapPlaces(places, a, b), places)}
-          onSave={(name) => keepLayout(name, cells)} onForget={forget} />
+          onSave={(name) => keepLayout(name, cells.map(frameCell))} onForget={forget} />
       {:else}
         <div class="line">{@render order()}</div>
       {/if}

@@ -278,8 +278,10 @@ export async function makeStage(host: HTMLElement): Promise<Stage | null> {
   function layerOf(id: number): Layer {
     let layer = layers.get(id);
     if (!layer) {
-      const box = new Container(), ground = new Sprite(Texture.WHITE);
+      // Its pictures in their places' order (step 3: places can overlap), whatever order they were decoded in.
+      const box = new Container({ sortableChildren: true }), ground = new Sprite(Texture.WHITE);
       ground.tint = GROUND;
+      ground.zIndex = -1;
       box.addChild(ground);
       box.visible = false;
       root.addChild(box);
@@ -291,6 +293,7 @@ export async function makeStage(host: HTMLElement): Promise<Stage | null> {
   function add(pic: Pic) {
     take(pic.el);
     pics.set(pic.el, pic);
+    pic.view.zIndex = pic.el.parentElement ? [...pic.el.parentElement.children].indexOf(pic.el) : 0;
     layerOf(pic.layer).box.addChild(pic.view);
     (pic.el as HTMLElement).dataset.drawn = `${Math.round(pic.source.pixelWidth)}x${Math.round(pic.source.pixelHeight)}`;
     ask();

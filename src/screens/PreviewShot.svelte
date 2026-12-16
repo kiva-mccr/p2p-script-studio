@@ -7,7 +7,7 @@
   import { kind, sample } from '../lib/sense';
   import type { Stage } from '../lib/shotstage';
   import { rasterFor } from '../lib/raster';
-  import type { Box } from '../lib/collage';
+  import { collageBoxes, type Box } from '../lib/collage';
 
   // The playing preview's picture(s) (issue #260): a cut put a new <img> or <video> in place of the old one, and
   // the browser showed nothing until it had decoded it, a flicker of black. Now each shot is a layer drawn over
@@ -185,9 +185,9 @@
 
 <div class="shots" class:gl={!!stage} {@attach staging}>
 {#each layers as layer (layer.id)}
-  <div class="layer" class:waiting={!layer.ready && !layer.ahead} style:z-index={layer.z} class:collage-on={layer.paths.length > 1 && !layer.boxes} class:grid={layer.paths.length === 4 && !layer.boxes} class:placed={!!layer.boxes} class:upright class:in={layer.ready} data-ready={layer.ready || undefined}>
+  <div class="layer" class:waiting={!layer.ready && !layer.ahead} style:z-index={layer.z} class:placed={layer.paths.length > 1} class:upright class:in={layer.ready} data-ready={layer.ready || undefined}>
     {#each layer.paths as path, i (path)}
-      {@const b = layer.boxes?.[i]}
+      {@const b = layer.paths.length > 1 ? (layer.boxes ?? collageBoxes(layer.paths.length, upright))[i] : undefined}
       {@const spot = b ? `left:${b.x * 100}%;top:${b.y * 100}%;width:${b.w * 100}%;height:${b.h * 100}%` : undefined}
       {#if isVideo(path) && layer.urls[path]}
         <span class="cut" style={spot} use:late={[layer.id, path]}><MediaPlayer url={layer.urls[path]} edit={layer.edits[path] ?? null} follow={!layer.edits[path]} at={layer.ahead ? layer.ats?.[i] ?? layer.at : layer.key === key ? ats?.[i] ?? at : undefined} start={layer.edits[path] ? (layer.ahead ? layer.ats?.[i] : ats?.[i]) : undefined} playing={!layer.ahead && playing} rate={playback.rate} muted warm name={path} onReady={() => readyFor(layer.id, path)} onMedia={(v) => seen(layer.id, path, v)} onFrames={(c) => seen(layer.id, path, c)} /></span>
@@ -213,12 +213,8 @@
   .layer.in { animation: cut-in 33ms linear; }
   @keyframes cut-in { from { opacity: 0; } }
   @media (prefers-reduced-motion: reduce) { .layer.in { animation: none; } }
-  .layer.collage-on { padding: 8% 6%; box-sizing: border-box; }
-  .layer.upright { flex-direction: column; }
-  .layer.upright.collage-on { padding: 6% 8%; }
-  /* Four make a 2×2 grid, wide or upright (lib/collage.ts collageBoxes). */
-  .layer.grid, .layer.upright.grid { display: grid; grid-template: 1fr 1fr / 1fr 1fr; padding: 3%; }
-  /* Step 3: each picture in its own box (an inline style), once a layout is picked or a place set by hand. */
+  /* A collage: each picture in its place's box (an inline style), as the MP4 draws it (lib/collage.ts), so a place
+     set by hand (step 3) never moves the others. */
   .placed > :is(img, .pic, .vid, .cut) { position: absolute; }
   .cut { display: block; }
   img, .pic, .vid, .cut { flex: 1; min-width: 0; min-height: 0; width: 100%; height: 100%; object-fit: contain; }

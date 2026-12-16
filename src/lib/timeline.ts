@@ -30,7 +30,7 @@ export type Clip = 'runs' | 'waits' | 'stops';
 type Choices = {
   collage: boolean; // all the pictures at once, side by side (else one after another)
   layout?: string; // step 3: a collage's ready-made layout (lib/collage.ts `layoutsFor`), as written: `collage big and small`
-  boxes?: Record<string, FreeBox>; // step 3: collage places set by hand, by their first picture: `river.mp4 at 0% 25% size 50%`
+  boxes?: Record<string, FreeBox>; // step 3: places set by hand, by first picture: `"a.mp4" at 0% 25% size 50%`; kept in a sequence (`layout x` too)
   without: string[]; // image paths left out
   same: string[]; // AS-12: pictures that share the place of the picture before them in a collage, and play after it there
   cuts: string[]; // words in the dialogue where the next picture starts, in order
@@ -77,11 +77,11 @@ export function freeBox(x: number, y: number, w: number): FreeBox {
 // The place an inset plays in, as a word for it: clips with the same place take turns there (the later one shows),
 // clips in different places show together (AS-25).
 export const placeKey = (i: Pick<Inset, 'corner' | 'size' | 'box'>): string => (i.box ? `at ${i.box.x}% ${i.box.y}% size ${i.box.w}%` : `${i.corner} ${i.size}`);
-// A path with a comma (common in Windows names) is quoted: the line's parts are split on commas outside quotes.
-const quotePath = (path: string) => (/[,"]/.test(path) ? `"${path.replace(/"/g, '”')}"` : path);
-const PLACED = new RegExp(`^("[^"]+"|.+?) at ${PCT} ${PCT} size ${PCT}$`, 'i');
+// Step 3: a collage's place set by hand, by its first picture, always quoted (a bare path could read as a keyword).
+const PLACED = new RegExp(`^"([^"]+)" at ${PCT} ${PCT} size ${PCT}$`, 'i');
 export function writeInset(i: Inset): string {
-  const path = quotePath(i.path);
+  // A path with a comma (common in Windows names) is quoted: the line's parts are split on commas outside quotes.
+  const path = /[,"]/.test(i.path) ? `"${i.path.replace(/"/g, '”')}"` : i.path;
   return [`inset ${path}`, i.from > 0.001 && `from ${round(i.from)} s`, i.for && `for ${round(i.for)} s`, !i.box && i.corner !== 'bottom right' && i.corner, !i.box && i.size !== 'medium' && i.size, i.box && placeKey(i), i.over && 'over run-on', i.stops && 'stops']
     .filter(Boolean).join(' ');
 }
@@ -90,7 +90,9 @@ export function readChoices(line: string): Choices {
   const choices: Choices = { collage: false, without: [], same: [], cuts: [], after: null, clip: 'stops', lasts: null, insets: [], rest: [] };
   for (const part of split(line)) {
     let m: RegExpMatchArray | null;
-    if (/^(sequence|collage)$/i.test(part)) choices.collage = part.toLowerCase() === 'collage';
+    if ((m = part.match(PLACED))) (choices.boxes ??= {})[m[1]] = freeBox(Number(m[2]), Number(m[3]), Number(m[4]));
+    else if ((m = part.match(/^layout (.+)$/i))) choices.layout = m[1].trim().toLowerCase();
+    else if (/^(sequence|collage)$/i.test(part)) choices.collage = part.toLowerCase() === 'collage';
     else if ((m = part.match(/^collage (.+)$/i))) { choices.collage = true; if (!/^by hand$/i.test(m[1].trim())) choices.layout = m[1].trim().toLowerCase(); }
     else if ((m = part.match(/^without (.+)$/i))) choices.without.push(m[1].trim());
     else if ((m = part.match(/^same place (.+)$/i))) choices.same.push(m[1].trim());
@@ -104,7 +106,6 @@ export function readChoices(line: string): Choices {
     else if ((m = part.match(LASTS)) && Number(m[1]) > 0) choices.lasts = Number(m[1]);
     else if ((m = part.match(INSET))) choices.insets.push({ path: m[1].trim().replace(/^"(.*)"$/, '$1'), from: Number(m[2] ?? 0), for: m[3] && Number(m[3]) > 0 ? Number(m[3]) : null,
       corner: (m[4]?.toLowerCase() ?? 'bottom right') as Corner, size: (m[5]?.toLowerCase() ?? 'medium') as InsetSize, ...(m[6] ? { box: freeBox(Number(m[6]), Number(m[7]), Number(m[8])) } : {}), ...(m[9] ? { over: true } : {}), ...(m[10] ? { stops: true } : {}) });
-    else if ((m = part.match(PLACED))) (choices.boxes ??= {})[m[1].trim().replace(/^"(.*)"$/, '$1')] = freeBox(Number(m[2]), Number(m[3]), Number(m[4]));
     else if ((m = part.match(HOLD))) choices.after = { kind: 'hold', seconds: Number(m[1]) };
     else if ((m = part.match(PLACEHOLDER))) choices.after = { kind: 'placeholder', seconds: Number(m[1]), label: m[2] ?? '' };
     else choices.rest.push(part);
@@ -114,11 +115,12 @@ export function readChoices(line: string): Choices {
 
 export function writeChoices(c: Choices): string {
   const parts: string[] = [];
-  const boxes = c.collage ? Object.entries(c.boxes ?? {}) : [];
+  const boxes = Object.entries(c.boxes ?? {});
   if (c.collage) parts.push(`collage${c.layout ? ` ${c.layout}` : boxes.length ? ' by hand' : ''}`);
+  else if (c.layout) parts.push(`layout ${c.layout}`);
   for (const path of c.without) parts.push(`without ${path}`);
   for (const path of c.same) parts.push(`same place ${path}`);
-  for (const [path, b] of boxes) parts.push(`${quotePath(path)} at ${b.x}% ${b.y}% size ${b.w}%`);
+  for (const [path, b] of boxes) parts.push(`"${path.replace(/"/g, '”')}" at ${b.x}% ${b.y}% size ${b.w}%`);
   const at = c.at ?? [];
   if (c.cuts.length || at.length) parts.push(`cuts at ${[...c.cuts.map((w) => `"${unquote(w)}"`), ...at.map((t) => `${round(t)} s`)].join(' ')}`);
   if (c.clip !== 'stops') parts.push(`clip ${c.clip}`);
@@ -306,8 +308,7 @@ const placed = perRow(
     const shown = long.seconds > 0 ? picks(row) : [];
     const places = rowPlaces(row, c, shown), collage = c.collage && places.length > 1;
     const said = long.seconds > 0 ? long.words ?? words(row, long.seconds) : null;
-    const boxes = collage ? placedBoxes(places.length, c.layout, places.map((p) => c.boxes?.[p[0]])) : undefined;
-    return { c, shown, collage, boxes, cut: long.seconds > 0 ? shots(shown, long.seconds, c, said, places) : [], places: collage ? placeShots(places, long.seconds, c, said) : [] };
+    return { c, shown, collage, cut: long.seconds > 0 ? shots(shown, long.seconds, c, said, places) : [], places: collage ? placeShots(places, long.seconds, c, said) : [] };
   },
   (row, long, words) => [row.timeline, row.files.join('\n'), row.dialogue, long.seconds, long.words, words],
 );
@@ -333,6 +334,7 @@ function layoutNow(
   const blocks: TimeBlock[] = [];
   const lanes: Lane[] = [];
   let t = 0;
+  const upright = shapeOf(script.front) === 'upright';
   let lane: Lane | null = null;
   let running: { end: number; path: string; from: string } | null = null; // a video running on past its row
   const cover = (start: number, seconds: number): Covered | undefined =>
@@ -345,7 +347,8 @@ function layoutNow(
     }
     const long = length(block);
     const { seconds, take } = long;
-    const { c, shown, collage, cut, places, boxes } = placed(block, long, words);
+    const { c, shown, collage, cut, places } = placed(block, long, words);
+    const boxes = collage ? placedBoxes(places.length, c.layout, places.map((p) => c.boxes?.[p[0].path]), upright) : undefined;
     if (seconds > 0) {
       // What is kept with the row is handed out as it is; the last shot is copied below before it is lengthened.
       const row: TimeBlock = { kind: 'row', id: block.id, start: t, seconds, take, collage, shots: cut, places, picks: shown, ...(boxes ? { boxes } : {}) };

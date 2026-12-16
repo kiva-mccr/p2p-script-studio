@@ -29,3 +29,8 @@ Files in a new order, which is how the panel reorders a collage. AS-12: a place 
   A new layout goes in `layoutsFor` with a cell name for each place. The cells are in the frame's own shape (width %
   across, the same % down), like `insetBox`.
 - `placeColour` is each place's colour (tokens.css `--place-1..3`, grey past three): use it wherever a place shows.
+- The app's own cells are exactly `collageBoxes` (strips with `h`), and the preview draws every collage in these
+  boxes too (no padding of its own any more), so the preview, the MP4 and a place set by hand all agree. A strip is
+  set by hand or saved as `frameCell` (the frame-shaped box a picture shows in), so nothing jumps.
+- Overlapping places (Full and corner, Overlapping, hand boxes): later places are in front everywhere; the preview's
+  stage sorts its sprites by their place (lib/shotstage.ts), not the order they were decoded in.

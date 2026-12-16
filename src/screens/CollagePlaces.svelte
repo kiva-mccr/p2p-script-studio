@@ -8,7 +8,7 @@
   import IcX from '@lucide/svelte/icons/x';
   import Icon from './Icon.svelte';
   import { acts } from '../lib/acts';
-  import { placeColour, type Cell, type Layout } from '../lib/collage';
+  import { frameCell, placeColour, type Cell, type Layout } from '../lib/collage';
   import type { Saved } from '../lib/layouts';
   import { freeBox, type FreeBox } from '../lib/timeline';
 
@@ -23,7 +23,7 @@
   } = $props();
 
   const at = $derived(Math.min(picked, places.length - 1));
-  const box = $derived(cells[at]);
+  const box = $derived(frameCell(cells[at])); // as a box set by hand would be, so H, V and Size start where it shows
   const name = (path: string) => path.split('/').at(-1) ?? path;
   const title = $derived(places[at].map(name).join(' then '));
   // S M L Full (Kiva 15:51Z): a quarter, a third, half and the whole frame's width.
@@ -57,11 +57,11 @@
   <span class="frame" class:small class:upright>
     {#each list as c, j (j)}
       {#if pick}
-        <button class="cell" class:at={j === at} class:lit={lit === j} style:--place={placeColour(j)} style:left="{c.x}%" style:top="{c.y}%" style:width="{c.w}%" style:height="{c.w}%"
+        <button class="cell" class:at={j === at} class:lit={lit === j} style:--place={placeColour(j)} style:left="{c.x}%" style:top="{c.y}%" style:width="{c.w}%" style:height="{c.h ?? c.w}%"
           data-spot aria-label="Place {j + 1}: {places[j].map(name).join(', then ')}. {hand[j] ? 'By hand' : c.name}{j === at ? ', picked' : ''}" title={j === at ? c.name : `Swap with place ${j + 1}`} onpointerenter={() => (lit = j)} onpointerleave={() => (lit = -1)}
           onclick={() => swap(j)}>{j + 1}</button>
       {:else}
-        <span class="cell" class:lit={lit === j} style:--place={placeColour(j)} style:left="{c.x}%" style:top="{c.y}%" style:width="{c.w}%" style:height="{c.w}%"></span>
+        <span class="cell" class:lit={lit === j} style:--place={placeColour(j)} style:left="{c.x}%" style:top="{c.y}%" style:width="{c.w}%" style:height="{c.h ?? c.w}%"></span>
       {/if}
     {/each}
   </span>
