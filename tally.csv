@@ -149,3 +149,4 @@ date,commit,pr,files,lines,functions,tokens_k,sensors,title
 2026-12-16,1a60727,814,447,41011,7354,950,101,"Clips on top: lines as layers, top line in front; + Line placed by hand (AS-29b)"
 2026-12-16,99bb6f1,815,447,41014,7354,950,101,"Clips on top: the tiles hold still until the stack's room stops growing, not a fixed 0.4 s"
 2026-12-16,0ee2369,818,450,41362,7426,960,101,"Clips on top: Speed, Length or Fit its turn (AS-30c, unification step 4)"
+2026-12-16,88abdb7,819,455,41557,7466,966,101,"Clips on top and collage places dragged and sized on the big preview; panel in columns (AS-30d)"
