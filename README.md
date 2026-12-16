@@ -1,6 +1,6 @@
 # Script Studio: steps, what shipped, and the numbers
 
-Written on every merge to main (newest: PR 815, 2026-12-16). The numbers are in [tally.csv](tally.csv) (the app's size) and [index.csv](index.csv) (the speed session).
+Written on every merge to main (newest: PR 818, 2026-12-16). The numbers are in [tally.csv](tally.csv) (the app's size) and [index.csv](index.csv) (the speed session).
 
 ## Steps
 
@@ -34,6 +34,7 @@ A step drops off once a merged PR names its ID.
 
 ## Merged
 
+- 2026-12-16 · [PR 818](https://github.com/kiva-mccr/p2p-script-studio/pull/818): Clips on top: Speed, Length or Fit its turn (AS-30c, unification step 4)
 - 2026-12-16 · [PR 815](https://github.com/kiva-mccr/p2p-script-studio/pull/815): Clips on top: the tiles hold still until the stack's room stops growing, not a fixed 0.4 s
 - 2026-12-16 · [PR 814](https://github.com/kiva-mccr/p2p-script-studio/pull/814): Clips on top: lines as layers, top line in front; + Line placed by hand (AS-29b)
 - 2026-12-16 · [PR 813](https://github.com/kiva-mccr/p2p-script-studio/pull/813): Quick fix during review: Write opens from the cue for a typo; History names the save, Review tags the row (RF-1b, \#782)
@@ -73,7 +74,6 @@ A step drops off once a merged PR names its ID.
 - 2026-12-13 · [PR 737](https://github.com/kiva-mccr/p2p-script-studio/pull/737): AS-17: clearer asset browser controls (double-click shows big, icons with tooltips)
 - 2026-12-13 · [PR 736](https://github.com/kiva-mccr/p2p-script-studio/pull/736): Tests for the shared folder's clean-up, an export's missing file and saving sources; a new source no longer writes over a teammate's (KP-16)
 - 2026-12-13 · [PR 734](https://github.com/kiva-mccr/p2p-script-studio/pull/734): AS-16d: sound tiles show their waveform; resting the pointer plays from there
-- 2026-12-13 · [PR 735](https://github.com/kiva-mccr/p2p-script-studio/pull/735): Reuse a file asks for a video's skim each time, so the first ones draw again after 24 newer (KP-28)
 
 ## The app's size
 
