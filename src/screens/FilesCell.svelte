@@ -47,6 +47,7 @@
   import { plugging } from '../lib/plugged.svelte';
   import { addAsForLines, addedAs, type AddAs } from '../lib/addas';
   import type { Row } from '../lib/script';
+  import { Replacer, sharedRows } from '../lib/replace.svelte';
 
   // files: the row's Files lines. root and here: the picked folder and this script's folder name, for "Reuse a
   // file…" (AS-1, #262); row: the row's number. onChange: called with the new list. onNotice: a message for the page.
@@ -102,8 +103,22 @@
   let wide = $state<Record<string, number>>({}); // each picture's width as shown, by path
   function edited(i: number, edit: ClipEdit) {
     editing = null;
+    replace.done = null;
     const next = withEdit(files[i], edit);
     if (next !== files[i]) onChange(files.map((l, j) => (j === i ? next : l)));
+  }
+
+  // Replace (AS-33, lib/replace.svelte.md): a newer version of a picture takes the old one's place on this row, its
+  // edit, credit and timing kept; the Edit window opens again on it with a note (Undo, the other rows using the old file).
+  let replacePicker = $state<HTMLInputElement>();
+  let swapping = $state(false); // Reuse a file open for Replace
+  const replace = new Replacer({ files: () => files, whole: () => whole, rows: sharedRows(), dir: () => dir,
+    onChange: (f, l) => onChange(f, l), onNotice: (m) => onNotice(m),
+    shown: async (path, file) => void (made.has(path) || keep(path, await makePreview(file, path, thumbKey(dir.name, path)), file.size)) });
+  function replaceFrom(i: number, way: 'choose' | 'reuse', edit: ClipEdit) {
+    replace.start(i, edit);
+    if (way === 'choose') replacePicker?.click();
+    else swapping = true;
   }
 
   // AS-19 (Kiva's pick A, 2026-12-16): + Add is the Add dropdown (AddMenu, as in Assets); Paste a link and Describe
@@ -494,7 +509,8 @@
         {#if editing === i && preview.kind === 'video'}
           <EditClip name={ref.label} path={ref.target} url={preview.url} {row} start={readEdit(line)} fit={fitTo(ref.target)} onDone={(edit) => edited(i, edit)} {onNotice} />
         {:else if editing === i && editable(preview, ref.target)}
-          <EditClip name={ref.label} path={ref.target} url="" picture={() => assetFile(dir, ref.target)} {row} start={readEdit(line)} onDone={(edit) => edited(i, edit)} {onNotice} />
+          <EditClip name={ref.label} path={ref.target} url="" picture={() => assetFile(dir, ref.target)} {row} start={readEdit(line)} onDone={(edit) => edited(i, edit)} {onNotice}
+            onReplace={whole ? (way, edit) => replaceFrom(i, way, edit) : undefined} replaced={replace.note(i)} />
         {/if}
       </span>
     {:else}
@@ -625,6 +641,9 @@
     </span>
   {/if}
   <input type="file" multiple hidden bind:this={picker} onchange={picked} />
+  <input type="file" accept="image/*" hidden bind:this={replacePicker} data-replace-picker
+    onchange={() => { const file = replacePicker?.files?.[0]; if (replacePicker) replacePicker.value = ''; void replace.chosen(file); }} />
+  {#if swapping}<SharedFiles {root} {here} {dir} {row} one onAdd={(added) => ((swapping = false), void replace.reused(added))} onClose={() => ((swapping = false), replace.cancel())} />{/if}
   {#if browsing}<SharedFiles {root} {here} {dir} {row} addAs={whole ? asNow : undefined} onAdd={addShared} onClose={() => (browsing = false)} />{/if}
 </div>
 

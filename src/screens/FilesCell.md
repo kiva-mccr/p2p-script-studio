@@ -104,3 +104,6 @@ preview's bottom on hover or focus (#209, AP-58).
   button covered the picture's middle, where a carry starts, and a carry can't start on a button (lift.spec caught it).
 - A file's menu lists "Open in <plugin>" for each plugin agreed to (PL-1b, `plugging.at`): `handTo` reads the file and
   hands it over. Offered on a published script too: it changes nothing; saving what comes back is refused there.
+- Replace on a picture's Edit window (AS-33): `Replacer` (lib/replace.svelte.ts) does the swap; the cell gives it the
+  new file's preview first (`shown`), since the tile, and the window in it, is keyed by its line. Its own hidden picker
+  (`data-replace-picker`, pictures only) and its own Reuse a file (`one`). Only with `whole` (in Write).

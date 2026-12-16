@@ -8,6 +8,8 @@ Reverse), the edited length, ▶ to play it in place, Whole frame / Result, Rese
 A picture's Edit window (AS-6, `picture`, Kiva's picks 2026-12-11, mock-up
 https://claude.ai/artifact/DPtnG32s5Ky499JzRNbMmL): the same window with only Turn (↺ Left, ↻ Right) and Crop, Whole
 picture / Result, zoom and the magnifier; the size used in the file's pixels where the timeline's length was.
+Replace (AS-33, lib/replace.svelte.md): an Add-style menu in the title bar (From this computer…, Reuse a file…) hands
+the edit so far to the row (`onReplace`), which swaps the file and opens the window again; `replaced` is its note.
 
 - **Used by:** `screens/FilesCell.svelte`. **Tests:** `tests/e2e/clipedit.spec.ts`.
 - **Tour:** none.

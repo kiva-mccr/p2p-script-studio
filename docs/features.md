@@ -494,7 +494,9 @@ Status: a first working version. What it does today:
   handles, magnifier and zoom as a video's (a small picture has Edit picture on its right-click menu). The photo itself
   is never changed; the edit is saved on its line, and the tile, the timeline, the video export and the Resolve /
   Premiere zip (as `name-edited.png`) show it. Copy from another picture takes the turn or crop (tick which) from
-  another edited picture in the script.
+  another edited picture in the script. Replace (From this computer… or Reuse a file…) puts a newer version in the
+  picture's place on its row, its turn, crop, credit and timing kept; the old file stays in the folder, Undo puts it
+  back, and other rows using the old file are named with "Replace it there too".
 - **Inset clips (clips on top):** clips that play in a small box over the picture (picture-in-picture), each from
   where you put it for its own length, across rows. They lie on the timeline's pictures as thin strips, along the
   top of a tile for a place high in the picture and along the bottom for one low; click a strip (or tap it) and

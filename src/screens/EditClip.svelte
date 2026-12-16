@@ -21,15 +21,23 @@
   import Speed from './Speed.svelte';
   import { copiedText, copyParts, kindOf, partsOf, sharedEdited, type Part } from '../lib/copyedit';
   import Window from './Window.svelte';
+  import AddMenu from './AddMenu.svelte';
+  import IcReplace from '@lucide/svelte/icons/arrow-left-right';
+  import IcUpload from '@lucide/svelte/icons/upload';
+  import IcFolder from '@lucide/svelte/icons/folder-open';
 
   // Edit a video (AS-5, mock-up agreed by the user): cut, speed, sound, direction and crop (a rectangle, or four
   // corners straightened out, as a document scanner does). The file is never changed: Done, ×, Esc or a click outside
   // hands the edit to the row, which writes it on the file's line (one Ctrl+Z takes it back).
   // `picture` (AS-6, Kiva's picks, 2026-12-11): a picture instead, read whole from its file: only Turn and Crop.
   // `fit` (AS-20): the clip's turn in its row, in seconds, and what decides it; null while the row has no length.
-  let { name, path, url, row, start, onDone, onNotice, picture, fit = null }: {
+  // `onReplace` (AS-33, lib/replace.md): a picture's Replace menu hands the edit so far to the row, which swaps the
+  // file and opens this window again on the new one; `replaced` is the note it shows then.
+  let { name, path, url, row, start, onDone, onNotice, picture, fit = null, onReplace, replaced = null }: {
     name: string; path: string; url: string; row: number; start: ClipEdit | null; onDone: (edit: ClipEdit) => void; onNotice: (message: string) => void;
     picture?: () => Promise<File | null>; fit?: { seconds: number; what: string } | null;
+    onReplace?: (way: 'choose' | 'reuse', edit: ClipEdit) => void;
+    replaced?: { text: string; elsewhere: string; onUndo: () => void; onAlso: () => void } | null;
   } = $props();
   const isPicture = untrack(() => !!picture); // a window is for a video or a picture, never both
   opens(isPicture ? 'window: Edit picture' : 'window: Edit clip');
@@ -558,6 +566,12 @@
   onpointerdown={(e) => copying && !(e.target as Element).closest('.from, .copy') && (copying = false)}>
   {#snippet top()}
       <h2 id="edit-title">Edit <span data-hide>{name}</span> <span class="row">· row {row}</span></h2>
+      {#if isPicture && onReplace}
+        <AddMenu small label="Replace" icon={IcReplace} what={name} head="Put a newer version in its place: its turn, crop and timing stay." ways={[
+          { name: 'From this computer…', icon: IcUpload, run: () => onReplace('choose', $state.snapshot(edit)) },
+          { name: 'Reuse a file…', icon: IcFolder, run: () => onReplace('reuse', $state.snapshot(edit)) },
+        ]} />
+      {/if}
       {#if others.length}
         <button class="link copy" aria-expanded={copying} onclick={openCopy}>
           <Icon of={IcCopy} size={14} />
@@ -758,6 +772,8 @@
         </div>
         {/if}
         {#if copied}<Notice kind="done" row><p data-hide>{copied.text}</p><button class="link" onclick={uncopy}>Undo</button></Notice>{/if}
+        {#if replaced}<Notice kind="done" row data-replaced><p data-hide>{replaced.text}</p><button class="link" onclick={replaced.onUndo}>Undo</button></Notice>
+          {#if replaced.elsewhere}<Notice kind="note" row><p>{replaced.elsewhere}</p><button class="link" onclick={replaced.onAlso}>Replace it there too</button></Notice>{/if}{/if}
         {#if !isPicture && raw}<p class="sum" role="status">On the timeline: <b>{secs(length)}</b><span class="whole">The whole video is {secs(raw)}.</span></p>{/if}
         {#if isPicture && ready}<p class="sum" role="status">{badges(edit).length ? 'Used as' : 'The whole picture'}: <b>{used}</b></p>{/if}
       </div>
