@@ -19,6 +19,8 @@ on the newest save, the join is previewed in dashes. What is said and offered ab
 
 ## Rules and pitfalls
 
+- #791: a name's pencil and bin come after its person (" · Sam") and "in review": hidden at opacity 0 they still take
+  their room, which sat between the name and its person when they came first.
 - HI-9: a bin (`.pen.bin`) after the pencil on a branch in `removable` (only its split, nothing built on it): shown on
   hover or focus like the pencil, but not hidden with the pencils helper (it has no `.pencil`). `onRemove` deletes it.
 
