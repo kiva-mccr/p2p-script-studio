@@ -4,7 +4,7 @@ import type { InsetClip } from '../../src/lib/timeline';
 
 // AS-26: where the inset clips' strips lie on the Pictures track, and their lines in the open stack.
 const clip = (path: string, place: Partial<InsetClip>): InsetClip =>
-  ({ path, from: 0, for: null, corner: 'bottom right', size: 'medium', id: 'r', n: 0, start: 0, seconds: 1, video: false, ...place });
+  ({ path, from: 0, for: null, corner: 'bottom right', size: 'medium', id: 'r', n: 0, start: 0, seconds: 1, video: false, past: 0, ...place });
 
 describe('the stack of clips on top (AS-26)', () => {
   it('names a place in plain words', () => {

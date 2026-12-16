@@ -323,3 +323,20 @@ test('a focused strip taken off with Delete lets the stack close (AS-26 review)'
   await expect(strip(page, 'map')).toHaveCount(0);
   await expect(stack(page)).toHaveAttribute('data-open', 'false');
 });
+
+test('a clip on top lasting past its row runs on, or stops at the row’s end, with the row clip’s words (unification step 1)', async ({ page }) => {
+  await setUp(page, '#/Inset', { ...files, 'Inset/script.md': text.replace('from 1 s for 4 s', 'from 1 s for 12 s') });
+  const t = timeline(page);
+  const clip = strip(page, 'face');
+  await opened(page, clip);
+  await clip.click();
+  const choice = t.getByRole('group', { name: 'When it is longer than its row' });
+  await expect(choice.getByRole('button')).toHaveText(['Run on under the next row', 'Stop at the row’s end']);
+  await expect(choice.getByRole('button', { name: 'Run on under the next row' })).toHaveAttribute('aria-pressed', 'true');
+  const long = (await clip.boundingBox())!.width;
+  await choice.getByRole('button', { name: 'Stop at the row’s end' }).click();
+  await script(page).toContain('inset assets/face.svg from 1 s for 12 s top left small stops');
+  await expect.poll(async () => (await clip.boundingBox())!.width).toBeLessThan(long - 20);
+  await choice.getByRole('button', { name: 'Run on under the next row' }).click();
+  await script(page).toContain('inset assets/face.svg from 1 s for 12 s top left small\n');
+});

@@ -9,7 +9,7 @@ import { changeInset, dropInset, freeBox, insetEdit, insetsOf, isVideo, layout, 
 import { NO_EDIT } from '../../src/lib/clipedit';
 import { itemAt } from '../../src/lib/video';
 
-const script = parseScript(`## 1 <!-- id: aaaaa -->
+const raw = `## 1 <!-- id: aaaaa -->
 Dialogue:
 One two three four five six seven eight nine ten.
 
@@ -28,7 +28,8 @@ Files:
 - assets/face.png (timeline)
 
 Timeline: inset assets/face.png from 1 s for 2 s
-`);
+`;
+const script = parseScript(raw);
 const clip = (path: string) => (isVideo(path) ? 6 : undefined);
 const len = () => ({ seconds: 4, take: true });
 
@@ -212,5 +213,31 @@ Timeline: inset assets/face.png from 1 s for 2 s
     const files = withInsetEdit(row, 'assets/my presenter.mp4', { ...NO_EDIT, speed: 2 });
     expect(files[0]).toBe(row.files[0]);
     expect(files[1]).toMatch(/^assets\/my presenter\.mp4 \(edit: .*2×\) \(timeline\)$/);
+  });
+});
+
+describe('a clip on top runs on under the next rows, or stops at its row’s end (unification step 1)', () => {
+  const rawCut = raw.replace('from 1.5 s top left small', 'from 1.5 s top left small stops');
+  it('reads and writes ` stops`, runs on unwritten', () => {
+    const c = readChoices('inset assets/a.mp4 from 1 s top left small over run-on stops, inset assets/b.png at 10% 20% size 30% stops');
+    expect(c.insets.map((i) => i.stops)).toEqual([true, true]);
+    expect(c.insets[0].over).toBe(true);
+    expect(writeChoices(c)).toBe('inset assets/a.mp4 from 1 s top left small over run-on stops, inset assets/b.png at 10% 20% size 30% stops');
+    expect(readChoices('inset assets/a.mp4').insets[0].stops).toBeUndefined();
+  });
+
+  it('cuts at its row’s end when it stops, and the export shows the same', () => {
+    const cut = parseScript(rawCut);
+    const laid = layout(cut, len, clip);
+    const byId = new Map(rows(cut).map((r) => [r.id, r]));
+    const [presenter] = insetsOf(laid.blocks, byId, clip, laid.total);
+    // Row 1 is 4 s; the 6 s clip starts 1.5 s in: 3.5 s past its row's end, cut there.
+    expect([presenter.start, presenter.seconds, presenter.past]).toEqual([1.5, 2.5, 3.5]);
+    const p = plan(cut, laid, { ...EDIT, stacked: false, markers: false, captions: false }, undefined, clip);
+    const item = p.insets.flat().find((i) => i.start === 1.5);
+    expect(item && item.start + item.seconds).toBeCloseTo(4);
+    // Running on (the default), its whole length shows, and how far past its row is still known.
+    const [whole] = insetsOf(layout(script, len, clip).blocks, new Map(rows(script).map((r) => [r.id, r])), clip, laid.total);
+    expect([whole.seconds, whole.past]).toEqual([6, 3.5]);
   });
 });

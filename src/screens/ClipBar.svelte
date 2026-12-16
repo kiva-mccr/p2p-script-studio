@@ -7,6 +7,7 @@
   import IcPlay from '@lucide/svelte/icons/play';
   import { secs, type Clip, type ClipBar } from '../lib/timeline';
   import { outside } from '../lib/outside';
+  import { CLIP_NAME as NAME } from './RunOn.svelte';
 
   // A row's clip longer than the row, drawn on the video's own tile (SB-21, the user's mock-up): its ▶ grows into a
   // see-through dark bar to where the clip ends, finished by a white box with an icon and a word for what it does.
@@ -18,7 +19,6 @@
   } = $props();
 
   const WORD: Record<Clip, string> = { runs: 'under next', waits: 'waits', stops: 'cut' };
-  const NAME: Record<Clip, string> = { runs: 'Run on under the next row', waits: 'The row waits for it', stops: 'Stop at the row’s end' };
   // Running on with nothing after it, the clip plays out at the end like a wait: it says so.
   const word = $derived(bar.how === 'waits' && bar.choice === 'runs' ? 'plays on' : WORD[bar.how]);
   const label = $derived(`Row ${number}’s clip: ${word}, ${secs(bar.over)} past the row`);
