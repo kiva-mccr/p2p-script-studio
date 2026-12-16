@@ -1951,6 +1951,15 @@ Fixes with no new look (UX-3, 5, 6, 8, 9) need no board.
     two in one place the later shows, so clips one after another in a place are a sequence cut at a time. The inset's
     panel has the frame in small: drag the box anywhere, its corner to size it (`at 12% 8% size 30%`); the corners
     and S / M / L stay the common places. Dragging on the preview itself is still AS-23.
+  - [x] **AS-26** The inset clips on the timeline, built way A, "little clips stacked on the main clip" (Kiva's ask
+    and drawing, 2026-12-16: "a main clip and then lil clips that can lie on top depending on the inset place … if
+    you hover over it [it] expands upwards so you can select and drag and edit"; one of three ways built that night
+    for Kiva to pick). The separate inset lane is gone: each clip is a thin strip on the Pictures track's tiles, along
+    the top for a place high in the picture, along the bottom for one low, places in a band stepped apart. Pointing at
+    a strip (or focusing it, picking it, a tap on a touch screen) opens the stack upward: a line for each place, named
+    ("Top left · small", "Placed by hand"), where a clip is picked, dragged, trimmed and keyed as on the old lane; it
+    closes a quarter second after the pointer leaves with nothing picked. Add stays on a slim Inset line under the
+    voice-over and in the open stack's corner.
 - [x] **UX-1** A voice-over take is gone in one click: the × beside it deletes the recording file at once, with no
   Undo (seen). The same × sits in "Outdated" on that line, where it only hides the label. Fix: Undo for a few
   seconds, as rows have (keep the file until it ends), and words instead of × for "the take still matches".

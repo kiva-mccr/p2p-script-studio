@@ -25,7 +25,8 @@
   import { usable } from '../lib/usable';
   import { markTimelineOnly } from '../lib/script';
   import { shownFiles } from '../lib/shown';
-  import InsetLane from './InsetLane.svelte';
+  import InsetStack from './InsetStack.svelte';
+  import InsetAdd from './InsetAdd.svelte';
   import InsetPanel from './InsetPanel.svelte';
   import type { TracksScroll } from '../lib/timelinescroll.svelte';
   import { kept } from '../lib/videokeep.svelte';
@@ -82,6 +83,7 @@
   // AS-22: the inset track. A picked clip (`<row id>/<n>`) shows its panel in place of a block's; each change is its
   // row's Files and Timeline line together (two rows when a clip moves to another).
   let insetPicked = $state('');
+  let stackOpen = $state(false); // the stack of clips on top is open: no tile's hover text over its lines
   const pickedInset = $derived(insets.find((c) => `${c.id}/${c.n}` === insetPicked));
   $effect(() => { if (selected) insetPicked = ''; });
   $effect(() => { if (insetPicked) selected = ''; });
@@ -129,7 +131,7 @@
     apply(changes);
   }
   // Snapping (Kiva's pick A, 2026-12-14): row starts, where a clip running on ends, the script's end and the playhead;
-  // InsetLane adds the other insets' starts and ends.
+  // InsetStack adds the other insets' starts and ends.
   const snaps = $derived([
     ...laid.blocks.flatMap((b) => (b.covered ? [b.start, b.start + b.covered.seconds] : [b.start])),
     ending, ...(head.now ? [head.headTime] : []),
@@ -242,6 +244,8 @@
                 onclick={() => lane.first && onShow?.(lane.first)}><span class="name">{#if lane.title}<span data-hide>{lane.title}</span>{:else}Untitled section{/if} <span class="len">· {clock(lane.seconds)}</span></span></button>
             {/each}
           </div>
+          <!-- AS-26: the inset clips lie on the Pictures track and open upward into a line for each place (InsetStack.svelte). -->
+          <InsetStack {insets} {pct} {pxPer} {small} {readOnly} {snaps} bind:picked={insetPicked} bind:open={stackOpen} onMove={moveInset} onTrim={trimInset} onDrop={dropIt} onAdd={addInset} onReuse={() => (reusing = !!root)} onShow={(c) => onShow?.(c.id)}>
           <div class="lane blocks">
             {#each laid.blocks as b (b.id)}
               {@const row = b.kind === 'row' ? byId.get(b.id) : undefined}
@@ -274,7 +278,7 @@
                 {:else}
                   <span class="ph-in">Placeholder · {secs(b.seconds)}<small data-hide>{b.label}</small></span>
                 {/if}
-                {#if tipFor === b.id}<span class="tip" class:end={tipEnd} aria-hidden="true" data-hide>{tip(b)}</span>{/if}
+                {#if tipFor === b.id && !stackOpen}<span class="tip" class:end={tipEnd} aria-hidden="true" data-hide>{tip(b)}</span>{/if}
               </button>
             {/each}
             <!-- SB-21: a row's clip longer than the row, as a bar on its own tile (and a tail over what follows). -->
@@ -283,6 +287,7 @@
             {/each}
             {#each ends as end (end.id + end.from)}<ClipEnd {end} {pct} number={numbers.get(end.id)} />{/each}
           </div>
+          </InsetStack>
           {#if head.now}
             <span class="head" aria-hidden="true" style:left="{pct(head.headTime)}%"></span>
             <button class="grip" class:held={head.drag !== null} style:left="{pct(head.headTime)}%" aria-label="Playhead at {clock(head.headTime)}: drag to play from somewhere else"
@@ -316,8 +321,9 @@
               {/if}
             {/if}
           </div>
-          {#if !readOnly || insets.length}
-            <InsetLane {insets} {pct} {pxPer} {small} {readOnly} {snaps} bind:picked={insetPicked} onMove={moveInset} onTrim={trimInset} onDrop={dropIt} onAdd={addInset} onReuse={() => (reusing = !!root)} onShow={(c) => onShow?.(c.id)} />
+          {#if !readOnly}
+            <!-- AS-26: a slim line holding only Add; the clips themselves lie on the Pictures track. -->
+            <div class="lane inset" role="group" aria-label="Inset track"><span class="iname">Inset</span><InsetAdd what="to the inset track" onAdd={addInset} onReuse={() => (reusing = !!root)} /></div>
             {#if reusing && root}<SharedFiles {root} {here} {dir} where="the inset track" one onAdd={reusedInset} onClose={() => (reusing = false)} />{/if}
           {/if}
         </div>
@@ -411,6 +417,8 @@
   .lane { position: relative; height: 30px; margin-bottom: 4px; }
   .lane.blocks { height: 92px; }
   .lane.voice { height: 34px; margin-bottom: 0; }
+  .lane.inset { height: 24px; margin: 4px 0 0; display: flex; align-items: center; gap: 6px; }
+  .iname { position: sticky; left: 0; padding-left: 6px; font-size: var(--text-xs); color: var(--muted); }
   .sec, .blk, .vo { position: absolute; top: 0; bottom: 0; box-sizing: border-box; border: 1.5px solid var(--ground); }
   /* #332: a section's name and length stay pinned to the left of the view while the section is in it, and slide out
      with its end. Sticky needs the button to clip without being a scroll box: overflow: clip, never hidden. */

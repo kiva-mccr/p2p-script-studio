@@ -46,6 +46,8 @@ history is in git (`git log -- .claude/status.md`).
 - HI-9 is done (delete a version or branch with nothing of its own yet, with Undo; the user's ask 2026-12-14).
 - AS-25 is done (several inset clips at once, each in its own place, and a place set by hand from the frame in
   small; the user's ask 2026-12-16). How insets show on the timeline was built three ways for the user to pick one.
+- AS-26 way A (branch claude/insets-stacked-8syfos, not merged): the inset clips as strips on the Pictures track that
+  open upward into a line per place (screens/InsetStack.svelte, lib/insetstack.ts); waits for the user's pick.
 - AS-22 is done (an inset track of clips, picture-in-picture, the user's picks 2026-12-14: its own track, four corners
   and S / M / L, sound off). AS-23 (drag the box freely) waits to be ranked.
 - Locked against getting worse (the user's go, 2026-12-15: automatic guards only, all four): LK-1 (import rules,
