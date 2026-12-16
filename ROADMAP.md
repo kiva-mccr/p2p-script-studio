@@ -3940,7 +3940,9 @@ KP-47 to KP-51 in Known problems.
   #777): who replied, on which script, row and column, the first words and when; a click opens the script in Write at
   that comment, and the reply leaves the list. Mock-up https://claude.ai/artifact/9RtenBBZd5iJ8i8pap52cb.
   screens/ListReplies.svelte.
-- [ ] **CM-6** A lesson saved before its comment is resolved fills in "How it ended" later (issue #783).
+- [x] **CM-6** Done 2026-12-16 (the user's pick A): a lesson saved before its comment ended fills in "How it ended"
+  by itself once it is resolved, accepted or rejected (issue #783): who, when, and for replaced words "old" → "new";
+  the rest of the page is kept. lib/lessons.ts `ended`.
 - [ ] **CM-7** Pasting text from the script into a reply quotes and links its row (issue #786).
 - [ ] **CM-8** Warn when a comment undoes an earlier one, with a link to it and a pick from earlier text (issue #787).
   Needs scoping and a mock-up.

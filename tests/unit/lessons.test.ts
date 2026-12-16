@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { memFolder } from '../../src/lib/memfolder';
-import { commentOf, lessonPage, outcome, saveLesson, savedLessons, type Lesson } from '../../src/lib/lessons';
+import { commentOf, ended, lessonPage, outcome, saveLesson, savedLessons, type Lesson } from '../../src/lib/lessons';
 import { blankRow } from '../../src/lib/script';
 import type { Note, Thread } from '../../src/lib/comments';
 import { listPages } from '../../src/lib/wiki';
@@ -78,5 +78,25 @@ describe('which comments are saved', () => {
     await lessons.removeEntry('one-idea-per-row.md');
     await readLessons(root);
     expect(kit().saved).toBe('');
+  });
+});
+
+describe('a lesson saved while open (CM-6)', () => {
+  const open: Thread = { comment: note({ text: 'Too fast?' }), replies: [], resolved: false };
+  const page = lessonPage(lesson(open));
+  it('fills in how it ended once the comment ends, and only then', () => {
+    expect(page).toContain('outcome: open');
+    expect(ended(page, open)).toBeNull();
+    expect(ended(page, { ...open, held: { who: 'Sam', when: '' } })).toBeNull();
+    const done = ended(page, { ...open, resolved: true, by: 'Sam', done: '2026-12-16T10:00:00.000Z' })!;
+    expect(done).toContain('outcome: resolved\n');
+    expect(done).toContain('decided-by: Sam\ndecided: 2026-12-16\n');
+    expect(done).toContain('## How it ended\n\nResolved by Sam, 2026-12-16.\n');
+    expect(done).not.toContain('Still open');
+    expect(ended(done, { ...open, resolved: true, by: 'Sam' })).toBeNull(); // already says how it ended
+  });
+  it('says what replaced the words', () => {
+    const gone = note({ kind: 'resolve', why: 'replaced', was: 'tiny factory', now: 'food factory', who: 'Sam' } as Partial<Note>);
+    expect(outcome({ ...open, resolved: true, by: 'Sam', gone }).said).toBe('Resolved when the words were replaced: “tiny factory” → “food factory”.');
   });
 });

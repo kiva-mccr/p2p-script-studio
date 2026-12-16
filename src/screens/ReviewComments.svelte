@@ -27,7 +27,7 @@
   import type { Row } from '../lib/script';
   import AttachBox from './AttachBox.svelte';
   import CommentCard from './CommentCard.svelte';
-  import { lessonKit, readLessons } from '../lib/lessons.svelte';
+  import { endLessons, lessonKit, readLessons } from '../lib/lessons.svelte';
   import SortSwitch from './SortSwitch.svelte';
   import Loading from './Loading.svelte';
   import Spin from './Spin.svelte';
@@ -76,6 +76,8 @@
 
   // Save as a lesson (WL-1): which comments are saved is read when Review opens.
   $effect(() => void readLessons(root));
+  // A lesson saved while its comment was open fills in how it ended (CM-6).
+  $effect(() => endLessons(root, all));
 
   const LABELS: Record<Field, string> = { dialogue: 'Dialogue', on_screen: 'On screen', files: 'Images & files' };
 

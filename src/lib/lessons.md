@@ -24,3 +24,8 @@ card's `LessonKit` (what it carries, Save, Open).
 - Open the lesson works only where a Wiki can answer (`wikiNav.here`, Write); in Review the bookmark only says it is
   saved.
 - Kept free of `.svelte.ts` imports (lessons.ts) so the unit tests can load it.
+- A lesson saved while its comment was open or on hold (`outcome: open`) fills in "How it ended" by itself (CM-6,
+  the user's pick A): `endLessons` runs with each comments list's threads, and once one ends it waits 6 s (past the
+  card's Undo), looks again, and `ended` rewrites only the outcome lines of the front matter and the "How it ended"
+  section; whatever else someone wrote on the page stays. Whichever computer's list sees it first writes it; two at
+  once write the same words. A page open in the wiki's editor at that moment may write over it with its own copy.
