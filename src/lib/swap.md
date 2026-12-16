@@ -8,7 +8,7 @@ a clip can become; `swapped`: the row's Files and Timeline line after one swap; 
 
 - **Used by:** `screens/Timeline.svelte` (`swapClip`, the preview's boxes), `screens/TimelineTracks.svelte`,
   `screens/InsetStack.svelte`, `screens/InsetPanel.svelte` (through `UseAs`), `screens/TimelinePanel.svelte`,
-  `screens/PlaceLine.svelte`. **Tests:** `tests/unit/swap.test.ts`, `tests/e2e/swap.spec.ts`.
+  `screens/PictureLine.svelte`. **Tests:** `tests/unit/swap.test.ts`, `tests/e2e/swap.spec.ts`.
 
 ## Rules and pitfalls
 

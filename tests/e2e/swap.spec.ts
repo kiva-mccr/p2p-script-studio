@@ -37,7 +37,7 @@ test('Use as on a clip on top makes it a place of the collage where it showed; a
   await script(page).toContain('Timeline: place shares at 0% 0% size 100%: assets/sun.svg, place shares at 4% 4% size 24%: assets/face.svg');
   expect(await readFile(page, 'Swap/script.md')).toContain('- assets/face.svg (timeline)');
   // The row's panel is open on it; the face's right-click there puts it back on top, at its box, for the row.
-  const pick = t.locator('.pick', { hasText: 'face.svg' });
+  const pick = t.getByRole('group', { name: 'The row’s pictures' }).getByRole('button', { name: /face\.svg/ });
   await expect(pick).toBeVisible();
   await pick.click({ button: 'right' });
   await page.getByRole('menuitem', { name: 'Use as: A clip on top' }).click();
@@ -54,8 +54,11 @@ test('a row’s only picture goes on top small in the top right, from the row pa
   await setUp(page, '#/Swap', { ...files, 'Swap/script.md': text.replace(/\n- assets\/face[^\n]*\n\nTimeline:[^\n]*\n/, '\n') });
   const t = timeline(page);
   await t.getByRole('button', { name: /^Row 1 · / }).click();
-  await t.getByRole('button', { name: 'Use as a picture of row 1' }).click();
-  await page.getByRole('menuitem', { name: /sun\.svg\s*:\s*A clip on top/ }).click();
+  // AS-31b: the bar under the line has the picked picture's Use as (the first picture, picked when the row opens).
+  await expect(t.getByRole('group', { name: 'The picture picked' })).toContainText('sun.svg · fills the row');
+  await t.getByRole('button', { name: 'Use as sun.svg' }).click();
+  await expect(page.getByRole('menu', { name: 'Use as' }).getByRole('menuitem')).toHaveText(['A clip on top']);
+  await page.getByRole('menuitem', { name: 'A clip on top' }).click();
   await script(page).toMatch(/Timeline: place on top right small: assets\/sun\.svg for [\d.]+ s stops/);
   // Ctrl+Z puts it back: one step.
   await page.keyboard.press('Control+z');

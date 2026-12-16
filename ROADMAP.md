@@ -2031,7 +2031,15 @@ Fixes with no new look (UX-3, 5, 6, 8, 9) need no board.
       turn, stopping at the row's end (a picture that filled the frame: top right, small), or the whole place goes as one
       line; a picture leaves a shared place for one of its own (layout for the new count). The other places keep where
       they showed when the count changes. Its Files line is untouched; one Undo step.
-    - [ ] **AS-31b** Drag between: a picture's tile up onto Clips on top, a strip down onto a place or "its own place".
+    - [x] **AS-31b** One picture line in the row panel (Kiva 21:20Z: the panel's Use as, every picture × every way, was
+      "in no way usable"; 21:22Z merge the two picture displays first; mock-up https://claude.ai/artifact/CEYc4XzQaMAtni8PCqsqf4,
+      her pick B "grouped by place", Go 22:50Z). PictureLine.svelte replaces the file chips and the order line: places
+      as boxes in their colour, chains split, the grey join joins, drag onto a picture reorders, into a box joins, onto
+      "Drop here: own place" splits out; + Add. The picked picture's bar: what it is, In the timeline, Use as with only
+      its ways, Sequence/Collage, Play from here. Where lost its place tabs and names.
+    - [ ] **AS-31c** Clips on top as one more box at the end of the line, after a divider (line + layers mark): drag a
+      picture or a place's name in, a clip out into a place or own place; a ↳ mark at the start of a wrapped line
+      (measured rows, no end mark). Folds in the strip-to-zones drag from the first try (branch claude/project-thread-456qog) if it fits.
   - [x] **AS-32** Pick several files and add them as the row already is (Kiva 2026-12-16 19:59Z: "I desperately need file
     selection to allow me to select more than one without selecting a group"; 21:13Z "if there is a sequence it goes in
     the sequence, if only a collage it adds to the collage"; mock-up https://claude.ai/artifact/7fr3czfj1L9c9G4Aqg4ZRL;

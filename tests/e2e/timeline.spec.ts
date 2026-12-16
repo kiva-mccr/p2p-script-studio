@@ -48,7 +48,11 @@ test('the timeline lays out the rows; a click lights up the row and opens its pi
   await row2.click();
   await expect(page.locator('.row.lit').getByLabel('Dialogue, row 2')).toBeVisible();
   await expect(t.locator('.panel strong')).toHaveText(/^Row 2 · /);
-  await expect(t.getByRole('button', { name: /sun\.svg · timeline only/ })).toHaveAttribute('aria-pressed', 'true');
+  // AS-31b: a picture picked in the row's line; the bar under it says what it is.
+  await t.getByRole('group', { name: 'The row’s pictures' }).getByRole('button', { name: /sun\.svg/ }).click();
+  const bar = t.getByRole('group', { name: 'The picture picked' });
+  await expect(bar).toContainText('sun.svg · plays 2 of 2 in turn · timeline only');
+  await expect(bar.getByRole('button', { name: 'In the timeline' })).toHaveAttribute('aria-pressed', 'true');
 });
 
 test('rows with no dialogue get a placeholder length; an empty row is skipped; Play works with no takes (SB-22)', async ({ page }) => {
@@ -400,8 +404,13 @@ test('pictures: collage, leave one out', async ({ page }) => {
   await t.getByRole('button', { name: 'Collage' }).click();
   await expect(t.getByRole('button', { name: /^Row 2 · / }).getByText('Collage')).toBeVisible();
   await saved(page).toContain('Timeline: place shares: assets/icons-ingredients.svg, place shares: assets/sun.svg\n'); // step 6: the place words
-  await t.getByRole('button', { name: /^icons-ingredients\.svg/ }).click();
+  // AS-31b: picked in the line, left out from the bar under it; it stays in the line, faded, to put back.
+  await t.getByRole('group', { name: 'The row’s pictures' }).getByRole('button', { name: /icons-ingredients\.svg/ }).click();
+  await t.getByRole('group', { name: 'The picture picked' }).getByRole('button', { name: 'In the timeline' }).click();
   await saved(page).toContain('Timeline: without assets/icons-ingredients.svg, place shares: assets/sun.svg\n');
+  await expect(t.getByRole('button', { name: 'icons-ingredients.svg, left out of the timeline' })).toHaveAttribute('aria-pressed', 'true');
+  await t.getByRole('group', { name: 'The picture picked' }).getByRole('button', { name: 'In the timeline' }).click();
+  await saved(page).toContain('Timeline: place shares: assets/icons-ingredients.svg, place shares: assets/sun.svg\n');
 });
 
 test('a collage of four is a 2×2 grid; on its spot card, a click on another place swaps their pictures', async ({ page }) => {
@@ -425,7 +434,7 @@ test('a collage of four is a 2×2 grid; on its spot card, a click on another pla
   await saved(page).toContain('- assets/b.svg\n- assets/sun.svg\n- assets/a.svg\n- assets/icons-ingredients.svg\n');
   await expect(spots.first()).toHaveAccessibleName(/^Place 1: b\.svg\./);
   // Place 2 picked, then place 4: they swap.
-  await box.getByRole('button', { name: 'Place 2', exact: true }).click();
+  await t.getByRole('group', { name: 'The row’s pictures' }).getByRole('button', { name: /sun\.svg/ }).click();
   await spots.nth(3).click();
   await saved(page).toContain('- assets/b.svg\n- assets/icons-ingredients.svg\n- assets/a.svg\n- assets/sun.svg\n');
 });
@@ -440,7 +449,7 @@ test('a collage: linked pictures share a place and take turns there; the line re
   await row2.click();
   const spots = t.getByRole('group', { name: 'The collage’s places' }).locator('[data-spot]');
   await expect(spots).toHaveCount(3);
-  const line = t.getByRole('group', { name: 'Pictures that share a place' });
+  const line = t.getByRole('group', { name: 'The row’s pictures' });
   // Link 2 and 3: two places, the second holding both.
   await line.getByRole('button', { name: 'Play picture 3 after picture 2, in the same place' }).click();
   await saved(page).toContain('Timeline: place shares: assets/icons-ingredients.svg, place shares: assets/sun.svg then assets/a.svg\n');
@@ -488,7 +497,7 @@ test('a collage: the chain between two pictures is a square button with a full-s
   await studio.open({ ...files, 'Episode 03/script.md': three, 'Episode 03/assets/a.svg': svg('#3f8f4a') });
   const t = timeline(page);
   await t.getByRole('button', { name: /^Row 2 · / }).click();
-  const line = t.getByRole('group', { name: 'Pictures that share a place' });
+  const line = t.getByRole('group', { name: 'The row’s pictures' });
   const size = async (of: import('@playwright/test').Locator) => { const b = (await of.boundingBox())!; return [Math.round(b.width), Math.round(b.height)]; };
   const open = line.getByRole('button', { name: 'Play picture 3 after picture 2, in the same place' });
   expect(await size(open)).toEqual([28, 28]);
@@ -499,8 +508,7 @@ test('a collage: the chain between two pictures is a square button with a full-s
   await open.click();
   const closed = line.getByRole('button', { name: 'Pictures 2 and 3 share a place: give each its own' });
   await expect(closed).toHaveAttribute('aria-pressed', 'true');
-  const chip = await size(line.getByRole('button', { name: /^Picture 2: / }));
-  expect(await size(closed)).toEqual([28, chip[1]]);
+  expect(await size(closed)).toEqual([28, 28]); // AS-31b: inside its place's box, square too
   expect(await size(closed.locator('svg'))).toEqual([18, 18]);
   // The other chain stays open and square beside the closed one.
   expect(await size(line.getByRole('button', { name: 'Play picture 2 after picture 1, in the same place' }))).toEqual([28, 28]);
@@ -515,7 +523,7 @@ test('a collage with a picture left out between two: + links its neighbours, and
   await t.getByRole('button', { name: /^Row 2 · / }).click();
   const spots = t.getByRole('group', { name: 'The collage’s places' }).locator('[data-spot]');
   await expect(spots).toHaveCount(3);
-  const line = t.getByRole('group', { name: 'Pictures that share a place' });
+  const line = t.getByRole('group', { name: 'The row’s pictures' });
   await expect(line.getByRole('button', { name: /^Picture 2: a\.svg/ })).toBeVisible();
   // + between 1 and 2 (the left-out sun sits between them in Files): they share a place.
   await line.getByRole('button', { name: 'Play picture 2 after picture 1, in the same place' }).click();
@@ -532,9 +540,45 @@ test('a collage with a picture left out between two: + links its neighbours, and
   await line.getByRole('button', { name: 'Pictures 1 and 2 share a place: give each its own' }).click();
   await line.getByRole('button', { name: 'Play picture 3 after picture 2, in the same place' }).click();
   await saved(page).toContain('Timeline: without assets/sun.svg, place shares: assets/icons-ingredients.svg, place shares: assets/b.svg then assets/a.svg\n');
-  await t.getByRole('button', { name: /^b\.svg/ }).click();
+  await line.getByRole('button', { name: /b\.svg/ }).click();
+  await t.getByRole('group', { name: 'The picture picked' }).getByRole('button', { name: 'In the timeline' }).click();
   await saved(page).toContain('Timeline: without assets/sun.svg, without assets/b.svg, place shares: assets/icons-ingredients.svg, place shares: assets/a.svg\n');
   await expect(spots).toHaveCount(2);
+});
+
+// AS-31b (Kiva's go 2026-12-16 22:50Z): one line of the row's pictures, places as boxes. A picture carried into another
+// place's box joins it (plays last there); onto "Drop here: own place" it gets its own; Use as lists only the picked one's.
+test('the row’s picture line: carried into a place it joins, onto own place it splits out; Use as is the picked one’s', async ({ page, studio }) => {
+  const three = example.replace('- assets/icons-ingredients.svg\n- assets/music-bed.mp3\n', '- assets/icons-ingredients.svg\n- assets/sun.svg\n- assets/a.svg\n- assets/music-bed.mp3\n\nTimeline: collage\n');
+  await studio.open({ ...files, 'Episode 03/script.md': three, 'Episode 03/assets/a.svg': svg('#3f8f4a') });
+  const t = timeline(page);
+  await t.getByRole('button', { name: /^Row 2 · / }).click();
+  const line = t.getByRole('group', { name: 'The row’s pictures' });
+  await expect(line.getByRole('group', { name: /^Place \d/ })).toHaveText([/^Place 1/, /^Place 2/, /^Place 3/]);
+  const carry = async (what: import('@playwright/test').Locator, to: import('@playwright/test').Locator, dx = 0) => {
+    await line.scrollIntoViewIfNeeded(); // the panel scrolls inside the drawer
+    const a = (await what.boundingBox())!, b = (await to.boundingBox())!;
+    await page.mouse.move(a.x + a.width / 2, a.y + a.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(a.x + a.width / 2 - 8, a.y + a.height / 2, { steps: 3 });
+    await page.mouse.move(b.x + (dx || b.width / 2), b.y + 8, { steps: 8 });
+    await page.mouse.up();
+  };
+  // a.svg into place 1's box (its tag, clear of the chip): place 1 plays the ingredients, then a.
+  await carry(line.getByRole('button', { name: /a\.svg/ }), line.getByRole('group', { name: 'Place 1', exact: true }), 12);
+  await saved(page).toContain('- assets/icons-ingredients.svg\n- assets/a.svg\n- assets/sun.svg\n');
+  await saved(page).toMatch(/assets\/icons-ingredients\.svg then assets\/a\.svg/);
+  await expect(line.getByRole('group', { name: 'Place 1 · 2 in turn' })).toBeVisible();
+  const bar = t.getByRole('group', { name: 'The picture picked' });
+  await expect(bar).toContainText('a.svg · Place 1, plays 2 of 2 in turn');
+  // Use as lists only a.svg's ways.
+  await bar.getByRole('button', { name: 'Use as a.svg' }).click();
+  await expect(page.getByRole('menu', { name: 'Use as' }).getByRole('menuitem')).toHaveText(['Its own place in the collage', 'Joined to place 2', 'A clip on top', 'The whole place 1 on top (2 clips)']);
+  await page.keyboard.press('Escape');
+  // Onto own place: three places again, a in its own.
+  await carry(line.getByRole('button', { name: /a\.svg/ }), line.getByText('Drop here: own place'));
+  await saved(page).not.toMatch(/ then /);
+  await expect(line.getByRole('group', { name: /^Place \d/ })).toHaveCount(3);
 });
 
 // AS-12: at a cut inside one place, the pictures of the other places come again in the new shot. A video among them
