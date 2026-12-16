@@ -1,6 +1,6 @@
 # Script Studio: steps, what shipped, and the numbers
 
-Written on every merge to main (newest: PR 821, 2026-12-16). The numbers are in [tally.csv](tally.csv) (the app's size) and [index.csv](index.csv) (the speed session).
+Written on every merge to main (newest: PR 822, 2026-12-16). The numbers are in [tally.csv](tally.csv) (the app's size) and [index.csv](index.csv) (the speed session).
 
 ## Steps
 
@@ -34,6 +34,7 @@ A step drops off once a merged PR names its ID.
 
 ## Merged
 
+- 2026-12-16 · [PR 822](https://github.com/kiva-mccr/p2p-script-studio/pull/822): Use as: swap a clip between the row's pictures and the clips on top (AS-31a)
 - 2026-12-16 · [PR 821](https://github.com/kiva-mccr/p2p-script-studio/pull/821): Copy edits between pictures: turn and crop from another picture (AS-7b)
 - 2026-12-16 · [PR 819](https://github.com/kiva-mccr/p2p-script-studio/pull/819): Clips on top and collage places dragged and sized on the big preview; panel in columns (AS-30d)
 - 2026-12-16 · [PR 818](https://github.com/kiva-mccr/p2p-script-studio/pull/818): Clips on top: Speed, Length or Fit its turn (AS-30c, unification step 4)
@@ -73,7 +74,6 @@ A step drops off once a merged PR names its ID.
 - 2026-12-14 · [PR 741](https://github.com/kiva-mccr/p2p-script-studio/pull/741): Keep the space in Welcome back's Open \<folder\> button
 - 2026-12-13 · [PR 740](https://github.com/kiva-mccr/p2p-script-studio/pull/740): History's version detail puts the wording first (UI-6)
 - 2026-12-13 · [PR 738](https://github.com/kiva-mccr/p2p-script-studio/pull/738): Settings in groups by where a person looks (ST-1)
-- 2026-12-13 · [PR 737](https://github.com/kiva-mccr/p2p-script-studio/pull/737): AS-17: clearer asset browser controls (double-click shows big, icons with tooltips)
 
 ## The app's size
 

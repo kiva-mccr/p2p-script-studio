@@ -151,3 +151,4 @@ date,commit,pr,files,lines,functions,tokens_k,sensors,title
 2026-12-16,0ee2369,818,450,41362,7426,960,101,"Clips on top: Speed, Length or Fit its turn (AS-30c, unification step 4)"
 2026-12-16,88abdb7,819,455,41557,7466,966,101,"Clips on top and collage places dragged and sized on the big preview; panel in columns (AS-30d)"
 2026-12-16,d338856,821,457,41664,7500,970,101,"Copy edits between pictures: turn and crop from another picture (AS-7b)"
+2026-12-16,c7555b8,822,459,41847,7578,976,101,"Use as: swap a clip between the row's pictures and the clips on top (AS-31a)"
