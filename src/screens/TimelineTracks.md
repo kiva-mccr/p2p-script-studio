@@ -10,6 +10,10 @@ preview beside them (the Timeline's `docked` snippet) and the picked block's pan
 
 ## Rules and pitfalls
 
+- Several files for the clips on top at once (AS-32, Choose a file… or Reuse a file…): all at the playhead, each in
+  the first small corner no clip on top of the row plays in then (`spotOf`, lib/addas.ts `spotOnTop`), a notice when
+  none is; one file keeps the bottom right, medium. Reuse a file's links are left out (it lists them; a link can't be on top).
+
 - Steady drawer (Kiva's pick, 2026-12-16): with nothing picked, a hint ("Click a row or a clip on top to change it
   here.") holds the panel's place, and that place (`.panelroom`) keeps the tallest any panel has been while the drawer
   is open (`tallest`; `.panelbox` is its own block so a panel's margins count): a panel going or a shorter one coming

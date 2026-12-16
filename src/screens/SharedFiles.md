@@ -14,6 +14,10 @@ listed, a click on a file shows it big (it opened a new tab before AS-17), and a
 
 ## Rules and pitfalls
 
+- `addAs` (Kiva 2026-12-16, lib/addas.md): given by a row's Files, the footer has "Add as: …" (AddMenu, the add
+  dropdown's style): it starts on what the row is for the files ticked, and once picked keeps that pick; onAdd gets it.
+  The clips on top take several too now (no `one`); only a missing file found again (QuickAdd) keeps `one`.
+
 - `where` (AS-18): what the Add button says the files go to, in place of "row N" (Assets: "rows 3, 7"). `one`
   (AS-18, a missing file found again): one file at most, never a link; a tick takes the place of the last, and only the
   first file of a Shift+click run or Ctrl+A is added.

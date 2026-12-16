@@ -45,6 +45,8 @@
   import { click, double } from '../lib/clicks';
   import { acts } from '../lib/acts';
   import { plugging } from '../lib/plugged.svelte';
+  import { addAsForLines, addedAs, type AddAs } from '../lib/addas';
+  import type { Row } from '../lib/script';
 
   // files: the row's Files lines. root and here: the picked folder and this script's folder name, for "Reuse a
   // file…" (AS-1, #262); row: the row's number. onChange: called with the new list. onNotice: a message for the page.
@@ -63,6 +65,7 @@
     cite,
     locked = false,
     fitTo = () => null,
+    whole,
   }: {
     files: string[];
     came?: { line: string; from: string } | null;
@@ -71,7 +74,8 @@
     here: string;
     row: number;
     id?: string;
-    onChange: (files: string[]) => void;
+    onChange: (files: string[], line?: string) => void; // `line`: the row's Timeline line changed with them
+    whole?: Row; // the row itself: files added join what it is (lib/addas.md), its Timeline line changed with them
     onRemoved?: (label: string, before: string[]) => void; // a line taken out with ×, and the list before (Undo, UX-10)
     onNotice: (message: string) => void;
     cite?: CiteKit; // a picture's credit (AP-8): a citation after the file's line
@@ -337,18 +341,29 @@
 
   // Files being copied into the script's folder: each shows a tile at once (with its still or picture, made from the
   // picked file, not the copy), a bar while it copies, and × to stop. Its line joins the row once the copy is whole.
-  type Copy = { id: number; file: File; done: number; preview?: Made | null; error?: string; stop: AbortController };
+  type Copy = { id: number; file: File; done: number; preview?: Made | null; error?: string; stop: AbortController; as: AddAs };
   let copies = $state<Copy[]>([]);
   let copyId = 0;
   let line = Promise.resolve(); // one copy at a time, in the order chosen
   const copyOf = (id: number) => copies.find((c) => c.id === id);
 
+  // Files added join what the row is, decided once for them all (Kiva 2026-12-16, lib/addas.md): each as it lands.
+  // Only new pictures count (lib/addas.md): a chosen file's line is taken as its name in assets/ until it is copied.
+  const asNow = (lines: string[]): AddAs => (whole ? addAsForLines({ ...whole, files }, lines) : 'sequence');
+  // `told`: a notice already given for these files (a HEIC saved as a JPEG), kept in front of one this adds.
+  function join(lines: string[], as: AddAs, told = '') {
+    if (!whole) return onChange(lines.reduce((list, l) => withLine(list, l), files));
+    const out = addedAs({ ...whole, files }, lines, as);
+    onChange(out.files, out.line === whole.timeline ? undefined : out.line);
+    if (out.said) onNotice(told ? `${told} ${out.said}` : out.said);
+  }
   function addFiles(chosen: File[]) {
     if (!chosen.length) return;
     adding = false;
+    const as = asNow(chosen.map((f) => `assets/${f.name}`));
     for (const file of chosen) {
       const id = ++copyId;
-      copies.push({ id, file, done: 0, stop: new AbortController() });
+      copies.push({ id, file, done: 0, stop: new AbortController(), as });
       if (previewKind(file.name)) preview(id, file);
       line = line.then(() => copyIn(id));
     }
@@ -379,7 +394,7 @@
       const path = await addAsset(dir, file, { signal: copy.stop.signal, onProgress: (done) => (copy.done = done) });
       if (copy.preview !== undefined && !made.has(path)) keep(path, copy.preview, file.size);
       copies = copies.filter((c) => c.id !== id);
-      onChange(withLine(files, path));
+      join([path], copy.as, said);
     } catch (e) {
       if (copy.stop.signal.aborted) return;
       copy.error = problem("Couldn't copy it into the script's folder.", 'copying a file into the script', e);
@@ -406,8 +421,8 @@
     p?.kind === 'video' ? p.still : p && (p.kind === 'image' || p.kind === 'tif' || p.kind === 'pdf') ? p.url : '';
 
   // One or more files from Reuse a file, in the order picked; this script's own ones were not copied (no "from").
-  function addShared(added: { line: string; from: string }[]) {
-    onChange(added.reduce((list, a) => withLine(list, a.line), files));
+  function addShared(added: { line: string; from: string }[], as?: AddAs) {
+    join(added.map((a) => a.line), as ?? asNow(added.map((a) => a.line)));
     copied = added.filter((a) => a.from);
     adding = false; // the window closes itself once every file is in (KP-13)
   }
@@ -610,7 +625,7 @@
     </span>
   {/if}
   <input type="file" multiple hidden bind:this={picker} onchange={picked} />
-  {#if browsing}<SharedFiles {root} {here} {dir} {row} onAdd={addShared} onClose={() => (browsing = false)} />{/if}
+  {#if browsing}<SharedFiles {root} {here} {dir} {row} addAs={whole ? asNow : undefined} onAdd={addShared} onClose={() => (browsing = false)} />{/if}
 </div>
 
 <style>

@@ -2030,6 +2030,13 @@ Fixes with no new look (UX-3, 5, 6, 8, 9) need no board.
       line; a picture leaves a shared place for one of its own (layout for the new count). The other places keep where
       they showed when the count changes. Its Files line is untouched; one Undo step.
     - [ ] **AS-31b** Drag between: a picture's tile up onto Clips on top, a strip down onto a place or "its own place".
+  - [x] **AS-32** Pick several files and add them as the row already is (Kiva 2026-12-16 19:59Z: "I desperately need file
+    selection to allow me to select more than one without selecting a group"; 21:13Z "if there is a sequence it goes in
+    the sequence, if only a collage it adds to the collage"; mock-up https://claude.ai/artifact/7fr3czfj1L9c9G4Aqg4ZRL;
+    Go with Add as 21:14Z). lib/addas.ts: files added to a row join its sequence, or its collage a place each (an empty
+    row or one picture given several: a collage); Reuse a file has "Add as: Sequence / Collage / On top" beside Add,
+    starting on what the row is. Clips on top's Add (Choose a file… and Reuse a file…) takes several, at the
+    playhead, each in its own small corner (it kept one before).
 - [x] **UX-1** A voice-over take is gone in one click: the × beside it deletes the recording file at once, with no
   Undo (seen). The same × sits in "Outdated" on that line, where it only hides the label. Fix: Undo for a few
   seconds, as rows have (keep the file until it ends), and words instead of × for "the take still matches".

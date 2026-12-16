@@ -21,7 +21,7 @@
     insets: InsetClip[]; layers?: string[]; pct: (seconds: number) => number; pxPer: number; small: Record<string, string>; readOnly: boolean; picked: string; open?: boolean; lift?: number;
     pointed?: Outline | null; pickedLine?: string; snaps?: number[]; at?: number | null; end: number; children: Snippet; onLayers: (keys: string[]) => void;
     onPlace: (clip: InsetClip, start: number, change: Partial<Inset>) => void; onTrim: (clip: InsetClip, seconds: number) => void; onDrop: (clip: InsetClip) => void;
-    onAdd: (file: File) => void; onReuse: () => void; onShow: (clip: InsetClip) => void; onDropFile: (file: File, start: number, place: Place | null) => void;
+    onAdd: (files: File[]) => void; onReuse: () => void; onShow: (clip: InsetClip) => void; onDropFile: (file: File, start: number, place: Place | null) => void;
     waysOf?: (clip: InsetClip) => Way[]; onSwap?: (clip: InsetClip, to: SwapTo) => void; } = $props(); // Use as (lib/swap.ts) on a right-click
 
   const keyOf = (c: InsetClip) => `${c.id}/${c.n}`;

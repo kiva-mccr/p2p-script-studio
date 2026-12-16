@@ -522,6 +522,10 @@ Status: a first working version. What it does today:
   row's panel or the Order line, its box on the preview): its own place in the collage, joined to a place (it plays
   in turn there), or a clip on top (from its turn, for its turn, stopping at the row's end; or the whole place as one
   line). It stays where it showed on screen, and the other places keep theirs. One Ctrl+Z undoes it.
+- **Several files at once:** click each file you want in Reuse a file (no Shift needed), or pick several from the
+  computer. They join what the row is: a sequence takes them in turn, a collage gives each its own place, and an empty
+  row or a row of one picture becomes a collage. "Add as" beside Add in Reuse a file can make them a sequence, a
+  collage or clips on top instead. Several added to the clips on top start at the playhead, each in its own corner.
 - **Playback speed:** the timeline bar's View button opens a Speed slider that stops at 0.25×, 0.5×, 0.75×, 1×, 1.25×, 1.5×, 2×, 3×
   and 4×; double-click the value to type any speed from 0.25 to 4. Everything that plays follows it: takes (the
   voice keeps its pitch), rows with no take, the lit words, the playhead and the preview's video clips. Away from 1×, a small

@@ -129,7 +129,7 @@ test('Add on the inset track chooses a new file or reuses one from another scrip
   await page.getByRole('menuitem', { name: 'Reuse a file…' }).click();
   const box = page.getByRole('dialog');
   await box.getByRole('button', { name: /moon\.svg/ }).first().click();
-  await box.getByRole('button', { name: 'Add to the inset track' }).click();
+  await box.getByRole('button', { name: 'Add to the clips on top' }).click();
   await script(page).toMatch(/## 1 [\s\S]*- assets\/moon\.svg \(timeline\)[\s\S]*Timeline: .*place on top: assets\/moon\.svg[\s\S]*## 2/);
   expect(await readFile(page, 'Inset/assets/moon.svg')).toContain('#777777');
   await expect(t.getByRole('button', { name: /^Inset moon\.svg/ })).toBeVisible();

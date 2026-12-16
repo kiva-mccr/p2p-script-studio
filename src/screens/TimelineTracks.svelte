@@ -31,6 +31,7 @@
   import InsetAdd from './InsetAdd.svelte';
   import InsetPanel from './InsetPanel.svelte';
   import type { Swapping, SwapTo, Way } from '../lib/swap';
+  import { spotOnTop } from '../lib/addas';
   import type { TracksScroll } from '../lib/timelinescroll.svelte';
   import { kept } from '../lib/videokeep.svelte';
   import { autoLength, lastsOf, type VoiceOver } from '../lib/voice.svelte';
@@ -175,9 +176,12 @@
     const row = insetRow(c);
     if (row) onFiles(c.id, withInsetEdit(row, c.path, edit));
   }
-  // Reuse a file (SharedFiles, `one`: a single file, never a link): this script's files as they are, another's copied in.
+  // Reuse a file (SharedFiles): this script's files as they are, another's copied in; several at once (AS-32).
   let reusing = $state(false);
-  const reusedInset = (added: { line: string }[]) => added[0] && putInset(added[0].line);
+  // Several at once (AS-32, lib/addas.md `spotOnTop`): at the playhead, each in the first free small corner, a link left out.
+  const spotOf = (n: number) => (n > 1 ? spotOnTop(laid.blocks, byId, head.now ? head.headTime : 0, onNotice) : undefined);
+  const reusedInset = (added: { line: string }[]) => added.filter((a) => shownFiles([a.line])[0]?.ref.kind === 'path').forEach((a, _, all) => putInset(a.line, undefined, spotOf(all.length)));
+  const addInsets = async (files: File[]) => { for (const f of files) await addInset(f, undefined, spotOf(files.length)); };
   // Each take's width on screen, so its waveform gets one bar every few pixels at any zoom (lib/waveform.ts evenBars).
   let voWidth = $state<Record<string, number>>({});
 
@@ -267,7 +271,7 @@
             {/each}
           </div>
           <!-- AS-26: the inset clips lie on the Pictures track and open upward into a line for each place (InsetStack.svelte). -->
-          <InsetStack {insets} {layers} {onLayers} {pct} {pxPer} {small} {readOnly} {snaps} at={head.now ? head.headTime : null} end={ending} bind:picked={insetPicked} bind:open={stackOpen} bind:lift bind:pointed bind:pickedLine onPlace={moveInset} onTrim={trimInset} onDropFile={addInset} onDrop={dropIt} onAdd={addInset} onReuse={() => (reusing = !!root)} onShow={(c) => onShow?.(c.id)} waysOf={(c) => swapsFor(c.id, { top: c.n })} onSwap={(c, to) => onSwap(c.id, { top: c.n }, to)}>
+          <InsetStack {insets} {layers} {onLayers} {pct} {pxPer} {small} {readOnly} {snaps} at={head.now ? head.headTime : null} end={ending} bind:picked={insetPicked} bind:open={stackOpen} bind:lift bind:pointed bind:pickedLine onPlace={moveInset} onTrim={trimInset} onDropFile={addInset} onDrop={dropIt} onAdd={addInsets} onReuse={() => (reusing = !!root)} onShow={(c) => onShow?.(c.id)} waysOf={(c) => swapsFor(c.id, { top: c.n })} onSwap={(c, to) => onSwap(c.id, { top: c.n }, to)}>
           <div class="lane blocks">
             {#each laid.blocks as b (b.id)}
               {@const row = b.kind === 'row' ? byId.get(b.id) : undefined}
@@ -345,8 +349,8 @@
           </div>
           {#if !readOnly}
             <!-- AS-26: a slim line holding only Add; the clips themselves lie on the Pictures track. -->
-            <div class="lane inset" role="group" aria-label="Inset track"><span class="iname">Inset</span><InsetAdd what="to the inset track" onAdd={addInset} onReuse={() => (reusing = !!root)} /></div>
-            {#if reusing && root}<SharedFiles {root} {here} {dir} where="the inset track" one onAdd={reusedInset} onClose={() => (reusing = false)} />{/if}
+            <div class="lane inset" role="group" aria-label="Inset track"><span class="iname">Inset</span><InsetAdd what="to the inset track" onAdd={addInsets} onReuse={() => (reusing = !!root)} /></div>
+            {#if reusing && root}<SharedFiles {root} {here} {dir} where="the clips on top" onAdd={reusedInset} onClose={() => (reusing = false)} />{/if}
           {/if}
         </div>
       </div>
