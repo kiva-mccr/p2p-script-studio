@@ -14,7 +14,7 @@ export default defineConfig({
   use: {
     baseURL: `http://localhost:${PORT}/`,
     trace: 'off',
-    storageState: { cookies: [], origins: [{ origin: `http://localhost:${PORT}`, localStorage: [{ name: 'tour-skipped', value: 'yes' }, { name: 'welcome-seen', value: 'yes' }, { name: 'helpers-met', value: INTROS.map((i) => i.id).join(' ') }, { name: 'local-folder', value: 'skipped' }, { name: 'save-every', value: '1500' }, { name: 'alone-every', value: '5000' }, { name: 'undo-for', value: '30000' }] }] },
+    storageState: { cookies: [], origins: [{ origin: `http://localhost:${PORT}`, localStorage: [{ name: 'tour-skipped', value: 'yes' }, { name: 'welcome-seen', value: 'yes' }, { name: 'helpers-met', value: INTROS.map((i) => i.id).join(' ') }, { name: 'local-folder', value: 'skipped' }, { name: 'save-every', value: '1500' }, { name: 'alone-every', value: '5000' }, { name: 'undo-for', value: '30000' }, { name: 'take-turns', value: '0' }] }] },
   },
   // Picture comparison (screens.spec.ts, CR-9): pictures in tests/screens/, made on GitHub's runner.
   snapshotPathTemplate: 'tests/screens/{arg}{ext}',

@@ -14,6 +14,8 @@
 <script lang="ts">
   import IcFolder from '@lucide/svelte/icons/folder';
   import Icon from './Icon.svelte';
+  import IcLock from '@lucide/svelte/icons/lock';
+  import type { Turn } from '../lib/turns';
   import IcEllipsis from '@lucide/svelte/icons/ellipsis';
   import Notice from './Notice.svelte';
   import { settingsAsk } from '../lib/help.svelte';
@@ -40,7 +42,7 @@
   import { outside } from '../lib/outside';
 
   type Mode = 'write' | 'review' | 'history' | 'assets';
-  let { folder, root, title, branch = '', reviewed = null, elsewhere = false, ready, locked = false, outThere = null, mode, writeCount = 0, reviewCount = 0, loose, missingCount, filesChecked = true, going = '', voiceText, voiceWpm, play, editors, seen = [], folding = '', reviewStatus, stateAge = null, heldCount = 0, status, problem = '', onAllow, onLoose, onMode, onStatus, onFind, onPrompt, onCredits, onPlugins, onExport, onShare, onPlay, nextVersion, backMenu }: {
+  let { folder, root, title, branch = '', reviewed = null, elsewhere = false, ready, locked = false, outThere = null, mode, writeCount = 0, reviewCount = 0, loose, missingCount, filesChecked = true, going = '', voiceText, voiceWpm, play, editors, seen = [], folding = '', reviewStatus, stateAge = null, heldCount = 0, status, problem = '', onAllow, onLoose, onMode, onStatus, onFind, onPrompt, onCredits, onPlugins, onExport, onShare, onPlay, nextVersion, backMenu, closed = '' }: {
     folder: string; root?: FileSystemDirectoryHandle; title: string; branch?: string; reviewed?: Reviewed | null; elsewhere?: boolean; ready: boolean; mode: Mode;
     locked?: boolean; // this branch is the published one (YT-1c): no Send for review, no Credits
     outThere?: { on: string; name: string; named: boolean } | null; // another branch is the published one: the pill names it
@@ -61,6 +63,7 @@
     onExport: (to: Format) => void; onShare: () => Promise<Shared>;
     nextVersion: (series: 'r' | 'ap') => Promise<{ name: string; still: boolean }>; // what Send for review or Approve makes (RV-9, #240)
     backMenu: Snippet<[() => void]>; // Send back's menu (#248, SendBack.svelte), given a way to close it
+    closed?: Turn | ''; // the tab the script's step closes (RF-1, lib/turns.ts): drawn locked, a click shows the cue
   } = $props();
 
   const statusText = { saved: 'Saved', waiting: 'Editing…', saving: 'Saving…', failed: SAVE_FAILED, conflict: 'Not saved',
@@ -77,7 +80,8 @@
   // 'approve': what is still open, before approving (RV-5, mock-up 20). It warns and never blocks.
   // 'send': a note for the reviewers, before sending (RV-8, mock-up 26). Optional; kept while the page is open.
   // 'back': the notes for the writer, before sending back (RV-13, #248); they see them at the top of Comments in Write.
-  let menu = $state<'' | 'more' | 'export' | 'approve' | 'send' | 'back'>('');
+  // 'turn': the cue under a closed tab (RF-1): why it is closed, and the step that opens it.
+  let menu = $state<'' | 'more' | 'export' | 'approve' | 'send' | 'back' | 'turn'>('');
   let sendNote = $state('');
   let sendMakes = $state<{ name: string; still: boolean } | null>(null); // shown in the send panel once known
   let approveMakes = $state(''); // "ap1": what Approve makes (#240), on its button's hover and in its panel
@@ -107,6 +111,18 @@
   async function knowApprove() {
     approveMakes = (await nextVersion('ap').catch(() => null))?.name ?? '';
   }
+  // A closed tab (RF-1) asks for the step that opens it: from the cue, that step's own panel, on the tab it lives on.
+  const tab = (to: Mode) => (closed === to ? void (menu = menu === 'turn' ? '' : 'turn') : onMode(to));
+  function step() {
+    if (closed === 'write') {
+      if (mode !== 'review') onMode('review');
+      menu = 'back';
+    } else {
+      if (mode !== 'write') onMode('write');
+      void openSend();
+    }
+  }
+
   // Export / Share shows the link and a preview of the Teams message (#234): the message is made as the menu opens
   // (lib/share.ts, already escaped), and made again when copied, so the copy is never older than the click.
   const link = $derived(menu === 'export' ? shareLink(location.href) : '');
@@ -191,17 +207,29 @@
     {#if ready && status === 'locked'}<button class="allow" onclick={onAllow}>Allow editing</button>{/if}
   </nav>
   {#if ready}
-    <nav class="modes" aria-label="Mode">
-      <button aria-current={mode === 'write' ? 'page' : undefined} onclick={() => onMode('write')}>
-        Write{#if writeCount}<span class="count" title="Comments and suggestions from the review, new to you" aria-label="{writeCount} new">{writeCount}</span>{/if}
+    <nav class="modes" aria-label="Mode" {@attach shut('turn')}>
+      <button aria-current={mode === 'write' ? 'page' : undefined} aria-disabled={closed === 'write' || undefined} class:closed={closed === 'write'} onclick={() => tab('write')}>
+        Write{#if closed === 'write'}<Icon of={IcLock} size={14} />{/if}{#if writeCount}<span class="count" title="Comments and suggestions from the review, new to you" aria-label="{writeCount} new">{writeCount}</span>{/if}
       </button>
-      <button aria-current={mode === 'review' ? 'page' : undefined} onclick={() => onMode('review')}>
-        Review{#if going === 'review'}{@render opening()}{/if}{#if reviewCount}<span class="count" title="Rows changed since it was sent back, new to you" aria-label="{reviewCount} new">{reviewCount}</span>{/if}
+      <button aria-current={mode === 'review' ? 'page' : undefined} aria-disabled={closed === 'review' || undefined} class:closed={closed === 'review'} onclick={() => tab('review')}>
+        Review{#if closed === 'review'}<Icon of={IcLock} size={14} />{/if}{#if going === 'review'}{@render opening()}{/if}{#if reviewCount}<span class="count" title="Rows changed since it was sent back, new to you" aria-label="{reviewCount} new">{reviewCount}</span>{/if}
       </button>
       <button data-tour="history-tab" aria-current={mode === 'history' ? 'page' : undefined} onclick={() => onMode('history')}>History{#if going === 'history'}{@render opening()}{/if}</button>
       <button aria-current={mode === 'assets' ? 'page' : undefined} onclick={() => onMode('assets')}>
         Assets{#if missingCount}<span class="count bad" aria-label="{missingCount} missing">{missingCount}</span>{:else if !filesChecked}<span class="checking" title="Checking for missing files"><Spin after={500} /></span>{/if}
       </button>
+      {#if menu === 'turn' && closed}
+        <div class="menu cue" role="region" aria-label="{closed === 'write' ? 'Write' : 'Review'} is closed">
+          {#if closed === 'write'}
+            <p>Write is closed while this is in review, so the version reviewed stays the version.</p>
+            <p><b>Send back to writer</b> to keep writing.</p>
+          {:else}
+            <p>Review opens once this is sent for review, so the reviewers read a version that holds still.</p>
+            <p><b>Send for review</b> when it is ready.</p>
+          {/if}
+          <div class="actions"><button class="outline small" onclick={step}>{closed === 'write' ? 'Send back to writer…' : 'Send for review…'}</button></div>
+        </div>
+      {/if}
     </nav>
     {#snippet opening()}<span class="checking" title="Saving first, then opening it"><Spin after={500} /></span>{/snippet}
     <!-- The tour rings only its buttons (data-tour-piece), not who was here, the state or ?, nor the space before them. -->
@@ -209,7 +237,7 @@
       <Presence {editors} {folding} {seen} />
       {#if reviewStatus === 'in review' && mode === 'review'}
         <span class="more" {@attach shut('back')} data-tour-piece>
-          <button class="outline" aria-label="Send back to writer" aria-expanded={menu === 'back'} onclick={() => (menu = menu === 'back' ? '' : 'back')}>Send back</button>
+          <button class="outline" class:pulse={menu === 'turn'} aria-label="Send back to writer" aria-expanded={menu === 'back'} onclick={() => (menu = menu === 'back' ? '' : 'back')}>Send back</button>
           {#if menu === 'back'}
             <div class="menu approve-menu" role="region" aria-label="Send back to writer">
               {@render backMenu(() => (menu = ''))}
@@ -240,7 +268,7 @@
         </span>
       {:else if reviewStatus !== 'in review' && mode === 'write' && !locked}
         <span class="more" {@attach shut('send')} data-tour-piece>
-          <button class="outline" aria-expanded={menu === 'send'} disabled={elsewhere} title={elsewhere ? 'Another branch is in review. One is reviewed at a time.' : undefined} onclick={openSend}>Send for review</button>
+          <button class="outline" class:pulse={menu === 'turn'} aria-expanded={menu === 'send'} disabled={elsewhere} title={elsewhere ? 'Another branch is in review. One is reviewed at a time.' : undefined} onclick={openSend}>Send for review</button>
           {#if menu === 'send'}
             <div class="menu approve-menu" role="region" aria-label="Send for review">
               <label class="lead" for="send-note">A note for the reviewers</label>
@@ -346,6 +374,17 @@
   .modes { display: flex; gap: 2px; padding: 3px; border-radius: var(--radius-xl); background: var(--tray); }
   .modes button { min-height: 40px; padding: 0 8px; border: 0; border-radius: var(--radius-l); background: none; color: var(--muted); font-size: var(--text-l); font-weight: 500; }
   .modes button[aria-current] { background: var(--ground); box-shadow: var(--shadow-1); color: var(--ink); }
+  /* A tab the script's step closes (RF-1): greyed, with a lock; a click shows the cue under the tabs and the button
+     that opens it pulses twice. */
+  .modes { position: relative; }
+  .modes button.closed { display: inline-flex; align-items: center; gap: 4px; color: var(--faint); }
+  .cue { left: 0; right: auto; width: 320px; gap: 8px; padding: 14px; white-space: normal; font-size: var(--text-m); }
+  .cue p { margin: 0; }
+  .modes .cue button { min-height: 36px; padding: 0 12px; border: 1px solid var(--line-strong); background: var(--ground); color: var(--ink); font-size: var(--text-m); } /* inside the tabs' box: not a tab */
+  .modes .cue button:hover { border-color: var(--accent); }
+  .pulse { animation: pulse 1.2s ease 2; }
+  @keyframes pulse { from { box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 55%, transparent); } to { box-shadow: 0 0 0 10px transparent; } }
+  @media (prefers-reduced-motion: reduce) { .pulse { animation: none; outline: 2px solid var(--accent); } }
   .count { display: inline-block; min-width: 20px; margin-left: 6px; padding: 1px 6px; box-sizing: border-box; border-radius: var(--radius-xl);
     background: var(--accent); color: var(--white); font-size: var(--text-s); text-align: center; }
   .checking { --spin: var(--accent); margin-left: 6px; color: var(--muted); }

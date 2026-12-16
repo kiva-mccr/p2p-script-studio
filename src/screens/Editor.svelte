@@ -79,6 +79,7 @@
   import { drawCard } from '../lib/cardwindow.svelte';
   import { Places } from '../lib/tabplace';
   import { lock, LOCKED } from '../lib/lock.svelte';
+  import { closedTab } from '../lib/turns';
   import { publishedOn, readVideo, saveVideo, type Video } from '../lib/published';
   import { spell } from '../lib/spell.svelte';
 
@@ -583,6 +584,14 @@
   // The lock (YT-1c, lib/lock.svelte.ts): the published branch stays as the video was made, everywhere but on the
   // Published video page. Comments, flags, Play, Find, History and the exports stay open.
   const locked = $derived(reviewStatus === 'published');
+  // Write and Review take turns (RF-1, lib/turns.ts): the tab the step closes, nothing until the script is read (its
+  // status is unknown till then) and nothing in the examples. Never left open on it: a send or a send back, yours or
+  // another's, moves you to the other one.
+  const closed = $derived(script ? closedTab(reviewStatus, tour !== undefined) : '');
+  $effect(() => {
+    const c = closed;
+    if (c && mode === c) untrack(() => switchMode(c === 'write' ? 'review' : 'write'));
+  });
   $effect(() => {
     lock.on = locked;
     return () => (lock.on = false);
@@ -859,7 +868,7 @@
       onSend={(message, sentNotes) => (close(), (backDraft = ''), setStatus('draft', 'Sent back to writer', message, sentNotes))} />
   {/if}
 {/snippet}
-<Header folder={folder.name} root={folder} title={title ?? ''} branch={branchNamed} reviewed={out} elsewhere={!!elsewhere} ready={!!script} {locked} outThere={outThere && outName ? { on: publishedOn(outThere.published), name: outName, named: !!outThere.branch } : null} {mode} writeCount={mode === 'write' ? 0 : fresh.write} reviewCount={mode === 'review' ? 0 : fresh.review} {loose} missingCount={lostFiles.size} {filesChecked} {going} voiceText={playing.length} voiceWpm={takesSpeed(voice.takes)} editors={file.editors} seen={file.seen} folding={file.folding} {reviewStatus} stateAge={fresh.age} heldCount={noted.held} {status} problem={file.problem}
+<Header {closed} folder={folder.name} root={folder} title={title ?? ''} branch={branchNamed} reviewed={out} elsewhere={!!elsewhere} ready={!!script} {locked} outThere={outThere && outName ? { on: publishedOn(outThere.published), name: outName, named: !!outThere.branch } : null} {mode} writeCount={mode === 'write' ? 0 : fresh.write} reviewCount={mode === 'review' ? 0 : fresh.review} {loose} missingCount={lostFiles.size} {filesChecked} {going} voiceText={playing.length} voiceWpm={takesSpeed(voice.takes)} editors={file.editors} seen={file.seen} folding={file.folding} {reviewStatus} stateAge={fresh.age} heldCount={noted.held} {status} problem={file.problem}
   play={canPlay ? { time: player.started ? `${clock(player.time)} / ${clock(player.total)}` : '', on: player.on, only: player.only ? playing.number : 0 } : null} onPlay={() => play()}
   onMode={switchMode}
   onAllow={() => file.allow()} onStatus={setStatus} onLoose={showLoose} onExport={openExport} onShare={shareNow} nextVersion={(series) => file.nextVersion(series)} {backMenu} onFind={() => (switchMode('write'), (finding = true))} onCredits={() => (crediting = true)} onPlugins={() => (plugs.managing = true)} onPrompt={() => (status === 'waiting' && save(), player.stop(), (promptFrom = whereAmI()), (prompting = true))} />
