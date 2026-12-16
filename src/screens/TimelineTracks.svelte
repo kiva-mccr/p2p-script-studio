@@ -49,11 +49,11 @@
   // the Timeline's) and the picked block's panel. The Timeline keeps what must outlive folding (zoom, the scroll, the
   // pictures and waveforms) and passes it in. `fit` sets the zoom the first time the tracks show (issue #243); the wheel zooms through `zoomBy` (lib/wheelzoom.md).
   let { insets, laid, byId, numbers, span, widen, zoom, zoomBy, fit, small, waves, dir, root, here, voice, player, canPlay, upright, head, scroll, docked,
-    selected = $bindable(), pacing = $bindable(), pointed = $bindable(null), pickedLine = $bindable(''), layers, onLayers, readOnly, onTimeline, onFiles, onRemoveAfter, onShow, onComment, onStill, onPlayFrom, onNotice, onUndo }: {
+    selected = $bindable(), pacing = $bindable(), pointed = $bindable(null), pickedLine = $bindable(''), insetPicked = $bindable(''), place = $bindable(0), lit = $bindable(-1), layers, onLayers, readOnly, onTimeline, onFiles, onRemoveAfter, onShow, onComment, onStill, onPlayFrom, onNotice, onUndo }: {
     insets: InsetClip[]; laid: { blocks: TimeBlock[]; lanes: Lane[] }; byId: Map<string, Row>; numbers: Map<string, number>; span: number; widen: number; zoom: number; zoomBy: (f: number) => boolean;
     fit: (node: HTMLElement) => { destroy: () => void } | void; small: Record<string, string>; waves: Record<string, number[]>; dir: FileSystemDirectoryHandle; root?: FileSystemDirectoryHandle; here: string;
     voice: VoiceOver; player: Player; canPlay: boolean; upright: boolean; head: Playhead; scroll: TracksScroll; docked: Snippet;
-    selected: string; pacing: { id: string; seconds: number } | null; pointed?: Outline | null; pickedLine?: string; layers: string[]; onLayers: (keys: string[]) => void; readOnly: boolean; onTimeline: (id: string, line: string) => void; onFiles: (id: string, files: string[], line?: string) => void;
+    selected: string; pacing: { id: string; seconds: number } | null; pointed?: Outline | null; pickedLine?: string; insetPicked?: string; place?: number; lit?: number; layers: string[]; onLayers: (keys: string[]) => void; readOnly: boolean; onTimeline: (id: string, line: string) => void; onFiles: (id: string, files: string[], line?: string) => void;
     onRemoveAfter: (id: string) => void; onShow?: (id: string) => void; onComment?: (row: string) => void; onStill: (seconds: number) => void;
     onPlayFrom: (id: string) => void; onNotice: (message: string) => void; onUndo?: (offer: Offer) => void;
   } = $props();
@@ -83,9 +83,8 @@
 
   const block = $derived(laid.blocks.find((b) => b.id === selected));
 
-  // AS-22: the inset track. A picked clip (`<row id>/<n>`) shows its panel in place of a block's; each change is its
+  // AS-22: the inset track. A picked clip (`<row id>/<n>`, `insetPicked`, bound with Timeline.svelte for the big preview) shows its panel in place of a block's; each change is its
   // row's Files and Timeline line together (two rows when a clip moves to another).
-  let insetPicked = $state('');
   let stackOpen = $state(false); // the stack of clips on top is open: no tile's hover text over its lines
   const pickedInset = $derived(insets.find((c) => `${c.id}/${c.n}` === insetPicked));
   $effect(() => { if (selected) insetPicked = ''; });
@@ -360,11 +359,11 @@
         <!-- In Review, only the tracks. Playing or not, the panel stays (SB-25). -->
       {:else if pickedInset}
         <div data-stack-keeps><InsetPanel clip={pickedInset} number={numbers.get(pickedInset.id) ?? 0} edit={insetRow(pickedInset) ? insetEdit(insetRow(pickedInset)!, pickedInset.path) : null}
-          raw={pickedInset.video ? clipSeconds(pickedInset.path) : undefined} onTiming={(t) => timeInset(pickedInset, t)} {upright} still={small[pickedInset.path]} onSet={(corner, size) => setInset(pickedInset, { corner, size, box: undefined })} onBox={(box) => setInset(pickedInset, { box })}
+          raw={pickedInset.video ? clipSeconds(pickedInset.path) : undefined} onTiming={(t) => timeInset(pickedInset, t)} onPlace={(place) => setInset(pickedInset, place)}
           onFree={() => setInset(pickedInset, { for: null })} onEdit={() => editInset(pickedInset)}
           onDelay={(from) => setInset(pickedInset, { from })} onOver={(over) => setInset(pickedInset, { over })} onStops={(stops) => setInset(pickedInset, { stops })} onShow={() => onShow?.(pickedInset.id)} onDrop={() => dropIt(pickedInset)} /></div>
       {:else if block}
-        <TimelinePanel snaps={allSnaps} {block} {byId} {numbers} {dir} {root} {onUndo} {voice} {canPlay} {picture} {upright} bind:selected {onTimeline} {onFiles} {onRemoveAfter} {onStill} {onPlayFrom} {onNotice} />
+        <TimelinePanel snaps={allSnaps} {block} {byId} {numbers} {dir} {root} {onUndo} {voice} {canPlay} {picture} {upright} bind:selected bind:picked={place} bind:lit {onTimeline} {onFiles} {onRemoveAfter} {onStill} {onPlayFrom} {onNotice} />
       {/if}
       {#if editingInset}
         {@const e = editingInset}

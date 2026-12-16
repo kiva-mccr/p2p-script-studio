@@ -116,3 +116,4 @@ a waveform (a dashed "no take" bar for read time). A click picks a block: its ro
   can play), `.watch` beside `.sum` says how long the script takes to watch, `clock(total / playback.rate)`, open or
   folded. `.sum` itself stays the script's own length, as the ruler, Play's clock and the exports do. Tests:
   `tests/e2e/speed.spec.ts`.
+- Step 7 (AS-30d): the boxes on the preview (`grabs`, lib/grabs.ts) and the one with handles (`grabbed`): a clip on top's place key, kept while its panel is open, or `place:<n>` for the picked collage row's place, let go when another block is picked. The file is at its 400-line ceiling: new preview logic goes in lib/grabs.ts.

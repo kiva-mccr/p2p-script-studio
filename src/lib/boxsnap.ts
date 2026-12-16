@@ -1,0 +1,59 @@
+import type { FreeBox } from './timeline';
+
+// Box snapping on the big preview (clip unification step 7, Kiva's picks 2026-12-16 15:51-15:55Z). Boxes are in
+// percents of the frame, in the frame's own shape (`FreeBox`: x across, y down, w the same share of each), like a
+// clip on top's or a collage place's. While dragging or sizing: sizes snap to ¼ ⅓ ½ ⅔ ¾ and the whole frame; edges and
+// middles to the frame's edges, the 4% margin, its thirds and middle, and the other boxes' edges, within `NEAR`.
+// Each snap gives a yellow guide line (`Guide`). Alt drags exactly (the caller passes `exact`).
+export type Guide = { axis: 'x' | 'y'; at: number };
+// A box on the preview that can be grabbed (screens/PreviewBoxes.svelte): its key, its box, its name, and for a collage
+// place its colour and whether it is lit.
+export type Grab = { key: string; box: FreeBox; label: string; colour?: string; lit?: boolean };
+const NEAR = 1.5; // % of the frame
+const SIZES = [25, 100 / 3, 50, 200 / 3, 75, 100];
+const LINES = [0, 4, 100 / 3, 50, 200 / 3, 96, 100];
+const lines = (others: FreeBox[], axis: 'x' | 'y') => [...LINES, ...others.flatMap((o) => [o[axis], o[axis] + o.w])];
+
+// The nearest of `points` to any of `edges` (each an offset into the box), within NEAR: how far to move, and where.
+function nearest(edges: number[], points: number[]): { by: number; at: number } | null {
+  let best: { by: number; at: number } | null = null;
+  for (const e of edges) for (const p of points) {
+    const by = p - e;
+    if (Math.abs(by) <= NEAR && (!best || Math.abs(by) < Math.abs(best.by))) best = { by, at: p };
+  }
+  return best;
+}
+
+// A box moved: its left, middle and right (top, middle, bottom) snap to the lines.
+export function snapMove(b: FreeBox, others: FreeBox[], exact = false): { box: FreeBox; guides: Guide[] } {
+  if (exact) return { box: b, guides: [] };
+  const guides: Guide[] = [];
+  const out = { ...b };
+  for (const axis of ['x', 'y'] as const) {
+    const n = nearest([b[axis], b[axis] + b.w / 2, b[axis] + b.w], lines(others, axis));
+    if (n) (out[axis] += n.by), guides.push({ axis, at: n.at });
+  }
+  return { box: out, guides };
+}
+
+// A box sized from a handle: `w` asked for, the point kept still (`fixed`, percents) and which way the box grows from
+// it (`dx`, `dy`: 1 right or down, -1 left or up; 0 around the middle). The size snaps to SIZES, or the edge that moves
+// to a line. Gives the box, its corner worked out from the point kept still, and the guide lines to draw.
+export function snapSize(w: number, fixed: { x: number; y: number }, dx: -1 | 0 | 1, dy: -1 | 0 | 1, others: FreeBox[], exact = false): { box: FreeBox; guides: Guide[] } {
+  const place = (size: number): FreeBox => ({
+    x: dx === 0 ? fixed.x - size / 2 : dx > 0 ? fixed.x : fixed.x - size,
+    y: dy === 0 ? fixed.y - size / 2 : dy > 0 ? fixed.y : fixed.y - size,
+    w: size,
+  });
+  if (exact) return { box: place(w), guides: [] };
+  // The sizes the edges that move would need to sit on a line, beside the round sizes.
+  const want: { w: number; guide?: Guide }[] = SIZES.map((s) => ({ w: s }));
+  if (dx) for (const at of lines(others, 'x')) want.push({ w: (at - fixed.x) * dx, guide: { axis: 'x', at } });
+  if (dy) for (const at of lines(others, 'y')) want.push({ w: (at - fixed.y) * dy, guide: { axis: 'y', at } });
+  const best = want.filter((c) => c.w > 0 && Math.abs(c.w - w) <= NEAR).sort((a, b) => Math.abs(a.w - w) - Math.abs(b.w - w))[0];
+  if (!best) return { box: place(w), guides: [] };
+  const box = place(best.w);
+  // A round size: lines along the edges that moved (the right and lower ones when sized around the middle).
+  const edges: Guide[] = [{ axis: 'x', at: dx < 0 ? box.x : box.x + box.w }, { axis: 'y', at: dy < 0 ? box.y : box.y + box.w }];
+  return { box, guides: best.guide ? [best.guide] : edges };
+}

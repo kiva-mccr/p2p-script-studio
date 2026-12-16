@@ -7,6 +7,7 @@
   import type { Snippet } from 'svelte';
   import IcX from '@lucide/svelte/icons/x';
   import Icon from './Icon.svelte';
+  import PlaceSize from './PlaceSize.svelte';
   import { acts } from '../lib/acts';
   import { frameCell, placeColour, type Cell, type Layout } from '../lib/collage';
   import type { Saved } from '../lib/layouts';
@@ -26,16 +27,6 @@
   const box = $derived(frameCell(cells[at])); // as a box set by hand would be, so H, V and Size start where it shows
   const name = (path: string) => path.split('/').at(-1) ?? path;
   const title = $derived(places[at].map(name).join(' then '));
-  // S M L Full (Kiva 15:51Z): a quarter, a third, half and the whole frame's width.
-  const SIZES: [number, string][] = [[25, 'S'], [33, 'M'], [50, 'L'], [100, 'Full']];
-  // The marker under them: where the size sits along the four buttons (their middles), 5 % at the start.
-  function marker(w: number) {
-    const stops: [number, number][] = [[5, 0], [25, 12.5], [33, 37.5], [50, 62.5], [100, 87.5]];
-    const k = stops.findIndex(([v]) => w <= v);
-    if (k <= 0) return 0;
-    const [v0, p0] = stops[k - 1], [v1, p1] = stops[k];
-    return p0 + ((w - v0) / (v1 - v0)) * (p1 - p0);
-  }
   // A new width keeps the place's middle where it was.
   const sized = (w: number) => freeBox(box.x + box.w / 2 - w / 2, box.y + box.w / 2 - w / 2, w);
   const number = (e: Event) => Number((e.currentTarget as HTMLInputElement).value);
@@ -92,17 +83,7 @@
   </div>
   <div class="col">
     <span class="head">Size</span>
-    <span class="row">
-      <span class="sizes">
-        <span class="segs" role="group" aria-label="Size">
-          {#each SIZES as [w, word] (word)}
-            <button class:on={Math.abs(box.w - w) < 0.5} aria-pressed={Math.abs(box.w - w) < 0.5} title="{w}% of the frame's width" onclick={() => onPlace(at, sized(w))}>{word}</button>
-          {/each}
-        </span>
-        <span class="track"><span class="mark" style:left="{marker(box.w)}%" title="{Math.round(box.w)}%"></span></span>
-      </span>
-      <label><input type="number" min="5" max="100" value={Math.round(box.w)} aria-label="Size, % of the frame's width" onchange={(e) => onPlace(at, sized(number(e)))} />%</label>
-    </span>
+    <PlaceSize w={box.w} onSize={(w) => onPlace(at, sized(w))} />
   </div>
   <div class="col">
     <span class="head">Arrange</span>
@@ -157,12 +138,6 @@
     background: color-mix(in srgb, var(--place) 75%, transparent); color: var(--on-dark); font-size: var(--text-xs); font-weight: 700; line-height: 1; }
   .cell.at { background: var(--spot); color: var(--ink); }
   .cell.lit { outline: 2px solid var(--white); outline-offset: -2px; }
-  .sizes { position: relative; padding-bottom: 8px; }
-  .segs { display: flex; overflow: hidden; border: 1px solid var(--line-strong); border-radius: var(--radius-m); background: var(--white); }
-  .segs button { width: 36px; height: 24px; padding: 0; border: 0; background: none; font-size: var(--text-xs); font-weight: 600; }
-  .segs button.on { background: var(--accent); color: var(--on-dark); }
-  .track { position: absolute; left: 0; right: 0; bottom: 2px; height: 2px; border-radius: var(--radius-s); background: var(--line); }
-  .mark { position: absolute; top: -3px; width: 8px; height: 8px; margin-left: -4px; border-radius: var(--round); background: var(--accent); }
   .layouts { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
   .layout { display: inline-flex; padding: 3px; border: 1px solid var(--line-strong); border-radius: var(--radius-m); background: var(--white); }
   .layout.on { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }

@@ -15,7 +15,9 @@
   import type { ClipEdit } from '../lib/clipedit';
   import type { InsetNow } from '../lib/onscreen';
   import { insetBox, type Box as Place } from '../lib/collage';
-  import { freeBox, isVideo, placeKey, type FreeBox } from '../lib/timeline';
+  import { isVideo, placeKey, type FreeBox } from '../lib/timeline';
+  import type { Grab } from '../lib/boxsnap';
+  import PreviewBoxes from './PreviewBoxes.svelte';
   import type { Outline } from '../lib/insetstack';
   import { playback } from '../lib/speed.svelte';
   import MediaPlayer from './MediaPlayer.svelte';
@@ -24,12 +26,14 @@
   // of the tracks; above the folded drawer's right end; or big (⤢), floating over the script, moved by its bar and
   // resized by its corner, where it was left kept in this browser (one box for wide, one for upright).
   let {
-    insets = [], pointed = null, onBox, paths, edits = {}, boxes, at, ats, next = null, urls, card, placeholder, tag, said = null, title = null, time, total, on, onPlay, upright, docked, drawer, end, big = $bindable(), onClose,
+    insets = [], pointed = null, grabs = [], grabbed = '', onGrab, onPlace, onHover, paths, edits = {}, boxes, at, ats, next = null, urls, card, placeholder, tag, said = null, title = null, time, total, on, onPlay, upright, docked, drawer, end, big = $bindable(), onClose,
   }: {
     paths: string[]; urls: Record<string, string>;
     insets?: InsetNow[]; // AS-22, AS-25: the inset clips of the moment, bottom to top, each in its box over the picture, muted
     pointed?: Outline | null; // AS-29: the place pointed at or picked in the tracks: its box outlined, dashed if not on show now
-    onBox?: (key: string, box: FreeBox) => void; // AS-29b: a place set by hand, dragged here to a new spot
+    // Step 7 (AS-23): the boxes that can be grabbed here (clips on top on show, the picked collage row's places), the one
+    // picked, and what a click, a drag and pointing do (PreviewBoxes.svelte).
+    grabs?: Grab[]; grabbed?: string; onGrab?: (key: string) => void; onPlace?: (key: string, box: FreeBox) => void; onHover?: (key: string) => void;
     edits?: Record<string, ClipEdit | null>; // each video's edit (AS-5)
     boxes?: Place[]; // a collage's places once a layout is picked or one is set by hand (step 3)
     at?: number; // seconds into the shot, for a video: it shows that moment and plays only while `on` (SB-25)
@@ -90,27 +94,10 @@
     save(fitBox(size ? { ...box, w: box.w + dx - dy } : { ...box, x: box.x + dx, y: box.y + dy }, room, ratio, BAR));
   }
 
-  // AS-29b: a place set by hand, outlined, dragged to a new spot in the picture: drawn there while held, written on
-  // letting go (every clip in that place moves with it, Timeline.svelte `placeBox`).
-  let moving = $state<{ key: string; box: FreeBox; x: number; y: number; from: FreeBox; w: number; h: number } | null>(null);
-  function grabBox(e: PointerEvent, o: Outline) {
-    const box = o.place.box, screen = (e.currentTarget as HTMLElement).parentElement;
-    if (!box || !onBox || !screen || e.button !== 0) return;
-    e.stopPropagation();
-    (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
-    const r = screen.getBoundingClientRect();
-    moving = { key: o.key, box, from: box, x: e.clientX, y: e.clientY, w: r.width, h: r.height };
-  }
-  function moveBox(e: PointerEvent) {
-    if (!moving) return;
-    const m = moving;
-    m.box = freeBox(m.from.x + ((e.clientX - m.x) / m.w) * 100, m.from.y + ((e.clientY - m.y) / m.h) * 100, m.from.w);
-  }
-  function dropBox() {
-    const m = moving;
-    moving = null;
-    if (m && (m.box.x !== m.from.x || m.box.y !== m.from.y)) onBox?.(m.key, m.box);
-  }
+  // Step 7: the box being dragged, so the picture in it goes with it (PreviewBoxes.svelte).
+  let dragged = $state<{ key: string; box: FreeBox } | null>(null);
+  const shown = (key: string, b: Place): Place => (dragged?.key === key ? { x: dragged.box.x / 100, y: dragged.box.y / 100, w: dragged.box.w / 100, h: dragged.box.w / 100 } : b);
+  const placed = $derived(boxes?.map((b, i) => shown(`place:${i}`, b)));
 </script>
 
 <svelte:window bind:innerWidth={vw} bind:innerHeight={vh} />
@@ -132,12 +119,12 @@
     </div>
   {/if}
   <div class="screen">
-    <PreviewShot {paths} {edits} {boxes} {urls} {upright} {at} {ats} {next} playing={on} />
+    <PreviewShot {paths} {edits} boxes={placed} {urls} {upright} {at} {ats} {next} playing={on} />
     {#if card}<span class="pcard" class:ph={placeholder} data-hide>{card}</span>{/if}
     <!-- AS-22: after the card (a placeholder's or a row's words), so they show over it as in the video. AS-25: one box for each place in use, bottom to top. One player per clip (keyed by its row and place in the row's line), following the script's clock. -->
     {#each insets as inset (`${inset.clip.id}/${inset.clip.n}/${inset.clip.path}`)}
       {#if urls[inset.clip.path]}
-        {@const b = insetBox(inset.clip.corner, inset.clip.size, inset.clip.box)}
+        {@const b = shown(placeKey(inset.clip), insetBox(inset.clip.corner, inset.clip.size, inset.clip.box))}
         <div class="inset" data-inset={inset.clip.path} style:left="{b.x * 100}%" style:top="{b.y * 100}%" style:width="{b.w * 100}%" style:height="{b.h * 100}%">
           {#if isVideo(inset.clip.path)}
             <MediaPlayer url={urls[inset.clip.path]} edit={inset.edit} follow={!inset.edit} at={inset.at} start={inset.edit ? inset.at : undefined} playing={on} rate={playback.rate} muted />
@@ -149,14 +136,12 @@
     {/each}
     {#if pointed}
       {@const p = pointed.place}
-      {@const b = insetBox(p.corner, p.size, moving?.key === pointed.key ? moving.box : p.box)}
+      {@const b = shown(pointed.key, insetBox(p.corner, p.size, p.box))}
       {@const here = insets.some((i) => (pointed.clip ? `${i.clip.id}/${i.clip.n}` === pointed.clip : placeKey(i.clip) === pointed.key))}
-      <!-- svelte-ignore a11y_no_static_element_interactions -->
-      <span class="outline" class:away={!here} class:movable={!!p.box && !!onBox} data-outline={here ? 'on' : 'away'} data-stack-keeps
-        style:left="{b.x * 100}%" style:top="{b.y * 100}%" style:width="{b.w * 100}%" style:height="{b.h * 100}%"
-        title={p.box && onBox ? 'Drag to move this place' : undefined}
-        onpointerdown={(e) => grabBox(e, pointed)} onpointermove={moveBox} onpointerup={dropBox} onpointercancel={() => (moving = null)}></span>
+      <span class="ring" class:away={!here} data-outline={here ? 'on' : 'away'} data-stack-keeps
+        style:left="{b.x * 100}%" style:top="{b.y * 100}%" style:width="{b.w * 100}%" style:height="{b.h * 100}%"></span>
     {/if}
+    {#if grabs.length && onGrab && onPlace}<PreviewBoxes items={grabs} picked={grabbed} bind:live={dragged} onPick={onGrab} {onPlace} {onHover} />{/if}
     <span class="tag">{tag}</span>
     <!-- SB-23 / SB-26: the row's words, the on-screen text at the top and the dialogue at the foot. Script words, so
          covered by Feedback (data-hide). -->
@@ -191,11 +176,10 @@
   /* AS-22: the inset box, over the picture and under the tag and words; the picture fits inside it on black. */
   .inset { position: absolute; box-sizing: border-box; border: 2px solid var(--white); background: var(--black); overflow: hidden; display: flex; pointer-events: none; }
   /* AS-29: the pointed clip's box, over the pictures; dashed when it isn't on show at this moment. */
-  .outline { position: absolute; box-sizing: border-box; border: 3px solid var(--accent); box-shadow: 0 0 0 2px var(--white); pointer-events: none; }
-  .outline.away { border-style: dashed; }
-  .outline.movable { pointer-events: auto; cursor: move; touch-action: none; }
+  .ring { position: absolute; box-sizing: border-box; border: 3px solid var(--accent); box-shadow: 0 0 0 2px var(--white); pointer-events: none; }
+  .ring.away { border-style: dashed; }
   .inset :global(video), .inset img { width: 100%; height: 100%; object-fit: contain; }
-  .tag { position: absolute; left: 8px; top: 8px; padding: 2px 6px; border-radius: var(--radius-s); background: var(--black-a60); color: var(--white); font-size: var(--text-xs); }
+  .tag { position: absolute; left: 8px; top: 8px; pointer-events: none; padding: 2px 6px; border-radius: var(--radius-s); background: var(--black-a60); color: var(--white); font-size: var(--text-xs); }
   /* SB-23: the caption, in the picture's lower part; at most three lines. Before the word being said is white, it is
      yellow, after it grey; with no heard times every word is white (all "said"). */
   .cap { position: absolute; left: 50%; bottom: 6%; transform: translateX(-50%); width: max-content; max-width: 88%; box-sizing: border-box; margin: 0; padding: 4px 10px; border-radius: var(--radius-m); background: var(--black-a72); color: var(--faint); font-size: clamp(11px, 4cqw, 22px); line-height: 1.35; text-align: center; display: -webkit-box; -webkit-line-clamp: 3; line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; pointer-events: none; }

@@ -505,11 +505,16 @@ Status: a first working version. What it does today:
   or onto another one (its place changes), either end to trim it (no two clips overlap in one line). The lines are
   layers: the top one shows in front, in the preview, the video and the Resolve / Premiere zip; pick a line up and
   drag it higher or lower (or choose it and use ↑ ↓), and "+ Line placed by hand" adds an empty one on top whose box
-  you drag on the preview, so boxes that overlap in the picture each stay reachable on their own line; click it to pick a corner and a size (S, M, L), type a delay, open its Edit window (cut, speed, crop), or let it start over a clip running on. A dragged clip snaps to row starts, where a clip running on ends, the playhead and other insets (Alt drags freely); an inset waits for a clip running on under its row, as the row's own pictures do. It plays without
+  you drag on the preview, so boxes that overlap in the picture each stay reachable on their own line; click it to pick one of nine spots and a size (S, M, L, Full), type a delay, open its Edit window (cut, speed, crop), or let it start over a clip running on. A dragged clip snaps to row starts, where a clip running on ends, the playhead and other insets (Alt drags freely); an inset waits for a clip running on under its row, as the row's own pictures do. It plays without
   its sound, and shows in the preview, the video and the Resolve / Premiere zip (on a track of its own).
 - **Insets together, anywhere:** inset clips in different places show at the same time (one top left, one bottom
-  right), and clips one after another in the same place take turns there. In an inset's panel, the frame in small
-  puts its box anywhere: drag it, or drag its corner to size it; the corners and S, M, L stay one click away.
+  right), and clips one after another in the same place take turns there. Drag a clip on top's box, or a collage
+  place (numbered and coloured, "1 · river.mp4"), on the preview to put it anywhere; click one to pick it (its panel
+  opens) and size it by a corner (the opposite corner stays) or the dot in its middle (it grows or shrinks around the
+  middle). Boxes snap to a quarter, a third, half, two thirds, three quarters and the whole frame, to the edges, the
+  margin, thirds, the middle and each other, with a yellow line; hold Alt to place exactly. Fit its turn fills the gap
+  until the next clip in its place, across rows, unless the clip stops at its row's end (with no next clip, it
+  ends with its row).
 - **Playback speed:** the timeline bar's View button opens a Speed slider that stops at 0.25×, 0.5×, 0.75×, 1×, 1.25×, 1.5×, 2×, 3×
   and 4×; double-click the value to type any speed from 0.25 to 4. Everything that plays follows it: takes (the
   voice keeps its pitch), rows with no take, the lit words, the playhead and the preview's video clips. Away from 1×, a small

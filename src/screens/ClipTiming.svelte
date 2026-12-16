@@ -15,8 +15,8 @@
   const SPEEDS = [0.25, 0.5, 0.75, 1, 1.25, 1.5, 2, 3, 4];
   const speed = $derived(raw && edit ? roundSpeed(speedOf({ ...edit, slot: clip.seconds + clip.cut }, raw)) : edit?.speed ?? 1);
   const speeds = $derived(SPEEDS.includes(speed) ? SPEEDS : [...SPEEDS, speed].sort((a, b) => a - b));
-  const atEnd = $derived(clip.turnEnd !== undefined && Math.abs(clip.start + clip.seconds - clip.turnEnd) < 0.01);
-  const note = $derived(by === 'fit' ? `Ends ${atEnd ? `at row ${number}’s end` : 'where the next clip in its place starts'}: ${secs(clip.seconds)}${clip.video ? ` at ${speed}×` : ''}`
+  const ends = $derived(clip.turnBy === 'row' ? `at row ${number}’s end` : clip.turnBy === 'next' ? 'where the next clip in its place starts' : 'at the script’s end');
+  const note = $derived(by === 'fit' ? `Ends ${ends}: ${secs(clip.seconds)}${clip.video ? ` at ${speed}×` : ''}`
     : by === 'length' ? `Lasts exactly this long${clip.video ? ` (${speed}×)` : ''}` : `Its own length at this speed: ${secs(clip.seconds)}`);
   const seconds = (e: Event) => Number((e.currentTarget as HTMLInputElement).value);
 </script>

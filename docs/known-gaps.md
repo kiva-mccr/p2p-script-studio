@@ -492,3 +492,7 @@ drive (SMB) rather than OneDrive: where a line says "real OneDrive", read "the r
   panel open over a window.
 - KP-43 (2026-12-15): Ctrl+Z straight after a take shows was seen to undo it only with slow reads simulated in test
   Chromium; unseen on the real shared drive in Edge on Windows.
+- Preview drag and handles (AS-30d, 2026-12-16): clips on top and collage places dragged, picked, sized by corner and
+  middle handles and snapped, seen only in test Chromium with a mouse at 1280 and 1440 wide. Unseen: Edge on Windows, a
+  touch screen or pen, a high-DPI screen, and the small docked preview (its handles are tiny). Resolve / Premiere
+  placing a box at S/M/L/Full is unchanged code (a box set by hand), not opened in either.
