@@ -42,7 +42,7 @@
   import { outside } from '../lib/outside';
 
   type Mode = 'write' | 'review' | 'history' | 'assets';
-  let { folder, root, title, branch = '', reviewed = null, elsewhere = false, ready, locked = false, outThere = null, mode, writeCount = 0, reviewCount = 0, loose, missingCount, filesChecked = true, going = '', voiceText, voiceWpm, play, editors, seen = [], folding = '', reviewStatus, stateAge = null, heldCount = 0, status, problem = '', onAllow, onLoose, onMode, onStatus, onFind, onPrompt, onCredits, onPlugins, onExport, onShare, onPlay, nextVersion, backMenu, closed = '' }: {
+  let { folder, root, title, branch = '', reviewed = null, elsewhere = false, ready, locked = false, outThere = null, mode, writeCount = 0, reviewCount = 0, loose, missingCount, filesChecked = true, going = '', voiceText, voiceWpm, play, editors, seen = [], folding = '', reviewStatus, stateAge = null, heldCount = 0, status, problem = '', onAllow, onLoose, onMode, onStatus, onFind, onPrompt, onCredits, onPlugins, onExport, onShare, onPlay, nextVersion, backMenu, closed = '', onQuick = () => {} }: {
     folder: string; root?: FileSystemDirectoryHandle; title: string; branch?: string; reviewed?: Reviewed | null; elsewhere?: boolean; ready: boolean; mode: Mode;
     locked?: boolean; // this branch is the published one (YT-1c): no Send for review, no Credits
     outThere?: { on: string; name: string; named: boolean } | null; // another branch is the published one: the pill names it
@@ -64,6 +64,7 @@
     nextVersion: (series: 'r' | 'ap') => Promise<{ name: string; still: boolean }>; // what Send for review or Approve makes (RV-9, #240)
     backMenu: Snippet<[() => void]>; // Send back's menu (#248, SendBack.svelte), given a way to close it
     closed?: Turn | ''; // the tab the script's step closes (RF-1, lib/turns.ts): drawn locked, a click shows the cue
+    onQuick?: () => void; // the cue's "Make a quick fix" (RF-1b): Write opened for a typo while in review
   } = $props();
 
   const statusText = { saved: 'Saved', waiting: 'Editing…', saving: 'Saving…', failed: SAVE_FAILED, conflict: 'Not saved',
@@ -223,6 +224,7 @@
           {#if closed === 'write'}
             <p>Write is closed while this is in review, so the version reviewed stays the version.</p>
             <p><b>Send back to writer</b> to keep writing.</p>
+            <p>Just a typo? <button class="quickfix" onclick={() => ((menu = ''), onQuick())}>Make a quick fix</button></p>
           {:else}
             <p>Review opens once this is sent for review, so the reviewers read a version that holds still.</p>
             <p><b>Send for review</b> when it is ready.</p>
@@ -382,6 +384,7 @@
   .cue p { margin: 0; }
   .modes .cue button { min-height: 36px; padding: 0 12px; border: 1px solid var(--line-strong); background: var(--ground); color: var(--ink); font-size: var(--text-m); } /* inside the tabs' box: not a tab */
   .modes .cue button:hover { border-color: var(--accent); }
+  .modes .cue .quickfix { min-height: 0; padding: 0; border: 0; background: none; color: var(--accent); text-decoration: underline; }
   .pulse { animation: pulse 1.2s ease 2; }
   @keyframes pulse { from { box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 55%, transparent); } to { box-shadow: 0 0 0 10px transparent; } }
   @media (prefers-reduced-motion: reduce) { .pulse { animation: none; outline: 2px solid var(--accent); } }

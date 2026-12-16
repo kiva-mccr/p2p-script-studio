@@ -4,7 +4,11 @@ Write and Review take turns (RF-1, issue #782, the user's pick A, mock-up https:
 `closedTab` says which tab the script's step closes. The Editor keeps you off it; the Header draws it locked, and a
 click on it shows the cue (screens/Header.md).
 
-- **Used by:** `screens/Editor.svelte`. **Tests:** `tests/unit/turns.test.ts`, `tests/e2e/turns.spec.ts`.
+Quick fix (RF-1b): the cue's "Just a typo? Make a quick fix" opens Write while in review, with an amber bar and Done.
+History titles an edit saved while in review "Quick fix during review: …" (`duringReview`, from the texts' status),
+and Review tags the rows changed since this round's send "Changed during review".
+
+- **Used by:** `screens/Editor.svelte`, `screens/History.svelte`. **Tests:** `tests/unit/turns.test.ts`, `tests/e2e/turns.spec.ts`.
 
 ## Rules and pitfalls
 
@@ -15,3 +19,6 @@ click on it shows the cue (screens/Header.md).
   text, which is in review. A spec about the turns sets it to 1 first.
 - Until the script is read its status is unknown: the Editor closes nothing then, or a shared link to Review would be
   sent to Write before the status came in.
+- A quick fix writes nothing new in the format: its saves are plain edits, and History knows them by both texts
+  being in review. Only where the tabs take turns (`turnsOn`): the examples' History has edits made in review.
+- The fix ends on Done, on leaving Write, or when the status changes (the Editor's effect); then Write closes again.

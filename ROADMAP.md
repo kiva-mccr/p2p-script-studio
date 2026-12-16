@@ -3959,12 +3959,14 @@ KP-47 to KP-51 in Known problems.
   History's versions wrote them (issue #787). lib/undoes.ts, screens/SuggestPast.svelte.
 - [ ] **CM-9** Identical comments (same person, cell, words and text) shown as one card that resolves together
   (issue #778, after finding why they were written).
-- [ ] **RF-1** Write and Review take turns: the tab for the wrong step is locked, a click points at the step's
+- [x] **RF-1** Write and Review take turns: the tab for the wrong step is locked, a click points at the step's
   button, and a Quick fix way in (issue #782). Mock-up https://claude.ai/artifact/Vns17jX9rXaM8H7kEFYwRG (pick A).
   - [x] **RF-1a** Done 2026-12-16: in review Write is locked, a draft has Review locked (approved and published lock
     neither; the try-it examples never, the user's pick); a click on the locked tab shows why with the step's button,
     which pulses; a send or send back moves you to the open tab. lib/turns.ts.
-  - [ ] **RF-1b** Quick fix: into Write during review for a typo, marked in History and for the reviewers.
+  - [x] **RF-1b** Done 2026-12-16: Quick fix. The cue's "Just a typo? Make a quick fix" opens Write while in review
+    with an amber bar and Done; History titles those saves "Quick fix during review: …", and Review tags the rows
+    changed since the send "Changed during review".
 - [x] **WK-2** Done 2026-12-16: the wiki page's tools take less room (issue #776; the user's pick B, mock-up
   https://claude.ai/artifact/R7agc9hYTQtae97RNFznUu). One Add dropdown by the page's title (Choose a file…, Reuse a
   file…, Build a calculator…), and Versions in the line under the title; the row of four buttons is gone.
