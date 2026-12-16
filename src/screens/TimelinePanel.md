@@ -38,3 +38,4 @@ placeholder, its seconds and words (`AfterEditor.svelte`) and ✕ Remove. Split 
   line stays one line: nothing new takes room in the panel (Kiva: the timeline is tall enough).
 - AS-22: a row's inset clips are the inset track's, so the panel's picture list leaves them out.
 - AS-27: the clip-longer-than-the-row choice is `RunOn.svelte`, shared with a clip on top's panel (InsetPanel).
+- AS-28: under Cut on a word, Cut at a time (`TimeCuts.svelte`) for the same pictures: the sequence's `block.shots`, or in a collage the place with turns (`block.places`).

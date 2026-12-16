@@ -1965,8 +1965,10 @@ Fixes with no new look (UX-3, 5, 6, 8, 9) need no board.
     that lasts past its row's end gets the row clip's choice, in the same words and the same buttons (`RunOn.svelte`):
     "Run on under the next row" (its default, as since AS-22) or "Stop at the row’s end" (` stops` on its `inset`
     part: cut at the row's end in the preview, the MP4 and Resolve / Premiere alike).
-  - [ ] **AS-28** Cuts at a time for a row's own sequence: a draggable time marker beside the cut-on-a-word markers
-    (unification step 2, Kiva's go 2026-12-16; Kiva 2026-12-14: "sequence via a duration marker as well as words").
+  - [x] **AS-28** Cuts at a time for a row's own sequence (unification step 2, Kiva's go 2026-12-16; Kiva 2026-12-14:
+    "sequence via a duration marker as well as words"): under Cut on a word, Cut at a time is a bar of the row's
+    pictures with a line where each starts; drag a line (or ← →) to cut there at a time, Delete takes it off. Written
+    among the words, `cuts at "water" 4.5 s`; a time cut needs no take or word timings.
   - [ ] **AS-29** Handier stacked insets (Kiva 2026-12-16: "any quality of life changes we could make?"; mock-up
     https://claude.ai/artifact/RsbhotP5jsD5AiF1YcTJVd): opens after a short pause with a click picking at once, a Pin,
     dragging a clip to another line to change its place, trimming its left end. Cards waiting on Kiva.

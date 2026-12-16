@@ -52,7 +52,7 @@ history is in git (`git log -- .claude/status.md`).
 - AS-26 is done (the user picked way A, 2026-12-16, PR 794 after a fresh-eyes review): the inset clips as strips on
   the Pictures track that open upward into a line per place (screens/InsetStack.svelte, lib/insetstack.ts).
 - Unification (the user's go for steps 1 and 2, 2026-12-16): AS-27 is done (a clip on top runs on or stops, the row
-  clip's choice and words, `RunOn.svelte`); AS-28 (cuts at a time in a row's sequence) next. AS-29 (handier stacked
+  clip's choice and words, `RunOn.svelte`); AS-28 is done (cuts at a time in a row's sequence, `TimeCuts.svelte`). AS-29 (handier stacked
   insets) waits on the user's cards.
 - AS-22 is done (an inset track of clips, picture-in-picture, the user's picks 2026-12-14: its own track, four corners
   and S / M / L, sound off). AS-23 (drag the box freely) waits to be ranked.

@@ -162,7 +162,7 @@ by commas:
 | `collage` | all the pictures at once, side by side, for the whole row (`sequence`, the default, is not written) |
 | `without assets/old.png` | leave this picture out (one part per picture) |
 | `same place assets/b.mp4` | in a collage, this picture shares the place of the picture before it in Files (the one before it that is not left out with `without`) and plays after it there, while the other places stay (one part per picture; a few in a row make a sequence in one place). They share the row's time equally, or cut on the `cuts at` words when theirs is the only such place |
-| `cuts at "water" "carbon"` | the second picture starts on the word "water", the third on "carbon" (timed from the take). A word said more than once is followed by the words that tell it apart: `cuts at "the sea"` cuts on the "the" just before "sea" |
+| `cuts at "water" "carbon"` | the second picture starts on the word "water", the third on "carbon" (timed from the take). A word said more than once is followed by the words that tell it apart: `cuts at "the sea"` cuts on the "the" just before "sea". A cut can also be a time, unquoted, in seconds from the row's start (AS-28): `cuts at "water" 4.5 s`; words and times together start the pictures in time order |
 | `clip runs` | the row's last picture is a video longer than the row: it runs on under the next row while the voice-over carries on, and the next row's pictures start when it ends (SB-20). By default (never written) it stops at the row's end (SB-29; before that, running on was the default) |
 | `clip waits` | that video makes the row wait for it, in silence, until it ends |
 | `clip stops` | the default, written by older versions of the app: read, never written |

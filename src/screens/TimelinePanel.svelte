@@ -8,7 +8,7 @@
   import { addAsset } from '../lib/folder';
   import { usable } from '../lib/usable';
   import { markTimelineOnly, withLine, type Row } from '../lib/script';
-  import { changeChoices, cutPlace, cutPositions, cutWords, dialogueWords, editedClip, heardWords, isVideo, overrun, paceWarning, pictureFiles, picks, readChoices, rowPlaces, secs, STILL, type After, type Clip, type TimeBlock } from '../lib/timeline';
+  import { changeChoices, cutPlace, cutPositions, cutWords, dialogueWords, moveCut, editedClip, heardWords, isVideo, overrun, paceWarning, pictureFiles, picks, readChoices, rowPlaces, secs, STILL, type After, type Clip, type TimeBlock } from '../lib/timeline';
   import IcWarn from '@lucide/svelte/icons/triangle-alert';
   import { clipSeconds } from '../lib/cliplength.svelte';
   import { countWords, speaking } from '../lib/readtime.svelte';
@@ -17,6 +17,7 @@
   import CollageArrange from './CollageArrange.svelte';
   import PlaceLine from './PlaceLine.svelte';
   import RunOn from './RunOn.svelte';
+  import TimeCuts from './TimeCuts.svelte';
   import { movePicture, orderPictures, sameAfter, swapPlaces } from '../lib/collage';
 
   // The panel under the timeline's tracks (SB-1) for the block picked: a row's pictures, Sequence or Collage, its cuts
@@ -65,6 +66,9 @@
     const c = readChoices(row.timeline);
     const on = cutPositions(words, c.cuts);
     let next = on.includes(at) ? on.filter((i) => i !== at) : [...on, at];
+    // Cuts at a time (AS-28) count too: past the room, the latest of them go first.
+    const times = [...(c.at ?? [])];
+    while (next.length + times.length > room && times.length) times.pop();
     // More cuts than there is room for (always one; more when pictures were left out or linked since, AS-12): the
     // nearest go, never the word just clicked.
     while (next.length > room && next.length > 1) {
@@ -72,8 +76,15 @@
       next = next.filter((i) => i !== near);
     }
     next.sort((a, b) => a - b);
-    onTimeline(row.id, changeChoices(row, (x) => (x.cuts = cutWords(words, next))));
+    onTimeline(row.id, changeChoices(row, (x) => ((x.cuts = cutWords(words, next)), (x.at = times.length ? times : undefined))));
   }
+  // AS-28: a line in the bar of a row's sequence dragged to `to` (a cut at a time), or a cut at a time taken off.
+  function timeCut(row: Row, starts: number[], k: number, to: number) {
+    const next = moveCut(readChoices(row.timeline), dialogueWords(row.dialogue), starts, k, to);
+    onTimeline(row.id, changeChoices(row, (x) => ((x.cuts = next.cuts), (x.at = next.at))));
+  }
+  const dropTimeCut = (row: Row, t: number) =>
+    onTimeline(row.id, changeChoices(row, (x) => { const at = (x.at ?? []).filter((y) => Math.abs(y - t) >= 0.001); x.at = at.length ? at : undefined; }));
   let quiet = $state(-1); // the word just clicked: no "a cut would go here" line until the pointer leaves it
 
   // A picture left out of a collage leaves the others' places as they were (KP-14): places are counted over the shown
@@ -187,6 +198,15 @@
         <span class="help">{turn.length} pictures{c.collage ? ' in one place' : ''}: up to {turn.length - 1} cuts. Each starts the next picture just before its word; without them they share the time equally.</span>
         <span class="timed">{timedBy(selRow)}</span>
       </div>
+      {@const turnShots = c.collage ? block.places.find((p) => p[0]?.path === turn[0] && p.length === turn.length) : block.shots}
+      {#if turnShots && turnShots.length > 1}
+        {@const starts = turnShots.map((s) => s.start)}
+        <div class="line" role="group" aria-label="Cut at a time">
+          <span class="muted">Cut at a time:</span>
+          <TimeCuts shots={turnShots} seconds={block.seconds} at={c.at ?? []} {first} onMove={(k, to) => timeCut(selRow, starts, k, to)} onDrop={(t) => dropTimeCut(selRow, t)} />
+          <span class="help">Drag a line, or pick it and press ← →, to start the next picture at a time instead. A cut at a time has a dot; Delete takes it off.</span>
+        </div>
+      {/if}
     {/if}
     {#if long}
       <div class="line" role="group" aria-label="The clip is longer than the row">
