@@ -3587,6 +3587,11 @@ Found by a code audit (2026-12-12, PRs 666 to 697 read against their notes; noth
   in. The rest of #780 ("where you are" and how comments are carried need untangling) waits for a plan.
 - [ ] **KP-51** (seen 2026-12-16 while checking #790, not built) On History's timeline, with a pill picked, the
   working line's "committed" tag sits over its " · in review" label.
+- [x] **KP-52** Done 2026-12-16 (issue #779; the user: the picture comes out "Blank"): Feedback's picture of the side
+  panel. A scrolled panel was pictured at its top, not where it was scrolled to; what is scrolled out of view is now
+  left out of the copy (which also keeps a panel's pasted screenshots out of it). A picture with words in it that
+  comes out one flat colour is drawn again once, then refused ("couldn't be made"). The blank itself was never seen
+  in Chromium here: whether Edge on Windows now draws it is unverified.
 - [x] **KP-44** Done 2026-12-14 (the user's report: the timeline's View "gets longer on cuts and flickers back"; their
   pick A): "Loading videos for smooth playing" showed while any clip was being copied into memory, and a copy from this
   computer takes about 13 ms, so at each cut it flashed in beside View for a frame and View, zoom and Fold jumped left

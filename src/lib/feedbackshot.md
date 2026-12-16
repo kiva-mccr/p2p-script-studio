@@ -27,6 +27,12 @@ covered, and not), with an orange outline, from the page itself (modern-screensh
   top, and the picture is cut at the window's height (the user's pick, 2026-12-10). Drawing all of the 240-row script
   took 7.4 s (17.5 s slowed 4×) and was taller than a canvas allows. A row cut by the window's top shows from its own
   top, and something drawn outside a parent that is left out (a menu placed absolutely) is left out with it.
+- What is scrolled out of a box that scrolls (the comments beside the script) is left out too, the same way, so a
+  scrolled panel is pictured where it was scrolled to; the copy kept its top (issue #779). modern-screenshot's own
+  `restoreScrollPosition` showed the right place but still copied every pasted screenshot in the panel: not used.
+- Edge on Windows drew the comments panel blank (issue #779; not seen in Chromium here). A picture of a part with
+  words that comes out one flat colour is drawn again once after 0.3 s, then fails ("couldn't be made") rather than
+  attach a blank picture. Edge's own cause is unverified (docs/known-gaps.md).
 - A web link can't carry a picture, so Feedback copies it to the clipboard for the person to paste into the issue.
 - "feedback: picture" (AR-10) times each of the two pictures (`covered` true or false) from the pick until made. On the
   240-row script (`npm run speed:rest`, AR-10a): a row 0.28 s (0.8 s slowed 4×, was 1.2 s), the page beside the script

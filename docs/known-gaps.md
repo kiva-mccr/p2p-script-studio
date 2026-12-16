@@ -282,6 +282,9 @@ drive (SMB) rather than OneDrive: where a line says "real OneDrive", read "the r
 - Feedback's picture (AR-10a): a part taller than the window drawn only where it shows, and one copy for both
   pictures, were seen only in test Chromium on the made-up 240-row script; Edge on Windows and a real script are unseen.
 - Drawing on Feedback's picture (AP-78) was tried with a mouse in Chromium on Linux only: not with a touchpad, a pen or in Edge on Windows.
+- Feedback's picture of the comments beside the script (issue #779) came out blank in Edge on Windows; never blank in
+  Chromium here. Now a scrolled panel is pictured where it is scrolled to, and a blank picture is drawn again once,
+  then refused. Whether Edge now draws it is unseen.
 - The timeline preview's first cut (AR-10l): measured only in test Chromium with software WebGL, where starting Pixi
   slows the photo's decoding beside it; on a real graphics card both are likely quicker. The renderer started ahead
   in a quiet moment was seen only with a 1.5 s pause per tour step added by hand (the speed run clicks too fast for one).
