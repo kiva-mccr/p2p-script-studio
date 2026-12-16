@@ -97,3 +97,43 @@ test('a quick copy never flashes "Loading videos" in, so View stays put (KP-44)'
   const seen = await page.evaluate(() => (window as unknown as { seen: string[] }).seen);
   expect(seen).not.toContain('keeping');
 });
+
+// KP-44 part B (Kiva: "actually both", 2026-12-14): a slow copy (the shared drive) still says so, on the left beside
+// the length, so View, zoom and Fold stay where they are.
+test('a slow copy says "Loading videos" beside the length, and View stays put (KP-44 B)', async ({ page }) => {
+  const clip = await webm(page, 600);
+  // Every file's bytes come 1.5 s late, as from a slow drive.
+  await page.addInitScript(() => {
+    const stream = Blob.prototype.stream;
+    Blob.prototype.stream = function (this: Blob) {
+      const real = stream.call(this).getReader();
+      let first = true;
+      return new ReadableStream({
+        async pull(c) {
+          if (first) (first = false), await new Promise((r) => setTimeout(r, 1500));
+          const { done, value } = await real.read();
+          if (done) c.close();
+          else c.enqueue(value);
+        },
+      });
+    } as typeof stream;
+  });
+  await setUp(page, '#/Episode%2003', { 'Episode 03/script.md': script, 'Episode 03/assets/clip.webm': clip });
+  const t = timeline(page);
+  const view = t.getByRole('button', { name: /^View/ });
+  await expect(view).toBeVisible();
+  const status = t.getByRole('status').filter({ hasText: 'Loading videos for smooth playing, 1 of 1' });
+  await expect(status).toBeAttached();
+  const shown = t.locator('.keeping');
+  await expect(shown).toBeVisible();
+  const at = (await view.boundingBox())!.x;
+  // Beside the length, left of zoom and View.
+  const len = (await t.locator('.sum').boundingBox())!;
+  const box = (await shown.boundingBox())!;
+  expect(box.x).toBeGreaterThan(len.x + len.width);
+  expect(box.x + box.width).toBeLessThan((await t.getByRole('group', { name: 'Zoom' }).boundingBox())!.x);
+  await expect.poll(() => keptCount(page), { timeout: 15000 }).toBe('1');
+  await expect(shown).toHaveCount(0);
+  await expect(status).toHaveCount(0);
+  expect((await view.boundingBox())!.x).toBe(at);
+});

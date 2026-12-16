@@ -3608,6 +3608,8 @@ Found by a code audit (2026-12-12, PRs 666 to 697 read against their notes; noth
   pick A): "Loading videos for smooth playing" showed while any clip was being copied into memory, and a copy from this
   computer takes about 13 ms, so at each cut it flashed in beside View for a frame and View, zoom and Fold jumped left
   and back. It now shows only after half a second of copying and stays at least a second (lib/patience.ts).
+  Part B (the user's "actually both", picked again 2026-12-16): the status moved to the left, beside the length, so a
+  slow copy (the shared drive) still says so and View, zoom and Fold stay put.
 
 ### Improvement ideas (overnight survey, 2026-12-12; the user: "check for any opportunities to better the UX/UI, functionality, speed"; unranked, nothing built)
 

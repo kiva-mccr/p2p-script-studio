@@ -13,6 +13,10 @@ a waveform (a dashed "no take" bar for read time). A click picks a block: its ro
 
 ## Rules and pitfalls
 
+- "Loading videos for smooth playing" sits inside the bar's button, beside the length (KP-44 B), so View, zoom and
+  Fold never move when it comes and goes. A status inside a button isn't read out, so the words are said from a
+  hidden `role="status"` beside the button, and the shown one is `aria-hidden`.
+
 - RL-3 (2026-12-11, nothing on screen changed): this file is the drawer, its bar, the pictures and waveforms, and the
   preview's two places. The open drawer's tracks are `TimelineTracks.svelte`, the strip `TimelineStrip.svelte`; the
   playhead (`lib/playhead.svelte.ts`), the tracks' scroll and follow (`lib/timelinescroll.svelte.ts`) and what the
