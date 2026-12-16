@@ -104,6 +104,7 @@
   function edited(i: number, edit: ClipEdit) {
     editing = null;
     replace.done = null;
+    replace.cancel();
     const next = withEdit(files[i], edit);
     if (next !== files[i]) onChange(files.map((l, j) => (j === i ? next : l)));
   }
@@ -112,7 +113,7 @@
   // edit, credit and timing kept; the Edit window opens again on it with a note (Undo, the other rows using the old file).
   let replacePicker = $state<HTMLInputElement>();
   let swapping = $state(false); // Reuse a file open for Replace
-  const replace = new Replacer({ files: () => files, whole: () => whole, rows: sharedRows(), dir: () => dir,
+  const replace = new Replacer({ files: () => files, whole: () => whole, editing: () => editing, rows: sharedRows(), dir: () => dir,
     onChange: (f, l) => onChange(f, l), onNotice: (m) => onNotice(m),
     shown: async (path, file) => void (made.has(path) || keep(path, await makePreview(file, path, thumbKey(dir.name, path)), file.size)) });
   function replaceFrom(i: number, way: 'choose' | 'reuse', edit: ClipEdit) {
@@ -643,7 +644,7 @@
   <input type="file" multiple hidden bind:this={picker} onchange={picked} />
   <input type="file" accept="image/*" hidden bind:this={replacePicker} data-replace-picker
     onchange={() => { const file = replacePicker?.files?.[0]; if (replacePicker) replacePicker.value = ''; void replace.chosen(file); }} />
-  {#if swapping}<SharedFiles {root} {here} {dir} {row} one onAdd={(added) => ((swapping = false), void replace.reused(added))} onClose={() => ((swapping = false), replace.cancel())} />{/if}
+  {#if swapping}<SharedFiles {root} {here} {dir} {row} one onAdd={(added) => ((swapping = false), void replace.reused(added))} onClose={() => (swapping = false)} />{/if}
   {#if browsing}<SharedFiles {root} {here} {dir} {row} addAs={whole ? asNow : undefined} onAdd={addShared} onClose={() => (browsing = false)} />{/if}
 </div>
 
