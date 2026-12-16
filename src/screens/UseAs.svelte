@@ -11,9 +11,11 @@
   // for (`path`), when the menu is a row's and holds several pictures' ways.
   let { what, ways, onSwap }: { what: string; ways: (Way & { path?: string })[]; onSwap: (to: SwapTo, path?: string) => void } = $props();
   const name = (path: string) => path.split('/').at(-1) ?? path;
+  // Two pictures of one name in different folders are told apart by their whole path.
+  const clash = $derived(new Set([...new Set(ways.map((w) => w.path ?? ''))].map(name).filter((n, i, all) => n && all.indexOf(n) !== i)));
 </script>
 
 {#if ways.length}
   <AddMenu small label="Use as" icon={IcSwap} {what} head="What it plays as: the row’s pictures or a clip on top. Where it shows stays put."
-    ways={ways.map((w) => ({ name: w.path ? `${name(w.path)}: ${w.name}` : w.name, icon: IcSwap, run: () => onSwap(w.to, w.path) }))} />
+    ways={ways.map((w) => ({ name: w.name, of: w.path && (clash.has(name(w.path)) ? w.path : name(w.path)), icon: IcSwap, run: () => onSwap(w.to, w.path) }))} />
 {/if}

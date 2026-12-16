@@ -24,3 +24,10 @@ a clip can become; `swapped`: the row's Files and Timeline line after one swap; 
   of which place turns drops the cuts, which would otherwise land on another place.
 - A clip on top whose file another clip on top uses can't come into the row (it would show as a picture and stay on
   top): no ways for it. A clip on top that ran past its row ends with the row; `said` says so.
+- Fresh-eyes review (PR 822): a row with no words keeps its length (`lasts`) when a swap changes its pictures, or
+  a silent row's only picture going on top would take the row (and the clip) with it; a turn partly under a run-on
+  keeps only what showed; cuts no place used are dropped when a place starts to turn; `clip runs`/`waits` goes back
+  to `stops` when another picture becomes the last; a clip going on top takes its box, else the first free small
+  corner where no clip on top of its row plays then; a clip on top with no Files line has no ways.
+- The menus name places by number, never a file: a file's name is in Feedback's pictures only inside `data-hide`
+  (AddMenu's `of`).

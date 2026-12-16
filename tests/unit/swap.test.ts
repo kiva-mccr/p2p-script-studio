@@ -16,9 +16,9 @@ Timeline: ${timeline}
 `;
 const clip = () => 6;
 // The row after a swap, and its block (6 s long) before it.
-function swap(text: string, who: Swapping, to: SwapTo) {
+function swap(text: string, who: Swapping, to: SwapTo, take = true) {
   const script = parseScript(text), r = rows(script)[0];
-  const b = layout(script, () => ({ seconds: 6, take: true }), clip).blocks[0] as TimeBlock & { kind: 'row' };
+  const b = layout(script, () => ({ seconds: 6, take }), clip).blocks[0] as TimeBlock & { kind: 'row' };
   const out = swapped(r, b, who, to)!;
   const after: Row = { ...r, files: out.files, timeline: out.line };
   const c = readChoices(after.timeline);
@@ -30,9 +30,9 @@ const COLLAGE = row(['assets/river.mp4', 'assets/clouds.mp4', 'assets/map.png', 
 describe('swapping a clip between the collage and on top', () => {
   it('offers what the clip can become', () => {
     const r = rows(parseScript(COLLAGE))[0];
-    expect(swapWays(r, { top: 0 }).map((w) => w.name)).toEqual(['Its own place in the collage', 'Joined to place 1 · river.mp4', 'Joined to place 2 · map.png']);
-    expect(swapWays(r, { path: 'assets/river.mp4' }).map((w) => w.name)).toEqual(['Its own place in the collage', 'Joined to place 2 · map.png', 'A clip on top', 'The whole place 1 on top (2 clips)']);
-    expect(swapWays(r, { path: 'assets/map.png' }).map((w) => w.name)).toEqual(['Joined to place 1 · river.mp4', 'A clip on top']);
+    expect(swapWays(r, { top: 0 }).map((w) => w.name)).toEqual(['Its own place in the collage', 'Joined to place 1', 'Joined to place 2']);
+    expect(swapWays(r, { path: 'assets/river.mp4' }).map((w) => w.name)).toEqual(['Its own place in the collage', 'Joined to place 2', 'A clip on top', 'The whole place 1 on top (2 clips)']);
+    expect(swapWays(r, { path: 'assets/map.png' }).map((w) => w.name)).toEqual(['Joined to place 1', 'A clip on top']);
   });
 
   it('a clip on top becomes its own place where it showed; the others keep theirs', () => {
@@ -86,5 +86,30 @@ describe('swapping a clip between the collage and on top', () => {
   it('says when a clip on top that ran on is cut at its row’s end', () => {
     const { out } = swap(row(['assets/a.png', 'assets/sun.mp4 (timeline)'], 'inset assets/sun.mp4 from 2 s for 9 s'), { top: 0 }, { kind: 'own' });
     expect(out.said).toMatch(/ends with the row/);
+  });
+
+  it('a silent row keeps its length when its picture goes on top', () => {
+    const { c } = swap(row(['assets/a.png'], '').replace('One two three four five six.', ''), { path: 'assets/a.png' }, { kind: 'top' }, false);
+    expect(c.lasts).toBeGreaterThan(0);
+  });
+
+  it('cuts no place used are dropped when a place starts to turn', () => {
+    const { c } = swap(row(['assets/a.png', 'assets/b.png', 'assets/c.png', 'assets/d.png'], 'collage, same place assets/b.png, same place assets/d.png, cuts at "three"'), { path: 'assets/d.png' }, { kind: 'top' });
+    expect(c.cuts).toEqual([]);
+  });
+
+  it('a clip that ran on stops when another picture becomes the last', () => {
+    const { c, out } = swap(row(['assets/a.mp4', 'assets/b.mp4'], 'clip runs'), { path: 'assets/b.mp4' }, { kind: 'top' });
+    expect(c.clip).toBe('stops');
+    expect(out.said).toMatch(/no longer runs on/);
+  });
+
+  it('a clip going on top takes a free corner when its spot is taken then', () => {
+    const { c } = swap(row(['assets/a.png', 'assets/b.png', 'assets/x.mp4 (timeline)'], 'inset assets/x.mp4 for 6 s top right small'), { path: 'assets/b.png' }, { kind: 'top' });
+    expect(c.insets.at(-1)).toMatchObject({ path: 'assets/b.png', corner: 'top left', size: 'small' });
+  });
+
+  it('a clip on top with no Files line can’t be swapped', () => {
+    expect(swapWays(rows(parseScript(row(['assets/a.png'], 'inset assets/x.mp4 from 1 s')))[0], { top: 0 })).toEqual([]);
   });
 });

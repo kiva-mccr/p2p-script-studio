@@ -15,3 +15,4 @@ part so other places can use it (an idea on ROADMAP.md, not built).
 - Esc closes only the menu, through a `keys` layer while it is open (lib/keys.md).
 - The button's name for a screen reader is the label and what it is for (`what`): "Add Drone shot (to find)".
 - Its actions are also in the item's right-click list (lib/acts.md): the menu is the button's, not a second list.
+- A way's `of` (AS-31a): the file it is for, shown before its name inside `data-hide` (Feedback's pictures). Ways are keyed by place in the list, so two with one name never clash.

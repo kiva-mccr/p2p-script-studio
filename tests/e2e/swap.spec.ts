@@ -55,7 +55,7 @@ test('a row’s only picture goes on top small in the top right, from the row pa
   const t = timeline(page);
   await t.getByRole('button', { name: /^Row 1 · / }).click();
   await t.getByRole('button', { name: 'Use as a picture of row 1' }).click();
-  await page.getByRole('menuitem', { name: 'sun.svg: A clip on top' }).click();
+  await page.getByRole('menuitem', { name: /sun\.svg\s*:\s*A clip on top/ }).click();
   await script(page).toMatch(/Timeline: place on top right small: assets\/sun\.svg for [\d.]+ s stops/);
   // Ctrl+Z puts it back: one step.
   await page.keyboard.press('Control+z');

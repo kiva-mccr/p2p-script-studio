@@ -1,6 +1,6 @@
 import { frameCell, insetBox, orderPictures, placeCells, sameAfter } from './collage';
 import type { Row } from './script';
-import { changeChoices, cutPlace, freeBox, picks, readChoices, rowPlaces, waitFor, type FreeBox, type Inset, type TimeBlock } from './timeline';
+import { changeChoices, cutPlace, freeBox, pictureFiles, picks, placeKey, readChoices, rowPlaces, waitFor, type FreeBox, type Inset, type TimeBlock } from './timeline';
 
 // Swapping a clip between the row's pictures (a collage's place, a sequence in a place, a row's sequence) and the clips
 // on top (Kiva 2026-12-16: "easy ways to swap stuff between being used as a collage/sequence or inset"; mock-up
@@ -38,15 +38,16 @@ export function swapWays(row: Row, who: Swapping): Way[] {
   const c = readChoices(row.timeline), places = placesNow(row, c);
   if ('top' in who) {
     const clip = c.insets[who.top];
-    if (!clip || c.insets.some((x, k) => k !== who.top && x.path === clip.path)) return [];
-    const joins = places.map((p, i): Way => ({ name: c.collage && places.length > 1 ? `Joined to place ${i + 1} · ${name(p[0])}` : 'Joined to the row’s pictures, in turn', to: { kind: 'join', place: i } }));
+    // Its file must be one of the row's Files lines (a clip typed in the Timeline line alone has none to move).
+    if (!clip || c.insets.some((x, k) => k !== who.top && x.path === clip.path) || !pictureFiles(row).some((f) => f.path === clip.path)) return [];
+    const joins = places.map((_, i): Way => ({ name: c.collage && places.length > 1 ? `Joined to place ${i + 1}` : 'Joined to the row’s pictures, in turn', to: { kind: 'join', place: i } }));
     return [{ name: places.length ? 'Its own place in the collage' : 'The row’s picture', to: { kind: 'own' } }, ...joins];
   }
   const k = places.findIndex((p) => p.includes(who.path));
   if (k < 0) return [];
   const mine = places[k], out: Way[] = [];
   if (mine.length > 1) out.push({ name: 'Its own place in the collage', to: { kind: 'own' } });
-  if (c.collage) places.forEach((p, i) => i !== k && out.push({ name: `Joined to place ${i + 1} · ${name(p[0])}`, to: { kind: 'join', place: i } }));
+  if (c.collage) places.forEach((_, i) => i !== k && out.push({ name: `Joined to place ${i + 1}`, to: { kind: 'join', place: i } }));
   out.push({ name: 'A clip on top', to: { kind: 'top' } });
   if (mine.length > 1) out.push({ name: c.collage && places.length > 1 ? `The whole place ${k + 1} on top (${mine.length} clips)` : `All ${mine.length} on top, in turn`, to: { kind: 'top', whole: true } });
   return out;
@@ -80,10 +81,15 @@ export function swapped(row: Row, block: TimeBlock & { kind: 'row' }, who: Swapp
       for (const path of moving) {
         const t = turnOf(path);
         if (!t) continue;
-        const one: Inset = { path, from: Math.max(0, Math.round((t.start - waitFor(block, {})) * 10) / 10), for: Math.round(t.seconds * 10) / 10, corner: 'top right', size: 'small', stops: true };
+        // `from` counts after a clip running on under the row; a turn partly under it keeps only what showed.
+        const wait = waitFor(block, {}), seconds = t.seconds - Math.max(0, wait - t.start);
+        if (seconds < 0.05) continue;
+        const one: Inset = { path, from: Math.max(0, Math.round((t.start - wait) * 10) / 10), for: Math.round(seconds * 10) / 10, corner: 'top right', size: 'small', stops: true };
         // A picture that filled the frame would cover it all on top: it goes to the top right, small (Kiva's mock-up).
         if (c.collage && places.length > 1) one.box = cells[k];
-        insets.push(one);
+        const free = freeSpot(insets, one);
+        if (!free) said = `${name(path)} is on top where another clip on top already plays at that time: move one of them.`;
+        insets.push({ ...one, ...free });
       }
       next = places.map((p) => p.filter((x) => !moving.includes(x))).filter((p) => p.length);
       pin = next.length !== places.length;
@@ -105,6 +111,13 @@ export function swapped(row: Row, block: TimeBlock & { kind: 'row' }, who: Swapp
     x.boxes = boxesAfter(x, places, next, cells, given, pin && collage, moved);
     if (pin && collage) delete x.layout; // every place is set by hand now
     cutsAfter(x, places, next, moved, turns, turnOf);
+    // A row with no words takes its length from its pictures: it keeps the length it had (its clips on top too).
+    if (!block.take && !row.dialogue.trim() && !row.onScreen.trim() && x.lasts === null) x.lasts = Math.round(block.seconds * 10) / 10;
+    // `clip runs` / `waits` is the last picture's: another last picture doesn't take it over.
+    if (x.clip !== 'stops' && places.flat().at(-1) !== next.flat().at(-1)) {
+      x.clip = 'stops';
+      said ??= 'The row’s last picture changed: it no longer runs on under the next rows.';
+    }
   });
   return { files, line, ...(said ? { said } : {}) };
 }
@@ -129,7 +142,8 @@ function boxesAfter(c: Choices, was: string[][], next: string[][], cells: FreeBo
 // cuts would be another place's.
 function cutsAfter(c: Choices, was: string[][], next: string[][], moved: string, turns: { path: string; start: number }[][], turnOf: (path: string) => { start: number } | undefined) {
   const before = cutPlace(was), after = cutPlace(next);
-  if (!before || (!c.cuts.length && !c.at?.length)) return;
+  if (!c.cuts.length && !c.at?.length) return;
+  if (!before) return void (after && ((c.cuts = []), (c.at = undefined))); // cuts no place used would land on this one
   const same = after && after.filter((x) => x !== moved).join('\n') === before.filter((x) => x !== moved).join('\n');
   if (!same) return void ((c.cuts = []), (c.at = undefined));
   const j = before.indexOf(moved);
@@ -155,3 +169,13 @@ export function swapIn(blocks: TimeBlock[], byId: Map<string, Row>, id: string, 
 }
 // The ways as a right-click list (lib/acts.ts), each the same call as its Use as menu's.
 export const swapActs = (ways: Way[], run: (to: SwapTo) => void) => ways.map((w) => ({ name: `Use as: ${w.name}`, run: () => run(w.to) }));
+
+// Where a clip going on top can play: its own box, else the first free corner (small), where no clip on top of this row
+// overlaps it in time (AS-29a: no two clips at once in one place). Null when every one is taken.
+const CORNER_SPOTS: Pick<Inset, 'corner' | 'size'>[] = (['top right', 'top left', 'bottom right', 'bottom left'] as const).map((corner) => ({ corner, size: 'small' }));
+function freeSpot(insets: Inset[], one: Inset): Partial<Inset> | null {
+  const end = (i: Inset) => i.from + (i.for ?? Infinity);
+  const taken = (p: Partial<Inset>) => insets.some((i) => placeKey(i) === placeKey({ ...one, ...p }) && i.from < end(one) - 0.05 && one.from < end(i) - 0.05);
+  const tries: Partial<Inset>[] = [{}, ...(one.box ? [{ box: undefined }] : []), ...CORNER_SPOTS];
+  return tries.find((p) => !taken(p)) ?? null;
+}
