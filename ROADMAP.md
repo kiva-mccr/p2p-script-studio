@@ -1995,7 +1995,9 @@ Fixes with no new look (UX-3, 5, 6, 8, 9) need no board.
     - [x] **AS-30b** (step 5) One snapping rule on the timeline (lib/snaps.ts): a row's length, a cut at a time and a
       clip on top snap to rows' edges, the playhead, cut markers and clips' ends within 8 px (never spoken words);
       Alt is exact; a dashed blue guide shows the point.
-    - [ ] **AS-30c** (step 4) Speed | Length | Fit its turn for clips on top.
+    - [x] **AS-30c** (step 4) Speed | Length | Fit its turn for clips on top: Speed from a list (a picture has none),
+      Length typed (`for`; a video sped to fit), Fit its turn (`(edit: fit turn)`: until the next clip in its place
+      starts, else its row's end), with a short note of what each does.
     - [ ] **AS-30d** (step 7, AS-23) Clips on top and collage places dragged and sized on the big preview, with box
       snapping and corner and centre handles; the clip-on-top panel in arrangement B.
     - [ ] **AS-30e** (step 6) The format word `place`; only rows changed get the new words.

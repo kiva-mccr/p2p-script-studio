@@ -20,7 +20,7 @@
   import { changeChoices, changeInset, readChoices, clipBars, clipEnds, dropInset, editedClip, insetEdit, isVideo, withInsetEdit, paceWarning, placeInset, secs, type Clip, type Inset, type InsetChange, type InsetClip, type Lane, type Pacing, type TimeBlock } from '../lib/timeline';
   import { addAsset, assetFile } from '../lib/folder';
   import EditClip from './EditClip.svelte';
-  import type { ClipEdit } from '../lib/clipedit';
+  import { NO_EDIT, type ClipEdit } from '../lib/clipedit';
   import { problem } from '../lib/problems';
   import { usable } from '../lib/usable';
   import { markTimelineOnly } from '../lib/script';
@@ -111,6 +111,19 @@
   function setInset(c: InsetClip, change: Partial<InsetClip>) {
     const row = insetRow(c);
     if (row) onTimeline(c.id, changeInset(row, c.n, { ...c, ...change }));
+  }
+  // Step 4: Speed (its own length at a speed), Length (exactly this long: a video fitted to it, `fit row`) or Fit its
+  // turn (`fit turn`), written on its Files line and its Timeline part together, one Undo step.
+  function timeInset(c: InsetClip, t: { by: 'speed'; speed: number } | { by: 'length'; seconds: number } | { by: 'fit' }) {
+    const row = insetRow(c);
+    if (!row) return;
+    const edit: ClipEdit = { ...(insetEdit(row, c.path) ?? NO_EDIT) };
+    delete edit.fit;
+    delete edit.fitTurn;
+    if (t.by === 'speed') edit.speed = t.speed;
+    else if (c.video || t.by === 'fit') { edit.fit = true; if (t.by === 'fit') edit.fitTurn = true; }
+    const line = changeInset(row, c.n, { ...c, for: t.by === 'length' ? t.seconds : null });
+    onFiles(c.id, withInsetEdit(row, c.path, edit), line);
   }
   function dropIt(c: InsetClip) {
     const row = insetRow(c);
@@ -346,7 +359,8 @@
       {#if readOnly}
         <!-- In Review, only the tracks. Playing or not, the panel stays (SB-25). -->
       {:else if pickedInset}
-        <div data-stack-keeps><InsetPanel clip={pickedInset} number={numbers.get(pickedInset.id) ?? 0} {upright} still={small[pickedInset.path]} onSet={(corner, size) => setInset(pickedInset, { corner, size, box: undefined })} onBox={(box) => setInset(pickedInset, { box })}
+        <div data-stack-keeps><InsetPanel clip={pickedInset} number={numbers.get(pickedInset.id) ?? 0} edit={insetRow(pickedInset) ? insetEdit(insetRow(pickedInset)!, pickedInset.path) : null}
+          raw={pickedInset.video ? clipSeconds(pickedInset.path) : undefined} onTiming={(t) => timeInset(pickedInset, t)} {upright} still={small[pickedInset.path]} onSet={(corner, size) => setInset(pickedInset, { corner, size, box: undefined })} onBox={(box) => setInset(pickedInset, { box })}
           onFree={() => setInset(pickedInset, { for: null })} onEdit={() => editInset(pickedInset)}
           onDelay={(from) => setInset(pickedInset, { from })} onOver={(over) => setInset(pickedInset, { over })} onStops={(stops) => setInset(pickedInset, { stops })} onShow={() => onShow?.(pickedInset.id)} onDrop={() => dropIt(pickedInset)} /></div>
       {:else if block}

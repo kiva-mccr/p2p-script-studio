@@ -645,7 +645,7 @@ export function clipEnds(blocks: TimeBlock[], clip: (path: string, id: string, s
 // lib/onscreen.ts). `n`: its place in its row's line. `past`: how far its own length reaches past its row's end (0:
 // it ends inside its row), whether it runs on there or `stops` cuts it at the row's end (unification step 1); `cut`:
 // what `stops` took off, so a clip fitted to its slot keeps its pace (the cut drops its end, never speeds it up).
-export type InsetClip = Inset & { id: string; n: number; start: number; seconds: number; video: boolean; past: number; cut: number };
+export type InsetClip = Inset & { id: string; n: number; start: number; seconds: number; video: boolean; past: number; cut: number; turnEnd?: number };
 // How long an inset waits after its row starts: the run-on covering the row (unless `over`).
 const waitFor = (b: TimeBlock, i: { over?: boolean }) => (i.over ? 0 : Math.min(b.covered?.seconds ?? 0, b.seconds));
 export function insetsOf(blocks: TimeBlock[], byId: Map<string, Row>, clip: (path: string) => number | undefined, total = Infinity): InsetClip[] {
@@ -660,10 +660,17 @@ export function insetsOf(blocks: TimeBlock[], byId: Map<string, Row>, clip: (pat
       // A clip starting at or after its row's end (a long delay, a run-on covering the row) can't stop there: it runs on.
       const cut = i.stops && start < end - 0.001 ? past : 0;
       const seconds = Math.min(own - cut, total - start);
-      if (seconds > 0.001) out.push({ ...i, id: row.id, n, start, seconds, video, past, cut });
+      if (seconds > 0.001) out.push({ ...i, id: row.id, n, start, seconds, video, past, cut, ...(insetEdit(row, i.path)?.fitTurn ? { turnEnd: end } : {}) });
     });
   }
-  return out.sort((a, b) => a.start - b.start);
+  out.sort((a, b) => a.start - b.start);
+  // Step 4, Fit its turn: until the next clip in its place starts, else its row's end; never past the script's end.
+  for (const c of out) if (c.turnEnd !== undefined) {
+    const next = out.find((x) => x !== c && x.start > c.start + 0.001 && placeKey(x) === placeKey(c));
+    const until = Math.min(next ? next.start : Math.max(c.turnEnd, c.start + STILL), total);
+    Object.assign(c, { seconds: until - c.start, past: 0, cut: 0, for: null });
+  }
+  return out;
 }
 
 // AS-25: the places the script's inset clips play in (`placeKey`), bottom to top: in the order each is first used.
