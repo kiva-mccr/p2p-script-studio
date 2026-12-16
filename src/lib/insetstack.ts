@@ -39,11 +39,12 @@ export function stackOf(insets: InsetClip[]): { lines: StackLine[]; places: Map<
 }
 
 // AS-29 (Kiva's picks 2026-12-16): no two clips overlap in one line. Where a clip `seconds` long would start at
-// `start` in a line holding `others`, the nearest start from which it fits in a free gap (the last gap has no end: the
-// tracks keep a clip before the script's end), or null when no gap is long enough (then nothing changes).
+// `start` in a line holding `others`, the nearest start from which it fits in a free gap, starting no later than
+// `latest` (the tracks keep a clip starting before the script's end: it may run past it), or null when no gap is long
+// enough (then nothing changes).
 type Span = { start: number; seconds: number };
 const NUDGE = 1e-6;
-export function fitIn(others: Span[], start: number, seconds: number): number | null {
+export function fitIn(others: Span[], start: number, seconds: number, latest = Infinity): number | null {
   const sorted = [...others].sort((a, b) => a.start - b.start);
   const gaps: [number, number][] = [];
   let from = 0;
@@ -51,7 +52,7 @@ export function fitIn(others: Span[], start: number, seconds: number): number | 
     gaps.push([from, o.start]);
     from = Math.max(from, o.start + o.seconds);
   }
-  gaps.push([from, Infinity]);
+  gaps.push([from, latest + seconds]);
   let best: number | null = null;
   for (const [a, b] of gaps) {
     if (b - a < seconds - NUDGE) continue;

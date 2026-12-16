@@ -52,6 +52,8 @@ describe('editing the stack (AS-29)', () => {
     expect(fitIn([at(0, 2), at(2, 5)], 1, 3)).toBe(7);
     expect(fitIn([], 3, 2)).toBe(3);
     expect(fitIn(line, -1, 1)).toBe(0);
+    expect(fitIn(line, 9, 2, 8)).toBe(8); // starts no later than `latest`; it may run past it
+    expect(fitIn([at(0, 2), at(3, 6)], 5, 2, 8)).toBeNull(); // the line is full up to the latest start
   });
   it('stops a trimmed end at the next clip in its line', () => {
     const line = [at(1, 1), at(6, 2)];

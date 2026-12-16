@@ -29,12 +29,22 @@ the preview outlines its box (TimelinePreview.svelte, dashed when it isn't on sh
   picker is up, or files are dragged over it. The pointer leaving starts a quarter-second timer (`CLOSE_MS`) that
   closes it unless pinned or a clip is picked. Esc (through lib/keys: a drag first, then the stack), × Close and a
   press outside close it and unpick: outside means not the lines, a strip, the picked clip's panel
-  (`data-stack-keeps`, set by the tracks), a menu or a window (Add's menu and Reuse a file are drawn on `<body>`).
+  (`data-stack-keeps`, set by the tracks), a menu or a window (`<dialog>`: Add's menu and Reuse a file are drawn on
+  `<body>`).
 - Pin (`inset-stack-pinned`, in `SETTINGS`) only stops the leave timer: Esc, Close and a press outside still close it.
-- A drag moves a clip only once the stack is open: on a closed strip the press is a click (it opens and picks).
+- A drag moves a clip only if the stack was open when it was pressed (`held.open`; holding a clip itself keeps it
+  open, so `isOpen` can't tell): on a closed strip the press is a click (it opens and picks), however it slips.
+- `pointed` is found by key from `insets` each time they change: the clips are made again on every change, and one
+  taken off sends no pointerleave (fresh-eyes review, 2026-12-16).
+- A drop takes only a picture or a video (as Add's chooser), only onto lines there are (a script's first clip on top
+  comes from Add), and `dropping` goes when the page's file drag ends (`fileDrag.on`, lib/filedrag): a drag that
+  ends elsewhere may never send the stack a dragleave, and it would stay open.
+- The keys keep to the line too: Shift+→ stops at the next clip, ← → into another clip do nothing. Not checked for
+  overlaps: "Back to its own length", Add at the playhead, a dropped video (its landing box is a picture's 3 s).
 - No overlaps in a line (`fitIn`, `trimRoom`, lib/insetstack.ts): a moved clip snaps first, then slides to the nearest
   gap of the line under the pointer (no blue line then); no gap long enough and the line turns red, the landing box
-  goes, and letting go changes nothing. The last gap has no end: the tracks keep a clip before the script's end.
+  goes, and letting go changes nothing. A clip may start no later than half a second before the script's end (as the
+  tracks keep it) and run past it.
   A trimmed end stops at the next clip in its line (`end`, the script's end, for the right end). `placeInset` rounds a
   start to a tenth from its row's start, so two clips may touch by under 0.05 s; the later one shows, as before.
 - A left-end trim moves the start and keeps the end: `for` becomes the length shown and `stops` goes (as a right

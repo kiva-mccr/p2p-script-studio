@@ -5,6 +5,7 @@
   import Icon from './Icon.svelte';
   import InsetAdd from './InsetAdd.svelte';
   import { acts } from '../lib/acts';
+  import { fileDrag } from '../lib/filedrag.svelte';
   import { keys } from '../lib/keys';
   import { keep, recall } from '../lib/remember';
   import { fitIn, showingAt, stackOf, trimRoom } from '../lib/insetstack';
@@ -31,6 +32,12 @@
   } = $props();
 
   const keyOf = (c: InsetClip) => `${c.id}/${c.n}`;
+  // The clip under the pointer, by key: every change makes the clips again, and one taken off never sends a
+  // pointerleave, so `pointed` is looked up afresh (and goes when its clip does).
+  let pointing = $state('');
+  $effect(() => { pointed = (pointing && insets.find((c) => keyOf(c) === pointing)) || null; });
+  const point = (c: InsetClip) => (pointing = keyOf(c));
+  const unpoint = (c: InsetClip) => pointing === keyOf(c) && (pointing = '');
   const STEP = 0.1;
   const snap = (s: number) => Math.round(s / STEP) * STEP;
 
@@ -55,7 +62,7 @@
 
   // A drag: the clip, what is held (the clip itself, or its left or right end), where the pointer started, how far it
   // has gone, and whether Alt is held (no snapping).
-  type Held = { key: string; kind: 'move' | 'left' | 'right'; x: number; y: number; dx: number; dy: number; top: number; free: boolean };
+  type Held = { key: string; kind: 'move' | 'left' | 'right'; x: number; y: number; dx: number; dy: number; top: number; free: boolean; open: boolean };
   let held = $state<Held | null>(null);
   // Snapping (Kiva's pick A, 2026-12-14): a moved clip's start or end, or a trimmed end, lands on a row's start, the
   // end, the playhead (`snaps`, from the tracks) or another inset's start or end when within 8 px; Alt drags freely.
@@ -63,6 +70,8 @@
   // gap long enough: `start` null, nothing changes), a trimmed end stops at the next clip in its line.
   // `land` is where the held clip would land now, its line, and the time it snapped to (the blue line).
   const NEAR_PX = 8;
+  // The latest a clip may start: the tracks keep it half a second before the script's end (TimelineTracks `moveInset`).
+  const latest = $derived(Math.max(0, end - 0.5));
   const pointsBut = (c: InsetClip | null) => [...snaps, ...insets.filter((x) => x !== c).flatMap((x) => [x.start, x.start + x.seconds])];
   type Land = { start: number | null; seconds: number; at: number | null; line: number };
   const land = $derived.by((): Land | null => {
@@ -84,7 +93,7 @@
     const a = snapTo(c.start + by, points, near), b = snapTo(stop + by, points, near);
     const useA = a !== null && (b === null || Math.abs(a - c.start - by) <= Math.abs(b - stop - by));
     const want = Math.max(0, useA ? a! : b !== null ? b - c.seconds : c.start + by);
-    const start = fitIn(inLine(line, c), want, c.seconds);
+    const start = fitIn(inLine(line, c), want, c.seconds, latest);
     const slid = start === null || Math.abs(start - want) > 1e-6;
     return { start, seconds: c.seconds, at: slid ? null : useA ? a : b, line };
   });
@@ -95,10 +104,11 @@
     e.stopPropagation();
     if (readOnly) return void (shown = true); // a tap on a closed strip opens the stack in Review too
     (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
-    held = { key: keyOf(c), kind, x: e.clientX, y: e.clientY, dx: 0, dy: 0, top: topOf(c), free: e.altKey };
+    held = { key: keyOf(c), kind, x: e.clientX, y: e.clientY, dx: 0, dy: 0, top: topOf(c), free: e.altKey, open: isOpen };
   }
-  // Closed, a strip only picks (and opens): it moves once it is on its line.
-  const drag = (e: PointerEvent) => held && isOpen && ((held.dx = e.clientX - held.x), (held.dy = held.kind === 'move' ? e.clientY - held.y : 0), (held.free = e.altKey));
+  // Closed, a strip only picks (and opens): it moves once it is on its line (`open` when pressed: holding a clip keeps
+  // the stack open, so `isOpen` can't tell).
+  const drag = (e: PointerEvent) => held?.open && ((held.dx = e.clientX - held.x), (held.dy = held.kind === 'move' ? e.clientY - held.y : 0), (held.free = e.altKey));
   function letGo(c: InsetClip) {
     const h = held, l = land;
     held = null;
@@ -120,8 +130,11 @@
     const by = e.key === 'ArrowLeft' ? -STEP : e.key === 'ArrowRight' ? STEP : 0;
     if (by) {
       e.preventDefault();
-      if (e.shiftKey) onTrim(c, Math.max(STEP, snap(c.seconds + by)));
-      else onPlace(c, Math.max(0, c.start + by), {});
+      // No overlaps in a line here either: a trim stops at the next clip, a move into another clip does nothing.
+      const others = inLine(lineOf(c), c);
+      if (e.shiftKey) return onTrim(c, Math.max(STEP, Math.min(trimRoom(others, c, end).max - c.start, snap(c.seconds + by))));
+      const to = Math.max(0, c.start + by);
+      if (fitIn(others, to, c.seconds, latest) === to) onPlace(c, to, {});
     } else if (e.key === 'Delete' || e.key === 'Backspace') {
       e.preventDefault();
       onDrop(c);
@@ -155,7 +168,8 @@
     shown = false;
     held = null;
     if (pickedHere) picked = '';
-    pointed = null;
+    pointing = '';
+    dropping = null;
   }
   // Esc: a drag is called off first, then the stack closes (keys go through lib/keys, AR-6).
   $effect(() => {
@@ -169,7 +183,7 @@
     if (!isOpen) return;
     const away = (e: PointerEvent) => {
       const t = e.target as Element | null;
-      if (!t?.closest || box?.querySelector('.room')?.contains(t) || t.closest('.clip, [data-stack-keeps], [role="menu"], [role="dialog"]')) return;
+      if (!t?.closest || box?.querySelector('.room')?.contains(t) || t.closest('.clip, [data-stack-keeps], [role="menu"], dialog, [role="dialog"]')) return;
       close();
     };
     window.addEventListener('pointerdown', away);
@@ -188,18 +202,23 @@
 
   // Files dragged in from the computer (AS-29): over the stack it opens, a dashed box shows where the file lands (on
   // the line under the pointer, at the pointer, snapped and slid as a moved clip is), and the drop adds it there.
-  const carries = (e: DragEvent) => !readOnly && !!e.dataTransfer?.types.includes('Files');
+  // Only a picture or a video (as Add's file chooser), and only onto lines there are: a script with no clips on top
+  // yet adds its first with Add.
+  const CLIP_FILE = /^(image|video)\//;
+  const carries = (e: DragEvent) => !readOnly && !!stack.lines.length && !!e.dataTransfer?.types.includes('Files')
+    && [...e.dataTransfer.items].every((i) => i.kind !== 'file' || CLIP_FILE.test(i.type));
   function over(e: DragEvent) {
     if (!carries(e) || !pics || !pxPer) return;
     e.preventDefault();
     e.dataTransfer!.dropEffect = 'copy';
     clearTimeout(leaving);
     const r = pics.getBoundingClientRect(), t = Math.max(0, (e.clientX - r.left) / pxPer);
-    if (!stack.lines.length) return void (dropping = { start: t, line: 0 });
     const line = lineAtY(e.clientY - r.top), near = NEAR_PX / pxPer;
     const a = e.altKey ? null : snapTo(t, pointsBut(null), near);
-    dropping = { start: fitIn(inLine(line), a ?? t, STILL), line };
+    dropping = { start: fitIn(inLine(line), a ?? t, STILL, latest), line };
   }
+  // A drag that ends elsewhere (dropped on a row, Esc, out of the window) may never send this box a dragleave.
+  $effect(() => { if (!fileDrag.on) dropping = null; });
   function out(e: DragEvent) {
     if (!box?.contains(e.relatedTarget as Node | null)) dropping = null;
   }
@@ -208,7 +227,7 @@
     e.preventDefault();
     const d = dropping, file = e.dataTransfer?.files[0];
     dropping = null;
-    if (!d || d.start === null || !file) return;
+    if (!d || d.start === null || !file || !CLIP_FILE.test(file.type)) return;
     shown = true;
     onDropFile(file, d.start, stack.lines[d.line]?.place ?? null);
   }
@@ -283,7 +302,7 @@
           style:transform={lifted && held ? `translate(${held.dx}px, ${held.dy}px)` : null}
           aria-label="Inset {name}, {secs(c.start)} in, for {secs(c.seconds)}{readOnly ? '' : ': drag to move, its ends to trim'}" aria-pressed={picked === keyOf(c)}
           title={isOpen ? undefined : `${name} · ${secs(c.seconds)} · ${stack.lines[lineOf(c)]?.words ?? ''}: click to open`}
-          onpointerenter={() => (pointed = c)} onpointerleave={() => pointed === c && (pointed = null)}
+          onpointerenter={() => point(c)} onpointerleave={() => unpoint(c)}
           onpointerdown={(e) => press(e, c, 'move')} onpointermove={drag} onpointerup={() => letGo(c)} onpointercancel={() => (held = null)} onkeydown={(e) => key(e, c)}
           {@attach acts(() => [
             { name: 'Show its row', run: () => onShow(c) },
@@ -306,7 +325,7 @@
       {#if held?.kind === 'move' && moved(held) && land && land.start !== null}
         <span class="ghost" data-landing style:left="{pct(land.start)}%" style:width="{pct(land.seconds)}%" style:top="{lineTop(land.line) + 1}px">{secs(land.start)}</span>
       {/if}
-      {#if dropping && dropping.start !== null && stack.lines.length}
+      {#if dropping && dropping.start !== null}
         <span class="ghost" data-landing style:left="{pct(dropping.start)}%" style:width="{pct(STILL)}%" style:top="{lineTop(dropping.line) + 1}px">{secs(dropping.start)}</span>
       {/if}
       {#if land && land.at !== null && moved(held)}<span class="snapped" data-snapped style:left="{pct(land.at)}%" style:top="{lineTop(land.line) - 3}px"></span>{/if}
@@ -316,7 +335,7 @@
           {#each now as c (keyOf(c))}
             {@const name = c.path.split('/').at(-1)}
             <button class="chip" aria-label="Pick {name}" title={name} onclick={() => { shown = true; picked = keyOf(c); }}
-              onpointerenter={() => (pointed = c)} onpointerleave={() => pointed === c && (pointed = null)}>
+              onpointerenter={() => point(c)} onpointerleave={() => unpoint(c)}>
               {#if small[c.path]}<img src={small[c.path]} alt="" />{/if}
             </button>
           {/each}

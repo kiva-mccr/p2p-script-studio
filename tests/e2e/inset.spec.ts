@@ -435,6 +435,24 @@ test('a clip dragged onto another line takes that place, sliding past a clip the
   expect(grown.x + grown.width).toBeLessThanOrEqual(next.x + 2);
   await trim(0, -2000);
   await script(page).toMatch(/inset assets\/face\.svg for 5 s top left small/);
+  // The keys keep to the line too: Shift+→ can't grow face into moon, → can't move it there.
+  await strip(page, 'face').focus();
+  await page.keyboard.press('Shift+ArrowRight');
+  await page.keyboard.press('ArrowRight');
+  await page.waitForTimeout(500); // time itself is tested: nothing is written
+  expect(await readFile(page, 'Inset/script.md')).toMatch(/inset assets\/face\.svg for 5 s top left small/);
+});
+
+test('a press on a closed strip that slips a few pixels only opens it, never moves it (AS-29 review)', async ({ page }) => {
+  await setUp(page, '#/Inset', manyFiles);
+  const s = await box(strip(page, 'moon'));
+  await page.mouse.move(s.x + s.width / 2, s.y + s.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(s.x + s.width / 2 + 30, s.y - 60, { steps: 4 });
+  await page.mouse.up();
+  await expect(stack(page)).toHaveAttribute('data-open', 'true');
+  await page.waitForTimeout(500); // time itself is tested: nothing is written
+  expect(await readFile(page, 'Inset/script.md')).toContain('inset assets/moon.svg for 1.5 s bottom left small');
 });
 
 test('the Now badge by the playhead picks a clip on show; pointing at a clip outlines its box on the preview (AS-29)', async ({ page }) => {
