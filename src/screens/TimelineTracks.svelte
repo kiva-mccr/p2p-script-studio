@@ -387,8 +387,7 @@
         <p class="hint">Click a row or a clip on top to change it here.</p>
       {:else}
         <TimelinePanel snaps={allSnaps} {block} {byId} {numbers} {dir} {root} {onUndo} {voice} {canPlay} {picture} {upright} bind:selected bind:picked={place} bind:lit {onTimeline} {onFiles} {onRemoveAfter} {onStill} {onPlayFrom} {onNotice}
-          waysOf={(path) => swapsFor(block.id, { path })} onSwap={(path, to, stay) => onSwap(block.id, { path }, to, stay)}
-          topWays={(n) => swapsFor(block.id, { top: n })} onSwapTop={(n, to) => onSwap(block.id, { top: n }, to, true)} onPickTop={(n) => insets.some((c) => c.id === block.id && c.n === n) && (insetPicked = `${block.id}/${n}`)} />
+          waysOf={(path) => swapsFor(block.id, { path })} onSwap={(path, to, stay) => onSwap(block.id, { path }, to, stay)} topWays={(n) => swapsFor(block.id, { top: n })} onSwapTop={(n, to) => onSwap(block.id, { top: n }, to, true)} onPickTop={(n) => insets.some((c) => c.id === block.id && c.n === n) && (insetPicked = `${block.id}/${n}`)} />
       {/if}
       </div></div>
       {/if}
