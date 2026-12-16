@@ -41,6 +41,7 @@
   const { heightOf, isFar, near, rowsAre } = writeRows;
   import { citeKit } from '../lib/sources.svelte';
   import { editedFiles, shareEdited } from '../lib/copyedit';
+  import { shareRows } from '../lib/replace.svelte';
   import { citeOrder, rowCites } from '../lib/cite';
   import FoldHeads from './FoldHeads.svelte';
   import Timeline from './Timeline.svelte';
@@ -90,6 +91,8 @@
   // The script's edited videos, for the Edit window's Copy from (AS-7).
   const edited = $derived(sense('write: edited', () => editedFiles(script.blocks.flatMap((b) => (b.type === 'row' ? [b] : [])))));
   shareEdited(() => edited);
+  // Its rows, for Replace on a picture's Edit window (AS-33, lib/replace.md): the other rows using the old file.
+  shareRows({ rows: () => rows(script), changed: () => onChange() });
 
   // Columns folded away to a thin strip (AP-17), remembered in this browser for every script, never in the script.
   const folds = new Folds('write-folded');

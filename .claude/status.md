@@ -5,6 +5,8 @@ step is ticked in ROADMAP.md (search by its ID), not listed here. Rewritten shor
 history is in git (`git log -- .claude/status.md`).
 
 ## Now
+- AS-33 is done (the user's go 2026-12-16 22:04Z): Replace in a picture's Edit window puts a newer version in its
+  place (turn and crop kept); other rows using the old file are offered, not changed.
 - AS-32 is done (the user's go 2026-12-16 21:14Z): several files added at once join what the row is (lib/addas.ts),
   Add as in Reuse a file, and the clips on top take several at once.
 - AS-31 (swap a clip between the row's pictures and the clips on top, the user's go 2026-12-16 20:06Z, picks: Use as

@@ -2037,6 +2037,11 @@ Fixes with no new look (UX-3, 5, 6, 8, 9) need no board.
     row or one picture given several: a collage); Reuse a file has "Add as: Sequence / Collage / On top" beside Add,
     starting on what the row is. Clips on top's Add (Choose a file… and Reuse a file…) takes several, at the
     playhead, each in its own small corner (it kept one before).
+  - [x] **AS-33** Replace a picture with a newer version (Kiva 2026-12-16 21:58Z: "a replace feature in the edit mode of
+    pictures ... to just quickly replace it with a newer version"; mock-up https://claude.ai/artifact/GqsXUoungJY57un2EccUxG;
+    picks: a menu with From this computer… / Reuse a file…, turn and crop kept, other rows "give me a choice"; Go
+    22:04Z). lib/replace.svelte.ts: the row keeps its place, timing, credit and edit, only the path changes (as a
+    rename does); the old file stays; the note has Undo and, when other rows use the old file, "Replace it there too".
 - [x] **UX-1** A voice-over take is gone in one click: the × beside it deletes the recording file at once, with no
   Undo (seen). The same × sits in "Outdated" on that line, where it only hides the label. Fix: Undo for a few
   seconds, as rows have (keep the file until it ends), and words instead of × for "the take still matches".
