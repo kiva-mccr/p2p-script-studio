@@ -34,6 +34,9 @@ rows (AP-9) are kept here too (`flag`, `unflag`; `flags()` says which rows are f
 - A `resolve` written by a save (RV-24, lib/autoresolve.md) carries `why` and what was there; `threads()` hands it
   over as `gone` while it is the newest about the comment. One for a deleted row also sets `after`, which a reopen
   keeps, so the reopened card stays where the row was in line order.
+- A comment keeps `line`, its cell when made (CM-3, written by lib/notes.svelte.ts); a resolve with `was`/`now` and no
+  `why` is a hand Resolve of one: `threads()` hands it over as `change` (a reopen clears it). `gone` stays only for
+  resolves with a `why`.
 - `done` is when the newest resolve, accept or reject was written (a reopen clears it): Resolved is sorted by it (RV-25).
 - On hold (RV-19): `hold` sets `held` (who, when); any later resolve, reopen or decision ends it, a reply doesn't.
   `threads(notes, withDeleted, ends)` ends a hold made before one of `ends` (sends for review and official versions,

@@ -1,7 +1,7 @@
 // An open script's comments and flags (CR-6, out of Editor.svelte): the notes read from `.studio/comments/`, their
 // threads and counts, and writing a new one. See notes.svelte.md.
 import { autoResolve, replaced, type Entry as Resolve } from './autoresolve';
-import { addNote, flags, listNotes, notesIn, threads, withNote, type Note } from './comments';
+import { addNote, fieldText, flags, listNotes, notesIn, threads, withNote, type Field, type Note } from './comments';
 import { plain } from './format';
 import { typing, type Cell } from './typingcell.svelte';
 import { problem } from './problems';
@@ -10,7 +10,8 @@ import { sense } from './sense';
 import type { Act } from './steps';
 
 // What it reads of the open script, as getters (each followed on its own), and how it tells the person.
-type Open = { script: Script | null; dir: FileSystemDirectoryHandle | null; branch: string; name: string; notice: (message: string) => void };
+// `flat` reads a cell as the page shows it (`plain`, which needs the page; tests pass their own).
+type Open = { script: Script | null; dir: FileSystemDirectoryHandle | null; branch: string; name: string; notice: (message: string) => void; flat?: (text: string) => string };
 type Entry = Omit<Note, 'v' | 'id' | 'when' | 'who'>;
 
 export class Notes {
@@ -54,7 +55,7 @@ export class Notes {
       // or unflag always names one, `''` for script.md: one that names none is from before, every branch's.
       const flag = entry.kind === 'flag' || entry.kind === 'unflag';
       const branch = flag || (this.#at.branch && (entry.kind === 'comment' || entry.kind === 'suggestion')) ? { branch: this.#at.branch } : {};
-      const added = await addNote(at, { ...entry, ...branch, who: as || this.#at.name }, undefined, files);
+      const added = await addNote(at, { ...entry, ...this.#line(entry), ...branch, who: as || this.#at.name }, undefined, files);
       if (this.#at.dir === at) this.list = withNote(this.list, added);
       return true;
     } catch (e) {
@@ -62,6 +63,24 @@ export class Notes {
       return false;
     }
   };
+
+  // The cell as it reads now (plain), or undefined when the row isn't in the open script.
+  #cell(row: string | undefined, field: Field = 'dialogue'): string | undefined {
+    const found = row && this.#at.script ? rows(this.#at.script).find((r) => r.id === row) : undefined;
+    return found ? (this.#at.flat ?? plain)(fieldText(found, field)) : undefined;
+  }
+
+  // CM-3: a comment keeps its cell as it reads (`line`); a hand Resolve of one that kept it writes the cell then and now.
+  #line(entry: Entry): Partial<Note> {
+    if (entry.kind === 'comment') {
+      const line = this.#cell(entry.row, entry.field);
+      return line === undefined ? {} : { line };
+    }
+    if (entry.kind !== 'resolve' || entry.why) return {};
+    const c = this.threads.find((t) => t.comment.id === entry.about)?.comment;
+    const now = c?.line === undefined ? undefined : this.#cell(c.row, c.field);
+    return now === undefined ? {} : { was: c!.line, now };
+  }
 
   #setFlag = (row: string, text: string | null) => this.add(text === null ? { kind: 'unflag', row } : { kind: 'flag', row, text });
 
