@@ -602,8 +602,9 @@ export function clipEnds(blocks: TimeBlock[], clip: (path: string, id: string, s
 // edited length, a picture `STILL`), ended at the script's end. A row left out (no length) shows none. In start order;
 // where two in one place overlap, the later one is on show; clips in different places show together (`insetsAt`,
 // lib/onscreen.ts). `n`: its place in its row's line. `past`: how far its own length reaches past its row's end (0:
-// it ends inside its row), whether it runs on there or `stops` cuts it at the row's end (unification step 1).
-export type InsetClip = Inset & { id: string; n: number; start: number; seconds: number; video: boolean; past: number };
+// it ends inside its row), whether it runs on there or `stops` cuts it at the row's end (unification step 1); `cut`:
+// what `stops` took off, so a clip fitted to its slot keeps its pace (the cut drops its end, never speeds it up).
+export type InsetClip = Inset & { id: string; n: number; start: number; seconds: number; video: boolean; past: number; cut: number };
 // How long an inset waits after its row starts: the run-on covering the row (unless `over`).
 const waitFor = (b: TimeBlock, i: { over?: boolean }) => (i.over ? 0 : Math.min(b.covered?.seconds ?? 0, b.seconds));
 export function insetsOf(blocks: TimeBlock[], byId: Map<string, Row>, clip: (path: string) => number | undefined, total = Infinity): InsetClip[] {
@@ -614,9 +615,11 @@ export function insetsOf(blocks: TimeBlock[], byId: Map<string, Row>, clip: (pat
     readChoices(row.timeline).insets.forEach((i, n) => {
       const start = b.start + waitFor(b, i) + i.from, video = isVideo(i.path);
       const own = i.for ?? (video ? editedClip(row, i.path, clip) ?? STILL : STILL);
-      const past = Math.max(0, start + own - (b.start + b.seconds));
-      const seconds = Math.min(i.stops ? own - past : own, total - start);
-      if (seconds > 0.001) out.push({ ...i, id: row.id, n, start, seconds, video, past });
+      const end = b.start + b.seconds, past = Math.max(0, start + own - end);
+      // A clip starting at or after its row's end (a long delay, a run-on covering the row) can't stop there: it runs on.
+      const cut = i.stops && start < end - 0.001 ? past : 0;
+      const seconds = Math.min(own - cut, total - start);
+      if (seconds > 0.001) out.push({ ...i, id: row.id, n, start, seconds, video, past, cut });
     });
   }
   return out.sort((a, b) => a.start - b.start);

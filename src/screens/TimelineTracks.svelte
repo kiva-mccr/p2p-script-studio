@@ -100,7 +100,8 @@
   }
   function trimInset(c: InsetClip, seconds: number) {
     const row = insetRow(c);
-    if (row) onTimeline(c.id, changeInset(row, c.n, { ...c, for: seconds || null })); // 0: back to its own length
+    // 0: back to its own length. A trim sets its length by hand, so it no longer `stops` at its row's end (AS-27).
+    if (row) onTimeline(c.id, changeInset(row, c.n, { ...c, for: seconds || null, stops: false }));
   }
   function setInset(c: InsetClip, change: Partial<InsetClip>) {
     const row = insetRow(c);

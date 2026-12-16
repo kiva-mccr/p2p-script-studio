@@ -339,4 +339,10 @@ test('a clip on top lasting past its row runs on, or stops at the row’s end, w
   await expect.poll(async () => (await clip.boundingBox())!.width).toBeLessThan(long - 20);
   await choice.getByRole('button', { name: 'Run on under the next row' }).click();
   await script(page).toContain('inset assets/face.svg from 1 s for 12 s top left small\n');
+  // A trim sets its length by hand: it no longer stops at the row's end (fresh-eyes review).
+  await choice.getByRole('button', { name: 'Stop at the row’s end' }).click();
+  await script(page).toContain('top left small stops');
+  await clip.focus();
+  await page.keyboard.press('Shift+ArrowLeft');
+  await script(page).toMatch(/inset assets\/face\.svg from 1 s for [\d.]+ s top left small\n/);
 });

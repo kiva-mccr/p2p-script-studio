@@ -240,4 +240,24 @@ describe('a clip on top runs on under the next rows, or stops at its row’s end
     const [whole] = insetsOf(layout(script, len, clip).blocks, new Map(rows(script).map((r) => [r.id, r])), clip, laid.total);
     expect([whole.seconds, whole.past]).toEqual([6, 3.5]);
   });
+
+  it('runs on anyway when it starts at or after its row’s end, so it never vanishes (review)', () => {
+    const late = parseScript(raw.replace('from 1.5 s top left small', 'from 5 s top left small stops'));
+    const laid = layout(late, len, clip);
+    const [presenter] = insetsOf(laid.blocks, new Map(rows(late).map((r) => [r.id, r])), clip, laid.total);
+    expect([presenter.start, presenter.seconds, presenter.cut]).toEqual([5, laid.total - 5, 0]); // to the script's end
+  });
+
+  it('drops a fitted clip’s end when it stops, never speeds it up (review)', () => {
+    const row = rows(parseScript(rawCut))[0];
+    const fitted = withInsetEdit(row, 'assets/my presenter.mp4', { ...NO_EDIT, fit: true });
+    const cut = parseScript(rawCut.replace('- assets/my presenter.mp4 (timeline)', fitted[1]));
+    const laid = layout(cut, len, clip);
+    const byId = new Map(rows(cut).map((r) => [r.id, r]));
+    const all = insetsOf(laid.blocks, byId, clip, laid.total);
+    expect(all[0].cut).toBeCloseTo(3.5);
+    expect(insetsAt(all, byId, 2)[0].edit?.slot).toBeCloseTo(6);
+    const p = plan(cut, laid, { ...EDIT, stacked: false, markers: false, captions: false }, undefined, clip);
+    expect(p.insets.flat().find((i) => i.start === 1.5)?.edit?.slot).toBeCloseTo(6);
+  });
 });
