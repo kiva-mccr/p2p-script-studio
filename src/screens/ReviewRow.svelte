@@ -31,7 +31,7 @@
 
   // One row of Review (mock-up 4): its number (▶ while the script can play), RV-4's and RV-15's marks, Comment, the
   // three columns to read (or a dot for a folded one), the take to listen to, and the flag's note.
-  let { dir, block, n, named = null, grid, shut, kit, was, by, quoted = [], stepped, edits, active, flag, voice, player, canPlay, growing, onPick, onPlay, onPlayFrom, onSeen, onComment, onSelect, onQuote, onHover, onShown }: {
+  let { fixed = false, dir, block, n, named = null, grid, shut, kit, was, by, quoted = [], stepped, edits, active, flag, voice, player, canPlay, growing, onPick, onPlay, onPlayFrom, onSeen, onComment, onSelect, onQuote, onHover, onShown }: {
     dir: FileSystemDirectoryHandle; // the script's folder: the files' previews are read from it
     block: Row;
     n: number;
@@ -39,6 +39,7 @@
     grid: string; // the grid's columns, as the heading has them
     shut: Folds; // the columns folded away (RV-23)
     kit: CiteKit; // citations' marks (AP-8)
+    fixed?: boolean; // changed during this review, by a quick fix (RF-1b)
     was: Row | null | undefined; // changed since the last review or look: the row as it was (null: new); undefined: not changed
     by?: { who: string; when: string }; // who changed it last (RV-15), with ✓ Seen
     quoted?: string[]; // the words open comments quote in its Images & files: a picture's name they quote stays shown
@@ -93,6 +94,7 @@
     {:else}
       <span>{n}</span>
     {/if}
+    {#if fixed}<span class="tag fix">Changed during review</span>{/if}
     {#if was !== undefined}<span class="tag" title={by ? `${by.who} · ${at(Date.parse(by.when))}` : undefined}>{was ? 'Changed' : 'New'}</span>{/if}
     {#if by}
       <span class="by-who" data-hide>{by.who}</span>
@@ -187,6 +189,7 @@
   /* What's changed (RV-4): a blue bar at the row's edge. */
   .row.changed { box-shadow: inset 4px 0 0 var(--accent); }
   .tag { font-size: var(--text-xs); font-weight: 600; color: var(--accent-dark); }
+  .tag.fix { color: var(--flag); } /* a quick fix (RF-1b): amber, as its bar in Write */
   /* Changed since you last looked (RV-15): who, and ✓ Seen, under the tag; the row stepped to is tinted. */
   .by-who { margin-top: -4px; max-width: 56px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--text-xs); }
   .seen { width: 26px; height: 24px; margin-left: -4px; padding: 0; border: 1px solid var(--accent-line); border-radius: var(--radius-m); background: var(--white); color: var(--accent); font-size: var(--text-m); }

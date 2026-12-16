@@ -67,3 +67,33 @@ test('the try-it example closes neither tab', async ({ page }) => {
   await tab(page, 'Review').click();
   await expect(tab(page, 'Review')).toHaveAttribute('aria-current', 'page');
 });
+
+test('a quick fix opens Write during review for a typo: marked in Write, on the row in Review and in History (RF-1b)', async ({ page }) => {
+  await setUp(page, '#/Episode%2003', { [SCRIPT]: EXAMPLE.replace('status: in review', 'status: draft') });
+  await expect(tab(page, 'Write')).toHaveAttribute('aria-current', 'page');
+  await page.getByRole('button', { name: 'Send for review' }).click();
+  await page.getByRole('region', { name: 'Send for review' }).getByRole('button', { name: 'Send for review' }).click();
+  await expect(tab(page, 'Review')).toHaveAttribute('aria-current', 'page');
+  await press(page, 'Write');
+  await page.getByRole('region', { name: 'Write is closed' }).getByRole('button', { name: 'Make a quick fix' }).click();
+  // Write opens, with the amber bar; its tab isn't locked while the fix lasts.
+  await expect(tab(page, 'Write')).toHaveAttribute('aria-current', 'page');
+  await expect(tab(page, 'Write')).not.toHaveAttribute('aria-disabled');
+  const bar = page.getByRole('note').filter({ hasText: 'Quick fix during review.' });
+  await expect(bar).toBeVisible();
+  await page.getByLabel('Dialogue, row 2').click();
+  await page.keyboard.press('End');
+  await page.keyboard.type(' Fixed.');
+  await bar.getByRole('button', { name: 'Done' }).click();
+  // Done: back on Review, Write closed again; the row is tagged for the reviewers, and History names the save.
+  await expect(tab(page, 'Review')).toHaveAttribute('aria-current', 'page');
+  await expect(tab(page, 'Write')).toHaveAttribute('aria-disabled', 'true');
+  await expect.poll(() => readFile(page, SCRIPT)).toContain('Fixed.');
+  const row = (n: number) => page.locator('.row[data-row]').filter({ has: page.getByLabel(`Dialogue, row ${n}`, { exact: true }) });
+  await expect(row(2).getByText('Changed during review')).toBeVisible();
+  await expect(row(1).getByText('Changed during review')).toHaveCount(0);
+  await page.getByRole('button', { name: 'History', exact: true }).click();
+  const versions = page.getByRole('navigation', { name: 'Versions' }).getByRole('button');
+  await versions.first().click(); // "1 change since r1", folded
+  await expect(versions.filter({ hasText: 'Quick fix during review: edited row 2' })).toHaveCount(1);
+});

@@ -19,7 +19,8 @@ The whole of P2P Script Studio, part by part. The [README](../README.md) is the 
   plan (formatted as you type, the line you are on showing its Markdown) and shown formatted. A suggestion that puts
   back words an accepted one changed says so, with a link to it, and "Pick from before" lists the words' earlier wordings.
   Write and Review take turns: while a script is in review Write is locked, and a draft has Review locked; a click on
-  the locked tab says why and points at Send back to writer or Send for review (the try-it example never locks).
+  the locked tab says why and points at Send back to writer or Send for review (the try-it example never locks). "Make a quick fix" opens Write for a typo
+  during review: History names the save, and Review tags the row "Changed during review".
 - **Production:** print, teleprompter, Fountain, Final Draft and subtitle exports, plus captions for YouTube.
 
 Open it at **https://p2p-script-studio.kivamccr.xyz/** (Chrome or Edge on a desktop computer).

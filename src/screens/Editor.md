@@ -152,3 +152,6 @@ bottom (`Toasts.svelte`).
   says where. Refused on a published script.
 - `comment` (CM-5): opened from a reply on the script list, Write opens Comments at that card once the comments are
   read, and brings its row into view.
+- Write and Review take turns (RF-1, lib/turns.md): `closed` (the tab the status closes) and the effect that keeps
+  you off it; `quick` (RF-1b) opens Write during review until Done, another tab or a status change; `sentAt` (this
+  round's send) lets Review tag rows changed since.
