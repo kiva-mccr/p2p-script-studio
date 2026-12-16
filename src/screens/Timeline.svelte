@@ -214,6 +214,7 @@
   // Videos play from the copies kept while the script is open (PF-22, lib/videokeep.svelte.ts): never freed by folding
   // or playing, and the one on show is copied next.
   const playUrls = $derived({ ...urls, ...kept.urls });
+  const keeping = $derived(`Loading videos for smooth playing, ${Math.min(kept.inMemory.length + 1, kept.total)} of ${kept.total}`);
 
   // The tracks sideways (follow and scroll, lib/timelinescroll.svelte.ts), the playhead (lib/playhead.svelte.ts) and
   // what the preview shows (lib/previewhost.svelte.ts) live here, so they outlast folding; each reads what it needs.
@@ -283,6 +284,8 @@
       {#if total}<span class="sum" title={readOnly ? 'Click a block to comment on its row' : 'From the takes, read time where there is none'}>{clock(total)}</span>{/if}
       <!-- SB-31 (Kiva's pick A): at a playback speed other than 1×, how long the script takes to watch, beside its own length. -->
       {#if total && canPlay && playback.rate !== 1}<span class="watch" title="How long it takes to watch at this speed"><Icon of={IcGauge} size={12} />{clock(total / playback.rate)} at {rateText(playback.rate)}</span>{/if}
+      <!-- KP-44 B (Kiva's "actually both", 2026-12-14): on the left, beside the length, so View, zoom and Fold never move. -->
+      {#if !hidden && kept.slow}<span class="keeping" aria-hidden="true"><Spin />{keeping}</span>{/if}
       {#if hidden && total}
         <TimelineStrip open={false} blocks={laid.blocks} lanes={laid.lanes} {pct} {selected} playing={player.on} {head} {scroll} {numbers} />
       {:else}
@@ -301,9 +304,8 @@
       </span>
       <TimelineView {canPlay} {caption} {onCaption} shape={readOnly ? undefined : upright ? 'upright' : 'wide'} {onShape} {onNotice} />
     {/if}
-    {#if !hidden && kept.slow}
-      <span class="keeping" role="status"><Spin />Loading videos for smooth playing, {Math.min(kept.inMemory.length + 1, kept.total)} of {kept.total}</span>
-    {/if}
+    <!-- Said to a screen reader from here: inside the bar's button a status isn't read out. -->
+    <span class="said" role="status">{#if !hidden && kept.slow}{keeping}{/if}</span>
     <!-- Fold sits at the far right, after zoom and View (#238, board 80); the bar still folds too. -->
     <button class="fold" aria-expanded={!hidden} onclick={() => fold(!hidden)}>{hidden ? 'Unfold' : 'Fold'}</button>
   </div>
@@ -358,5 +360,6 @@
   .show { flex: none; display: inline-flex; align-items: center; gap: 5px; min-height: 44px; padding: 0 4px; border: 0; background: none; font-size: var(--text-m); color: var(--accent); cursor: pointer; }
   .fold { flex: none; min-height: 44px; padding: 0 4px; border: 0; background: none; font-size: var(--text-m); color: var(--accent); cursor: pointer; }
   .empty { margin: 0; font-size: var(--text-m); color: var(--muted); }
-  .keeping { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); font-size: var(--text-s); white-space: nowrap; }
+  .keeping { display: inline-flex; align-items: center; gap: 6px; min-width: 0; overflow: hidden; color: var(--muted); font-size: var(--text-s); font-weight: 400; white-space: nowrap; }
+  .said { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 </style>
