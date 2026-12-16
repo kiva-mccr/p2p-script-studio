@@ -1,6 +1,6 @@
 # Script Studio: steps, what shipped, and the numbers
 
-Written on every merge to main (newest: PR 802, 2026-12-16). The numbers are in [tally.csv](tally.csv) (the app's size) and [index.csv](index.csv) (the speed session).
+Written on every merge to main (newest: PR 805, 2026-12-16). The numbers are in [tally.csv](tally.csv) (the app's size) and [index.csv](index.csv) (the speed session).
 
 ## Steps
 
@@ -34,6 +34,7 @@ A step drops off once a merged PR names its ID.
 
 ## Merged
 
+- 2026-12-16 · [PR 805](https://github.com/kiva-mccr/p2p-script-studio/pull/805): Comments: a quote stays marked, faint, while its cell is typed in (CM-4)
 - 2026-12-16 · [PR 802](https://github.com/kiva-mccr/p2p-script-studio/pull/802): A row's Add in Write is the Add dropdown (AS-19)
 - 2026-12-16 · [PR 801](https://github.com/kiva-mccr/p2p-script-studio/pull/801): AS-28: cut a sequence at a time, beside cutting on a word (unification step 2)
 - 2026-12-16 · [PR 799](https://github.com/kiva-mccr/p2p-script-studio/pull/799): AS-27: a clip on top runs on or stops, like a row's clip (unification step 1)
@@ -73,7 +74,6 @@ A step drops off once a merged PR names its ID.
 - 2026-12-13 · [PR 730](https://github.com/kiva-mccr/p2p-script-studio/pull/730): Recording: a double Stop no longer sticks on saving; a deleted take stays deleted (KP-27)
 - 2026-12-13 · [PR 726](https://github.com/kiva-mccr/p2p-script-studio/pull/726): History reads old versions with repeated row ids mended (KP-30)
 - 2026-12-13 · [PR 728](https://github.com/kiva-mccr/p2p-script-studio/pull/728): WK-1: a wiki calculator's picture into the files
-- 2026-12-13 · [PR 727](https://github.com/kiva-mccr/p2p-script-studio/pull/727): Keep typing safe before the new-version Reload (NV-1)
 
 ## The app's size
 
