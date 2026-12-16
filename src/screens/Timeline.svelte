@@ -304,8 +304,9 @@
       </span>
       <TimelineView {canPlay} {caption} {onCaption} shape={readOnly ? undefined : upright ? 'upright' : 'wide'} {onShape} {onNotice} />
     {/if}
-    <!-- Said to a screen reader from here: inside the bar's button a status isn't read out. -->
-    <span class="said" role="status">{#if !hidden && kept.slow}{keeping}{/if}</span>
+    <!-- Said to a screen reader from here: inside the bar's button a status isn't read out. Only there while loading,
+         as before: the page's other status (Saved) is looked for alone. -->
+    {#if !hidden && kept.slow}<span class="said" role="status">{keeping}</span>{/if}
     <!-- Fold sits at the far right, after zoom and View (#238, board 80); the bar still folds too. -->
     <button class="fold" aria-expanded={!hidden} onclick={() => fold(!hidden)}>{hidden ? 'Unfold' : 'Fold'}</button>
   </div>
