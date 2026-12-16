@@ -30,6 +30,7 @@ The video's shape (SB-3) is the front matter's `shape: upright`, else wide (`sha
 
 ## Rules and pitfalls
 
+- AS-29b layers: the places' stacking order is the front matter's `layers: [...]`, front first (`readLayers`, `withLayers`, `placeFrom`). Everything that stacks places goes through `placeOrder(insets, layers)` (lib/onscreen.ts `insetsAt`, lib/editxml.ts, lib/insetstack.ts): a new place that stacks them passes the script's layers, or the preview, the MP4 and the XML disagree. A place not listed goes in front of the listed ones; with no line, first used is at the back (as before).
 - `layout` keeps each row's own part (its choices, pictures and shots) with the row (CR-3, `lib/rowmemo.ts`, `placed`)
   and only adds the rows up; it copies the shots it hands out, since it lengthens the last one. Something new a row's
   part reads goes in `placed`'s list. The default `words` is one function (`estimated`), not one made per call.

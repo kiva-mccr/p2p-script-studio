@@ -6,6 +6,7 @@ import { editOf, shown } from './shown';
 import { numberedById } from './exported';
 import type { Row, Script } from './script';
 import { corners, editedLength, inSlot, speedOf, type ClipEdit } from './clipedit';
+import { readLayers } from './layers';
 import { insetsOf, placeKey, placeOrder, turnOf, type Lane, type Shot, type TimeBlock } from './timeline';
 import { collageBoxes, insetBox, type Box } from './collage';
 import { OWN, frameRate, readFps, readSide, type Own } from './framing';
@@ -237,7 +238,7 @@ export function plan(script: Script, laid: { blocks: TimeBlock[]; lanes: Lane[];
   // the moment.
   const clips = insetsOf(laid.blocks, rowsById, clip, laid.total);
   const insets: Item[][] = [];
-  for (const key of placeOrder(clips)) {
+  for (const key of placeOrder(clips, readLayers(script.front))) {
     const mine = clips.filter((c) => placeKey(c) === key);
     const cuts = [...new Set(mine.flatMap((c) => [c.start, c.start + c.seconds]))].sort((a, b) => a - b);
     const track: Item[] = [];

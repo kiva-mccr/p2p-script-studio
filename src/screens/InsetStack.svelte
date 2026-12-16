@@ -1,32 +1,23 @@
 <script lang="ts">
   import { untrack, type Snippet } from 'svelte';
-  import IcPin from '@lucide/svelte/icons/pin';
-  import IcX from '@lucide/svelte/icons/x';
-  import Icon from './Icon.svelte';
-  import InsetAdd from './InsetAdd.svelte';
+  import NowBadge from './NowBadge.svelte';
+  import StackHead from './StackHead.svelte';
   import { acts } from '../lib/acts';
   import { fileDrag } from '../lib/filedrag.svelte';
   import { keys } from '../lib/keys';
-  import { keep, recall } from '../lib/remember';
-  import { fitIn, showingAt, stackOf, trimRoom } from '../lib/insetstack';
+  import { holdStill } from '../lib/holdstill';
+  import { carried, fitIn, freeSpot, showingAt, stackOf, trimRoom, type Outline } from '../lib/insetstack';
   import { placeKey, secs, snapTo, STILL, type Inset, type InsetClip } from '../lib/timeline';
 
-  // AS-26 (Kiva's drawing, 2026-12-16: "a main clip and then lil clips that can lie on top depending on the inset
-  // place"), AS-29 (Kiva's picks the same day). The inset clips lie on the Pictures track (`children`, the tracks'
-  // blocks lane) as thin strips: along the top of the tile for a place high in the picture, along the bottom for one low
-  // (lib/insetstack.ts). A click on a strip picks it and opens the stack upward: a header (Pin, Add, × Close), then a
-  // line above the track for each place, each clip a full bar there: click to pick it (its panel is InsetPanel.svelte),
-  // drag it along its line or onto another (its place changes), drag either end to trim it; on a picked clip ← → move it
-  // a tenth of a second, Shift+← → trim it, Delete takes it off. No two clips overlap in one line. Files dragged in from
-  // the computer drop onto a line at the pointer. Closed, a "Now" badge by the playhead picks a clip on show.
-  // `picked`: the picked clip's key (`<row id>/<n>`); `open`: whether the stack is open (the tracks hide a tile's hover
-  // text meanwhile); `pointed`: the clip under the pointer (the preview outlines its box). Read only (Review): the strips
-  // and the opening, nothing changes.
+  // The clips on top as strips on the Pictures track (`children`), opening upward into a line for each place (AS-26,
+  // AS-29, AS-29b; what each part does and its pitfalls: InsetStack.md). `picked`: the picked clip's key
+  // (`<row id>/<n>`); `pickedLine`: the chosen line; `open`: whether it is open (the tracks hide a tile's hover text
+  // meanwhile); `pointed`: the place the preview outlines; `layers`: the script's, front first, changed by `onLayers`.
   type Place = Pick<Inset, 'corner' | 'size' | 'box'>;
-  let { insets, pct, pxPer, small, readOnly, picked = $bindable(), open = $bindable(false), pointed = $bindable(null), snaps = [], at = null, end, children,
-    onPlace, onTrim, onDrop, onAdd, onReuse, onShow, onDropFile }: {
-    insets: InsetClip[]; pct: (seconds: number) => number; pxPer: number; small: Record<string, string>; readOnly: boolean; picked: string; open?: boolean;
-    pointed?: InsetClip | null; snaps?: number[]; at?: number | null; end: number; children: Snippet;
+  let { insets, layers = [], pickedLine = $bindable(''), pct, pxPer, small, readOnly, picked = $bindable(), open = $bindable(false), pointed = $bindable(null), snaps = [], at = null, end, children,
+    onPlace, onTrim, onDrop, onAdd, onReuse, onShow, onDropFile, onLayers }: {
+    insets: InsetClip[]; layers?: string[]; pct: (seconds: number) => number; pxPer: number; small: Record<string, string>; readOnly: boolean; picked: string; open?: boolean;
+    pointed?: Outline | null; pickedLine?: string; snaps?: number[]; at?: number | null; end: number; children: Snippet; onLayers: (keys: string[]) => void;
     onPlace: (clip: InsetClip, start: number, change: Partial<Inset>) => void; onTrim: (clip: InsetClip, seconds: number) => void; onDrop: (clip: InsetClip) => void;
     onAdd: (file: File) => void; onReuse: () => void; onShow: (clip: InsetClip) => void; onDropFile: (file: File, start: number, place: Place | null) => void;
   } = $props();
@@ -35,7 +26,11 @@
   // The clip under the pointer, by key: every change makes the clips again, and one taken off never sends a
   // pointerleave, so `pointed` is looked up afresh (and goes when its clip does).
   let pointing = $state('');
-  $effect(() => { pointed = (pointing && insets.find((c) => keyOf(c) === pointing)) || null; });
+  $effect(() => {
+    const c = (pointing && insets.find((x) => keyOf(x) === pointing)) || (picked && insets.find((x) => keyOf(x) === picked));
+    const l = c ? stack.lines[lineOf(c)] : isOpen ? stack.lines.find((x) => x.key === pickedLine) : undefined;
+    pointed = l ? { key: l.key, place: l.place, clip: c ? keyOf(c) : null } : null;
+  });
   const point = (c: InsetClip) => (pointing = keyOf(c));
   const unpoint = (c: InsetClip) => pointing === keyOf(c) && (pointing = '');
   const STEP = 0.1;
@@ -46,19 +41,61 @@
   // place in a band 9 px further in. Open: a 26 px line for each place above the track (the bottom line 4 px above it),
   // under a 28 px header.
   const LANE = 92, THIN = 16, HIGH = 24, LOW = LANE - 4 - THIN, STEP_PX = 9, LINE = 26, GAP = 4, HEAD = 28;
-  const stack = $derived(stackOf(insets));
+  const stack = $derived(stackOf(insets, layers));
   const room = $derived(HEAD + stack.lines.length * LINE + GAP + 2);
   const lineTop = (line: number) => -GAP - (line + 1) * LINE; // from the track's top
   const lineOf = (c: InsetClip) => stack.places.get(placeKey(c))?.line ?? 0;
   function topOf(c: InsetClip) {
     const p = stack.places.get(placeKey(c));
     if (!p) return 0;
-    if (isOpen) return lineTop(p.line) + 1;
+    if (isOpen) return topOfLine(placeKey(c)) + 1;
     return p.high ? HIGH + p.step * STEP_PX : LOW - p.step * STEP_PX;
   }
   // The line under a point `y` px below the track's top: the nearest one (below the lines, the bottom one).
   const lineAtY = (y: number) => Math.min(stack.lines.length - 1, Math.max(0, Math.floor((-GAP - y) / LINE)));
   const inLine = (line: number, but?: InsetClip) => insets.filter((x) => x !== but && placeKey(x) === stack.lines[line]?.key);
+
+  // AS-29b: a line picked up by its name (`lifting`): it follows the pointer, the others slide to make room (`order`,
+  // bottom first, as it would land), and its clips go with it. A press without a drag picks the line (`pickedLine`):
+  // its place is outlined on the preview, where a place set by hand can be dragged.
+  let lifting = $state<{ key: string; from: number; y: number; dy: number } | null>(null);
+  const liftBy = (l: NonNullable<typeof lifting>) => Math.max(-(stack.lines.length - 1 - l.from) * LINE, Math.min(l.from * LINE, l.dy));
+  const keysNow = $derived(stack.lines.map((l) => l.key));
+  const order = $derived(!lifting || Math.abs(lifting.dy) < 4 ? keysNow : carried(keysNow, lifting.from, Math.round(-liftBy(lifting) / LINE)));
+  const topOfLine = (key: string) => (lifting?.key === key && Math.abs(lifting.dy) >= 4 ? lineTop(lifting.from) + liftBy(lifting) : lineTop(order.indexOf(key)));
+  const frontFirst = (keys: string[]) => [...keys].reverse();
+  function liftLine(e: PointerEvent, key: string, from: number) {
+    if (e.button !== 0 || readOnly || (e.target as Element).closest('button')) return; // its ↑ ↓ ×
+    e.stopPropagation();
+    (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
+    lifting = { key, from, y: e.clientY, dy: 0 };
+  }
+  const carryLine = (e: PointerEvent) => lifting && (lifting.dy = e.clientY - lifting.y);
+  function dropLine() {
+    const l = lifting, to = order;
+    lifting = null;
+    if (!l) return;
+    if (Math.abs(l.dy) < 4) {
+      if (pickedHere) picked = ''; // one thing chosen at a time: the line, or a clip
+      return void (pickedLine = pickedLine === l.key ? '' : l.key);
+    }
+    if (to.indexOf(l.key) !== l.from) onLayers(frontFirst(to));
+  }
+  // ↑ ↓ on a line's name: one line further in front, or further back.
+  function shift(key: string, by: number) {
+    const i = keysNow.indexOf(key);
+    if (i + by >= 0 && i + by < keysNow.length) onLayers(frontFirst(carried(keysNow, i, by)));
+  }
+  // "+ Line placed by hand": an empty line on top, in a free spot, picked so the preview shows it to be dragged.
+  function addLine() {
+    const key = freeSpot(keysNow);
+    if (key) (onLayers([key, ...frontFirst(keysNow)]), (pickedLine = key));
+  }
+  // A picked line keeps the stack open (its place is being moved on the preview); one gone (its place moved) is unpicked.
+  $effect(() => { if (pickedLine && !stack.lines.some((l) => l.key === pickedLine)) pickedLine = ''; });
+  const chosen = $derived(stack.lines.find((l) => insets.some((c) => keyOf(c) === picked && placeKey(c) === l.key)) ?? stack.lines.find((l) => l.key === pickedLine));
+  const emptyLine = (key: string) => !insets.some((c) => placeKey(c) === key);
+  const dropEmpty = (key: string) => onLayers(frontFirst(keysNow).filter((k) => k !== key));
 
   // A drag: the clip, what is held (the clip itself, or its left or right end), where the pointer started, how far it
   // has gone, and whether Alt is held (no snapping).
@@ -115,6 +152,7 @@
     if (!h) return;
     if (!moved(h) || !l) {
       shown = true;
+      pickedLine = '';
       picked = picked === keyOf(c) ? '' : keyOf(c);
       return;
     }
@@ -146,27 +184,24 @@
   // × Close or a press outside, or the pointer leaving it for a quarter of a second unless pinned or a clip is picked;
   // while a strip has the keyboard's focus; while a clip is held or files are dragged over it.
   let shown = $state(false), focused = $state(false), adding = $state(false), dropping = $state<{ start: number | null; line: number } | null>(null);
-  const PIN = 'inset-stack-pinned';
-  let pinned = $state(recall(PIN) === '1');
-  function pin() {
-    pinned = !pinned;
-    keep(PIN, pinned ? '1' : '');
-  }
+  let pinned = $state(false); // StackHead's Pin, remembered on this computer
   let leaving: ReturnType<typeof setTimeout> | undefined;
   const CLOSE_MS = 250;
   const pickedHere = $derived(insets.some((c) => keyOf(c) === picked));
-  const isOpen = $derived(insets.length > 0 && (shown || pickedHere || focused || adding || !!held || !!dropping));
+  const isOpen = $derived(insets.length > 0 && (shown || pickedHere || focused || adding || !!held || !!lifting || !!dropping));
   $effect(() => { open = isOpen; });
   $effect(() => () => clearTimeout(leaving));
   const enter = () => clearTimeout(leaving);
   function leave() {
     clearTimeout(leaving);
-    leaving = setTimeout(() => { if (!pinned && !pickedHere) shown = false; }, CLOSE_MS);
+    leaving = setTimeout(() => { if (!pinned && !pickedHere && !pickedLine) shown = false; }, CLOSE_MS);
   }
   function close() {
     clearTimeout(leaving);
     shown = false;
     held = null;
+    lifting = null;
+    pickedLine = '';
     if (pickedHere) picked = '';
     pointing = '';
     dropping = null;
@@ -174,7 +209,7 @@
   // Esc: a drag is called off first, then the stack closes (keys go through lib/keys, AR-6).
   $effect(() => {
     if (!isOpen) return;
-    return keys.on({ Escape: () => (held ? ((held = null), true) : (close(), true)) });
+    return keys.on({ Escape: () => (held || lifting ? ((held = null), (lifting = null), true) : (close(), true)) });
   });
   // A press anywhere outside the stack closes it: not on a menu drawn on <body> (Add's, a right-click list), a window
   // (Reuse a file), nor the picked clip's panel (`data-stack-keeps`). Not lib/outside.ts: those are found by kind, not
@@ -232,10 +267,8 @@
     onDropFile(file, d.start, stack.lines[d.line]?.place ?? null);
   }
 
-  // The "Now at the playhead" badge (AS-29, Kiva's pick): while closed, beside the playhead, a chip for each clip on
-  // show there, front first; a click picks it (and opens the stack).
-  const now = $derived(at === null || isOpen ? [] : showingAt(insets, at));
-  const nowLeft = $derived(at !== null && pct(at) > 80);
+  // The "Now at the playhead" badge (NowBadge.svelte): while closed; a click on a chip picks it (and opens the stack).
+  const now = $derived(at === null || isOpen ? [] : showingAt(insets, at, layers));
 
   // The room grows above the track, so the tiles must not move under the pointer: where the drawer is at its full
   // height (it scrolls) or rests at the page's end, the scroll is moved by as much as the room grows or shrinks, a
@@ -246,26 +279,8 @@
   $effect.pre(() => {
     if (isOpen === was) return;
     was = isOpen;
-    const el = pics;
-    if (!el) return;
-    const base = el.getBoundingClientRect().top, until = performance.now() + 400;
-    let frame = requestAnimationFrame(function hold() {
-      const off = el.getBoundingClientRect().top - base;
-      if (Math.abs(off) >= 0.5) scrollBy(el, off);
-      if (performance.now() < until) frame = requestAnimationFrame(hold);
-    });
-    return () => cancelAnimationFrame(frame);
+    if (pics) return holdStill(pics);
   });
-  function scrollBy(el: HTMLElement, by: number) {
-    for (let box = el.parentElement; box; box = box.parentElement) {
-      if (box.scrollHeight <= box.clientHeight || !/auto|scroll/.test(getComputedStyle(box).overflowY)) continue;
-      const before = box.scrollTop;
-      box.scrollTop += by;
-      by -= box.scrollTop - before;
-      if (Math.abs(by) < 0.5) return;
-    }
-    window.scrollBy(0, by);
-  }
 </script>
 
 <!-- svelte-ignore a11y_no_static_element_interactions -->
@@ -274,20 +289,21 @@
   <div class="room" style:height="{isOpen ? room : 0}px" role="group" aria-label="Clips on top">
     {#if isOpen}
       {#each stack.lines as l, i (l.key)}
+        {@const n = order.indexOf(l.key)}
+        <!-- svelte-ignore a11y_no_static_element_interactions -->
         <div class="line" class:target={(held?.kind === 'move' && moved(held) && land?.line === i) || dropping?.line === i} class:full={(held?.kind === 'move' && land?.line === i && land.start === null) || (dropping?.line === i && dropping.start === null)}
-          style:top="{room + lineTop(i)}px"><span class="place">{l.words}</span></div>
+          class:lifted={lifting?.key === l.key && Math.abs(lifting.dy) >= 4} class:chosen={pickedLine === l.key} data-line={l.key} style:top="{room + topOfLine(l.key)}px"
+          onpointerdown={(e) => liftLine(e, l.key, i)} onpointermove={carryLine} onpointerup={dropLine} onpointercancel={() => (lifting = null)}>
+          <span class="place">
+            <span class="lname" title={readOnly ? undefined : 'Drag the line up or down: higher lines show in front'}>{l.words}{#if n === stack.lines.length - 1 && stack.lines.length > 1}<small> · front</small>{/if}</span>
+          </span>
+        </div>
       {/each}
+      {#if lifting && Math.abs(lifting.dy) >= 4}<span class="slot" style:top="{room + lineTop(order.indexOf(lifting.key))}px"></span>{/if}
     {/if}
-    <!-- The header: Pin, Add and × Close. Add stays on the page while the stack is closed (hidden): its menu is drawn on
-         <body>, and the file it asks for comes back to its hidden input after the stack may have closed. -->
     {#if insets.length}
-      <div class="head" class:hidden={!isOpen}>
-        {#if !readOnly}
-          <button class="tool" class:pinned aria-pressed={pinned} title={pinned ? 'Pinned: stays open while you work' : 'Keep it open while you work'} onclick={pin}><Icon of={IcPin} on={pinned} /> {pinned ? 'Pinned' : 'Pin'}</button>
-          <span class="add"><InsetAdd what="a clip on top" {onAdd} {onReuse} bind:busy={adding} /></span>
-        {/if}
-        <button class="tool" aria-label="Close the clips on top" title="Close (Esc)" onclick={close}><Icon of={IcX} /> Close</button>
-      </div>
+      <StackHead lines={stack.lines} {chosen} empty={!!chosen && emptyLine(chosen.key)} hidden={!isOpen} {readOnly} bind:pinned bind:adding
+        onAddLine={addLine} onShift={shift} onDropEmpty={dropEmpty} {onAdd} {onReuse} onClose={close} />
     {/if}
   </div>
   <div class="pics" bind:this={pics}>
@@ -297,7 +313,7 @@
         {@const name = c.path.split('/').at(-1)}
         {@const lifted = isHeld(c) && held?.kind === 'move'}
         {@const trimmed = isHeld(c) && held?.kind !== 'move' && land}
-        <button class="clip" class:on={picked === keyOf(c)} class:held={held?.key === keyOf(c)} class:lifted data-inset={c.path}
+        <button class="clip" class:on={picked === keyOf(c)} class:held={held?.key === keyOf(c)} class:lifted class:riding={lifting?.key === placeKey(c) && Math.abs(lifting.dy) >= 4} data-inset={c.path}
           style:left="{pct(trimmed ? trimmed.start! : c.start)}%" style:width="{pct(trimmed ? trimmed.seconds : c.seconds)}%" style:top="{topOf(c)}px"
           style:transform={lifted && held ? `translate(${held.dx}px, ${held.dy}px)` : null}
           aria-label="Inset {name}, {secs(c.start)} in, for {secs(c.seconds)}{readOnly ? '' : ': drag to move, its ends to trim'}" aria-pressed={picked === keyOf(c)}
@@ -307,6 +323,8 @@
           {@attach acts(() => [
             { name: 'Show its row', run: () => onShow(c) },
             !readOnly && !!c.for && { name: 'Back to its own length', run: () => onTrim(c, 0) },
+            !readOnly && lineOf(c) < stack.lines.length - 1 && { name: 'Its line further in front', run: () => shift(placeKey(c), 1) },
+            !readOnly && lineOf(c) > 0 && { name: 'Its line further back', run: () => shift(placeKey(c), -1) },
             '-' as const,
             !readOnly && { name: 'Remove', run: () => { onDrop(c); picked = ''; }, danger: true },
           ])}>
@@ -330,16 +348,7 @@
       {/if}
       {#if land && land.at !== null && moved(held)}<span class="snapped" data-snapped style:left="{pct(land.at)}%" style:top="{lineTop(land.line) - 3}px"></span>{/if}
       {#if now.length && at !== null}
-        <span class="now" class:left={nowLeft} style:left={nowLeft ? null : `calc(${pct(at)}% + 6px)`} style:right={nowLeft ? `calc(${100 - pct(at)}% + 6px)` : null} role="group" aria-label="Clips on top now">
-          <span class="nowword">Now</span>
-          {#each now as c (keyOf(c))}
-            {@const name = c.path.split('/').at(-1)}
-            <button class="chip" aria-label="Pick {name}" title={name} onclick={() => { shown = true; picked = keyOf(c); }}
-              onpointerenter={() => point(c)} onpointerleave={() => unpoint(c)}>
-              {#if small[c.path]}<img src={small[c.path]} alt="" />{/if}
-            </button>
-          {/each}
-        </span>
+        <NowBadge {now} at={pct(at)} {small} onPick={(c) => ((shown = true), (picked = keyOf(c)))} onPoint={(c) => (c ? point(c) : (pointing = ''))} />
       {/if}
     </div>
   </div>
@@ -353,13 +362,15 @@
   .line { position: absolute; left: 0; right: 0; height: 24px; display: flex; align-items: center; border-radius: var(--radius-m); background: var(--surface); }
   .line.target { background: var(--accent-tint); }
   .line.full { background: var(--danger-tint); }
-  .place { position: sticky; left: 0; padding: 0 8px; font-size: var(--text-xs); color: var(--muted); white-space: nowrap; }
-  .head { position: absolute; top: 0; left: 0; right: 0; height: 24px; display: flex; justify-content: flex-end; align-items: center; gap: 6px; pointer-events: none; }
-  .head.hidden { visibility: hidden; }
-  .head > * { pointer-events: auto; position: sticky; right: 0; }
-  .add { z-index: 6; display: inline-flex; padding: 0 2px; background: var(--surface); }
-  .tool { flex: none; display: inline-flex; align-items: center; gap: 4px; height: 22px; padding: 0 8px; border: 1px solid var(--line-strong); border-radius: var(--radius-m); background: var(--white); color: var(--ink-2); font-size: var(--text-xs); font-weight: 600; }
-  .tool.pinned { border-color: var(--accent); background: var(--accent); color: var(--white); }
+  .place { position: sticky; left: 0; display: inline-flex; align-items: center; gap: 1px; padding: 0 2px 0 8px; font-size: var(--text-xs); color: var(--muted); white-space: nowrap; }
+  .lname { padding: 3px 4px 3px 0; touch-action: none; user-select: none; }
+  .open .line { cursor: grab; }
+  .lname small { color: var(--accent-dark); }
+  .line { transition: top 0.18s ease; }
+  .line.chosen { box-shadow: inset 0 0 0 1.5px var(--accent-line); }
+  .line.lifted { z-index: 1; transition: none; background: var(--white); box-shadow: var(--mark-shadow); }
+  .line.lifted .lname { cursor: grabbing; }
+  .slot { position: absolute; left: 0; right: 0; height: 24px; box-sizing: border-box; border: 2px dashed var(--accent-line); border-radius: var(--radius-m); pointer-events: none; }
   .pics { position: relative; }
   /* The strips' layer: no box of its own, so a click on a tile still picks its row; only the strips take clicks. */
   .layer { position: absolute; left: 0; right: 0; top: 0; height: 0; z-index: 5; }
@@ -368,6 +379,7 @@
   .clip.on { box-shadow: inset 0 0 0 2px var(--accent); }
   .clip.held { cursor: grabbing; }
   /* Lifted: it follows the pointer above the rest, and the dashed box shows where it lands. */
+  .clip.riding { z-index: 1; transition: none; }
   .clip.lifted { z-index: 2; opacity: 0.9; box-shadow: var(--mark-shadow), inset 0 0 0 2px var(--accent); transition: none; }
   .clip img, .dot { height: calc(100% - 2px); aspect-ratio: 16 / 9; object-fit: cover; border-radius: var(--radius-s); flex: none; }
   .dot { background: var(--accent-line); }
@@ -382,11 +394,7 @@
   .end::after { content: ''; position: absolute; left: 3px; top: 25%; bottom: 25%; width: 2px; border-radius: var(--radius-s); background: var(--accent-line); }
   .ghost { position: absolute; height: 24px; box-sizing: border-box; display: flex; align-items: center; justify-content: center; border: 2px dashed var(--accent); border-radius: var(--radius-m); background: color-mix(in srgb, var(--accent) 10%, transparent); color: var(--accent-dark); font-size: var(--text-xs); font-weight: 600; white-space: nowrap; overflow: hidden; pointer-events: none; }
   .snapped { position: absolute; height: 32px; width: 0; border-left: 2px solid var(--accent); pointer-events: none; z-index: 2; }
-  .now { position: absolute; top: 4px; display: flex; align-items: center; gap: 3px; padding: 2px 4px; border-radius: var(--radius-m); background: color-mix(in srgb, var(--white) 92%, transparent); box-shadow: var(--mark-shadow); }
-  .nowword { font-size: var(--text-xs); color: var(--muted); }
-  .chip { flex: none; width: 24px; height: 14px; padding: 0; border: 1px solid var(--white); border-radius: var(--radius-s); background: var(--accent-line); overflow: hidden; }
-  .chip img { width: 100%; height: 100%; object-fit: cover; display: block; }
   @media (prefers-reduced-motion: reduce) {
-    .room, .clip { transition: none; }
+    .room, .clip, .line { transition: none; }
   }
 </style>

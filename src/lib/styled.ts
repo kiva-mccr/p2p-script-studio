@@ -12,8 +12,9 @@ import { isVideo } from './timeline';
 // setting is called.
 export type Styled = { said: string[]; rows: number[]; settings: string[] };
 
-// The front matter's lines that are style (the video's shape, the text over the preview) or change with who saves.
-const LOOKS = ['shape', 'preview text'];
+// The front matter's lines that are style (the video's shape, the text over the preview, which clips on top are in
+// front) or change with who saves.
+const LOOKS = ['shape', 'preview text', 'layers'];
 const PASSED = [...LOOKS, 'authors'];
 const WORDS = ROW_PARTS.filter((p) => p !== 'files' && p !== 'timeline');
 
@@ -82,5 +83,6 @@ export function styled(before: Script, after: Script, above = 0): Styled | null 
   }
   if (frontValue(before.front, 'shape') !== frontValue(after.front, 'shape')) out.settings.push(`Changed the shape to ${frontValue(after.front, 'shape') === 'upright' ? 'upright' : 'wide'}`);
   if (frontValue(before.front, 'preview text') !== frontValue(after.front, 'preview text')) out.settings.push('Changed the text over the preview');
+  if (frontValue(before.front, 'layers') !== frontValue(after.front, 'layers')) out.settings.push('Changed which clips on top show in front');
   return out.said.length || out.settings.length ? out : null;
 }

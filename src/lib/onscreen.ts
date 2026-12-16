@@ -64,16 +64,16 @@ export function editsOf({ blocks, byId }: Stage, shot: OnScreen): (ClipEdit | nu
   return shot.paths.map((p) => (row ? inSlot(editOf(row, p), b && turnOf(b, p)) : null));
 }
 
-// AS-22, AS-25: the inset clips on show at `t` seconds from the script's start, bottom to top (`placeOrder`): one for
+// AS-22, AS-25: the inset clips on show at `t` seconds from the script's start, bottom to top (`placeOrder`, with the script's `layers`, AS-29b): one for
 // each place in use (the latest started there, where two overlap), how far into it the playhead is (`at`), and its edit
 // (a clip fitted to its own length, AS-20). The export's plan puts the same on its inset tracks (lib/editxml.ts), held
 // so by inset.test.ts.
 export type InsetNow = { clip: InsetClip; at: number; edit: ClipEdit | null };
-export function insetsAt(insets: InsetClip[], byId: Map<string, Row>, t: number): InsetNow[] {
+export function insetsAt(insets: InsetClip[], byId: Map<string, Row>, t: number, layers: string[] = []): InsetNow[] {
   const on = new Map<string, InsetClip>();
   for (const c of insets) if (c.start <= t + 1e-6 && t < c.start + c.seconds - 1e-6) on.set(placeKey(c), c);
   if (!on.size) return [];
-  return placeOrder(insets).flatMap((key) => {
+  return placeOrder(insets, layers).flatMap((key) => {
     const clip = on.get(key);
     if (!clip) return [];
     const row = byId.get(clip.id);
