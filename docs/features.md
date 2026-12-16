@@ -166,6 +166,8 @@ Status: a first working version. What it does today:
   At the top, a timeline draws the newest versions: saves as dots on the working line (saves on the same rows share
   a dot; a new dot starts when another row is first changed), official versions as pills
   on the main line, a save made at the same time as another on a line of its own until it is merged. Click one to see what it changed.
+  History opens where you are: the newest save of the line you work in has the yellow ring, even after a review. A
+  branch split off an official version starts from its pill, as Split Off's preview shows.
   A save that only changed how the video looks (a video's cut, speed or crop, a row's storyboard timeline, the
   video's shape) is a small tick across the line instead of a dot: rest the pointer on it to see what it did, and
   the list names it the same way ("Cut the video in row 3"). Picked, it stays a bar, with the yellow ring.
@@ -380,7 +382,7 @@ Status: a first working version. What it does today:
   and size under them; other files a chip; clicking opens one. They are kept in the script's `.studio/files/` and never deleted. The Write and Review tabs show what's new for you: Review, once it is sent for review, the rows changed since it was last sent back; Write, once it is sent back, the comments and suggestions from the review still open. Opening a tab clears its number, and it then counts only what comes later (your own never count). Send for review (in Write), with an optional note for the
   reviewers that they see at the top of Review, then Approve or Send back to writer (with an optional note for the
   writer, with bold, italic, lists and tick boxes, shown at the top of Comments in Write; each reviewer can "Add my note"
-  without sending, and whoever sends it back sends them all); each step (and the note)
+  without sending, and whoever sends it back sends them all; a long note scrolls inside the menu); each step (and the note)
   is noted in History, and the list shows the status. The top bar's status says how long it has been there ("In
   review · 2 days"); hover it for who and when. If comments, suggestions or missing files are still open,
   Approve first lists them (click one to go to it); "Approve anyway" still approves, and History notes how many were open.

@@ -80,3 +80,15 @@ test("another reviewer's note added while the menu is open still goes with the s
   await region.getByRole('button', { name: 'Send back to writer' }).click();
   await expect.poll(async () => (await readJsonFiles(page, VERSIONS)).find((v) => v.note === 'Sent back to writer')?.notes?.length).toBe(1);
 });
+
+test('a long note scrolls the Send back menu, which stays inside the window (#789)', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 720 });
+  const region = await openReview(page);
+  await region.getByLabel('Your note for the writer').fill(Array.from({ length: 60 }, (_, i) => `Line ${i + 1} of a long note.`).join('\n'));
+  const box = (await region.boundingBox())!;
+  expect(box.y + box.height).toBeLessThanOrEqual(720);
+  expect(await region.evaluate((el) => el.scrollHeight > el.clientHeight)).toBe(true);
+  // Its end is reached by scrolling it: the last line and Send back to writer.
+  await region.getByRole('button', { name: 'Send back to writer' }).scrollIntoViewIfNeeded();
+  await expect(region.getByRole('button', { name: 'Send back to writer' })).toBeInViewport();
+});

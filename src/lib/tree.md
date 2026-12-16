@@ -30,6 +30,8 @@ versions' `parents` as they are today.
   "Branch" until the record has synced), in the next side lane. `go` says which lines can be worked in: '' for the
   working line (script.md), the id for a named branch, nothing for the main line and saves apart. `mine` is the
   line of the newest save of the branch the person is in, not of the newest save of all.
+- #790: a named branch whose first version was made from an official version forks from that pill, as Split Off's
+  preview draws it; a plain save after a pill still carries on from the save under it (`work`).
 - `preview(…, apart)` is Split Off's preview: the same ghost dot on a new line with that name, in the first lane no
   shown line uses.
 - A version whose parent is not among the versions (a file not synced yet) follows the one before it in time, as

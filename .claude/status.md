@@ -34,6 +34,9 @@ history is in git (`git log -- .claude/status.md`).
   SP-1a is done (our own spell check, Harper, in Write's boxes: click an underlined word for fixes, Ignore, Add to
   the script's words; the user's picks 2026-12-14). SP-1b is done (the same in Planning, comments and the wiki).
   Each in ROADMAP.md "Known problems"; at most two building at once.
+- Open GitHub issues gone through (overnight 2026-12-16): #789, #790, #791 fixed (KP-47..49, PR 792), #780's
+  opening fixed (KP-50, PR 793); features logged as CM-1..9, RF-1, WK-2, TA-1, with BD-1, DR-1..3 (storyboard and
+  drawing). #778 and #779 wait on details from the user. Plans: /mnt/project-files/overnight-1216/decisions-issues.md.
 - LY-1 is done (one order for what floats, the user's picks 2026-12-14: every window and the big view drawn at the
   page's top level, so Reuse a file from the inset track covers the big preview; the big preview keeps clear of side panels).
 - AS-16 (the asset browser up to modern editors, the user's go 2026-12-13): four steps, one PR each. AS-16a (kind

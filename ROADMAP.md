@@ -3576,6 +3576,17 @@ Found by a code audit (2026-12-12, PRs 666 to 697 read against their notes; noth
   sound file before it is written): the second's Undo holds the take before the first, so Undo skips the first.
   Also `useFile` doesn't check `#gone` as `stop` does, so a file queued behind a save is written after a delete or
   Undo on that row. Narrow timing on a slow drive; hold after the row's queued saves.
+- [x] **KP-47** Done 2026-12-16 (issue #791): on History's timeline a branch's person (" · Sam") sat ~22 px after its
+  name: the hidden pencil and bin still took their room. They now come after the person and "in review".
+- [x] **KP-48** Done 2026-12-16 (issue #790): a branch split off an official version (a pill) was drawn forking from
+  the save under the pill, though Split Off's preview drew it from the pill. It now forks from the pill (lib/tree.ts).
+- [x] **KP-49** Done 2026-12-16 (issue #789): a long note in Send back (also Still open and Send for review) ran the
+  menu off the bottom of the window with no way to scroll; the menu now stays in the window and scrolls.
+- [x] **KP-50** Done 2026-12-16 (issue #780, part): History opened on the newest official version, so after a review
+  the timeline's ring sat on the pill, not where the person was. It now opens on the newest save of the branch worked
+  in. The rest of #780 ("where you are" and how comments are carried need untangling) waits for a plan.
+- [ ] **KP-51** (seen 2026-12-16 while checking #790, not built) On History's timeline, with a pill picked, the
+  working line's "committed" tag sits over its " · in review" label.
 - [x] **KP-44** Done 2026-12-14 (the user's report: the timeline's View "gets longer on cuts and flickers back"; their
   pick A): "Loading videos for smooth playing" showed while any clip was being copied into memory, and a copy from this
   computer takes about 13 ms, so at each cut it flashed in beside View for a frame and View, zoom and Fold jumped left
@@ -3879,6 +3890,36 @@ Settings › You; older work follows a new name; the picture is centred, and can
   broke focus and bound elements, as it mounts the window apart). The layers are one list in tokens.css (`--z-…`,
   bottom to top), and rules.test.ts fails a z-index of 7 or more written by hand. The big preview's room leaves out
   the side docks, open, wide or folded to tabs (lib/docked.svelte.md).
+
+### From the GitHub issues and the user's overnight asks (2026-12-16; unranked, nothing built)
+
+Plans and Claude's picks: /mnt/project-files/overnight-1216/decisions-issues.md. Bugs from the same issues are
+KP-47 to KP-51 in Known problems.
+
+- [ ] **CM-1** How far through a review round (issue #788): a bar at the top of Comments, "4 of 6 resolved", for the
+  comments made since the last send for review. Mock-up https://claude.ai/artifact/3BGUudCQHb5X2y1xLe73Kp (pick A).
+- [ ] **CM-2** A comment resolved by an edit waits until you leave the cell (issue #784), "Resolves when you leave
+  this cell · Keep open". Mock-up https://claude.ai/artifact/6kAmHngew4JViwemZZn5WQ (pick A).
+- [ ] **CM-3** A plain comment's resolve records what changed on its line (issue #781), shown as "old → new".
+- [ ] **CM-4** A comment's highlight stays on its words, faint, while the cell is edited (issue #785). Mock-up
+  https://claude.ai/artifact/AzzSbQgPGGNM7VWkyjykC6 (pick A).
+- [ ] **CM-5** Comment news on the front page: replies to comments you're in (issue #777). Needs scoping and a mock-up.
+- [ ] **CM-6** A lesson saved before its comment is resolved fills in "How it ended" later (issue #783).
+- [ ] **CM-7** Pasting text from the script into a reply quotes and links its row (issue #786).
+- [ ] **CM-8** Warn when a comment undoes an earlier one, with a link to it and a pick from earlier text (issue #787).
+  Needs scoping and a mock-up.
+- [ ] **CM-9** Identical comments (same person, cell, words and text) shown as one card that resolves together
+  (issue #778, after finding why they were written).
+- [ ] **RF-1** Write and Review take turns: the tab for the wrong step is locked, a click points at the step's
+  button, and a Quick fix way in (issue #782). Mock-up https://claude.ai/artifact/Vns17jX9rXaM8H7kEFYwRG (pick A).
+- [ ] **WK-2** The wiki page's tools take less room (issue #776). Mock-ups of options first.
+- [ ] **TA-1** Template shot sketches (SVG) that come with the app, for quick previs (issue #246).
+- [ ] **BD-1** Storyboard view (the user, 2026-12-16): every row a pane in a big grid, left to right, top to bottom,
+  like an animation storyboard.
+- [ ] **DR-1** A plugin for a free, open-source, HTML-based drawing tool (the user, 2026-12-16), e.g. to sketch
+  storyboard panes; through the plugin system (PL-1).
+- [ ] **DR-2** Drawing on footage as review markup on a frame or clip (the user, 2026-12-16).
+- [ ] **DR-3** Drawings on footage added to the video as keyframed animation (the user, 2026-12-16).
 
 ## Last (the user's order: these wait until everything above is done)
 

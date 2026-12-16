@@ -52,7 +52,9 @@ export function tree(versions: Version[], named = new Map<string, { name: string
     else if (tip.get(nodes[under].b) === under) b = nodes[under].b;
     else b = line(`side${sides}`, 'Saved apart', v.who, sideLane(sides), COLORS.side[sides++ % COLORS.side.length]);
     const also = [...new Set(parents.slice(1).map((p) => work[p]))].filter((p) => p >= 0 && p !== under);
-    nodes.push({ id: v.id, b, from: under, also, kind: also.length ? 'ring' : 'dot', tag: '', cut: false });
+    // A named branch split off an official version forks from its pill, as Split Off's preview showed (#790).
+    const pill = v.branch && b === v.branch && tip.get(b) === undefined && parents.length && isOfficial(versions[parents[0]]) ? parents[0] : -1;
+    nodes.push({ id: v.id, b, from: pill >= 0 ? pill : under, also, kind: also.length ? 'ring' : 'dot', tag: '', cut: false });
     tip.set(b, i);
     // A line whose newest dot was taken into another has ended.
     // A named branch (HI-4c) ends only when its record says so: it can be joined from and worked on after.

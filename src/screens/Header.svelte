@@ -399,7 +399,8 @@
   .teams :global(p) { margin: 0; }
   .teams :global(a) { color: var(--accent-dark); }
   .teams .waiting { color: var(--muted); }
-  .approve-menu { width: 380px; gap: 12px; padding: 16px; white-space: normal; }
+  /* A long note scrolls the menu, which stays inside the window under the bar (#789). */
+  .approve-menu { width: 380px; gap: 12px; padding: 16px; white-space: normal; max-height: calc(100dvh - var(--bar-h, 0px) - 32px); overflow-y: auto; }
   .approve-menu p { margin: 0; }
   .lead { font-weight: 600; }
   .approve-menu textarea { box-sizing: border-box; width: 100%; min-height: 96px; padding: 10px 12px; border: 1px solid var(--line-strong);
