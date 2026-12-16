@@ -5,6 +5,7 @@ step is ticked in ROADMAP.md (search by its ID), not listed here. Rewritten shor
 history is in git (`git log -- .claude/status.md`).
 
 ## Now
+- KP-53 (speed check scrolls back to the top, PR 828) and KP-54 (Find's jump holds its row, lib/reveal.ts) are done.
 - AS-29c is done (the user's go 2026-12-16 22:50Z): the Now badge sits on the ruler just right of the playhead's dot.
 - AS-33 is done (the user's go 2026-12-16 22:04Z): Replace in a picture's Edit window puts a newer version in its
   place (turn and crop kept); other rows using the old file are offered, not changed.
