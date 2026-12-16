@@ -15,3 +15,4 @@ dot; one on a word or an equal share is dashed. Delete on a cut at a time takes 
 - The bar draws the layout's turns (`shots`), never its own sums, so it shows what plays.
 - A line stays a tenth of a second from the lines around it; the change is written once, on letting go.
 - Dragging a line from a cut on a word takes that word cut off (`moveCut` finds it by rank among the untimed lines).
+- Step 5: snaps with the timeline's one rule (lib/snaps.md): `NEAR_PX`, Alt exact, a dashed blue guide.

@@ -90,3 +90,4 @@ Its header is `StackHead.svelte`, the Now badge `NowBadge.svelte`, and the tiles
   snapped to a point is rounded to a tenth). A move is never snapped here: `placeInset` rounds it to a tenth from its row's
   start. The tracks keep it before the script's end: a clip starting past it would show for no time and leave no strip.
 - The strips' sizes follow the Pictures track's 92 px height (`LANE`, TimelineTracks' `.lane.blocks`): change both.
+- Step 5: snaps with the timeline's one rule (lib/snaps.md): `NEAR_PX`, Alt exact, a dashed blue guide.
