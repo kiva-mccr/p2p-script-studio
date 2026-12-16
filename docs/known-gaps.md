@@ -499,3 +499,4 @@ drive (SMB) rather than OneDrive: where a line says "real OneDrive", read "the r
 - The `place` word (AS-30e, 2026-12-16): a copy of the app from before it, still open on another computer, keeps a
   `place …` part as text it doesn't know, so that row shows no collage places, cuts or clips on top there until the
   page is reloaded. Seen only in tests; two computers on the shared drive not tried.
+- Use as (AS-31a): the right-click on a box on the big preview was only checked in code, not by a test or by hand; the swap was seen only in test Chromium on Linux, never on the work PC.

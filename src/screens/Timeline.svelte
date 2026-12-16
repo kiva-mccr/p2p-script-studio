@@ -30,10 +30,11 @@
   import { playback, rateText } from '../lib/speed.svelte';
   import { keep, recall } from '../lib/remember';
   import { rows, type Row, type Script } from '../lib/script';
-  import { fitZoom, insetsOf, layout, pictureFiles, placeKey, shapeOf, ZOOM_MAX, type FreeBox, type Shape, type TimeBlock } from '../lib/timeline';
+  import { fitZoom, insetsOf, layout, pictureFiles, placeKey, readChoices, shapeOf, ZOOM_MAX, type FreeBox, type Shape, type TimeBlock } from '../lib/timeline';
   import type { Outline } from '../lib/insetstack';
   import { placeByHand } from '../lib/places';
   import { grabsOf, movePlace, pickedCollage } from '../lib/grabs';
+  import { swapActs, swapIn, swapWays, type Swapping, type SwapTo } from '../lib/swap';
   import { readLayers } from '../lib/layers';
   import { clipSeconds } from '../lib/cliplength.svelte';
   import type { Player } from '../lib/play.svelte';
@@ -247,7 +248,7 @@
   });
   $effect(() => { void selected; untrack(() => grabbed.startsWith('place:') && (grabbed = '')); });
   const collage = $derived(pickedCollage(byId.get(selected), laid.blocks.find((x) => x.id === selected), head.now?.id, upright));
-  const grabs = $derived(readOnly || player.on ? [] : grabsOf(collage, host.insets, pointed, lit));
+  const grabs = $derived(readOnly || player.on ? [] : grabsOf(collage, host.insets, pointed, lit).map((g) => ({ ...g, acts: grabActs(g.key) })));
   const grab = (key: string, c = host.insets.find((n) => placeKey(n.clip) === key)?.clip) =>
     void ((grabbed = key), key.startsWith('place:') ? (place = Number(key.slice(6))) : c && (insetPicked = `${c.id}/${c.n}`));
   function moveGrab(key: string, box: FreeBox) {
@@ -256,6 +257,25 @@
     const moved = movePlace(rows(script), layers, key, box);
     if (moved === null) return onNotice('Another clip on top is already in that place: the box stays where it was.');
     if (moved) { onPlace(moved.lines, moved.layers); if (pickedLine === key) pickedLine = moved.to; if (grabbed === key) grabbed = moved.to; }
+  }
+
+  // Swapping a clip between the row's pictures and the clips on top (lib/swap.ts; Kiva's picks 2026-12-16: Use as and
+  // drag, "stays where it was"): one change to its row, then the clip stays picked where it went (on top, its strip and
+  // panel; in the row, the row's panel). Its ways are its Use as menu's and its right-click list's.
+  const swapsFor = (id: string, who: Swapping) => { const row = byId.get(id); return row && !readOnly ? swapWays(row, who) : []; };
+  function swapClip(id: string, who: Swapping, to: SwapTo) {
+    const out = swapIn(laid.blocks, byId, id, who, to, upright);
+    if (!out) return;
+    onFiles(id, out.files, out.line);
+    if (out.said) onNotice(out.said);
+    if (to.kind === 'top') insetPicked = `${id}/${readChoices(out.line).insets.length - 1}`;
+    else (insetPicked = ''), (selected = id);
+  }
+  // A box on the preview: its clip's swaps on a right-click (a collage place's, by its first picture).
+  function grabActs(key: string) {
+    const c = collage, n = host.insets.find((x) => placeKey(x.clip) === key)?.clip;
+    const at = key.startsWith('place:') && c ? { id: c.row.id, who: { path: c.places[Number(key.slice(6))]?.[0] ?? '' } } : n ? { id: n.id, who: { top: n.n } } : null;
+    return () => (at ? swapActs(swapsFor(at.id, at.who), (to) => swapClip(at.id, at.who, to)) : []);
   }
 
   // The reversed clips two shots ahead start decoding now (lib/backwards.ts `early`); all closed as the script goes.
@@ -348,7 +368,7 @@
       <p class="empty help">The timeline fills in as rows get dialogue or a take.</p>
     {:else}
       <TimelineTracks {onUndo} {insets} {laid} {byId} {numbers} {span} {widen} {zoom} {zoomBy} {fit} {small} {waves} {dir} {root} {here} {voice} {player} {canPlay} {upright} {head} {scroll}
-        docked={dockedPreview} bind:selected bind:pacing bind:pointed bind:pickedLine bind:insetPicked bind:place bind:lit {layers} {onLayers} {readOnly} {onTimeline} {onFiles} {onRemoveAfter} {onShow} {onComment} {onStill} {onPlayFrom} {onNotice} />
+        docked={dockedPreview} bind:selected bind:pacing bind:pointed bind:pickedLine bind:insetPicked bind:place bind:lit {layers} {onLayers} {readOnly} {onTimeline} {onFiles} {onRemoveAfter} {onShow} {onComment} {onStill} {onPlayFrom} {onNotice} {swapsFor} onSwap={swapClip} />
     {/if}
   </div>
   {/if}

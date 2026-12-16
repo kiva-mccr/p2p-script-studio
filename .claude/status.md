@@ -5,6 +5,8 @@ step is ticked in ROADMAP.md (search by its ID), not listed here. Rewritten shor
 history is in git (`git log -- .claude/status.md`).
 
 ## Now
+- AS-31 (swap a clip between the row's pictures and the clips on top, the user's go 2026-12-16 20:06Z, picks: Use as
+  and drag, "stays where it was"): AS-31a Use as is done (lib/swap.ts); AS-31b drag between is next.
 - AS-30 (clip unification steps 3 to 7, Kiva's go 2026-12-16, spec /mnt/project-files/unify-3-7/handoff.md): AS-30a
   (collage layouts, places by hand, saved layouts), AS-30b snapping, AS-30c Fit its turn and AS-30d (preview drag and
   handles, the clip-on-top panel in columns; Fit its turn now fills the gap to the next clip, Kiva 18:42Z) and AS-30e
