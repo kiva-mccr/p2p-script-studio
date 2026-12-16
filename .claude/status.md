@@ -5,6 +5,9 @@ step is ticked in ROADMAP.md (search by its ID), not listed here. Rewritten shor
 history is in git (`git log -- .claude/status.md`).
 
 ## Now
+- AS-30 (clip unification steps 3 to 7, Kiva's go 2026-12-16, spec /mnt/project-files/unify-3-7/handoff.md): AS-30a
+  (collage layouts, places by hand, saved layouts) is done; AS-30b snapping, AS-30c Fit its turn, AS-30d preview drag,
+  AS-30e the `place` word are next, one PR each.
 - ST-1 (Settings in groups by where a person looks, the user's go 2026-12-13) is done.
 - ST-2 is done: Speed sensors are their own section in Help, now named Help and debugging (the user's ask, 2026-12-14).
 - Filed bugs (the user's go, 2026-12-13): NV-1 is done (Reload saves from the moment the script shows); KP-30 is
