@@ -30,6 +30,7 @@ const CEILINGS: Record<string, number> = {
   'src/screens/Header.svelte': 460,
   'src/screens/Assets.svelte': 450,
   'src/screens/Timeline.svelte': 430, // swapping a clip between the row and on top: the one place that knows the blocks, the picks and the preview's boxes
+  'src/screens/InsetStack.svelte': 420, // drag between (AS-31b): a carried strip finds the swap zone under the pointer, beside its own drag
   'src/screens/ReviewComments.svelte': 450,
 };
 

@@ -61,3 +61,51 @@ test('a row’s only picture goes on top small in the top right, from the row pa
   await page.keyboard.press('Control+z');
   await script(page).not.toContain('place on top');
 });
+
+// Drag between (AS-31b): a carried clip shows its row's zones, one for each way it can go; letting go on one swaps it.
+async function carry(page: Page, from: { x: number; y: number }, to: () => Promise<{ x: number; y: number }>) {
+  await page.mouse.move(from.x, from.y);
+  await page.mouse.down();
+  await page.mouse.move(from.x + 6, from.y + 6, { steps: 3 });
+  await page.mouse.move(from.x + 12, from.y + 20, { steps: 3 });
+  const at = await to();
+  await page.mouse.move(at.x, at.y, { steps: 6 });
+  await page.mouse.up();
+}
+const middle = async (l: import('@playwright/test').Locator) => {
+  await l.scrollIntoViewIfNeeded();
+  const b = (await l.boundingBox())!;
+  return { x: b.x + b.width / 2, y: b.y + b.height / 2 };
+};
+
+test('dragging a clip on top onto its row’s zone makes it a place; dragging a picture onto one puts it on top', async ({ page }) => {
+  await setUp(page, '#/Swap', files);
+  const t = timeline(page);
+  const clip = t.getByRole('button', { name: /^Inset face\.svg/ });
+  await clip.click();
+  await expect(t.locator('[data-open]')).toHaveAttribute('data-open', 'true');
+  const zones = t.getByRole('group', { name: 'Drop to use it as' });
+  await carry(page, await middle(clip), async () => {
+    await expect(zones.getByRole('region')).toHaveText(['Its own place in the collage', 'Joined to the row’s pictures, in turn']);
+    return middle(zones.getByRole('region', { name: 'Its own place in the collage' }));
+  });
+  await script(page).toContain('Timeline: place shares at 0% 0% size 100%: assets/sun.svg, place shares at 4% 4% size 24%: assets/face.svg');
+  await expect(zones).toHaveCount(0);
+  // The row's panel is open: the face, dragged from it onto "A clip on top", goes back on top at its box.
+  const pick = t.locator('.pick', { hasText: 'face.svg' });
+  await carry(page, await middle(pick), async () => middle(zones.getByRole('region', { name: 'A clip on top' })));
+  await script(page).toMatch(/place on top at 4% 4% size 24%: assets\/face\.svg for [\d.]+ s stops/);
+  await expect(zones).toHaveCount(0);
+});
+
+test('a strip let go away from the zones still just moves', async ({ page }) => {
+  await setUp(page, '#/Swap', files);
+  const t = timeline(page);
+  const clip = t.getByRole('button', { name: /^Inset face\.svg/ });
+  await clip.click();
+  await expect(t.locator('[data-open]')).toHaveAttribute('data-open', 'true');
+  const from = await middle(clip);
+  await carry(page, from, async () => ({ x: from.x + 40, y: from.y }));
+  await script(page).toMatch(/Timeline: place on top left small: assets\/face\.svg from [\d.]+ s for 2 s/);
+  expect(await readFile(page, 'Swap/script.md')).not.toContain('from 1 s for');
+});

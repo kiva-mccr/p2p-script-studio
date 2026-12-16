@@ -7,6 +7,7 @@
   import { fileDrag } from '../lib/filedrag.svelte';
   import { keys } from '../lib/keys';
   import { holdStill } from '../lib/holdstill';
+  import { zoneAt } from './SwapZones.svelte';
   import { carried, fitIn, freeSpot, showingAt, stackOf, trimRoom, type Outline } from '../lib/insetstack';
   import { placeKey, secs, snapTo, STILL, type Inset, type InsetClip } from '../lib/timeline';
   import { NEAR_PX } from '../lib/snaps';
@@ -17,12 +18,13 @@
   // meanwhile); `pointed`: the place the preview outlines; `layers`: the script's, front first, changed by `onLayers`.
   type Place = Pick<Inset, 'corner' | 'size' | 'box'>;
   let { insets, layers = [], pickedLine = $bindable(''), pct, pxPer, small, readOnly, picked = $bindable(), open = $bindable(false), pointed = $bindable(null), snaps = [], at = null, end, children,
-    onPlace, onTrim, onDrop, onAdd, onReuse, onShow, onDropFile, onLayers, waysOf = () => [], onSwap = () => {} }: {
+    onPlace, onTrim, onDrop, onAdd, onReuse, onShow, onDropFile, onLayers, waysOf = () => [], onSwap = () => {}, swapping = $bindable(null), zone = $bindable(-1) }: {
     insets: InsetClip[]; layers?: string[]; pct: (seconds: number) => number; pxPer: number; small: Record<string, string>; readOnly: boolean; picked: string; open?: boolean;
     pointed?: Outline | null; pickedLine?: string; snaps?: number[]; at?: number | null; end: number; children: Snippet; onLayers: (keys: string[]) => void;
     onPlace: (clip: InsetClip, start: number, change: Partial<Inset>) => void; onTrim: (clip: InsetClip, seconds: number) => void; onDrop: (clip: InsetClip) => void;
     onAdd: (file: File) => void; onReuse: () => void; onShow: (clip: InsetClip) => void; onDropFile: (file: File, start: number, place: Place | null) => void;
-    waysOf?: (clip: InsetClip) => Way[]; onSwap?: (clip: InsetClip, to: SwapTo) => void; } = $props(); // Use as (lib/swap.ts) on a right-click
+    waysOf?: (clip: InsetClip) => Way[]; onSwap?: (clip: InsetClip, to: SwapTo) => void; // Use as (lib/swap.ts) on a right-click
+    swapping?: InsetClip | null; zone?: number; } = $props(); // drag between (AS-31b): the clip carried, the swap zone under the pointer
 
   const keyOf = (c: InsetClip) => `${c.id}/${c.n}`;
   // The clip under the pointer, by key: every change makes the clips again, and one taken off never sends a
@@ -114,7 +116,7 @@
   type Land = { start: number | null; seconds: number; at: number | null; line: number };
   const land = $derived.by((): Land | null => {
     const c = held && insets.find((x) => keyOf(x) === held!.key);
-    if (!held || !c || !pxPer) return null;
+    if (!held || !c || !pxPer || zone >= 0) return null;
     const by = held.dx / pxPer, near = NEAR_PX / pxPer, points = held.free ? [] : pointsBut(c), stop = c.start + c.seconds;
     if (held.kind !== 'move') {
       const line = lineOf(c), r = trimRoom(inLine(line, c), c, end);
@@ -146,11 +148,22 @@
   }
   // Closed, a strip only picks (and opens): it moves once it is on its line (`open` when pressed: holding a clip keeps
   // the stack open, so `isOpen` can't tell).
-  const drag = (e: PointerEvent) => held?.open && ((held.dx = e.clientX - held.x), (held.dy = held.kind === 'move' ? e.clientY - held.y : 0), (held.free = e.altKey));
+  // Drag between (AS-31b): a moved clip shows its row's swap zones (TimelineTracks, SwapZones.svelte); one under the
+  // pointer takes the drop (`zone`), and no landing shows meanwhile.
+  function drag(e: PointerEvent) {
+    if (!held?.open) return;
+    held.dx = e.clientX - held.x; held.dy = held.kind === 'move' ? e.clientY - held.y : 0; held.free = e.altKey;
+    const on = held.kind === 'move' && moved(held) && !readOnly ? (insets.find((x) => keyOf(x) === held!.key) ?? null) : null;
+    if (swapping !== on) swapping = on;
+    zone = on ? zoneAt(e.clientX, e.clientY) : -1;
+  }
   function letGo(c: InsetClip) {
-    const h = held, l = land;
+    const h = held, z = zone, ways = swapping ? waysOf(swapping) : [];
+    swapping = null; zone = -1;
+    const l = land;
     held = null;
     if (!h) return;
+    if (z >= 0 && ways[z]) return onSwap(c, ways[z].to);
     if (!moved(h) || !l) {
       shown = true;
       pickedLine = '';
@@ -319,7 +332,7 @@
           aria-label="Inset {name}, {secs(c.start)} in, for {secs(c.seconds)}{readOnly ? '' : ': drag to move, its ends to trim'}" aria-pressed={picked === keyOf(c)}
           title={isOpen ? undefined : `${name} · ${secs(c.seconds)} · ${stack.lines[lineOf(c)]?.words ?? ''}: click to open`}
           onpointerenter={() => point(c)} onpointerleave={() => unpoint(c)}
-          onpointerdown={(e) => press(e, c, 'move')} onpointermove={drag} onpointerup={() => letGo(c)} onpointercancel={() => (held = null)} onkeydown={(e) => key(e, c)}
+          onpointerdown={(e) => press(e, c, 'move')} onpointermove={drag} onpointerup={() => letGo(c)} onpointercancel={() => ((held = null), (swapping = null), (zone = -1))} onkeydown={(e) => key(e, c)}
           {@attach acts(() => [
             { name: 'Show its row', run: () => onShow(c) },
             !readOnly && !!c.for && { name: 'Back to its own length', run: () => onTrim(c, 0) },

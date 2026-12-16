@@ -27,6 +27,7 @@
   import { markTimelineOnly } from '../lib/script';
   import { shownFiles } from '../lib/shown';
   import InsetStack from './InsetStack.svelte';
+  import SwapZones, { zoneAt } from './SwapZones.svelte';
   import type { Outline } from '../lib/insetstack';
   import InsetAdd from './InsetAdd.svelte';
   import InsetPanel from './InsetPanel.svelte';
@@ -88,6 +89,20 @@
 
   // AS-22: the inset track. A picked clip (`<row id>/<n>`, `insetPicked`, bound with Timeline.svelte for the big preview) shows its panel in place of a block's; each change is its
   // row's Files and Timeline line together (two rows when a clip moves to another).
+  // Drag between (AS-31b): the clip on top carried in the stack, or the picture lifted from the row's panel; the
+  // carried thing's row shows a zone for each way it can go (SwapZones.svelte), the same as its Use as menu.
+  let carried = $state<InsetClip | null>(null), zone = $state(-1), lifted = $state<string | null>(null);
+  const swapping = $derived.by(() => {
+    const id = carried?.id ?? (lifted && block ? block.id : ''), who: Swapping | null = carried ? { top: carried.n } : lifted ? { path: lifted } : null;
+    const b = laid.blocks.find((x) => x.id === id);
+    return b && who ? { b, who, ways: swapsFor(b.id, who) } : null;
+  });
+  function liftPicture(path: string | null, x = 0, y = 0) {
+    const s = swapping, i = zone;
+    if (path) return void ((lifted = path), (zone = zoneAt(x, y)));
+    lifted = null; zone = -1;
+    if (s && s.ways[i]) onSwap(s.b.id, s.who, s.ways[i].to);
+  }
   let stackOpen = $state(false); // the stack of clips on top is open: no tile's hover text over its lines
   const pickedInset = $derived(insets.find((c) => `${c.id}/${c.n}` === insetPicked));
   $effect(() => { if (selected) insetPicked = ''; });
@@ -265,7 +280,7 @@
             {/each}
           </div>
           <!-- AS-26: the inset clips lie on the Pictures track and open upward into a line for each place (InsetStack.svelte). -->
-          <InsetStack {insets} {layers} {onLayers} {pct} {pxPer} {small} {readOnly} {snaps} at={head.now ? head.headTime : null} end={ending} bind:picked={insetPicked} bind:open={stackOpen} bind:pointed bind:pickedLine onPlace={moveInset} onTrim={trimInset} onDropFile={addInset} onDrop={dropIt} onAdd={addInset} onReuse={() => (reusing = !!root)} onShow={(c) => onShow?.(c.id)} waysOf={(c) => swapsFor(c.id, { top: c.n })} onSwap={(c, to) => onSwap(c.id, { top: c.n }, to)}>
+          <InsetStack {insets} {layers} {onLayers} {pct} {pxPer} {small} {readOnly} {snaps} at={head.now ? head.headTime : null} end={ending} bind:picked={insetPicked} bind:open={stackOpen} bind:pointed bind:pickedLine onPlace={moveInset} onTrim={trimInset} onDropFile={addInset} onDrop={dropIt} onAdd={addInset} onReuse={() => (reusing = !!root)} onShow={(c) => onShow?.(c.id)} waysOf={(c) => swapsFor(c.id, { top: c.n })} onSwap={(c, to) => onSwap(c.id, { top: c.n }, to)} bind:swapping={carried} bind:zone>
           <div class="lane blocks">
             {#each laid.blocks as b (b.id)}
               {@const row = b.kind === 'row' ? byId.get(b.id) : undefined}
@@ -306,6 +321,10 @@
               <ClipBar {bar} {pct} still={small[bar.path]} on={selected === bar.id && !player.on} number={numbers.get(bar.id)} {readOnly} onChoose={(clip) => setClip(bar.id, clip)} />
             {/each}
             {#each ends as end (end.id + end.from)}<ClipEnd {end} {pct} number={numbers.get(end.id)} />{/each}
+            {#if swapping?.ways.length}
+              {@const s = swapping}
+              <SwapZones ways={s.ways} left={pct(s.b.start)} width={pct(s.b.seconds)} at={zone} />
+            {/if}
           </div>
           </InsetStack>
           {#if head.now}
@@ -368,7 +387,7 @@
           ways={swapsFor(pickedInset.id, { top: pickedInset.n })} onSwap={(to) => onSwap(pickedInset.id, { top: pickedInset.n }, to)} /></div>
       {:else if block}
         <TimelinePanel snaps={allSnaps} {block} {byId} {numbers} {dir} {root} {onUndo} {voice} {canPlay} {picture} {upright} bind:selected bind:picked={place} bind:lit {onTimeline} {onFiles} {onRemoveAfter} {onStill} {onPlayFrom} {onNotice}
-          waysOf={(path) => swapsFor(block.id, { path })} onSwap={(path, to) => onSwap(block.id, { path }, to)} />
+          waysOf={(path) => swapsFor(block.id, { path })} onSwap={(path, to) => onSwap(block.id, { path }, to)} onLift={liftPicture} />
       {/if}
       {#if editingInset}
         {@const e = editingInset}

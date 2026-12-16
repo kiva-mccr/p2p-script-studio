@@ -35,12 +35,13 @@
   // for the collage's arrange box.
   // root: the picked folder, where saved collage layouts are kept for everyone (step 3). onUndo: a saved layout deleted.
   // snaps: the timeline's snapping points (step 5, lib/snaps.ts), seconds from the script's start, for a cut at a time.
-  let { block, byId, numbers, dir, root, snaps = [], voice, canPlay, picture, upright = false, selected = $bindable(), picked = $bindable(0), lit = $bindable(-1), onTimeline, onFiles, onRemoveAfter, onStill, onPlayFrom, onNotice, onUndo, waysOf = () => [], onSwap = () => {} }: {
+  let { block, byId, numbers, dir, root, snaps = [], voice, canPlay, picture, upright = false, selected = $bindable(), picked = $bindable(0), lit = $bindable(-1), onTimeline, onFiles, onRemoveAfter, onStill, onPlayFrom, onNotice, onUndo, waysOf = () => [], onSwap = () => {}, onLift = () => {} }: {
     block: TimeBlock; byId: Map<string, Row>; numbers: Map<string, number>; dir: FileSystemDirectoryHandle; root?: FileSystemDirectoryHandle; snaps?: number[]; voice: VoiceOver; canPlay: boolean;
     picture: Snippet<[string]>; upright?: boolean; selected: string; picked?: number; lit?: number; onTimeline: (id: string, line: string) => void; onFiles: (id: string, files: string[], line?: string) => void;
     onRemoveAfter: (id: string) => void; onStill: (seconds: number) => void; onPlayFrom: (id: string) => void; onNotice: (message: string) => void;
     onUndo?: (offer: Offer) => void;
     waysOf?: (path: string) => Way[]; onSwap?: (path: string, to: SwapTo) => void; // a picture's Use as (lib/swap.ts)
+    onLift?: (path: string | null, x?: number, y?: number) => void; // drag between (AS-31b): a picture carried to its row's swap zones (null: let go)
   } = $props();
 
   const selRow = $derived(block.kind === 'row' ? byId.get(block.id) : undefined);
@@ -101,6 +102,24 @@
 
   // A picture left out of a collage leaves the others' places as they were (KP-14): places are counted over the shown
   // pictures, so the one after it, if it shared its place, would otherwise join the place before.
+  // Drag between (AS-31b): a picture pressed and moved 4 px is carried to its row's swap zones (TimelineTracks);
+  // the click that follows a carry doesn't tick it off.
+  let lifting: { path: string; x: number; y: number; on: boolean } | null = null, dragged = false;
+  function lift(e: PointerEvent, path: string) {
+    if (e.button !== 0 || !waysOf(path).length) return; // none in Review
+    (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
+    lifting = { path, x: e.clientX, y: e.clientY, on: false };
+    dragged = false;
+  }
+  function carry(e: PointerEvent) {
+    if (!lifting || (!lifting.on && Math.hypot(e.clientX - lifting.x, e.clientY - lifting.y) < 4)) return;
+    lifting.on = true;
+    onLift(lifting.path, e.clientX, e.clientY);
+  }
+  function letGo() {
+    if (lifting?.on) (dragged = true), onLift(null);
+    lifting = null;
+  }
   function toggle(row: Row, path: string) {
     onTimeline(row.id, changeChoices(row, (c) => {
       if (c.without.includes(path)) return void (c.without = c.without.filter((p) => p !== path));
@@ -233,7 +252,8 @@
     <div class="line">
       {#each files as f (f.path)}
         {@const on = !c.without.includes(f.path)}
-        <button class="pick" class:off={!on} aria-pressed={on} onclick={() => toggle(selRow, f.path)} {@attach acts(() => (on ? swapActs(waysOf(f.path), (to) => onSwap(f.path, to)) : []))}>
+        <button class="pick" class:off={!on} aria-pressed={on} onclick={() => (dragged ? (dragged = false) : toggle(selRow, f.path))}
+          onpointerdown={(e) => on && lift(e, f.path)} onpointermove={carry} onpointerup={letGo} onpointercancel={letGo} {@attach acts(() => (on ? swapActs(waysOf(f.path), (to) => onSwap(f.path, to)) : []))}>
           <span class="mini">{@render picture(f.path)}</span><span><Icon of={on ? IcCheck : IcCircle} /> <span data-hide>{f.path.split('/').at(-1)}</span></span>{#if f.timelineOnly}<span class="muted"> · timeline only</span>{/if}
         </button>
       {/each}
