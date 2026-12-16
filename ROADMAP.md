@@ -1951,6 +1951,11 @@ Fixes with no new look (UX-3, 5, 6, 8, 9) need no board.
     two in one place the later shows, so clips one after another in a place are a sequence cut at a time. The inset's
     panel has the frame in small: drag the box anywhere, its corner to size it (`at 12% 8% size 30%`); the corners
     and S / M / L stay the common places. Dragging on the preview itself is still AS-23.
+  - [x] **AS-26** The inset track as a line for each place, always open (Kiva's ask of 2026-12-16, direction B of
+    three built that night): one line for each place in use, top first in the order places are first used, each
+    labelled with a tiny frame and the place in words; clips are picked, moved, snapped and trimmed as before, and a
+    clip carried up or down onto another line takes that line's place (the panel's corners, sizes and frame do the
+    same without a drag). One empty line when there are none; in Review only when there are inset clips.
 - [x] **UX-1** A voice-over take is gone in one click: the × beside it deletes the recording file at once, with no
   Undo (seen). The same × sits in "Outdated" on that line, where it only hides the label. Fix: Undo for a few
   seconds, as rows have (keep the file until it ends), and words instead of × for "the take still matches".

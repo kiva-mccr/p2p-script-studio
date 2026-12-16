@@ -179,3 +179,68 @@ test('an inset is placed anywhere from the small frame, and two in different pla
   await t.getByRole('group', { name: 'Corner' }).getByRole('button', { name: 'Top right' }).click();
   await script(page).toContain('inset assets/face.svg from 1 s for 4 s top right,'); // a place set by hand keeps no size: medium, unwritten
 });
+
+// AS-26 (Kiva, 2026-12-16, direction B): a line for each place in use. face (top left small, 1 s to 5 s) and moon
+// (bottom right, 2 s to 6 s) show together; star (row 2, top left small) takes turns with face.
+const three = text.replace('- assets/face.svg (timeline)', '- assets/face.svg (timeline)\n- assets/moon.svg (timeline)')
+  .replace('top left small', 'top left small, inset assets/moon.svg from 2 s for 4 s')
+  + '- assets/star.svg (timeline)\n\nTimeline: inset assets/star.svg from 1 s for 2 s top left small\n';
+const threeFiles = { ...files, 'Inset/script.md': three, 'Inset/assets/moon.svg': svg('#9b3d8f'), 'Inset/assets/star.svg': svg('#ffcc00') };
+const line = (page: Page, place: string) => timeline(page).locator(`[data-place="${place}"]`);
+// Carries a clip by its middle to the middle of a line, `along` px later in time.
+async function carry(page: Page, clip: string, to: string, along = 0) {
+  const at = (await timeline(page).getByRole('button', { name: new RegExp(`^Inset ${clip}`) }).boundingBox())!;
+  const target = (await line(page, to).boundingBox())!;
+  await page.mouse.move(at.x + at.width / 2, at.y + at.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(at.x + at.width / 2 + along, target.y + target.height / 2, { steps: 6 });
+  await expect(line(page, to)).toHaveAttribute('data-aim', '');
+  await page.mouse.up();
+}
+
+test('clips in different places are on lines of their own; one in the same place shares its line (AS-26)', async ({ page }) => {
+  await setUp(page, '#/Inset', threeFiles);
+  const t = timeline(page);
+  await expect(t.locator('[data-place]')).toHaveCount(2);
+  await expect(t.locator('[data-place]').first()).toHaveAttribute('data-place', 'top left small');
+  await expect(line(page, 'top left small')).toContainText('Top left · small');
+  await expect(line(page, 'bottom right medium')).toContainText('Bottom right · medium');
+  await expect(line(page, 'top left small').getByRole('button', { name: /^Inset (face|star)\.svg/ })).toHaveCount(2);
+  await expect(line(page, 'bottom right medium').getByRole('button', { name: /^Inset moon\.svg/ })).toBeVisible();
+  const face = (await t.getByRole('button', { name: /^Inset face\.svg/ }).boundingBox())!;
+  const moon = (await t.getByRole('button', { name: /^Inset moon\.svg/ }).boundingBox())!;
+  expect(moon.y).toBeGreaterThanOrEqual(face.y + face.height); // the same seconds, one under the other
+  // Only the first line holds the track's name and Add.
+  await expect(t.getByRole('button', { name: 'Add to the inset track' })).toHaveCount(1);
+});
+
+test('a clip carried onto another line takes its place; the others keep theirs (AS-26)', async ({ page }) => {
+  await setUp(page, '#/Inset', threeFiles);
+  await carry(page, 'face', 'bottom right medium');
+  await script(page).toContain('Timeline: inset assets/face.svg from 1 s for 4 s, inset assets/moon.svg from 2 s for 4 s');
+  expect(await readFile(page, 'Inset/script.md')).toContain('inset assets/star.svg from 1 s for 2 s top left small');
+  await expect(line(page, 'bottom right medium').getByRole('button', { name: /^Inset face\.svg/ })).toHaveAttribute('aria-pressed', 'true');
+  // Back up, by the panel's corner and size instead of a drag.
+  await timeline(page).getByRole('group', { name: 'Corner' }).getByRole('button', { name: 'Top left' }).click();
+  await timeline(page).getByRole('group', { name: 'Size' }).getByRole('button', { name: 'S' }).click();
+  await script(page).toContain('inset assets/face.svg from 1 s for 4 s top left small');
+});
+
+test('a place nothing uses any more loses its line; let go off every line, a clip keeps its place (AS-26)', async ({ page }) => {
+  await setUp(page, '#/Inset', threeFiles);
+  const t = timeline(page);
+  // moon, carried up and later in time: it moves and takes top left small; its own line goes.
+  await carry(page, 'moon', 'top left small', 40);
+  await script(page).toMatch(/inset assets\/moon\.svg from [\d.]+ s for 4 s top left small/);
+  expect(await readFile(page, 'Inset/script.md')).not.toContain('moon.svg from 2 s');
+  await expect(t.locator('[data-place]')).toHaveCount(1);
+  // star dragged far below the lines: it moves in time only.
+  const at = (await t.getByRole('button', { name: /^Inset star\.svg/ }).boundingBox())!;
+  await page.mouse.move(at.x + at.width / 2, at.y + at.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(at.x + at.width / 2 - 30, at.y + 200, { steps: 6 });
+  await expect(t.locator('[data-aim]')).toHaveCount(0);
+  await page.mouse.up();
+  await script(page).not.toContain('inset assets/star.svg from 1 s');
+  expect(await readFile(page, 'Inset/script.md')).toMatch(/inset assets\/star\.svg (from [\d.]+ s )?for 2 s top left small/);
+});

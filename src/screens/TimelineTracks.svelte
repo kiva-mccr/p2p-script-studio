@@ -26,6 +26,7 @@
   import { markTimelineOnly } from '../lib/script';
   import { shownFiles } from '../lib/shown';
   import InsetLane from './InsetLane.svelte';
+  import type { Place } from '../lib/insetlines';
   import InsetPanel from './InsetPanel.svelte';
   import type { TracksScroll } from '../lib/timelinescroll.svelte';
   import { kept } from '../lib/videokeep.svelte';
@@ -89,8 +90,9 @@
   const insetRow = (c: InsetClip) => byId.get(c.id);
   // Never past the script's end, where it would show for no time and leave no bar to pick.
   const ending = $derived(laid.blocks.reduce((t, b) => Math.max(t, b.start + b.seconds), 0));
-  function moveInset(c: InsetClip, start: number) {
-    const changes = placeInset(laid.blocks, byId, c, Math.min(start, Math.max(0, ending - 0.5)));
+  // AS-26: carried onto another place's line, it takes that place (`place`) as it moves.
+  function moveInset(c: InsetClip, start: number, place?: Place) {
+    const changes = placeInset(laid.blocks, byId, place ? { ...c, ...place } : c, Math.min(start, Math.max(0, ending - 0.5)));
     if (!changes.length) return onNotice('That row already shows this file as one of its pictures.');
     apply(changes);
     const to = changes.at(-1);
@@ -317,7 +319,7 @@
             {/if}
           </div>
           {#if !readOnly || insets.length}
-            <InsetLane {insets} {pct} {pxPer} {small} {readOnly} {snaps} bind:picked={insetPicked} onMove={moveInset} onTrim={trimInset} onDrop={dropIt} onAdd={addInset} onReuse={() => (reusing = !!root)} onShow={(c) => onShow?.(c.id)} />
+            <InsetLane {insets} {pct} {pxPer} {small} {readOnly} {upright} {snaps} bind:picked={insetPicked} onMove={moveInset} onPlace={setInset} onTrim={trimInset} onDrop={dropIt} onAdd={addInset} onReuse={() => (reusing = !!root)} onShow={(c) => onShow?.(c.id)} />
             {#if reusing && root}<SharedFiles {root} {here} {dir} where="the inset track" one onAdd={reusedInset} onClose={() => (reusing = false)} />{/if}
           {/if}
         </div>

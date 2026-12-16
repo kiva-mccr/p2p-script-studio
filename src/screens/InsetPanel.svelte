@@ -45,7 +45,7 @@
       {/each}
     </span>
     {#if clip.box}<span class="muted" data-place-free>Placed by hand</span>{/if}
-    <span class="help">Plays in a small box over the picture, without its sound. Pick a corner and size, or drag the box in the small frame anywhere. Clips in different places show together. Drag it along the inset track to move it (it goes to the row under it), or its end to trim it.</span>
+    <span class="help">Plays in a small box over the picture, without its sound. Pick a corner and size, or drag the box in the small frame anywhere. Clips in different places show together. Drag it along its line to move it (it goes to the row under it), up or down onto another place's line to play it there, or its end to trim it.</span>
   </div>
 </div>
 

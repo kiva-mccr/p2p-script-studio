@@ -470,6 +470,9 @@ drive (SMB) rather than OneDrive: where a line says "real OneDrive", read "the r
 - Several insets at once (AS-25): the MP4 and the Resolve / Premiere XML with more than one inset track (a track for
   each place) are held by unit tests only; no real file was exported and watched, nor opened in either app. A place
   set by hand was dragged in Chromium with a mouse only (no touch screen, no Edge on Windows).
+- The inset lines (AS-26, a line for each place): carrying a clip between lines was checked in test Chromium with a
+  mouse only; never on a touch screen or a pen, nor in Edge on Windows. Many places in one script (a tall stack of
+  lines) were not seen on a laptop's screen.
 - The inset track (AS-22): its video track in the Resolve / Premiere XML (scaled and moved into its corner, as a stacked
   collage's picture) was never opened in either app. An older copy of the app reads an inset clip's file as one more
   picture in its row's sequence (it keeps the `inset` part as typed). The preview shows an inset picture without its
