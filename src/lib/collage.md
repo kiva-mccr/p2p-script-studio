@@ -23,3 +23,9 @@ Files in a new order, which is how the panel reorders a collage. AS-12: a place 
   changes both.
 - AS-22: `insetBox` is an inset clip's box (a quarter, a third or near half of the frame's width, 4 % in from its corner, the frame's own shape). The preview, the MP4 and the zip all place it by this.
 - AS-25: `insetBox(corner, size, free)` hands back a box set by hand as it is (percents to fractions); every caller passes the clip's `box`.
+- Step 3: `layoutsFor` gives the ready-made layouts for two or three places (the app's own first, wide or upright);
+  `placeCells` each place's box (by hand, else the layout's, else the app's own); `placedBoxes` the boxes drawn, or
+  undefined when no layout is named and none is set by hand, so a collage written before step 3 looks the same.
+  A new layout goes in `layoutsFor` with a cell name for each place. The cells are in the frame's own shape (width %
+  across, the same % down), like `insetBox`.
+- `placeColour` is each place's colour (tokens.css `--place-1..3`, grey past three): use it wherever a place shows.

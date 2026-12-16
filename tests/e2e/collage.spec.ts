@@ -1,0 +1,73 @@
+import { expect, test, type Page } from './base';
+import { readFileSync } from 'node:fs';
+import { colourAt, readFile, readJsonFiles, setUp } from './folder';
+
+// Clip unification step 3 (Kiva's go 2026-12-16): a collage's ready-made layouts, a place set by hand from the
+// panel's Where and Size, and layouts saved for everyone in the folder (deleted with ×, back with Undo).
+const example = readFileSync('docs/example/Episode 03 - How Photosynthesis Works/script.md', 'utf8');
+const svg = (fill: string) => `<svg xmlns="http://www.w3.org/2000/svg" width="160" height="90"><rect width="160" height="90" fill="${fill}"/></svg>`;
+const two = example.replace('- assets/icons-ingredients.svg\n- assets/music-bed.mp3\n', '- assets/icons-ingredients.svg\n- assets/sun.svg\n- assets/music-bed.mp3\n\nTimeline: collage\n');
+const files = {
+  'Episode 03/script.md': two,
+  'Episode 03/assets/icons-ingredients.svg': svg('#2b67a8'),
+  'Episode 03/assets/sun.svg': svg('#b5651d'),
+};
+test.beforeEach(({ page }) => page.addInitScript(() => localStorage.getItem('timeline-open') ?? localStorage.setItem('timeline-open', '1')));
+const timeline = (page: Page) => page.getByRole('region', { name: 'Timeline' });
+const saved = (page: Page) => expect.poll(() => readFile(page, 'Episode 03/script.md'), { timeout: 15000 });
+
+test('a collage: a layout picked, a place sized and moved by hand, drawn so in the preview', async ({ page }) => {
+  await setUp(page, '#/Episode%2003', files);
+  const t = timeline(page);
+  await t.getByRole('button', { name: /^Row 2 · / }).click();
+  const places = t.getByRole('group', { name: 'The collage’s places' });
+  const layouts = places.getByRole('group', { name: 'Layouts' });
+  await expect(layouts.getByRole('button', { name: 'Side by side' })).toHaveAttribute('aria-pressed', 'true');
+  await layouts.getByRole('button', { name: 'Big and small' }).click();
+  await saved(page).toContain('Timeline: collage big and small\n');
+  await expect(places.locator('[data-spot]').nth(1)).toHaveAccessibleName(/^Place 2: sun\.svg\. Small/);
+  // In the preview: the big place fills the top left, the small one sits right of it.
+  await t.getByRole('button', { name: 'Make the preview big' }).click();
+  const screen = page.locator('.preview.big .screen');
+  const name = ([r, g, b]: number[]) => (b > 130 && r < 90 ? 'blue' : r > 150 && b < 70 ? 'orange' : r + g + b < 60 ? 'black' : 'other');
+  await expect.poll(async () => (await colourAt(page, screen, [[0.3, 0.3], [0.85, 0.5], [0.85, 0.1]])).map(name).join()).toBe('blue,orange,black');
+  await page.keyboard.press('Escape');
+  // Place 2 picked: L (kept inside the frame), then H 10 by hand. The spot card says so; the layout stays named.
+  await places.getByRole('button', { name: 'Place 2', exact: true }).click();
+  await places.getByRole('group', { name: 'Size' }).getByRole('button', { name: 'L', exact: true }).click();
+  await saved(page).toContain('Timeline: collage big and small, assets/sun.svg at 50% 25% size 50%\n');
+  await places.getByLabel('Across, % of the frame').fill('10');
+  await places.getByLabel('Across, % of the frame').press('Enter');
+  await saved(page).toContain('Timeline: collage big and small, assets/sun.svg at 10% 25% size 50%\n');
+  await expect(places.locator('.word')).toHaveText('By hand');
+  // The app's own layout again: back to no words, every place as before.
+  await layouts.getByRole('button', { name: 'Side by side' }).click();
+  await saved(page).toContain('Timeline: collage\n');
+});
+
+test('a collage layout saved for everyone; × deletes it and Undo brings it back', async ({ page }) => {
+  await setUp(page, '#/Episode%2003', files);
+  const t = timeline(page);
+  await t.getByRole('button', { name: /^Row 2 · / }).click();
+  const places = t.getByRole('group', { name: 'The collage’s places' });
+  await expect(places.getByRole('button', { name: '+ Save layout' })).toBeDisabled();
+  await places.getByRole('group', { name: 'Size' }).getByRole('button', { name: 'S', exact: true }).click();
+  await saved(page).toContain('icons-ingredients.svg at 13% 38% size 25%');
+  await places.getByRole('button', { name: '+ Save layout' }).click();
+  await places.getByLabel('The layout’s name').fill('Small left');
+  await places.getByLabel('The layout’s name').press('Enter');
+  const mine = places.getByRole('button', { name: 'Small left, saved' });
+  await expect(mine).toHaveAttribute('aria-pressed', 'true');
+  await expect.poll(async () => (await readJsonFiles(page, '.studio/layouts')).map((l) => l.name)).toEqual(['Small left']);
+  // Another layout, then the saved one again: every place written by hand.
+  await places.getByRole('button', { name: 'Corners' }).click();
+  await saved(page).toContain('Timeline: collage corners\n');
+  await mine.click();
+  await saved(page).toContain('Timeline: collage by hand, assets/icons-ingredients.svg at 13% 38% size 25%, assets/sun.svg at 50% 25% size 50%\n');
+  // × deletes it; Undo writes it back.
+  await places.getByRole('button', { name: 'Delete Small left' }).click();
+  await expect(mine).toHaveCount(0);
+  await page.locator('[data-undo]').getByRole('button', { name: 'Undo' }).click();
+  await expect(mine).toBeVisible();
+  await expect.poll(async () => (await readJsonFiles(page, '.studio/layouts')).length).toBe(3);
+});

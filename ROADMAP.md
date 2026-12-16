@@ -1984,6 +1984,20 @@ Fixes with no new look (UX-3, 5, 6, 8, 9) need no board.
       with it), or chosen and moved with ↑ ↓ in the header (a picked clip's line too, and its right-click menu);
       "+ Line placed by hand" adds an empty line on top, its box dragged on the preview (a place set by hand moves
       there with all its clips); an empty line can be taken off.
+  - [ ] **AS-30** Clip unification steps 3 to 7 (Kiva's go 2026-12-16 16:40Z, "Do B and go"; mock-up
+    https://claude.ai/artifact/GTU9yViQ2HuSj6VVpgZ1GY; spec /mnt/project-files/unify-3-7/handoff.md). Five steps:
+    - [x] **AS-30a** (step 3) A collage's places from ready-made layouts (two places: eight; three: five; the app's own
+      first, wide or upright) or set by hand from the panel (Where: a spot card of the places, numbered and coloured,
+      a click on another swaps; H and V; Size: S M L Full with a marker, or a number); + Save layout keeps one for
+      everyone in the folder (`.studio/layouts/`), × or right-click deletes it, Undo brings it back. Written
+      `collage big and small`, `a.mp4 at 0% 25% size 50%`; a collage without them is drawn as before. Panel
+      arrangement B (Where | Size | Arrange). Not decided yet: layouts for four places or more; renaming a saved one.
+    - [ ] **AS-30b** (step 5) One snapping rule on the timeline: row edges, playhead, cut markers, clip ends (never
+      spoken words); Alt is exact.
+    - [ ] **AS-30c** (step 4) Speed | Length | Fit its turn for clips on top.
+    - [ ] **AS-30d** (step 7, AS-23) Clips on top and collage places dragged and sized on the big preview, with box
+      snapping and corner and centre handles; the clip-on-top panel in arrangement B.
+    - [ ] **AS-30e** (step 6) The format word `place`; only rows changed get the new words.
 - [x] **UX-1** A voice-over take is gone in one click: the × beside it deletes the recording file at once, with no
   Undo (seen). The same × sits in "Outdated" on that line, where it only hides the label. Fix: Undo for a few
   seconds, as rows have (keep the file until it ends), and words instead of × for "the take still matches".

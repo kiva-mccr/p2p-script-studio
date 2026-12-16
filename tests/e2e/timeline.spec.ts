@@ -404,14 +404,14 @@ test('pictures: collage, leave one out', async ({ page }) => {
   await saved(page).toContain('Timeline: collage, without assets/icons-ingredients.svg\n');
 });
 
-test('a collage of four is a 2×2 grid; its pictures are swapped by dragging them where they go, or with arrow keys', async ({ page }) => {
+test('a collage of four is a 2×2 grid; on its spot card, a click on another place swaps their pictures', async ({ page }) => {
   const four = example.replace('- assets/icons-ingredients.svg\n- assets/music-bed.mp3\n', '- assets/icons-ingredients.svg\n- assets/sun.svg\n- assets/a.svg\n- assets/b.svg\n- assets/music-bed.mp3\n\nTimeline: collage\n');
   await setUp(page, '#/Episode%2003', { ...files, 'Episode 03/script.md': four, 'Episode 03/assets/a.svg': svg('#3f8f4a'), 'Episode 03/assets/b.svg': svg('#5b3f99') });
   const t = timeline(page);
   const row2 = t.getByRole('button', { name: /^Row 2 · / });
   await expect(row2.locator('.collage.grid > *')).toHaveCount(4);
   await row2.click();
-  const box = t.getByRole('group', { name: 'Arrange the collage' });
+  const box = t.getByRole('group', { name: 'The collage’s places' });
   const spots = box.locator('[data-spot]');
   await expect(spots).toHaveCount(4);
   await box.scrollIntoViewIfNeeded();
@@ -420,17 +420,13 @@ test('a collage of four is a 2×2 grid; its pictures are swapped by dragging the
   expect(Math.abs(a.y - b.y)).toBeLessThan(2);
   expect(c.y).toBeGreaterThan(a.y + a.height / 2);
   expect(d.x).toBeGreaterThan(c.x + c.width / 2);
-  // Drag the fourth (bottom right) onto the first (top left): they swap.
-  await page.mouse.move(d.x + d.width / 2, d.y + d.height / 2);
-  await page.mouse.down();
-  await page.mouse.move(d.x, d.y, { steps: 4 });
-  await page.mouse.move(a.x + a.width / 2, a.y + a.height / 2, { steps: 8 });
-  await page.mouse.up();
+  // Place 1 is picked: a click on place 4 swaps them.
+  await spots.nth(3).click();
   await saved(page).toContain('- assets/b.svg\n- assets/sun.svg\n- assets/a.svg\n- assets/icons-ingredients.svg\n');
-  await expect(spots.first()).toHaveAttribute('data-first', 'assets/b.svg');
-  // Arrow key: the top right one swaps with the one below it.
-  await spots.nth(1).focus();
-  await page.keyboard.press('ArrowDown');
+  await expect(spots.first()).toHaveAccessibleName(/^Place 1: b\.svg\./);
+  // Place 2 picked, then place 4: they swap.
+  await box.getByRole('button', { name: 'Place 2', exact: true }).click();
+  await spots.nth(3).click();
   await saved(page).toContain('- assets/b.svg\n- assets/icons-ingredients.svg\n- assets/a.svg\n- assets/sun.svg\n');
 });
 
@@ -442,7 +438,7 @@ test('a collage: linked pictures share a place and take turns there; the line re
   const t = timeline(page);
   const row2 = t.getByRole('button', { name: /^Row 2 · / });
   await row2.click();
-  const spots = t.getByRole('group', { name: 'Arrange the collage' }).locator('[data-spot]');
+  const spots = t.getByRole('group', { name: 'The collage’s places' }).locator('[data-spot]');
   await expect(spots).toHaveCount(3);
   const line = t.getByRole('group', { name: 'Pictures that share a place' });
   // Link 2 and 3: two places, the second holding both.
@@ -450,7 +446,6 @@ test('a collage: linked pictures share a place and take turns there; the line re
   await saved(page).toContain('Timeline: collage, same place assets/a.svg\n');
   await expect(spots).toHaveCount(2);
   await expect(spots.nth(1)).toHaveAccessibleName(/^Place 2: sun\.svg, then a\.svg\./);
-  await expect(spots.nth(1).locator('.no')).toHaveText('2–3');
   await expect(row2.getByText('Collage · 3')).toBeVisible();
   await expect(row2.locator('.collage > *')).toHaveCount(2);
   // The one place with turns cuts on a word, numbered as in the line.
@@ -518,7 +513,7 @@ test('a collage with a picture left out between two: + links its neighbours, and
   await studio.open({ ...files, 'Episode 03/script.md': four, 'Episode 03/assets/a.svg': svg('#3f8f4a'), 'Episode 03/assets/b.svg': svg('#7a3fa8') });
   const t = timeline(page);
   await t.getByRole('button', { name: /^Row 2 · / }).click();
-  const spots = t.getByRole('group', { name: 'Arrange the collage' }).locator('[data-spot]');
+  const spots = t.getByRole('group', { name: 'The collage’s places' }).locator('[data-spot]');
   await expect(spots).toHaveCount(3);
   const line = t.getByRole('group', { name: 'Pictures that share a place' });
   await expect(line.getByRole('button', { name: /^Picture 2: a\.svg/ })).toBeVisible();

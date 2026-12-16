@@ -79,7 +79,7 @@ Files:
 - A note with no mark at all
 - Close-up for later (to find: Sam) (timeline)
 
-Timeline: collage, without assets/photo (1).final.jpg, same place assets/photo (1).final.jpg, then placeholder 3 s "Drone shot"
+Timeline: collage big and small, without assets/photo (1).final.jpg, same place assets/photo (1).final.jpg, assets/photo (1).final.jpg at 10% 20% size 30%, then placeholder 3 s "Drone shot"
 
 ## 4 <!-- id: aa004 -->
 Dialogue:

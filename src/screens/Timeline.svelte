@@ -8,6 +8,7 @@
 </script>
 
 <script lang="ts">
+  import type { Offer } from '../lib/undo.svelte';
   import IcChevronUp from '@lucide/svelte/icons/chevron-up';
   import IcGauge from '@lucide/svelte/icons/gauge';
   import IcImage from '@lucide/svelte/icons/image';
@@ -61,10 +62,10 @@
   // onStill sets the script's length for every silent row (SB-30, `silent rows` in its front matter).
   // root and here: the shared folder and this script's folder, for Reuse a file on the inset track (Write only).
   let { script, dir, root, here = '', voice, player, canPlay, selected = $bindable(), readOnly = false, onTimeline = () => {}, onFiles = () => {},
-    onRemoveAfter = () => {}, onShow, onComment, onShape = () => {}, onCaption = () => {}, onLayers = () => {}, onPlace = () => {}, onStill = () => {}, onPlayFrom, onNotice }: {
+    onRemoveAfter = () => {}, onShow, onComment, onShape = () => {}, onCaption = () => {}, onLayers = () => {}, onPlace = () => {}, onStill = () => {}, onPlayFrom, onNotice, onUndo }: {
     script: Script; dir: FileSystemDirectoryHandle; root?: FileSystemDirectoryHandle; here?: string; voice: VoiceOver; player: Player; canPlay: boolean; selected: string; readOnly?: boolean;
     onTimeline?: (id: string, line: string) => void; onFiles?: (id: string, files: string[], line?: string) => void; onRemoveAfter?: (id: string) => void;
-    onShow?: (id: string) => void; onComment?: (row: string) => void; onShape?: (shape: Shape) => void; onLayers?: (keys: string[]) => void; onPlace?: (lines: [string, string][], keys: string[]) => void; onCaption?: (caption: Caption) => void; onStill?: (seconds: number) => void; onPlayFrom: (id: string) => void; onNotice: (message: string) => void;
+    onShow?: (id: string) => void; onComment?: (row: string) => void; onShape?: (shape: Shape) => void; onLayers?: (keys: string[]) => void; onPlace?: (lines: [string, string][], keys: string[]) => void; onCaption?: (caption: Caption) => void; onStill?: (seconds: number) => void; onPlayFrom: (id: string) => void; onNotice: (message: string) => void; onUndo?: (offer: Offer) => void;
   } = $props();
   opens('panel: Timeline');
 
@@ -337,7 +338,7 @@
     {#if !total}
       <p class="empty help">The timeline fills in as rows get dialogue or a take.</p>
     {:else}
-      <TimelineTracks {insets} {laid} {byId} {numbers} {span} {widen} {zoom} {zoomBy} {fit} {small} {waves} {dir} {root} {here} {voice} {player} {canPlay} {upright} {head} {scroll}
+      <TimelineTracks {onUndo} {insets} {laid} {byId} {numbers} {span} {widen} {zoom} {zoomBy} {fit} {small} {waves} {dir} {root} {here} {voice} {player} {canPlay} {upright} {head} {scroll}
         docked={dockedPreview} bind:selected bind:pacing bind:pointed bind:pickedLine {layers} {onLayers} {readOnly} {onTimeline} {onFiles} {onRemoveAfter} {onShow} {onComment} {onStill} {onPlayFrom} {onNotice} />
     {/if}
   </div>

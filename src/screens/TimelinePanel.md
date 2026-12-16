@@ -1,8 +1,8 @@
 # `src/screens/TimelinePanel.svelte`
 
 The panel under the storyboard timeline's tracks (SB-1) for the block picked: a row's pictures (✓ / ○ each),
-+ Add a picture (only for the timeline), Sequence or Collage, the collage's places as in the frame to drag
-(`CollageArrange.svelte`) and its pictures as a numbered line to link and reorder (`PlaceLine.svelte`, AS-12), ▶ Play from here, cut on a word (SB-6), what a clip
++ Add a picture (only for the timeline), Sequence or Collage, the collage's places (`CollagePlaces.svelte`: Where, Size,
+Arrange with its layouts, step 3) and its pictures as a numbered line to link and reorder (`PlaceLine.svelte`, AS-12), ▶ Play from here, cut on a word (SB-6), what a clip
 longer than the row does (SB-20: runs on, the row waits, or stops), and + Hold or + Placeholder; for a hold or
 placeholder, its seconds and words (`AfterEditor.svelte`) and ✕ Remove. Split out of `Timeline.svelte` (CU-1).
 
@@ -39,3 +39,8 @@ placeholder, its seconds and words (`AfterEditor.svelte`) and ✕ Remove. Split 
 - AS-22: a row's inset clips are the inset track's, so the panel's picture list leaves them out.
 - AS-27: the clip-longer-than-the-row choice is `RunOn.svelte`, shared with a clip on top's panel (InsetPanel).
 - AS-28: under Cut on a word, Cut at a time (`TimeCuts.svelte`) for the same pictures: the sequence's `block.shots`, or in a collage the place with turns (`block.places`).
+- Step 3: a place set by hand is written with its layout's name (`collage side by side` when it was the app's own),
+  or past three places with every place's box, so the other places never move. A box belongs to its place, not its
+  pictures: `setPlaces` hands it to the pictures now there (a swap, a move along the line).
+- Saved layouts are read from the picked folder (`root`) when the panel shows and after each save or delete; a delete
+  offers Undo through `onUndo` (a Ctrl+Z step too, `again`).

@@ -27,7 +27,19 @@ Video Scripts/
   .studio/
     people/     one file per person added, or change to one: name, usual role, email, LinkedIn, colour, earlier names, picture
     news/       a tiny note for each write in any script, so others know where to look (PF-15)
+    layouts/    collage layouts someone saved, for everyone (step 3): one file per save or delete
 ```
+
+`layouts/20261216T171500Z_k2m9qa7x_ab12cd34.json` (time, the layout's id, a random id):
+
+```json
+{ "v": 1, "id": "k2m9qa7x", "name": "Big left, two right", "cells": [{ "x": 0, "y": 0, "w": 60 }, { "x": 60, "y": 10, "w": 40 }],
+  "who": "Sam", "when": "2026-12-16T17:15:00.000Z" }
+```
+
+Each cell is a place's box in percents of the frame (top left corner across and down, and its width; the height is
+the same share of the frame's height). A layout is offered for collages with as many places as it has cells. The
+newest file about a layout counts; `"removed": true` deletes it, and Undo writes it again with the same `id`.
 
 `people/20261113T101500Z_ab12cd34_x9y8z7w6.json` (time, the person's id, then a random id so two changes never share a name):
 

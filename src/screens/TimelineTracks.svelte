@@ -37,6 +37,7 @@
   import ClipEnd from './ClipEnd.svelte';
   import SharedFiles from './SharedFiles.svelte';
   import TimelinePanel from './TimelinePanel.svelte';
+  import type { Offer } from '../lib/undo.svelte';
   import TimelineStrip from './TimelineStrip.svelte';
   import { wheelZoom } from '../lib/wheelzoom';
   import { helpers } from '../lib/helpers.svelte';
@@ -47,13 +48,13 @@
   // the Timeline's) and the picked block's panel. The Timeline keeps what must outlive folding (zoom, the scroll, the
   // pictures and waveforms) and passes it in. `fit` sets the zoom the first time the tracks show (issue #243); the wheel zooms through `zoomBy` (lib/wheelzoom.md).
   let { insets, laid, byId, numbers, span, widen, zoom, zoomBy, fit, small, waves, dir, root, here, voice, player, canPlay, upright, head, scroll, docked,
-    selected = $bindable(), pacing = $bindable(), pointed = $bindable(null), pickedLine = $bindable(''), layers, onLayers, readOnly, onTimeline, onFiles, onRemoveAfter, onShow, onComment, onStill, onPlayFrom, onNotice }: {
+    selected = $bindable(), pacing = $bindable(), pointed = $bindable(null), pickedLine = $bindable(''), layers, onLayers, readOnly, onTimeline, onFiles, onRemoveAfter, onShow, onComment, onStill, onPlayFrom, onNotice, onUndo }: {
     insets: InsetClip[]; laid: { blocks: TimeBlock[]; lanes: Lane[] }; byId: Map<string, Row>; numbers: Map<string, number>; span: number; widen: number; zoom: number; zoomBy: (f: number) => boolean;
     fit: (node: HTMLElement) => { destroy: () => void } | void; small: Record<string, string>; waves: Record<string, number[]>; dir: FileSystemDirectoryHandle; root?: FileSystemDirectoryHandle; here: string;
     voice: VoiceOver; player: Player; canPlay: boolean; upright: boolean; head: Playhead; scroll: TracksScroll; docked: Snippet;
     selected: string; pacing: { id: string; seconds: number } | null; pointed?: Outline | null; pickedLine?: string; layers: string[]; onLayers: (keys: string[]) => void; readOnly: boolean; onTimeline: (id: string, line: string) => void; onFiles: (id: string, files: string[], line?: string) => void;
     onRemoveAfter: (id: string) => void; onShow?: (id: string) => void; onComment?: (row: string) => void; onStill: (seconds: number) => void;
-    onPlayFrom: (id: string) => void; onNotice: (message: string) => void;
+    onPlayFrom: (id: string) => void; onNotice: (message: string) => void; onUndo?: (offer: Offer) => void;
   } = $props();
 
   const pct = (seconds: number) => (span ? (seconds / span) * 100 : 0);
@@ -350,7 +351,7 @@
           onFree={() => setInset(pickedInset, { for: null })} onEdit={() => editInset(pickedInset)}
           onDelay={(from) => setInset(pickedInset, { from })} onOver={(over) => setInset(pickedInset, { over })} onStops={(stops) => setInset(pickedInset, { stops })} onShow={() => onShow?.(pickedInset.id)} onDrop={() => dropIt(pickedInset)} /></div>
       {:else if block}
-        <TimelinePanel {block} {byId} {numbers} {dir} {voice} {canPlay} {picture} {upright} bind:selected {onTimeline} {onFiles} {onRemoveAfter} {onStill} {onPlayFrom} {onNotice} />
+        <TimelinePanel {block} {byId} {numbers} {dir} {root} {onUndo} {voice} {canPlay} {picture} {upright} bind:selected {onTimeline} {onFiles} {onRemoveAfter} {onStill} {onPlayFrom} {onNotice} />
       {/if}
       {#if editingInset}
         {@const e = editingInset}

@@ -6,7 +6,7 @@ import { shelf } from './records';
 import type { Cell, Layout } from './collage';
 
 export type Saved = Layout & { id: string };
-type Entry = { v: 1; id: string; name: string; cells: Cell[]; who: string; when: string; removed?: boolean };
+type Entry = { v: 1; id: string; name: string; cells: Pick<Cell, 'x' | 'y' | 'w'>[]; who: string; when: string; removed?: boolean };
 
 const cellOk = (c: unknown): c is Cell => {
   const x = c as Cell;
@@ -25,7 +25,7 @@ export async function savedLayouts(root: FileSystemDirectoryHandle): Promise<Sav
 export async function saveLayout(root: FileSystemDirectoryHandle, layout: Omit<Saved, 'id'> & { id?: string }, who: string, removed = false, now = new Date()): Promise<Saved> {
   const id = layout.id || randomId();
   const when = now.toISOString();
-  const entry: Entry = { v: 1, id, name: layout.name.trim(), cells: layout.cells.map(({ x, y, w }) => ({ x, y, w, name: '' })), who, when, ...(removed ? { removed: true } : {}) };
+  const entry: Entry = { v: 1, id, name: layout.name.trim(), cells: layout.cells.map(({ x, y, w }) => ({ x, y, w })), who, when, ...(removed ? { removed: true } : {}) };
   await shelved.write(root, `${when.replace(/\.\d+Z$/, 'Z').replace(/[-:]/g, '')}_${id}_${randomId()}.json`, entry);
   return { id, name: entry.name, cells: layout.cells };
 }

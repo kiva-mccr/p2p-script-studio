@@ -95,7 +95,7 @@ export function layoutsFor(count: number, upright: boolean): Layout[] {
   return [];
 }
 // The places as the app lays them out with no layout picked (collageBoxes), as cells.
-export function ownCells(count: number, upright: boolean): Cell[] {
+function ownCells(count: number, upright: boolean): Cell[] {
   const own = layoutsFor(count, upright)[0];
   if (own) return own.cells;
   if (count === 4) return [cell('Top left', 0, 0, 50), cell('Top right', 50, 0, 50), cell('Bottom left', 0, 50, 50), cell('Bottom right', 50, 50, 50)];

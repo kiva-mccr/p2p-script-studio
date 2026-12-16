@@ -67,7 +67,7 @@
   </span>
 {/snippet}
 
-<div class="cols" role="group" aria-label="The collage's places">
+<div class="cols" role="group" aria-label="The collage’s places">
   <div class="col">
     <span class="head">Where</span>
     <span class="title">
@@ -122,7 +122,7 @@
           onclick={() => (naming = `My layout ${savedCount + 1}`)}>+ Save layout</button>
       {:else}
         <!-- svelte-ignore a11y_autofocus -->
-        <input class="naming" bind:value={naming} aria-label="The layout's name" autofocus onkeydown={(e) => { if (e.key === 'Enter') save(); if (e.key === 'Escape') { e.stopPropagation(); naming = null; } }} />
+        <input class="naming" bind:value={naming} aria-label="The layout’s name" autofocus onkeydown={(e) => { if (e.key === 'Enter') save(); if (e.key === 'Escape') { e.stopPropagation(); naming = null; } }} />
         <button class="save" onclick={save}>Save</button>
       {/if}
     </span>
@@ -161,15 +161,15 @@
   .segs { display: flex; overflow: hidden; border: 1px solid var(--line-strong); border-radius: var(--radius-m); background: var(--white); }
   .segs button { width: 36px; height: 24px; padding: 0; border: 0; background: none; font-size: var(--text-xs); font-weight: 600; }
   .segs button.on { background: var(--accent); color: var(--on-dark); }
-  .track { position: absolute; left: 0; right: 0; bottom: 2px; height: 2px; border-radius: 1px; background: var(--line); }
-  .mark { position: absolute; top: -3px; width: 8px; height: 8px; margin-left: -4px; border-radius: 50%; background: var(--accent); }
+  .track { position: absolute; left: 0; right: 0; bottom: 2px; height: 2px; border-radius: var(--radius-s); background: var(--line); }
+  .mark { position: absolute; top: -3px; width: 8px; height: 8px; margin-left: -4px; border-radius: var(--round); background: var(--accent); }
   .layouts { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
   .layout { display: inline-flex; padding: 3px; border: 1px solid var(--line-strong); border-radius: var(--radius-m); background: var(--white); }
   .layout.on { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
   .layout.saved { border-style: dashed; }
   .kept { position: relative; display: inline-flex; }
   .forget { position: absolute; top: -6px; right: -6px; display: flex; align-items: center; justify-content: center; width: 16px; height: 16px; padding: 0; border: 1px solid var(--line-strong);
-    border-radius: 50%; background: var(--white); color: var(--muted); }
+    border-radius: var(--round); background: var(--white); color: var(--muted); }
   .forget:hover { color: var(--danger); }
   .save { height: 32px; padding: 0 10px; border: 1px dashed var(--line-strong); border-radius: var(--radius-m); background: none; font-size: var(--text-s); }
   .save:disabled { opacity: 0.5; cursor: default; }

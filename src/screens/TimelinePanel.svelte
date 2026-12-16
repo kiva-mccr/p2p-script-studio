@@ -127,7 +127,7 @@
   const same = (a: Cell[], b: Cell[]) => a.length === b.length && a.every((x, i) => Math.abs(x.x - b[i].x) < 0.6 && Math.abs(x.y - b[i].y) < 0.6 && Math.abs(x.w - b[i].w) < 0.6);
   // The layout in use: a saved one whose boxes these are, else the ready-made one named (the app's own when none).
   function layoutOn(c: ReturnType<typeof readChoices>, places: string[][], cells: Cell[]) {
-    const mine = saved.find((l) => l.cells.length === places.length && handOf(c, places).every(Boolean) && same(l.cells, cells));
+    const mine = saved.find((l) => l.cells.length === places.length && same(l.cells, cells));
     if (mine) return mine.id;
     const list = layoutsFor(places.length, upright);
     return (list.find((l) => l.name.toLowerCase() === c.layout) ?? list[0])?.name ?? '';

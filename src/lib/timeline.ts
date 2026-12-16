@@ -79,7 +79,6 @@ export function freeBox(x: number, y: number, w: number): FreeBox {
 export const placeKey = (i: Pick<Inset, 'corner' | 'size' | 'box'>): string => (i.box ? `at ${i.box.x}% ${i.box.y}% size ${i.box.w}%` : `${i.corner} ${i.size}`);
 // A path with a comma (common in Windows names) is quoted: the line's parts are split on commas outside quotes.
 const quotePath = (path: string) => (/[,"]/.test(path) ? `"${path.replace(/"/g, '”')}"` : path);
-// Step 3: a collage's place set by hand, by its first picture.
 const PLACED = new RegExp(`^("[^"]+"|.+?) at ${PCT} ${PCT} size ${PCT}$`, 'i');
 export function writeInset(i: Inset): string {
   const path = quotePath(i.path);
@@ -214,8 +213,7 @@ export type Shot = { path: string; start: number; seconds: number }; // one pict
 // block's start), which video, and the row it belongs to.
 type Covered = { seconds: number; path: string; from: string };
 // `places` (AS-12): a collage's places in the frame, each with its pictures' turns (one for the whole row, or a few
-// one after another); empty when the row is not a collage. `boxes` (step 3): each place's box once a layout is picked
-// or a place set by hand (lib/collage.ts `placedBoxes`); without, the collage is drawn as before.
+// one after another); empty when the row is not a collage. `boxes` (step 3): each place's box (`placedBoxes`), or none.
 export type TimeBlock =
   | { kind: 'row'; id: string; start: number; seconds: number; take: boolean; collage: boolean; shots: Shot[]; places: Shot[][]; picks: string[]; covered?: Covered; boxes?: Box[] }
   | { kind: 'hold' | 'placeholder'; id: string; start: number; seconds: number; label: string; after: string; covered?: Covered; clip?: string };
