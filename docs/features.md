@@ -84,7 +84,7 @@ Status: a first working version. What it does today:
   Alt+Up and Alt+Down move the row, Ctrl+Shift+Backspace deletes it (Undo at the bottom puts it back; it stays 5 seconds, or until you carry on typing or clicking; delete several and each Undo brings back the one before). Ctrl+Z undoes
   any change to the script, in order (typing, Replace all, moves, deletes, pastes, the timeline, takes, flags), and Ctrl+Y or
   Ctrl+Shift+Z does it again; someone else's saves since stay. In Review and
-  Write's Comments tab, Alt+N and Alt+P go to the next and previous open comment (replying and deciding stay clicks).
+  Write's Comments tab, Alt+N and Alt+P go to the next and previous open comment (replying and deciding stay clicks). Once the script has been sent for review, a bar at the top of Write's Comments says how many of this round's comments are resolved ("4 of 6 from this round resolved"; held ones and older ones don't count).
   ⋯ > Settings lists every key; click one to change it (kept in this browser), Reset puts it back. No key switches
   between Write, Review and History. Add section puts a new section right after the box you are typing in (or at the end); a section
   left with no title is removed once you click out of it. A row's § (hover it) turns it into a section heading right
