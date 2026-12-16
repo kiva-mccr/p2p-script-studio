@@ -1,6 +1,6 @@
 # Script Studio: steps, what shipped, and the numbers
 
-Written on every merge to main (newest: PR 808, 2026-12-16). The numbers are in [tally.csv](tally.csv) (the app's size) and [index.csv](index.csv) (the speed session).
+Written on every merge to main (newest: PR 810, 2026-12-16). The numbers are in [tally.csv](tally.csv) (the app's size) and [index.csv](index.csv) (the speed session).
 
 ## Steps
 
@@ -34,6 +34,7 @@ A step drops off once a merged PR names its ID.
 
 ## Merged
 
+- 2026-12-16 · [PR 810](https://github.com/kiva-mccr/p2p-script-studio/pull/810): Replies: words pasted from the script become a quote of their row; one Ctrl+Z leaves them plain (CM-7, \#786)
 - 2026-12-16 · [PR 808](https://github.com/kiva-mccr/p2p-script-studio/pull/808): Lessons: one saved while its comment was open fills in how it ended by itself (CM-6, \#783)
 - 2026-12-16 · [PR 805](https://github.com/kiva-mccr/p2p-script-studio/pull/805): Comments: a quote stays marked, faint, while its cell is typed in (CM-4)
 - 2026-12-16 · [PR 802](https://github.com/kiva-mccr/p2p-script-studio/pull/802): A row's Add in Write is the Add dropdown (AS-19)
@@ -73,7 +74,6 @@ A step drops off once a merged PR names its ID.
 - 2026-12-13 · [PR 731](https://github.com/kiva-mccr/p2p-script-studio/pull/731): AS-16b: Space looks at a file big, and the arrow keys move across the tiles
 - 2026-12-13 · [PR 729](https://github.com/kiva-mccr/p2p-script-studio/pull/729): AS-16a: kind chips and a Find that forgives typos in the asset browser
 - 2026-12-13 · [PR 730](https://github.com/kiva-mccr/p2p-script-studio/pull/730): Recording: a double Stop no longer sticks on saving; a deleted take stays deleted (KP-27)
-- 2026-12-13 · [PR 726](https://github.com/kiva-mccr/p2p-script-studio/pull/726): History reads old versions with repeated row ids mended (KP-30)
 
 ## The app's size
 

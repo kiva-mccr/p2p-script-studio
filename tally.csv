@@ -142,3 +142,4 @@ date,commit,pr,files,lines,functions,tokens_k,sensors,title
 2026-12-16,541c734,802,435,40053,7151,925,101,"A row's Add in Write is the Add dropdown (AS-19)"
 2026-12-16,6de469f,805,437,40154,7168,928,101,"Comments: a quote stays marked, faint, while its cell is typed in (CM-4)"
 2026-12-16,b3e695b,808,439,40365,7219,933,101,"Lessons: one saved while its comment was open fills in how it ended by itself (CM-6, #783)"
+2026-12-16,d9f2660,810,440,40418,7228,934,101,"Replies: words pasted from the script become a quote of their row; one Ctrl+Z leaves them plain (CM-7, #786)"
