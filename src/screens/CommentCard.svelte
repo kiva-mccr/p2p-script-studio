@@ -28,6 +28,8 @@
     where,
     gone,
     leaving = null,
+    quote,
+    onRow,
     active,
     recent = false,
     undoResolve = false,
@@ -48,6 +50,10 @@
     // Its words typed over in the cell still being typed in (CM-2): faded, with the old and new words it will be
     // resolved with when the cell is left.
     leaving?: [string, string] | null;
+    // Words pasted from the script go into a reply as a quote of their row (CM-7, lib/replyquote.ts), and a quote's
+    // row button takes Write there (`onRow`).
+    quote?: (text: string) => string | null;
+    onRow?: (row: string) => void;
     active: boolean; // the one being read: its quote is marked darker
     recent?: boolean; // decided, resolved or put on hold here just now: kept in place with Undo
     undoResolve?: boolean; // Resolve keeps it in place with Undo (Write, RV-13) instead of moving it to Resolved (Review)
@@ -221,7 +227,7 @@
       </button>
     {/if}
   {:else}
-    {#if t.comment.text}<div class="text" data-hide><NoteText text={t.comment.text} /></div>{/if}
+    {#if t.comment.text}<div class="text" data-hide><NoteText text={t.comment.text} onrow={onRow} /></div>{/if}
     {#if t.comment.files?.length}<Attached {dir} files={t.comment.files} use={using(t.comment)} />{/if}
   {/if}
   {#if t.resolved && t.gone}
@@ -237,7 +243,7 @@
     {:else}
       <div class="reply">
         <div class="who"><span><PersonDot name={r.who} size="s" /> <strong data-hide>{r.who}</strong></span><span class="when">{@render time(r)}{#if mine(r) && editing !== r.id}<button class="link inline" onclick={() => startEdit(r)}>Edit</button><button disabled={!!busy} class:busy={busy === `delete ${r.id}`} class="link inline" onclick={() => remove(r)}>{@render act(`delete ${r.id}`, 'Delete', 'Deleting…')}</button>{/if}</span></div>
-        {#if editing === r.id}{@render editor(r, 'Edit reply')}{:else}{#if r.text}<div class="text" data-hide><NoteText text={r.text} /></div>{/if}{#if r.files?.length}<Attached {dir} files={r.files} use={using(r)} />{/if}{/if}
+        {#if editing === r.id}{@render editor(r, 'Edit reply')}{:else}{#if r.text}<div class="text" data-hide><NoteText text={r.text} onrow={onRow} /></div>{/if}{#if r.files?.length}<Attached {dir} files={r.files} use={using(r)} />{/if}{/if}
       </div>
     {/if}
   {/each}
@@ -249,7 +255,7 @@
         <button disabled={!!busy} class:busy={busy === 'reply'} class="primary small" type="submit">{@render act('reply', 'Reply', 'Sending…')}</button>
         <button class="link" type="button" onclick={() => (replying = false)}>Cancel</button>
       {/snippet}
-      <AttachBox {dir} bind:files={replyFiles} actions={buttons}><MarkdownBox bind:value={reply} label="Reply" lines={2} /></AttachBox>
+      <AttachBox {dir} bind:files={replyFiles} actions={buttons}><MarkdownBox bind:value={reply} label="Reply" lines={2} onpaste={quote} /></AttachBox>
     </form>
   {:else}
     {#if t.held && !recent}<p class="quiet">On hold · <span data-hide>{t.held.who}</span>, {ago(Date.parse(t.held.when))}</p>{/if}
@@ -321,7 +327,7 @@
         <textarea {@attach glide} bind:value={edit} oninput={() => (editMissing = '')} onkeydown={(e) => e.key === 'Escape' && (editing = '')}
           aria-label={name} rows="3" autofocus></textarea>
       {:else}
-        <MarkdownBox bind:value={edit} oninput={() => (editMissing = '')} onescape={() => (editing = '')} label={name} lines={n.kind === 'reply' ? 2 : 3} autofocus />
+        <MarkdownBox bind:value={edit} oninput={() => (editMissing = '')} onescape={() => (editing = '')} label={name} lines={n.kind === 'reply' ? 2 : 3} autofocus onpaste={quote} />
       {/if}
       {#if editMissing}<Notice small>{editMissing}</Notice>{/if}
     {/snippet}

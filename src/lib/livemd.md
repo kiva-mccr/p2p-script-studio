@@ -43,3 +43,5 @@ list buttons, Ctrl+B).
   show (lib/feedback.ts).
 - A page's front matter (a lesson's facts, WL-1, docs/wiki.md#lessons) is hidden with the title line (`headEnd`), and shows
   only while the caret is in it: before, a lesson page opened with its `key: value` lines on top (seen on the live site).
+- `onPaste` (CM-7): a paste the box turns into something else goes in as two transactions, each with
+  `isolateHistory`, so one Ctrl+Z leaves the words as pasted.

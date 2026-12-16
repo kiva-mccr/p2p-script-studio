@@ -53,3 +53,5 @@ the same card.
 - The author's dot (ME-1, `PersonDot`) sits before their name, a smaller one on each reply. Names arrive already
   as the person's of today (lib/renamed.md), so `mine` needs no earlier names.
 - `leaving` (CM-2, Write): faded in place, all but the line with the old and new words it will be resolved with.
+- `quote` and `onRow` (CM-7): the reply and edit boxes turn words pasted from the script into a quote of their row;
+  a quote's row button calls `onRow`.

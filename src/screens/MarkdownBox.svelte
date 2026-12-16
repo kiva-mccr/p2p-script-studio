@@ -10,7 +10,7 @@
   // Live Markdown in one box (LM-1, lib/livemd.ts): formatted as it is typed, the marks showing only on the caret's
   // lines. `value` is the text, kept both ways: typing changes it, and a new value from outside (someone else's save)
   // goes into the box. CodeMirror is fetched the first time a box shows (about 90 KB gzipped), not with the app.
-  let { value = $bindable(''), label, placeholder, readonly = false, file, onPage, title, oninput, onfocus, onescape, autofocus = false, lines = 0, box = $bindable(), scriptWords = true }: {
+  let { value = $bindable(''), label, placeholder, readonly = false, file, onPage, title, oninput, onfocus, onescape, autofocus = false, lines = 0, box = $bindable(), scriptWords = true, onpaste }: {
     value?: string; label: string; placeholder?: string; readonly?: boolean; file?: FileView;
     /** The spell check's card offers Add to the script's words (SP-1b); not in the wiki, which is the whole team's. */
     scriptWords?: boolean;
@@ -19,6 +19,8 @@
     lines?: number;
     /** The editor, for a parent that moves the caret or adds text (the wiki's + Add a file). */
     box?: EditorView;
+    /** Pasted text put in as something else (lib/livemd.ts `onPaste`; a reply quoting the script, CM-7). */
+    onpaste?: (text: string) => string | null;
   } = $props();
 
   let host: HTMLDivElement;
@@ -33,6 +35,7 @@
       label, placeholder, readonly, file, title,
       onPage: (p, h) => onPage?.(p, h),
       onEscape: onescape ? () => onescape?.() : undefined,
+      onPaste: onpaste ? (text) => onpaste(text) : undefined,
       onFocus: () => onfocus?.(),
       onMiss: (miss, at, fix) => ((unsaved = ''), (fixing = { miss, at, fix })),
       onChange: (t) => {

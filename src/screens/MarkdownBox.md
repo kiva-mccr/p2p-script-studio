@@ -20,3 +20,4 @@ differs, so the caret stays). `box` hands the CodeMirror view to the parent (the
 - `autofocus` is read once, when the box is made; a box already there is focused through `box`.
 - Its label is on the typed part (`aria-label` on `.cm-content`, `role="textbox"`): tests find it with `getByLabel`
   and use `fill`, never `toHaveValue` (it has no value; read its text or the file).
+- `onpaste` (CM-7): lib/livemd.ts's `onPaste`; the plain words first, then the quote, two Ctrl+Z steps.

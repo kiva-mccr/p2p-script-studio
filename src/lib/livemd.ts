@@ -8,7 +8,7 @@ import { markdownLanguage } from '@codemirror/lang-markdown';
 import { syntaxTree } from '@codemirror/language';
 import { Annotation, Compartment, EditorState, StateEffect, StateField, Transaction, type Extension, type Range, type Text } from '@codemirror/state';
 import { Decoration, EditorView, ViewPlugin, WidgetType, keymap, placeholder as placeholderText, type DecorationSet, type ViewUpdate } from '@codemirror/view';
-import { defaultKeymap, history, historyKeymap } from '@codemirror/commands';
+import { defaultKeymap, history, historyKeymap, isolateHistory } from '@codemirror/commands';
 import { continueList, equationSpans, renumber, toggle, unlist, type Mark } from './format';
 import { plain } from './shown';
 import { drawTex, loadKatex } from './equations';
@@ -38,6 +38,9 @@ export type LiveOptions = {
   onEscape?: () => void;
   /** Our spell check (SP-1b, lib/spellbox.ts): a click on an underlined word. Without it the browser's own check. */
   onMiss?: OnMiss;
+  /** Pasted text the box may put in as something else (CM-7: words from the script, as a quote of their row). It
+   *  goes in as pasted first, then as given, two steps for Ctrl+Z: one Undo leaves the plain words. */
+  onPaste?: (text: string) => string | null;
 };
 
 // The lines any caret or selection is on, while the box has the focus: there the marks show.
@@ -403,6 +406,19 @@ const counted = EditorState.transactionFilter.of((tr) => {
   return next === text ? tr : [tr, { changes: diff(text, next), sequential: true }];
 });
 
+// A paste the box turns into something else (`onPaste`): the words as pasted, then what they become, each its own
+// Ctrl+Z step, so Undo turns it back into the plain words.
+function pasted(e: ClipboardEvent, v: EditorView, turn: (text: string) => string | null): boolean {
+  const text = e.clipboardData?.getData('text/plain') ?? '';
+  const next = text ? turn(text) : null;
+  if (next === null || v.state.readOnly) return false;
+  e.preventDefault();
+  const { from, to } = v.state.selection.main;
+  v.dispatch({ changes: { from, to, insert: text }, selection: { anchor: from + text.length }, annotations: [isolateHistory.of('full'), Transaction.userEvent.of('input.paste')] });
+  v.dispatch({ changes: { from, to: from + text.length, insert: next }, selection: { anchor: from + next.length }, annotations: isolateHistory.of('full') });
+  return true;
+}
+
 /** Makes the box in `parent`, holding `text`. */
 export function liveBox(parent: HTMLElement, text: string, o: LiveOptions): EditorView {
   adoptStyles();
@@ -438,6 +454,7 @@ export function liveBox(parent: HTMLElement, text: string, o: LiveOptions): Edit
         counted,
         marks(o),
         look,
+        o.onPaste ? EditorView.domEventHandlers({ paste: (e, v) => pasted(e, v, o.onPaste!) }) : [],
         EditorView.updateListener.of((u) => {
           if (u.docChanged && !u.transactions.some((t) => t.annotation(outside))) o.onChange(u.state.doc.toString());
           if (u.focusChanged && u.view.hasFocus) o.onFocus?.();
