@@ -11,6 +11,8 @@
   import type { Miss, Picked } from '../lib/spell';
   import SpellMenu from './SpellMenu.svelte';
   import Notice from './Notice.svelte';
+  import { findQuotes, follow, type Span } from '../lib/quotefollow';
+  import { untrack } from 'svelte';
 
   // A Write cell (mock-up 8): while typing you see the marks (**bold**); elsewhere they show as formatting. Selecting
   // text shows a toolbar; Ctrl+B, I, U and K work too.
@@ -25,6 +27,7 @@
     locked = false,
     equations,
     own = false,
+    quotes = [],
   }: {
     // `apart`: a change of formatting, its own step for Write's Ctrl+Z rather than part of the typing (lib/steps.ts).
     value: string; label: string; placeholder: string; oninput: (apart?: boolean) => void;
@@ -43,6 +46,8 @@
     equations?: { visual: boolean };
     // The app's own made-up words (a Settings picture), left uncovered by Feedback's Cover; otherwise `data-hide`.
     own?: boolean;
+    // The open comments' quoted words in this field (CM-4): faintly marked while it is typed in, following the typing.
+    quotes?: string[];
   } = $props();
 
   let box = $state<HTMLTextAreaElement>();
@@ -256,6 +261,35 @@
     if (equations.visual) grab = true;
   }
 
+  // The comments' quotes while typing (CM-4, lib/quotefollow.md): found on focus, then moved with every change of
+  // the text, whatever made it (typing, Write's Ctrl+Z, an equation), and drawn faint under a copy of the text.
+  let marks = $state<Span[]>([]);
+  let seen = '';
+  function startMarks() {
+    seen = value;
+    marks = findQuotes(value, quotes).filter((s): s is Span => !!s);
+  }
+  $effect(() => {
+    const text = value;
+    untrack(() => {
+      if (!focused || text === seen) return;
+      marks = marks.map((s) => follow(s, seen, text));
+      seen = text;
+    });
+  });
+  const marked = $derived.by(() => {
+    const on = new Array<boolean>(value.length).fill(false);
+    for (const m of marks) for (let i = m.start; i < m.end; i++) on[i] = true;
+    const out: { text: string; on: boolean }[] = [];
+    for (let i = 0; i < value.length; i++) {
+      const last = out.at(-1);
+      if (last && last.on === on[i]) last.text += value[i];
+      else out.push({ text: value[i], on: on[i] });
+    }
+    out.push({ text: '\n', on: false });
+    return out;
+  });
+
   // Our spell check (SP-1, lib/spell.md): the words are checked a moment after typing stops, while the box is
   // typed in, and drawn under a copy of its text (`.squiggles`). A click on an underlined word in a box already typed
   // in opens SpellMenu under it. The browser's own check is off once ours has answered (`spell.ready`).
@@ -382,9 +416,12 @@
   {/if}
   <textarea bind:this={box} bind:value aria-label={label} {placeholder} readonly={locked} oninput={input} onkeydown={keydown} onpaste={paste}
     onmousedown={(e) => ((wasFocused = focused), mousedown(e))} onclick={clicked} spellcheck={spell.ready ? 'false' : undefined}
-    onfocus={() => ((focused = true), look())} onblur={() => ((focused = false), (selecting = false), (unsaved = ''))}
+    onfocus={() => ((focused = true), startMarks(), look())} onblur={() => ((focused = false), (selecting = false), (unsaved = ''), (marks = []))}
     onmouseup={look} onkeyup={look} onselect={look}></textarea>
   <div class="shown" aria-hidden="true" data-hide={own ? undefined : ''} use:math={html}>{@html html}</div>
+  {#if focused && marks.some((m) => m.end > m.start)}
+    <div class="quotes" aria-hidden="true" data-hide={own ? undefined : ''}>{#each marked as piece, i (i)}{#if piece.on}<mark>{piece.text}</mark>{:else}{piece.text}{/if}{/each}</div>
+  {/if}
   {#if (focused || fixing) && shownMisses.length}
     <div class="squiggles" aria-hidden="true" bind:this={squiggles} data-hide={own ? undefined : ''}>{#each pieces as piece, i (i)}{#if piece.miss}<span class="miss">{piece.text}</span>{:else}{piece.text}{/if}{/each}</div>
   {/if}
@@ -394,7 +431,7 @@
 
 <style>
   .field { position: relative; display: grid; }
-  textarea, .shown, .squiggles { grid-area: 1 / 1; min-width: 0; }
+  textarea, .shown, .squiggles, .quotes { grid-area: 1 / 1; min-width: 0; }
   textarea { width: 100%; box-sizing: border-box; margin: 0; padding: 0; border: 0; resize: none; field-sizing: content; min-height: 1.55em;
     font: inherit; line-height: 1.55; color: inherit; background: none; }
   textarea:focus { outline: none; background: var(--accent-tint); box-shadow: 0 0 0 6px var(--accent-tint); border-radius: var(--radius-s); }
@@ -403,6 +440,9 @@
   .field:not(.focused):not(.empty) textarea { opacity: 0; }
   /* Our spell check's marks (SP-1): the box's text again, unseen, with the misspelled words underlined, over the box. */
   .squiggles { white-space: pre-wrap; overflow-wrap: break-word; line-height: 1.55; pointer-events: none; color: transparent; user-select: none; }
+  /* The comments' quotes while typing (CM-4, the user's pick A): the comment yellow at half strength. */
+  .quotes { white-space: pre-wrap; overflow-wrap: break-word; line-height: 1.55; pointer-events: none; color: transparent; user-select: none; }
+  .quotes mark { color: transparent; background: color-mix(in srgb, var(--comment-on) 45%, transparent); border-radius: 3px; }
   .miss { text-decoration: underline wavy var(--danger); text-decoration-skip-ink: none; text-underline-offset: 3px; }
   .focused .shown, .empty .shown { visibility: hidden; }
   .shown :global(a) { color: var(--accent); }

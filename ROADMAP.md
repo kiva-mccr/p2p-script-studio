@@ -3609,6 +3609,10 @@ Found by a code audit (2026-12-12, PRs 666 to 697 read against their notes; noth
 - [ ] **KP-53** (seen 2026-12-16 on PRs 794-796, 801 and on main, not built) The speed check's "main" side times out
   in tests/speed/session.spec.ts:72: row 1's Dialogue box doesn't appear within 5 s at 4× CPU slowdown, on main's own
   build. Not a required check, but it turns PRs red.
+- [ ] **KP-54** (seen 2026-12-16 on PR 804 and on main, 1 run in 40 on main, not built) longscript.spec.ts:63 "Find
+  reaches a far row…" fails when Find's jump leaves row 200 under the top bar (top 46-136 px); the click then scrolls it
+  to the window's bottom (~625) and typing moves it 24 px. Cause in lib/reveal.ts: its watch stops after three in-view
+  looks, and the rows above are drawn at their real heights after that.
 - [x] **KP-44** Done 2026-12-14 (the user's report: the timeline's View "gets longer on cuts and flickers back"; their
   pick A): "Loading videos for smooth playing" showed while any clip was being copied into memory, and a copy from this
   computer takes about 13 ms, so at each cut it flashed in beside View for a frame and View, zoom and Fold jumped left
@@ -3927,8 +3931,9 @@ KP-47 to KP-51 in Known problems.
 - [ ] **CM-2** A comment resolved by an edit waits until you leave the cell (issue #784), "Resolves when you leave
   this cell · Keep open". Mock-up https://claude.ai/artifact/6kAmHngew4JViwemZZn5WQ (pick A).
 - [ ] **CM-3** A plain comment's resolve records what changed on its line (issue #781), shown as "old → new".
-- [ ] **CM-4** A comment's highlight stays on its words, faint, while the cell is edited (issue #785). Mock-up
-  https://claude.ai/artifact/AzzSbQgPGGNM7VWkyjykC6 (pick A).
+- [x] **CM-4** Done 2026-12-16 (the user's pick A): a comment's highlight stays on its words, faint (the comment yellow
+  at half strength), while the cell is typed in, and follows the words through every change (issue #785). Mock-up
+  https://claude.ai/artifact/AzzSbQgPGGNM7VWkyjykC6. lib/quotefollow.ts.
 - [ ] **CM-5** Comment news on the front page: replies to comments you're in (issue #777). Needs scoping and a mock-up.
 - [ ] **CM-6** A lesson saved before its comment is resolved fills in "How it ended" later (issue #783).
 - [ ] **CM-7** Pasting text from the script into a reply quotes and links its row (issue #786).

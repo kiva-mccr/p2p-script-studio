@@ -462,3 +462,25 @@ test('with no send for review yet there is no round bar (CM-1)', async ({ page }
   await expect(page.getByRole('complementary', { name: 'Comments' }).getByRole('article')).toHaveCount(2);
   await expect(page.getByRole('progressbar', { name: 'This round resolved' })).toHaveCount(0);
 });
+
+test('a quote stays marked, faint, on its words while its field is typed in (CM-4)', async ({ page }) => {
+  await open(page, [ANA]);
+  await expect(page.getByRole('button', { name: '1 open comment on row 1' })).toBeVisible();
+  const box = page.getByLabel('On screen, row 1');
+  const faint = page.locator('.screen .quotes mark');
+  await box.click();
+  await box.press('Home');
+  await expect(faint).toHaveText('sunlit leaf');
+  await box.pressSequentially('A very ');
+  await expect(faint).toHaveText('sunlit leaf');
+  // Typing inside the words stretches the mark over them.
+  await box.evaluate((el: HTMLTextAreaElement) => el.setSelectionRange(el.value.indexOf(' leaf'), el.value.indexOf(' leaf')));
+  await box.pressSequentially(' green');
+  await expect(faint).toHaveText('sunlit green leaf');
+  // The faint copy sits on the box's own words.
+  const [a, b] = await Promise.all([faint.boundingBox(), box.evaluate((el: HTMLTextAreaElement) => el.value)]);
+  expect(a!.width).toBeGreaterThan(0);
+  expect(b).toContain('sunlit green leaf');
+  await box.blur();
+  await expect(page.locator('.quotes')).toHaveCount(0);
+});
