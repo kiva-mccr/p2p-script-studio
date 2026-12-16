@@ -3943,7 +3943,9 @@ KP-47 to KP-51 in Known problems.
 - [x] **CM-6** Done 2026-12-16 (the user's pick A): a lesson saved before its comment ended fills in "How it ended"
   by itself once it is resolved, accepted or rejected (issue #783): who, when, and for replaced words "old" → "new";
   the rest of the page is kept. lib/lessons.ts `ended`.
-- [ ] **CM-7** Pasting text from the script into a reply quotes and links its row (issue #786).
+- [x] **CM-7** Done 2026-12-16 (the user's pick A): words copied from the script and pasted into a reply (or an edit of
+  one's own comment) go in as a quote with "— Row 3 · Dialogue", a button to the row; one Ctrl+Z leaves the plain
+  words (issue #786). lib/replyquote.ts.
 - [ ] **CM-8** Warn when a comment undoes an earlier one, with a link to it and a pick from earlier text (issue #787).
   Needs scoping and a mock-up.
 - [ ] **CM-9** Identical comments (same person, cell, words and text) shown as one card that resolves together

@@ -430,7 +430,7 @@ Status: a first working version. What it does today:
 - **Lessons:** the bookmark in a comment card's corner (Write's Comments tab and Review, open or done; also on its
   right-click menu) saves the comment as a lesson: type the lesson in one line, and a page in the wiki's Lessons folder
   keeps it with the row as it was, the comment, its replies and how it ended. The bookmark then shows a + and, in
-  Write, opens the page. A lesson saved while its comment is still open fills in how it ended by itself later. The pages are written so an assistant can later learn from them (not built yet).
+  Write, opens the page. A lesson saved while its comment is still open fills in how it ended by itself later. Words copied from the script and pasted into a reply become a quote with a link to their row (Ctrl+Z makes them plain words). The pages are written so an assistant can later learn from them (not built yet).
 - **Flags:** flag a row to come back to it (the flag under its number, shown when you point at the row), with an
   optional note such as "Needs a source". Step through flagged rows with ‹ › above the table or on any flag's note ("2 of 4"), and Clear each one.
   Review shows them, the list counts them ("2 flagged"), and they are listed before Approve. A flag set in a branch

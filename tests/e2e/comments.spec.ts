@@ -505,3 +505,30 @@ test('a comment whose words come back before the cell is left stays open (CM-2)'
   await expect(ana.getByRole('button', { name: 'Resolve' })).toBeVisible();
   expect((await readJsonFiles(page, COMMENTS)).map((f) => f.kind)).toEqual(['comment']);
 });
+
+test('words pasted from the script into a reply quote their row; Undo leaves the plain words (CM-7)', async ({ page }) => {
+  await open(page, [ANA]);
+  await page.getByRole('button', { name: 'Open comments, 1 open' }).click();
+  const ana = page.getByRole('complementary', { name: 'Comments' }).getByRole('article', { name: 'Comment by Ana' });
+  await ana.getByRole('button', { name: 'Reply' }).click();
+  const box = ana.getByLabel('Reply');
+  await box.click();
+  const paste = (text: string) => box.evaluate((el, text) => {
+    const data = new DataTransfer();
+    data.setData('text/plain', text);
+    el.dispatchEvent(new ClipboardEvent('paste', { clipboardData: data, bubbles: true, cancelable: true }));
+  }, text);
+  await paste('running a tiny factory');
+  await expect(box).toHaveText('running a tiny factory— Row 1 · Dialogue'); // live Markdown: the marks show on the caret's line only
+  await page.keyboard.press('Control+z');
+  await expect(box).toHaveText('running a tiny factory');
+  await page.keyboard.press('Control+y');
+  await box.press('End');
+  await page.keyboard.type('Too cute?');
+  await ana.getByRole('button', { name: 'Reply', exact: true }).last().click();
+  // Shown as a quote, its last line a button to the row.
+  await expect(ana.locator('.quote.words')).toHaveText('running a tiny factory');
+  await expect(ana.getByRole('button', { name: 'Row 1 · Dialogue' })).toBeVisible();
+  const reply = (await readJsonFiles(page, COMMENTS)).find((f) => f.kind === 'reply');
+  expect(reply.text).toContain(`> running a tiny factory\n> — [Row 1 · Dialogue](#row/${id(1)})\n`);
+});
