@@ -89,27 +89,30 @@ class Bar {
       const side = el.offsetWidth - el.clientWidth - bl - parseFloat(css.borderRightWidth);
       const below = el.offsetHeight - el.clientHeight - bt - parseFloat(css.borderBottomWidth);
       const r = el.getBoundingClientRect();
-      let x = r.left + bl, top = r.top + bt;
+      // Under a CSS `zoom` (Export's shrunk print page, #826) the screen's pixels are the zoom's share of the track's:
+      // what's measured on screen is divided by it, what's measured in the box's own pixels is not.
+      const zoom = this.track.currentCSSZoom || 1;
+      let x = r.left / zoom + bl, top = r.top / zoom + bt;
       const fixed = css.position === 'fixed';
       t.position = fixed ? 'fixed' : 'absolute';
       if (!fixed) { // absolute: from the box the track is placed in (it sits beside `el`, so they move together)
         const at = this.track.offsetParent as HTMLElement | null;
         if (at && at !== document.body && getComputedStyle(at).position !== 'static') {
           const o = at.getBoundingClientRect();
-          x += at.scrollLeft - o.left - at.clientLeft;
-          top += at.scrollTop - o.top - at.clientTop;
-        } else { x += scrollX; top += scrollY; }
+          x += at.scrollLeft - o.left / zoom - at.clientLeft;
+          top += at.scrollTop - o.top / zoom - at.clientTop;
+        } else { x += scrollX / zoom; top += scrollY / zoom; }
       }
       const z = parseInt(css.zIndex);
       t.zIndex = String(Number.isNaN(z) ? 1 : z);
       if (y) {
         const w = side < 4 ? OVERLAY : side;
         // From the box's right edge (its width can be a fraction of a pixel; clientWidth is rounded).
-        const right = x + r.width - bl - parseFloat(css.borderRightWidth);
+        const right = x + r.width / zoom - bl - parseFloat(css.borderRightWidth);
         Object.assign(t, { left: `${right - w}px`, top: `${top}px`, width: `${w}px`, height: `${el.clientHeight}px` });
       } else {
         const h = below < 4 ? OVERLAY : below;
-        const bottom = top + r.height - bt - parseFloat(css.borderBottomWidth);
+        const bottom = top + r.height / zoom - bt - parseFloat(css.borderBottomWidth);
         Object.assign(t, { left: `${x}px`, top: `${bottom - h}px`, width: `${el.clientWidth}px`, height: `${h}px` });
       }
     }
@@ -136,8 +139,8 @@ class Bar {
   private move = (e: PointerEvent) => this.track.classList.contains('held') && this.go(this.pointer(e));
   private up = () => this.track.classList.remove('held');
   private pointer(e: PointerEvent) {
-    const r = this.track.getBoundingClientRect();
-    return this.axis === 'y' ? e.clientY - r.top : e.clientX - r.left;
+    const r = this.track.getBoundingClientRect(), z = this.track.currentCSSZoom || 1; // the track's own pixels (#826)
+    return (this.axis === 'y' ? e.clientY - r.top : e.clientX - r.left) / z;
   }
 
   private go(at: number) {

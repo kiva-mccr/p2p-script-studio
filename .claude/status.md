@@ -5,6 +5,8 @@ step is ticked in ROADMAP.md (search by its ID), not listed here. Rewritten shor
 history is in git (`git log -- .claude/status.md`).
 
 ## Now
+- KP-56 is done (issue #826): Export > Print / PDF's scroll bar sits at the shrunk page's right edge again, not
+  mid-page.
 - AS-29c is done (the user's go 2026-12-16 22:50Z): the Now badge sits on the ruler just right of the playhead's dot.
 - AS-33 is done (the user's go 2026-12-16 22:04Z): Replace in a picture's Edit window puts a newer version in its
   place (turn and crop kept); other rows using the old file are offered, not changed.
