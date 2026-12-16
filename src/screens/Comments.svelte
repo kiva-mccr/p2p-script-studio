@@ -9,7 +9,10 @@
   import { keys } from '../lib/keys';
   import { flash } from '../lib/quotehit';
   import { grow, slideAway } from '../lib/slide';
-  import { quoteGone, threads, type Attachment, type Field, type Note, type Thread } from '../lib/comments';
+  import { changed } from '../lib/autoresolve';
+  import { plain } from '../lib/format';
+  import { typing } from '../lib/typingcell.svelte';
+  import { fieldText, quoteGone, threads, type Attachment, type Field, type Note, type Thread } from '../lib/comments';
   import type { Version } from '../lib/history';
   import type { Row, Script } from '../lib/script';
   import { ago } from '../lib/when';
@@ -108,6 +111,16 @@
 
   // Save as a lesson (WL-1): which comments are saved is read when the tab opens.
   $effect(() => void readLessons(root));
+  // Its words typed over in the cell still being typed in (CM-2, the user's pick B): the card stays, faded, showing
+  // the old and new words it will be resolved with when the cell is left.
+  function leaving(t: Thread): [string, string] | null {
+    const c = t.comment;
+    const cell = typing.cell;
+    if (!cell || t.resolved || !c.quote || !typing.is(c.row, c.field) || !quoteGone(c, rows)) return null;
+    const was = plain(cell.was);
+    const row = rows.find((r) => r.id === c.row);
+    return row && was.includes(c.quote) ? changed(was, plain(fieldText(row, cell.field)), c.quote) : null;
+  }
   const lesson = (t: Thread) => lessonKit(root, title, me, t, rows, numbers.get(t.comment.row ?? '') ?? 0);
 
   function where(c: Note) {
@@ -186,7 +199,7 @@
     {#if heading(shown, i, sort)}<h3 class="kind">{heading(shown, i, sort)}</h3>{/if}
     <div class="slot" data-card={t.comment.id} {@attach cards.near} out:slideAway>
       {#if cards.isFar(t.comment.id)}{@render far(t.comment.id)}{:else}
-      <CommentCard {t} {dir} {me} lesson={lesson(t)} where={where(t.comment)} gone={quoteGone(t.comment, rows)} active={t.comment.id === active || lit.includes(t.comment.id)}
+      <CommentCard {t} {dir} {me} lesson={lesson(t)} where={where(t.comment)} gone={quoteGone(t.comment, rows)} leaving={leaving(t)} active={t.comment.id === active || lit.includes(t.comment.id)}
         recent={recent.has(t.comment.id)} undoResolve use={t.resolved ? undefined : use(t.comment)} onActivate={() => ((active = t.comment.id), t.comment.row && onShow(t.comment.row))}
         {onAdd} {onApply} onDecided={(id) => recent.add(id)} onHeld={(id) => recent.add(id)}
         onGone={(id, deleted) => (gone = deleted ? [...gone, id] : gone.filter((g) => g !== id))} />

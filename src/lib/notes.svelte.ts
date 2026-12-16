@@ -1,7 +1,9 @@
 // An open script's comments and flags (CR-6, out of Editor.svelte): the notes read from `.studio/comments/`, their
 // threads and counts, and writing a new one. See notes.svelte.md.
-import { autoResolve } from './autoresolve';
+import { autoResolve, replaced, type Entry as Resolve } from './autoresolve';
 import { addNote, flags, listNotes, notesIn, threads, withNote, type Note } from './comments';
+import { plain } from './format';
+import { typing, type Cell } from './typingcell.svelte';
 import { problem } from './problems';
 import { rows, type Script } from './script';
 import { sense } from './sense';
@@ -73,10 +75,28 @@ export class Notes {
   }
 
   // A save that deleted a row or replaced the words a comment is on resolves those comments, keeping what was there;
-  // one that brings it back reopens them (RV-24, lib/autoresolve.ts).
+  // one that brings it back reopens them (RV-24, lib/autoresolve.ts). Words typed over in the cell still being typed
+  // in wait until it is left (CM-2, `left`).
   saved = (before: string, after: string): void => {
     const at = this.#at.dir;
     const found = at ? autoResolve(this.threads, before, after, this.#at.name) : [];
+    const cells = new Map(this.threads.map((t) => [t.comment.id, t.comment]));
+    this.#resolve(found.filter((e) => !(e.why === 'replaced' && typing.is(cells.get(e.about ?? '')?.row, cells.get(e.about ?? '')?.field))));
+  };
+
+  // The cell typed in was left (CM-2, lib/typingcell.md): the open comments in it whose words were there when typing
+  // started and are gone now are resolved, with the old and new words.
+  left = (cell: Cell, now: string): void => {
+    const [was, is] = [plain(cell.was), plain(now)];
+    this.#resolve(this.threads.flatMap((t) => {
+      const c = t.comment;
+      const mine = !t.resolved && !t.deleted && c.row === cell.row && (c.field ?? 'dialogue') === cell.field && !!c.quote;
+      return mine && was.includes(c.quote!) && !is.includes(c.quote!) ? [replaced(c.id, was, is, c.quote!, this.#at.name)] : [];
+    }));
+  };
+
+  #resolve(found: Resolve[]) {
+    const at = this.#at.dir;
     if (!at || !found.length) return;
     // A comment that came into this branch with a join (HI-4d) isn't resolved by this branch's edits: it leaves this
     // branch, and stays as it is in the one it was made in, where its words still are.
@@ -89,5 +109,5 @@ export class Notes {
       }
       if (this.#at.dir === at && entries.some((e) => e.kind === 'unfollow')) await this.refresh(at);
     })().catch((e) => this.#at.notice(problem("The comments on what you deleted or replaced couldn't be marked resolved. Resolve them in Comments instead.", 'resolving comments', e)));
-  };
+  }
 }

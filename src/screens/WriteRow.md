@@ -90,3 +90,5 @@ flag's note.
   dialogue column on: the line lies in the row's bottom padding. Left out while the script is locked.
 - KP-27: the mic button drops a double click's second click (`e.detail < 2`): with a real microphone the take
   stops at once, the button turns into Record, and the second click started a new recording.
+- Dialogue and On screen tell `lib/typingcell.svelte.ts` when typing starts and stops in them (CM-2), on `focusin` and
+  `focusout` from outside the cell (its equation strip is inside), and when the row goes from the page while typed in.
