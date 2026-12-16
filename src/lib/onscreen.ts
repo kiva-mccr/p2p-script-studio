@@ -5,7 +5,7 @@ import { inSlot, type ClipEdit } from './clipedit';
 import { plain } from './format';
 import type { Row } from './script';
 import { editOf } from './shown';
-import { coveredAt, turnOf, type InsetClip, type TimeBlock } from './timeline';
+import { coveredAt, placeKey, placeOrder, turnOf, type InsetClip, type TimeBlock } from './timeline';
 
 // The picture(s) on screen: a sequence's shot of the moment, a collage's all, a hold the last one before it; `from`,
 // the row whose Files hold them, for a video's edit (AS-5); `at`, how far into its shot the playhead is, so a video
@@ -61,13 +61,19 @@ export function editsOf({ blocks, byId }: Stage, shot: OnScreen): (ClipEdit | nu
   return shot.paths.map((p) => (row ? inSlot(editOf(row, p), b && turnOf(b, p)) : null));
 }
 
-// AS-22: the inset clip on show at `t` seconds from the script's start (the latest started, where two overlap), how
-// far into it the playhead is (`at`), and its edit (a clip fitted to its own length, AS-20). The export's plan puts
-// the same on its inset track (lib/editxml.ts), held so by onscreen.test.ts.
+// AS-22, AS-25: the inset clips on show at `t` seconds from the script's start, bottom to top (`placeOrder`): one for
+// each place in use (the latest started there, where two overlap), how far into it the playhead is (`at`), and its edit
+// (a clip fitted to its own length, AS-20). The export's plan puts the same on its inset tracks (lib/editxml.ts), held
+// so by inset.test.ts.
 export type InsetNow = { clip: InsetClip; at: number; edit: ClipEdit | null };
-export function insetAt(insets: InsetClip[], byId: Map<string, Row>, t: number): InsetNow | null {
-  const clip = insets.findLast((c) => c.start <= t + 1e-6 && t < c.start + c.seconds - 1e-6);
-  if (!clip) return null;
-  const row = byId.get(clip.id);
-  return { clip, at: Math.max(0, t - clip.start), edit: row ? inSlot(editOf(row, clip.path), clip.seconds) : null };
+export function insetsAt(insets: InsetClip[], byId: Map<string, Row>, t: number): InsetNow[] {
+  const on = new Map<string, InsetClip>();
+  for (const c of insets) if (c.start <= t + 1e-6 && t < c.start + c.seconds - 1e-6) on.set(placeKey(c), c);
+  if (!on.size) return [];
+  return placeOrder(insets).flatMap((key) => {
+    const clip = on.get(key);
+    if (!clip) return [];
+    const row = byId.get(clip.id);
+    return [{ clip, at: Math.max(0, t - clip.start), edit: row ? inSlot(editOf(row, clip.path), clip.seconds) : null }];
+  });
 }

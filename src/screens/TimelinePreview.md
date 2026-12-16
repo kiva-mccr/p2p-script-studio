@@ -39,3 +39,4 @@ foot; `title`, the on-screen text, at the top; either or both). Its own file so 
   from the picture's width (`cqw`, the screen is a size container), never under 11 px.
 - AS-22: the inset is a `MediaPlayer` (or an `<img>`) in a box over `PreviewShot`, outside the Pixi stage, keyed by its clip so each clip gets its own player; it follows the script's clock as a plain clip does (`follow`, `at`), muted. It sits before the tag and words in the page, so they stay on top.
 - AS-22 review: the inset comes after `.pcard` in the page, so a placeholder's or a row's words card never covers it (the video draws the inset over cards too).
+- AS-25: one box for each inset on show (`insets`, bottom to top), keyed by its clip; a box set by hand is placed by `insetBox`'s third argument.

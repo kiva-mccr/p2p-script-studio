@@ -16,3 +16,4 @@ turns); `editsOf` gives each picture's edit as shown, a clip fitted to its row (
 - A row covered by an earlier row's clip (SB-20) shows its own pictures from where they would be had they played under
   it, not from their start: the preview's `at` counts from the shot's start.
 - AS-22: `insetAt` is the inset clip on show at a moment (the latest started, where two overlap) and how far into it; the export's plan cuts its inset track at every start and end so it shows the same, the earlier clip coming back after the later from where it was (`tests/unit/inset.test.ts`).
+- AS-25: `insetsAt` (once `insetAt`) gives every inset clip on show, one for each place in use, bottom to top by `placeOrder`; the export's plan has a track for each place in the same order, held together by inset.test.ts.

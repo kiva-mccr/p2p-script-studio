@@ -335,7 +335,7 @@
       {#if readOnly}
         <!-- In Review, only the tracks. Playing or not, the panel stays (SB-25). -->
       {:else if pickedInset}
-        <InsetPanel clip={pickedInset} number={numbers.get(pickedInset.id) ?? 0} onSet={(corner, size) => setInset(pickedInset, { corner, size })}
+        <InsetPanel clip={pickedInset} number={numbers.get(pickedInset.id) ?? 0} {upright} still={small[pickedInset.path]} onSet={(corner, size) => setInset(pickedInset, { corner, size, box: undefined })} onBox={(box) => setInset(pickedInset, { box })}
           onFree={() => setInset(pickedInset, { for: null })} onEdit={() => editInset(pickedInset)}
           onDelay={(from) => setInset(pickedInset, { from })} onOver={(over) => setInset(pickedInset, { over })} onShow={() => onShow?.(pickedInset.id)} onDrop={() => dropIt(pickedInset)} />
       {:else if block}

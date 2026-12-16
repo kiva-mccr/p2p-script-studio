@@ -2,15 +2,17 @@
   import IcX from '@lucide/svelte/icons/x';
   import IcPencil from '@lucide/svelte/icons/pencil';
   import Icon from './Icon.svelte';
-  import { CORNERS, secs, type Corner, type InsetClip, type InsetSize } from '../lib/timeline';
+  import PlaceFrame from './PlaceFrame.svelte';
+  import { CORNERS, secs, type Corner, type FreeBox, type InsetClip, type InsetSize } from '../lib/timeline';
 
   // AS-22: the picked inset clip's panel, under the tracks where a block's panel shows (Kiva's picks, 2026-12-14: one
   // of four corners and small, medium or large now; dragging it anywhere later). Its cut, speed and crop are its Files
   // line's, in its row's Edit window: "Show its row" goes there.
   // Kiva (2026-12-14): Edit… opens the clip's own Edit window; its delay (`from`) is typed here, and by default it
   // waits for a clip running on under its row (the toggle sets `over`).
-  let { clip, number, onSet, onFree, onEdit, onDelay, onOver, onShow, onDrop }: {
-    clip: InsetClip; number: number; onSet: (corner: Corner, size: InsetSize) => void; onFree: () => void; onEdit: () => void;
+  // AS-25 (Kiva, 2026-12-16): the corners and sizes are the common places; the small frame (PlaceFrame) puts it anywhere.
+  let { clip, number, upright = false, still, onSet, onBox, onFree, onEdit, onDelay, onOver, onShow, onDrop }: {
+    clip: InsetClip; number: number; upright?: boolean; still?: string; onBox: (box: FreeBox) => void; onSet: (corner: Corner, size: InsetSize) => void; onFree: () => void; onEdit: () => void;
     onDelay: (from: number) => void; onOver: (over: boolean) => void; onShow: () => void; onDrop: () => void;
   } = $props();
   const SIZES: [InsetSize, string][] = [['small', 'S'], ['medium', 'M'], ['large', 'L']];
@@ -31,17 +33,19 @@
     <button class="plain" title="Remove from the inset track" aria-label="Remove" onclick={onDrop}><Icon of={IcX} size={14} /></button>
   </div>
   <div class="line">
+    <PlaceFrame corner={clip.corner} size={clip.size} box={clip.box} {upright} {still} {onBox} />
     <span class="segs" role="group" aria-label="Corner">
       {#each CORNERS as c (c)}
-        <button aria-pressed={clip.corner === c} class:on={clip.corner === c} onclick={() => onSet(c, clip.size)}>{c[0].toUpperCase() + c.slice(1)}</button>
+        <button aria-pressed={!clip.box && clip.corner === c} class:on={!clip.box && clip.corner === c} onclick={() => onSet(c, clip.size)}>{c[0].toUpperCase() + c.slice(1)}</button>
       {/each}
     </span>
     <span class="segs" role="group" aria-label="Size">
       {#each SIZES as [s, label] (s)}
-        <button aria-pressed={clip.size === s} class:on={clip.size === s} title={s[0].toUpperCase() + s.slice(1)} onclick={() => onSet(clip.corner, s)}>{label}</button>
+        <button aria-pressed={!clip.box && clip.size === s} class:on={!clip.box && clip.size === s} title={s[0].toUpperCase() + s.slice(1)} onclick={() => onSet(clip.corner, s)}>{label}</button>
       {/each}
     </span>
-    <span class="help">Plays in a small box over the picture, without its sound. Drag it along the inset track to move it (it goes to the row under it), or its end to trim it.</span>
+    {#if clip.box}<span class="muted" data-place-free>Placed by hand</span>{/if}
+    <span class="help">Plays in a small box over the picture, without its sound. Pick a corner and size, or drag the box in the small frame anywhere. Clips in different places show together. Drag it along the inset track to move it (it goes to the row under it), or its end to trim it.</span>
   </div>
 </div>
 

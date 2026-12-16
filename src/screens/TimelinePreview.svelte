@@ -23,10 +23,10 @@
   // of the tracks; above the folded drawer's right end; or big (⤢), floating over the script, moved by its bar and
   // resized by its corner, where it was left kept in this browser (one box for wide, one for upright).
   let {
-    inset = null, paths, edits = {}, at, ats, next = null, urls, card, placeholder, tag, said = null, title = null, time, total, on, onPlay, upright, docked, drawer, end, big = $bindable(), onClose,
+    insets = [], paths, edits = {}, at, ats, next = null, urls, card, placeholder, tag, said = null, title = null, time, total, on, onPlay, upright, docked, drawer, end, big = $bindable(), onClose,
   }: {
     paths: string[]; urls: Record<string, string>;
-    inset?: InsetNow | null; // AS-22: the inset clip of the moment, in its box over the picture, muted
+    insets?: InsetNow[]; // AS-22, AS-25: the inset clips of the moment, bottom to top, each in its box over the picture, muted
     edits?: Record<string, ClipEdit | null>; // each video's edit (AS-5)
     at?: number; // seconds into the shot, for a video: it shows that moment and plays only while `on` (SB-25)
     ats?: number[]; // each picture's own seconds, in a collage whose pictures take turns (AS-12)
@@ -108,19 +108,19 @@
   <div class="screen">
     <PreviewShot {paths} {edits} {urls} {upright} {at} {ats} {next} playing={on} />
     {#if card}<span class="pcard" class:ph={placeholder} data-hide>{card}</span>{/if}
-    {#if inset && urls[inset.clip.path]}
-      {@const b = insetBox(inset.clip.corner, inset.clip.size)}
-      <!-- AS-22: after the card (a placeholder's or a row's words), so it shows over it as in the video. One player per clip (keyed by its row and place in the row's line), following the script's clock. -->
-      <div class="inset" data-inset={inset.clip.path} style:left="{b.x * 100}%" style:top="{b.y * 100}%" style:width="{b.w * 100}%" style:height="{b.h * 100}%">
-        {#key `${inset.clip.id}/${inset.clip.n}/${inset.clip.path}`}
+    <!-- AS-22: after the card (a placeholder's or a row's words), so they show over it as in the video. AS-25: one box for each place in use, bottom to top. One player per clip (keyed by its row and place in the row's line), following the script's clock. -->
+    {#each insets as inset (`${inset.clip.id}/${inset.clip.n}/${inset.clip.path}`)}
+      {#if urls[inset.clip.path]}
+        {@const b = insetBox(inset.clip.corner, inset.clip.size, inset.clip.box)}
+        <div class="inset" data-inset={inset.clip.path} style:left="{b.x * 100}%" style:top="{b.y * 100}%" style:width="{b.w * 100}%" style:height="{b.h * 100}%">
           {#if isVideo(inset.clip.path)}
             <MediaPlayer url={urls[inset.clip.path]} edit={inset.edit} follow={!inset.edit} at={inset.at} start={inset.edit ? inset.at : undefined} playing={on} rate={playback.rate} muted />
           {:else}
             <img src={urls[inset.clip.path]} alt="" />
           {/if}
-        {/key}
-      </div>
-    {/if}
+        </div>
+      {/if}
+    {/each}
     <span class="tag">{tag}</span>
     <!-- SB-23 / SB-26: the row's words, the on-screen text at the top and the dialogue at the foot. Script words, so
          covered by Feedback (data-hide). -->

@@ -1945,6 +1945,12 @@ Fixes with no new look (UX-3, 5, 6, 8, 9) need no board.
       also snap to each spoken word of the voice-over. Not built.
   - [ ] **AS-23** Drag and resize the inset box freely on the preview (Kiva's pick 2026-12-14: "corners now, free drag
     later"). Inset sound, a second inset track and other box looks (round, shadow) are not asked for.
+  - [x] **AS-25** Several inset clips at once, each in its own place, and a place set by hand (Kiva, 2026-12-16: a
+    main clip with little clips on top "depending on the inset place", "common patterns but also custom placement").
+    Clips in different places show together (the preview, the MP4, Resolve / Premiere: a track for each place); of
+    two in one place the later shows, so clips one after another in a place are a sequence cut at a time. The inset's
+    panel has the frame in small: drag the box anywhere, its corner to size it (`at 12% 8% size 30%`); the corners
+    and S / M / L stay the common places. Dragging on the preview itself is still AS-23.
 - [x] **UX-1** A voice-over take is gone in one click: the × beside it deletes the recording file at once, with no
   Undo (seen). The same × sits in "Outdated" on that line, where it only hides the label. Fix: Undo for a few
   seconds, as rows have (keep the file until it ends), and words instead of × for "the take still matches".

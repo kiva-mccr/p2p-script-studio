@@ -6,7 +6,7 @@ import { editOf, shown } from './shown';
 import { numberedById } from './exported';
 import type { Row, Script } from './script';
 import { corners, editedLength, inSlot, speedOf, type ClipEdit } from './clipedit';
-import { insetsOf, turnOf, type Lane, type Shot, type TimeBlock } from './timeline';
+import { insetsOf, placeKey, placeOrder, turnOf, type Lane, type Shot, type TimeBlock } from './timeline';
 import { collageBoxes, insetBox, type Box } from './collage';
 import { OWN, frameRate, readFps, readSide, type Own } from './framing';
 import { escapeHtml } from './escape';
@@ -67,7 +67,7 @@ export type Plan = {
   captions: Caption[];
   media: Map<string, Source>; // by file name in the media folder
   links: Link[]; // files given as links: not in the zip, named in their row's marker
-  insets: Item[]; // AS-22: the inset track's clips, each with its `box`; also the top track of `video`, for the XML
+  insets: Item[][]; // AS-22, AS-25: the inset tracks (one for each place in use, bottom to top), each clip with its `box`; also the top tracks of `video`, for the XML
 };
 
 const SVG = /\.svg$/i;
@@ -229,29 +229,36 @@ export function plan(script: Script, laid: { blocks: TimeBlock[]; lanes: Lane[];
       if (seconds > 0.001) last = [put(0, { name: file(`card-placeholder-${n}.png`, cardOf(b.label.trim() || 'Placeholder', byId.get(b.after)?.row)), start, seconds })];
     }
   }
-  // AS-22: the inset track on top of every other, each clip scaled into its corner as a stacked collage's picture is.
+  // AS-22: the inset tracks on top of every other, each clip scaled into its box as a stacked collage's picture is.
+  // AS-25: one track for each place in use, bottom to top (`placeOrder`), so clips in different places show together.
   const rowsById = new Map([...byId].map(([id, x]) => [id, x.row]));
-  // Two overlapping: the later one is on show (as the preview, lib/onscreen.ts `insetAt`), and the earlier comes back
-  // after it as far in as it has played; so the track is cut at every start and end, each stretch its clip of the moment.
+  // Two overlapping in one place: the later one is on show (as the preview, lib/onscreen.ts `insetsAt`), and the earlier
+  // comes back after it as far in as it has played; so a track is cut at every start and end, each stretch its clip of
+  // the moment.
   const clips = insetsOf(laid.blocks, rowsById, clip, laid.total);
-  const cuts = [...new Set(clips.flatMap((c) => [c.start, c.start + c.seconds]))].sort((a, b) => a - b);
-  const shownInsets: Item[] = [];
-  let prev: { c: (typeof clips)[number]; item: Item } | null = null;
-  cuts.slice(0, -1).forEach((from, k) => {
-    const to = cuts[k + 1], c = clips.findLast((x) => x.start <= from + 1e-6 && from < x.start + x.seconds - 1e-6);
-    if (!c || to - from <= 0.001) return void (prev = null);
-    if (prev?.c === c) return void (prev.item.seconds = to - prev.item.start);
-    const row = rowsById.get(c.id)!;
-    const item: Item = { name: picture(c.path, c.video, pictureEdit(row, c.path)), start: from, seconds: to - from, box: insetBox(c.corner, c.size) };
-    const edit = c.video ? inSlot(editOf(row, c.path), c.seconds) : null;
-    if (edit) item.edit = edit;
-    if (c.video && from - c.start > 0.001) item.into = [from - c.start];
-    shownInsets.push(item);
-    prev = { c, item };
-  });
-  if (shownInsets.length) video.push(shownInsets);
+  const insets: Item[][] = [];
+  for (const key of placeOrder(clips)) {
+    const mine = clips.filter((c) => placeKey(c) === key);
+    const cuts = [...new Set(mine.flatMap((c) => [c.start, c.start + c.seconds]))].sort((a, b) => a - b);
+    const track: Item[] = [];
+    let prev: { c: (typeof clips)[number]; item: Item } | null = null;
+    cuts.slice(0, -1).forEach((from, k) => {
+      const to = cuts[k + 1], c = mine.findLast((x) => x.start <= from + 1e-6 && from < x.start + x.seconds - 1e-6);
+      if (!c || to - from <= 0.001) return void (prev = null);
+      if (prev?.c === c) return void (prev.item.seconds = to - prev.item.start);
+      const row = rowsById.get(c.id)!;
+      const item: Item = { name: picture(c.path, c.video, pictureEdit(row, c.path)), start: from, seconds: to - from, box: insetBox(c.corner, c.size, c.box) };
+      const edit = c.video ? inSlot(editOf(row, c.path), c.seconds) : null;
+      if (edit) item.edit = edit;
+      if (c.video && from - c.start > 0.001) item.into = [from - c.start];
+      track.push(item);
+      prev = { c, item };
+    });
+    if (track.length) insets.push(track);
+  }
+  video.push(...insets);
   const sections = how.markers ? laid.lanes.filter((l) => l.title && l.seconds > 0).map((l) => ({ start: l.start, seconds: l.seconds, title: l.title, row: number(l.first) })) : [];
-  return { total: laid.total, video, audio, markers, sections, captions, media, links, insets: shownInsets };
+  return { total: laid.total, video, audio, markers, sections, captions, media, links, insets };
 }
 
 // What each media file turned out to be, once made: its size in pixels, and its length for a video or a take.

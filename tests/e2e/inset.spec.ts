@@ -146,3 +146,36 @@ test('an inset snaps to a row start; its panel sets a delay, the wait for a run-
   await page.keyboard.press('Escape');
   await expect(page.getByRole('dialog')).toHaveCount(0);
 });
+
+test('an inset is placed anywhere from the small frame, and two in different places show together (AS-25)', async ({ page }) => {
+  // A second clip over the same seconds, in the opposite corner.
+  const two = text.replace('- assets/face.svg (timeline)', '- assets/face.svg (timeline)\n- assets/moon.svg (timeline)').replace('top left small', 'top left small, inset assets/moon.svg from 2 s for 4 s');
+  await setUp(page, '#/Inset', { ...files, 'Inset/script.md': two, 'Inset/assets/moon.svg': svg('#9b3d8f') });
+  const t = timeline(page);
+  const ruler = t.locator('.ruler');
+  const box = (await ruler.boundingBox())!;
+  await page.mouse.click(box.x + (2.5 / (21 * 60 / 160)) * box.width, box.y + box.height / 2);
+  await expect(page.locator('.screen [data-inset]')).toHaveCount(2);
+  // The small frame's box moved by the arrow keys, then sized: written as a place set by hand.
+  await t.getByRole('button', { name: /^Inset face\.svg/ }).click({ position: { x: 6, y: 10 } });
+  const place = t.locator('[data-place-box]');
+  await place.focus();
+  await page.keyboard.press('ArrowRight');
+  await script(page).toContain('inset assets/face.svg from 1 s for 4 s at 5% 4% size 24%');
+  await page.keyboard.press('Shift+ArrowRight');
+  await script(page).toContain('at 5% 4% size 25%');
+  await expect(t.locator('[data-place-free]')).toBeVisible();
+  // Dragged across the frame it follows the pointer; the preview's box goes with it.
+  const b = (await place.boundingBox())!, frame = (await t.getByRole('group', { name: 'Where it plays in the picture' }).boundingBox())!;
+  await page.mouse.move(b.x + 5, b.y + 5);
+  await page.mouse.down();
+  await page.mouse.move(b.x + 5 + frame.width * 0.3, b.y + 5 + frame.height * 0.3, { steps: 4 });
+  await page.mouse.up();
+  await script(page).toContain('at 35% 34% size 25%');
+  const screen = (await page.locator('.screen:has([data-inset])').boundingBox())!;
+  const shown = (await page.locator('.screen [data-inset="assets/face.svg"]').boundingBox())!;
+  expect((shown.x - screen.x) / screen.width).toBeCloseTo(0.35, 1);
+  // A corner button takes it back to a common place.
+  await t.getByRole('group', { name: 'Corner' }).getByRole('button', { name: 'Top right' }).click();
+  await script(page).toContain('inset assets/face.svg from 1 s for 4 s top right,'); // a place set by hand keeps no size: medium, unwritten
+});
