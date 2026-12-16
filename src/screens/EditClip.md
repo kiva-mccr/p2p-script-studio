@@ -62,7 +62,8 @@ picture / Result, zoom and the magnifier; the size used in the file's pixels whe
   ruler) and, for a corner, the sizes from the fixed corner (blue); the one it's on is yellow. Shift keeps the video's
   own shape (as wide a part as it is tall) and doesn't snap.
 - Copy from another video (AS-7, lib/copyedit.md): the list comes from Write through a Svelte context
-  (`sharedEdited`), leaving out this file on this row. Esc or a click elsewhere in the window closes the panel first.
+  (`sharedEdited`), leaving out this file on this row. A picture's window lists only pictures and a video's only
+  videos (`kindOf`, AS-7b); the Copied note sits outside the video-only parts so a picture shows it too. Esc or a click elsewhere in the window closes the panel first.
   The values beside the tick boxes are `.val`, not `.help`, so Hide help text keeps them.
 - Played in place backwards, the stage's frames come decoded ahead from lib/backwards.ts and are drawn on a canvas
   over the paused `<video>` (hidden while paused, when the element is sought to the playhead); the cut's end is kept

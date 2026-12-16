@@ -1797,6 +1797,9 @@ Fixes with no new look (UX-3, 5, 6, 8, 9) need no board.
   Built so: Copy from another video in the Edit window's header (shown when the script has another edited video) opens
   a panel: the script's edited videos with their badges, a tick box for each part the picked one changed, and Copy. A
   note says what was copied, with Undo; Done writes it as any edit. A copied cut is kept inside this file's length.
+  - [x] **AS-7b** Copy edits between pictures (Kiva, 2026-12-16: "copy edits to other photos just like I can with
+    other videos"; mock-up https://claude.ai/artifact/6RF874CtDQRDPfpA1joMdv; picks: pictures copy from pictures only,
+    one at a time like videos). Built so: a picture's Edit window has Copy from another picture, with Turn and Crop.
 - [x] **AS-8** Slide the cut along the video (Kiva, 2026-12-08: "drag the in out box back and forth to reposition";
   mock-up https://claude.ai/artifact/VkwAzZQ4kxEuu3rXyiMeAa agreed, pick A: grab the box anywhere). Built so: the yellow
   box on the Edit window's filmstrip is dragged anywhere inside to move the whole cut, its length kept, stopping at the

@@ -1,5 +1,5 @@
 import { expect, test } from './base';
-import { readFile, setUp, webm } from './folder';
+import { bmp, readFile, setUp, webm } from './folder';
 
 // AS-7 (mock-up agreed by the user, 2026-12-08): the Edit window copies chosen parts of another edited video's edit.
 
@@ -56,4 +56,36 @@ test('another video’s crop and speed are copied, not its sound or cut; Undo pu
   await window.getByRole('button', { name: 'Done' }).click();
   await expect.poll(() => readFile(page, 'Clip/script.md'), { timeout: 15000 })
     .toContain('- assets/street.webm (edit: 0:00.5 to 0:02, 2×, crop 10% 20% 50% 50%)');
+});
+
+// AS-7b (Kiva's picks, 2026-12-16): a picture's Edit window copies another picture's turn and crop the same way; the
+// script's videos aren't offered to it.
+test('another picture’s turn and crop are copied; videos aren’t offered', async ({ page }) => {
+  const pic = 'base64:' + bmp(320, 180).toString('base64');
+  const row = (n: number, file: string) => `## ${n} <!-- id: r${n} -->\nDialogue:\nLook.\n\nFiles:\n- ${file}\n`;
+  const script = `# Clip\n\n${row(1, 'assets/a.bmp (edit: turned right, crop 10% 20% 50% 50%)')}\n${row(2, 'assets/clip.webm (edit: 2×)')}\n${row(3, 'assets/b.bmp')}`;
+  await setUp(page, '#/Clip', { 'Clip/script.md': script, 'Clip/assets/a.bmp': pic, 'Clip/assets/b.bmp': pic, 'Clip/assets/clip.webm': await webm(page, 600) });
+
+  const tile = page.getByRole('group', { name: 'Images and files, row 3' });
+  await tile.locator('.shot').hover();
+  await tile.getByRole('button', { name: 'Edit b.bmp' }).click();
+  const window = page.getByRole('dialog', { name: /Edit b\.bmp/ });
+  await expect(window.getByRole('status')).toContainText('The whole picture: 320 × 180 px');
+  await window.getByRole('button', { name: 'Copy from another picture' }).click();
+  const from = window.getByRole('group', { name: 'Copy from another picture' });
+  await expect(from.getByRole('button', { name: /a\.bmp · row 1/ })).toContainText('turned right · cropped');
+  await expect(from.getByRole('button', { name: /clip\.webm/ })).toHaveCount(0);
+  await expect(from.getByLabel('Turn')).toBeChecked();
+  await expect(from.getByLabel('Crop')).toBeChecked();
+  await from.getByRole('button', { name: 'Copy', exact: true }).click();
+  await expect(window.getByText('Copied turn and crop from a.bmp.')).toBeVisible();
+  await expect(window.locator('.sum')).toContainText('Used as: 90 × 160 px');
+  await window.getByRole('button', { name: 'Undo' }).click();
+  await expect(window.locator('.sum')).toContainText('The whole picture: 320 × 180 px');
+  await window.getByRole('button', { name: 'Copy from another picture' }).click();
+  await from.getByLabel('Turn').uncheck();
+  await from.getByRole('button', { name: 'Copy', exact: true }).click();
+  await expect(window.getByText('Copied crop from a.bmp.')).toBeVisible();
+  await window.getByRole('button', { name: 'Done' }).click();
+  await expect.poll(() => readFile(page, 'Clip/script.md'), { timeout: 15000 }).toContain('- assets/b.bmp (edit: crop 10% 20% 50% 50%)');
 });
