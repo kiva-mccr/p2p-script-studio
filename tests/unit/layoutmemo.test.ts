@@ -61,7 +61,7 @@ describe('results kept with rows', () => {
         expect(kept(script, takes), `script ${n * 97}, change ${step + 1} (kind ${edit}) to row ${row.id}: what is kept with the rows is not what a fresh look gives`).toEqual(fresh(script, takes));
       }
     }
-  });
+  }, 20_000); // 200 scripts: about 4 s on GitHub, 6 s on a slow runner (PR 794 timed out twice at the default 5 s)
 
   it('a key press in one row goes through that row\'s take again, and no other', () => {
     const one = parseScript(base);
