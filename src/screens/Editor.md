@@ -150,3 +150,5 @@ bottom (`Toasts.svelte`).
 - `keepFile` (RV-12's Use in script, and PL-1b's Save as a new file): a file made elsewhere goes through `addAsset`
   (never over one there) and, with a row, onto that row as any edit; with no row it stays in assets/ and a message
   says where. Refused on a published script.
+- `comment` (CM-5): opened from a reply on the script list, Write opens Comments at that card once the comments are
+  read, and brings its row into view.

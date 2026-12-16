@@ -37,6 +37,9 @@ type Kept = { print: string; entry: Entry; shared?: boolean };
 // to the window looks only at scripts with a new note (yours too), with a full look every 2 minutes.
 const watching = new WeakMap<FileSystemDirectoryHandle, News>();
 
+// Counted before the list showed replies (CM-5): replies waiting but none of their words kept, so read again.
+const stale = (counts: Counts | undefined) => !counts?.voice || (counts.mine.replies > 0 && !counts.mine.said);
+
 const WORKERS = 4; // scripts read at once: a network drive answers each call slowly, not several calls slowly
 
 // The length as Play times it (lib/play.svelte.ts): the takes, plus read time for rows with none. Recorded once no
@@ -70,7 +73,7 @@ async function readCounts(dir: FileSystemDirectoryHandle, me: string, status: st
   const record = sent?.branch ? branches.find((b) => b.id === sent.branch) : undefined;
   const out: BranchOut | null = record ? { id: record.id, name: record.name, who: sent!.sent.who } : null;
   const paths = assetList(script).flatMap((a) => (a.kind === 'path' ? [a.target] : []));
-  const all = forAll(status, versions, notes, findsBy(script), out);
+  const all = forAll(status, versions, notes, findsBy(script), out, rows(script).map((row) => row.id));
   return {
     missing: await countMissing(dir, script),
     flagged: flags(notes, rows(script).map((row) => row.id)).size,
@@ -219,7 +222,7 @@ export class ScriptList {
     });
     this.ready = true;
     // Then each script's counts (only those with news, or never counted), those on screen first.
-    const due = (fresh ? folders.filter((f) => fresh.has(f.name) || !this.#kept[f.name]?.entry.counts?.voice) : folders)
+    const due = (fresh ? folders.filter((f) => fresh.has(f.name) || stale(this.#kept[f.name]?.entry.counts)) : folders)
       .filter((f) => !done.has(f.name));
     await this.#each(due, (dir) => this.#check(dir, tried), true);
     this.#keep();
@@ -234,6 +237,7 @@ export class ScriptList {
     const dirs = await dirsPrint(dir, summary.counts.dirs);
     if (summary.print !== (await sharedPrint(base, dirs))) return false;
     const counts = { ...summary.counts, mine: pick(summary.forAll, this.#me) };
+    if (stale(counts)) return false; // left before the list showed replies (CM-5)
     const entry: Entry = { ...summary.head, path: [dir.name], counts };
     this.#kept[dir.name] = { print: hash([this.#me, base, dirs].join('\n')), entry, shared: true };
     this.#put(dir.name, entry);
@@ -261,7 +265,7 @@ export class ScriptList {
       const base = tried.has(dir.name) ? tried.get(dir.name)! : await basePrint(dir);
       if (base === null) return this.#drop(dir.name);
       const known = kept?.entry.counts;
-      if (kept && known?.voice && kept.print === hash([this.#me, base, await dirsPrint(dir, known.dirs)].join('\n'))) {
+      if (kept && known && !stale(known) && kept.print === hash([this.#me, base, await dirsPrint(dir, known.dirs)].join('\n'))) {
         if (this.entries[dir.name] !== kept.entry) this.#put(dir.name, kept.entry);
         // Counted before summaries were shared (PF-12): read once more below if nobody has left one yet.
         if (kept.shared) return;

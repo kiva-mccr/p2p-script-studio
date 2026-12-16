@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { opensReview, parseRoute, routeHash, shareLink } from '../../src/lib/route';
+import { commentLink, opensComment, opensReview, parseRoute, routeHash, shareLink } from '../../src/lib/route';
 
 describe('parseRoute', () => {
   it('reads an empty hash as the list', () => {
@@ -31,5 +31,14 @@ describe('shared links (RV-10)', () => {
   });
   it('a plain link opens Write', () => {
     expect(opensReview('#/Leaves')).toBe(false);
+  });
+});
+
+describe('a link at a comment (CM-5)', () => {
+  it('opens the script, with the comment to show', () => {
+    const link = commentLink(['Ep 03'], 'abc12345');
+    expect(parseRoute(link)).toEqual(['Ep 03']);
+    expect(opensComment(link)).toBe('abc12345');
+    expect(opensComment('#/Ep%2003')).toBe('');
   });
 });

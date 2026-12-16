@@ -4,7 +4,7 @@
   import { setFolderName } from './lib/problems';
   import { onMount } from 'svelte';
   import { setLucideProps } from '@lucide/svelte/context';
-  import { opensReview, parseRoute, routeHash } from './lib/route';
+  import { opensComment, opensReview, parseRoute, routeHash } from './lib/route';
   import { hasAccess, loadFolder, loadName, saveFolder, saveName } from './lib/remember';
   import Editor from './screens/Editor.svelte';
   import List from './screens/List.svelte';
@@ -41,6 +41,7 @@
 
   let route = $state<string[]>([]);
   let review = $state(false); // a shared link: the script opens on Review (RV-10)
+  let comment = $state(''); // a reply picked on the script list: the script opens at that comment (CM-5)
   let branchAt = $state(0); // counts each change of branch (HI-4c): the script opens again in the one picked
   let downloading = $state(false); // the Download sealed page (SE-10), from the ? menu on the website
   const DOWNLOAD = '#download-sealed';
@@ -56,8 +57,9 @@
     licencesOpen = location.hash === '#licences';
     route = downloading || forIt || licencesOpen ? [] : parseRoute(location.hash);
     review = opensReview(location.hash);
+    comment = opensComment(location.hash);
     // The mark is dropped from the address once read, so a reload after moving to Write stays there.
-    if (review) history.replaceState(null, '', location.pathname + location.search + routeHash(route));
+    if (review || comment) history.replaceState(null, '', location.pathname + location.search + routeHash(route));
   }
   onHash();
 
@@ -347,7 +349,7 @@
     <List {folder} {name} onChangeFolder={() => (screen = 'setup')} />
   {:else}
     {#key route.join('/') + branchAt}
-      <Editor {folder} path={route} {name} {review} onBranch={() => branchAt++} />
+      <Editor {folder} path={route} {name} {review} {comment} onBranch={() => branchAt++} />
     {/key}
   {/if}
 {/if}

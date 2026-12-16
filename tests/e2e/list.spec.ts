@@ -103,3 +103,29 @@ test('For me with nothing waiting says so, with a way back to all', async ({ pag
   await page.getByRole('button', { name: 'Show all 1' }).click();
   await expect(page.locator('a.row')).toHaveCount(1);
 });
+
+test('For me lists replies to you, newest first; one opens its script at the comment and leaves the list (CM-5)', async ({ page }) => {
+  const row = (n: number) => example.match(new RegExp(`## ${n} <!-- id: (\\w+) -->`))![1];
+  const say = (id: string, who: string, kind: string, when: string, text: string, at: string, about?: string) =>
+    json({ id, who, kind, when, text, row: at, field: 'on_screen', quote: '', ...(about ? { about } : {}) });
+  await setUp(page, '', {
+    'Ep 03/script.md': example.replace('status: in review', 'status: draft'),
+    'Ep 03/.studio/comments/20261109T141000Z_c.json': say('c1', 'Sam', 'comment', '2026-11-09T14:10:00.000Z', 'Real leaf?', row(1)),
+    'Ep 03/.studio/comments/20261109T142000Z_d.json': say('d1', 'Ana', 'reply', '2026-11-09T14:20:00.000Z', 'I can film one on Friday.', row(1), 'c1'),
+    'Ep 03/.studio/comments/20261109T143000Z_e.json': say('c2', 'Sam', 'comment', '2026-11-09T14:30:00.000Z', 'Too fast?', row(3)),
+    'Ep 03/.studio/comments/20261109T150000Z_f.json': say('d2', 'Leo', 'reply', '2026-11-09T15:00:00.000Z', 'Slowed it down.', row(3), 'c2'),
+  });
+  await page.getByRole('button', { name: /For me/ }).click();
+  const list = page.getByRole('region', { name: 'Replies to you' });
+  const replies = list.getByRole('link');
+  await expect(replies).toHaveCount(2);
+  await expect(replies.first()).toContainText('Leo replied on How Photosynthesis Works · row 3 · On screen');
+  await expect(replies.nth(1)).toContainText('Ana replied on How Photosynthesis Works · row 1 · On screen “I can film one on Friday.”');
+  await replies.nth(1).click();
+  await expect(page).toHaveURL(/#\/Ep%2003$/);
+  const card = page.getByRole('complementary', { name: 'Comments' }).getByRole('article', { name: 'Comment by Sam' }).filter({ hasText: 'Real leaf?' });
+  await expect(card).toHaveClass(/active/);
+  await page.getByRole('link', { name: 'Back to Video Scripts' }).click();
+  await expect(replies).toHaveCount(1);
+  await expect(replies.first()).toContainText('Leo replied');
+});
