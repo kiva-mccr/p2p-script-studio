@@ -48,6 +48,12 @@ describe('changes', () => {
     ]);
     expect(changes(undefined, example)).toEqual([{ where: 'Script', old: '(new file)', new: 'How Photosynthesis Works' }]);
   });
+
+  it('shows a save that only reordered the clips on top (AS-29b)', () => {
+    expect(changes(example, example.replace('---\n', '---\nlayers: [top left small]\n'))).toEqual([
+      { where: 'Clips on top, front first', old: '(none)', new: '[top left small]' },
+    ]);
+  });
 });
 
 describe('versionNames (#240)', () => {

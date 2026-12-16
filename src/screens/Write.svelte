@@ -540,6 +540,13 @@
     script.front = withLayers(script.front, keys);
     onChange();
   }
+  // AS-29b: a place moved on the preview: its clips in every row and its name in the layers, as one Ctrl+Z step.
+  function setPlace(lines: [string, string][], keys: string[]) {
+    if (lock.on) return;
+    for (const [id, line] of lines) { const row = rowOf(id); if (row) row.timeline = line; }
+    if (readLayers(script.front).join('|') !== keys.join('|')) script.front = withLayers(script.front, keys);
+    onChange();
+  }
   function setShape(shape: Shape) {
     if (shapeOf(script.front) === shape) return;
     script.front = withShape(script.front, shape);
@@ -675,7 +682,7 @@
 </Lift>
 <!-- Put aside (TS-1), Write has no timeline: Review draws its own, and two would both follow the player. -->
 {#if shown}
-  <Timeline {script} {dir} {root} here={folderName} {voice} {player} {canPlay} readOnly={lock.on} bind:selected={chosen} onTimeline={setTimeline} onFiles={setFiles} onRemoveAfter={removeAfter} onShape={setShape} onLayers={setLayers} onCaption={setCaption} onStill={setStill}
+  <Timeline {script} {dir} {root} here={folderName} {voice} {player} {canPlay} readOnly={lock.on} bind:selected={chosen} onTimeline={setTimeline} onFiles={setFiles} onRemoveAfter={removeAfter} onShape={setShape} onLayers={setLayers} onPlace={setPlace} onCaption={setCaption} onStill={setStill}
     onShow={showRow} {onPlayFrom} {onNotice} />
 {/if}
 

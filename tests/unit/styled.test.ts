@@ -47,6 +47,7 @@ describe('styled (HI-5)', () => {
     expect(title(upright, example)).toBe('Changed the shape to wide');
     expect(title(example, example.replace('---\n', '---\npreview text: dialogue\n'))).toBe('Changed the text over the preview');
     expect(title(example, upright.replace('---\n', '---\npreview text: dialogue\n'))).toBe('Changed the video settings');
+    expect(title(example, example.replace('---\n', '---\nlayers: [top left small]\n'))).toBe('Changed which clips on top show in front');
     expect(title(example, upright.replace(VIDEO, `${VIDEO} (edit: muted)`))).toBe('Muted the video in row 1, changed the shape to upright');
   });
 

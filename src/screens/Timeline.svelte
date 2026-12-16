@@ -61,10 +61,10 @@
   // onStill sets the script's length for every silent row (SB-30, `silent rows` in its front matter).
   // root and here: the shared folder and this script's folder, for Reuse a file on the inset track (Write only).
   let { script, dir, root, here = '', voice, player, canPlay, selected = $bindable(), readOnly = false, onTimeline = () => {}, onFiles = () => {},
-    onRemoveAfter = () => {}, onShow, onComment, onShape = () => {}, onCaption = () => {}, onLayers = () => {}, onStill = () => {}, onPlayFrom, onNotice }: {
+    onRemoveAfter = () => {}, onShow, onComment, onShape = () => {}, onCaption = () => {}, onLayers = () => {}, onPlace = () => {}, onStill = () => {}, onPlayFrom, onNotice }: {
     script: Script; dir: FileSystemDirectoryHandle; root?: FileSystemDirectoryHandle; here?: string; voice: VoiceOver; player: Player; canPlay: boolean; selected: string; readOnly?: boolean;
     onTimeline?: (id: string, line: string) => void; onFiles?: (id: string, files: string[], line?: string) => void; onRemoveAfter?: (id: string) => void;
-    onShow?: (id: string) => void; onComment?: (row: string) => void; onShape?: (shape: Shape) => void; onLayers?: (keys: string[]) => void; onCaption?: (caption: Caption) => void; onStill?: (seconds: number) => void; onPlayFrom: (id: string) => void; onNotice: (message: string) => void;
+    onShow?: (id: string) => void; onComment?: (row: string) => void; onShape?: (shape: Shape) => void; onLayers?: (keys: string[]) => void; onPlace?: (lines: [string, string][], keys: string[]) => void; onCaption?: (caption: Caption) => void; onStill?: (seconds: number) => void; onPlayFrom: (id: string) => void; onNotice: (message: string) => void;
   } = $props();
   opens('panel: Timeline');
 
@@ -189,11 +189,14 @@
   function placeBox(key: string, box: FreeBox) {
     const to = placeKey({ corner: 'bottom right', size: 'medium', box });
     if (to === key) return;
+    const lines: [string, string][] = [];
     for (const row of rows(script)) {
       const { insets: mine } = readChoices(row.timeline);
-      if (mine.some((i) => placeKey(i) === key)) onTimeline(row.id, changeChoices(row, (c) => (c.insets = c.insets.map((i) => (placeKey(i) === key ? { ...i, box } : i)))));
+      // A box dropped exactly on another place would join the two lines: it stays where it was.
+      if (mine.some((i) => placeKey(i) === to) || layers.includes(to)) return;
+      if (mine.some((i) => placeKey(i) === key)) lines.push([row.id, changeChoices(row, (c) => (c.insets = c.insets.map((i) => (placeKey(i) === key ? { ...i, box } : i))))]);
     }
-    if (layers.includes(key)) onLayers([...new Set(layers.map((k) => (k === key ? to : k)))]);
+    onPlace(lines, layers.map((k) => (k === key ? to : k)));
     if (pickedLine === key) pickedLine = to;
   }
 

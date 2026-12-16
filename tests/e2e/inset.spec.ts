@@ -557,6 +557,12 @@ test('a new line placed by hand goes on top; its box is dragged on the preview, 
   await page.mouse.up();
   await script(page).toMatch(/inset assets\/map\.svg from 0\.5 s for 3 s at 50% 50% size 30%/);
   await script(page).toContain('at 50% 50% size 30%, bottom left small]');
+  // One Ctrl+Z puts the place back whole, its clips and its line; Ctrl+Y moves it again.
+  await page.keyboard.press('Control+z');
+  await script(page).toMatch(/inset assets\/map\.svg from 0\.5 s for 3 s at 40% 50% size 30%/);
+  await script(page).toContain('at 40% 50% size 30%, bottom left small]');
+  await page.keyboard.press('Control+y');
+  await script(page).toContain('at 50% 50% size 30%, bottom left small]');
   // The empty line goes with its ×.
   const empty = await box(t.locator('[data-line="at 5% 60% size 30%"]'));
   await page.mouse.click(empty.x + empty.width - 20, empty.y + empty.height / 2);
