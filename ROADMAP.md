@@ -3876,6 +3876,36 @@ Settings › You; older work follows a new name; the picture is centred, and can
   bottom to top), and rules.test.ts fails a z-index of 7 or more written by hand. The big preview's room leaves out
   the side docks, open, wide or folded to tabs (lib/docked.svelte.md).
 
+### From the GitHub issues and the user's overnight asks (2026-12-16; unranked, nothing built)
+
+Plans and Claude's picks: /mnt/project-files/overnight-1216/decisions-issues.md. Bugs from the same issues are
+KP-47 to KP-51 in Known problems.
+
+- [ ] **CM-1** How far through a review round (issue #788): a bar at the top of Comments, "4 of 6 resolved", for the
+  comments made since the last send for review. Mock-up https://claude.ai/artifact/3BGUudCQHb5X2y1xLe73Kp (pick A).
+- [ ] **CM-2** A comment resolved by an edit waits until you leave the cell (issue #784), "Resolves when you leave
+  this cell · Keep open". Mock-up https://claude.ai/artifact/6kAmHngew4JViwemZZn5WQ (pick A).
+- [ ] **CM-3** A plain comment's resolve records what changed on its line (issue #781), shown as "old → new".
+- [ ] **CM-4** A comment's highlight stays on its words, faint, while the cell is edited (issue #785). Mock-up
+  https://claude.ai/artifact/AzzSbQgPGGNM7VWkyjykC6 (pick A).
+- [ ] **CM-5** Comment news on the front page: replies to comments you're in (issue #777). Needs scoping and a mock-up.
+- [ ] **CM-6** A lesson saved before its comment is resolved fills in "How it ended" later (issue #783).
+- [ ] **CM-7** Pasting text from the script into a reply quotes and links its row (issue #786).
+- [ ] **CM-8** Warn when a comment undoes an earlier one, with a link to it and a pick from earlier text (issue #787).
+  Needs scoping and a mock-up.
+- [ ] **CM-9** Identical comments (same person, cell, words and text) shown as one card that resolves together
+  (issue #778, after finding why they were written).
+- [ ] **RF-1** Write and Review take turns: the tab for the wrong step is locked, a click points at the step's
+  button, and a Quick fix way in (issue #782). Mock-up https://claude.ai/artifact/Vns17jX9rXaM8H7kEFYwRG (pick A).
+- [ ] **WK-2** The wiki page's tools take less room (issue #776). Mock-ups of options first.
+- [ ] **TA-1** Template shot sketches (SVG) that come with the app, for quick previs (issue #246).
+- [ ] **BD-1** Storyboard view (the user, 2026-12-16): every row a pane in a big grid, left to right, top to bottom,
+  like an animation storyboard.
+- [ ] **DR-1** A plugin for a free, open-source, HTML-based drawing tool (the user, 2026-12-16), e.g. to sketch
+  storyboard panes; through the plugin system (PL-1).
+- [ ] **DR-2** Drawing on footage as review markup on a frame or clip (the user, 2026-12-16).
+- [ ] **DR-3** Drawings on footage added to the video as keyframed animation (the user, 2026-12-16).
+
 ## Last (the user's order: these wait until everything above is done)
 
 - [x] **AS-1** A shared asset browser between scripts (asked by the user): browse and reuse the files of every
