@@ -1,0 +1,19 @@
+# `src/screens/ClipTiming.svelte`
+
+A clip on top's timing (clip unification step 4, Kiva's pick 2026-12-16 15:49Z): Speed (its own length at a speed,
+from a list), Length (exactly the seconds typed: `for`, a video fitted to it with `fit row`) or Fit its turn (`fit turn`
+on its Files line: until the next clip in its place starts, else its row's end), with a short note of what it does.
+
+- **Used by:** `screens/InsetPanel.svelte` (the Timing column once PR 4 lays the panel out in columns).
+  **Tests:** `tests/e2e/cliptiming.spec.ts`, `tests/unit/cliptiming.test.ts`.
+- **Tour:** none.
+
+## Rules and pitfalls
+
+- It keeps nothing: `onTiming` goes to TimelineTracks' `timeInset`, which writes the Files line and the Timeline part
+  in one change (one Undo step).
+- A picture has no speed: Speed is off for it, and its Length is its `for`.
+- The length of a fitted turn is worked out in `insetsOf` (lib/timeline.ts, `turnEnd`), so the preview, the MP4 and
+  Resolve / Premiere all agree; never here.
+- Fit its turn shows from the clip (`turnEnd`), not the Files line: the edit is per file, so a trimmed use (its own
+  `for`) or a second use of the same file shows Length. Fresh-eyes review on PR 818 found trims undone by the fit.

@@ -12,7 +12,9 @@ export type Crop =
 export type Turn = 1 | 2 | 3;
 // `fit` (AS-20): the speed fits the clip to its turn on the timeline (`fit row` on the line); `slot` is that turn's
 // seconds, handed in by whoever knows it (`inSlot`), never written. `speedOf` gives the speed it plays at.
-export type ClipEdit = { from?: number; to?: number; speed: number; fit?: boolean; slot?: number; muted: boolean; reversed: boolean; crop?: Crop; turn?: Turn };
+// `fitTurn` (unification step 4, Kiva's pick 2026-12-16): a clip on top fitted to its turn in its place, to the next
+// clip there or its row's end (`fit turn`; the length is lib/timeline.ts `insetsOf`'s). `fit` is set with it.
+export type ClipEdit = { from?: number; to?: number; speed: number; fit?: boolean; fitTurn?: boolean; slot?: number; muted: boolean; reversed: boolean; crop?: Crop; turn?: Turn };
 const TURNS: Record<Turn, string> = { 1: 'turned right', 2: 'turned upside down', 3: 'turned left' };
 
 export const NO_EDIT: ClipEdit = { speed: 1, muted: false, reversed: false };
@@ -21,7 +23,7 @@ export const NO_EDIT: ClipEdit = { speed: 1, muted: false, reversed: false };
 export const SPEEDS = { min: 0.05, max: 1000 };
 // A speed as written: two places, or two figures under 0.1× (0.05×, 0.067×), so a slow one isn't rounded far off.
 export const roundSpeed = (s: number): number => (s < 0.1 ? Number(s.toPrecision(2)) : Math.round(s * 100) / 100);
-const FIT = 'fit row';
+const FIT = 'fit row', FIT_TURN = 'fit turn';
 
 export const isPlain = (e: ClipEdit): boolean =>
   e.from === undefined && e.to === undefined && e.speed === 1 && !e.fit && !e.muted && !e.reversed && !e.crop && !e.turn;
@@ -83,7 +85,7 @@ export function editText(e: ClipEdit): string {
   if (e.from !== undefined && e.to !== undefined) parts.push(`${timeText(e.from)} to ${timeText(e.to)}`);
   else if (e.from !== undefined) parts.push(`from ${timeText(e.from)}`);
   else if (e.to !== undefined) parts.push(`to ${timeText(e.to)}`);
-  if (e.fit) parts.push(FIT);
+  if (e.fit) parts.push(e.fitTurn ? FIT_TURN : FIT);
   else if (e.speed !== 1) parts.push(`${roundSpeed(e.speed)}×`);
   if (e.muted) parts.push('muted');
   if (e.reversed) parts.push('reversed');
@@ -108,6 +110,7 @@ export function readEdit(line: string): ClipEdit | null {
     else if ((g = part.match(/^to (\S+)$/))) e.to = readTime(g[1]) ?? undefined;
     else if ((g = part.match(/^(\d+(?:\.\d+)?)\s*[×x]$/i))) e.speed = Math.min(SPEEDS.max, Math.max(SPEEDS.min, Number(g[1]) || 1));
     else if (part === FIT) e.fit = true;
+    else if (part === FIT_TURN) [e.fit, e.fitTurn] = [true, true];
     else if (part === 'muted') e.muted = true;
     else if (part === 'reversed') e.reversed = true;
     else if (Object.values(TURNS).includes(part)) e.turn = Number(Object.entries(TURNS).find(([, t]) => t === part)![0]) as Turn;
@@ -157,7 +160,7 @@ export function badges(e: ClipEdit | null): string[] {
   if (!e) return [];
   const out: string[] = [];
   if (e.from !== undefined || e.to !== undefined) out.push(`✂ ${timeText(e.from ?? 0)}–${e.to === undefined ? 'end' : timeText(e.to)}`);
-  if (e.fit) out.push('fits row');
+  if (e.fit) out.push(e.fitTurn ? 'fits its turn' : 'fits row');
   else if (e.speed !== 1) out.push(`${roundSpeed(e.speed)}×`);
   if (e.muted) out.push('muted');
   if (e.reversed) out.push('reversed');

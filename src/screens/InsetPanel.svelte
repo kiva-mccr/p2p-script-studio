@@ -4,6 +4,9 @@
   import Icon from './Icon.svelte';
   import PlaceFrame from './PlaceFrame.svelte';
   import RunOn from './RunOn.svelte';
+  import ClipTiming from './ClipTiming.svelte';
+  import type { ComponentProps } from 'svelte';
+  import type { ClipEdit } from '../lib/clipedit';
   import { CORNERS, secs, type Corner, type FreeBox, type InsetClip, type InsetSize } from '../lib/timeline';
 
   // AS-22: the picked inset clip's panel, under the tracks where a block's panel shows (Kiva's picks, 2026-12-14: one
@@ -14,8 +17,9 @@
   // AS-25 (Kiva, 2026-12-16): the corners and sizes are the common places; the small frame (PlaceFrame) puts it anywhere.
   // Unification step 1 (Kiva's go, 2026-12-16): a clip lasting past its row has the row clip's choice, in its words:
   // run on under the next rows (the default) or stop at the row's end (`onStops`).
-  let { clip, number, upright = false, still, onSet, onBox, onFree, onEdit, onDelay, onOver, onStops, onShow, onDrop }: {
-    clip: InsetClip; number: number; upright?: boolean; still?: string; onBox: (box: FreeBox) => void; onSet: (corner: Corner, size: InsetSize) => void; onFree: () => void; onEdit: () => void;
+  // Step 4 (Kiva's go 2026-12-16): its timing, Speed | Length | Fit its turn (ClipTiming), from its Files line's `edit`.
+  let { clip, number, upright = false, still, edit = null, raw, onTiming, onSet, onBox, onFree, onEdit, onDelay, onOver, onStops, onShow, onDrop }: {
+    clip: InsetClip; number: number; upright?: boolean; still?: string; edit?: ClipEdit | null; raw?: number; onTiming: ComponentProps<typeof ClipTiming>['onTiming']; onBox: (box: FreeBox) => void; onSet: (corner: Corner, size: InsetSize) => void; onFree: () => void; onEdit: () => void;
     onDelay: (from: number) => void; onOver: (over: boolean) => void; onStops: (stops: boolean) => void; onShow: () => void; onDrop: () => void;
   } = $props();
   const SIZES: [InsetSize, string][] = [['small', 'S'], ['medium', 'M'], ['large', 'L']];
@@ -29,12 +33,13 @@
       onchange={(e) => { const v = Number(e.currentTarget.value); if (Number.isFinite(v) && v >= 0) onDelay(Math.round(v * 10) / 10); }} />
     <span class="muted">s after</span>
     <label class="muted wait"><input type="checkbox" checked={!clip.over} onchange={(e) => onOver(!e.currentTarget.checked)} /> a clip running on ends</label>
-    {#if clip.for}<button class="link small-text" onclick={onFree}>Back to its own length</button>{/if}
+    {#if clip.for && !edit?.fit}<button class="link small-text" onclick={onFree}>Back to its own length</button>{/if}
     <span class="grow"></span>
     <button class="plain" onclick={onEdit}><Icon of={IcPencil} size={14} /> Edit…</button>
     <button class="plain" onclick={onShow}>Show its row</button>
     <button class="plain" title="Remove" aria-label="Remove" onclick={onDrop}><Icon of={IcX} size={14} /></button>
   </div>
+  <div class="line"><ClipTiming {clip} {edit} {raw} {number} {onTiming} /></div>
   {#if clip.past > 0.05}
     <div class="line">
       <span class="muted">It lasts {secs(clip.past)} past row {number}’s end:</span>

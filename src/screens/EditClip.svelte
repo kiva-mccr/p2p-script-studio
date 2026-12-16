@@ -500,6 +500,7 @@
     if (how === 'fit') return void (edit.fit = true);
     if (edit.fit && raw) edit.speed = roundSpeed(speed);
     delete edit.fit;
+    delete edit.fitTurn;
   }
   const playsAs = $derived(inSlot(edit, fit?.seconds));
   const speed = $derived(speedOf(playsAs, raw));
