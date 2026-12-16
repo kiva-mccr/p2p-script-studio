@@ -1,6 +1,6 @@
 # Script Studio: steps, what shipped, and the numbers
 
-Written on every merge to main (newest: PR 813, 2026-12-16). The numbers are in [tally.csv](tally.csv) (the app's size) and [index.csv](index.csv) (the speed session).
+Written on every merge to main (newest: PR 814, 2026-12-16). The numbers are in [tally.csv](tally.csv) (the app's size) and [index.csv](index.csv) (the speed session).
 
 ## Steps
 
@@ -34,6 +34,7 @@ A step drops off once a merged PR names its ID.
 
 ## Merged
 
+- 2026-12-16 · [PR 814](https://github.com/kiva-mccr/p2p-script-studio/pull/814): Clips on top: lines as layers, top line in front; + Line placed by hand (AS-29b)
 - 2026-12-16 · [PR 813](https://github.com/kiva-mccr/p2p-script-studio/pull/813): Quick fix during review: Write opens from the cue for a typo; History names the save, Review tags the row (RF-1b, \#782)
 - 2026-12-16 · [PR 812](https://github.com/kiva-mccr/p2p-script-studio/pull/812): Write and Review take turns: in review Write is locked, a draft has Review locked, a click shows why and the step (RF-1a, \#782)
 - 2026-12-16 · [PR 811](https://github.com/kiva-mccr/p2p-script-studio/pull/811): Review: a suggestion that puts back words an accepted one changed says so, with See it and Pick from before (CM-8, \#787)
@@ -73,7 +74,6 @@ A step drops off once a merged PR names its ID.
 - 2026-12-13 · [PR 734](https://github.com/kiva-mccr/p2p-script-studio/pull/734): AS-16d: sound tiles show their waveform; resting the pointer plays from there
 - 2026-12-13 · [PR 735](https://github.com/kiva-mccr/p2p-script-studio/pull/735): Reuse a file asks for a video's skim each time, so the first ones draw again after 24 newer (KP-28)
 - 2026-12-13 · [PR 732](https://github.com/kiva-mccr/p2p-script-studio/pull/732): A fold keeps the rows it didn't change, so a click while opening keeps its cursor (KP-24)
-- 2026-12-13 · [PR 733](https://github.com/kiva-mccr/p2p-script-studio/pull/733): AS-16c: List view with sortable details, right-click menu, Rename in Assets
 
 ## The app's size
 
