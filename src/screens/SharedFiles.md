@@ -9,7 +9,7 @@ the last one clicked (Kiva, 2026-12-11); "Add 3 to row N" adds them in that orde
 Without `onAdd` it only browses ("Files in every script", from the script list's Files, AS-1b): every script is
 listed, a click on a file shows it big (it opened a new tab before AS-17), and a script's name opens that script.
 
-- **Used by:** `screens/FilesCell.svelte`, `screens/List.svelte`, `screens/QuickAdd.svelte`, `screens/TimelineTracks.svelte` (the inset track's Add, `one`). **Tests:** `tests/e2e/shared.spec.ts`.
+- **Used by:** `screens/FilesCell.svelte`, `screens/List.svelte`, `screens/QuickAdd.svelte`, `screens/TimelineTracks.svelte` (Add a clip on top's Reuse a file, `one`). **Tests:** `tests/e2e/shared.spec.ts`.
 - **Tour:** none.
 
 ## Rules and pitfalls

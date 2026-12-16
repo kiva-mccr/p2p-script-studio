@@ -488,13 +488,21 @@ Status: a first working version. What it does today:
   handles, magnifier and zoom as a video's (a small picture has Edit picture on its right-click menu). The photo itself
   is never changed; the edit is saved on its line, and the tile, the timeline, the video export and the Resolve /
   Premiere zip (as `name-edited.png`) show it.
-- **Inset track:** under the timeline's voice-over, a track of clips that play in a small box over the picture
-  (picture-in-picture), each from where you put it for its own length, across rows. Add puts a new picture or clip, or reuses one (Reuse a file), at the
-  playhead; drag one to move it, its end to trim it; click it to pick a corner and a size (S, M, L), type a delay, open its Edit window (cut, speed, crop), or let it start over a clip running on. A dragged clip snaps to row starts, where a clip running on ends, the playhead and other insets (Alt drags freely); an inset waits for a clip running on under its row, as the row's own pictures do. It plays without
-  its sound, and shows in the preview, the video and the Resolve / Premiere zip (on a track of its own).
+- **Clips on top of the picture:** a row's picture can carry clips that play in a small box over it
+  (picture-in-picture), each from where you put it for its own length, running on over the next rows if it is longer.
+  On the timeline a row with clips on top shows a small map of their places at its tile's top right, and each clip a
+  thin blue line along the foot of the tiles for as long as it plays. Click the row: under its panel, "On top of the
+  picture" shows the frame with every clip's box (drag the picked one anywhere, its corner to size it; click a numbered
+  outline to pick another) beside a line for each place with a short time strip: drag a bar to move the clip (it snaps
+  to the row's start and end and the other bars; Alt drags freely), its end to trim it, or past the dashed line where
+  the row ends to move it to the next row. The picked clip's corner and size (S, M, L), delay, Edit window (cut, speed,
+  crop) and Remove sit under them. Add a clip on top puts a new picture or clip, or reuses one (Reuse a file), at the
+  row's start (or at the playhead inside the row). An inset waits for a clip running on under its row, as the row's own
+  pictures do. It plays without its sound, and shows in the preview, the video and the Resolve / Premiere zip (on a
+  track of its own).
 - **Insets together, anywhere:** inset clips in different places show at the same time (one top left, one bottom
-  right), and clips one after another in the same place take turns there. In an inset's panel, the frame in small
-  puts its box anywhere: drag it, or drag its corner to size it; the corners and S, M, L stay one click away.
+  right), and clips one after another in the same place take turns there (one line in the row's section). The frame
+  puts a box anywhere: drag it, or drag its corner to size it; the corners and S, M, L stay one click away.
 - **Playback speed:** the timeline bar's View button opens a Speed slider that stops at 0.25×, 0.5×, 0.75×, 1×, 1.25×, 1.5×, 2×, 3×
   and 4×; double-click the value to type any speed from 0.25 to 4. Everything that plays follows it: takes (the
   voice keeps its pitch), rows with no take, the lit words, the playhead and the preview's video clips. Away from 1×, a small

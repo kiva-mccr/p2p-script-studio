@@ -59,4 +59,9 @@ preview beside them (the Timeline's `docked` snippet) and the picked block's pan
   The `row-length` helper (`penned`) puts a pencil in the length's place under the pointer.
 - KP-36: a take's waveform is drawn from its width on screen (`voWidth`, `bind:clientWidth` on `.vo`) through
   `evenBars`, so every take's bars are spaced alike at any zoom; `waves` holds peaks, not paths.
-- AS-22: the inset lane (`InsetLane.svelte`) sits under the voice lane, in Review only when there are inset clips. A picked inset (`insetPicked`) and a picked block (`selected`) clear each other; the inset's panel (`InsetPanel.svelte`) shows in the block panel's place. Every inset change goes through `onFiles(id, files, line)`, one call per row it touches. Reuse a file (Kiva, 2026-12-14) opens `SharedFiles` with `one`, only where Write passes `root`: the file's line goes through the same `putInset` as a chosen file.
+- AS-26 (Kiva, 2026-12-16, direction C; it replaced AS-22's inset lane under the voice-over): a row with clips on top
+  carries a small map on its tile (`OnTopMap.svelte`), and each clip a thin line along the tiles' foot (`.trail`,
+  `data-trail`, stepped where clips overlap: `trailSteps`), both in Review too and taking no clicks. A picked row's
+  panel is followed by its "On top of the picture" section (`OnTopPanel.svelte`). A picked clip (`insetPicked`) is one
+  of the picked row's (`selected`): picking another row lets it go (one `$effect`, by the key's row); a clip moved or
+  added to a row picks that row and the clip (`pickNew`). Every inset change goes through `onFiles(id, files, line)`, one call per row it touches. Reuse a file (Kiva, 2026-12-14) opens `SharedFiles` with `one`, only where Write passes `root`: the file's line goes through the same `putInset` as a chosen file, at the picked row's start (or the playhead, inside the row).

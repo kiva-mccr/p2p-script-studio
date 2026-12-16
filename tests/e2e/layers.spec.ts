@@ -37,12 +37,13 @@ const timeline = (page: Page) => page.getByRole('region', { name: 'Timeline' });
 const onTop = (page: Page, box: { x: number; y: number; width: number; height: number }, over: string) =>
   page.evaluate(([x, y, sel]) => !!document.elementFromPoint(x as number, y as number)?.closest(sel as string), [box.x + box.width / 2, box.y + box.height / 2, over] as const);
 
-test('Reuse a file opened from the inset track covers the big preview and the top bar, and so does its big view', async ({ page }) => {
+test('Reuse a file opened from Add a clip on top covers the big preview and the top bar, and so does its big view', async ({ page }) => {
   await setUp(page, '#/Layers', files);
   const t = timeline(page);
+  await t.getByRole('button', { name: /^Row 1 · / }).click();
   await t.getByRole('button', { name: 'Make the preview big' }).click();
   const preview = (await page.locator('.preview.big').boundingBox())!;
-  await t.getByRole('button', { name: 'Add to the inset track' }).click();
+  await t.getByRole('button', { name: 'Add a clip on top' }).click();
   await page.getByRole('menuitem', { name: 'Reuse a file…' }).click();
   const box = page.getByRole('dialog', { name: 'Reuse a file' });
   await expect(box).toBeVisible();

@@ -4,7 +4,11 @@ The video's frame in small, with the picked inset clip's box in it (AS-25, Kiva 
 custom placement"). Drag the box to put it anywhere, its corner to size it; arrow keys move it one percent, with Shift
 they size it. The corner and size buttons beside it (`InsetPanel.svelte`) stay the common places.
 
-- **Used by:** `screens/InsetPanel.svelte`. **Tests:** `tests/e2e/inset.spec.ts`; `freeBox` in `tests/unit/inset.test.ts`.
+AS-26 (direction C): in a row's "On top of the picture" section it is `big`, with the row's picture behind (`back`),
+the picked clip's place number, and the row's other places as quiet numbered outlines (`others`, `data-place-other`):
+a click on one picks its clip (`onPick`). With no clip picked (`hidden`) there is no box to drag.
+
+- **Used by:** `screens/OnTopPanel.svelte`. **Tests:** `tests/e2e/inset.spec.ts`; `freeBox` in `tests/unit/inset.test.ts`.
 - **Tour:** none.
 
 ## Rules and pitfalls

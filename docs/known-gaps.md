@@ -467,6 +467,9 @@ drive (SMB) rather than OneDrive: where a line says "real OneDrive", read "the r
 - Deleting a version or an empty branch (HI-9, 2026-12-14): checked in test Chromium on a pretend folder. Not seen on
   the Windows network drive, where removing a version file another computer has open may be refused (the page then
   says it couldn't be deleted), nor with a second person watching History while it goes.
+- Clips on top arranged in the row's panel (AS-26, direction C): the bars, the frame's outlines and the map were
+  dragged and clicked in test Chromium with a mouse only; never on a touch screen, nor in Edge on Windows, nor with a
+  long real script whose tiles are narrow (a tile under 64 px shows no map).
 - Several insets at once (AS-25): the MP4 and the Resolve / Premiere XML with more than one inset track (a track for
   each place) are held by unit tests only; no real file was exported and watched, nor opened in either app. A place
   set by hand was dragged in Chromium with a mouse only (no touch screen, no Edge on Windows).

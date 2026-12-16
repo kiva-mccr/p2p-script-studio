@@ -123,7 +123,7 @@
 
 {#if selRow && block.kind === 'row'}
   {@const c = readChoices(selRow.timeline)}
-  <!-- AS-22: a clip on the inset track is the track's, not one of the row's pictures. -->
+  <!-- AS-22: a clip on top of the picture is not one of the row's pictures (its section is OnTopPanel, AS-26). -->
   {@const files = pictureFiles(selRow).filter((f) => !c.insets.some((i) => i.path === f.path))}
   {@const long = longClip(block)}
   {@const places = c.collage ? rowPlaces(selRow, c, block.picks) : []}

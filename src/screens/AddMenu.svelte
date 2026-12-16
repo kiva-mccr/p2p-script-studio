@@ -10,7 +10,7 @@
   import '../menu.css';
 
   export type Way = { name: string; icon: Component; run: () => void };
-  // `small`: a lower button, for a tight place (the timeline's inset track, AS-22).
+  // `small`: a lower button, for a quiet place (a row's Add a clip on top, AS-26). `what` may be '' (the label says it all).
   let { label, icon: Icon, head, ways, what, small = false }: { label: string; icon: Component; head: string; ways: Way[]; what: string; small?: boolean } = $props();
   let open = $state(false);
 
@@ -28,7 +28,7 @@
 </script>
 
 <DropdownMenu.Root bind:open>
-  <DropdownMenu.Trigger class="add-button{small ? ' small' : ''}" aria-label="{label} {what}"><Icon aria-hidden="true" size={small ? 12 : 16} />{label}</DropdownMenu.Trigger>
+  <DropdownMenu.Trigger class="add-button{small ? ' small' : ''}" aria-label={`${label} ${what}`.trim()}><Icon aria-hidden="true" size={small ? 12 : 16} />{label}</DropdownMenu.Trigger>
   <DropdownMenu.Portal>
     <DropdownMenu.Content class="act-menu add-menu" side="bottom" align="end" sideOffset={4} collisionPadding={8} aria-label={label}>
       <p class="act-head" data-hide>{head}</p>
