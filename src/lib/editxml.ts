@@ -45,7 +45,7 @@ export type Source =
   // turned or cropped (AS-6), drawn so, in the frame
   | { kind: 'card'; text: string; find?: string[] } // a grey card with words: a placeholder, or a row with no pictures;
   // `find`: what that row still has to find or film (#227), under the words
-  | { kind: 'collage'; paths: string[]; edits?: (ClipEdit | null)[] } // a collage's pictures as one picture (side by
+  | { kind: 'collage'; paths: string[]; edits?: (ClipEdit | null)[]; boxes?: Box[] } // a collage's pictures as one picture (side by
   // side, or a 2×2 grid for four); `edits`: its pictures' turns and crops (AS-6), when any has one
   | { kind: 'last'; path: string; edit?: ClipEdit } // a video's last frame (as edited, AS-5), for a hold after it
   | { kind: 'take'; id: string }; // a row's voice-over take, as WAV
@@ -158,7 +158,7 @@ export function plan(script: Script, laid: { blocks: TimeBlock[]; lanes: Lane[];
         const parts = stretches(b.places, from, b.seconds);
         last = parts.map((s, k) => {
           const edits = s.paths.map((path) => pictureEdit(row, path));
-          const source: Source = edits.some(Boolean) ? { kind: 'collage', paths: s.paths, edits } : { kind: 'collage', paths: s.paths };
+          const source: Source = { kind: 'collage', paths: s.paths, ...(edits.some(Boolean) ? { edits } : {}), ...(b.boxes ? { boxes: b.boxes } : {}) };
           const item: Item = { name: file(`row-${n}-collage${parts.length > 1 ? `-${k + 1}` : ''}.png`, source), start: b.start + s.start, seconds: s.seconds };
           if (s.into.some((x, i) => x > 0.001 && isVideo(s.paths[i]))) item.into = s.into; // only a video goes on
           const clips = s.paths.map((path) => clipEdit(row, b, path));
@@ -168,7 +168,7 @@ export function plan(script: Script, laid: { blocks: TimeBlock[]; lanes: Lane[];
       } else if (b.collage) {
         // AS-12: a track per place, its pictures one after another there.
         const frame = editFrame(how) ?? { width: 1920, height: 1080 };
-        const boxes = collageBoxes(b.places.length, frame.height > frame.width);
+        const boxes = b.boxes ?? collageBoxes(b.places.length, frame.height > frame.width);
         last = b.places.flatMap((turns, i) => turns.flatMap((s) => {
           const at = Math.max(s.start, from), end = s.start + s.seconds;
           if (end - at <= 0.001) return [];

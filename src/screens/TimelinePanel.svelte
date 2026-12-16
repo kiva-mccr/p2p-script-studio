@@ -8,27 +8,33 @@
   import { addAsset } from '../lib/folder';
   import { usable } from '../lib/usable';
   import { markTimelineOnly, withLine, type Row } from '../lib/script';
-  import { changeChoices, cutPlace, cutPositions, cutWords, dialogueWords, cutLines, moveCut, editedClip, heardWords, isVideo, overrun, paceWarning, pictureFiles, picks, readChoices, rowPlaces, secs, STILL, type After, type Clip, type TimeBlock } from '../lib/timeline';
+  import { changeChoices, writeChoices, cutPlace, cutPositions, cutWords, dialogueWords, cutLines, moveCut, editedClip, heardWords, isVideo, overrun, paceWarning, pictureFiles, picks, readChoices, rowPlaces, secs, STILL, type After, type Clip, type TimeBlock } from '../lib/timeline';
   import IcWarn from '@lucide/svelte/icons/triangle-alert';
   import { clipSeconds } from '../lib/cliplength.svelte';
   import { countWords, speaking } from '../lib/readtime.svelte';
   import { autoLength, lastsOf, silent, type VoiceOver } from '../lib/voice.svelte';
   import AfterEditor from './AfterEditor.svelte';
-  import CollageArrange from './CollageArrange.svelte';
+  import CollagePlaces from './CollagePlaces.svelte';
   import PlaceLine from './PlaceLine.svelte';
   import RunOn from './RunOn.svelte';
   import TimeCuts from './TimeCuts.svelte';
-  import { movePicture, orderPictures, sameAfter, swapPlaces } from '../lib/collage';
+  import { frameCell, layoutsFor, movePicture, orderPictures, placeCells, sameAfter, swapPlaces, type Cell, type Layout } from '../lib/collage';
+  import { savedLayouts, saveLayout, type Saved } from '../lib/layouts';
+  import { freeBox, type FreeBox } from '../lib/timeline';
+  import type { Offer } from '../lib/undo.svelte';
+  import { who } from '../lib/who.svelte';
 
   // The panel under the timeline's tracks (SB-1) for the block picked: a row's pictures, Sequence or Collage, its cuts
   // on a word, a clip longer than the row, + Hold or + Placeholder; or a hold's or placeholder's seconds and words.
   // Every choice goes into the row's Timeline line (onTimeline) or its Files (onFiles), as in Timeline.svelte.
   // picture: TimelineTracks' small picture of a file (a still, a stand-in), drawn with its styles. upright: the video's shape,
   // for the collage's arrange box.
-  let { block, byId, numbers, dir, voice, canPlay, picture, upright = false, selected = $bindable(), onTimeline, onFiles, onRemoveAfter, onStill, onPlayFrom, onNotice }: {
-    block: TimeBlock; byId: Map<string, Row>; numbers: Map<string, number>; dir: FileSystemDirectoryHandle; voice: VoiceOver; canPlay: boolean;
+  // root: the picked folder, where saved collage layouts are kept for everyone (step 3). onUndo: a saved layout deleted.
+  let { block, byId, numbers, dir, root, voice, canPlay, picture, upright = false, selected = $bindable(), onTimeline, onFiles, onRemoveAfter, onStill, onPlayFrom, onNotice, onUndo }: {
+    block: TimeBlock; byId: Map<string, Row>; numbers: Map<string, number>; dir: FileSystemDirectoryHandle; root?: FileSystemDirectoryHandle; voice: VoiceOver; canPlay: boolean;
     picture: Snippet<[string]>; upright?: boolean; selected: string; onTimeline: (id: string, line: string) => void; onFiles: (id: string, files: string[], line?: string) => void;
     onRemoveAfter: (id: string) => void; onStill: (seconds: number) => void; onPlayFrom: (id: string) => void; onNotice: (message: string) => void;
+    onUndo?: (offer: Offer) => void;
   } = $props();
 
   const selRow = $derived(block.kind === 'row' ? byId.get(block.id) : undefined);
@@ -92,19 +98,96 @@
   function toggle(row: Row, path: string) {
     onTimeline(row.id, changeChoices(row, (c) => {
       if (c.without.includes(path)) return void (c.without = c.without.filter((p) => p !== path));
-      const shown = picks(row);
-      c.same = sameAfter(c.same, rowPlaces(row, c, shown).map((p) => p.filter((q) => q !== path)).filter((p) => p.length));
+      const shown = picks(row), was = rowPlaces(row, c, shown);
+      c.same = sameAfter(c.same, was.map((p) => p.filter((q) => q !== path)).filter((p) => p.length));
       c.without = [...c.without, path];
+      handOn(c, was, rowPlaces(row, c, picks({ ...row, timeline: writeChoices(c) })));
     }));
   }
   const setClip = (row: Row, clip: Clip) => onTimeline(row.id, changeChoices(row, (c) => (c.clip = clip)));
   // A collage's places changed (AS-12): the order goes into the row's Files and who shares a place into its Timeline
   // line, as one change. A picture left out keeps its own mark.
+  // A place set by hand keeps its box (step 3): the box is the place's, so the pictures now there take it.
   function setPlaces(row: Row, places: string[][], was: string[][]) {
     if (places === was) return; // put down where it was: nothing to save
-    onFiles(row.id, orderPictures(row.files, places.flat()), changeChoices(row, (c) => (c.same = sameAfter(c.same, places))));
+    onFiles(row.id, orderPictures(row.files, places.flat()), changeChoices(row, (c) => ((c.same = sameAfter(c.same, places)), handOn(c, was, places))));
   }
-  const link = (row: Row, path: string) => onTimeline(row.id, changeChoices(row, (c) => (c.same = c.same.includes(path) ? c.same.filter((p) => p !== path) : [...c.same, path])));
+  // The places' boxes set by hand, handed on by place (place 2's box stays place 2's) after a swap, a move, a link or a
+  // picture left out; a box on a picture that no longer starts a place goes.
+  function handOn(c: ReturnType<typeof readChoices>, was: string[][], places: string[][]) {
+    if (!c.boxes) return;
+    const boxes = was.map((p) => c.boxes?.[p[0]]), shown = new Set(was.flat());
+    const kept = Object.entries(c.boxes).filter(([path]) => !shown.has(path));
+    const now = Object.fromEntries([...kept, ...places.flatMap((p, i) => (boxes[i] ? [[p[0], boxes[i]]] : []))]);
+    c.boxes = Object.keys(now).length ? now : undefined;
+  }
+
+  // Step 3 (Kiva's go 2026-12-16): a collage's layout, a place set by hand, and the folder's saved layouts.
+  let picked = $state(0), lit = $state(-1);
+  let saved = $state<Saved[]>([]);
+  let reading = 0; // only the newest read of the folder's layouts counts (a save and an Undo can overlap)
+  function refresh() {
+    if (!root) return;
+    const n = ++reading;
+    return savedLayouts(root).then((l) => void (n === reading && (saved = l)))
+      .catch((e) => onNotice(problem("The saved layouts couldn't be read from the shared folder.", 'reading collage layouts', e)));
+  }
+  $effect(() => void refresh());
+  const handOf = (c: ReturnType<typeof readChoices>, places: string[][]) => places.map((p) => c.boxes?.[p[0]]);
+  const same = (a: Cell[], b: Cell[]) => a.length === b.length && a.every((x, i) => Math.abs(x.x - b[i].x) < 0.6 && Math.abs(x.y - b[i].y) < 0.6 && Math.abs(x.w - b[i].w) < 0.6);
+  // The layout in use: a saved one whose boxes these are, else the ready-made one named (the app's own when none).
+  function layoutOn(c: ReturnType<typeof readChoices>, places: string[][], cells: Cell[]) {
+    const mine = saved.find((l) => l.cells.length === places.length && same(l.cells, cells.map(frameCell)));
+    if (mine) return mine.id;
+    const list = layoutsFor(places.length, upright);
+    return (list.find((l) => l.name.toLowerCase() === c.layout) ?? list[0])?.name ?? '';
+  }
+  function useLayout(row: Row, places: string[][], l: Layout | Saved) {
+    onTimeline(row.id, changeChoices(row, (c) => {
+      const boxes = { ...c.boxes };
+      for (const p of places.flat()) delete boxes[p];
+      if ('id' in l) places.forEach((p, i) => (boxes[p[0]] = freeBox(l.cells[i].x, l.cells[i].y, l.cells[i].w)));
+      c.boxes = Object.keys(boxes).length ? boxes : undefined;
+      c.layout = 'id' in l || l === layoutsFor(places.length, upright)[0] ? undefined : l.name.toLowerCase();
+    }));
+  }
+  // A place set by hand. Its layout is written out (or, past three places, every place's box), so the others stay put.
+  function place(row: Row, places: string[][], cells: Cell[], i: number, box: FreeBox) {
+    onTimeline(row.id, changeChoices(row, (c) => {
+      const own = layoutsFor(places.length, upright)[0];
+      if (!c.layout && own) c.layout = own.name.toLowerCase();
+      const boxes = { ...c.boxes };
+      if (!own) places.forEach((p, k) => { const f = frameCell(cells[k]); boxes[p[0]] ??= freeBox(f.x, f.y, f.w); });
+      boxes[places[i][0]] = box;
+      c.boxes = boxes;
+    }));
+  }
+  async function keepLayout(name: string, cells: Cell[]) {
+    if (!root) return;
+    try {
+      await saveLayout(root, { name, cells }, who.me);
+      await refresh();
+    } catch (e) {
+      onNotice(problem("The layout couldn't be saved in the shared folder.", 'saving a collage layout', e));
+    }
+  }
+  async function forget(l: Saved) {
+    if (!root) return;
+    const at = root;
+    try {
+      await saveLayout(at, l, who.me, true);
+      await refresh();
+      onUndo?.({ what: `Layout “${l.name}” deleted.`, back: async () => { await saveLayout(at, l, who.me); await refresh(); },
+        again: async () => { await saveLayout(at, l, who.me, true); await refresh(); } });
+    } catch (e) {
+      onNotice(problem("The layout couldn't be deleted from the shared folder.", 'deleting a collage layout', e));
+    }
+  }
+  const link = (row: Row, path: string) => onTimeline(row.id, changeChoices(row, (c) => {
+    const shown = picks(row), was = rowPlaces(row, c, shown);
+    c.same = c.same.includes(path) ? c.same.filter((p) => p !== path) : [...c.same, path];
+    handOn(c, was, rowPlaces(row, c, shown));
+  }));
   const setCollage = (row: Row, on: boolean) => onTimeline(row.id, changeChoices(row, (c) => (c.collage = on)));
   function addAfter(row: Row, kind: After['kind']) {
     onTimeline(row.id, changeChoices(row, (c) => (c.after = kind === 'hold' ? { kind, seconds: 2 } : { kind, seconds: 3, label: '' })));
@@ -171,13 +254,22 @@
       {#if canPlay}<button class="play" onclick={() => onPlayFrom(selRow.id)}><Icon of={IcPlay} on /> Play from here</button>{/if}
     </div>
     {#if block.picks.length > 1 && c.collage}
-      <div class="line">
-        {#if places.length > 1}<CollageArrange {places} {upright} {picture} onSwap={(a, b) => setPlaces(selRow, swapPlaces(places, a, b), places)} />{/if}
+      {#snippet order()}
         <span class="share">
-          <PlaceLine {places} {picture} onLink={(path) => link(selRow, path)} onMove={(path, to) => setPlaces(selRow, movePicture(places, path, to), places)} />
-          <span class="help">Click the chain between two pictures: the second plays after the first, in the same place. Drag a picture along the line to change the order{places.length > 1 ? ', or one place onto another in the box to swap them' : ''}. The order is the row’s Files order, so Write follows it too.</span>
+          <PlaceLine {places} {picture} bind:lit onLink={(path) => link(selRow, path)} onMove={(path, to) => setPlaces(selRow, movePicture(places, path, to), places)} />
+          <span class="help">Click the chain between two pictures: the second plays after the first, in the same place. Drag a picture along the line to change the order{places.length > 1 ? ', or click another place on the spot card to swap them' : ''}. The order is the row’s Files order, so Write follows it too.</span>
         </span>
-      </div>
+      {/snippet}
+      {#if places.length > 1}
+        {@const hand = handOf(c, places)}
+        {@const cells = placeCells(places.length, c.layout, hand, upright)}
+        <CollagePlaces {places} {cells} {upright} {order} layouts={layoutsFor(places.length, upright)} saved={root ? saved.filter((l) => l.cells.length === places.length) : []}
+          on={layoutOn(c, places, cells)} hand={hand.map(Boolean)} bind:picked bind:lit
+          onLayout={(l) => useLayout(selRow, places, l)} onPlace={(i, box) => place(selRow, places, cells, i, box)} onSwap={(a, b) => setPlaces(selRow, swapPlaces(places, a, b), places)}
+          onSave={(name) => keepLayout(name, cells.map(frameCell))} onForget={forget} />
+      {:else}
+        <div class="line">{@render order()}</div>
+      {/if}
     {/if}
     {#if turn && turn.length > 1}
       {@const first = block.picks.indexOf(turn[0])}
@@ -219,7 +311,7 @@
     {/if}
     <p class="foot">
       {#if !c.after}After this row: <button class="link" onclick={() => addAfter(selRow, 'hold')}>+ Hold</button> · <button class="link" onclick={() => addAfter(selRow, 'placeholder')}>+ Placeholder</button> · {/if}
-      <span class="help">{!files.length ? 'No pictures yet: its On screen words show instead.' : block.picks.length < 2 ? 'One picture fills the row’s time.' : c.collage ? (places.length < 2 ? 'Collage with every picture in one place: one after another, sharing the row’s time.' : `Collage: ${places.length === 4 ? 'four at once, one in each corner' : 'all at once, side by side'}, for the whole row.${places.length < block.picks.length ? ' Pictures that share a place take turns there.' : ''}`) : 'Sequence: one after another, sharing the row’s time.'}</span>
+      <span class="help">{!files.length ? 'No pictures yet: its On screen words show instead.' : block.picks.length < 2 ? 'One picture fills the row’s time.' : c.collage ? (places.length < 2 ? 'All joined: one place, so they play as a sequence and fill the frame (no layout).' : `Collage: all at once, each in its place, for the whole row.${places.length < block.picks.length ? ' Pictures that share a place take turns there.' : ''}`) : 'Sequence: one after another, sharing the row’s time.'}</span>
     </p>
   </div>
 {:else if selAfter && block.kind !== 'row'}

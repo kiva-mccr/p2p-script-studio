@@ -14,7 +14,7 @@ const CEILINGS: Record<string, number> = {
   'src/screens/History.svelte': 780,
   'src/screens/FilesCell.svelte': 780,
   'src/lib/saving.svelte.ts': 770,
-  'src/lib/timeline.ts': 730,
+  'src/lib/timeline.ts': 740, // AS-30a: a collage's layout and places set by hand (the `place` words of step 6 go in a file of their own)
   'src/lib/video.ts': 680,
   'src/lib/voice.svelte.ts': 620,
   'src/lib/history.ts': 620,

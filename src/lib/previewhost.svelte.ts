@@ -3,6 +3,7 @@
 import { untrack } from 'svelte';
 import { dialogueShown, onScreenShown, type Caption } from './caption';
 import type { ClipEdit } from './clipedit';
+import type { Box } from './collage';
 import { editsOf, insetsAt, shotOf, type OnScreen } from './onscreen';
 import type { Row } from './script';
 import { editOf } from './shown';
@@ -56,8 +57,8 @@ export class PreviewHost {
   readonly upcoming = $derived.by(() => {
     if (!this.#upcomingKey) return null;
     const [key, at, ats] = JSON.parse(this.#upcomingKey) as [string, number | null, number[] | null];
-    const { paths, edits } = this.#unpack(key);
-    return { paths, edits, at: at ?? undefined, ats: ats ?? undefined };
+    const { paths, edits, boxes } = this.#unpack(key);
+    return { paths, edits, boxes, at: at ?? undefined, ats: ats ?? undefined };
   });
   // The text over the preview (SB-23): the row being said's dialogue (the sentence of the word heard, lit, when its take
   // has heard times) and / or its on-screen text (SB-26: both can show); none on a hold or placeholder, nor On screen
@@ -147,10 +148,10 @@ export class PreviewHost {
   // A shot's pictures, card, tag and each file's edit (a video's, or a picture's turn and crop, AS-6): what makes it a new layer in the preview.
   // A clip fitted to its turn (AS-20) is handed that turn's seconds, from its row's block.
   #describe(shot: OnScreen) {
-    return JSON.stringify([shot.paths, shot.card, shot.tag, editsOf(this.#at, shot)]);
+    return JSON.stringify([shot.paths, shot.card, shot.tag, editsOf(this.#at, shot), shot.boxes ?? null]);
   }
   #unpack(key: string) {
-    const [paths, card, tag, edits] = JSON.parse(key) as [string[], string, string, (ClipEdit | null)[]];
-    return { paths, card, tag, edits: Object.fromEntries(paths.map((p, i) => [p, edits[i]])) as Record<string, ClipEdit | null> };
+    const [paths, card, tag, edits, boxes] = JSON.parse(key) as [string[], string, string, (ClipEdit | null)[], Box[] | null];
+    return { paths, card, tag, edits: Object.fromEntries(paths.map((p, i) => [p, edits[i]])) as Record<string, ClipEdit | null>, boxes: boxes ?? undefined };
   }
 }

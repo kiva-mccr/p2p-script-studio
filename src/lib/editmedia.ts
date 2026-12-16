@@ -3,7 +3,7 @@
 
 import { readFile } from './read';
 import { assetFile } from './folder';
-import { collageBoxes } from './collage';
+import { collageBoxes, type Box } from './collage';
 import { editedLength, sourceTime, type ClipEdit } from './clipedit';
 import { cropped, picturePart } from './warp';
 import { editFrame, toSrt, toXml, type EditHow, type Info, type Plan, type Source } from './editxml';
@@ -74,7 +74,7 @@ async function make(dir: FileSystemDirectoryHandle, source: Source, width: numbe
         const file = await assetFile(dir, path);
         return file ? await picture(file, path, false, source.edits?.[i]).catch(() => null) : null;
       }));
-      const data = await draw(width, height, '#000000', (g) => collage(g, pictures, width, height));
+      const data = await draw(width, height, '#000000', (g) => collage(g, pictures, width, height, source.boxes));
       pictures.forEach((pic) => pic && free(pic));
       return { data, info: frame };
     }
@@ -183,9 +183,9 @@ export function fit(g: CanvasRenderingContext2D, d: Drawable, x: number, y: numb
 }
 
 // A collage's pictures in one frame (lib/collage.ts): four in a 2×2 grid, else side by side in a wide frame and one
-// above the other in an upright one (SB-3).
-export function collage(g: CanvasRenderingContext2D, pictures: (Drawable | null)[], width: number, height: number) {
-  const boxes = collageBoxes(pictures.length, height > width);
+// above the other in an upright one (SB-3); or in `placed` boxes, once a layout is picked or a place set by hand (step 3).
+export function collage(g: CanvasRenderingContext2D, pictures: (Drawable | null)[], width: number, height: number, placed?: Box[]) {
+  const boxes = placed ?? collageBoxes(pictures.length, height > width);
   pictures.forEach((pic, i) => pic && fit(g, pic, boxes[i].x * width, boxes[i].y * height, boxes[i].w * width, boxes[i].h * height));
 }
 

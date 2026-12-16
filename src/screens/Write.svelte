@@ -682,7 +682,7 @@
 </Lift>
 <!-- Put aside (TS-1), Write has no timeline: Review draws its own, and two would both follow the player. -->
 {#if shown}
-  <Timeline {script} {dir} {root} here={folderName} {voice} {player} {canPlay} readOnly={lock.on} bind:selected={chosen} onTimeline={setTimeline} onFiles={setFiles} onRemoveAfter={removeAfter} onShape={setShape} onLayers={setLayers} onPlace={setPlace} onCaption={setCaption} onStill={setStill}
+  <Timeline {script} {dir} {root} {onUndo} here={folderName} {voice} {player} {canPlay} readOnly={lock.on} bind:selected={chosen} onTimeline={setTimeline} onFiles={setFiles} onRemoveAfter={removeAfter} onShape={setShape} onLayers={setLayers} onPlace={setPlace} onCaption={setCaption} onStill={setStill}
     onShow={showRow} {onPlayFrom} {onNotice} />
 {/if}
 

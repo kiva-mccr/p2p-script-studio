@@ -532,8 +532,9 @@ Status: a first working version. What it does today:
   browser remembers it for every script. Folded, scrolling down again once you're at the end of the script slides it
   open, and scrolling up folds it again (opened with its bar, it stays open). Open, it takes at most about half the screen, and the script's last row
   always clears it. Playing or not it looks the same: the playhead, the preview and the picked block's panel stay put, and only the playhead moves. Hover a block for its dialogue (its length is a hover on the timeline's total too); click it to move the playhead to its start (playing, it plays on from there), bring its row into view, light it up, and pick its
-  pictures, switch Sequence or Collage (in a collage, a numbered line of its pictures has a + between neighbours: click it and the second plays after the first in the same place, beside the others, sharing the row's time or cut on a word, in the exported video and Resolve / Premiere too; drag a picture along the line to change the order; a collage's places show where they sit in the frame: drag one onto another,
-  or press an arrow key, to swap them; the order is the row's Files order), or add a picture just for the timeline (Files shows those
+  pictures, switch Sequence or Collage (in a collage, a numbered line of its pictures has a + between neighbours: click it and the second plays after the first in the same place, beside the others, sharing the row's time or cut on a word, in the exported video and Resolve / Premiere too; drag a picture along the line to change the order; each place has a number and colour; under Where, Size and Arrange, a place's spot card (click another
+  place to swap them), its position and size by hand (S M L Full or a number), ready-made layouts (eight for two places, five for three)
+  and layouts saved for everyone in the folder (× to delete, Undo to bring back); the order is the row's Files order), or add a picture just for the timeline (Files shows those
   minimised, "+1 for the timeline"). A Hold (the last picture stays, in silence) or a Placeholder (a shot still to
   come, with its length) can follow any row; it shows as a bar between the rows too: click it to change it, ✕ to
   remove it (with Undo). A video longer than its row (the row's last picture) stops at the row's end, marked by a red
