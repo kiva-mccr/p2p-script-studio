@@ -5,7 +5,8 @@ collage it adds to the collage", then swap with Use as; mock-up https://claude.a
 `addAsFor`: what the row already is, for so many files (`sequence`, `collage`, `top`); `addedAs`: the row's Files and
 Timeline line with the files added that way. `ADD_AS`: the three names for "Add as" in Reuse a file.
 
-- **Used by:** `screens/FilesCell.svelte` (Choose a file…, a drop, Reuse a file), `screens/SharedFiles.svelte` (Add as).
+- **Used by:** `screens/FilesCell.svelte` (Choose a file…, a drop, Reuse a file), `screens/SharedFiles.svelte` (Add as),
+  `screens/TimelineTracks.svelte` (`spotOnTop`: several clips on top at once, each in the first free small corner).
   **Tests:** `tests/unit/addas.test.ts`, `tests/e2e/addas.spec.ts`.
 
 ## Rules and pitfalls

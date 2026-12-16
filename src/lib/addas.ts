@@ -3,7 +3,7 @@ import { markTimelineOnly, withLine } from './fileline';
 import type { Row } from './script';
 import { shownFiles } from './shown';
 import { freeSpot } from './swap';
-import { changeChoices, cutPlace, picks, readChoices, rowPlaces, type Inset } from './timeline';
+import { changeChoices, cutPlace, picks, readChoices, rowPlaces, type Inset, type TimeBlock } from './timeline';
 
 // Several files added to a row at once (Kiva 2026-12-16: "if there is a sequence it goes in the sequence, if only a
 // collage it adds to the collage"; "Add as" beside Add, her pick): what they become. `sequence`: they play in turn in
@@ -82,4 +82,16 @@ export function addedAs(row: Row, lines: string[], as: AddAs): { files: string[]
     }
   });
   return { files: ordered, line, ...(said ? { said } : {}) };
+}
+
+// Several clips on top added at once on the timeline (TimelineTracks): where the next goes, at `at` s, in the row
+// there: the first small corner no clip on top of it plays in then (`freeSpot`), top right first; `say` when none is.
+export function spotOnTop(blocks: TimeBlock[], byId: Map<string, Row>, at: number, say: (message: string) => void): Pick<Inset, 'corner' | 'size' | 'box'> {
+  const b = blocks.findLast((x) => x.kind === 'row' && x.start <= at + 1e-6) ?? blocks.find((x) => x.kind === 'row');
+  const row = b && byId.get(b.id);
+  const one: Inset = { path: '', from: b ? Math.max(0, at - b.start) : 0, for: null, corner: 'top right', size: 'small' };
+  const free = row ? freeSpot(readChoices(row.timeline).insets, one) : {};
+  if (!free) say('Every corner already has a clip on top there: some of the new clips share one. Move them on the preview.');
+  const spot = { ...one, ...free };
+  return { corner: spot.corner, size: spot.size, ...(spot.box ? { box: spot.box } : {}) };
 }

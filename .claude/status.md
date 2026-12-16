@@ -33,6 +33,8 @@ history is in git (`git log -- .claude/status.md`).
   KP-37 is done (the MP4 export shows what the timeline shows: a collage's videos keep their edits, a covered clip
   starts partway in; the user's report 2026-12-14). KP-38 (Left out drops silent rows) waits to be ranked.
   KP-43 is done (Ctrl+Z right after a take shows undoes it; the voice.spec double-Stop flake's cause).
+  KP-55 is done (the user's report 2026-12-16: timeline menus closing and things moving; their picks: the drawer keeps
+  one height, the clips on top close only when asked, Pin gone).
   KP-44 is done ("Loading videos" shows only after half a second, so View no longer jumps at cuts; the user's pick A).
   RV-34 is done (Review's pictures carry their names on hover, as in Write, the user's pick 2026-12-14).
   PW-1 is done (the page stays still behind any open window; the timeline no longer unfolds behind one; the user's

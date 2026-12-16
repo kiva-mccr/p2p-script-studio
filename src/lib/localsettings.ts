@@ -17,7 +17,6 @@ export const SETTINGS = [
   'print-page', 'print-notes', 'print-lines', 'print-line-count', 'print-scale', 'print-hide', 'print-cite-marks', 'print-cite-sources',
   'export-credits', 'review-changes', 'assets-order', // listed in Settings since AR-8b, so kept with the rest
   'spelling', // which English the spell check reads (SP-1)
-  'inset-stack-pinned', // the clips on top kept open while working (AS-29)
 ] as const;
 
 export const isSetting = (key: string): boolean => (SETTINGS as readonly string[]).includes(key);

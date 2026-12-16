@@ -6,19 +6,19 @@
   import { acts } from '../lib/acts';
   import { fileDrag } from '../lib/filedrag.svelte';
   import { keys } from '../lib/keys';
-  import { holdStill } from '../lib/holdstill';
   import { carried, fitIn, freeSpot, showingAt, stackOf, trimRoom, type Outline } from '../lib/insetstack';
   import { placeKey, secs, snapTo, STILL, type Inset, type InsetClip } from '../lib/timeline';
   import { NEAR_PX } from '../lib/snaps';
+  import { keepAt } from '../lib/keepat';
 
   // The clips on top as strips on the Pictures track (`children`), opening upward into a line for each place (AS-26,
   // AS-29, AS-29b; what each part does and its pitfalls: InsetStack.md). `picked`: the picked clip's key
   // (`<row id>/<n>`); `pickedLine`: the chosen line; `open`: whether it is open (the tracks hide a tile's hover text
   // meanwhile); `pointed`: the place the preview outlines; `layers`: the script's, front first, changed by `onLayers`.
   type Place = Pick<Inset, 'corner' | 'size' | 'box'>;
-  let { insets, layers = [], pickedLine = $bindable(''), pct, pxPer, small, readOnly, picked = $bindable(), open = $bindable(false), pointed = $bindable(null), snaps = [], at = null, end, children,
+  let { insets, layers = [], pickedLine = $bindable(''), pct, pxPer, small, readOnly, picked = $bindable(), open = $bindable(false), lift = $bindable(0), pointed = $bindable(null), snaps = [], at = null, end, children,
     onPlace, onTrim, onDrop, onAdd, onReuse, onShow, onDropFile, onLayers, waysOf = () => [], onSwap = () => {} }: {
-    insets: InsetClip[]; layers?: string[]; pct: (seconds: number) => number; pxPer: number; small: Record<string, string>; readOnly: boolean; picked: string; open?: boolean;
+    insets: InsetClip[]; layers?: string[]; pct: (seconds: number) => number; pxPer: number; small: Record<string, string>; readOnly: boolean; picked: string; open?: boolean; lift?: number;
     pointed?: Outline | null; pickedLine?: string; snaps?: number[]; at?: number | null; end: number; children: Snippet; onLayers: (keys: string[]) => void;
     onPlace: (clip: InsetClip, start: number, change: Partial<Inset>) => void; onTrim: (clip: InsetClip, seconds: number) => void; onDrop: (clip: InsetClip) => void;
     onAdd: (files: File[]) => void; onReuse: () => void; onShow: (clip: InsetClip) => void; onDropFile: (file: File, start: number, place: Place | null) => void;
@@ -182,23 +182,14 @@
   }
 
   // Open (AS-29, Kiva's pick B: on a click only, never on pointing): after a click on a strip or a Now chip, until Esc,
-  // × Close or a press outside, or the pointer leaving it for a quarter of a second unless pinned or a clip is picked;
-  // while a strip has the keyboard's focus; while a clip is held or files are dragged over it.
+  // × Close, a click on a row's tile or a press outside the timeline (Kiva's pick, 2026-12-16: "only when you ask";
+  // the pointer leaving no longer closes it, so Pin went); while a strip has the keyboard's focus; while a clip is
+  // held or files are dragged over it.
   let shown = $state(false), focused = $state(false), adding = $state(false), dropping = $state<{ start: number | null; line: number } | null>(null);
-  let pinned = $state(false); // StackHead's Pin, remembered on this computer
-  let leaving: ReturnType<typeof setTimeout> | undefined;
-  const CLOSE_MS = 250;
   const pickedHere = $derived(insets.some((c) => keyOf(c) === picked));
   const isOpen = $derived(insets.length > 0 && (shown || pickedHere || focused || adding || !!held || !!lifting || !!dropping));
   $effect(() => { open = isOpen; });
-  $effect(() => () => clearTimeout(leaving));
-  const enter = () => clearTimeout(leaving);
-  function leave() {
-    clearTimeout(leaving);
-    leaving = setTimeout(() => { if (!pinned && !pickedHere && !pickedLine) shown = false; }, CLOSE_MS);
-  }
   function close() {
-    clearTimeout(leaving);
     shown = false;
     held = null;
     lifting = null;
@@ -212,14 +203,16 @@
     if (!isOpen) return;
     return keys.on({ Escape: () => (held || lifting ? ((held = null), (lifting = null), true) : (close(), true)) });
   });
-  // A press anywhere outside the stack closes it: not on a menu drawn on <body> (Add's, a right-click list), a window
-  // (Reuse a file), nor the picked clip's panel (`data-stack-keeps`). Not lib/outside.ts: those are found by kind, not
-  // by one box.
+  // A press outside the timeline closes it, or on a row's tile (which picks that row instead): never the timeline's
+  // own controls (the playhead, ruler, zoom, View, Play, the scroll bar, the panel), a menu drawn on <body> (Add's, a
+  // right-click list), a window (Reuse a file), nor the preview's boxes (`data-stack-keeps`). Not lib/outside.ts:
+  // those are found by kind, not by one box.
   $effect(() => {
     if (!isOpen) return;
     const away = (e: PointerEvent) => {
       const t = e.target as Element | null;
-      if (!t?.closest || box?.querySelector('.room')?.contains(t) || t.closest('.clip, [data-stack-keeps], [role="menu"], dialog, [role="dialog"]')) return;
+      if (!t?.closest || t.closest('.clip, [data-stack-keeps], [role="menu"], dialog, [role="dialog"]')) return;
+      if (box?.closest('section')?.contains(t) && !t.closest('.blk')) return;
       close();
     };
     window.addEventListener('pointerdown', away);
@@ -247,7 +240,6 @@
     if (!carries(e) || !pics || !pxPer) return;
     e.preventDefault();
     e.dataTransfer!.dropEffect = 'copy';
-    clearTimeout(leaving);
     const r = pics.getBoundingClientRect(), t = Math.max(0, (e.clientX - r.left) / pxPer);
     const line = lineAtY(e.clientY - r.top), near = NEAR_PX / pxPer;
     const a = e.altKey ? null : snapTo(t, pointsBut(null), near);
@@ -270,21 +262,27 @@
 
   // The "Now at the playhead" badge (NowBadge.svelte): while closed; a click on a chip picks it (and opens the stack).
   const now = $derived(at === null || isOpen ? [] : showingAt(insets, at, layers));
-  // The room grows above the track, so the tiles must not move under the pointer: where the drawer is at its full
-  // height (it scrolls) or rests at the page's end, the scroll is moved by as much as the room grows or shrinks, a
-  // frame at a time while it animates. Measured from the moment `open` changes (a pointer's or a key's doing), never
-  // while the tracks are being made.
+
+  // The room grows above the track, and the tiles must never move (Kiva's pick "Steady drawer", 2026-12-16): the
+  // drawer (Timeline.svelte) grows upward by `lift`, the room's height, at once (no animation). Where it can't (it
+  // rests at the page's end), the page or the drawer's body is scrolled by as much as the tiles moved, in the same
+  // frame, before it is drawn. Measured before each change of the room's height (opening, closing, a line more or
+  // less), never while the tracks are being made.
   let pics = $state<HTMLElement>();
-  let was = false;
+  const height = $derived(isOpen ? room : 0);
+  let was = 0;
   $effect.pre(() => {
-    if (isOpen === was) return;
-    was = isOpen;
-    if (pics) return holdStill(pics);
+    if (height === was) return;
+    const top = pics?.getBoundingClientRect().top;
+    was = height;
+    lift = height;
+    // From the next frame on (`lift` reaches the drawer a turn later than the room itself, through the tracks).
+    if (top !== undefined && pics) return keepAt(pics, top);
   });
 </script>
 
 <!-- svelte-ignore a11y_no_static_element_interactions -->
-<div class="stack" bind:this={box} class:open={isOpen} data-open={isOpen} onpointerenter={enter} onpointerleave={leave} onfocusin={focusIn} onfocusout={focusOut}
+<div class="stack" bind:this={box} class:open={isOpen} data-open={isOpen} onfocusin={focusIn} onfocusout={focusOut}
   ondragenter={over} ondragover={over} ondragleave={out} ondrop={drop}>
   <div class="room" style:height="{isOpen ? room : 0}px" role="group" aria-label="Clips on top">
     {#if isOpen}
@@ -302,7 +300,7 @@
       {#if lifting && Math.abs(lifting.dy) >= 4}<span class="slot" style:top="{room + lineTop(order.indexOf(lifting.key))}px"></span>{/if}
     {/if}
     {#if insets.length}
-      <StackHead lines={stack.lines} {chosen} empty={!!chosen && emptyLine(chosen.key)} hidden={!isOpen} {readOnly} bind:pinned bind:adding
+      <StackHead lines={stack.lines} {chosen} empty={!!chosen && emptyLine(chosen.key)} hidden={!isOpen} {readOnly} bind:adding
         onAddLine={addLine} onShift={shift} onDropEmpty={dropEmpty} {onAdd} {onReuse} onClose={close} />
     {/if}
   </div>
@@ -358,7 +356,7 @@
   .stack { position: relative; }
   /* The room for the open lines: a spacer that grows from nothing above the Pictures track. The drawer is anchored to
      the screen's foot, so it grows upward and the tiles hold still. */
-  .room { position: relative; overflow: hidden; transition: height 0.18s ease; }
+  .room { position: relative; overflow: hidden; }
   .line { position: absolute; left: 0; right: 0; height: 24px; display: flex; align-items: center; border-radius: var(--radius-m); background: var(--surface); }
   .line.target { background: var(--accent-tint); }
   .line.full { background: var(--danger-tint); }
@@ -395,6 +393,6 @@
   .ghost { position: absolute; height: 24px; box-sizing: border-box; display: flex; align-items: center; justify-content: center; border: 2px dashed var(--accent); border-radius: var(--radius-m); background: color-mix(in srgb, var(--accent) 10%, transparent); color: var(--accent-dark); font-size: var(--text-xs); font-weight: 600; white-space: nowrap; overflow: hidden; pointer-events: none; }
   .snapped { position: absolute; height: 32px; width: 0; border-left: 2px dashed var(--accent); pointer-events: none; z-index: 2; }
   @media (prefers-reduced-motion: reduce) {
-    .room, .clip, .line { transition: none; }
+    .clip, .line { transition: none; }
   }
 </style>

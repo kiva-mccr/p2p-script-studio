@@ -30,7 +30,8 @@
   import type { Outline } from '../lib/insetstack';
   import InsetAdd from './InsetAdd.svelte';
   import InsetPanel from './InsetPanel.svelte';
-  import { freeSpot, type Swapping, type SwapTo, type Way } from '../lib/swap';
+  import type { Swapping, SwapTo, Way } from '../lib/swap';
+  import { spotOnTop } from '../lib/addas';
   import type { TracksScroll } from '../lib/timelinescroll.svelte';
   import { kept } from '../lib/videokeep.svelte';
   import { autoLength, lastsOf, type VoiceOver } from '../lib/voice.svelte';
@@ -51,11 +52,11 @@
   // the Timeline's) and the picked block's panel. The Timeline keeps what must outlive folding (zoom, the scroll, the
   // pictures and waveforms) and passes it in. `fit` sets the zoom the first time the tracks show (issue #243); the wheel zooms through `zoomBy` (lib/wheelzoom.md).
   let { insets, laid, byId, numbers, span, widen, zoom, zoomBy, fit, small, waves, dir, root, here, voice, player, canPlay, upright, head, scroll, docked,
-    selected = $bindable(), pacing = $bindable(), pointed = $bindable(null), pickedLine = $bindable(''), insetPicked = $bindable(''), place = $bindable(0), lit = $bindable(-1), layers, onLayers, readOnly, onTimeline, onFiles, onRemoveAfter, onShow, onComment, onStill, onPlayFrom, onNotice, onUndo, swapsFor = () => [], onSwap = () => {} }: {
+    selected = $bindable(), lift = $bindable(0), pacing = $bindable(), pointed = $bindable(null), pickedLine = $bindable(''), insetPicked = $bindable(''), place = $bindable(0), lit = $bindable(-1), layers, onLayers, readOnly, onTimeline, onFiles, onRemoveAfter, onShow, onComment, onStill, onPlayFrom, onNotice, onUndo, swapsFor = () => [], onSwap = () => {} }: {
     insets: InsetClip[]; laid: { blocks: TimeBlock[]; lanes: Lane[] }; byId: Map<string, Row>; numbers: Map<string, number>; span: number; widen: number; zoom: number; zoomBy: (f: number) => boolean;
     fit: (node: HTMLElement) => { destroy: () => void } | void; small: Record<string, string>; waves: Record<string, number[]>; dir: FileSystemDirectoryHandle; root?: FileSystemDirectoryHandle; here: string;
     voice: VoiceOver; player: Player; canPlay: boolean; upright: boolean; head: Playhead; scroll: TracksScroll; docked: Snippet;
-    selected: string; pacing: { id: string; seconds: number } | null; pointed?: Outline | null; pickedLine?: string; insetPicked?: string; place?: number; lit?: number; layers: string[]; onLayers: (keys: string[]) => void; readOnly: boolean; onTimeline: (id: string, line: string) => void; onFiles: (id: string, files: string[], line?: string) => void;
+    selected: string; lift?: number; pacing: { id: string; seconds: number } | null; pointed?: Outline | null; pickedLine?: string; insetPicked?: string; place?: number; lit?: number; layers: string[]; onLayers: (keys: string[]) => void; readOnly: boolean; onTimeline: (id: string, line: string) => void; onFiles: (id: string, files: string[], line?: string) => void;
     onRemoveAfter: (id: string) => void; onShow?: (id: string) => void; onComment?: (row: string) => void; onStill: (seconds: number) => void;
     onPlayFrom: (id: string) => void; onNotice: (message: string) => void; onUndo?: (offer: Offer) => void;
     swapsFor?: (id: string, who: Swapping) => Way[]; onSwap?: (id: string, who: Swapping, to: SwapTo) => void; // a clip's Use as (lib/swap.ts)
@@ -88,6 +89,8 @@
 
   // AS-22: the inset track. A picked clip (`<row id>/<n>`, `insetPicked`, bound with Timeline.svelte for the big preview) shows its panel in place of a block's; each change is its
   // row's Files and Timeline line together (two rows when a clip moves to another).
+  let slotH = $state(0), tallest = $state(0); // the panel's height now, and the most it has been while the drawer is open
+  $effect(() => { if (slotH > tallest) tallest = slotH; });
   let stackOpen = $state(false); // the stack of clips on top is open: no tile's hover text over its lines
   const pickedInset = $derived(insets.find((c) => `${c.id}/${c.n}` === insetPicked));
   $effect(() => { if (selected) insetPicked = ''; });
@@ -173,29 +176,12 @@
     const row = insetRow(c);
     if (row) onFiles(c.id, withInsetEdit(row, c.path, edit));
   }
-  // Reuse a file (SharedFiles, `one`: a single file, never a link): this script's files as they are, another's copied in.
+  // Reuse a file (SharedFiles): this script's files as they are, another's copied in; several at once (AS-32).
   let reusing = $state(false);
-  // Several at once (Kiva 2026-12-16: "a collage on top"): all at the playhead, each in the first small corner no
-  // clip on top of that row plays in then (lib/swap.ts `freeSpot`); one alone keeps the bottom right, medium. A link
-  // can't be a clip on top: Reuse a file's links are left out.
-  function spotOf(n: number): InsetPlace | undefined {
-    if (n < 2) return undefined;
-    const at = head.now ? head.headTime : 0;
-    const b = laid.blocks.findLast((x) => x.kind === 'row' && x.start <= at + 1e-6) ?? laid.blocks.find((x) => x.kind === 'row');
-    const row = b && byId.get(b.id);
-    const one: Inset = { path: '', from: b ? Math.max(0, at - b.start) : 0, for: null, corner: 'top right', size: 'small' };
-    const free = row ? freeSpot(readChoices(row.timeline).insets, one) : {};
-    if (!free) onNotice('Every corner already has a clip on top there: some of the new clips share one. Move them on the preview.');
-    const spot = { ...one, ...free };
-    return { corner: spot.corner, size: spot.size, ...(spot.box ? { box: spot.box } : {}) };
-  }
-  const reusedInset = (added: { line: string }[]) => {
-    const clips = added.filter((a) => shownFiles([a.line])[0]?.ref.kind === 'path');
-    clips.forEach((a) => putInset(a.line, undefined, spotOf(clips.length)));
-  };
-  async function addInsets(files: File[]) {
-    for (const f of files) await addInset(f, undefined, spotOf(files.length));
-  }
+  // Several at once (AS-32, lib/addas.md `spotOnTop`): at the playhead, each in the first free small corner, a link left out.
+  const spotOf = (n: number) => (n > 1 ? spotOnTop(laid.blocks, byId, head.now ? head.headTime : 0, onNotice) : undefined);
+  const reusedInset = (added: { line: string }[]) => added.filter((a) => shownFiles([a.line])[0]?.ref.kind === 'path').forEach((a, _, all) => putInset(a.line, undefined, spotOf(all.length)));
+  const addInsets = async (files: File[]) => { for (const f of files) await addInset(f, undefined, spotOf(files.length)); };
   // Each take's width on screen, so its waveform gets one bar every few pixels at any zoom (lib/waveform.ts evenBars).
   let voWidth = $state<Record<string, number>>({});
 
@@ -285,7 +271,7 @@
             {/each}
           </div>
           <!-- AS-26: the inset clips lie on the Pictures track and open upward into a line for each place (InsetStack.svelte). -->
-          <InsetStack {insets} {layers} {onLayers} {pct} {pxPer} {small} {readOnly} {snaps} at={head.now ? head.headTime : null} end={ending} bind:picked={insetPicked} bind:open={stackOpen} bind:pointed bind:pickedLine onPlace={moveInset} onTrim={trimInset} onDropFile={addInset} onDrop={dropIt} onAdd={addInsets} onReuse={() => (reusing = !!root)} onShow={(c) => onShow?.(c.id)} waysOf={(c) => swapsFor(c.id, { top: c.n })} onSwap={(c, to) => onSwap(c.id, { top: c.n }, to)}>
+          <InsetStack {insets} {layers} {onLayers} {pct} {pxPer} {small} {readOnly} {snaps} at={head.now ? head.headTime : null} end={ending} bind:picked={insetPicked} bind:open={stackOpen} bind:lift bind:pointed bind:pickedLine onPlace={moveInset} onTrim={trimInset} onDropFile={addInset} onDrop={dropIt} onAdd={addInsets} onReuse={() => (reusing = !!root)} onShow={(c) => onShow?.(c.id)} waysOf={(c) => swapsFor(c.id, { top: c.n })} onSwap={(c, to) => onSwap(c.id, { top: c.n }, to)}>
           <div class="lane blocks">
             {#each laid.blocks as b (b.id)}
               {@const row = b.kind === 'row' ? byId.get(b.id) : undefined}
@@ -380,15 +366,25 @@
 
       {#if readOnly}
         <!-- In Review, only the tracks. Playing or not, the panel stays (SB-25). -->
-      {:else if pickedInset}
+      {:else}
+      <!-- The panel's place keeps the tallest it has been while the drawer is open: a panel going, or a shorter one
+           coming, never shrinks what the drawer's body scrolls over, so a body scrolled down to a panel doesn't spring
+           back and move the tiles (Kiva's pick "Steady drawer", 2026-12-16). -->
+      <div class="panelroom" style:min-height="{tallest}px"><div class="panelbox" bind:clientHeight={slotH}>
+      {#if pickedInset}
         <div data-stack-keeps><InsetPanel clip={pickedInset} number={numbers.get(pickedInset.id) ?? 0} edit={insetRow(pickedInset) ? insetEdit(insetRow(pickedInset)!, pickedInset.path) : null}
           raw={pickedInset.video ? clipSeconds(pickedInset.path) : undefined} onTiming={(t) => timeInset(pickedInset, t)} onPlace={(place) => setInset(pickedInset, place)}
           onFree={() => setInset(pickedInset, { for: null })} onEdit={() => editInset(pickedInset)}
           onDelay={(from) => setInset(pickedInset, { from })} onOver={(over) => setInset(pickedInset, { over })} onStops={(stops) => setInset(pickedInset, { stops })} onShow={() => onShow?.(pickedInset.id)} onDrop={() => dropIt(pickedInset)}
           ways={swapsFor(pickedInset.id, { top: pickedInset.n })} onSwap={(to) => onSwap(pickedInset.id, { top: pickedInset.n }, to)} /></div>
-      {:else if block}
+      {:else if !block}
+        <!-- The panel's place stays (Kiva's pick "Steady drawer", 2026-12-16): nothing moves when a row or a clip is picked. -->
+        <p class="hint">Click a row or a clip on top to change it here.</p>
+      {:else}
         <TimelinePanel snaps={allSnaps} {block} {byId} {numbers} {dir} {root} {onUndo} {voice} {canPlay} {picture} {upright} bind:selected bind:picked={place} bind:lit {onTimeline} {onFiles} {onRemoveAfter} {onStill} {onPlayFrom} {onNotice}
           waysOf={(path) => swapsFor(block.id, { path })} onSwap={(path, to) => onSwap(block.id, { path }, to)} />
+      {/if}
+      </div></div>
       {/if}
       {#if editingInset}
         {@const e = editingInset}
@@ -535,6 +531,9 @@
   .still .badge { position: absolute; left: 3px; bottom: 3px; padding: 0 4px; border-radius: var(--radius-s); background: var(--black-a55); color: var(--white); font-size: var(--text-xs); line-height: 14px; }
   .collage .still img { width: auto; }
   /* Four make a 2×2 grid, as in the preview and the exports (lib/collage.ts). */
+  .hint { margin: 8px 0 0; color: var(--muted); font-size: var(--text-s); }
+  /* Its own block, so a panel's margins count in its height (they would otherwise pass through it). */
+  .panelbox { display: flow-root; }
   .collage.grid { display: grid; grid-template: 1fr 1fr / 1fr 1fr; gap: 2px; padding: 2px; }
   .collage.grid img, .collage.grid .vid, .collage.grid .gap, .collage.grid .still { width: 100%; height: 100%; max-width: none; margin: 0; object-fit: cover; min-height: 0; }
 </style>
