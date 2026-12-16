@@ -156,3 +156,4 @@ date,commit,pr,files,lines,functions,tokens_k,sensors,title
 2026-12-16,701a24b,824,460,41942,7603,979,101,"Pick several files: they join what the row is; Add as; clips on top take several (AS-32)"
 2026-12-16,4e495c6,827,461,42102,7657,983,101,"Now badge on the ruler beside the playhead's red dot (AS-29c)"
 2026-12-16,1cf33a1,828,461,42102,7657,983,101,"Speed check scrolls back to the top before leaving Write (KP-53)"
+2026-12-16,8f9a4e1,830,461,42103,7657,983,101,"Print / PDF's scroll bar at the page's edge, not mid-page (KP-56, #826)"
