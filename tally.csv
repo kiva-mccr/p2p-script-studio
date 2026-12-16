@@ -145,3 +145,4 @@ date,commit,pr,files,lines,functions,tokens_k,sensors,title
 2026-12-16,d9f2660,810,440,40418,7228,934,101,"Replies: words pasted from the script become a quote of their row; one Ctrl+Z leaves them plain (CM-7, #786)"
 2026-12-16,78aa7a2,811,442,40726,7281,942,101,"Review: a suggestion that puts back words an accepted one changed says so, with See it and Pick from before (CM-8, #787)"
 2026-12-16,9b1115f,812,443,40772,7286,943,101,"Write and Review take turns: in review Write is locked, a draft has Review locked, a click shows why and the step (RF-1a, #782)"
+2026-12-16,9a3bd01,813,443,40809,7294,944,101,"Quick fix during review: Write opens from the cue for a typo; History names the save, Review tags the row (RF-1b, #782)"
