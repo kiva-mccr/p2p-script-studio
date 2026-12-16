@@ -26,7 +26,7 @@ Run through this before handing a round over.
 - [ ] Each finding is fixed in the PR or answered in the PR's description ("Fresh-eyes review: fixed …, answered …").
 
 ## 5. Docs and hand-over
-- [ ] ROADMAP.md: step ticked `[x]` with what was actually built and what the user picked.
+- [ ] ROADMAP.md: step ticked `[x]` with what was actually built and what the user picked. Then move it to docs/roadmap-done.md under the same heading.
 - [ ] README.md: any feature a user sees, in plain words.
 - [ ] `.claude/status.md` current, a rule learnt in its `.claude/rules/` file, `.claude/CLAUDE.md` only if a command or hard rule changed; anything left unverified added to docs/known-gaps.md.
 - [ ] Summary to the user: what changed, what was verified and how, what was NOT verified (and why), the next step.
