@@ -492,10 +492,13 @@ Status: a first working version. What it does today:
   Premiere zip (as `name-edited.png`) show it.
 - **Inset clips (clips on top):** clips that play in a small box over the picture (picture-in-picture), each from
   where you put it for its own length, across rows. They lie on the timeline's pictures as thin strips, along the
-  top of a tile for a place high in the picture and along the bottom for one low; point at a strip (or tap it) and
-  they open upward, one line for each place, named ("Top left · small", "Placed by hand"). Add (on the slim Inset
+  top of a tile for a place high in the picture and along the bottom for one low; click a strip (or tap it) and
+  they open upward, one line for each place, named ("Top left · small", "Placed by hand"), with the playhead running
+  up through them; Esc, a click away or Close shuts them, and Pin keeps them open while you work. Closed, a "Now"
+  badge by the playhead picks a clip on show; pointing at a clip outlines its box on the preview. Add (on the slim Inset
   line under the voice-over, or in the open stack's corner) puts a new picture or clip, or reuses one (Reuse a file), at the
-  playhead; drag one to move it, its end to trim it; click it to pick a corner and a size (S, M, L), type a delay, open its Edit window (cut, speed, crop), or let it start over a clip running on. A dragged clip snaps to row starts, where a clip running on ends, the playhead and other insets (Alt drags freely); an inset waits for a clip running on under its row, as the row's own pictures do. It plays without
+  playhead, and a file dragged in from your computer lands on the line under the pointer; drag a clip along its line
+  or onto another one (its place changes), either end to trim it (no two clips overlap in one line); click it to pick a corner and a size (S, M, L), type a delay, open its Edit window (cut, speed, crop), or let it start over a clip running on. A dragged clip snaps to row starts, where a clip running on ends, the playhead and other insets (Alt drags freely); an inset waits for a clip running on under its row, as the row's own pictures do. It plays without
   its sound, and shows in the preview, the video and the Resolve / Premiere zip (on a track of its own).
 - **Insets together, anywhere:** inset clips in different places show at the same time (one top left, one bottom
   right), and clips one after another in the same place take turns there. In an inset's panel, the frame in small

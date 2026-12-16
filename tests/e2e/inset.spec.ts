@@ -28,13 +28,16 @@ test.beforeEach(({ page }) => page.addInitScript(() => localStorage.getItem('tim
 
 const timeline = (page: Page) => page.getByRole('region', { name: 'Timeline' });
 const script = (page: Page) => expect.poll(() => readFile(page, 'Inset/script.md'), { timeout: 15000 });
-// AS-26: the clips lie on the Pictures track as thin strips; pointing at one opens the stack upward, a line for each
-// place. Open it, then let the strip come to rest on its line (the second hover waits for it to hold still).
+// AS-26: the clips lie on the Pictures track as thin strips; a click on one (AS-29: never pointing alone) picks it and
+// opens the stack upward, a line for each place. Open it, let the strip come to rest on its line (the hover waits for
+// it to hold still), and click it again so nothing is picked, as the tests start from.
 const stack = (page: Page) => timeline(page).locator('[data-open]');
 async function opened(page: Page, clip: Locator) {
-  await clip.hover();
+  await clip.click();
   await expect(stack(page)).toHaveAttribute('data-open', 'true');
   await clip.hover();
+  await clip.click();
+  await expect(clip).toHaveAttribute('aria-pressed', 'false');
 }
 
 test('an inset clip shows on its track and over the preview; the panel moves it to a corner and sizes it (AS-22)', async ({ page }) => {
@@ -223,7 +226,7 @@ test('the inset clips lie on the Pictures track as strips, high places along the
   await expect(t.getByRole('button', { name: /^Row 1 · / })).toHaveAttribute('aria-pressed', 'true');
 });
 
-test('pointing at a strip opens the stack upward: a line for each place, the tiles holding still (AS-26)', async ({ page }) => {
+test('a click on a strip opens the stack upward: a line for each place, the tiles holding still (AS-26, AS-29)', async ({ page }) => {
   await setUp(page, '#/Inset', manyFiles);
   const t = timeline(page);
   const row = t.getByRole('button', { name: /^Row 1 · / });
@@ -345,4 +348,152 @@ test('a clip on top lasting past its row runs on, or stops at the row’s end, w
   await clip.focus();
   await page.keyboard.press('Shift+ArrowLeft');
   await script(page).toMatch(/inset assets\/face\.svg from 1 s for [\d.]+ s top left small\n/);
+});
+
+// AS-29 (Kiva's picks, 2026-12-16): editing the stack.
+test('the stack opens on a click only, and closes with Esc, a click away or Close; Pin keeps it open and is remembered (AS-29)', async ({ page }) => {
+  await setUp(page, '#/Inset', manyFiles);
+  const t = timeline(page), face = strip(page, 'face');
+  await face.hover();
+  await page.waitForTimeout(400); // time itself is tested: pointing alone never opens it
+  await expect(stack(page)).toHaveAttribute('data-open', 'false');
+  await expect(face).toHaveAttribute('title', /^face\.svg · 4 s · Top left · small: click to open$/);
+  await face.click();
+  await expect(stack(page)).toHaveAttribute('data-open', 'true');
+  await expect(face).toHaveAttribute('aria-pressed', 'true');
+  await page.keyboard.press('Escape');
+  await expect(stack(page)).toHaveAttribute('data-open', 'false');
+  await expect(face).toHaveAttribute('aria-pressed', 'false');
+  await face.click();
+  await expect(stack(page)).toHaveAttribute('data-open', 'true');
+  const ruler = await box(t.locator('.ruler'));
+  await page.mouse.click(ruler.x + 4, ruler.y - 60); // a click on the page outside
+  await expect(stack(page)).toHaveAttribute('data-open', 'false');
+  await face.click();
+  await t.getByRole('button', { name: 'Close the clips on top' }).click();
+  await expect(stack(page)).toHaveAttribute('data-open', 'false');
+  // Pinned, it stays open with nothing picked and the pointer gone.
+  await opened(page, face);
+  await t.getByRole('button', { name: 'Pin' }).click();
+  await expect(t.getByRole('button', { name: 'Pinned' })).toHaveAttribute('aria-pressed', 'true');
+  await page.mouse.move(ruler.x + 4, ruler.y - 40);
+  await page.waitForTimeout(400); // time itself is tested: past the quarter second it waits before closing
+  await expect(stack(page)).toHaveAttribute('data-open', 'true');
+  await page.reload();
+  await opened(page, strip(page, 'face'));
+  await expect(timeline(page).getByRole('button', { name: 'Pinned' })).toHaveAttribute('aria-pressed', 'true');
+});
+
+test('a clip dragged onto another line takes that place, sliding past a clip there; its ends trim and stop at the next clip (AS-29)', async ({ page }) => {
+  await setUp(page, '#/Inset', manyFiles);
+  const t = timeline(page);
+  await opened(page, strip(page, 'moon'));
+  // Lines from the bottom: moon's place (bottom left), map's (by hand), face's (top left).
+  const moon = await box(strip(page, 'moon')), face = await box(strip(page, 'face'));
+  expect(face.y).toBeLessThan(moon.y);
+  await page.mouse.move(moon.x + moon.width / 2, moon.y + moon.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(moon.x + moon.width / 2, face.y + face.height / 2, { steps: 6 });
+  // It lifts and follows the pointer; the dashed box lands after face, the room before face being too short.
+  await expect(t.locator('[data-landing]')).toBeVisible();
+  const landing = await box(t.locator('[data-landing]'));
+  expect(Math.abs(landing.y - face.y)).toBeLessThan(2);
+  expect(landing.x).toBeGreaterThanOrEqual(face.x + face.width - 2);
+  await page.mouse.up();
+  await script(page).toMatch(/inset assets\/moon\.svg from [\d.]+ s for 1\.5 s top left small/);
+  expect(await readFile(page, 'Inset/script.md')).not.toContain('moon.svg for 1.5 s bottom left small');
+
+  // The left end of face, dragged right with Alt (no snapping): it starts later and ends where it did. The stack is
+  // still open: moon is picked.
+  await strip(page, 'face').hover();
+  const f = await box(strip(page, 'face'));
+  await page.keyboard.down('Alt');
+  await page.mouse.move(f.x + 3, f.y + f.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(f.x + 3 + f.width / 4, f.y + f.height / 2, { steps: 5 });
+  await page.mouse.up();
+  await page.keyboard.up('Alt');
+  await script(page).toMatch(/inset assets\/face\.svg from (?!1 s)[\d.]+ s for (?!4 s)[\d.]+ s top left small/);
+  const [, from, len] = (await readFile(page, 'Inset/script.md')).match(/inset assets\/face\.svg from ([\d.]+) s for ([\d.]+) s/)!;
+  expect(Number(from) + Number(len)).toBeCloseTo(5, 0);
+  expect(Number(from)).toBeGreaterThan(1.5);
+
+  // face's right end, dragged far right, stops at the next clip in its line: moon, moved right after it just now. Its
+  // left end, dragged far left, stops at the line's start (nothing before it there).
+  const trim = async (x: number, by: number) => {
+    const f = await box(strip(page, 'face'));
+    await page.keyboard.down('Alt');
+    await page.mouse.move(x === 0 ? f.x + 3 : f.x + f.width - 3, f.y + f.height / 2);
+    await page.mouse.down();
+    await page.mouse.move((x === 0 ? f.x + 3 : f.x + f.width - 3) + by, f.y + f.height / 2, { steps: 5 });
+    await page.mouse.up();
+    await page.keyboard.up('Alt');
+  };
+  await trim(1, 400);
+  const grown = await box(strip(page, 'face')), next = await box(strip(page, 'moon'));
+  expect(Math.abs(grown.y - next.y)).toBeLessThan(2); // one line
+  expect(grown.x + grown.width).toBeLessThanOrEqual(next.x + 2);
+  await trim(0, -2000);
+  await script(page).toMatch(/inset assets\/face\.svg for 5 s top left small/);
+  // The keys keep to the line too: Shift+→ can't grow face into moon, → can't move it there.
+  await strip(page, 'face').focus();
+  await page.keyboard.press('Shift+ArrowRight');
+  await page.keyboard.press('ArrowRight');
+  await page.waitForTimeout(500); // time itself is tested: nothing is written
+  expect(await readFile(page, 'Inset/script.md')).toMatch(/inset assets\/face\.svg for 5 s top left small/);
+});
+
+test('a press on a closed strip that slips a few pixels only opens it, never moves it (AS-29 review)', async ({ page }) => {
+  await setUp(page, '#/Inset', manyFiles);
+  const s = await box(strip(page, 'moon'));
+  await page.mouse.move(s.x + s.width / 2, s.y + s.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(s.x + s.width / 2 + 30, s.y - 60, { steps: 4 });
+  await page.mouse.up();
+  await expect(stack(page)).toHaveAttribute('data-open', 'true');
+  await page.waitForTimeout(500); // time itself is tested: nothing is written
+  expect(await readFile(page, 'Inset/script.md')).toContain('inset assets/moon.svg for 1.5 s bottom left small');
+});
+
+test('the Now badge by the playhead picks a clip on show; pointing at a clip outlines its box on the preview (AS-29)', async ({ page }) => {
+  await setUp(page, '#/Inset', manyFiles);
+  const t = timeline(page);
+  const face = await box(strip(page, 'face'));
+  const ruler = await box(t.locator('.ruler'));
+  await page.mouse.click(face.x + 6, ruler.y + ruler.height / 2); // just after 1 s: moon, map and face on show
+  const now = t.getByRole('group', { name: 'Clips on top now' });
+  await expect(now.getByRole('button')).toHaveCount(3);
+  await expect(now.getByRole('button').first()).toHaveAccessibleName('Pick face.svg'); // the top line's, in front
+  await strip(page, 'map').hover();
+  await expect(page.locator('.screen [data-outline="on"]')).toBeVisible();
+  await strip(page, 'star').hover(); // from 2 s: not on show now
+  await expect(page.locator('.screen [data-outline="away"]')).toBeVisible();
+  await now.getByRole('button', { name: 'Pick moon.svg' }).click();
+  await expect(strip(page, 'moon')).toHaveAttribute('aria-pressed', 'true');
+  await expect(stack(page)).toHaveAttribute('data-open', 'true');
+  await expect(now).toHaveCount(0); // only while closed
+  await expect(t.locator('.tracks > .head')).toHaveClass(/over/); // the playhead runs up through the open stack
+});
+
+test('a file dragged in from the computer opens the stack and lands on the line under the pointer (AS-29)', async ({ page }) => {
+  await setUp(page, '#/Inset', manyFiles);
+  const t = timeline(page);
+  const tile = await box(t.getByRole('button', { name: /^Row 1 · / }));
+  const dataTransfer = await page.evaluateHandle((svg) => {
+    const d = new DataTransfer();
+    d.items.add(new File([svg], 'sky.svg', { type: 'image/svg+xml' }));
+    return d;
+  }, svg('#87ceeb'));
+  const target = stack(page);
+  await target.dispatchEvent('dragenter', { dataTransfer, clientX: tile.x + 20, clientY: tile.y + 40 });
+  await expect(stack(page)).toHaveAttribute('data-open', 'true');
+  await strip(page, 'face').hover({ trial: true }); // let the lines come to rest
+  await page.waitForTimeout(300); // time itself is tested: the room grows over 0.18 s
+  const face = await box(strip(page, 'face'));
+  const at = { dataTransfer, clientX: face.x + face.width + 30, clientY: face.y + face.height / 2 };
+  await target.dispatchEvent('dragover', at);
+  await expect(t.locator('[data-landing]')).toBeVisible();
+  await target.dispatchEvent('drop', at);
+  await script(page).toMatch(/inset assets\/sky\.svg from [\d.]+ s top left small/);
+  await script(page).toContain('- assets/sky.svg (timeline)');
 });

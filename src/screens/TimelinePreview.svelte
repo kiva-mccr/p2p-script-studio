@@ -15,7 +15,7 @@
   import type { ClipEdit } from '../lib/clipedit';
   import type { InsetNow } from '../lib/onscreen';
   import { insetBox } from '../lib/collage';
-  import { isVideo } from '../lib/timeline';
+  import { isVideo, type InsetClip } from '../lib/timeline';
   import { playback } from '../lib/speed.svelte';
   import MediaPlayer from './MediaPlayer.svelte';
 
@@ -23,10 +23,11 @@
   // of the tracks; above the folded drawer's right end; or big (⤢), floating over the script, moved by its bar and
   // resized by its corner, where it was left kept in this browser (one box for wide, one for upright).
   let {
-    insets = [], paths, edits = {}, at, ats, next = null, urls, card, placeholder, tag, said = null, title = null, time, total, on, onPlay, upright, docked, drawer, end, big = $bindable(), onClose,
+    insets = [], pointed = null, paths, edits = {}, at, ats, next = null, urls, card, placeholder, tag, said = null, title = null, time, total, on, onPlay, upright, docked, drawer, end, big = $bindable(), onClose,
   }: {
     paths: string[]; urls: Record<string, string>;
     insets?: InsetNow[]; // AS-22, AS-25: the inset clips of the moment, bottom to top, each in its box over the picture, muted
+    pointed?: InsetClip | null; // AS-29: the clip on top pointed at in the tracks: its box outlined, dashed if not on show now
     edits?: Record<string, ClipEdit | null>; // each video's edit (AS-5)
     at?: number; // seconds into the shot, for a video: it shows that moment and plays only while `on` (SB-25)
     ats?: number[]; // each picture's own seconds, in a collage whose pictures take turns (AS-12)
@@ -121,6 +122,11 @@
         </div>
       {/if}
     {/each}
+    {#if pointed}
+      {@const b = insetBox(pointed.corner, pointed.size, pointed.box)}
+      {@const here = insets.some((i) => i.clip.id === pointed.id && i.clip.n === pointed.n)}
+      <span class="outline" class:away={!here} data-outline={here ? 'on' : 'away'} style:left="{b.x * 100}%" style:top="{b.y * 100}%" style:width="{b.w * 100}%" style:height="{b.h * 100}%"></span>
+    {/if}
     <span class="tag">{tag}</span>
     <!-- SB-23 / SB-26: the row's words, the on-screen text at the top and the dialogue at the foot. Script words, so
          covered by Feedback (data-hide). -->
@@ -154,6 +160,9 @@
   .pcard.ph { background: repeating-linear-gradient(135deg, var(--ink-2) 0 10px, var(--ink-2) 10px 20px); }
   /* AS-22: the inset box, over the picture and under the tag and words; the picture fits inside it on black. */
   .inset { position: absolute; box-sizing: border-box; border: 2px solid var(--white); background: var(--black); overflow: hidden; display: flex; pointer-events: none; }
+  /* AS-29: the pointed clip's box, over the pictures; dashed when it isn't on show at this moment. */
+  .outline { position: absolute; box-sizing: border-box; border: 3px solid var(--accent); box-shadow: 0 0 0 2px var(--white); pointer-events: none; }
+  .outline.away { border-style: dashed; }
   .inset :global(video), .inset img { width: 100%; height: 100%; object-fit: contain; }
   .tag { position: absolute; left: 8px; top: 8px; padding: 2px 6px; border-radius: var(--radius-s); background: var(--black-a60); color: var(--white); font-size: var(--text-xs); }
   /* SB-23: the caption, in the picture's lower part; at most three lines. Before the word being said is white, it is

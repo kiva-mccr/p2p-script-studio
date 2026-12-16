@@ -2,7 +2,9 @@
 
 The storyboard timeline's preview while playing (#226, board 85): the picture of the moment (`PreviewShot.svelte`),
 its label, the time, ⤢ and ✕, and the text over it (SB-23 / SB-26: `said`, the dialogue's words with one lit, at the
-foot; `title`, the on-screen text, at the top; either or both). Its own file so Timeline.svelte doesn't grow.
+foot; `title`, the on-screen text, at the top; either or both). Its own file so Timeline.svelte doesn't grow. AS-29:
+`pointed`, the clip on top pointed at in the tracks (InsetStack.svelte), has its box outlined over the picture, solid
+when it is on show now and dashed when not (`data-outline` "on" / "away"; tests/e2e/inset.spec.ts).
 
 - **Used by:** `screens/Timeline.svelte` (the `preview` snippet). **Tests:** `tests/e2e/timeline.spec.ts`; the box's
   maths `tests/unit/floatbox.test.ts`.

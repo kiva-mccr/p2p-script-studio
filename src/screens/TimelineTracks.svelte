@@ -17,7 +17,7 @@
   import type { Row } from '../lib/script';
   import { sense } from '../lib/sense';
   import { clock } from '../lib/time';
-  import { changeChoices, changeInset, readChoices, clipBars, clipEnds, dropInset, editedClip, insetEdit, isVideo, withInsetEdit, paceWarning, placeInset, secs, type Clip, type InsetChange, type InsetClip, type Lane, type Pacing, type TimeBlock } from '../lib/timeline';
+  import { changeChoices, changeInset, readChoices, clipBars, clipEnds, dropInset, editedClip, insetEdit, isVideo, withInsetEdit, paceWarning, placeInset, secs, type Clip, type Inset, type InsetChange, type InsetClip, type Lane, type Pacing, type TimeBlock } from '../lib/timeline';
   import { addAsset, assetFile } from '../lib/folder';
   import EditClip from './EditClip.svelte';
   import type { ClipEdit } from '../lib/clipedit';
@@ -46,11 +46,11 @@
   // the Timeline's) and the picked block's panel. The Timeline keeps what must outlive folding (zoom, the scroll, the
   // pictures and waveforms) and passes it in. `fit` sets the zoom the first time the tracks show (issue #243); the wheel zooms through `zoomBy` (lib/wheelzoom.md).
   let { insets, laid, byId, numbers, span, widen, zoom, zoomBy, fit, small, waves, dir, root, here, voice, player, canPlay, upright, head, scroll, docked,
-    selected = $bindable(), pacing = $bindable(), readOnly, onTimeline, onFiles, onRemoveAfter, onShow, onComment, onStill, onPlayFrom, onNotice }: {
+    selected = $bindable(), pacing = $bindable(), pointed = $bindable(null), readOnly, onTimeline, onFiles, onRemoveAfter, onShow, onComment, onStill, onPlayFrom, onNotice }: {
     insets: InsetClip[]; laid: { blocks: TimeBlock[]; lanes: Lane[] }; byId: Map<string, Row>; numbers: Map<string, number>; span: number; widen: number; zoom: number; zoomBy: (f: number) => boolean;
     fit: (node: HTMLElement) => { destroy: () => void } | void; small: Record<string, string>; waves: Record<string, number[]>; dir: FileSystemDirectoryHandle; root?: FileSystemDirectoryHandle; here: string;
     voice: VoiceOver; player: Player; canPlay: boolean; upright: boolean; head: Playhead; scroll: TracksScroll; docked: Snippet;
-    selected: string; pacing: { id: string; seconds: number } | null; readOnly: boolean; onTimeline: (id: string, line: string) => void; onFiles: (id: string, files: string[], line?: string) => void;
+    selected: string; pacing: { id: string; seconds: number } | null; pointed?: InsetClip | null; readOnly: boolean; onTimeline: (id: string, line: string) => void; onFiles: (id: string, files: string[], line?: string) => void;
     onRemoveAfter: (id: string) => void; onShow?: (id: string) => void; onComment?: (row: string) => void; onStill: (seconds: number) => void;
     onPlayFrom: (id: string) => void; onNotice: (message: string) => void;
   } = $props();
@@ -91,8 +91,10 @@
   const insetRow = (c: InsetClip) => byId.get(c.id);
   // Never past the script's end, where it would show for no time and leave no bar to pick.
   const ending = $derived(laid.blocks.reduce((t, b) => Math.max(t, b.start + b.seconds), 0));
-  function moveInset(c: InsetClip, start: number) {
-    const changes = placeInset(laid.blocks, byId, c, Math.min(start, Math.max(0, ending - 0.5)));
+  // `change`: what else changes with it (AS-29): its place (dragged onto another line), or its length (its left end
+  // trimmed, so its start moves and its end stays).
+  function moveInset(c: InsetClip, start: number, change: Partial<Inset> = {}) {
+    const changes = placeInset(laid.blocks, byId, { ...c, ...change }, Math.min(start, Math.max(0, ending - 0.5)));
     if (!changes.length) return onNotice('That row already shows this file as one of its pictures.');
     apply(changes);
     const to = changes.at(-1);
@@ -113,21 +115,22 @@
     insetPicked = '';
   }
   // A file chosen for the inset track: copied into the script's folder (a phone's HEIC as a JPEG), then placed where
-  // the playhead is, on the row under it.
-  async function addInset(picked: File) {
+  // the playhead is, on the row under it; or (AS-29) dropped on the clips on top: where it was let go, in that line's place.
+  async function addInset(picked: File, at?: number, place?: InsetPlace | null) {
     try {
       const { file, said } = await usable(picked);
       if (said) onNotice(said);
-      putInset(await addAsset(dir, file));
+      putInset(await addAsset(dir, file), at, place ?? undefined);
     } catch (e) {
       onNotice(problem("The file couldn't be copied into the script's folder.", 'adding a clip to the inset track', e));
     }
   }
   // A Files line (a new file, or one from Reuse a file: Kiva, 2026-12-14) put on the inset track at the playhead.
-  function putInset(added: string) {
+  type InsetPlace = Pick<Inset, 'corner' | 'size' | 'box'>;
+  function putInset(added: string, at = head.now ? head.headTime : 0, place: InsetPlace = { corner: 'bottom right', size: 'medium' }) {
     const line = markTimelineOnly(added);
     const path = shownFiles([line])[0].ref.target;
-    const changes = placeInset(laid.blocks, byId, { path, from: 0, for: null, corner: 'bottom right', size: 'medium', id: '', n: -1 }, head.now ? head.headTime : 0, line);
+    const changes = placeInset(laid.blocks, byId, { path, from: 0, for: null, ...place, id: '', n: -1 }, Math.min(at, Math.max(0, ending - 0.5)), line);
     if (!changes.length) onNotice('That row already shows this file as one of its pictures.');
     apply(changes);
   }
@@ -246,7 +249,7 @@
             {/each}
           </div>
           <!-- AS-26: the inset clips lie on the Pictures track and open upward into a line for each place (InsetStack.svelte). -->
-          <InsetStack {insets} {pct} {pxPer} {small} {readOnly} {snaps} bind:picked={insetPicked} bind:open={stackOpen} onMove={moveInset} onTrim={trimInset} onDrop={dropIt} onAdd={addInset} onReuse={() => (reusing = !!root)} onShow={(c) => onShow?.(c.id)}>
+          <InsetStack {insets} {pct} {pxPer} {small} {readOnly} {snaps} at={head.now ? head.headTime : null} end={ending} bind:picked={insetPicked} bind:open={stackOpen} bind:pointed onPlace={moveInset} onTrim={trimInset} onDropFile={addInset} onDrop={dropIt} onAdd={addInset} onReuse={() => (reusing = !!root)} onShow={(c) => onShow?.(c.id)}>
           <div class="lane blocks">
             {#each laid.blocks as b (b.id)}
               {@const row = b.kind === 'row' ? byId.get(b.id) : undefined}
@@ -290,7 +293,7 @@
           </div>
           </InsetStack>
           {#if head.now}
-            <span class="head" aria-hidden="true" style:left="{pct(head.headTime)}%"></span>
+            <span class="head" class:over={stackOpen} aria-hidden="true" style:left="{pct(head.headTime)}%"></span>
             <button class="grip" class:held={head.drag !== null} style:left="{pct(head.headTime)}%" aria-label="Playhead at {clock(head.headTime)}: drag to play from somewhere else"
               title="Drag to play from somewhere else" onpointerdown={head.grab} onpointermove={head.move} onpointerup={head.drop} onpointercancel={head.drop} onkeydown={head.nudge}></button>
           {/if}
@@ -342,9 +345,9 @@
       {#if readOnly}
         <!-- In Review, only the tracks. Playing or not, the panel stays (SB-25). -->
       {:else if pickedInset}
-        <InsetPanel clip={pickedInset} number={numbers.get(pickedInset.id) ?? 0} {upright} still={small[pickedInset.path]} onSet={(corner, size) => setInset(pickedInset, { corner, size, box: undefined })} onBox={(box) => setInset(pickedInset, { box })}
+        <div data-stack-keeps><InsetPanel clip={pickedInset} number={numbers.get(pickedInset.id) ?? 0} {upright} still={small[pickedInset.path]} onSet={(corner, size) => setInset(pickedInset, { corner, size, box: undefined })} onBox={(box) => setInset(pickedInset, { box })}
           onFree={() => setInset(pickedInset, { for: null })} onEdit={() => editInset(pickedInset)}
-          onDelay={(from) => setInset(pickedInset, { from })} onOver={(over) => setInset(pickedInset, { over })} onStops={(stops) => setInset(pickedInset, { stops })} onShow={() => onShow?.(pickedInset.id)} onDrop={() => dropIt(pickedInset)} />
+          onDelay={(from) => setInset(pickedInset, { from })} onOver={(over) => setInset(pickedInset, { over })} onStops={(stops) => setInset(pickedInset, { stops })} onShow={() => onShow?.(pickedInset.id)} onDrop={() => dropIt(pickedInset)} /></div>
       {:else if block}
         <TimelinePanel {block} {byId} {numbers} {dir} {voice} {canPlay} {picture} {upright} bind:selected {onTimeline} {onFiles} {onRemoveAfter} {onStill} {onPlayFrom} {onNotice} />
       {/if}
@@ -400,6 +403,9 @@
   .step { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 22px; padding: 0; border: 1px solid var(--line-strong); border-radius: var(--radius-s); background: var(--white); color: var(--ink-2); }
   .step:disabled { opacity: 0.4; }
   .head { position: absolute; top: 7px; bottom: 0; width: 2px; margin-left: -1px; background: var(--flag-mark); pointer-events: none; z-index: 2; }
+  /* AS-29 (Kiva, 2026-12-16: "the play head extend from the regular timeline up into the inset timeline all as one"):
+     one line from the ruler down through the open stack's lines and the clips on them. */
+  .head.over { z-index: 6; }
   /* The playhead's dot (#207): in the ruler's top band, above its times; the button round it is far bigger than the
      dot, so it's easy to catch. */
   .grip { position: absolute; top: -4px; z-index: 3; width: 32px; height: 26px; margin-left: -16px; padding: 0; border: 0; border-radius: var(--radius-m); background: none; cursor: grab; touch-action: none; }
