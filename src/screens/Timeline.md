@@ -117,3 +117,4 @@ a waveform (a dashed "no take" bar for read time). A click picks a block: its ro
   folded. `.sum` itself stays the script's own length, as the ruler, Play's clock and the exports do. Tests:
   `tests/e2e/speed.spec.ts`.
 - Step 7 (AS-30d): the boxes on the preview (`grabs`, lib/grabs.ts) and the one with handles (`grabbed`): a clip on top's place key, kept while its panel is open, or `place:<n>` for the picked collage row's place, let go when another block is picked. The file is at its 400-line ceiling: new preview logic goes in lib/grabs.ts.
+- Use as (AS-31a, Kiva 2026-12-16, lib/swap.ts): `swapClip` is the one place that writes a swap (`swapIn`, then `onFiles` once: one Undo step) and picks the clip where it went: its strip on top, or the row's panel; `swapsFor` gives every menu its ways (none in Review).

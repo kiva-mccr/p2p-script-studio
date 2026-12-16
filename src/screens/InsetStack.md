@@ -91,3 +91,4 @@ Its header is `StackHead.svelte`, the Now badge `NowBadge.svelte`, and the tiles
   start. The tracks keep it before the script's end: a clip starting past it would show for no time and leave no strip.
 - The strips' sizes follow the Pictures track's 92 px height (`LANE`, TimelineTracks' `.lane.blocks`): change both.
 - Step 5: snaps with the timeline's one rule (lib/snaps.md): `NEAR_PX`, Alt exact, a dashed blue guide.
+- Use as (AS-31a, Kiva 2026-12-16, lib/swap.ts): a strip's right-click lists its "Use as: …" ways (`waysOf`, `onSwap`), the same list as its panel's Use as.

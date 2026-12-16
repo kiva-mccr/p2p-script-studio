@@ -516,6 +516,11 @@ Status: a first working version. What it does today:
   margin, thirds, the middle and each other, with a yellow line; hold Alt to place exactly. Fit its turn fills the gap
   until the next clip in its place, across rows, unless the clip stops at its row's end (with no next clip, it
   ends with its row).
+- **Use as:** swap a clip between the row's pictures and the clips on top without adding it again. Use as on a clip on
+  top's panel, or on a row's pictures line, or "Use as: …" on a right-click of the clip (its strip, its picture in the
+  row's panel or the Order line, its box on the preview): its own place in the collage, joined to a place (it plays
+  in turn there), or a clip on top (from its turn, for its turn, stopping at the row's end; or the whole place as one
+  line). It stays where it showed on screen, and the other places keep theirs. One Ctrl+Z undoes it.
 - **Playback speed:** the timeline bar's View button opens a Speed slider that stops at 0.25×, 0.5×, 0.75×, 1×, 1.25×, 1.5×, 2×, 3×
   and 4×; double-click the value to type any speed from 0.25 to 4. Everything that plays follows it: takes (the
   voice keeps its pitch), rows with no take, the lit words, the playhead and the preview's video clips. Away from 1×, a small

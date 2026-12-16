@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { swapActs, type SwapTo, type Way } from '../lib/swap';
   import { untrack, type Snippet } from 'svelte';
   import NowBadge from './NowBadge.svelte';
   import StackHead from './StackHead.svelte';
@@ -16,12 +17,12 @@
   // meanwhile); `pointed`: the place the preview outlines; `layers`: the script's, front first, changed by `onLayers`.
   type Place = Pick<Inset, 'corner' | 'size' | 'box'>;
   let { insets, layers = [], pickedLine = $bindable(''), pct, pxPer, small, readOnly, picked = $bindable(), open = $bindable(false), pointed = $bindable(null), snaps = [], at = null, end, children,
-    onPlace, onTrim, onDrop, onAdd, onReuse, onShow, onDropFile, onLayers }: {
+    onPlace, onTrim, onDrop, onAdd, onReuse, onShow, onDropFile, onLayers, waysOf = () => [], onSwap = () => {} }: {
     insets: InsetClip[]; layers?: string[]; pct: (seconds: number) => number; pxPer: number; small: Record<string, string>; readOnly: boolean; picked: string; open?: boolean;
     pointed?: Outline | null; pickedLine?: string; snaps?: number[]; at?: number | null; end: number; children: Snippet; onLayers: (keys: string[]) => void;
     onPlace: (clip: InsetClip, start: number, change: Partial<Inset>) => void; onTrim: (clip: InsetClip, seconds: number) => void; onDrop: (clip: InsetClip) => void;
     onAdd: (file: File) => void; onReuse: () => void; onShow: (clip: InsetClip) => void; onDropFile: (file: File, start: number, place: Place | null) => void;
-  } = $props();
+    waysOf?: (clip: InsetClip) => Way[]; onSwap?: (clip: InsetClip, to: SwapTo) => void; } = $props(); // Use as (lib/swap.ts) on a right-click
 
   const keyOf = (c: InsetClip) => `${c.id}/${c.n}`;
   // The clip under the pointer, by key: every change makes the clips again, and one taken off never sends a
@@ -269,7 +270,6 @@
 
   // The "Now at the playhead" badge (NowBadge.svelte): while closed; a click on a chip picks it (and opens the stack).
   const now = $derived(at === null || isOpen ? [] : showingAt(insets, at, layers));
-
   // The room grows above the track, so the tiles must not move under the pointer: where the drawer is at its full
   // height (it scrolls) or rests at the page's end, the scroll is moved by as much as the room grows or shrinks, a
   // frame at a time while it animates. Measured from the moment `open` changes (a pointer's or a key's doing), never
@@ -325,7 +325,7 @@
             !readOnly && !!c.for && { name: 'Back to its own length', run: () => onTrim(c, 0) },
             !readOnly && lineOf(c) < stack.lines.length - 1 && { name: 'Its line further in front', run: () => shift(placeKey(c), 1) },
             !readOnly && lineOf(c) > 0 && { name: 'Its line further back', run: () => shift(placeKey(c), -1) },
-            '-' as const,
+            '-' as const, ...(readOnly ? [] : [...swapActs(waysOf(c), (to) => onSwap(c, to)), '-' as const]),
             !readOnly && { name: 'Remove', run: () => { onDrop(c); picked = ''; }, danger: true },
           ])}>
           {#if !readOnly}

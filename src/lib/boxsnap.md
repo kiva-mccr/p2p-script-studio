@@ -15,3 +15,4 @@ box that can be grabbed there (screens/PreviewBoxes.svelte).
   within `NEAR` (1.5 %). Never seconds: the timeline's snapping is lib/snaps.ts, kept apart.
 - A size snap that lands on a round size draws guides along the edges that moved; one onto a line draws that line.
 - Alt (`exact`) never snaps.
+- `acts` (AS-31a): a box's right-click list, given by Timeline.svelte (its clip's Use as ways).

@@ -10,6 +10,8 @@
   import type { ClipEdit } from '../lib/clipedit';
   import { boxOf, placeOf, sameBox, spotBox, spotOf, SPOTS } from '../lib/spots';
   import { freeBox, placeKey, secs, type Inset, type InsetClip } from '../lib/timeline';
+  import type { SwapTo, Way } from '../lib/swap';
+  import UseAs from './UseAs.svelte';
 
   // AS-22: the picked clip on top's panel, under the tracks where a block's panel shows. Its cut, speed and crop are its
   // Files line's, in its own Edit window (Edit…). Its delay (`from`) is typed here, and by default it waits for a clip
@@ -17,10 +19,11 @@
   // stops (`onStops`). Step 7 (Kiva's go 2026-12-16, panel arrangement B): three fixed columns, Where (a spot of nine,
   // or Custom, and H, V), Size (PlaceSize) and Timing (step 4's ClipTiming); its box is dragged on the big preview.
   // See InsetPanel.md.
-  let { clip, number, edit = null, raw, onTiming, onPlace, onFree, onEdit, onDelay, onOver, onStops, onShow, onDrop }: {
+  let { clip, number, edit = null, raw, onTiming, onPlace, onFree, onEdit, onDelay, onOver, onStops, onShow, onDrop, ways = [], onSwap = () => {} }: {
     clip: InsetClip; number: number; edit?: ClipEdit | null; raw?: number; onTiming: ComponentProps<typeof ClipTiming>['onTiming'];
     onPlace: (place: Pick<Inset, 'corner' | 'size' | 'box'>) => void; onFree: () => void; onEdit: () => void;
     onDelay: (from: number) => void; onOver: (over: boolean) => void; onStops: (stops: boolean) => void; onShow: () => void; onDrop: () => void;
+    ways?: Way[]; onSwap?: (to: SwapTo) => void; // Use as (lib/swap.ts): into its row's pictures
   } = $props();
 
   const box = $derived(boxOf(clip));
@@ -50,6 +53,7 @@
     <label class="muted wait"><input type="checkbox" checked={!clip.over} onchange={(e) => onOver(!e.currentTarget.checked)} /> a clip running on ends</label>
     {#if clip.for && !edit?.fit}<button class="link small-text" onclick={onFree}>Back to its own length</button>{/if}
     <span class="grow"></span>
+    <UseAs what={clip.path.split('/').at(-1) ?? ''} {ways} {onSwap} />
     <button class="plain" onclick={onEdit}><Icon of={IcPencil} size={14} /> Edit…</button>
     <button class="plain" onclick={onShow}>Show its row</button>
     <button class="plain" title="Remove" aria-label="Remove" onclick={onDrop}><Icon of={IcX} size={14} /></button>
