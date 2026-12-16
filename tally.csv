@@ -139,3 +139,4 @@ date,commit,pr,files,lines,functions,tokens_k,sensors,title
 2026-12-16,53ab19e,794,433,39898,7111,920,101,"AS-26 way A: inset clips stacked on the main clip, opening upward"
 2026-12-16,2f3a475,799,434,39938,7113,921,101,"AS-27: a clip on top runs on or stops, like a row's clip (unification step 1)"
 2026-12-16,56903f1,801,435,40046,7150,924,101,"AS-28: cut a sequence at a time, beside cutting on a word (unification step 2)"
+2026-12-16,541c734,802,435,40053,7151,925,101,"A row's Add in Write is the Add dropdown (AS-19)"
