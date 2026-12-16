@@ -3691,6 +3691,10 @@ Found by a code audit (2026-12-12, PRs 666 to 697 read against their notes; noth
   stack's lines pushed them back. Now the drawer keeps one height in Write (a hint holds the panel's place, which
   never shrinks while open), the clips on top grow it upward by just their lines, and they close only on Esc, Close, a
   row's tile or a press outside the timeline; Pin went (lib/keepat.ts, screens/InsetStack.md).
+- [x] **KP-56** Done 2026-12-16 (issue #826, the user's Feedback in Edge at 2124 × 1015: "the scroll wheel is in the
+  middle of the document"): Export > Print / PDF's page preview is shrunk with CSS `zoom`, and the app's own scroll
+  bar for its rows was placed at the zoom's share of the way across, so it sat mid-page; a drag on it also ran off
+  the mouse. lib/glide.ts now divides screen pixels by the track's `currentCSSZoom` (`glide.spec`).
 - [x] **KP-44** Done 2026-12-14 (the user's report: the timeline's View "gets longer on cuts and flickers back"; their
   pick A): "Loading videos for smooth playing" showed while any clip was being copied into memory, and a copy from this
   computer takes about 13 ms, so at each cut it flashed in beside View for a frame and View, zoom and Fold jumped left
