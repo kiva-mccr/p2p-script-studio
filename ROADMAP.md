@@ -3936,7 +3936,9 @@ KP-47 to KP-51 in Known problems.
   (issue #778, after finding why they were written).
 - [ ] **RF-1** Write and Review take turns: the tab for the wrong step is locked, a click points at the step's
   button, and a Quick fix way in (issue #782). Mock-up https://claude.ai/artifact/Vns17jX9rXaM8H7kEFYwRG (pick A).
-- [ ] **WK-2** The wiki page's tools take less room (issue #776). Mock-ups of options first.
+- [x] **WK-2** Done 2026-12-16: the wiki page's tools take less room (issue #776; the user's pick B, mock-up
+  https://claude.ai/artifact/R7agc9hYTQtae97RNFznUu). One Add dropdown by the page's title (Choose a file…, Reuse a
+  file…, Build a calculator…), and Versions in the line under the title; the row of four buttons is gone.
 - [ ] **TA-1** Template shot sketches (SVG) that come with the app, for quick previs (issue #246).
 - [ ] **BD-1** Storyboard view (the user, 2026-12-16): every row a pane in a big grid, left to right, top to bottom,
   like an animation storyboard.

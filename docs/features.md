@@ -422,7 +422,7 @@ Status: a first working version. What it does today:
   runs in a locked box: no folder, no internet. A calculator's picture can go into the files: its own Download
   button, or Take a picture on its caption, shows "It made chart.png" with Save to the script's files or Save to the
   wiki's files; when that name is there already, Replace it (a new file that the rows or pages show instead; the old
-  one is kept) or Keep both. Build a calculator… on a page gives a brief to paste into an assistant and a starter
+  one is kept) or Keep both. A page's Add (by its title) chooses a file, reuses one, or builds a calculator: Build a calculator… gives a brief to paste into an assistant and a starter
   file. Each page and source lists the scripts and rows citing it; a row
   points at a page by citing it, and the card's "Open in the wiki" goes there. No History for every save: "Save as a
   major version" keeps one, and Versions can bring it back. The asset browser shows the wiki's files first. Never in
