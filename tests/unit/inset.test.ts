@@ -3,9 +3,9 @@
 import { describe, expect, it } from 'vitest';
 import { insetBox } from '../../src/lib/collage';
 import { EDIT, plan } from '../../src/lib/editxml';
-import { insetAt } from '../../src/lib/onscreen';
+import { insetsAt } from '../../src/lib/onscreen';
 import { parseScript, rows } from '../../src/lib/script';
-import { changeInset, dropInset, insetEdit, insetsOf, isVideo, layout, picks, placeInset, readChoices, snapTo, withInsetEdit, writeChoices } from '../../src/lib/timeline';
+import { changeInset, dropInset, freeBox, insetEdit, insetsOf, isVideo, layout, picks, placeInset, placeKey, placeOrder, readChoices, snapTo, withInsetEdit, writeChoices, writeInset } from '../../src/lib/timeline';
 import { NO_EDIT } from '../../src/lib/clipedit';
 import { itemAt } from '../../src/lib/video';
 
@@ -56,9 +56,9 @@ describe('the inset track (AS-22)', () => {
       ['assets/face.png', 5, 2, 'bottom right', 'medium'],
     ]);
     // Where they overlap, the later one is on show; the earlier comes back after it, as far in as it has played.
-    expect(insetAt(all, byId, 5.5)?.clip.path).toBe('assets/face.png');
-    expect(insetAt(all, byId, 3)?.at).toBeCloseTo(1.5);
-    expect(insetAt(all, byId, 1)).toBeNull();
+    expect(insetsAt(all, byId, 5.5).at(-1)?.clip.path).toBe('assets/face.png');
+    expect(insetsAt(all, byId, 3)[0]?.at).toBeCloseTo(1.5);
+    expect(insetsAt(all, byId, 1)).toEqual([]);
   });
 
   it('ends a clip at the script’s end', () => {
@@ -78,20 +78,45 @@ describe('the inset track (AS-22)', () => {
     expect(insetBox('top left', 'small')).toEqual({ x: 0.04, y: 0.04, w: 0.24, h: 0.24 });
   });
 
-  it('exports the inset track on top, showing what the preview shows every quarter second', () => {
+  it('exports an inset track for each place on top, showing what the preview shows every quarter second', () => {
     const laid = layout(script, len, clip);
     const byId = new Map(rows(script).map((r) => [r.id, r]));
     const p = plan(script, laid, { ...EDIT, stacked: false, markers: false, captions: false }, undefined, clip);
-    expect(p.video.at(-1)).toBe(p.insets);
+    expect(p.video.slice(-2)).toEqual(p.insets);
     const all = insetsOf(laid.blocks, byId, clip, laid.total);
     for (let t = 0.1; t < laid.total; t += 0.25) {
-      const now = insetAt(all, byId, t);
-      const i = itemAt(p.insets, t);
-      const source = i >= 0 ? p.media.get(p.insets[i].name) : undefined;
-      const seen = source && 'path' in source ? { path: source.path, at: Math.round(((p.insets[i].into?.[0] ?? 0) + t - p.insets[i].start) * 100) / 100 } : null;
-      expect([t, seen]).toEqual([t, now && { path: now.clip.path, at: Math.round(now.at * 100) / 100 }]);
+      const now = insetsAt(all, byId, t).map((n) => ({ path: n.clip.path, at: Math.round(n.at * 100) / 100 }));
+      const seen = p.insets.flatMap((track) => {
+        const i = itemAt(track, t), source = i >= 0 ? p.media.get(track[i].name) : undefined;
+        return source && 'path' in source ? [{ path: source.path, at: Math.round(((track[i].into?.[0] ?? 0) + t - track[i].start) * 100) / 100 }] : [];
+      });
+      expect([t, seen]).toEqual([t, now]);
     }
-    expect(p.insets[0].box).toEqual(insetBox('top left', 'small'));
+    expect(p.insets[0][0].box).toEqual(insetBox('top left', 'small'));
+  });
+});
+
+describe('places for inset clips (AS-25)', () => {
+  const at = (line: string) => readChoices(line).insets[0];
+  it('reads and writes a place set by hand, kept inside the frame', () => {
+    const line = 'inset assets/a.mp4 from 1 s for 2 s at 12% 8% size 30% over run-on';
+    expect(at(line)).toMatchObject({ from: 1, for: 2, box: { x: 12, y: 8, w: 30 }, over: true });
+    expect(writeChoices(readChoices(line))).toBe(line);
+    expect(at('inset assets/a.mp4 at 90% 95% size 30%').box).toEqual({ x: 70, y: 70, w: 30 });
+    expect(freeBox(-4, 3.4, 2)).toEqual({ x: 0, y: 3, w: 5 });
+    expect(insetBox('bottom right', 'medium', { x: 10, y: 20, w: 50 })).toEqual({ x: 0.1, y: 0.2, w: 0.5, h: 0.5 });
+    // A corner and size are not written beside a place set by hand.
+    expect(writeInset({ ...at('inset assets/a.mp4 top left small'), box: { x: 1, y: 2, w: 30 } })).toBe('inset assets/a.mp4 at 1% 2% size 30%');
+  });
+  it('shows clips in different places together, and the later of two in one place', () => {
+    const laid = layout(script, len, clip);
+    const byId = new Map(rows(script).map((r) => [r.id, r]));
+    const all = insetsOf(laid.blocks, byId, clip, laid.total);
+    expect(placeOrder(all)).toEqual(['top left small', 'bottom right medium']);
+    expect(insetsAt(all, byId, 5.5).map((n) => n.clip.path)).toEqual(['assets/my presenter.mp4', 'assets/face.png']);
+    const same = all.map((c) => ({ ...c, corner: 'top left' as const, size: 'small' as const }));
+    expect(insetsAt(same, byId, 5.5).map((n) => n.clip.path)).toEqual(['assets/face.png']);
+    expect(placeKey({ corner: 'top left', size: 'small', box: { x: 1, y: 2, w: 30 } })).toBe('at 1% 2% size 30%');
   });
 });
 

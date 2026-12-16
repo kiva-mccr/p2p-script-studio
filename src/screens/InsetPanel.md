@@ -12,3 +12,4 @@ its row's Edit window.
 
 - It changes nothing itself: each button calls the tracks' handler, which writes the row's Timeline line.
 - Kiva (2026-12-14, before Wednesday's rework): the first line also holds the delay (`from`, a number box, applied on change, rounded to a tenth), the tick box "a clip running on ends" (unticked writes `over run-on`), Edit… (TimelineTracks opens `EditClip` on the clip's Files line: `insetEdit`, `withInsetEdit`), and Remove as an icon, so the panel gets no new line.
+- AS-25: the small frame (`PlaceFrame.svelte`) puts the clip anywhere (`onBox`); a corner or size button takes it back to a common place (the tracks clear `box`; a place set by hand keeps no size, so the corner comes back medium). "Placed by hand" shows while `box` is set.

@@ -39,6 +39,7 @@ type Choices = {
 };
 
 const SECONDS = '(\\d+(?:\\.\\d+)?) ?s';
+const PCT = '(\\d+(?:\\.\\d+)?)%';
 const HOLD = new RegExp(`^then hold ${SECONDS}$`, 'i');
 const PLACEHOLDER = new RegExp(`^then placeholder ${SECONDS}(?: "([^"]*)")?$`, 'i');
 const LASTS = new RegExp(`^lasts ${SECONDS}$`, 'i');
@@ -54,13 +55,26 @@ export type InsetSize = 'small' | 'medium' | 'large';
 // `over` (Kiva, 2026-12-14): by default an inset waits for a clip running on under its row from the row before
 // (SB-20), as the row's own pictures do, and `from` counts from where that clip ends; `over run-on` starts it from the
 // row's own start, over the running clip.
-export type Inset = { path: string; from: number; for: number | null; corner: Corner; size: InsetSize; over?: boolean };
+// `box` (AS-25, Kiva 2026-12-16: "common patterns but also custom placement"): a place set by hand instead of a
+// corner and size, in whole percents of the frame: its top left corner across and down, and its width (its height is
+// the same share of the frame's height, so it keeps the frame's shape). Written `at 12% 8% size 30%`.
+export type FreeBox = { x: number; y: number; w: number };
+export type Inset = { path: string; from: number; for: number | null; corner: Corner; size: InsetSize; box?: FreeBox; over?: boolean };
 export const CORNERS: Corner[] = ['top left', 'top right', 'bottom left', 'bottom right'];
-const INSET = new RegExp(`^inset ("[^"]+"|.+?)(?: from ${SECONDS})?(?: for ${SECONDS})?(?: (top left|top right|bottom left|bottom right))?(?: (small|medium|large))?( over run-on)?$`, 'i');
+const INSET = new RegExp(`^inset ("[^"]+"|.+?)(?: from ${SECONDS})?(?: for ${SECONDS})?(?: (top left|top right|bottom left|bottom right))?(?: (small|medium|large))?(?: at ${PCT} ${PCT} size ${PCT})?( over run-on)?$`, 'i');
+// A box set by hand kept inside the frame: 5% to 100% wide, never off an edge.
+export function freeBox(x: number, y: number, w: number): FreeBox {
+  const width = Math.min(100, Math.max(5, Math.round(w)));
+  const within = (n: number) => Math.min(100 - width, Math.max(0, Math.round(n)));
+  return { x: within(x), y: within(y), w: width };
+}
+// The place an inset plays in, as a word for it: clips with the same place take turns there (the later one shows),
+// clips in different places show together (AS-25).
+export const placeKey = (i: Pick<Inset, 'corner' | 'size' | 'box'>): string => (i.box ? `at ${i.box.x}% ${i.box.y}% size ${i.box.w}%` : `${i.corner} ${i.size}`);
 export function writeInset(i: Inset): string {
   // A path with a comma (common in Windows names) is quoted: the line's parts are split on commas outside quotes.
   const path = /[,"]/.test(i.path) ? `"${i.path.replace(/"/g, '”')}"` : i.path;
-  return [`inset ${path}`, i.from > 0.001 && `from ${round(i.from)} s`, i.for && `for ${round(i.for)} s`, i.corner !== 'bottom right' && i.corner, i.size !== 'medium' && i.size, i.over && 'over run-on']
+  return [`inset ${path}`, i.from > 0.001 && `from ${round(i.from)} s`, i.for && `for ${round(i.for)} s`, !i.box && i.corner !== 'bottom right' && i.corner, !i.box && i.size !== 'medium' && i.size, i.box && placeKey(i), i.over && 'over run-on']
     .filter(Boolean).join(' ');
 }
 
@@ -75,7 +89,7 @@ export function readChoices(line: string): Choices {
     else if ((m = part.match(/^clip (runs|waits|stops)$/i))) choices.clip = m[1].toLowerCase() as Clip;
     else if ((m = part.match(LASTS)) && Number(m[1]) > 0) choices.lasts = Number(m[1]);
     else if ((m = part.match(INSET))) choices.insets.push({ path: m[1].trim().replace(/^"(.*)"$/, '$1'), from: Number(m[2] ?? 0), for: m[3] && Number(m[3]) > 0 ? Number(m[3]) : null,
-      corner: (m[4]?.toLowerCase() ?? 'bottom right') as Corner, size: (m[5]?.toLowerCase() ?? 'medium') as InsetSize, ...(m[6] ? { over: true } : {}) });
+      corner: (m[4]?.toLowerCase() ?? 'bottom right') as Corner, size: (m[5]?.toLowerCase() ?? 'medium') as InsetSize, ...(m[6] ? { box: freeBox(Number(m[6]), Number(m[7]), Number(m[8])) } : {}), ...(m[9] ? { over: true } : {}) });
     else if ((m = part.match(HOLD))) choices.after = { kind: 'hold', seconds: Number(m[1]) };
     else if ((m = part.match(PLACEHOLDER))) choices.after = { kind: 'placeholder', seconds: Number(m[1]), label: m[2] ?? '' };
     else choices.rest.push(part);
@@ -584,7 +598,8 @@ export function clipEnds(blocks: TimeBlock[], clip: (path: string, id: string, s
 
 // AS-22: the inset track laid out: each inset clip from its row's start plus its `from`, for its `for` (or a video's
 // edited length, a picture `STILL`), ended at the script's end. A row left out (no length) shows none. In start order;
-// where two overlap, the later one is on show (`insetAt`, lib/onscreen.ts). `n`: its place in its row's line.
+// where two in one place overlap, the later one is on show; clips in different places show together (`insetsAt`,
+// lib/onscreen.ts). `n`: its place in its row's line.
 export type InsetClip = Inset & { id: string; n: number; start: number; seconds: number; video: boolean };
 // How long an inset waits after its row starts: the run-on covering the row (unless `over`).
 const waitFor = (b: TimeBlock, i: { over?: boolean }) => (i.over ? 0 : Math.min(b.covered?.seconds ?? 0, b.seconds));
@@ -603,6 +618,10 @@ export function insetsOf(blocks: TimeBlock[], byId: Map<string, Row>, clip: (pat
   return out.sort((a, b) => a.start - b.start);
 }
 
+// AS-25: the places the script's inset clips play in (`placeKey`), bottom to top: in the order each is first used.
+// The preview, the MP4 and Resolve / Premiere all stack them by this, so where two places overlap they agree.
+export const placeOrder = (insets: InsetClip[]): string[] => [...new Set(insets.map(placeKey))];
+
 // The script's insets as a row's Timeline line changes them: the `n`th of row `id`'s set to `to` (null removes it).
 export function changeInset(row: Row, n: number, to: Inset | null): string {
   return changeChoices(row, (c) => (c.insets = to ? c.insets.map((x, k) => (k === n ? to : x)) : c.insets.filter((_, k) => k !== n)));
@@ -618,7 +637,7 @@ export function placeInset(blocks: TimeBlock[], byId: Map<string, Row>, clip: In
   const at = rowsIn.findLast((b) => b.start <= start + 1e-6) ?? rowsIn[0];
   const to = at && byId.get(at.id);
   if (!to) return [];
-  const inset: Inset = { path: clip.path, from: Math.max(0, Math.round((start - at.start - waitFor(at, clip)) * 10) / 10), for: clip.for, corner: clip.corner, size: clip.size, ...(clip.over ? { over: true } : {}) };
+  const inset: Inset = { path: clip.path, from: Math.max(0, Math.round((start - at.start - waitFor(at, clip)) * 10) / 10), for: clip.for, corner: clip.corner, size: clip.size, ...(clip.box ? { box: clip.box } : {}), ...(clip.over ? { over: true } : {}) };
   const from = clip.n >= 0 ? byId.get(clip.id) : undefined;
   // A file the row already shows as a picture stays its picture (its Files line is the row's own, not the inset's).
   if (to.id !== from?.id && picks(to).includes(clip.path)) return [];

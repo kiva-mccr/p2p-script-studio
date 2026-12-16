@@ -3,7 +3,7 @@
 import { untrack } from 'svelte';
 import { dialogueShown, onScreenShown, type Caption } from './caption';
 import type { ClipEdit } from './clipedit';
-import { editsOf, insetAt, shotOf, type OnScreen } from './onscreen';
+import { editsOf, insetsAt, shotOf, type OnScreen } from './onscreen';
 import type { Row } from './script';
 import { editOf } from './shown';
 import { spokenTimes } from './spoken';
@@ -28,18 +28,18 @@ export class PreviewHost {
     const { now, into } = this.#at;
     return now ? this.#shotOf(now, into) : { paths: [], card: '', tag: '' };
   });
-  // AS-22: the inset clip of the moment (lib/onscreen.ts `insetAt`), and how far into it the playhead is.
-  readonly inset = $derived.by(() => {
+  // AS-22, AS-25: the inset clips of the moment, one for each place in use (lib/onscreen.ts `insetsAt`), and how far
+  // into each the playhead is.
+  readonly insets = $derived.by(() => {
     const { now, into, insets, byId } = this.#at;
-    return now && insets.length ? insetAt(insets, byId, now.start + into) : null;
+    return now && insets.length ? insetsAt(insets, byId, now.start + into) : [];
   });
-  // The inset video on show and the next to start after the playhead, as one key: not a new list every frame.
+  // The inset videos on show and the next to start after the playhead, as one key: not a new list every frame.
   #insetSoon = $derived.by(() => {
     const { now, into, insets } = this.#at;
     const t = now ? now.start + into : 0;
-    const on = this.inset?.clip.path;
     const next = insets.find((c) => c.start > t && c.video)?.path;
-    return [on, next].filter((p): p is string => !!p && isVideo(p)).join('\n');
+    return [...this.insets.map((i) => i.clip.path), next].filter((p): p is string => !!p && isVideo(p)).join('\n');
   });
   // Only a change of what's shown (or of its edit) gives the preview new pictures, not every tick of the clock.
   #showingKey = $derived(this.#describe(this.onScreen));

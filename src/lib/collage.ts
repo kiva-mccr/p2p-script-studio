@@ -1,5 +1,5 @@
 import { readFileRef } from './script';
-import type { Corner, InsetSize } from './timeline';
+import type { Corner, FreeBox, InsetSize } from './timeline';
 
 // Where each of a collage's pictures goes (Kiva, 2026-12-08): four make a 2×2 grid in reading order (top left, top
 // right, bottom left, bottom right), wide or upright; other counts sit side by side in a wide frame and one above the
@@ -16,7 +16,9 @@ export function collageBoxes(count: number, upright: boolean): Box[] {
 // Resolve / Premiere all place it by this.
 const INSET_WIDTH: Record<InsetSize, number> = { small: 0.24, medium: 0.34, large: 0.44 };
 const INSET_EDGE = 0.04;
-export function insetBox(corner: Corner, size: InsetSize): Box {
+// A box set by hand (`free`, AS-25) is used as it is, in whole percents of the frame.
+export function insetBox(corner: Corner, size: InsetSize, free?: FreeBox): Box {
+  if (free) return { x: free.x / 100, y: free.y / 100, w: free.w / 100, h: free.w / 100 };
   const w = INSET_WIDTH[size];
   const x = corner.endsWith('left') ? INSET_EDGE : 1 - INSET_EDGE - w;
   const y = corner.startsWith('top') ? INSET_EDGE : 1 - INSET_EDGE - w;

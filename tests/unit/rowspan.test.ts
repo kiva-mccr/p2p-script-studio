@@ -105,7 +105,7 @@ describe('rowSpan', () => {
       const [one, two] = [laterBy(v, 1).text, laterBy(v, 2).text];
       for (const [a, b] of [[v.text, one], [one, v.text], [one, two], [v.text, v.text]]) agrees(a, b);
     }
-  });
+  }, 20_000); // 400 variants: about 3 s on GitHub, 6 s on a slow runner (PR 794 timed out twice at the default 5 s)
 });
 
 describe('comments placed through the stretch', () => {
