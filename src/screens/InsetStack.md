@@ -38,6 +38,12 @@ it off. Add (`InsetAdd.svelte`, "Add a clip on top") sits in the open stack's to
   alike, and its blue line (`data-snapped`) shows on the held clip's line. Arrow keys never snap.
 - A clip's key is `<row id>/<n>` (its row and its place in the row's line): moving it to another row gives it a new
   key, which the tracks pick again (it goes last in its new row).
+- Add (`InsetAdd`) stays on the page while the stack is closed, only hidden: its menu is drawn on `<body>` (Bits UI's
+  portal), so reaching it leaves the stack, and a file picker it opened hands the file back to its input after the
+  stack may have closed. Its `busy` (menu or picker up) keeps the stack open meanwhile (fresh-eyes review, 2026-12-16).
+- Keyboard focus anywhere in the stack keeps it open (Add reached with Shift+Tab too). A strip taken off or moved to
+  another row leaves the page without a focusout, so after each change of `insets` the focus is looked for again.
+  Strips are keyed `<row id>/<n>`: deleting one hands its element, and the focus, to the next in its row.
 - Read only (Review): the strips and the opening work (a tap opens it), nothing is picked or changed, no Add.
 - A drag under 4 px is a click (pick or unpick); the move or trim is written once, on letting go (a trim not snapped
   to a point is rounded to a tenth). A move is never snapped here: `placeInset` rounds it to a tenth from its row's

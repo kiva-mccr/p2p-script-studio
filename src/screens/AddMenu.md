@@ -11,6 +11,7 @@ part so other places can use it (an idea on ROADMAP.md, not built).
 
 - Bits UI's `DropdownMenu`, styled by src/menu.css (`act-menu`, `act-head`, `act`) as the right-click menu, so the
   two look alike. A way runs after the menu has closed (`tick`), so a box it opens or the file picker gets the focus.
+- `open` can be bound (InsetAdd's `busy`).
 - Esc closes only the menu, through a `keys` layer while it is open (lib/keys.md).
 - The button's name for a screen reader is the label and what it is for (`what`): "Add Drone shot (to find)".
 - Its actions are also in the item's right-click list (lib/acts.md): the menu is the button's, not a second list.

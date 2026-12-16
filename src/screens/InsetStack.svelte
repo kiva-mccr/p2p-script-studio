@@ -1,5 +1,5 @@
 <script lang="ts">
-  import type { Snippet } from 'svelte';
+  import { untrack, type Snippet } from 'svelte';
   import InsetAdd from './InsetAdd.svelte';
   import { acts } from '../lib/acts';
   import { stackOf } from '../lib/insetstack';
@@ -94,10 +94,10 @@
   // Open while: the pointer came onto a strip and has not left the stack (the lines and the Pictures track) for a
   // quarter of a second; a strip has the keyboard's focus; a clip is held or picked. Leaving only starts the timer, so
   // the way up from a strip's rest place to its line never closes it.
-  let shown = $state(false), focused = $state(false);
+  let shown = $state(false), focused = $state(false), adding = $state(false);
   let leaving: ReturnType<typeof setTimeout> | undefined;
   const CLOSE_MS = 250;
-  const isOpen = $derived(insets.length > 0 && (shown || focused || !!held || insets.some((c) => keyOf(c) === picked)));
+  const isOpen = $derived(insets.length > 0 && (shown || focused || adding || !!held || insets.some((c) => keyOf(c) === picked)));
   $effect(() => { open = isOpen; });
   $effect(() => () => clearTimeout(leaving));
   const enter = () => clearTimeout(leaving);
@@ -105,8 +105,16 @@
     clearTimeout(leaving);
     leaving = setTimeout(() => (shown = false), CLOSE_MS);
   }
-  const focusIn = (e: FocusEvent) => (focused = (e.target as HTMLElement).matches('.clip:focus-visible'));
-  const focusOut = (e: FocusEvent) => { if (!(e.relatedTarget as HTMLElement | null)?.matches?.('.clip')) focused = false; };
+  // Keyboard focus anywhere in the stack (a strip, or Add reached with Shift+Tab) keeps it open; a mouse click's focus
+  // doesn't count. A strip taken off or moved to another row leaves the page without a focusout, so after every change
+  // the focus is looked for again.
+  let box = $state<HTMLElement>();
+  const focusIn = (e: FocusEvent) => (focused = (e.target as HTMLElement).matches(':focus-visible'));
+  const focusOut = (e: FocusEvent) => { if (!box?.contains(e.relatedTarget as Node | null)) focused = false; };
+  $effect(() => {
+    void insets;
+    if (untrack(() => focused) && !box?.contains(document.activeElement)) focused = false;
+  });
 
   // The room grows above the track, so the tiles must not move under the pointer: where the drawer is at its full
   // height (it scrolls) or rests at the page's end, the scroll is moved by as much as the room grows or shrinks, a
@@ -140,14 +148,19 @@
 </script>
 
 <!-- svelte-ignore a11y_no_static_element_interactions -->
-<div class="stack" class:open={isOpen} data-open={isOpen} onpointerenter={enter} onpointerleave={leave} onfocusin={focusIn} onfocusout={focusOut}>
+<div class="stack" bind:this={box} class:open={isOpen} data-open={isOpen} onpointerenter={enter} onpointerleave={leave} onfocusin={focusIn} onfocusout={focusOut}>
   <div class="room" style:height="{isOpen ? room : 0}px" role="group" aria-label="Clips on top">
     {#if isOpen}
       {#each stack.lines as l, i (l.key)}
-        <div class="line" style:top="{room + lineTop(i)}px"><span class="place">{l.words}</span>
-          {#if i === stack.lines.length - 1 && !readOnly}<span class="add"><InsetAdd what="a clip on top" {onAdd} {onReuse} /></span>{/if}
-        </div>
+        <div class="line" style:top="{room + lineTop(i)}px"><span class="place">{l.words}</span></div>
       {/each}
+    {/if}
+    <!-- Add stays on the page while the stack is closed (hidden): its menu is drawn on <body>, and the file it asks for
+         comes back to its hidden input after the stack may have closed. -->
+    {#if !readOnly && insets.length}
+      <div class="line addline" class:hidden={!isOpen} style:top="{room + lineTop(Math.max(0, stack.lines.length - 1))}px">
+        <span class="add"><InsetAdd what="a clip on top" {onAdd} {onReuse} bind:busy={adding} /></span>
+      </div>
     {/if}
   </div>
   <div class="pics" bind:this={pics}>
@@ -163,7 +176,7 @@
             { name: 'Show its row', run: () => onShow(c) },
             !readOnly && !!c.for && { name: 'Back to its own length', run: () => onTrim(c, 0) },
             '-' as const,
-            !readOnly && { name: 'Remove from the inset track', run: () => { onDrop(c); picked = ''; }, danger: true },
+            !readOnly && { name: 'Remove', run: () => { onDrop(c); picked = ''; }, danger: true },
           ])}>
           {#if small[c.path]}<img src={small[c.path]} alt="" />{:else}<span class="dot"></span>{/if}
           <span class="label"><span data-hide>{name}</span> <small>{secs(isHeld(c) && land ? land.seconds : c.seconds)}</small></span>
@@ -185,7 +198,9 @@
   .room { position: relative; overflow: hidden; transition: height 0.18s ease; }
   .line { position: absolute; left: 0; right: 0; height: 24px; display: flex; align-items: center; border-radius: var(--radius-m); background: var(--surface); }
   .place { position: sticky; left: 0; padding: 0 8px; font-size: var(--text-xs); color: var(--muted); white-space: nowrap; }
-  .add { position: sticky; right: 0; margin-left: auto; z-index: 6; display: inline-flex; padding: 0 2px; background: var(--surface); }
+  .addline { background: none; pointer-events: none; }
+  .addline.hidden { visibility: hidden; }
+  .add { pointer-events: auto; position: sticky; right: 0; margin-left: auto; z-index: 6; display: inline-flex; padding: 0 2px; background: var(--surface); }
   .pics { position: relative; }
   /* The strips' layer: no box of its own, so a click on a tile still picks its row; only the strips take clicks. */
   .layer { position: absolute; left: 0; right: 0; top: 0; height: 0; z-index: 5; }

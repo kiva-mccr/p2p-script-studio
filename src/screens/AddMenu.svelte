@@ -11,8 +11,8 @@
 
   export type Way = { name: string; icon: Component; run: () => void };
   // `small`: a lower button, for a tight place (the timeline's inset track, AS-22).
-  let { label, icon: Icon, head, ways, what, small = false }: { label: string; icon: Component; head: string; ways: Way[]; what: string; small?: boolean } = $props();
-  let open = $state(false);
+  // `open` can be bound, for a place that must stay while its menu is up (InsetAdd's `busy`).
+  let { label, icon: Icon, head, ways, what, small = false, open = $bindable(false) }: { label: string; icon: Component; head: string; ways: Way[]; what: string; small?: boolean; open?: boolean } = $props();
 
   // The way runs once the menu has gone, so a box it opens (a link's) or the file picker takes the focus itself.
   async function choose(way: Way) {

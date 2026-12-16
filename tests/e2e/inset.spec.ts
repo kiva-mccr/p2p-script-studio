@@ -296,3 +296,30 @@ test('a strip given the keyboard focus opens the stack; in Review the strips ope
   await page.mouse.up();
   expect(await readFile(page, 'Inset/script.md')).toContain('inset assets/face.svg from 1 s for 4 s top left small');
 });
+
+test('Add in the open stack keeps it open until the chosen file is in (AS-26 review)', async ({ page }) => {
+  await setUp(page, '#/Inset', manyFiles);
+  const t = timeline(page);
+  await opened(page, strip(page, 'face'));
+  await t.getByRole('button', { name: 'Add a clip on top' }).click();
+  // The menu is drawn outside the stack: going to it leaves the stack, which must not close it under the pointer.
+  const chooser = page.waitForEvent('filechooser');
+  await page.getByRole('menuitem', { name: 'Choose a file…' }).hover();
+  await page.waitForTimeout(400); // time itself is tested: past the quarter second the stack waits before closing
+  await page.getByRole('menuitem', { name: 'Choose a file…' }).click();
+  await page.waitForTimeout(400); // time itself is tested: the stack may close while the picker is up, its input must stay
+  await (await chooser).setFiles({ name: 'sky.svg', mimeType: 'image/svg+xml', buffer: Buffer.from(svg('#87ceeb')) });
+  await script(page).toContain('inset assets/sky.svg');
+});
+
+test('a focused strip taken off with Delete lets the stack close (AS-26 review)', async ({ page }) => {
+  await setUp(page, '#/Inset', manyFiles);
+  // map is its row's last clip on top, so its strip leaves the page (the others keep theirs).
+  await strip(page, 'map').focus();
+  await page.keyboard.press('Shift+Tab');
+  await page.keyboard.press('Tab');
+  await expect(stack(page)).toHaveAttribute('data-open', 'true');
+  await page.keyboard.press('Delete');
+  await expect(strip(page, 'map')).toHaveCount(0);
+  await expect(stack(page)).toHaveAttribute('data-open', 'false');
+});
