@@ -53,5 +53,9 @@ placeholder, its seconds and words (`AfterEditor.svelte`) and ✕ Remove. Split 
   each other through two `$effect`s, each writing only the other inside `untrack`: picking a chip picks its place, a
   place picked elsewhere picks its first picture. `chosen` falls back to the place's first picture when `pickPath`
   is another row's.
+- The line's picked chip is `chosen` itself (a function binding), so the line and the bar never disagree after another
+  row is picked; In the timeline makes the picture shown in the bar the picked one before it toggles.
 - A sequence is one place in the line: a move there changes only the Files order (never `same place`, which would
-  join them all when Collage is switched on), and a split turns Collage on with the two places.
+  join them all when Collage is switched on), but a new last picture sets `clip stops` (`reorder`, as swap.ts does).
+  A split turns Collage on with the two places, drops the cuts (they were the whole sequence's and would land on
+  other pictures) and pins a wordless row's length.

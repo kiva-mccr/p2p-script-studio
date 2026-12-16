@@ -84,7 +84,22 @@
     if (readChoices(row.timeline).collage) return link(row, path);
     const all = linePlaces[0] ?? [], i = all.indexOf(path);
     if (i < 1) return;
-    onTimeline(row.id, changeChoices(row, (c) => ((c.collage = true), (c.same = sameAfter(c.same, [all.slice(0, i), all.slice(i)])))));
+    onTimeline(row.id, changeChoices(row, (c) => {
+      c.collage = true;
+      c.same = sameAfter(c.same, [all.slice(0, i), all.slice(i)]);
+      // The cuts were the whole sequence's: kept, they would land on other pictures of the place that still turns.
+      c.cuts = [];
+      c.at = undefined;
+      // A row with no words takes its length from its pictures: it keeps the length it had (as a swap does).
+      if (block.kind === 'row' && !block.take && !row.dialogue.trim() && !row.onScreen.trim() && c.lasts === null) c.lasts = Math.round(block.seconds * 10) / 10;
+    }));
+  }
+  // A sequence reordered: only its Files order. `clip runs` / `waits` is the last picture's, so another last picture
+  // doesn't take it over (as lib/swap.ts and lib/addas.ts do).
+  function reorder(row: Row, order: string[]) {
+    const files = orderPictures(row.files, order), c = readChoices(row.timeline);
+    if (c.clip === 'stops' || order.at(-1) === linePlaces.flat().at(-1)) return onFiles(row.id, files);
+    onFiles(row.id, files, changeChoices({ ...row, files }, (x) => (x.clip = 'stops')));
   }
 
   // Where a row's cut times come from (SB-8): heard in its take, or estimated from the line.
@@ -266,9 +281,9 @@
       {/if}
     </div>
     {#if files.length}
-      <PictureLine places={linePlaces} out={leftOut} many={c.collage && linePlaces.length > 1} {picture} bind:pick={pickPath} bind:lit
+      <PictureLine places={linePlaces} out={leftOut} many={c.collage && linePlaces.length > 1} {picture} bind:pick={() => chosen, (v) => (pickPath = v)} bind:lit
         actsOf={(path) => swapActs(waysOf(path), (to) => onSwap(path, to))} onSplit={(path) => split(selRow, path)} onJoin={(path) => link(selRow, path)}
-        onMove={(path, to) => (c.collage ? setPlaces(selRow, movePicture(linePlaces, path, to), linePlaces) : onFiles(selRow.id, orderPictures(selRow.files, movePicture(linePlaces, path, to).flat())))}
+        onMove={(path, to) => (c.collage ? setPlaces(selRow, movePicture(linePlaces, path, to), linePlaces) : reorder(selRow, movePicture(linePlaces, path, to).flat()))}
         onInto={(path, i) => onSwap(path, { kind: 'join', place: i })} onOwn={(path) => onSwap(path, { kind: 'own' })} onAdd={() => picker?.click()} />
     {/if}
     <input type="file" accept="image/*,video/*" multiple hidden bind:this={picker} onchange={() => addPictures(selRow)} />
@@ -278,7 +293,7 @@
         {@const f = files.find((x) => x.path === chosen)}
         <span class="dot" style:--place={k < 0 ? 'var(--line-strong)' : placeColour(k)}></span>
         <span><span class="named" data-hide>{chosen.split("/").at(-1)}</span> <span class="muted">· {whatIs(chosen, k, c.collage)}{f?.timelineOnly ? ' · timeline only' : ''}</span></span>
-        <button class="shown" aria-pressed={k >= 0} onclick={() => toggle(selRow, chosen)}><Icon of={k >= 0 ? IcCheck : IcCircle} /> In the timeline</button>
+        <button class="shown" aria-pressed={k >= 0} onclick={() => ((pickPath = chosen), toggle(selRow, chosen))}><Icon of={k >= 0 ? IcCheck : IcCircle} /> In the timeline</button>
         <UseAs what={chosen.split('/').at(-1) ?? chosen} ways={k >= 0 ? waysOf(chosen) : []} onSwap={(to) => onSwap(chosen, to)} />
       {:else}
         <button class="add" onclick={() => picker?.click()}>+ Add a picture</button>

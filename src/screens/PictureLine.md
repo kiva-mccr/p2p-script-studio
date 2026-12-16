@@ -22,7 +22,8 @@ timeline follow the boxes, faded, then "Drop here: own place" and + Add.
   on anything here: app.css gives `.link` a 44 px min-height (AS-12b).
 - Carrying is Lift's (Lift.md): a chip is a `Draggable` and a `Droppable` (onto it: `movePicture`, the order); a box
   (`place:N`) and the own-place zone (`own`) are Droppables with `collisionPriority` 1 (Low), so a chip under the
-  pointer wins over the box it sits in. Into a box or onto own place goes through lib/swap.ts (`onInto`, `onOwn`).
+  pointer wins over the box it sits in. Into a box or onto own place goes through lib/swap.ts (`onInto`, `onOwn`); a picture already alone in its
+  place dropped on own place does nothing (a swap there would leave an empty place and lose its box).
 - A place never splits across lines: each box (with the join after it) is one flex item whose chips wrap inside it.
 - ← → move a focused chip one along the line; the focus goes with it.
 - The file names are the script's: `data-hide` (Feedback's Cover).

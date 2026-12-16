@@ -46,7 +46,8 @@
   };
   function put(path: string, target: string) {
     pick = path;
-    if (target === 'own') return onOwn(path);
+    // Already alone in its place: nothing to split out (a swap would leave an empty place and lose its box).
+    if (target === 'own') return void (places.find((g) => g.includes(path))?.length !== 1 && onOwn(path));
     if (target.startsWith('place:')) {
       const i = Number(target.slice(6));
       return void (!places[i]?.includes(path) && onInto(path, i));
