@@ -16,7 +16,8 @@ The whole of P2P Script Studio, part by part. The [README](../README.md) is the 
 - **Review:** comments and suggestions that writers accept or reject. The comments scroll on their own, with the new
   comment box and "Open · n" kept at the top, beside the script or under it. Click a card to go to its words in the
   script, or the highlighted words to go to their card. Comments, replies and reasons are typed the same way as the
-  plan (formatted as you type, the line you are on showing its Markdown) and shown formatted.
+  plan (formatted as you type, the line you are on showing its Markdown) and shown formatted. A suggestion that puts
+  back words an accepted one changed says so, with a link to it, and "Pick from before" lists the words' earlier wordings.
 - **Production:** print, teleprompter, Fountain, Final Draft and subtitle exports, plus captions for YouTube.
 
 Open it at **https://p2p-script-studio.kivamccr.xyz/** (Chrome or Edge on a desktop computer).

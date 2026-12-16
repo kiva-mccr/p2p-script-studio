@@ -1,5 +1,6 @@
 import { expect, test, type Page } from './base';
 import { readdirSync, readFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
 import { listFiles, readFile, readJsonFiles, setUp, writeFile } from './folder';
 import { lines } from './livebox';
 
@@ -211,6 +212,44 @@ test('suggest a change; accepting updates the script, and Undo puts it back', as
   await expect(card.getByRole('button', { name: 'Accept' })).toBeVisible();
   await expect(page.getByLabel('Dialogue, row 3')).toContainText('chloroplasts catch the light');
   await expect.poll(() => readFile(page, SCRIPT)).toBe(example);
+});
+
+test('a suggestion that puts back words an accepted one changed says so; Pick from before lists earlier wordings (CM-8)', async ({ page }) => {
+  const text = example;
+  const base = JSON.stringify({ v: 1, id: 'base0000', parents: [], who: 'Kiva', when: '2026-11-09T10:00:00Z', kind: 'edit', note: '', sha256: createHash('sha256').update(text).digest('hex'), text });
+  await openReview(page, { 'Episode 03/.studio/versions/20261109T100000Z_base0000.json': base });
+  await suggestOn(page, 'Dialogue, row 3', 'catch', 'absorb');
+  const card = page.getByRole('article', { name: 'Suggestion by Sam' });
+  await card.getByRole('button', { name: 'Accept' }).click();
+  await expect(page.getByLabel('Dialogue, row 3')).toContainText('chloroplasts absorb the light');
+  await expect.poll(async () => (await readJsonFiles(page, 'Episode 03/.studio/versions')).some((v) => v.text.includes('absorb the light'))).toBe(true);
+  // A new suggestion on the new words: putting "catch" back says so, however much is selected; other words don't.
+  await commentOn(page, 'Dialogue, row 3', 'chloroplasts absorb');
+  const form = newComment(page);
+  await form.getByRole('button', { name: 'Suggest a change' }).click();
+  const warn = form.getByRole('status').filter({ hasText: 'This puts back' });
+  await expect(warn).toHaveCount(0);
+  await form.getByLabel('Replace with').fill('chloroplasts take');
+  await expect(warn).toHaveCount(0);
+  await form.getByLabel('Replace with').fill('chloroplasts catch');
+  await expect(warn).toContainText('This puts back “catch”, which Sam’s suggestion of just now changed to “absorb” (accepted by Sam).');
+  // See it brings the earlier card into view and picks it; Add suggestion still works.
+  await warn.getByRole('button', { name: 'See it' }).click();
+  await expect(card).toBeInViewport();
+  // Pick from before: History's wordings of the selected words, the words now last; a pick fills the box.
+  await form.getByLabel('Replace with').fill('chloroplasts absorb');
+  await form.getByRole('button', { name: 'Pick from before' }).click();
+  const picks = form.getByRole('list', { name: 'Earlier wordings' }).getByRole('button');
+  await expect(picks).toHaveCount(2);
+  await expect(picks.nth(0)).toContainText('chloroplasts catch');
+  await expect(picks.nth(0)).toContainText('Kiva');
+  await expect(picks.nth(1)).toContainText('now');
+  await picks.nth(0).click();
+  await expect(form.getByLabel('Replace with')).toHaveValue('chloroplasts catch');
+  await expect(warn).toBeVisible();
+  await form.getByRole('button', { name: 'Add suggestion' }).click();
+  await expect(form).toHaveCount(0);
+  await expect(page.getByRole('article', { name: 'Suggestion by Sam' }).filter({ hasText: 'with “chloroplasts catch”' })).toBeVisible();
 });
 
 test('a suggestion can carry a reason, folded to one line on its card (#242)', async ({ page }) => {
