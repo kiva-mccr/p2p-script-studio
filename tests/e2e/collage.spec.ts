@@ -71,3 +71,44 @@ test('a collage layout saved for everyone; × deletes it and Undo brings it back
   await expect(mine).toBeVisible();
   await expect.poll(async () => (await readJsonFiles(page, '.studio/layouts')).length).toBe(3);
 });
+
+// Step 7 (AS-23, Kiva's picks 2026-12-16): the collage's places grabbed on the big preview: numbered and coloured,
+// pointing lights the same place in the panel, a click picks one and shows its handles, a drag moves it, a corner
+// sizes it from the opposite corner (snapping to a quarter, a yellow line showing it), and a click away lets it go.
+test('a collage’s places dragged, picked and sized on the big preview (step 7)', async ({ page }) => {
+  await setUp(page, '#/Episode%2003', files);
+  const t = timeline(page);
+  await t.getByRole('button', { name: /^Row 2 · / }).click();
+  await t.getByRole('button', { name: 'Make the preview big' }).click();
+  const places = t.getByRole('group', { name: 'The collage’s places' });
+  const screen = page.locator('.preview.big .screen');
+  const one = screen.locator('[data-grab="place:0"]'), two = screen.locator('[data-grab="place:1"]');
+  await expect(one).toHaveText('1 · icons-ingredients.svg');
+  await expect(two).toHaveText('2 · sun.svg');
+  await two.hover();
+  await expect(places.getByRole('button', { name: 'Place 2', exact: true })).toHaveClass(/lit/);
+  // A click without moving picks it: its tab in the panel, and its handles.
+  await two.click();
+  await expect(places.getByRole('button', { name: 'Place 2', exact: true })).toHaveAttribute('aria-pressed', 'true');
+  await expect(two.locator('[data-handle]')).toHaveCount(5);
+  const s = (await screen.boundingBox())!;
+  // Place 1 dragged right by 30% of the frame: set by hand, the others staying put.
+  const a = (await one.boundingBox())!;
+  await page.mouse.move(a.x + 20, a.y + a.height - 20);
+  await page.mouse.down();
+  await page.mouse.move(a.x + 20 + s.width * 0.3, a.y + a.height - 20, { steps: 5 });
+  await page.mouse.up();
+  await saved(page).toContain('"assets/icons-ingredients.svg" at 30% 25% size 50%');
+  // Place 2's top left corner pulled in: sized from its bottom right, snapping to a quarter of the frame.
+  await two.click();
+  const corner = (await two.locator('[data-handle="nw"]').boundingBox())!;
+  await page.mouse.move(corner.x + corner.width / 2, corner.y + corner.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(corner.x + corner.width / 2 + s.width * 0.24, corner.y + corner.height / 2 + s.height * 0.24, { steps: 5 });
+  await expect(screen.locator('.guide')).not.toHaveCount(0);
+  await page.mouse.up();
+  await saved(page).toContain('"assets/sun.svg" at 75% 50% size 25%');
+  // A click on the picture away from the boxes lets it go.
+  await page.mouse.click(s.x + s.width * 0.1, s.y + s.height * 0.1);
+  await expect(screen.locator('[data-handle]')).toHaveCount(0);
+});

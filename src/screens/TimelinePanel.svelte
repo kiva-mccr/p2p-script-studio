@@ -20,7 +20,8 @@
   import TimeCuts from './TimeCuts.svelte';
   import { frameCell, layoutsFor, movePicture, orderPictures, placeCells, sameAfter, swapPlaces, type Cell, type Layout } from '../lib/collage';
   import { savedLayouts, saveLayout, type Saved } from '../lib/layouts';
-  import { freeBox, type FreeBox } from '../lib/timeline';
+  import { placeByHand } from '../lib/places';
+  import { freeBox } from '../lib/timeline';
   import type { Offer } from '../lib/undo.svelte';
   import { who } from '../lib/who.svelte';
 
@@ -31,9 +32,9 @@
   // for the collage's arrange box.
   // root: the picked folder, where saved collage layouts are kept for everyone (step 3). onUndo: a saved layout deleted.
   // snaps: the timeline's snapping points (step 5, lib/snaps.ts), seconds from the script's start, for a cut at a time.
-  let { block, byId, numbers, dir, root, snaps = [], voice, canPlay, picture, upright = false, selected = $bindable(), onTimeline, onFiles, onRemoveAfter, onStill, onPlayFrom, onNotice, onUndo }: {
+  let { block, byId, numbers, dir, root, snaps = [], voice, canPlay, picture, upright = false, selected = $bindable(), picked = $bindable(0), lit = $bindable(-1), onTimeline, onFiles, onRemoveAfter, onStill, onPlayFrom, onNotice, onUndo }: {
     block: TimeBlock; byId: Map<string, Row>; numbers: Map<string, number>; dir: FileSystemDirectoryHandle; root?: FileSystemDirectoryHandle; snaps?: number[]; voice: VoiceOver; canPlay: boolean;
-    picture: Snippet<[string]>; upright?: boolean; selected: string; onTimeline: (id: string, line: string) => void; onFiles: (id: string, files: string[], line?: string) => void;
+    picture: Snippet<[string]>; upright?: boolean; selected: string; picked?: number; lit?: number; onTimeline: (id: string, line: string) => void; onFiles: (id: string, files: string[], line?: string) => void;
     onRemoveAfter: (id: string) => void; onStill: (seconds: number) => void; onPlayFrom: (id: string) => void; onNotice: (message: string) => void;
     onUndo?: (offer: Offer) => void;
   } = $props();
@@ -124,7 +125,6 @@
   }
 
   // Step 3 (Kiva's go 2026-12-16): a collage's layout, a place set by hand, and the folder's saved layouts.
-  let picked = $state(0), lit = $state(-1);
   let saved = $state<Saved[]>([]);
   let reading = 0; // only the newest read of the folder's layouts counts (a save and an Undo can overlap)
   function refresh() {
@@ -150,17 +150,6 @@
       if ('id' in l) places.forEach((p, i) => (boxes[p[0]] = freeBox(l.cells[i].x, l.cells[i].y, l.cells[i].w)));
       c.boxes = Object.keys(boxes).length ? boxes : undefined;
       c.layout = 'id' in l || l === layoutsFor(places.length, upright)[0] ? undefined : l.name.toLowerCase();
-    }));
-  }
-  // A place set by hand. Its layout is written out (or, past three places, every place's box), so the others stay put.
-  function place(row: Row, places: string[][], cells: Cell[], i: number, box: FreeBox) {
-    onTimeline(row.id, changeChoices(row, (c) => {
-      const own = layoutsFor(places.length, upright)[0];
-      if (!c.layout && own) c.layout = own.name.toLowerCase();
-      const boxes = { ...c.boxes };
-      if (!own) places.forEach((p, k) => { const f = frameCell(cells[k]); boxes[p[0]] ??= freeBox(f.x, f.y, f.w); });
-      boxes[places[i][0]] = box;
-      c.boxes = boxes;
     }));
   }
   async function keepLayout(name: string, cells: Cell[]) {
@@ -205,8 +194,8 @@
     if (picker) picker.value = '';
     try {
       let files = row.files;
-      for (const picked of chosen) {
-        const { file, said } = await usable(picked); // itself, or a JPEG for a phone's HEIC (lib/usable.md)
+      for (const one of chosen) {
+        const { file, said } = await usable(one); // itself, or a JPEG for a phone's HEIC (lib/usable.md)
         if (said) onNotice(said);
         files = withLine(files, markTimelineOnly(await addAsset(dir, file)));
       }
@@ -266,7 +255,7 @@
         {@const cells = placeCells(places.length, c.layout, hand, upright)}
         <CollagePlaces {places} {cells} {upright} {order} layouts={layoutsFor(places.length, upright)} saved={root ? saved.filter((l) => l.cells.length === places.length) : []}
           on={layoutOn(c, places, cells)} hand={hand.map(Boolean)} bind:picked bind:lit
-          onLayout={(l) => useLayout(selRow, places, l)} onPlace={(i, box) => place(selRow, places, cells, i, box)} onSwap={(a, b) => setPlaces(selRow, swapPlaces(places, a, b), places)}
+          onLayout={(l) => useLayout(selRow, places, l)} onPlace={(i, box) => onTimeline(selRow.id, placeByHand(selRow, places, cells, i, box, upright))} onSwap={(a, b) => setPlaces(selRow, swapPlaces(places, a, b), places)}
           onSave={(name) => keepLayout(name, cells.map(frameCell))} onForget={forget} />
       {:else}
         <div class="line">{@render order()}</div>

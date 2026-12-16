@@ -30,8 +30,10 @@
   import { playback, rateText } from '../lib/speed.svelte';
   import { keep, recall } from '../lib/remember';
   import { rows, type Row, type Script } from '../lib/script';
-  import { changeChoices, fitZoom, insetsOf, readChoices, layout, pictureFiles, placeKey, shapeOf, ZOOM_MAX, type FreeBox, type Shape, type TimeBlock } from '../lib/timeline';
+  import { fitZoom, insetsOf, layout, pictureFiles, placeKey, shapeOf, ZOOM_MAX, type FreeBox, type Shape, type TimeBlock } from '../lib/timeline';
   import type { Outline } from '../lib/insetstack';
+  import { placeByHand } from '../lib/places';
+  import { grabsOf, movePlace, pickedCollage } from '../lib/grabs';
   import { readLayers } from '../lib/layers';
   import { clipSeconds } from '../lib/cliplength.svelte';
   import type { Player } from '../lib/play.svelte';
@@ -186,21 +188,6 @@
   // AS-29: the clip on top under the pointer in the tracks; the preview outlines its box.
   let pointed = $state<Outline | null>(null);
   let pickedLine = $state(''); // the line picked in the stack: picked still once its place has moved
-  // AS-29b: a place set by hand moved on the preview: every clip in it, in whichever row, and its line in the layers.
-  function placeBox(key: string, box: FreeBox) {
-    const to = placeKey({ corner: 'bottom right', size: 'medium', box });
-    if (to === key) return;
-    const lines: [string, string][] = [];
-    for (const row of rows(script)) {
-      const { insets: mine } = readChoices(row.timeline);
-      // A box dropped exactly on another place would join the two lines: it stays where it was.
-      if (mine.some((i) => placeKey(i) === to) || layers.includes(to)) return;
-      if (mine.some((i) => placeKey(i) === key)) lines.push([row.id, changeChoices(row, (c) => (c.insets = c.insets.map((i) => (placeKey(i) === key ? { ...i, box } : i))))]);
-    }
-    onPlace(lines, layers.map((k) => (k === key ? to : k)));
-    if (pickedLine === key) pickedLine = to;
-  }
-
   // The pictures, as blob URLs from the script's folder, made while the timeline is open and freed after. Like the
   // previews (AP-39), only once it comes near the screen: opening a script doesn't wait on the timeline's work.
   let shown = $state(false);
@@ -249,6 +236,28 @@
   const host = new PreviewHost({ get blocks() { return laid.blocks; }, get byId() { return byId; }, get numbers() { return numbers; },
     get now() { return head.now; }, get into() { return head.into; }, get drag() { return head.drag; }, get voice() { return voice; },
     get caption() { return caption; }, get looked() { return looked; }, get insets() { return insets; }, get layers() { return layers; } });
+  // Step 7 (AS-23, Kiva's picks 2026-12-16): the boxes grabbed on the preview (lib/grabs.ts). The clip on top picked
+  // (`<row id>/<n>`) and the collage place picked and lit are the panels' (bound through TimelineTracks); `grabbed` is
+  // the box with handles: a clip on top's place key, or `place:<n>` for a place of the collage row picked.
+  let insetPicked = $state(''), place = $state(0), lit = $state(-1), grabbed = $state('');
+  // A clip on top picked (here or in the tracks) shows its handles; let go, they go; so do a place's on another pick.
+  $effect(() => {
+    const c = insets.find((x) => `${x.id}/${x.n}` === insetPicked);
+    untrack(() => { if (c) grabbed = placeKey(c); else if (!grabbed.startsWith('place:')) grabbed = ''; });
+  });
+  $effect(() => { void selected; untrack(() => grabbed.startsWith('place:') && (grabbed = '')); });
+  const collage = $derived(pickedCollage(byId.get(selected), laid.blocks.find((x) => x.id === selected), head.now?.id, upright));
+  const grabs = $derived(readOnly || player.on ? [] : grabsOf(collage, host.insets, pointed, lit));
+  const grab = (key: string, c = host.insets.find((n) => placeKey(n.clip) === key)?.clip) =>
+    void ((grabbed = key), key.startsWith('place:') ? (place = Number(key.slice(6))) : c && (insetPicked = `${c.id}/${c.n}`));
+  function moveGrab(key: string, box: FreeBox) {
+    const c = collage;
+    if (key.startsWith('place:')) return void (c && onTimeline(c.row.id, placeByHand(c.row, c.places, c.cells, Number(key.slice(6)), box, upright)));
+    const moved = movePlace(rows(script), layers, key, box);
+    if (moved === null) return onNotice('Another clip on top is already in that place: the box stays where it was.');
+    if (moved) { onPlace(moved.lines, moved.layers); if (pickedLine === key) pickedLine = moved.to; if (grabbed === key) grabbed = moved.to; }
+  }
+
   // The reversed clips two shots ahead start decoding now (lib/backwards.ts `early`); all closed as the script goes.
   $effect(() => {
     const list = host.backSoon, u = playUrls;
@@ -339,7 +348,7 @@
       <p class="empty help">The timeline fills in as rows get dialogue or a take.</p>
     {:else}
       <TimelineTracks {onUndo} {insets} {laid} {byId} {numbers} {span} {widen} {zoom} {zoomBy} {fit} {small} {waves} {dir} {root} {here} {voice} {player} {canPlay} {upright} {head} {scroll}
-        docked={dockedPreview} bind:selected bind:pacing bind:pointed bind:pickedLine {layers} {onLayers} {readOnly} {onTimeline} {onFiles} {onRemoveAfter} {onShow} {onComment} {onStill} {onPlayFrom} {onNotice} />
+        docked={dockedPreview} bind:selected bind:pacing bind:pointed bind:pickedLine bind:insetPicked bind:place bind:lit {layers} {onLayers} {readOnly} {onTimeline} {onFiles} {onRemoveAfter} {onShow} {onComment} {onStill} {onPlayFrom} {onNotice} />
     {/if}
   </div>
   {/if}
@@ -348,7 +357,7 @@
 <!-- The preview while playing (#226, board 85): docked in the open drawer, right of the tracks; folded, above the
      drawer's right end; big, floating where it was left. -->
 {#snippet preview(docked: boolean)}
-  <TimelinePreview insets={host.insets} {pointed} onBox={readOnly ? undefined : placeBox} paths={host.showing.paths} edits={host.showing.edits} boxes={host.showing.boxes} at={host.onScreen.at} ats={host.onScreen.ats} next={host.upcoming} urls={playUrls} card={host.showing.card} placeholder={head.now?.kind === 'placeholder'} tag={host.showing.tag} said={host.words} title={host.title}
+  <TimelinePreview insets={host.insets} {pointed} {grabs} {grabbed} onGrab={grab} onPlace={moveGrab} onHover={(key) => (lit = key.startsWith('place:') ? Number(key.slice(6)) : -1)} paths={host.showing.paths} edits={host.showing.edits} boxes={host.showing.boxes} at={host.onScreen.at} ats={host.onScreen.ats} next={host.upcoming} urls={playUrls} card={host.showing.card} placeholder={head.now?.kind === 'placeholder'} tag={host.showing.tag} said={host.words} title={host.title}
     time={head.headTime} total={player.started ? player.total : total} on={player.on} onPlay={() => player.playPause()} {upright} {docked} drawer={drawerH} end={() => section?.getBoundingClientRect().right ?? innerWidth} bind:big onClose={() => showPreview(false)} />
 {/snippet}
 

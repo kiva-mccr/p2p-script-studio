@@ -2,9 +2,11 @@
 
 A clip on top's timing (clip unification step 4, Kiva's pick 2026-12-16 15:49Z): Speed (its own length at a speed,
 from a list), Length (exactly the seconds typed: `for`, a video fitted to it with `fit row`) or Fit its turn (`fit turn`
-on its Files line: until the next clip in its place starts, else its row's end), with a short note of what it does.
+on its Files line: filling the gap until the next clip in its place starts, across rows while it runs on, at most to its
+row's end when it stops; Kiva 18:42Z, "choose ... based on other video editor behavior": fit to fill), with a short
+note of what it does (`turnBy`: where it ends, its row, the next clip or the script's end).
 
-- **Used by:** `screens/InsetPanel.svelte` (the Timing column once PR 4 lays the panel out in columns).
+- **Used by:** `screens/InsetPanel.svelte` (its Timing column).
   **Tests:** `tests/e2e/cliptiming.spec.ts`, `tests/unit/cliptiming.test.ts`.
 - **Tour:** none.
 

@@ -1997,9 +1997,18 @@ Fixes with no new look (UX-3, 5, 6, 8, 9) need no board.
       Alt is exact; a dashed blue guide shows the point.
     - [x] **AS-30c** (step 4) Speed | Length | Fit its turn for clips on top: Speed from a list (a picture has none),
       Length typed (`for`; a video sped to fit), Fit its turn (`(edit: fit turn)`: until the next clip in its place
-      starts, else its row's end), with a short note of what each does.
-    - [ ] **AS-30d** (step 7, AS-23) Clips on top and collage places dragged and sized on the big preview, with box
-      snapping and corner and centre handles; the clip-on-top panel in arrangement B.
+      starts, else its row's end), with a short note of what each does. Changed in AS-30d (Kiva 18:42Z, "choose for
+      me based on other video editor behavior"): Fit its turn fills the gap to the next clip in its place like an
+      editor's fit to fill, across rows while the clip runs on (the default), to the script's end when none follows;
+      with "Stops at the row's end" it ends there at most. A use with its own length keeps it.
+    - [x] **AS-30d** (step 7, AS-23) Clips on top and collage places dragged and sized on the big preview
+      (PreviewBoxes.svelte): a click picks (its panel opens) and shows four corner handles (sizing from the opposite
+      corner) and a middle dot (sizing around the middle); a click on the picture away lets go; box snapping to
+      ¼ ⅓ ½ ⅔ ¾ full, the edges, the 4% margin, thirds, the middle and other boxes, with a yellow line, Alt exact
+      (lib/boxsnap.ts). A collage place shows "1 · name" in its colour and lights in the panel. The clip-on-top panel
+      in arrangement B: Where (nine spots or Custom, H, V) | Size (S M L Full, marker, number) | Timing; the small
+      frame retired. Old words (`top left small`) are kept wherever a box is exactly one of them. Not built: the
+      keyboard on the preview's boxes (the panel's numbers do it), handles in the small docked preview are tiny.
     - [ ] **AS-30e** (step 6) The format word `place`; only rows changed get the new words.
 - [x] **UX-1** A voice-over take is gone in one click: the × beside it deletes the recording file at once, with no
   Undo (seen). The same × sits in "Outdated" on that line, where it only hides the label. Fix: Undo for a few

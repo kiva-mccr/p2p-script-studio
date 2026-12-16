@@ -2,27 +2,41 @@
   import IcX from '@lucide/svelte/icons/x';
   import IcPencil from '@lucide/svelte/icons/pencil';
   import Icon from './Icon.svelte';
-  import PlaceFrame from './PlaceFrame.svelte';
   import RunOn from './RunOn.svelte';
   import ClipTiming from './ClipTiming.svelte';
+  import PlaceSize from './PlaceSize.svelte';
   import type { ComponentProps } from 'svelte';
   import type { ClipEdit } from '../lib/clipedit';
-  import { CORNERS, secs, type Corner, type FreeBox, type InsetClip, type InsetSize } from '../lib/timeline';
+  import { boxOf, placeOf, sameBox, spotBox, spotOf, SPOTS } from '../lib/spots';
+  import { freeBox, placeKey, secs, type Inset, type InsetClip } from '../lib/timeline';
 
-  // AS-22: the picked inset clip's panel, under the tracks where a block's panel shows (Kiva's picks, 2026-12-14: one
-  // of four corners and small, medium or large now; dragging it anywhere later). Its cut, speed and crop are its Files
-  // line's, in its row's Edit window: "Show its row" goes there.
-  // Kiva (2026-12-14): Edit… opens the clip's own Edit window; its delay (`from`) is typed here, and by default it
-  // waits for a clip running on under its row (the toggle sets `over`).
-  // AS-25 (Kiva, 2026-12-16): the corners and sizes are the common places; the small frame (PlaceFrame) puts it anywhere.
-  // Unification step 1 (Kiva's go, 2026-12-16): a clip lasting past its row has the row clip's choice, in its words:
-  // run on under the next rows (the default) or stop at the row's end (`onStops`).
-  // Step 4 (Kiva's go 2026-12-16): its timing, Speed | Length | Fit its turn (ClipTiming), from its Files line's `edit`.
-  let { clip, number, upright = false, still, edit = null, raw, onTiming, onSet, onBox, onFree, onEdit, onDelay, onOver, onStops, onShow, onDrop }: {
-    clip: InsetClip; number: number; upright?: boolean; still?: string; edit?: ClipEdit | null; raw?: number; onTiming: ComponentProps<typeof ClipTiming>['onTiming']; onBox: (box: FreeBox) => void; onSet: (corner: Corner, size: InsetSize) => void; onFree: () => void; onEdit: () => void;
+  // AS-22: the picked clip on top's panel, under the tracks where a block's panel shows. Its cut, speed and crop are its
+  // Files line's, in its own Edit window (Edit…). Its delay (`from`) is typed here, and by default it waits for a clip
+  // running on under its row (the tick box sets `over`). Unification step 1: a clip lasting past its row runs on or
+  // stops (`onStops`). Step 7 (Kiva's go 2026-12-16, panel arrangement B): three fixed columns, Where (a spot of nine,
+  // or Custom, and H, V), Size (PlaceSize) and Timing (step 4's ClipTiming); its box is dragged on the big preview.
+  // See InsetPanel.md.
+  let { clip, number, edit = null, raw, onTiming, onPlace, onFree, onEdit, onDelay, onOver, onStops, onShow, onDrop }: {
+    clip: InsetClip; number: number; edit?: ClipEdit | null; raw?: number; onTiming: ComponentProps<typeof ClipTiming>['onTiming'];
+    onPlace: (place: Pick<Inset, 'corner' | 'size' | 'box'>) => void; onFree: () => void; onEdit: () => void;
     onDelay: (from: number) => void; onOver: (over: boolean) => void; onStops: (stops: boolean) => void; onShow: () => void; onDrop: () => void;
   } = $props();
-  const SIZES: [InsetSize, string][] = [['small', 'S'], ['medium', 'M'], ['large', 'L']];
+
+  const box = $derived(boxOf(clip));
+  const spot = $derived(spotOf(clip));
+  // A spot is an anchor (Kiva 16:03Z): remembered by place while the panel is open, so S M L Full keep it even where
+  // the box fills the frame (Full sits in every spot).
+  const anchors = new Map<string, number>();
+  const anchor = $derived(anchors.get(placeKey(clip)) ?? (spot >= 0 ? spot : -1));
+  function put(b: { x: number; y: number; w: number }, s = -1) {
+    const to = placeOf(freeBox(b.x, b.y, b.w));
+    if (s >= 0) anchors.set(placeKey({ ...clip, ...to }), s);
+    onPlace(to);
+  }
+  // A new size: in its spot (the anchor), else keeping its middle.
+  const sized = (w: number) => (anchor >= 0 ? put(spotBox(anchor, w), anchor) : put({ x: box.x + box.w / 2 - w / 2, y: box.y + box.w / 2 - w / 2, w }));
+  const typed = (e: Event) => Number((e.currentTarget as HTMLInputElement).value);
+  const word = $derived(anchor >= 0 && sameBox(spotBox(anchor, box.w), box) ? SPOTS[anchor] : spot >= 0 ? SPOTS[spot] : 'Custom');
 </script>
 
 <div class="panel">
@@ -39,29 +53,42 @@
     <button class="plain" onclick={onShow}>Show its row</button>
     <button class="plain" title="Remove" aria-label="Remove" onclick={onDrop}><Icon of={IcX} size={14} /></button>
   </div>
-  <div class="line"><ClipTiming {clip} {edit} {raw} {number} {onTiming} /></div>
-  {#if clip.past > 0.05}
+  <div class="cols">
+    <div class="col">
+      <span class="head">Where</span>
+      <span class="row">
+        <span class="label">Spot</span>
+        <span class="spots" role="group" aria-label="Spot">
+          {#each SPOTS as name, s (name)}
+            <button class:on={word === name} aria-pressed={word === name} aria-label={name} title={name} onclick={() => put(spotBox(s, box.w), s)}></button>
+          {/each}
+          {#if word === 'Custom'}<span class="custom" style:left="{box.x}%" style:top="{box.y}%" style:width="{box.w}%" style:height="{box.w}%"></span>{/if}
+        </span>
+        <span class="word" class:hand={word === 'Custom'} data-place-free={word === 'Custom' ? '' : undefined}>{word}</span>
+      </span>
+      <span class="row">
+        <span class="label">Position</span>
+        <label title="Horizontal: % across the frame">H<input type="number" min="0" max="100" value={Math.round(box.x)} aria-label="Across, % of the frame" onchange={(e) => put({ ...box, x: typed(e) })} />%</label>
+        <label title="Vertical: % down the frame">V<input type="number" min="0" max="100" value={Math.round(box.y)} aria-label="Down, % of the frame" onchange={(e) => put({ ...box, y: typed(e) })} />%</label>
+      </span>
+    </div>
+    <div class="col">
+      <span class="head">Size</span>
+      <PlaceSize w={box.w} onSize={sized} />
+    </div>
+    <div class="col">
+      <span class="head">Timing</span>
+      <ClipTiming {clip} {edit} {raw} {number} {onTiming} />
+    </div>
+  </div>
+  {#if clip.past > 0.05 || clip.turnBy === 'row'}
     <div class="line">
-      <span class="muted">It lasts {secs(clip.past)} past row {number}’s end:</span>
+      <span class="muted">{clip.turnEnd !== undefined ? `Fitting its turn, past row ${number}’s end it:` : `It lasts ${secs(clip.past)} past row ${number}’s end:`}</span>
       <RunOn value={clip.stops ? 'stops' : 'runs'} ways={['runs', 'stops']} onChoose={(w) => onStops(w === 'stops')} />
       <span class="help">{clip.stops ? 'The rest of the clip isn’t shown.' : 'It carries on over the next rows’ pictures.'}</span>
     </div>
   {/if}
-  <div class="line">
-    <PlaceFrame corner={clip.corner} size={clip.size} box={clip.box} {upright} {still} {onBox} />
-    <span class="segs" role="group" aria-label="Corner">
-      {#each CORNERS as c (c)}
-        <button aria-pressed={!clip.box && clip.corner === c} class:on={!clip.box && clip.corner === c} onclick={() => onSet(c, clip.size)}>{c[0].toUpperCase() + c.slice(1)}</button>
-      {/each}
-    </span>
-    <span class="segs" role="group" aria-label="Size">
-      {#each SIZES as [s, label] (s)}
-        <button aria-pressed={!clip.box && clip.size === s} class:on={!clip.box && clip.size === s} title={s[0].toUpperCase() + s.slice(1)} onclick={() => onSet(clip.corner, s)}>{label}</button>
-      {/each}
-    </span>
-    {#if clip.box}<span class="muted" data-place-free>Placed by hand</span>{/if}
-    <span class="help">Plays in a small box over the picture, without its sound. Pick a corner and size, or drag the box in the small frame anywhere. Clips in different places show together. Drag it along its row to move it (it goes to the row under it), or its end to trim it.</span>
-  </div>
+  <span class="help">Plays in a box over the picture, without its sound. Pick a spot and size, or drag its box on the big preview. Clips in different places show together.</span>
 </div>
 
 <style>
@@ -70,11 +97,25 @@
   .muted { color: var(--muted); }
   .grow { flex: 1; }
   .small-text { font-size: var(--text-s); }
-  .segs { display: inline-flex; gap: 2px; padding: 3px; border-radius: var(--radius-xl); background: var(--line); }
-  .segs button { min-height: 34px; padding: 0 12px; border: 0; border-radius: var(--radius-l); background: none; font-size: var(--text-m); font-weight: 500; }
-  .segs button.on { background: var(--white); box-shadow: var(--shadow-1); }
   .plain { display: inline-flex; align-items: center; gap: 4px; min-height: 40px; padding: 0 14px; border: 1px solid var(--line-strong); border-radius: var(--radius-l); background: var(--white); font-size: var(--text-m); font-weight: 500; }
   .delay { width: 64px; min-height: 32px; padding: 0 6px; border: 1px solid var(--line-strong); border-radius: var(--radius-m); font: inherit; }
   .wait { display: inline-flex; align-items: center; gap: 4px; }
   .help { flex-basis: 100%; font-size: var(--text-s); color: var(--muted); }
+  /* Arrangement B (Kiva's pick, 16:40Z): the row panel's columns, so Where and Size sit in the same place for both. */
+  .cols { display: grid; grid-template-columns: 330px 250px minmax(0, 1fr); align-items: start; padding-top: 8px; border-top: 1px solid var(--line); }
+  .col { display: flex; flex-direction: column; gap: 8px; min-width: 0; padding: 0 14px; }
+  .col:first-child { padding-left: 0; }
+  .col + .col { border-left: 1px solid var(--line); }
+  .head { font-size: var(--text-xs); font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
+  .row { display: flex; align-items: center; gap: 6px; font-size: var(--text-s); }
+  .label { font-size: var(--text-xs); color: var(--muted); }
+  .row label { display: inline-flex; align-items: center; gap: 2px; }
+  .row input[type='number'] { width: 48px; height: 24px; padding: 0 4px; border: 1px solid var(--line-strong); border-radius: var(--radius-m); font: inherit; }
+  /* The nine spots, in the frame's shape; Custom outlines the real box between them. */
+  .spots { position: relative; flex: none; display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px; width: 50px; height: 32px; padding: 2px; box-sizing: border-box; border-radius: var(--radius-s); background: var(--ink-2); }
+  .spots button { padding: 0; border: 0; border-radius: var(--radius-s); background: var(--muted); }
+  .spots button.on { background: var(--spot); }
+  .custom { position: absolute; box-sizing: border-box; border: 1px solid var(--flag); pointer-events: none; }
+  .word { flex: none; width: 96px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-weight: 600; }
+  .word.hand { color: var(--flag); }
 </style>

@@ -40,7 +40,7 @@ async function opened(page: Page, clip: Locator) {
   await expect(clip).toHaveAttribute('aria-pressed', 'false');
 }
 
-test('an inset clip shows on its track and over the preview; the panel moves it to a corner and sizes it (AS-22)', async ({ page }) => {
+test('an inset clip shows on its track and over the preview; the panel moves it to a spot and sizes it (AS-22, step 7)', async ({ page }) => {
   await setUp(page, '#/Inset', files);
   const t = timeline(page);
   const clip = t.getByRole('button', { name: /^Inset face\.svg, 1 s in, for 4 s/ });
@@ -49,10 +49,11 @@ test('an inset clip shows on its track and over the preview; the panel moves it 
   await expect(t.getByText('Sequence · 2')).toHaveCount(0);
   await opened(page, clip);
   await clip.click();
-  await t.getByRole('group', { name: 'Corner' }).getByRole('button', { name: 'Bottom right' }).click();
+  // A spot in the old words' place keeps the old words; a size keeps the spot (step 7: S M L Full, a quarter to whole).
+  await t.getByRole('group', { name: 'Spot' }).getByRole('button', { name: 'Bottom right' }).click();
   await script(page).toContain('Timeline: inset assets/face.svg from 1 s for 4 s small');
-  await t.getByRole('group', { name: 'Size' }).getByRole('button', { name: 'L' }).click();
-  await script(page).toContain('Timeline: inset assets/face.svg from 1 s for 4 s large');
+  await t.getByRole('group', { name: 'Size' }).getByRole('button', { name: 'L', exact: true }).click();
+  await script(page).toContain('Timeline: inset assets/face.svg from 1 s for 4 s at 46% 46% size 50%');
   // The preview shows it in its box while the playhead is over it, and not before.
   await t.getByRole('button', { name: /^Row 1 · / }).click();
   await expect(page.locator('.screen [data-inset]')).toHaveCount(0);
@@ -60,7 +61,7 @@ test('an inset clip shows on its track and over the preview; the panel moves it 
   await clip.click();
   await clip.focus();
   await page.keyboard.press('ArrowLeft');
-  await script(page).toContain('inset assets/face.svg from 0.9 s for 4 s large');
+  await script(page).toContain('inset assets/face.svg from 0.9 s for 4 s at 46% 46% size 50%');
 });
 
 test('dragging an inset clip past its row moves it, its file line with it; Delete takes it off (AS-22)', async ({ page }) => {
@@ -79,7 +80,7 @@ test('dragging an inset clip past its row moves it, its file line with it; Delet
   // It stays picked in its new row.
   const moved = t.getByRole('button', { name: /^Inset face\.svg/ });
   await expect(moved).toHaveAttribute('aria-pressed', 'true');
-  await expect(t.getByRole('group', { name: 'Corner' })).toBeVisible();
+  await expect(t.getByRole('group', { name: 'Spot' })).toBeVisible();
   await moved.focus();
   await page.keyboard.press('Delete');
   await script(page).not.toContain('face.svg');
@@ -163,7 +164,7 @@ test('an inset snaps to a row start; its panel sets a delay, the wait for a run-
   await expect(page.getByRole('dialog')).toHaveCount(0);
 });
 
-test('an inset is placed anywhere from the small frame, and two in different places show together (AS-25)', async ({ page }) => {
+test('an inset is placed anywhere from its panel and the preview, and two in different places show together (AS-25, step 7)', async ({ page }) => {
   // A second clip over the same seconds, in the opposite corner.
   const two = text.replace('- assets/face.svg (timeline)', '- assets/face.svg (timeline)\n- assets/moon.svg (timeline)').replace('top left small', 'top left small, inset assets/moon.svg from 2 s for 4 s');
   await setUp(page, '#/Inset', { ...files, 'Inset/script.md': two, 'Inset/assets/moon.svg': svg('#9b3d8f') });
@@ -172,31 +173,45 @@ test('an inset is placed anywhere from the small frame, and two in different pla
   const box = (await ruler.boundingBox())!;
   await page.mouse.click(box.x + (2.5 / (21 * 60 / 160)) * box.width, box.y + box.height / 2);
   await expect(page.locator('.screen [data-inset]')).toHaveCount(2);
-  // The small frame's box moved by the arrow keys, then sized: written as a place set by hand.
+  // H typed: written as a place set by hand, shown as Custom.
   await opened(page, t.getByRole('button', { name: /^Inset face\.svg/ }));
   await t.getByRole('button', { name: /^Inset face\.svg/ }).click({ position: { x: 6, y: 10 } });
-  const place = t.locator('[data-place-box]');
-  await place.focus();
-  await page.keyboard.press('ArrowRight');
+  await t.getByRole('spinbutton', { name: 'Across, % of the frame' }).fill('5');
+  await page.keyboard.press('Tab');
   await script(page).toContain('inset assets/face.svg from 1 s for 4 s at 5% 4% size 24%');
-  await page.keyboard.press('Shift+ArrowRight');
-  await script(page).toContain('at 5% 4% size 25%');
-  await expect(t.locator('[data-place-free]')).toBeVisible();
-  // Dragged across the frame it follows the pointer; the preview's box goes with it. (The open stack's lines push the
-  // panel down the drawer, which scrolls: bring it into view first.)
-  await place.scrollIntoViewIfNeeded();
-  const b = (await place.boundingBox())!, frame = (await t.getByRole('group', { name: 'Where it plays in the picture' }).boundingBox())!;
+  await expect(t.locator('[data-place-free]')).toHaveText('Custom');
+  // Its box on the preview dragged with Alt held (no snapping) follows the pointer exactly.
+  const grab = page.locator('.screen [data-grab="at 5% 4% size 24%"]');
+  await grab.scrollIntoViewIfNeeded();
+  const b = (await grab.boundingBox())!, screen = (await page.locator('.screen:has([data-inset])').boundingBox())!;
+  await page.keyboard.down('Alt');
   await page.mouse.move(b.x + 5, b.y + 5);
   await page.mouse.down();
-  await page.mouse.move(b.x + 5 + frame.width * 0.3, b.y + 5 + frame.height * 0.3, { steps: 4 });
+  await page.mouse.move(b.x + 5 + screen.width * 0.3, b.y + 5 + screen.height * 0.3, { steps: 4 });
   await page.mouse.up();
-  await script(page).toContain('at 35% 34% size 25%');
-  const screen = (await page.locator('.screen:has([data-inset])').boundingBox())!;
+  await page.keyboard.up('Alt');
+  await script(page).toContain('at 35% 34% size 24%');
   const shown = (await page.locator('.screen [data-inset="assets/face.svg"]').boundingBox())!;
   expect((shown.x - screen.x) / screen.width).toBeCloseTo(0.35, 1);
-  // A corner button takes it back to a common place.
-  await t.getByRole('group', { name: 'Corner' }).getByRole('button', { name: 'Top right' }).click();
-  await script(page).toContain('inset assets/face.svg from 1 s for 4 s top right,'); // a place set by hand keeps no size: medium, unwritten
+  // A spot takes it to one of the nine, at its size: back in the old words where they fit.
+  await t.getByRole('group', { name: 'Spot' }).getByRole('button', { name: 'Top right' }).click();
+  await script(page).toContain('inset assets/face.svg from 1 s for 4 s top right small,');
+  await t.getByRole('group', { name: 'Spot' }).getByRole('button', { name: 'Top', exact: true }).click();
+  await script(page).toContain('inset assets/face.svg from 1 s for 4 s at 38% 4% size 24%,');
+});
+
+test('a clip on top clicked on the preview opens its panel; a click away lets its handles go (step 7)', async ({ page }) => {
+  await setUp(page, '#/Inset', files);
+  const t = timeline(page);
+  const ruler = await t.locator('.ruler').boundingBox();
+  await page.mouse.click(ruler!.x + (2 / (21 * 60 / 160)) * ruler!.width, ruler!.y + ruler!.height / 2);
+  const grab = page.locator('.screen [data-grab="top left small"]');
+  await grab.click();
+  await expect(t.getByRole('group', { name: 'Spot' }).getByRole('button', { name: 'Top left' })).toHaveAttribute('aria-pressed', 'true');
+  await expect(grab.locator('[data-handle]')).toHaveCount(5);
+  const s = (await page.locator('.screen:has([data-grab])').boundingBox())!;
+  await page.mouse.click(s.x + s.width * 0.7, s.y + s.height * 0.7);
+  await expect(grab.locator('[data-handle]')).toHaveCount(0);
 });
 
 // AS-26 (Kiva's drawing, 2026-12-16): three places, two clips one after another in one of them.
@@ -546,14 +561,15 @@ test('a new line placed by hand goes on top; its box is dragged on the preview, 
   await page.mouse.down();
   await page.mouse.move(o.x + o.width / 2 - screen.width * 0.3, o.y + o.height / 2 + screen.height * 0.25, { steps: 6 });
   await page.mouse.up();
-  await script(page).toContain('layers: [at 5% 60% size 30%, top left small');
+  await script(page).toContain('layers: [at 4% 60% size 30%, top left small'); // its left edge snapped to the 4% margin
   await expect(stack(page)).toHaveAttribute('data-open', 'true');
   // A clip in a place set by hand moves with its place: map's, from the preview too.
   await strip(page, 'map').click();
+  // (Picked, its box has handles: the dot in its middle sizes it, so it is grabbed beside the dot.)
   const m = await box(page.locator('.screen [data-outline]'));
-  await page.mouse.move(m.x + m.width / 2, m.y + m.height / 2);
+  await page.mouse.move(m.x + m.width / 4, m.y + m.height / 2);
   await page.mouse.down();
-  await page.mouse.move(m.x + m.width / 2 + screen.width * 0.1, m.y + m.height / 2, { steps: 4 });
+  await page.mouse.move(m.x + m.width / 4 + screen.width * 0.1, m.y + m.height / 2, { steps: 4 });
   await page.mouse.up();
   await script(page).toMatch(/inset assets\/map\.svg from 0\.5 s for 3 s at 50% 50% size 30%/);
   await script(page).toContain('at 50% 50% size 30%, bottom left small]');
@@ -564,7 +580,7 @@ test('a new line placed by hand goes on top; its box is dragged on the preview, 
   await page.keyboard.press('Control+y');
   await script(page).toContain('at 50% 50% size 30%, bottom left small]');
   // The empty line goes with its ×.
-  const empty = await box(t.locator('[data-line="at 5% 60% size 30%"]'));
+  const empty = await box(t.locator('[data-line="at 4% 60% size 30%"]'));
   await page.mouse.click(empty.x + empty.width - 20, empty.y + empty.height / 2);
   await t.getByRole('button', { name: 'Take off the empty line Placed by hand' }).click();
   await script(page).toContain('layers: [top left small, at 50% 50% size 30%, bottom left small]');

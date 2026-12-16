@@ -645,7 +645,7 @@ export function clipEnds(blocks: TimeBlock[], clip: (path: string, id: string, s
 // lib/onscreen.ts). `n`: its place in its row's line. `past`: how far its own length reaches past its row's end (0:
 // it ends inside its row), whether it runs on there or `stops` cuts it at the row's end (unification step 1); `cut`:
 // what `stops` took off, so a clip fitted to its slot keeps its pace (the cut drops its end, never speeds it up).
-export type InsetClip = Inset & { id: string; n: number; start: number; seconds: number; video: boolean; past: number; cut: number; turnEnd?: number };
+export type InsetClip = Inset & { id: string; n: number; start: number; seconds: number; video: boolean; past: number; cut: number; turnEnd?: number; turnBy?: 'row' | 'next' | 'end' };
 // How long an inset waits after its row starts: the run-on covering the row (unless `over`).
 const waitFor = (b: TimeBlock, i: { over?: boolean }) => (i.over ? 0 : Math.min(b.covered?.seconds ?? 0, b.seconds));
 export function insetsOf(blocks: TimeBlock[], byId: Map<string, Row>, clip: (path: string) => number | undefined, total = Infinity): InsetClip[] {
@@ -664,11 +664,11 @@ export function insetsOf(blocks: TimeBlock[], byId: Map<string, Row>, clip: (pat
     });
   }
   out.sort((a, b) => a.start - b.start);
-  // Step 4, Fit its turn: to the next clip in its place or its row's end, whichever is first (own `for` wins: no turnEnd).
+  // Fit its turn (`turnEnd`, own `for` wins): fills the gap to its place's next clip, across rows unless `stops` (Kiva 18:42Z).
   for (const c of out) if (c.turnEnd !== undefined) {
-    const next = out.find((x) => x !== c && x.start > c.start + 0.001 && placeKey(x) === placeKey(c));
-    const until = Math.min(Math.max(c.turnEnd, c.start + STILL), next ? next.start : Infinity, total);
-    Object.assign(c, { seconds: until - c.start, past: 0, cut: 0, for: null });
+    const ends = ([[out.find((x) => x !== c && x.start > c.start + 0.001 && placeKey(x) === placeKey(c))?.start ?? Infinity, 'next'], [total, 'end'], [c.stops && c.turnEnd > c.start + 0.001 ? c.turnEnd : Infinity, 'row']] as const).reduce((a, b) => (b[0] < a[0] - 1e-6 ? b : a));
+    const to = Number.isFinite(ends[0]) ? Math.max(ends[0], c.start + 0.1) : c.start + STILL; // no end known: a still's time
+    Object.assign(c, { seconds: to - c.start, past: Math.max(0, to - c.turnEnd), cut: 0, for: null, turnBy: Number.isFinite(ends[0]) ? ends[1] : 'end' });
   }
   return out;
 }
