@@ -499,3 +499,6 @@ drive (SMB) rather than OneDrive: where a line says "real OneDrive", read "the r
 - The `place` word (AS-30e, 2026-12-16): a copy of the app from before it, still open on another computer, keeps a
   `place …` part as text it doesn't know, so that row shows no collage places, cuts or clips on top there until the
   page is reloaded. Seen only in tests; two computers on the shared drive not tried.
+- Steady drawer and the clips on top closing only when asked (KP-55, 2026-12-16): tiles measured still frame by frame
+  in test Chromium at 1280 × 720 and 1600 × 900 only. Unseen: Edge on Windows with display scaling, a slow work PC
+  (the drawer's growth and a short page's pin settle a frame apart there too), a touch screen.

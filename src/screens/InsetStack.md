@@ -7,7 +7,7 @@ starts for as long as it shows, its still at its left end: along the top of the 
 place high in the picture, along the bottom for one low, places in one band stepped 9 px apart (lib/insetstack.ts).
 A click (or tap) on a strip picks it and opens the stack upward (AS-29, Kiva's pick B: never on pointing alone; a
 closed strip's hover text names it, its length and place), as does focusing one with the keyboard: a spacer above
-the track grows to a header (Pin, Add, × Close) and one 26 px line for each place in use (bottom line = first in
+the track grows to a header (Add, × Close) and one 26 px line for each place in use (bottom line = first in
 `placeOrder`), named at its left ("Top left · small", "Placed by hand"), and each strip rises to its line as a full
 bar (still, name, length). There a clip is clicked to pick it (its panel is `InsetPanel.svelte`), dragged along its
 line or onto another (lifted, following the pointer, a dashed box where it lands: its place becomes that line's),
@@ -27,7 +27,7 @@ clip's line first) with ↑ ↓ and, when empty, × to take it off; "+ Line plac
 a free spot and chooses it. Every change is `onLayers`, the whole order, front first. A clip's right-click menu has
 "Its line further in front / back".
 
-Its header is `StackHead.svelte`, the Now badge `NowBadge.svelte`, and the tiles are held still by lib/holdstill.ts.
+Its header is `StackHead.svelte`, the Now badge `NowBadge.svelte`, and the tiles are held still by the drawer growing upward (`lift`) and lib/keepat.ts.
 
 - **Used by:** `screens/TimelineTracks.svelte`, which does every change (lib/timeline.ts `placeInset`, `changeInset`,
   `dropInset`): `onPlace` for a move, a move to another line and a left-end trim (start and length together). **Tests:** `tests/e2e/inset.spec.ts`; `tests/unit/inset.test.ts`, `tests/unit/insetstack.test.ts`.
@@ -37,17 +37,17 @@ Its header is `StackHead.svelte`, the Now badge `NowBadge.svelte`, and the tiles
 
 - Open after a click on a strip or a Now chip (`shown`), while a clip of the stack is picked, while a strip has the
   keyboard's focus (`:focus-visible` only: a mouse click's focus doesn't count), while a clip is held, Add's menu or
-  picker is up, or files are dragged over it. The pointer leaving starts a quarter-second timer (`CLOSE_MS`) that
-  closes it unless pinned or a clip is picked. Esc (through lib/keys: a drag first, then the stack), × Close and a
-  press outside close it and unpick: outside means not the lines, a strip, the picked clip's panel
-  (`data-stack-keeps`, set by the tracks), a menu or a window (`<dialog>`: Add's menu and Reuse a file are drawn on
-  `<body>`).
+  picker is up, or files are dragged over it. It closes, and unpicks, only when asked (Kiva's pick, 2026-12-16, after
+  "they keep closing on me"): Esc (through lib/keys: a drag first, then the stack), × Close, a click on a row's tile
+  (`.blk`, which picks that row) or a press outside the timeline's `<section>`. Never the timeline's own controls
+  (playhead, ruler, zoom, View, Play, the scroll bar, the panel), a strip, the preview's boxes (`data-stack-keeps`), a
+  menu or a window (`<dialog>`: Add's menu and Reuse a file are drawn on `<body>`). The pointer leaving does nothing:
+  the quarter-second leave timer and Pin went (a close shrank the drawer under the click, so the click missed).
 - A line's name lies under the clips (a clip at the line's start covers it): the clips must stay reachable, so the
   line's order is in the header and on the clip's menu, never only on its name. Its ↑ ↓ were on the name first and
   were covered; a press on a button never lifts the line (pointer capture would take its click).
 - A chosen line keeps the stack open like a picked clip (its place is dragged on the preview, outside the stack).
   Choosing a line unpicks the clip and the other way round: one thing is chosen at a time.
-- Pin (`inset-stack-pinned`, in `SETTINGS`) only stops the leave timer: Esc, Close and a press outside still close it.
 - A drag moves a clip only if the stack was open when it was pressed (`held.open`; holding a clip itself keeps it
   open, so `isOpen` can't tell): on a closed strip the press is a click (it opens and picks), however it slips.
 - `pointed` is found by key from `insets` each time they change: the clips are made again on every change, and one
@@ -67,11 +67,12 @@ Its header is `StackHead.svelte`, the Now badge `NowBadge.svelte`, and the tiles
   trim). A video still plays from its own start (its Edit window's cut is not changed).
 - At rest only the strips take clicks (the layer has no box), so a click on a tile still picks its row. The tracks
   hide a tile's hover text while the stack is open (`open`), or it would cover the lines and catch the pointer.
-- The room grows above the tiles. The drawer is anchored to the screen's foot, so it grows upward; but where it is at
-  its full height its body scrolls, and growing content above the tiles would push them down under the pointer. So
-  when `open` changes, `holdStill` (lib/holdstill.ts) is called from an `$effect.pre` (never on the first run while
-  the tracks are being made): a frame at a time while it animates, the nearest scrolling box (else the page) is moved
-  by as much as the tiles moved. With the stack open the picked clip's panel sits further down the drawer: tests scroll to it.
+- The room grows above the tiles, at once (no animation). Its height is `lift`, bound up through the tracks to
+  Timeline.svelte, whose drawer grows upward by as much (Kiva's "Steady drawer", 2026-12-16), so the tiles stay put.
+  Where the drawer can't (it rests at a short page's end), `keepAt` (lib/keepat.ts), started from an `$effect.pre`
+  when the room's height changes (open, close, a line more or less; never on the first run while the tracks are
+  being made), scrolls the nearest scrolling box (else the page) back. The picked clip's panel may sit below the
+  drawer's fold: tests scroll to it, then let it settle before measuring.
 - Strips animate `top` and `height` over 0.18 s; `prefers-reduced-motion` turns it off.
 - Snapping (Kiva's pick A, 2026-12-14): a moved clip's start or end, or a trimmed end (either), lands on one of `snaps` (row
   starts, run-on ends, the script's end, the playhead: the tracks') or another inset's start or end within 8 px

@@ -29,13 +29,17 @@ test.beforeEach(({ page }) => page.addInitScript(() => localStorage.getItem('tim
 const timeline = (page: Page) => page.getByRole('region', { name: 'Timeline' });
 const script = (page: Page) => expect.poll(() => readFile(page, 'Inset/script.md'), { timeout: 15000 });
 // AS-26: the clips lie on the Pictures track as thin strips; a click on one (AS-29: never pointing alone) picks it and
-// opens the stack upward, a line for each place. Open it, let the strip come to rest on its line (the hover waits for
-// it to hold still), and click it again so nothing is picked, as the tests start from.
+// opens the stack upward, a line for each place. Open it, let the strip come to rest on its line, and click it again
+// so nothing is picked, as the tests start from.
 const stack = (page: Page) => timeline(page).locator('[data-open]');
 async function opened(page: Page, clip: Locator) {
   await clip.click();
   await expect(stack(page)).toHaveAttribute('data-open', 'true');
-  await clip.hover();
+  // Rising to its line takes 0.18 s: once it is there (a full line's height), pointed at where it is. A hover while it
+  // rose could scroll the drawer's body to reach it.
+  await expect.poll(async () => Math.round((await clip.boundingBox())!.height)).toBe(24);
+  const at = (await clip.boundingBox())!;
+  await page.mouse.move(at.x + 20, at.y + at.height / 2);
   await clip.click();
   await expect(clip).toHaveAttribute('aria-pressed', 'false');
 }
@@ -268,15 +272,9 @@ test('a click on a strip opens the stack upward: a line for each place, the tile
   await page.mouse.move(face.x + 4, face.y + face.height / 2, { steps: 8 });
   await page.waitForTimeout(400); // time itself is tested: longer than the quarter second it waits before closing
   await expect(stack(page)).toHaveAttribute('data-open', 'true');
-  // Leaving closes it; a picked clip keeps it open.
-  const ruler = await box(t.locator('.ruler'));
-  await page.mouse.move(ruler.x + 4, ruler.y - 40);
-  await expect(stack(page)).toHaveAttribute('data-open', 'false');
-  await opened(page, strip(page, 'moon'));
-  await strip(page, 'moon').click();
-  await expect(strip(page, 'moon')).toHaveAttribute('aria-pressed', 'true');
-  await page.mouse.move(ruler.x + 4, ruler.y - 40);
-  await page.waitForTimeout(400); // time itself is tested: past the quarter second, still open while picked
+  // Leaving keeps it open, picked or not (Kiva's pick "only when you ask", 2026-12-16).
+  await page.mouse.move(10, (await box(t)).y - 60);
+  await page.waitForTimeout(400); // time itself is tested: past the quarter second it once waited before closing
   await expect(stack(page)).toHaveAttribute('data-open', 'true');
   await expect(t.getByRole('button', { name: 'Add a clip on top' })).toBeVisible();
 });
@@ -366,7 +364,7 @@ test('a clip on top lasting past its row runs on, or stops at the row’s end, w
 });
 
 // AS-29 (Kiva's picks, 2026-12-16): editing the stack.
-test('the stack opens on a click only, and closes with Esc, a click away or Close; Pin keeps it open and is remembered (AS-29)', async ({ page }) => {
+test('the stack opens on a click only, and closes with Esc, a click outside the timeline or Close, never on leaving (AS-29, 2026-12-16)', async ({ page }) => {
   await setUp(page, '#/Inset', manyFiles);
   const t = timeline(page), face = strip(page, 'face');
   await face.hover();
@@ -381,22 +379,77 @@ test('the stack opens on a click only, and closes with Esc, a click away or Clos
   await expect(face).toHaveAttribute('aria-pressed', 'false');
   await face.click();
   await expect(stack(page)).toHaveAttribute('data-open', 'true');
-  const ruler = await box(t.locator('.ruler'));
-  await page.mouse.click(ruler.x + 4, ruler.y - 60); // a click on the page outside
+  await page.mouse.click(10, (await box(t)).y - 60); // a click on the page outside the timeline
   await expect(stack(page)).toHaveAttribute('data-open', 'false');
   await face.click();
   await t.getByRole('button', { name: 'Close the clips on top' }).click();
   await expect(stack(page)).toHaveAttribute('data-open', 'false');
-  // Pinned, it stays open with nothing picked and the pointer gone.
+  // Nothing picked and the pointer gone, it stays open: there is no Pin any more.
   await opened(page, face);
-  await t.getByRole('button', { name: 'Pin' }).click();
-  await expect(t.getByRole('button', { name: 'Pinned' })).toHaveAttribute('aria-pressed', 'true');
-  await page.mouse.move(ruler.x + 4, ruler.y - 40);
-  await page.waitForTimeout(400); // time itself is tested: past the quarter second it waits before closing
+  await page.mouse.move(10, (await box(t)).y - 60);
+  await page.waitForTimeout(400); // time itself is tested: past the quarter second it once waited before closing
   await expect(stack(page)).toHaveAttribute('data-open', 'true');
-  await page.reload();
-  await opened(page, strip(page, 'face'));
-  await expect(timeline(page).getByRole('button', { name: 'Pinned' })).toHaveAttribute('aria-pressed', 'true');
+  await expect(t.getByRole('button', { name: /^Pin/ })).toHaveCount(0);
+});
+
+// Kiva 2026-12-16: "they keep closing on me and stuff moving around". How far the tiles' top moved at most, read every
+// frame while `run` works.
+async function tileMoves(page: Page, run: () => Promise<unknown>) {
+  await page.evaluate(() => {
+    const w = window as unknown as { moves: number[] | null };
+    const moves: number[] = (w.moves = []);
+    const tile = () => document.querySelector('[aria-label="Timeline"] .blk')!.getBoundingClientRect().top;
+    const at = tile();
+    // Read just after each frame is drawn (a frame's callback runs before a ResizeObserver has put things right).
+    const look = () => setTimeout(() => { if (w.moves === moves) (moves.push(Math.abs(tile() - at)), requestAnimationFrame(look)); });
+    requestAnimationFrame(look);
+  });
+  await run();
+  await page.waitForTimeout(400); // time itself is tested: every frame of the 0.4 s after is read
+  return Math.max(0, ...(await page.evaluate(() => { const w = window as unknown as { moves: number[] | null }; const m = w.moves!; w.moves = null; return m; })));
+}
+
+test('the tiles never move: picking a clip or a row, the stack opening, closing or losing a line (2026-12-16)', async ({ page }) => {
+  await setUp(page, '#/Inset', manyFiles);
+  const t = timeline(page);
+  await expect(t.getByText('Click a row or a clip on top to change it here.')).toBeVisible();
+  expect(await tileMoves(page, () => strip(page, 'face').click())).toBeLessThan(1);
+  await expect(t.getByLabel('Delay in seconds')).toBeVisible();
+  // face goes to moon's place: one line fewer, the room shrinks, the tiles hold.
+  const spot = t.getByRole('group', { name: 'Spot' }).getByRole('button', { name: 'Bottom left' });
+  await spot.scrollIntoViewIfNeeded(); // the panel may sit below the drawer's fold: scrolled to, as a person would
+  await page.waitForTimeout(400); // time itself is tested: the page scrolls smoothly
+  expect(await tileMoves(page, () => spot.click())).toBeLessThan(1);
+  // Esc while scrolled down to the panel: the lines and the panel go, and the drawer's body doesn't spring back.
+  expect(await tileMoves(page, () => page.keyboard.press('Escape'))).toBeLessThan(1);
+  await expect(t.getByText('Click a row or a clip on top to change it here.')).toBeVisible();
+  await t.getByRole('button', { name: /^Row 2 · / }).hover(); // pointed at first: the test scrolls it into view
+  expect(await tileMoves(page, () => t.getByRole('button', { name: /^Row 2 · / }).click())).toBeLessThan(1);
+  expect(await tileMoves(page, () => t.getByRole('button', { name: /^Row 2 · / }).click())).toBeLessThan(1);
+});
+
+test('the timeline’s own controls leave the stack open and its clip picked; a row’s tile closes it (2026-12-16)', async ({ page }) => {
+  await setUp(page, '#/Inset', manyFiles);
+  const t = timeline(page), face = strip(page, 'face');
+  await face.click();
+  const open = async () => {
+    await expect(stack(page)).toHaveAttribute('data-open', 'true');
+    await expect(face).toHaveAttribute('aria-pressed', 'true');
+  };
+  await t.getByRole('button', { name: 'Zoom in' }).click();
+  await open();
+  // One click opens View (a close used to move the drawer under the click, so it took two).
+  await t.getByRole('button', { name: /^View/ }).click();
+  await expect(t.getByRole('group', { name: 'View', exact: true })).toBeVisible();
+  await t.getByRole('button', { name: /^View/ }).click();
+  await open();
+  await t.getByLabel('Delay in seconds').click();
+  await open();
+  await t.getByRole('button', { name: 'Scroll right' }).click();
+  await open();
+  await t.getByRole('button', { name: /^Row 2 · / }).click();
+  await expect(stack(page)).toHaveAttribute('data-open', 'false');
+  await expect(face).toHaveAttribute('aria-pressed', 'false');
 });
 
 test('a clip dragged onto another line takes that place, sliding past a clip there; its ends trim and stop at the next clip (AS-29)', async ({ page }) => {

@@ -99,7 +99,7 @@
     if (down && hidden && pastBottom) (hidden = false), (auto = true);
     else if (!down && auto) (hidden = true), (auto = false);
   }));
-  let zoom = $state(1);
+  let zoom = $state(1), lift = $state(0); // lift: the open clips on top's room, px: the drawer grows upward by as much
   // Issue #243: the timeline opens at the zoom that shows the most rows with room to read them (fitZoom), measured
   // the first time it opens with something on it; once zoomed by hand, it stays where it was put.
   let zoomed = false;
@@ -343,12 +343,12 @@
   </div>
 
   {#if !hidden}
-  <div {@attach glide} class="body" transition:slide={{ duration: 150 }}>
+  <div {@attach glide} class="body" class:steady={!readOnly && !!total} style:--lift="{lift}px" transition:slide={{ duration: 150 }}>
     {#if !total}
       <p class="empty help">The timeline fills in as rows get dialogue or a take.</p>
     {:else}
       <TimelineTracks {onUndo} {insets} {laid} {byId} {numbers} {span} {widen} {zoom} {zoomBy} {fit} {small} {waves} {dir} {root} {here} {voice} {player} {canPlay} {upright} {head} {scroll}
-        docked={dockedPreview} bind:selected bind:pacing bind:pointed bind:pickedLine bind:insetPicked bind:place bind:lit {layers} {onLayers} {readOnly} {onTimeline} {onFiles} {onRemoveAfter} {onShow} {onComment} {onStill} {onPlayFrom} {onNotice} />
+        docked={dockedPreview} bind:lift bind:selected bind:pacing bind:pointed bind:pickedLine bind:insetPicked bind:place bind:lit {layers} {onLayers} {readOnly} {onTimeline} {onFiles} {onRemoveAfter} {onShow} {onComment} {onStill} {onPlayFrom} {onNotice} />
     {/if}
   </div>
   {/if}
@@ -367,11 +367,14 @@
 
 <style>
   /* The drawer (SB-4): sticks to the bottom of the screen; at the end of the script it rests under the last row, so
-     that row is never hidden behind it. Open, at most about half the screen: the rest scrolls inside .body (not the
+     that row is never hidden behind it. Open, about half the screen in Write (at most that in Review): the rest scrolls inside .body (not the
      section, which would clip the preview above it). A page shorter than the window adds --pin above it (lib/pindown.ts),
      or it would sit right under the last row. */
   .timeline { position: sticky; bottom: 0; z-index: var(--z-drawer); margin-top: calc(32px + var(--pin, 0px)); padding: 0 16px; border: 1px solid var(--line); border-bottom: 0; border-radius: var(--radius-2xl) var(--radius-2xl) 0 0; background: var(--ground); box-shadow: var(--drawer-shadow); }
-  .body { max-height: calc(50vh - 48px); overflow-y: auto; padding-bottom: 16px; }
+  .body { max-height: calc(50vh - 48px + var(--lift, 0px)); overflow-y: auto; padding-bottom: 16px; }
+  /* Kiva's "Steady drawer" (2026-12-16): one height in Write, so a panel opening never moves the tiles; the clips on
+     top grow it upward by just their room (`lift`, InsetStack.svelte). */
+  .body.steady { height: calc(50vh - 68px + var(--lift, 0px)); } /* at most half the screen, with the bar */
   .foldbar { flex: 1 1 320px; display: flex; align-items: center; gap: 12px; min-width: 0; min-height: 44px; padding: 0; border: 0; background: none; font: inherit; color: inherit; text-align: left; cursor: pointer; }
   /* Open, its controls (Speed, Wide / Upright, Text, zoom) need the room for Fold to stay on the line at 1280 px (SB-23). */
   .foldbar :global(.chev) { color: var(--accent); transform: rotate(180deg); }

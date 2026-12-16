@@ -50,11 +50,11 @@
   // the Timeline's) and the picked block's panel. The Timeline keeps what must outlive folding (zoom, the scroll, the
   // pictures and waveforms) and passes it in. `fit` sets the zoom the first time the tracks show (issue #243); the wheel zooms through `zoomBy` (lib/wheelzoom.md).
   let { insets, laid, byId, numbers, span, widen, zoom, zoomBy, fit, small, waves, dir, root, here, voice, player, canPlay, upright, head, scroll, docked,
-    selected = $bindable(), pacing = $bindable(), pointed = $bindable(null), pickedLine = $bindable(''), insetPicked = $bindable(''), place = $bindable(0), lit = $bindable(-1), layers, onLayers, readOnly, onTimeline, onFiles, onRemoveAfter, onShow, onComment, onStill, onPlayFrom, onNotice, onUndo }: {
+    selected = $bindable(), lift = $bindable(0), pacing = $bindable(), pointed = $bindable(null), pickedLine = $bindable(''), insetPicked = $bindable(''), place = $bindable(0), lit = $bindable(-1), layers, onLayers, readOnly, onTimeline, onFiles, onRemoveAfter, onShow, onComment, onStill, onPlayFrom, onNotice, onUndo }: {
     insets: InsetClip[]; laid: { blocks: TimeBlock[]; lanes: Lane[] }; byId: Map<string, Row>; numbers: Map<string, number>; span: number; widen: number; zoom: number; zoomBy: (f: number) => boolean;
     fit: (node: HTMLElement) => { destroy: () => void } | void; small: Record<string, string>; waves: Record<string, number[]>; dir: FileSystemDirectoryHandle; root?: FileSystemDirectoryHandle; here: string;
     voice: VoiceOver; player: Player; canPlay: boolean; upright: boolean; head: Playhead; scroll: TracksScroll; docked: Snippet;
-    selected: string; pacing: { id: string; seconds: number } | null; pointed?: Outline | null; pickedLine?: string; insetPicked?: string; place?: number; lit?: number; layers: string[]; onLayers: (keys: string[]) => void; readOnly: boolean; onTimeline: (id: string, line: string) => void; onFiles: (id: string, files: string[], line?: string) => void;
+    selected: string; lift?: number; pacing: { id: string; seconds: number } | null; pointed?: Outline | null; pickedLine?: string; insetPicked?: string; place?: number; lit?: number; layers: string[]; onLayers: (keys: string[]) => void; readOnly: boolean; onTimeline: (id: string, line: string) => void; onFiles: (id: string, files: string[], line?: string) => void;
     onRemoveAfter: (id: string) => void; onShow?: (id: string) => void; onComment?: (row: string) => void; onStill: (seconds: number) => void;
     onPlayFrom: (id: string) => void; onNotice: (message: string) => void; onUndo?: (offer: Offer) => void;
   } = $props();
@@ -86,6 +86,8 @@
 
   // AS-22: the inset track. A picked clip (`<row id>/<n>`, `insetPicked`, bound with Timeline.svelte for the big preview) shows its panel in place of a block's; each change is its
   // row's Files and Timeline line together (two rows when a clip moves to another).
+  let slotH = $state(0), tallest = $state(0); // the panel's height now, and the most it has been while the drawer is open
+  $effect(() => { if (slotH > tallest) tallest = slotH; });
   let stackOpen = $state(false); // the stack of clips on top is open: no tile's hover text over its lines
   const pickedInset = $derived(insets.find((c) => `${c.id}/${c.n}` === insetPicked));
   $effect(() => { if (selected) insetPicked = ''; });
@@ -263,7 +265,7 @@
             {/each}
           </div>
           <!-- AS-26: the inset clips lie on the Pictures track and open upward into a line for each place (InsetStack.svelte). -->
-          <InsetStack {insets} {layers} {onLayers} {pct} {pxPer} {small} {readOnly} {snaps} at={head.now ? head.headTime : null} end={ending} bind:picked={insetPicked} bind:open={stackOpen} bind:pointed bind:pickedLine onPlace={moveInset} onTrim={trimInset} onDropFile={addInset} onDrop={dropIt} onAdd={addInset} onReuse={() => (reusing = !!root)} onShow={(c) => onShow?.(c.id)}>
+          <InsetStack {insets} {layers} {onLayers} {pct} {pxPer} {small} {readOnly} {snaps} at={head.now ? head.headTime : null} end={ending} bind:picked={insetPicked} bind:open={stackOpen} bind:lift bind:pointed bind:pickedLine onPlace={moveInset} onTrim={trimInset} onDropFile={addInset} onDrop={dropIt} onAdd={addInset} onReuse={() => (reusing = !!root)} onShow={(c) => onShow?.(c.id)}>
           <div class="lane blocks">
             {#each laid.blocks as b (b.id)}
               {@const row = b.kind === 'row' ? byId.get(b.id) : undefined}
@@ -358,13 +360,23 @@
 
       {#if readOnly}
         <!-- In Review, only the tracks. Playing or not, the panel stays (SB-25). -->
-      {:else if pickedInset}
+      {:else}
+      <!-- The panel's place keeps the tallest it has been while the drawer is open: a panel going, or a shorter one
+           coming, never shrinks what the drawer's body scrolls over, so a body scrolled down to a panel doesn't spring
+           back and move the tiles (Kiva's pick "Steady drawer", 2026-12-16). -->
+      <div class="panelroom" style:min-height="{tallest}px"><div class="panelbox" bind:clientHeight={slotH}>
+      {#if pickedInset}
         <div data-stack-keeps><InsetPanel clip={pickedInset} number={numbers.get(pickedInset.id) ?? 0} edit={insetRow(pickedInset) ? insetEdit(insetRow(pickedInset)!, pickedInset.path) : null}
           raw={pickedInset.video ? clipSeconds(pickedInset.path) : undefined} onTiming={(t) => timeInset(pickedInset, t)} onPlace={(place) => setInset(pickedInset, place)}
           onFree={() => setInset(pickedInset, { for: null })} onEdit={() => editInset(pickedInset)}
           onDelay={(from) => setInset(pickedInset, { from })} onOver={(over) => setInset(pickedInset, { over })} onStops={(stops) => setInset(pickedInset, { stops })} onShow={() => onShow?.(pickedInset.id)} onDrop={() => dropIt(pickedInset)} /></div>
-      {:else if block}
+      {:else if !block}
+        <!-- The panel's place stays (Kiva's pick "Steady drawer", 2026-12-16): nothing moves when a row or a clip is picked. -->
+        <p class="hint">Click a row or a clip on top to change it here.</p>
+      {:else}
         <TimelinePanel snaps={allSnaps} {block} {byId} {numbers} {dir} {root} {onUndo} {voice} {canPlay} {picture} {upright} bind:selected bind:picked={place} bind:lit {onTimeline} {onFiles} {onRemoveAfter} {onStill} {onPlayFrom} {onNotice} />
+      {/if}
+      </div></div>
       {/if}
       {#if editingInset}
         {@const e = editingInset}
@@ -511,6 +523,9 @@
   .still .badge { position: absolute; left: 3px; bottom: 3px; padding: 0 4px; border-radius: var(--radius-s); background: var(--black-a55); color: var(--white); font-size: var(--text-xs); line-height: 14px; }
   .collage .still img { width: auto; }
   /* Four make a 2×2 grid, as in the preview and the exports (lib/collage.ts). */
+  .hint { margin: 8px 0 0; color: var(--muted); font-size: var(--text-s); }
+  /* Its own block, so a panel's margins count in its height (they would otherwise pass through it). */
+  .panelbox { display: flow-root; }
   .collage.grid { display: grid; grid-template: 1fr 1fr / 1fr 1fr; gap: 2px; padding: 2px; }
   .collage.grid img, .collage.grid .vid, .collage.grid .gap, .collage.grid .still { width: 100%; height: 100%; max-width: none; margin: 0; object-fit: cover; min-height: 0; }
 </style>
