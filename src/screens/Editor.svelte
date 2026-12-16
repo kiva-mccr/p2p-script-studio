@@ -11,6 +11,7 @@
   import { forgetDrafts } from '../lib/drafts';
   import { problem } from '../lib/problems';
   import { onDestroy, onMount, tick, untrack } from 'svelte';
+  import { typing } from '../lib/typingcell.svelte';
   import { assetList, missingFiles } from '../lib/assets';
   import { bringBack } from '../lib/prune';
   import { Playing } from '../lib/playing.svelte';
@@ -158,6 +159,7 @@
   // what it deleted or replaced (RV-24).
   const noted = new Notes({ get script() { return script; }, get dir() { return dir; }, get branch() { return file.branch; }, get name() { return name; }, notice: (message) => (notice = message) });
   file.saved = noted.saved;
+  onDestroy(typing.onLeave(noted.left)); // a cell left resolves what lost its words there (CM-2)
   const notes = $derived(noted.list);
   const flagged = $derived(noted.flagged);
   const flag = (row: string, text: string | null) => noted.flag(row, text, (act) => file.steps.act(act));

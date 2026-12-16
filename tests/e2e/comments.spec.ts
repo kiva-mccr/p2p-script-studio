@@ -120,8 +120,14 @@ test('in Write the writer accepts a suggestion, resolves with Undo and replies w
   await ana.getByLabel('Reply').fill('We can, next week.');
   await ana.getByRole('button', { name: 'Reply' }).click();
   await expect(ana).toContainText('We can, next week.');
-  // Replacing the words it is on resolves it once saved, keeping the old and new words (RV-24).
-  await page.getByLabel('On screen, row 1').fill('Slow push-in on a real leaf.');
+  // Replacing the words it is on resolves it once the cell is left, keeping the old and new words (RV-24). Till then
+  // the card stays in place, faded, showing what it will be resolved with (CM-2, the user's pick B).
+  const screen = page.getByLabel('On screen, row 1');
+  await screen.fill('Slow push-in on a real leaf.');
+  await expect.poll(() => readFile(page, SCRIPT)).toContain('a real leaf');
+  await expect(ana).toContainText('Resolves when you leave this cell: sunlit leaf → real leaf');
+  await expect(ana.locator('.text').first()).toHaveCSS('opacity', '0.45');
+  await screen.blur();
   await expect(ana).toHaveCount(0);
   await panel.getByRole('button', { name: /Resolved · / }).click();
   await expect(ana).toContainText('The words it was on were changed: sunlit leaf → real leaf');
@@ -483,4 +489,19 @@ test('a quote stays marked, faint, on its words while its field is typed in (CM-
   expect(b).toContain('sunlit green leaf');
   await box.blur();
   await expect(page.locator('.quotes')).toHaveCount(0);
+});
+
+test('a comment whose words come back before the cell is left stays open (CM-2)', async ({ page }) => {
+  await open(page, [ANA]);
+  await page.getByRole('button', { name: 'Open comments, 1 open' }).click();
+  const ana = page.getByRole('complementary', { name: 'Comments' }).getByRole('article', { name: 'Comment by Ana' });
+  const screen = page.getByLabel('On screen, row 1');
+  await screen.fill('Slow push-in on a leaf.');
+  await expect(ana).toContainText('Resolves when you leave this cell: sunlit leaf → leaf');
+  await screen.fill('Slow push-in on a sunlit leaf, closer.');
+  await expect(ana).not.toContainText('Resolves when you leave');
+  await screen.blur();
+  await expect.poll(() => readFile(page, SCRIPT)).toContain('sunlit leaf, closer');
+  await expect(ana.getByRole('button', { name: 'Resolve' })).toBeVisible();
+  expect((await readJsonFiles(page, COMMENTS)).map((f) => f.kind)).toEqual(['comment']);
 });

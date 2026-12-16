@@ -3928,8 +3928,10 @@ KP-47 to KP-51 in Known problems.
   Write's Comments, "4 of 6 from this round resolved", for the comments made since the last send for review (held
   and older ones don't count), green "All 6" at the end, a few words at the start, halfway, one left and the end (the
   user: kept "for now"). Mock-up https://claude.ai/artifact/3BGUudCQHb5X2y1xLe73Kp. lib/roundprogress.ts.
-- [ ] **CM-2** A comment resolved by an edit waits until you leave the cell (issue #784), "Resolves when you leave
-  this cell · Keep open". Mock-up https://claude.ai/artifact/6kAmHngew4JViwemZZn5WQ (pick A).
+- [x] **CM-2** Done 2026-12-16 (the user's pick B, not Claude's A): a comment whose words are typed over is resolved
+  only when the cell is left (issue #784). Till then its card stays in place, faded, with "Resolves when you leave this
+  cell: old → new" (the user: "make sure it previews the resolve message"); words typed back keep it open. Mock-up
+  https://claude.ai/artifact/6kAmHngew4JViwemZZn5WQ. lib/typingcell.svelte.ts.
 - [ ] **CM-3** A plain comment's resolve records what changed on its line (issue #781), shown as "old → new".
 - [x] **CM-4** Done 2026-12-16 (the user's pick A): a comment's highlight stays on its words, faint (the comment yellow
   at half strength), while the cell is typed in, and follows the words through every change (issue #785). Mock-up

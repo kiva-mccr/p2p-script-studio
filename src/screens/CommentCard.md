@@ -52,3 +52,4 @@ the same card.
   + and opens the page where a Wiki can (`aria-disabled` in Review). Both are on `cardActs`, after a line.
 - The author's dot (ME-1, `PersonDot`) sits before their name, a smaller one on each reply. Names arrive already
   as the person's of today (lib/renamed.md), so `mine` needs no earlier names.
+- `leaving` (CM-2, Write): faded in place, all but the line with the old and new words it will be resolved with.

@@ -29,8 +29,7 @@ export function autoResolve(list: Thread[], beforeText: string, afterText: strin
         const i = was.get(c.row)!.i;
         entries.push({ kind: 'resolve', about: c.id, who, why: 'deleted', was: rowWords(old, field, flat), n: i + 1, after: before[i - 1]?.id ?? '' });
       } else if (old && now && has(old) && !has(now)) {
-        const [from, to] = changed(flat(fieldText(old, field)), flat(fieldText(now, field)), c.quote!);
-        entries.push({ kind: 'resolve', about: c.id, who, why: 'replaced', was: from, now: to });
+        entries.push(replaced(c.id, flat(fieldText(old, field)), flat(fieldText(now, field)), c.quote!, who));
       }
     } else if (t.gone?.why === 'deleted' && !old && now) {
       entries.push({ kind: 'reopen', about: c.id, who });
@@ -39,6 +38,12 @@ export function autoResolve(list: Thread[], beforeText: string, afterText: strin
     }
   }
   return entries;
+}
+
+// The resolve for a comment whose words, `quote`, were typed over: the old and new words, as the page shows them.
+export function replaced(about: string, was: string, now: string, quote: string, who: string): Entry {
+  const [from, to] = changed(was, now, quote);
+  return { kind: 'resolve', about, who, why: 'replaced', was: from, now: to };
 }
 
 // What a deleted row said: the comment's own column, else the first column with anything in it.

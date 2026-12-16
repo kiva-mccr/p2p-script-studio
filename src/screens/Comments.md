@@ -33,3 +33,6 @@ the script is a draft again: the sender's, then the other reviewers' (#248), for
 - Only the cards near the panel's view are drawn (AR-1b, `lib/cardwindow.md`), as in Review: a far card is an empty
   box in its slot (`[data-card]`), and `cardOf(id)` draws it before the scroll and the flash.
 - `ready` false (the Editor hasn't read the comments yet): "Reading comments…" in place of "No open comments." (AP-75).
+- A card whose words are typed over in the cell still being typed in (CM-2, lib/typingcell.md) stays in the open
+  list, faded, with "Resolves when you leave this cell: old → new" (`leaving`), worked out from the cell's text when
+  typing started and now, as the resolve will be.

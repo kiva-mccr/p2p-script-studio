@@ -23,3 +23,5 @@ lost for later scripts. A save that brings the row or the words back (Undo, Ctrl
   text that has since changed" (nothing to compare with).
 - `after` (the row before, '' for the first) keeps a deleted row's comments in their place in line order
   (`lib/commentsort.ts`); the issue's follow-up asked for that.
+- `replaced` makes the resolve for typed-over words; the cell still being typed in waits for it (CM-2,
+  lib/notes.svelte.ts `left`).
