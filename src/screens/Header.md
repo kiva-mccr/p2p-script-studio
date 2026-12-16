@@ -11,6 +11,10 @@ Copy for Teams, EX-10) above Export (Print…, Fountain, Final Draft, Voice-over
 
 ## Rules and pitfalls
 
+- #789: the Send back, Still open and Send for review menus (`.approve-menu`) are at most the window's height under the
+  bar (`--bar-h`, less 32 px: the menu starts a little below the bar's measured height) and scroll, so a long note never
+  runs off the bottom with the buttons under it.
+
 - "Getting N new files…" after the length is `CopiesLine.svelte` (LF-1d): copies to the folder on this computer.
 
 - "Couldn't save" has the copy icon (AP-41), keyed by `SAVE_FAILED` from `lib/saving.svelte.ts`, which records
