@@ -13,6 +13,12 @@
   import Icon from './Icon.svelte';
   import IcGripVertical from '@lucide/svelte/icons/grip-vertical';
   import IcX from '@lucide/svelte/icons/x';
+  import IcPlus from '@lucide/svelte/icons/plus';
+  import IcUpload from '@lucide/svelte/icons/upload';
+  import IcFolder from '@lucide/svelte/icons/folder-open';
+  import IcLink from '@lucide/svelte/icons/link';
+  import IcSearch from '@lucide/svelte/icons/search';
+  import AddMenu from './AddMenu.svelte';
   import Notice from './Notice.svelte';
   import { onDestroy, untrack } from 'svelte';
   import { citedIn, type CiteKit } from '../lib/cite';
@@ -96,13 +102,15 @@
     if (next !== files[i]) onChange(files.map((l, j) => (j === i ? next : l)));
   }
 
-  let adding = $state(false);
+  // AS-19 (Kiva's pick A, 2026-12-16): + Add is the Add dropdown (AddMenu, as in Assets); Paste a link and Describe
+  // what to find open one small box in the cell, which knows a link from words as it always did.
+  let adding = $state<false | 'link' | 'words'>(false);
   let browsing = $state(false);
   // The add menu closes on Escape from any of its controls and on a click outside it (#263); while "Reuse a
   // file…" is open, clicks land in that box and its own Escape closes only it. Feedback's own panel leaves it open,
   // so a note can be written about it.
   let form = $state<HTMLFormElement>();
-  let addButton = $state<HTMLButtonElement>();
+  let addLine = $state<HTMLElement>();
   const away = (e: PointerEvent) => {
     const at = e.target as Element;
     if (adding && !browsing && !form?.contains(at) && !at.closest?.('[data-feedback-ui]')) adding = false;
@@ -112,7 +120,7 @@
     if (e.key !== 'Escape') return;
     e.stopPropagation();
     adding = false;
-    requestAnimationFrame(() => addButton?.focus());
+    requestAnimationFrame(() => addLine?.querySelector('button')?.focus());
   }
   // The lines last added from another script, and that script's title, shown under each chip.
   let copied = $state<{ line: string; from: string }[]>([]);
@@ -578,25 +586,27 @@
   {:else if adding}
     <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
     <form class="add-form" bind:this={form} onsubmit={addTyped} onkeydown={escape}>
-      <span class="ways">
-        <button type="button" class="choose" onclick={() => picker.click()}>Choose a file…</button>
-        <button type="button" class="choose" onclick={() => (browsing = true)}>Reuse a file…</button>
-      </span>
       <!-- svelte-ignore a11y_autofocus -->
-      <input bind:value={typed} placeholder="or paste a link, or describe it" aria-label="Link or description" autofocus onpaste={linkPasted} />
+      <input bind:value={typed} placeholder={adding === 'link' ? 'Paste a link' : 'Describe what to find'} aria-label="Link or description" autofocus onpaste={linkPasted} />
       {#if isLink(typed)}
         <span class="name-line">
           <input bind:this={nameBox} bind:value={naming} placeholder="Name" aria-label="Name for the link" />
           <button class="put">Add</button>
         </span>
         <span class="help drop-hint">Name it (optional), then Enter</span>
+      {:else}
+        <span class="help drop-hint">Enter to add, Esc to leave</span>
       {/if}
-      <span class="help drop-hint">or drop a file here, or paste a picture</span>
     </form>
   {:else}
-    <span class="add-line">
-      <button class="add" bind:this={addButton} onclick={() => (adding = true)}>+ Add</button>
-      <span class="help paste-hint">or paste a picture (Ctrl+V)</span>
+    <span class="add-line" bind:this={addLine}>
+      <AddMenu label="Add" icon={IcPlus} head="Add to row {row}'s images and files" what="to row {row}'s files" align="start" ways={[
+        { name: 'Choose a file…', icon: IcUpload, run: () => picker.click() },
+        { name: 'Reuse a file…', icon: IcFolder, run: () => (browsing = true) },
+        { name: 'Paste a link', icon: IcLink, run: () => (adding = 'link') },
+        { name: 'Describe what to find', icon: IcSearch, run: () => (adding = 'words') },
+      ]} />
+      <span class="help paste-hint">or drop a file, or paste a picture</span>
     </span>
   {/if}
   <input type="file" multiple hidden bind:this={picker} onchange={picked} />
@@ -689,19 +699,19 @@
     background: linear-gradient(var(--black-a65), transparent); }
   .files:focus { outline: 1px solid var(--line-strong); outline-offset: 4px; }
   /* The hint never takes a second line: in a narrow column it is cut short, so rows don't grow (#304). */
-  .add-line { display: flex; align-items: baseline; gap: 6px; max-width: 100%; }
-  .add, .paste-hint { opacity: 0; }
-  .add { flex: none; border: 0; background: none; padding: 4px 0; color: var(--muted); font-size: var(--text-m); white-space: nowrap; }
+  .add-line { display: flex; align-items: center; gap: 6px; max-width: 100%; }
+  /* The Add button (AS-19) shows on the row's hover or focus, as + Add did, so a script isn't a column of buttons. */
+  .add-line :global(.add-button), .paste-hint { opacity: 0; }
+  /* As tall as + Add was, so no row grows (the tour's drag card needs the next row's cell in view at 800 px). */
+  .add-line :global(.add-button) { min-height: 24px; padding: 0 8px; }
   .paste-hint { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--text-s); color: var(--muted); }
-  .add:focus-visible, :global(.row:hover) :is(.add, .paste-hint), :global(.row:focus-within) :is(.add, .paste-hint) { opacity: 1; }
-  .add:hover { color: var(--accent); }
+  .add-line :global(.add-button[data-state='open']), :global(.row:hover) .add-line :is(:global(.add-button), .paste-hint),
+    :global(.row:focus-within) .add-line :is(:global(.add-button), .paste-hint) { opacity: 1; }
   .add-form { display: flex; flex-direction: column; gap: 6px; width: 100%; }
-  .ways { display: flex; flex-wrap: wrap; gap: 6px; }
   .copied { font-size: var(--text-s); color: var(--muted); }
   /* Where a file carried over its own row would land: a blue line that takes no room (the gaps either side cancel). */
   .slot { align-self: stretch; height: 3px; margin: -7.5px 0; border-radius: var(--radius-s); background: var(--accent); pointer-events: none; }
   .extras { padding: 2px 8px; border: 0; border-radius: var(--radius-xl); background: var(--tray); font-size: var(--text-s); color: var(--muted); }
   .extras:hover { background: var(--line); color: var(--ink); }
-  .choose { border: 1px solid var(--line-strong); border-radius: var(--radius-m); background: var(--white); padding: 5px 10px; font-size: var(--text-m); }
   .add-form input { font: inherit; font-size: var(--text-m); padding: 6px 8px; border: 1px solid var(--line-strong); border-radius: var(--radius-m); }
 </style>

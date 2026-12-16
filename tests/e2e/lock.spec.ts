@@ -58,7 +58,7 @@ test('a published script is locked in Write: no typing, no row tools, no takes; 
   await expect(page.getByLabel('Section title').first()).toHaveAttribute('readonly', '');
   // Row tools, + Add, takes, files, Planning and Send for review are gone.
   for (const name of ['Move row 1 up', 'Add a row below row 1', 'Delete row 1', 'Turn row 1 into a section', 'Record row 1', 'Use a sound file for row 1', 'Move section up', 'Delete section',
-    '+ Add row', '+ Add section', '+ Add', 'Open planning', 'Send for review']) {
+    '+ Add row', '+ Add section', "Add to row 1's files", 'Open planning', 'Send for review']) {
     await expect(page.getByRole('button', { name, exact: true })).toHaveCount(0);
   }
   await expect(page.getByRole('button', { name: /^Remove / })).toHaveCount(0);

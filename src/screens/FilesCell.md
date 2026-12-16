@@ -1,7 +1,7 @@
 # `src/screens/FilesCell.svelte`
 
 A row's "Images & files" column: a chip for each line (a file in the script's folder opens in a new tab, a link
-opens its page, plain words are shown in italics), × to remove, and + Add (choose a file, paste a link, or
+opens its page, plain words are shown in italics), × to remove, and Add (choose a file, paste a link, or
 describe something still to find, or reuse a file from this or another script: `SharedFiles.svelte`, AS-1, #262),
 files dropped from Explorer onto the cell (#262), or a picture pasted with Ctrl+V (#304). Files in the folder show a preview above their chip (`Preview.svelte`, AP-19:
 picture, PDF page 1, video, sound, first lines of text or Word); linked images show a thumbnail. Files with no
@@ -19,9 +19,13 @@ preview's bottom on hover or focus (#209, AP-58).
 - Added files (chosen, dropped, pasted) pass `usable` in `copyIn` (lib/usable.md): one at a time in the copy line,
   with the tile and its × already showing (a batch of phone photos converted at once would take all the memory;
   found in review). A HEIC's tile gets its picture once converted, and a note says it was saved as a JPEG.
-- The add menu closes on Escape from any of its controls (the form's own keydown, stopped there so it doesn't also
-  stop playback) and on a pointerdown outside it (#263), but not while "Reuse a file…" is open: that box's
-  clicks are outside the form, and its Escape closes only it. Escape puts focus back on + Add. Clicks in Feedback's panel
+- Add is the Add dropdown (AS-19, the user's pick A, `AddMenu`): Choose a file…, Reuse a file…, Paste a link,
+  Describe what to find. It is faint until the row is hovered or focused, as + Add was, so a script isn't a column
+  of buttons, and as tall as + Add was (24 px), so no row grows: the tour's drag card needs the next row's cell in
+  view at 800 px (tour.spec failed at 32 px). Paste a link and Describe what to find open one small box (`adding` 'link' or 'words'; only the
+  placeholder differs: the box knows a link from words, as before). The box closes on Escape (its own keydown,
+  stopped there so it doesn't also stop playback) and on a pointerdown outside it (#263), but not while "Reuse a
+  file…" is open. Escape puts focus back on Add. Clicks in Feedback's panel
   (`[data-feedback-ui]`) leave it open; opening the ? menu closes it, so feedback on it opens it with Shift (AP-49).
 - × calls `onChange` with the shorter list, then `onRemoved(label, before)` so the row can offer Undo (UX-10).
 - Previews (`lib/preview.ts`) are made from the folder's files, their blob URLs revoked when the row's files change

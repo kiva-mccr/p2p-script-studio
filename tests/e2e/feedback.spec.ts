@@ -399,16 +399,16 @@ test('Cover leaves the app\'s own words on buttons in a row, but covers file nam
   await page.getByRole('button', { name: 'Flag row 1' }).click();
   await startFeedback(page);
   await page.keyboard.press('u'); // opening ? closes the add menu (#263)
-  await row.getByRole('button', { name: '+ Add' }).click();
-  await page.getByRole('button', { name: 'Pick', exact: true }).click(); // U would type in the add menu's box
-  await expect(row.getByRole('button', { name: 'Choose a file…' })).toBeVisible();
+  await row.getByRole('button', { name: /^Add to row \d+'s files$/ }).click();
+  await page.getByRole('menuitem', { name: 'Describe what to find' }).click();
+  await page.getByRole('button', { name: 'Pick', exact: true }).click(); // U would type in the add box
+  await expect(row.getByLabel('Link or description')).toBeVisible();
   const clear = row.getByRole('button', { name: 'Clear', exact: true });
   await clear.click();
   const picture = page.getByRole('region', { name: 'Feedback' }).getByRole('img', { name: 'The part, outlined' });
   await expect(picture).toBeVisible();
-  const grey = await greyAt(picture, clear, [clear, row.getByRole('button', { name: 'Choose a file…' }),
-    row.getByRole('button', { name: 'Reuse a file…' }), row.locator('.flag-note .by'), row.locator('.chip [data-hide]').first()]);
-  expect(grey).toEqual([false, false, false, true, true]); // Clear, Choose a file…, Reuse a file…, Sam, a file's name
+  const grey = await greyAt(picture, clear, [clear, row.locator('.drop-hint'), row.locator('.flag-note .by'), row.locator('.chip [data-hide]').first()]);
+  expect(grey).toEqual([false, false, true, true]); // Clear, the add box's hint, Sam, a file's name
 });
 
 test('Cover leaves "commented" on a comment card, but covers who wrote it (issue #257)', async ({ page }) => {

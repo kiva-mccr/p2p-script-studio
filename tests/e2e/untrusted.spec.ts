@@ -98,8 +98,8 @@ test('A hostile script.md shows as text in Write, Review, History, Share, Print,
 
   // AS-16c: Reuse a file's List view and the Assets tab's Rename box.
   await page.getByLabel('Dialogue, row 1').hover();
-  await page.getByRole('button', { name: '+ Add', exact: true }).first().click();
-  await page.getByRole('button', { name: 'Reuse a file…' }).click();
+  await page.getByRole('button', { name: /^Add to row \d+'s files$/ }).first().click();
+  await page.getByRole('menuitem', { name: 'Reuse a file…' }).click();
   await page.getByRole('group', { name: 'View' }).getByRole('button', { name: 'List' }).click();
   await expect(page.locator('tbody .file').first()).toBeVisible();
   // The row's + Add stays open behind the window, with the app's own <form> for a link or a note.

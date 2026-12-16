@@ -27,9 +27,9 @@ async function openClips(page: Page): Promise<string> {
 
 async function choose(page: Page, files: { name: string; mimeType: string; buffer: Buffer }[]) {
   await page.getByLabel('Dialogue, row 1').hover();
-  await page.getByRole('button', { name: '+ Add', exact: true }).click();
+  await page.getByRole('button', { name: /^Add to row \d+'s files$/ }).click();
   const chooser = page.waitForEvent('filechooser');
-  await page.getByRole('button', { name: 'Choose a file…' }).click();
+  await page.getByRole('menuitem', { name: 'Choose a file…' }).click();
   await (await chooser).setFiles(files);
 }
 
@@ -45,7 +45,7 @@ test('a video shows a tile with its still the moment it is picked, and its previ
   await choose(page, [{ name: 'new clip.webm', mimeType: 'video/webm', buffer: Buffer.concat([bytes(video), Buffer.alloc(16)]) }]); // not old.webm's bytes: that one isn't copied again (AS-4)
   const tile = page.getByRole('status', { name: 'Copying new clip.webm' });
   await expect(tile).toContainText('Copying');
-  await expect(page.getByRole('button', { name: 'Choose a file…' })).toHaveCount(0); // the menu closed at once
+  await expect(page.getByRole('menuitem', { name: 'Choose a file…' })).toHaveCount(0); // the menu closed at once
   // The still is made from the picked file while the copy waits.
   await expect.poll(() => tile.locator('img').evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
   expect(await readFile(page, 'Clips/script.md')).not.toContain('new clip.webm');

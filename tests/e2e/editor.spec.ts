@@ -66,9 +66,9 @@ test('rows can be added, moved and deleted', async ({ page }) => {
 test('a file picked is copied into assets/ and listed', async ({ page }) => {
   await openExample(page);
   await page.getByLabel('Dialogue, row 2').hover();
-  await page.getByRole('button', { name: '+ Add' }).nth(1).click();
+  await page.getByRole('button', { name: /^Add to row \d+'s files$/ }).nth(1).click();
   const chooser = page.waitForEvent('filechooser');
-  await page.getByRole('button', { name: 'Choose a file…' }).click();
+  await page.getByRole('menuitem', { name: 'Choose a file…' }).click();
   await (await chooser).setFiles({ name: 'sun icon.png', mimeType: 'image/png', buffer: Buffer.from('png') });
   await expect(page.getByRole('button', { name: /^sun icon\.png/ })).toBeVisible();
   await saved(page);
@@ -79,7 +79,8 @@ test('a file picked is copied into assets/ and listed', async ({ page }) => {
 test('a link or a note can be added to the files', async ({ page }) => {
   await openExample(page);
   await page.getByLabel('Dialogue, row 1').hover();
-  await page.getByRole('button', { name: '+ Add' }).first().click();
+  await page.getByRole('button', { name: /^Add to row \d+'s files$/ }).first().click();
+  await page.getByRole('menuitem', { name: 'Describe what to find' }).click();
   await page.getByLabel('Link or description').fill('Drone shot of a forest (to find)');
   await page.getByLabel('Link or description').press('Enter');
   await saved(page);
@@ -89,7 +90,8 @@ test('a link or a note can be added to the files', async ({ page }) => {
 test('a link gets a name: it shows the name and its site, and the pencil renames it (AP-23)', async ({ page }) => {
   await openExample(page);
   await page.getByLabel('Dialogue, row 1').hover();
-  await page.getByRole('button', { name: '+ Add' }).first().click();
+  await page.getByRole('button', { name: /^Add to row \d+'s files$/ }).first().click();
+  await page.getByRole('menuitem', { name: 'Paste a link' }).click();
   await expect(page.getByLabel('Name for the link')).toHaveCount(0); // words get no name box
   await page.getByLabel('Link or description').fill('https://www.vimeo.com/channels/staffpicks/812345678?t=41');
   await page.getByLabel('Name for the link').fill('Chloroplast animation');
@@ -147,27 +149,33 @@ test("a placeholder's words can be edited: the pencil, a double-click or F2, Ent
   await expect(box).toHaveValue('Drone shot of a lake (to film)');
 });
 
-test('the add menu closes on Escape from any of its controls, and on a click outside it (#263)', async ({ page }) => {
+test('a row\'s Add is the Add dropdown; its menu and its box close on Escape and on a click outside (AS-19, #263)', async ({ page }) => {
   await openExample(page);
-  const add = page.getByRole('button', { name: '+ Add' }).first();
-  const choose = page.getByRole('button', { name: 'Choose a file…' });
+  const add = page.getByRole('button', { name: "Add to row 1's files" });
+  const menu = page.getByRole('menu', { name: 'Add' });
+  const box = page.getByLabel('Link or description');
   await page.getByLabel('Dialogue, row 1').hover();
   await add.click();
-  await page.getByRole('button', { name: 'Reuse a file…' }).focus();
+  await expect(menu.getByRole('menuitem')).toHaveText(['Choose a file…', 'Reuse a file…', 'Paste a link', 'Describe what to find']);
   await page.keyboard.press('Escape');
-  await expect(choose).toHaveCount(0);
+  await expect(menu).toHaveCount(0);
+  await expect(add).toBeFocused();
+  // Paste a link and Describe what to find open one small box in the cell; Esc takes it away, back to Add.
+  await add.click();
+  await menu.getByRole('menuitem', { name: 'Describe what to find' }).click();
+  await expect(box).toBeFocused();
+  await expect(box).toHaveAttribute('placeholder', 'Describe what to find');
+  await box.press('Escape');
+  await expect(box).toHaveCount(0);
   await expect(add).toBeFocused();
   await add.click();
-  await page.getByLabel('Link or description').press('Escape');
-  await expect(choose).toHaveCount(0);
-  await add.click();
-  await page.getByLabel('Link or description').fill('kept while the menu is open');
-  await choose.hover();
-  await page.mouse.down();
-  await page.mouse.up();
-  await expect(page.getByLabel('Link or description')).toHaveValue('kept while the menu is open');
+  await menu.getByRole('menuitem', { name: 'Paste a link' }).click();
+  await expect(box).toHaveAttribute('placeholder', 'Paste a link');
+  await box.fill('kept while you click in the box');
+  await box.click();
+  await expect(box).toHaveValue('kept while you click in the box');
   await page.getByLabel('On screen, row 2').click();
-  await expect(choose).toHaveCount(0);
+  await expect(box).toHaveCount(0);
   await expect(page.getByLabel('On screen, row 2')).toBeFocused();
 });
 
