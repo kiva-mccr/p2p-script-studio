@@ -3688,10 +3688,10 @@ Found by a code audit (2026-12-12, PRs 666 to 697 read against their notes; noth
   tests/speed/session.spec.ts:72, row 1 "not found" after Assets → Write. Not slowness: the session scrolled back up
   the same number of wheel turns it went down, but the rows above get their real heights on the way, so it stopped
   145-1,354 px short of the top; Write kept that place and row 1 wasn't drawn. Now it scrolls up until the top.
-- [ ] **KP-54** (seen 2026-12-16 on PR 804 and on main, 1 run in 40 on main, not built) longscript.spec.ts:63 "Find
-  reaches a far row…" fails when Find's jump leaves row 200 under the top bar (top 46-136 px); the click then scrolls it
-  to the window's bottom (~625) and typing moves it 24 px. Cause in lib/reveal.ts: its watch stops after three in-view
-  looks, and the rows above are drawn at their real heights after that.
+- [x] **KP-54** Done 2026-12-16 (seen on PR 804 and on main, 1 run in 40): longscript.spec.ts:63 "Find reaches a far
+  row…" failed when rows drawn above, after lib/reveal.ts had stopped watching (three in-view looks), pushed row 200
+  from the middle to just under the Find bar; "in view" still, so it stayed, and once Find closed it was under the top
+  bar. Now reveal watches until no row near is waiting to be drawn, and brings the row back if it drifts over 40 px.
 - [x] **KP-55** Done 2026-12-16 (the user's report: timeline menus "keep closing on me and stuff moving around"; their
   picks "Steady drawer" and "Only when you ask"): the open clips on top closed on any press outside them (the
   playhead, zoom, View, Play) and a quarter second after the pointer left an unpicked stack; a close shrank the drawer
