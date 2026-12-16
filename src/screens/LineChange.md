@@ -11,3 +11,6 @@ words around (lib/wordchanges.ts `around`), else old struck → new, or "the lin
 
 - Its `{@html}` needs no `use:math`: `wordChanges` gives null for a line holding `$`, so an equation shows as words.
 - Looks like CommentCard's RV-24 "was" note on purpose: the two sit in the same place on a resolved card.
+- Spaces alone are no change ("the line didn't change"). An empty side shows no lone arrow: an emptied line is the old
+  words struck "(now empty)", a filled one just the new words.
+- `was`/`now` hold the cell's saved text (marks and equations as written, as History compares), not what the page shows.

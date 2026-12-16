@@ -202,7 +202,8 @@ export function threads(notes: Note[], withDeleted = false, ends: string[] = [])
     else if (note.kind === 'reopen') (thread.resolved = false), (thread.decision = undefined), (thread.by = thread.done = undefined);
     else if (note.kind === 'resolve') {
       (thread.resolved = true), (thread.by = note.who), (thread.done = note.when), (thread.gone = note.why ? note : undefined);
-      if (!note.why && note.was !== undefined) thread.change = { was: note.was, now: note.now ?? '' };
+      // (A file from the shared folder is untrusted: only words count.)
+      if (!note.why && typeof note.was === 'string' && typeof (note.now ?? '') === 'string') thread.change = { was: note.was, now: note.now ?? '' };
       if (note.why === 'deleted' && note.after !== undefined) thread.after = note.after;
     } else if (note.kind === 'accept' || note.kind === 'reject') {
       thread.resolved = true;

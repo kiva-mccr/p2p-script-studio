@@ -65,7 +65,7 @@ describe('Notes', () => {
   it('a comment keeps its line, and a hand Resolve writes how the line changed since (CM-3)', async () => {
     const dir = await memFolder('Episode');
     let script = parseScript('## 1 <!-- id: k3f9a -->\n\nDialogue:\nRunning a tiny factory.\n');
-    const notes = new Notes({ get script() { return script; }, dir, branch: '', name: 'Kiva', notice: () => {}, flat: (text) => text });
+    const notes = new Notes({ get script() { return script; }, dir, branch: '', name: 'Kiva', notice: () => {} });
     const row = rows(script)[0].id;
     await notes.add({ kind: 'comment', row, field: 'dialogue', quote: 'tiny factory', text: 'Too cute' });
     const comment = notes.list[0];
@@ -82,7 +82,10 @@ describe('Notes', () => {
     await notes.add({ kind: 'reopen', about: comment.id });
     expect(threads(notes.list)[0].change).toBeUndefined();
     const old = new Notes({ script: null, dir, branch: '', name: 'Kiva', notice: () => {} });
-    await old.add({ kind: 'comment', row, field: 'dialogue', quote: '', text: 'Older' });
+    await old.add({ kind: 'comment', row, field: 'dialogue', quote: 'tiny', text: 'Older' });
+    // A whole-row comment names no one cell: no line.
+    await notes.add({ kind: 'comment', row, field: 'dialogue', quote: '', text: 'The whole row' });
+    expect('line' in notes.list.find((n) => n.text === 'The whole row')!).toBe(false);
     const older = old.list[0];
     expect('line' in older).toBe(false);
     await old.add({ kind: 'resolve', about: older.id });

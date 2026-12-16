@@ -10,8 +10,7 @@ import { sense } from './sense';
 import type { Act } from './steps';
 
 // What it reads of the open script, as getters (each followed on its own), and how it tells the person.
-// `flat` reads a cell as the page shows it (`plain`, which needs the page; tests pass their own).
-type Open = { script: Script | null; dir: FileSystemDirectoryHandle | null; branch: string; name: string; notice: (message: string) => void; flat?: (text: string) => string };
+type Open = { script: Script | null; dir: FileSystemDirectoryHandle | null; branch: string; name: string; notice: (message: string) => void };
 type Entry = Omit<Note, 'v' | 'id' | 'when' | 'who'>;
 
 export class Notes {
@@ -64,21 +63,25 @@ export class Notes {
     }
   };
 
-  // The cell as it reads now (plain), or undefined when the row isn't in the open script.
+  // The cell's text now (as saved, marks and equations kept, as History compares), or undefined when the row isn't in
+  // the open script.
   #cell(row: string | undefined, field: Field = 'dialogue'): string | undefined {
     const found = row && this.#at.script ? rows(this.#at.script).find((r) => r.id === row) : undefined;
-    return found ? (this.#at.flat ?? plain)(fieldText(found, field)) : undefined;
+    return found ? fieldText(found, field) : undefined;
   }
 
-  // CM-3: a comment keeps its cell as it reads (`line`); a hand Resolve of one that kept it writes the cell then and now.
+  // CM-3: a comment on words keeps its cell (`line`); a hand Resolve of one that kept it writes the cell then and now.
+  // A comment on a whole row or its timeline block names no one cell, so it keeps none. One that came into this
+  // branch with a join (`from`) kept its own branch's cell: comparing it with this branch's would show the branches'
+  // differences as edits, so it writes none.
   #line(entry: Entry): Partial<Note> {
     if (entry.kind === 'comment') {
-      const line = this.#cell(entry.row, entry.field);
+      const line = entry.quote && !entry.on ? this.#cell(entry.row, entry.field) : undefined;
       return line === undefined ? {} : { line };
     }
     if (entry.kind !== 'resolve' || entry.why) return {};
     const c = this.threads.find((t) => t.comment.id === entry.about)?.comment;
-    const now = c?.line === undefined ? undefined : this.#cell(c.row, c.field);
+    const now = c?.line === undefined || c.from ? undefined : this.#cell(c.row, c.field);
     return now === undefined ? {} : { was: c!.line, now };
   }
 

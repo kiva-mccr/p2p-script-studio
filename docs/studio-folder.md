@@ -397,7 +397,7 @@ It is a warning, not a lock: anyone can still edit, and conflicts are caught as 
   saved that change and keeps what was there: `"why": "deleted"` with `was` (the row's words), `n` (its number then)
   and `after` (the row before it, `""` if it was first, so it keeps its place), or `"why": "replaced"` with `was`
   and `now` (the old and new words). A save that brings them back writes a `reopen`.
-- A `comment` keeps `line` (CM-3): its cell as it read (plain) when it was made. A `resolve` written by hand about
+- A `comment` on words keeps `line` (CM-3): its cell's text when it was made, as saved in script.md. A `resolve` written by hand about
   one that has it carries `was` (that `line`) and `now` (the cell at Resolve) and no `why`: how the line changed
   while the comment was open. Comments from before have no `line`; their resolve keeps nothing, as before.
 
