@@ -216,10 +216,12 @@
               tabindex={renamable ? 0 : undefined} aria-label={renamable ? `${branch.name}, F2 to rename` : undefined}
               onkeydown={renamable ? (e) => e.key === 'F2' && (renaming = branch.go!) : undefined}
               ondblclick={renamable ? () => (renaming = branch.go!) : undefined}>{branch.name}</span>
-          {/if}{#if renamable && renaming !== branch.go}<button class="pen pencil" aria-label="Rename {branch.name}" title="Rename" onclick={() => (renaming = branch.go!)}>
+          {/if}{#if who}{' · '}<span
+              data-hide={who === branch.who && branch.id !== MAIN ? '' : undefined}>{who}</span>{/if}{#if sent}{' · '}in review{/if}<!--
+          The pencil and bin come last: hidden, they still take their room, which sat between the name and its person (#791).
+          -->{#if renamable && renaming !== branch.go}<button class="pen pencil" aria-label="Rename {branch.name}" title="Rename" onclick={() => (renaming = branch.go!)}>
               <Icon of={IcPencil} size={12} /></button>{/if}{#if renamable && renaming !== branch.go && removable.has(branch.go!)}<button class="pen bin" aria-label="Delete {branch.name}"
-              title="Delete this branch: nothing is saved in it yet" onclick={() => onRemove(branch.go!)}><Icon of={IcTrash} size={12} /></button>{/if}{#if who}{' · '}<span
-              data-hide={who === branch.who && branch.id !== MAIN ? '' : undefined}>{who}</span>{/if}{#if sent}{' · '}in review{/if}
+              title="Delete this branch: nothing is saved in it yet" onclick={() => onRemove(branch.go!)}><Icon of={IcTrash} size={12} /></button>{/if}
         </span>
       {/each}
       {#each cut.tree.nodes as node, k (node.id)}
