@@ -3676,9 +3676,10 @@ Found by a code audit (2026-12-12, PRs 666 to 697 read against their notes; noth
   left out of the copy (which also keeps a panel's pasted screenshots out of it). A picture with words in it that
   comes out one flat colour is drawn again once, then refused ("couldn't be made"). The blank itself was never seen
   in Chromium here: whether Edge on Windows now draws it is unverified.
-- [ ] **KP-53** (seen 2026-12-16 on PRs 794-796, 801 and on main, not built) The speed check's "main" side times out
-  in tests/speed/session.spec.ts:72: row 1's Dialogue box doesn't appear within 5 s at 4× CPU slowdown, on main's own
-  build. Not a required check, but it turns PRs red.
+- [x] **KP-53** Done 2026-12-16 (seen on PRs 794-796, 801 and on main): the speed check failed about one run in three at
+  tests/speed/session.spec.ts:72, row 1 "not found" after Assets → Write. Not slowness: the session scrolled back up
+  the same number of wheel turns it went down, but the rows above get their real heights on the way, so it stopped
+  145-1,354 px short of the top; Write kept that place and row 1 wasn't drawn. Now it scrolls up until the top.
 - [ ] **KP-54** (seen 2026-12-16 on PR 804 and on main, 1 run in 40 on main, not built) longscript.spec.ts:63 "Find
   reaches a far row…" fails when Find's jump leaves row 200 under the top bar (top 46-136 px); the click then scrolls it
   to the window's bottom (~625) and typing moves it 24 px. Cause in lib/reveal.ts: its watch stops after three in-view

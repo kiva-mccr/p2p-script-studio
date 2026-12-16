@@ -21,3 +21,5 @@ after it ends, added up, one reading a run.
   end, and say so in the PR.
 - A session main can't play (a step added since) fails main's side only; the table then shows the sensors as new.
 - Scroll with the wheel until the page's end, not a fixed count: row heights change with the code.
+- Scroll back up until the top too, not the same count (KP-53): rows above get their real heights on the way, the
+  count stops short, Write keeps that place on return, and row 1 is no longer drawn.
