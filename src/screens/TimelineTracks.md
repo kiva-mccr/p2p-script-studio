@@ -10,6 +10,12 @@ preview beside them (the Timeline's `docked` snippet) and the picked block's pan
 
 ## Rules and pitfalls
 
+- Steady drawer (Kiva's pick, 2026-12-16): with nothing picked, a hint ("Click a row or a clip on top to change it
+  here.") holds the panel's place, and that place (`.panelroom`) keeps the tallest any panel has been while the drawer
+  is open (`tallest`; `.panelbox` is its own block so a panel's margins count): a panel going or a shorter one coming
+  never shrinks what the body scrolls over, so a body scrolled down to a panel doesn't spring back. `lift` (the open
+  clips on top's room) is bound up to Timeline.svelte, which grows the drawer by it.
+
 - It is made again on every unfold: anything that must outlast folding (zoom, the view box, the follow, the
   pictures, the waveforms, the playhead) is the Timeline's and comes in as props. Keep it that way.
 - A plain wheel over the tracks zooms, braked (AR-7d, lib/wheelzoom.md), through the Timeline's `zoomBy`, the same

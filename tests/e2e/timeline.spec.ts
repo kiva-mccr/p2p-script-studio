@@ -684,7 +684,8 @@ for (const [name, text] of [['an empty script', '# Empty\n'], ['two rows', '# Sh
     await expect.poll(bottom).toBe(900);
     await page.getByRole('button', { name: /^Write/ }).click();
     await expect.poll(bottom).toBe(900);
-    expect(await page.evaluate(() => document.documentElement.scrollHeight <= document.documentElement.clientHeight)).toBe(true);
+    // The open drawer keeps half the screen in Write (Kiva's "Steady drawer", 2026-12-16): two rows and it may scroll.
+    if (name === 'an empty script') expect(await page.evaluate(() => document.documentElement.scrollHeight <= document.documentElement.clientHeight)).toBe(true);
   });
 }
 

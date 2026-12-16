@@ -3669,6 +3669,13 @@ Found by a code audit (2026-12-12, PRs 666 to 697 read against their notes; noth
   reaches a far row…" fails when Find's jump leaves row 200 under the top bar (top 46-136 px); the click then scrolls it
   to the window's bottom (~625) and typing moves it 24 px. Cause in lib/reveal.ts: its watch stops after three in-view
   looks, and the rows above are drawn at their real heights after that.
+- [x] **KP-55** Done 2026-12-16 (the user's report: timeline menus "keep closing on me and stuff moving around"; their
+  picks "Steady drawer" and "Only when you ask"): the open clips on top closed on any press outside them (the
+  playhead, zoom, View, Play) and a quarter second after the pointer left an unpicked stack; a close shrank the drawer
+  under the click, so View took two clicks; a panel opening under the tracks lifted the tiles 133 px, then the
+  stack's lines pushed them back. Now the drawer keeps one height in Write (a hint holds the panel's place, which
+  never shrinks while open), the clips on top grow it upward by just their lines, and they close only on Esc, Close, a
+  row's tile or a press outside the timeline; Pin went (lib/keepat.ts, screens/InsetStack.md).
 - [x] **KP-44** Done 2026-12-14 (the user's report: the timeline's View "gets longer on cuts and flickers back"; their
   pick A): "Loading videos for smooth playing" showed while any clip was being copied into memory, and a copy from this
   computer takes about 13 ms, so at each cut it flashed in beside View for a frame and View, zoom and Fold jumped left
