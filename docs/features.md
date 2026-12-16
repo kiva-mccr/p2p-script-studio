@@ -492,6 +492,9 @@ Status: a first working version. What it does today:
   (picture-in-picture), each from where you put it for its own length, across rows. Add puts a new picture or clip, or reuses one (Reuse a file), at the
   playhead; drag one to move it, its end to trim it; click it to pick a corner and a size (S, M, L), type a delay, open its Edit window (cut, speed, crop), or let it start over a clip running on. A dragged clip snaps to row starts, where a clip running on ends, the playhead and other insets (Alt drags freely); an inset waits for a clip running on under its row, as the row's own pictures do. It plays without
   its sound, and shows in the preview, the video and the Resolve / Premiere zip (on a track of its own).
+- **Insets together, anywhere:** inset clips in different places show at the same time (one top left, one bottom
+  right), and clips one after another in the same place take turns there. In an inset's panel, the frame in small
+  puts its box anywhere: drag it, or drag its corner to size it; the corners and S, M, L stay one click away.
 - **Playback speed:** the timeline bar's View button opens a Speed slider that stops at 0.25×, 0.5×, 0.75×, 1×, 1.25×, 1.5×, 2×, 3×
   and 4×; double-click the value to type any speed from 0.25 to 4. Everything that plays follows it: takes (the
   voice keeps its pitch), rows with no take, the lit words, the playhead and the preview's video clips. Away from 1×, a small

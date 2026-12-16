@@ -44,6 +44,8 @@ history is in git (`git log -- .claude/status.md`).
   Find it… on a missing file) is done. AS-19 (use the add menu's style elsewhere) waits to be ranked.
   AS-20 is done (Speed / Length / Fit the row for a clip in its Edit window, the user's pick B, 2026-12-14).
 - HI-9 is done (delete a version or branch with nothing of its own yet, with Undo; the user's ask 2026-12-14).
+- AS-25 is done (several inset clips at once, each in its own place, and a place set by hand from the frame in
+  small; the user's ask 2026-12-16). How insets show on the timeline was built three ways for the user to pick one.
 - AS-22 is done (an inset track of clips, picture-in-picture, the user's picks 2026-12-14: its own track, four corners
   and S / M / L, sound off). AS-23 (drag the box freely) waits to be ranked.
 - Locked against getting worse (the user's go, 2026-12-15: automatic guards only, all four): LK-1 (import rules,
