@@ -9,7 +9,7 @@
   // `busy`: true while its menu is open or the file picker it opened is up, so a place that shows it only for a while
   // (the open stack) stays open meanwhile: the menu is drawn on <body>, outside it, so leaving the place to reach the
   // menu doesn't mean the person is done.
-  let { what, onAdd, onReuse, busy = $bindable(false) }: { what: string; onAdd: (file: File) => void; onReuse: () => void; busy?: boolean } = $props();
+  let { what, onAdd, onReuse, busy = $bindable(false) }: { what: string; onAdd: (files: File[]) => void; onReuse: () => void; busy?: boolean } = $props();
 
   let chooser = $state<HTMLInputElement>();
   let menu = $state(false), choosing = $state(false);
@@ -20,9 +20,9 @@
   }
   function chosen() {
     choosing = false;
-    const file = chooser?.files?.[0];
+    const files = Array.from(chooser?.files ?? []); // several at once (Kiva 2026-12-16): a collage on top
     if (chooser) chooser.value = '';
-    if (file) onAdd(file);
+    if (files.length) onAdd(files);
   }
 </script>
 
@@ -30,4 +30,4 @@
   { name: 'Choose a file…', icon: FileUp, run: choose },
   { name: 'Reuse a file…', icon: FolderOpen, run: onReuse },
 ]} />
-<input type="file" accept="image/*,.mp4,.webm,.mov,.m4v" hidden bind:this={chooser} onchange={chosen} oncancel={() => (choosing = false)} />
+<input type="file" multiple accept="image/*,.mp4,.webm,.mov,.m4v" hidden bind:this={chooser} onchange={chosen} oncancel={() => (choosing = false)} />

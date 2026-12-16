@@ -10,6 +10,9 @@ preview beside them (the Timeline's `docked` snippet) and the picked block's pan
 
 ## Rules and pitfalls
 
+- Several files for the clips on top at once (AS-32, Choose a file… or Reuse a file…): all at the playhead, each in
+  its own small corner (`spotOf`, top right first); one file keeps the bottom right, medium.
+
 - It is made again on every unfold: anything that must outlast folding (zoom, the view box, the follow, the
   pictures, the waveforms, the playhead) is the Timeline's and comes in as props. Keep it that way.
 - A plain wheel over the tracks zooms, braked (AR-7d, lib/wheelzoom.md), through the Timeline's `zoomBy`, the same

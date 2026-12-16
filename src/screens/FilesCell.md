@@ -13,6 +13,10 @@ preview's bottom on hover or focus (#209, AP-58).
 
 ## Rules and pitfalls
 
+- Files added join what the row is (`whole`, the row; lib/addas.md): decided once for a batch (Choose a file…, a
+  drop, Reuse a file with its Add as), and onChange gets the row's new Timeline line with the Files. Without `whole`
+  they are only added to Files.
+
 - `fitTo` (AS-20, from WriteRow): a clip's turn in the row and what decides it. The tile plays a fitted clip in it,
   and the Edit window shows it (lib/voice.svelte.ts `fitTurns`; Review's FilePreviews takes the same).
 

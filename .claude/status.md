@@ -5,6 +5,8 @@ step is ticked in ROADMAP.md (search by its ID), not listed here. Rewritten shor
 history is in git (`git log -- .claude/status.md`).
 
 ## Now
+- AS-32 is done (the user's go 2026-12-16 21:14Z): several files added at once join what the row is (lib/addas.ts),
+  Add as in Reuse a file, and the clips on top take several at once.
 - AS-31 (swap a clip between the row's pictures and the clips on top, the user's go 2026-12-16 20:06Z, picks: Use as
   and drag, "stays where it was"): AS-31a Use as is done (lib/swap.ts); AS-31b drag between is next.
 - AS-7b is done: a picture's Edit window copies turn and crop from another edited picture (Kiva's picks 2026-12-16).

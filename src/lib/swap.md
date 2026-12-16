@@ -12,6 +12,8 @@ a clip can become; `swapped`: the row's Files and Timeline line after one swap; 
 
 ## Rules and pitfalls
 
+- `freeSpot` is also lib/addas.ts's, for files added on top.
+
 - The clip's Files line is never changed, edit, credit and ` (timeline)` and all: only its place in Files (the order
   says who shares a place) and the row's Timeline line. One `onFiles` call: one Undo step.
 - "Stays where it was": a clip from on top keeps its box as a place set by hand; a picture going on top starts at its

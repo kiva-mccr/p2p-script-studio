@@ -173,7 +173,7 @@ export const swapActs = (ways: Way[], run: (to: SwapTo) => void) => ways.map((w)
 // Where a clip going on top can play: its own box, else the first free corner (small), where no clip on top of this row
 // overlaps it in time (AS-29a: no two clips at once in one place). Null when every one is taken.
 const CORNER_SPOTS: Pick<Inset, 'corner' | 'size'>[] = (['top right', 'top left', 'bottom right', 'bottom left'] as const).map((corner) => ({ corner, size: 'small' }));
-function freeSpot(insets: Inset[], one: Inset): Partial<Inset> | null {
+export function freeSpot(insets: Inset[], one: Inset): Partial<Inset> | null {
   const end = (i: Inset) => i.from + (i.for ?? Infinity);
   const taken = (p: Partial<Inset>) => insets.some((i) => placeKey(i) === placeKey({ ...one, ...p }) && i.from < end(one) - 0.05 && one.from < end(i) - 0.05);
   const tries: Partial<Inset>[] = [{}, ...(one.box ? [{ box: undefined }] : []), ...CORNER_SPOTS];

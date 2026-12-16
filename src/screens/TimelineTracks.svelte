@@ -175,7 +175,13 @@
   }
   // Reuse a file (SharedFiles, `one`: a single file, never a link): this script's files as they are, another's copied in.
   let reusing = $state(false);
-  const reusedInset = (added: { line: string }[]) => added[0] && putInset(added[0].line);
+  // Several at once (Kiva 2026-12-16: "a collage on top"): all at the playhead, each in its own small corner.
+  const CORNERS_AROUND = ['top right', 'top left', 'bottom right', 'bottom left'] as const;
+  const spotOf = (k: number, n: number): InsetPlace | undefined => (n > 1 ? { corner: CORNERS_AROUND[k % 4], size: 'small' } : undefined);
+  const reusedInset = (added: { line: string }[]) => added.forEach((a, k) => putInset(a.line, undefined, spotOf(k, added.length)));
+  async function addInsets(files: File[]) {
+    for (const [k, f] of files.entries()) await addInset(f, undefined, spotOf(k, files.length));
+  }
   // Each take's width on screen, so its waveform gets one bar every few pixels at any zoom (lib/waveform.ts evenBars).
   let voWidth = $state<Record<string, number>>({});
 
@@ -265,7 +271,7 @@
             {/each}
           </div>
           <!-- AS-26: the inset clips lie on the Pictures track and open upward into a line for each place (InsetStack.svelte). -->
-          <InsetStack {insets} {layers} {onLayers} {pct} {pxPer} {small} {readOnly} {snaps} at={head.now ? head.headTime : null} end={ending} bind:picked={insetPicked} bind:open={stackOpen} bind:pointed bind:pickedLine onPlace={moveInset} onTrim={trimInset} onDropFile={addInset} onDrop={dropIt} onAdd={addInset} onReuse={() => (reusing = !!root)} onShow={(c) => onShow?.(c.id)} waysOf={(c) => swapsFor(c.id, { top: c.n })} onSwap={(c, to) => onSwap(c.id, { top: c.n }, to)}>
+          <InsetStack {insets} {layers} {onLayers} {pct} {pxPer} {small} {readOnly} {snaps} at={head.now ? head.headTime : null} end={ending} bind:picked={insetPicked} bind:open={stackOpen} bind:pointed bind:pickedLine onPlace={moveInset} onTrim={trimInset} onDropFile={addInset} onDrop={dropIt} onAdd={addInsets} onReuse={() => (reusing = !!root)} onShow={(c) => onShow?.(c.id)} waysOf={(c) => swapsFor(c.id, { top: c.n })} onSwap={(c, to) => onSwap(c.id, { top: c.n }, to)}>
           <div class="lane blocks">
             {#each laid.blocks as b (b.id)}
               {@const row = b.kind === 'row' ? byId.get(b.id) : undefined}
@@ -343,8 +349,8 @@
           </div>
           {#if !readOnly}
             <!-- AS-26: a slim line holding only Add; the clips themselves lie on the Pictures track. -->
-            <div class="lane inset" role="group" aria-label="Inset track"><span class="iname">Inset</span><InsetAdd what="to the inset track" onAdd={addInset} onReuse={() => (reusing = !!root)} /></div>
-            {#if reusing && root}<SharedFiles {root} {here} {dir} where="the inset track" one onAdd={reusedInset} onClose={() => (reusing = false)} />{/if}
+            <div class="lane inset" role="group" aria-label="Inset track"><span class="iname">Inset</span><InsetAdd what="to the inset track" onAdd={addInsets} onReuse={() => (reusing = !!root)} /></div>
+            {#if reusing && root}<SharedFiles {root} {here} {dir} where="the clips on top" onAdd={reusedInset} onClose={() => (reusing = false)} />{/if}
           {/if}
         </div>
       </div>

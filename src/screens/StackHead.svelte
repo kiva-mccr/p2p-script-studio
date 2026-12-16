@@ -14,7 +14,7 @@
   let { lines, chosen, empty, hidden, readOnly, pinned = $bindable(), adding = $bindable(false), onAddLine, onShift, onDropEmpty, onAdd, onReuse, onClose }: {
     lines: StackLine[]; chosen: StackLine | undefined; empty: boolean; hidden: boolean; readOnly: boolean; pinned?: boolean; adding?: boolean;
     onAddLine: () => void; onShift: (key: string, by: number) => void; onDropEmpty: (key: string) => void;
-    onAdd: (file: File) => void; onReuse: () => void; onClose: () => void;
+    onAdd: (files: File[]) => void; onReuse: () => void; onClose: () => void;
   } = $props();
 
   const PIN = 'inset-stack-pinned';

@@ -500,3 +500,5 @@ drive (SMB) rather than OneDrive: where a line says "real OneDrive", read "the r
   `place …` part as text it doesn't know, so that row shows no collage places, cuts or clips on top there until the
   page is reloaded. Seen only in tests; two computers on the shared drive not tried.
 - Use as (AS-31a): the right-click on a box on the big preview was only checked in code, not by a test or by hand; the swap was seen only in test Chromium on Linux, never on the work PC.
+- Several files at once (AS-32): seen only in test Chromium on Linux; the Windows file picker with several files picked
+  and Reuse a file on the real shared drive not tried.

@@ -35,12 +35,18 @@
   import { CHIPS, findIn, fits, type Chip, type Kinded } from '../lib/browse';
   import { helpers } from '../lib/helpers.svelte';
   import Window from './Window.svelte';
+  import AddMenu from './AddMenu.svelte';
+  import Film from '@lucide/svelte/icons/film';
+  import Layers from '@lucide/svelte/icons/layers';
+  import { ADD_AS, type AddAs } from '../lib/addas';
 
   // The wiki's files come first (AP-69). `wiki`: adding to a wiki page, so a picked file goes into wiki/assets and
   // onAdd gets its name (links are left out: a page links with Markdown).
-  let { root, here = '', dir, row = 0, where = '', one = false, wiki = false, onAdd, onClose }: {
+  // `addAs` (Kiva 2026-12-16): what files added to a row become, for this many; with it the footer has "Add as", which
+  // starts on it and can be changed (Sequence, Collage, On top), and onAdd gets the choice.
+  let { root, here = '', dir, row = 0, where = '', one = false, wiki = false, addAs, onAdd, onClose }: {
     root: FileSystemDirectoryHandle; here?: string; dir?: FileSystemDirectoryHandle; row?: number; where?: string; one?: boolean; wiki?: boolean;
-    onAdd?: (added: { line: string; from: string }[]) => void; onClose: () => void;
+    addAs?: (count: number) => AddAs; onAdd?: (added: { line: string; from: string }[], as?: AddAs) => void; onClose: () => void;
   } = $props();
   opens('window: Shared files', () => !!groups);
   // Where the files go, on the Add button: the page, a row, or `where` (AS-18: the rows a note in Assets is in).
@@ -53,6 +59,9 @@
   // The files ticked, in the order picked (the order they go into the row); a click ticks or unticks one.
   type Pick = { group: SharedScript; file: SharedFile };
   let picked = $state<Pick[]>([]);
+  let asSet = $state<AddAs | null>(null); // picked in Add as; till then what the row is
+  const as = $derived(asSet ?? addAs?.(Math.max(1, picked.length)) ?? 'sequence');
+  const AS_ICON = { sequence: Film, collage: LayoutGrid, top: Layers };
   const same = (p: Pick, g: SharedScript, f: SharedFile) => p.group.folder === g.folder && p.file.kind === f.kind && p.file.target === f.target;
   const placeOf = (g: SharedScript, f: SharedFile) => picked.findIndex((p) => same(p, g, f));
   // Ctrl+click does the same as a click; Shift+click ticks every file shown from the last one clicked to this one
@@ -313,10 +322,10 @@
     const done: { line: string; from: string }[] = [];
     try {
       for (const p of list) done.push(await addOne(p));
-      onAdd(done);
+      onAdd(done, addAs && as);
       onClose();
     } catch (e) {
-      if (done.length) onAdd(done); // the ones copied so far are in the row
+      if (done.length) onAdd(done, addAs && as); // the ones copied so far are in the row
       picked = list.slice(done.length);
       failed = problem(`${picked[0].file.name} couldn't be copied. If the shared folder is still syncing, wait a moment and try again.`, 'copying a file from another script', e);
       adding = false;
@@ -418,6 +427,8 @@
         {:else if picked.length}{saying()}{#if picked.length > 1}<button class="clear" onclick={() => (picked = [])}>Clear</button>{/if}
         {:else}Pick one or more files.{' '}<span class="help">Double-click shows one big.</span>{/if}{#if onAdd && helpers.on('pick-keys') && picked.length < 2}{' '}<span class="keys help">Shift+click ticks a run.</span>{/if}
       </span>
+      {#if onAdd && addAs}<span class="as"><AddMenu label="Add as: {ADD_AS.find((a) => a.as === as)?.name}" icon={AS_ICON[as]} what="(what the files become)"
+        head="What the files become in {addTo}" ways={ADD_AS.map((a) => ({ name: a.name, icon: AS_ICON[a.as], run: () => (asSet = a.as) }))} /></span>{/if}
       {#if onAdd}<button class="dark" disabled={!picked.length || adding} onclick={() => add()}>{picked.length > 1 ? `Add ${picked.length} to ${addTo}` : `Add to ${addTo}`}</button>{/if}
     </div>
     {#if look}
@@ -478,4 +489,5 @@
   .uses { font-size: var(--text-s); color: var(--muted); }
   .foot { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 20px; border-top: 1px solid var(--tray);
     font-size: var(--text-m); color: var(--muted); }
+  .foot > span:first-child { flex: 1; }
 </style>

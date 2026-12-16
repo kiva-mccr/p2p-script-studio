@@ -327,8 +327,8 @@
     </div>
   {/if}
   {#if folded.has('files')}{@render dot(block.files.length > 0, 'Images & files')}{:else}
-    <FilesCell {cite} files={block.files} {dir} {root} here={folderName} row={n ?? 0} id={block.id} {onNotice} {came} locked={lock.on} {fitTo}
-      onChange={(files) => { if (lock.on) return; block.files = files; onChange(); }}
+    <FilesCell {cite} files={block.files} whole={block} {dir} {root} here={folderName} row={n ?? 0} id={block.id} {onNotice} {came} locked={lock.on} {fitTo}
+      onChange={(files, line) => { if (lock.on) return; block.files = files; if (line !== undefined) block.timeline = line; onChange(); }}
       onRemoved={(label, before) => onUndo({ name: label, what: ` removed from row ${n}.`, back: () => { block.files = before; onChange(); } })} />
   {/if}
   {#if flag}
