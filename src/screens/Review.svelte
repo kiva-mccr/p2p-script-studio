@@ -66,6 +66,7 @@
     onCaption,
     onPlayFrom,
     onNotice,
+    past,
   }: {
     dir: FileSystemDirectoryHandle; // the script's folder: files on comments (RV-11) are read from it
     root: FileSystemDirectoryHandle; // the picked folder: the wiki's sources (AP-8) and lessons (WL-1)
@@ -91,6 +92,7 @@
     canPlay: boolean; // a row's number plays from that row (onPlayFrom)
     onPlayFrom: (id: string) => void;
     onNotice: (message: string) => void;
+    past: () => Promise<Version[]>; // this line's versions, read when a suggestion picks from before (CM-8)
   } = $props();
   opens('tab: Review');
 
@@ -377,7 +379,7 @@
       onComment={(row) => start({ row, field: 'dialogue', quote: '', on: 'timeline' })} />
   </div>
 
-  <ReviewComments bind:this={comments} {root} {title} bind:drafts bind:openDraft bind:active={() => active, pick} {lit} playing={player.on ? player.row : ''} {dir} {notes} {notesRead} {ends} {me} rows={rowList} {numbers} {onAdd} {onApply}
+  <ReviewComments bind:this={comments} {root} {title} bind:drafts bind:openDraft bind:active={() => active, pick} {lit} playing={player.on ? player.row : ''} {dir} {notes} {notesRead} {ends} {me} rows={rowList} {numbers} {past} {onAdd} {onApply}
     onShow={(row) => { const el = rowEl(row); if (el) bring(el); }} />
 </div>
 {#if card}
