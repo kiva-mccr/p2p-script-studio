@@ -153,7 +153,9 @@ test('the next official version is compared with the one before it', async ({ pa
   await page.getByLabel('On screen, row 1').fill('Wide shot of a forest.');
   await page.getByRole('button', { name: 'History' }).click();
   await expect(page.getByRole('button', { name: '1 change since w1' })).toBeVisible();
-  await expect(page.getByRole('heading', { name: 'w1 · First draft' })).toBeVisible(); // opens on the newest official
+  // It opens where you are, on your newest save, not on the newest official version (#780).
+  await expect(page.getByRole('heading', { name: 'Edited row 1', exact: true })).toBeVisible();
+  await expect(page.getByRole('region', { name: 'Timeline' }).getByRole('heading')).toHaveText('You are at the newest save');
   await page.getByRole('button', { name: 'Write' }).click();
   await publish('Sent to the narrator');
   await page.getByRole('button', { name: 'History' }).click();
@@ -399,9 +401,13 @@ test('History draws its versions as a timeline: lines, pills, and saves on the s
   await expect(timeline).toContainText('Main line · reviewed');
   await expect(timeline).toContainText('Working line');
   await expect(timeline).toContainText('Saved apart · closed'); // the merge took it in
-  // History opens on the newest official version: its pill is lit, and the newest save is marked.
+  // History opens where you are (#780): the newest save is the base, so nothing is marked "committed".
+  await expect(dots.last()).toHaveAttribute('aria-current', 'true');
+  await expect(timeline.getByText('committed')).toHaveCount(0);
+  // A pill picked stands out: a thick border in its line's colour (option C, 2026-12-09); the newest save is marked.
+  await timeline.getByRole('button', { name: 'Version: w1 · First draft' }).click(); // lit
+  await dots.last().click(); // the base turned off: the pill is the base
   await expect(timeline.getByRole('button', { name: 'Version: w1 · First draft' })).toHaveAttribute('aria-current', 'true');
-  // The pill shown stands out: a thick border in its line's colour (option C, 2026-12-09).
   await expect(timeline.getByRole('button', { name: 'Version: w1 · First draft' }).locator('.version-tag')).toHaveCSS('border-top-width', '3px');
   await expect(timeline.getByText('committed')).toBeVisible();
   await expect(timeline.getByText('Row 4', { exact: true })).toHaveCount(2); // Ana's save, and the merge that took it in

@@ -307,8 +307,21 @@ test('a row set longer than its take plays on in silence after it; set shorter, 
 test('a row set shorter than its take moves on at its length, the rest of the take unheard (SB-30)', async ({ page }) => {
   // Row 1 at a fifth of a second: without the cut, its take of about a second would keep it playing.
   await openWithTakes(page, [1], { 'Episode 03/script.md': example.replace('Timeline: clip runs', 'Timeline: clip runs, lasts 0.2 s') });
+  // The clock is read in the page the moment row 2 becomes the playing row: read from the test after the wait for
+  // it, a loaded runner had moved on to 0:01 by then (seen twice on PR 793's CI).
+  const atRow2 = page.evaluate(
+    () =>
+      new Promise<string>((done) => {
+        const look = () => {
+          if (!document.querySelector('.row.here [aria-label="Dialogue, row 2"]')) return false;
+          done(document.querySelector('[aria-label="Pause the script"]')?.textContent ?? '');
+          return true;
+        };
+        const watch = new MutationObserver(() => look() && watch.disconnect());
+        watch.observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ['class'] });
+      }),
+  );
   await page.getByRole('button', { name: 'Play the script' }).click();
   await expect(playing(page).getByLabel('Dialogue, row 2')).toBeVisible({ timeout: 10000 });
-  const clock = await page.getByRole('button', { name: 'Pause the script' }).textContent();
-  expect(clock).toMatch(/^\s*0:00 \//);
+  expect(await atRow2).toMatch(/^\s*0:00 \//);
 });

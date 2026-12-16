@@ -3567,6 +3567,11 @@ Found by a code audit (2026-12-12, PRs 666 to 697 read against their notes; noth
   the save under the pill, though Split Off's preview drew it from the pill. It now forks from the pill (lib/tree.ts).
 - [x] **KP-49** Done 2026-12-16 (issue #789): a long note in Send back (also Still open and Send for review) ran the
   menu off the bottom of the window with no way to scroll; the menu now stays in the window and scrolls.
+- [x] **KP-50** Done 2026-12-16 (issue #780, part): History opened on the newest official version, so after a review
+  the timeline's ring sat on the pill, not where the person was. It now opens on the newest save of the branch worked
+  in. The rest of #780 ("where you are" and how comments are carried need untangling) waits for a plan.
+- [ ] **KP-51** (seen 2026-12-16 while checking #790, not built) On History's timeline, with a pill picked, the
+  working line's "committed" tag sits over its " · in review" label.
 - [x] **KP-44** Done 2026-12-14 (the user's report: the timeline's View "gets longer on cuts and flickers back"; their
   pick A): "Loading videos for smooth playing" showed while any clip was being copied into memory, and a copy from this
   computer takes about 13 ms, so at each cut it flashed in beside View for a frame and View, zoom and Fold jumped left

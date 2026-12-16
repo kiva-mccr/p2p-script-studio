@@ -51,7 +51,9 @@ Otherwise it says why in a dark line beside it and shakes; it is never `disabled
 - The newest version is the current one: no Restore button on it.
 - An official version is compared with the official one before it, of any letter (the first with the version it was
   made from). Names come from `versionNames`, never a count of their own here.
-- With official versions, History opens on the newest official one, not the newest save.
+- History opens where you are: the newest save of the branch worked in (#780, 2026-12-16; Kiva: "when I come back
+  to the timeline it is marked on the latest version not where I actually am"). It used to open on the newest official
+  version, which after a review put the ring on the pill.
 - A send for review that made a version (RV-9) shows as one line, "r3 · Sent for review", without "Published by";
   one that made none is not folded and reads "Sent for review (still w2)". An approval is "ap1 · Approved" (#240).
 - The Publish button sits outside the `Versions` nav, so the nav's buttons are only versions (tests count them).
@@ -59,7 +61,7 @@ Otherwise it says why in a dark line beside it and shakes; it is never `disabled
   on disk is what gets published.
 - HI-3: only the newest 50 are listed, then "Show 50 older"; after that click a hidden marker under the list loads
   50 more whenever it comes within 400 px of view. It is watched again after each load, since older saves can fold
-  into one line and leave the marker still in view. The picked version (the newest official one) is always shown.
+  into one line and leave the marker still in view. The picked version is always shown.
 - HI-4c: "current" is `mineAt`, the newest version of the branch worked in (`branch`), which a join lands on and
   which has no Restore; in a named branch History opens on it. Split Off is offered for one lit dot (HI-4k: the newest of a
   line too, `tips`, to start a new named pass); it asks for a name in the bar (the user's pick), and the timeline previews the line
@@ -82,7 +84,7 @@ Otherwise it says why in a dark line beside it and shakes; it is never `disabled
   cell came from; the tick box hands them to the Editor (`onJoin`'s `close`), which closes them after the join.
 - `load` sets `picked` before `versions`: with the versions shown first, index 0 (the newest save of all, maybe
   another branch's) was the base for a moment and the bar read "Starting from …".
-- HI-4d: History opens on the newest official version of the branch worked in, not of any branch: on the working
+- HI-4d: History opens on a version of the branch worked in, not of any branch: on the working
   line with another branch's r version newest it read "Starting from r1". `reviewing` is `outForReview` of what
   is loaded, left out when that branch is closed or there are no named branches.
 - A published branch (YT-1c, `lock.on`): no Restore. A join into the published branch is stopped by the Editor,
