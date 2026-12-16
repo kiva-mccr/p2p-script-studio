@@ -1960,6 +1960,16 @@ Fixes with no new look (UX-3, 5, 6, 8, 9) need no board.
     ("Top left · small", "Placed by hand"), where a clip is picked, dragged, trimmed and keyed as on the old lane; it
     closes a quarter second after the pointer leaves with nothing picked. Add stays on a slim Inset line under the
     voice-over and in the open stack's corner.
+  - [x] **AS-27** One switch for running on, for any place (unification step 1, Kiva's go 2026-12-16; plan in the
+    morning's decisions, "a row's picture is a set of places … any place can run under the next rows"). A clip on top
+    that lasts past its row's end gets the row clip's choice, in the same words and the same buttons (`RunOn.svelte`):
+    "Run on under the next row" (its default, as since AS-22) or "Stop at the row’s end" (` stops` on its `inset`
+    part: cut at the row's end in the preview, the MP4 and Resolve / Premiere alike).
+  - [ ] **AS-28** Cuts at a time for a row's own sequence: a draggable time marker beside the cut-on-a-word markers
+    (unification step 2, Kiva's go 2026-12-16; Kiva 2026-12-14: "sequence via a duration marker as well as words").
+  - [ ] **AS-29** Handier stacked insets (Kiva 2026-12-16: "any quality of life changes we could make?"; mock-up
+    https://claude.ai/artifact/RsbhotP5jsD5AiF1YcTJVd): opens after a short pause with a click picking at once, a Pin,
+    dragging a clip to another line to change its place, trimming its left end. Cards waiting on Kiva.
 - [x] **UX-1** A voice-over take is gone in one click: the × beside it deletes the recording file at once, with no
   Undo (seen). The same × sits in "Outdated" on that line, where it only hides the label. Fix: Undo for a few
   seconds, as rows have (keep the file until it ends), and words instead of × for "the take still matches".

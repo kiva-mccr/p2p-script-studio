@@ -74,6 +74,6 @@ export function insetsAt(insets: InsetClip[], byId: Map<string, Row>, t: number)
     const clip = on.get(key);
     if (!clip) return [];
     const row = byId.get(clip.id);
-    return [{ clip, at: Math.max(0, t - clip.start), edit: row ? inSlot(editOf(row, clip.path), clip.seconds) : null }];
+    return [{ clip, at: Math.max(0, t - clip.start), edit: row ? inSlot(editOf(row, clip.path), clip.seconds + clip.cut) : null }];
   });
 }

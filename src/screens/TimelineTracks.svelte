@@ -100,7 +100,8 @@
   }
   function trimInset(c: InsetClip, seconds: number) {
     const row = insetRow(c);
-    if (row) onTimeline(c.id, changeInset(row, c.n, { ...c, for: seconds || null })); // 0: back to its own length
+    // 0: back to its own length. A trim sets its length by hand, so it no longer `stops` at its row's end (AS-27).
+    if (row) onTimeline(c.id, changeInset(row, c.n, { ...c, for: seconds || null, stops: false }));
   }
   function setInset(c: InsetClip, change: Partial<InsetClip>) {
     const row = insetRow(c);
@@ -343,7 +344,7 @@
       {:else if pickedInset}
         <InsetPanel clip={pickedInset} number={numbers.get(pickedInset.id) ?? 0} {upright} still={small[pickedInset.path]} onSet={(corner, size) => setInset(pickedInset, { corner, size, box: undefined })} onBox={(box) => setInset(pickedInset, { box })}
           onFree={() => setInset(pickedInset, { for: null })} onEdit={() => editInset(pickedInset)}
-          onDelay={(from) => setInset(pickedInset, { from })} onOver={(over) => setInset(pickedInset, { over })} onShow={() => onShow?.(pickedInset.id)} onDrop={() => dropIt(pickedInset)} />
+          onDelay={(from) => setInset(pickedInset, { from })} onOver={(over) => setInset(pickedInset, { over })} onStops={(stops) => setInset(pickedInset, { stops })} onShow={() => onShow?.(pickedInset.id)} onDrop={() => dropIt(pickedInset)} />
       {:else if block}
         <TimelinePanel {block} {byId} {numbers} {dir} {voice} {canPlay} {picture} {upright} bind:selected {onTimeline} {onFiles} {onRemoveAfter} {onStill} {onPlayFrom} {onNotice} />
       {/if}

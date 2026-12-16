@@ -27,3 +27,4 @@ panel (`TimelinePanel.svelte`) keeps them too.
   and starts 6 px back on the clip's own tile, so the 3 px seam between tiles never splits it from its clip, and
   `.whole` draws one outline round the clip's part of the tile and the tail (accent when the row is picked). The row
   under it shows its number where its own picture starts (`TimelineTracks.svelte`).
+- Its menu's words are `CLIP_NAME` from `RunOn.svelte`, the one set every place uses (AS-27).

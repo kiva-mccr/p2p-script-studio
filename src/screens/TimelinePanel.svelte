@@ -16,6 +16,7 @@
   import AfterEditor from './AfterEditor.svelte';
   import CollageArrange from './CollageArrange.svelte';
   import PlaceLine from './PlaceLine.svelte';
+  import RunOn from './RunOn.svelte';
   import { movePicture, orderPictures, sameAfter, swapPlaces } from '../lib/collage';
 
   // The panel under the timeline's tracks (SB-1) for the block picked: a row's pictures, Sequence or Collage, its cuts
@@ -190,11 +191,7 @@
     {#if long}
       <div class="line" role="group" aria-label="The clip is longer than the row">
         <span class="muted"><span data-hide>{long.path.split('/').at(-1)}</span> is {secs(long.over)} longer than this row:</span>
-        <span class="segs">
-          <button aria-pressed={c.clip === 'runs'} class:on={c.clip === 'runs'} onclick={() => setClip(selRow, 'runs')}>Run on under the next row</button>
-          <button aria-pressed={c.clip === 'waits'} class:on={c.clip === 'waits'} onclick={() => setClip(selRow, 'waits')}>The row waits for it</button>
-          <button aria-pressed={c.clip === 'stops'} class:on={c.clip === 'stops'} onclick={() => setClip(selRow, 'stops')}>Stop at the row’s end</button>
-        </span>
+        <RunOn value={c.clip} ways={['runs', 'waits', 'stops']} onChoose={(w) => setClip(selRow, w)} />
         <span class="help">{c.clip === 'runs' ? 'The voice-over carries on; the next row’s pictures start when the clip ends.' : c.clip === 'waits' ? 'The take plays, then the row holds in silence until the clip ends.' : 'The rest of the clip isn’t shown.'}</span>
       </div>
     {/if}
