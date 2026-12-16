@@ -61,7 +61,11 @@ async function session(page: Page) {
   let turns = 0;
   for (; turns < 300 && !(await atEnd()); turns++) { await page.mouse.wheel(0, 800); await page.waitForTimeout(50); }
   await expect(page.getByLabel(`Dialogue, row ${ROWS}`, { exact: true })).toBeInViewport();
-  for (let i = 0; i < turns; i++) { await page.mouse.wheel(0, -800); await page.waitForTimeout(50); }
+  // Back up until the top (KP-53): the rows above are drawn at their real heights on the way, so the same number of
+  // turns can stop short, Write then keeps that place, and row 1 isn't drawn when the session comes back to it.
+  const atTop = () => page.evaluate(() => scrollY === 0);
+  for (let i = 0; i < 300 && !(await atTop()); i++) { await page.mouse.wheel(0, -800); await page.waitForTimeout(50); }
+  await expect(page.getByLabel('Dialogue, row 1', { exact: true })).toBeInViewport();
   // Every tab, then back to Write.
   await page.getByRole('button', { name: /^Review/ }).click();
   await expect(page.locator('p.cell[aria-label="Dialogue, row 1"]')).toBeVisible();
