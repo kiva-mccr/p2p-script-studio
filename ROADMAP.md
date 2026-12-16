@@ -3561,6 +3561,12 @@ Found by a code audit (2026-12-12, PRs 666 to 697 read against their notes; noth
   sound file before it is written): the second's Undo holds the take before the first, so Undo skips the first.
   Also `useFile` doesn't check `#gone` as `stop` does, so a file queued behind a save is written after a delete or
   Undo on that row. Narrow timing on a slow drive; hold after the row's queued saves.
+- [x] **KP-47** Done 2026-12-16 (issue #791): on History's timeline a branch's person (" · Sam") sat ~22 px after its
+  name: the hidden pencil and bin still took their room. They now come after the person and "in review".
+- [x] **KP-48** Done 2026-12-16 (issue #790): a branch split off an official version (a pill) was drawn forking from
+  the save under the pill, though Split Off's preview drew it from the pill. It now forks from the pill (lib/tree.ts).
+- [x] **KP-49** Done 2026-12-16 (issue #789): a long note in Send back (also Still open and Send for review) ran the
+  menu off the bottom of the window with no way to scroll; the menu now stays in the window and scrolls.
 - [x] **KP-44** Done 2026-12-14 (the user's report: the timeline's View "gets longer on cuts and flickers back"; their
   pick A): "Loading videos for smooth playing" showed while any clip was being copied into memory, and a copy from this
   computer takes about 13 ms, so at each cut it flashed in beside View for a frame and View, zoom and Fold jumped left
