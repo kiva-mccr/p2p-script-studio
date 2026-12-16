@@ -22,9 +22,9 @@ test('only rows near the screen are in the page, and a row in use stays drawn', 
   // Scrolling to a box draws its row; a window opened from it stays whole and drawn while the page moves.
   const row = page.locator('[data-row="r0231"]');
   await row.scrollIntoViewIfNeeded();
-  await expect(row.getByRole('button', { name: '+ Add' })).toBeVisible();
-  await row.getByRole('button', { name: '+ Add' }).click();
-  await row.getByRole('button', { name: 'Reuse a file…' }).click();
+  await expect(row.getByRole('button', { name: /^Add to row \d+'s files$/ })).toBeVisible();
+  await row.getByRole('button', { name: /^Add to row \d+'s files$/ }).click();
+  await page.getByRole('menuitem', { name: 'Reuse a file…' }).click();
   const dialog = page.getByRole('dialog', { name: 'Reuse a file' });
   await expect(dialog).toBeVisible();
   const box = (await dialog.boundingBox())!;

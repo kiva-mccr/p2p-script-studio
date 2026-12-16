@@ -139,8 +139,8 @@ test('Cover hides the script and names on every screen, and none of the app\'s o
   await page.getByRole('button', { name: 'Export / Share' }).click();
   await check(page, 'Write, export and share menu', false);
   await page.keyboard.press('Escape');
-  await page.getByRole('button', { name: '+ Add' }).first().click();
-  await page.getByRole('button', { name: 'Reuse a file…' }).first().click();
+  await page.getByRole('button', { name: /^Add to row \d+'s files$/ }).first().click();
+  await page.getByRole('menuitem', { name: 'Reuse a file…' }).first().click();
   await expect(page.getByRole('dialog')).toBeVisible();
   await readsDone(page); // the files it offers are listed
   await check(page, 'Write, reuse a file', false);

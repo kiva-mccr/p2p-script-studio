@@ -1900,9 +1900,11 @@ Fixes with no new look (UX-3, 5, 6, 8, 9) need no board.
     copies a file in under the missing name, so no row changes). screens/QuickAdd.svelte, screens/AddMenu.svelte
     (Bits UI's menu), lib/fill.ts. No new library: Uppy, FilePond and browser-fs-access are made for uploading to a
     server. Not taken: B, a "Fill one by one" window; Add on the note's chip in Write.
-  - [ ] **AS-19** (idea, unranked; Kiva, 2026-12-14: "I adore the add dropdown style, we should use it more
-    elsewhere"): use AddMenu (an outlined button with its icon, a menu with a grey line on top and an icon on each
-    way) in other places, such as a row's + Add in Write. Not built.
+  - [x] **AS-19** Done 2026-12-16 (Kiva, 2026-12-14: "I adore the add dropdown style, we should use it more
+    elsewhere"; the user's pick A, mock-up https://claude.ai/artifact/4LoL1jYoAZxX3Bzy4zKDSd): a row's + Add in Write
+    is the Add dropdown (AddMenu): Choose a file…, Reuse a file…, Paste a link, Describe what to find. The last two
+    open one small box in the cell; nothing else unfolds. It shows on the row's hover, as + Add did; drop and Ctrl+V
+    work as before. Pick B (the same button for + Add row / + Add section under the script) is left for later.
   - [x] **AS-20** Speed a clip to a length, or fit it to its row (Kiva, 2026-12-14: "duration selection for speed up,
     maybe even allowing locking the duration to the auto extracted based off audio or the read time"; mock-up
     https://claude.ai/artifact/MtjGmuR7Cf2UpNauZnebYQ). Kiva's picks: B, Speed / Length / Fit the row in the Edit
@@ -3604,6 +3606,9 @@ Found by a code audit (2026-12-12, PRs 666 to 697 read against their notes; noth
   left out of the copy (which also keeps a panel's pasted screenshots out of it). A picture with words in it that
   comes out one flat colour is drawn again once, then refused ("couldn't be made"). The blank itself was never seen
   in Chromium here: whether Edge on Windows now draws it is unverified.
+- [ ] **KP-53** (seen 2026-12-16 on PRs 794-796, 801 and on main, not built) The speed check's "main" side times out
+  in tests/speed/session.spec.ts:72: row 1's Dialogue box doesn't appear within 5 s at 4× CPU slowdown, on main's own
+  build. Not a required check, but it turns PRs red.
 - [x] **KP-44** Done 2026-12-14 (the user's report: the timeline's View "gets longer on cuts and flickers back"; their
   pick A): "Loading videos for smooth playing" showed while any clip was being copied into memory, and a copy from this
   computer takes about 13 ms, so at each cut it flashed in beside View for a frame and View, zoom and Fold jumped left

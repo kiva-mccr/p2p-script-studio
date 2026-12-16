@@ -17,12 +17,12 @@ async function openBrowser(page: import('@playwright/test').Page, more: Record<s
   return reopen(page);
 }
 
-// After the window closes, the row's + Add stays open on its choices.
+// The row's Add opens its menu, and Reuse a file… the window.
 async function reopen(page: import('@playwright/test').Page) {
-  const reuse = page.getByRole('button', { name: 'Reuse a file…' });
+  const reuse = page.getByRole('menuitem', { name: 'Reuse a file…' });
   if (!(await reuse.isVisible())) {
     await page.getByLabel('Dialogue, row 1').hover();
-    await page.getByRole('button', { name: '+ Add', exact: true }).click();
+    await page.getByRole('button', { name: /^Add to row \d+'s files$/ }).click();
   }
   await reuse.click();
   return page.getByRole('dialog', { name: 'Reuse a file' });
@@ -204,7 +204,7 @@ test('Ctrl+V on a row\'s Images and files pastes a screen grab in as a file; pas
   await setUp(page, '#/Trailer', { 'Trailer/script.md': `---\ntitle: Trailer\n---\n\n${two}` });
   const second = page.getByRole('group', { name: 'Images and files, row 2' });
   await page.getByLabel('Dialogue, row 2').hover();
-  await expect(second.getByText('or paste a picture (Ctrl+V)')).toBeVisible();
+  await expect(second.getByText('or drop a file, or paste a picture')).toBeVisible();
   // A screen grab on the clipboard, as Windows' Snipping Tool leaves it: a PNG with no name.
   await page.evaluate(async () => {
     const canvas = Object.assign(document.createElement('canvas'), { width: 40, height: 20 });
@@ -224,7 +224,8 @@ test('Ctrl+V on a row\'s Images and files pastes a screen grab in as a file; pas
   // Text on the clipboard still pastes into the link box as before.
   await page.evaluate(() => navigator.clipboard.writeText('https://example.com/grab'));
   await page.getByLabel('Dialogue, row 1').hover();
-  await page.getByRole('button', { name: '+ Add', exact: true }).first().click();
+  await page.getByRole('button', { name: /^Add to row \d+'s files$/ }).first().click();
+  await page.getByRole('menuitem', { name: 'Paste a link' }).click();
   await page.keyboard.press('Control+V');
   await expect(page.getByLabel('Link or description')).toHaveValue('https://example.com/grab');
   await expect(page.getByLabel('Name for the link')).toBeFocused(); // a pasted link opens its name box (AP-23)

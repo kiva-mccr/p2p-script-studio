@@ -21,9 +21,9 @@ const isJpeg = (b64: string) => Buffer.from(b64, 'base64').subarray(0, 3).equals
 
 async function choose(page: Page, files: { name: string; mimeType: string; buffer: Buffer }[]) {
   await page.getByLabel('Dialogue, row 1').hover();
-  await page.getByRole('button', { name: '+ Add', exact: true }).first().click();
+  await page.getByRole('button', { name: /^Add to row \d+'s files$/ }).first().click();
   const chooser = page.waitForEvent('filechooser');
-  await page.getByRole('button', { name: 'Choose a file…' }).click();
+  await page.getByRole('menuitem', { name: 'Choose a file…' }).click();
   await (await chooser).setFiles(files);
 }
 
