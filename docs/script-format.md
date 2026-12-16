@@ -111,7 +111,7 @@ Each row has three fields, each starting with its label at the start of a line, 
   ` (timeline)`: `- assets/drone.mp4 (edit: 0:03 to 0:12.5, 2×, muted, reversed, crop 15% 9% 72% 82%)`. Its parts,
   separated by commas, any of: the cut (`0:03 to 0:12.5`, or `from 0:03`, or `to 0:12.5`), a speed (`0.25×` to `4×`) or `fit row`
   (AS-20: the speed that plays the cut in its turn in the row, worked out wherever it plays), or for a clip on top
-  `fit turn` (step 4: it lasts until the next clip in its place starts, else its row's end, at the speed that fits),
+  `fit turn` (step 4: it lasts until the next clip in its place starts or its row ends, whichever is first, at the speed that fits; a use with its own `for` (trimmed, or the same file twice in the row) keeps that length),
   `muted`, `reversed`, and a crop: `crop left top width height` or `flatten` and the four corners (top left, top
   right, bottom right, bottom left) as `x y` pairs, all in % of the picture. The file itself is never changed; the
   tile, the timeline and the exports follow the edit.

@@ -11,7 +11,7 @@
     clip: InsetClip; edit: ClipEdit | null; raw?: number; number: number; onTiming: (t: Timing) => void;
   } = $props();
 
-  const by = $derived(edit?.fitTurn ? 'fit' : clip.for || !clip.video ? 'length' : 'speed');
+  const by = $derived(clip.turnEnd !== undefined ? 'fit' : clip.for || !clip.video ? 'length' : 'speed');
   const SPEEDS = [0.25, 0.5, 0.75, 1, 1.25, 1.5, 2, 3, 4];
   const speed = $derived(raw && edit ? roundSpeed(speedOf({ ...edit, slot: clip.seconds + clip.cut }, raw)) : edit?.speed ?? 1);
   const speeds = $derived(SPEEDS.includes(speed) ? SPEEDS : [...SPEEDS, speed].sort((a, b) => a - b));

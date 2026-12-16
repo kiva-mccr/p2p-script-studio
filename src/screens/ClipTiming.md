@@ -15,3 +15,5 @@ on its Files line: until the next clip in its place starts, else its row's end),
 - A picture has no speed: Speed is off for it, and its Length is its `for`.
 - The length of a fitted turn is worked out in `insetsOf` (lib/timeline.ts, `turnEnd`), so the preview, the MP4 and
   Resolve / Premiere all agree; never here.
+- Fit its turn shows from the clip (`turnEnd`), not the Files line: the edit is per file, so a trimmed use (its own
+  `for`) or a second use of the same file shows Length. Fresh-eyes review on PR 818 found trims undone by the fit.

@@ -660,14 +660,14 @@ export function insetsOf(blocks: TimeBlock[], byId: Map<string, Row>, clip: (pat
       // A clip starting at or after its row's end (a long delay, a run-on covering the row) can't stop there: it runs on.
       const cut = i.stops && start < end - 0.001 ? past : 0;
       const seconds = Math.min(own - cut, total - start);
-      if (seconds > 0.001) out.push({ ...i, id: row.id, n, start, seconds, video, past, cut, ...(insetEdit(row, i.path)?.fitTurn ? { turnEnd: end } : {}) });
+      if (seconds > 0.001) out.push({ ...i, id: row.id, n, start, seconds, video, past, cut, ...(i.for == null && insetEdit(row, i.path)?.fitTurn ? { turnEnd: end } : {}) });
     });
   }
   out.sort((a, b) => a.start - b.start);
-  // Step 4, Fit its turn: until the next clip in its place starts, else its row's end; never past the script's end.
+  // Step 4, Fit its turn: to the next clip in its place or its row's end, whichever is first (own `for` wins: no turnEnd).
   for (const c of out) if (c.turnEnd !== undefined) {
     const next = out.find((x) => x !== c && x.start > c.start + 0.001 && placeKey(x) === placeKey(c));
-    const until = Math.min(next ? next.start : Math.max(c.turnEnd, c.start + STILL), total);
+    const until = Math.min(Math.max(c.turnEnd, c.start + STILL), next ? next.start : Infinity, total);
     Object.assign(c, { seconds: until - c.start, past: 0, cut: 0, for: null });
   }
   return out;
