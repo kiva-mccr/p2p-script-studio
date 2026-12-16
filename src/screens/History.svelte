@@ -9,6 +9,7 @@
 </script>
 
 <script lang="ts">
+  import { duringReview, QUICK } from '../lib/turns';
   import Icon from './Icon.svelte';
   import IcChevronDown from '@lucide/svelte/icons/chevron-down';
   import IcChevronRight from '@lucide/svelte/icons/chevron-right';
@@ -50,6 +51,7 @@
     onPublish,
     onOpen,
     onDelete,
+    quick = false,
   }: {
     dir: FileSystemDirectoryHandle;
     notes: Note[];
@@ -64,6 +66,7 @@
     onPublish: (name: string) => Promise<Version | null>;
     onOpen: (id: string) => void; // a still-open comment, in Review
     onDelete: (version: Version) => void; // a version with nothing in it of its own (HI-9); a split takes its branch along
+    quick?: boolean; // the tabs take turns (RF-1): an edit saved while in review is titled a quick fix (lib/turns.ts)
   } = $props();
   opens('tab: History', () => !!versions);
 
@@ -200,7 +203,9 @@
     const v = versions![i];
     const name = names.get(v.id);
     if (name) return `${name} · ${v.note}`;
-    return still(i) ? `${v.note} (still ${still(i)})` : summary(v, before(i));
+    if (still(i)) return `${v.note} (still ${still(i)})`;
+    const words = summary(v, before(i));
+    return quick && duringReview(v, before(i)) ? `${QUICK}: ${words.charAt(0).toLowerCase()}${words.slice(1)}` : words;
   }
 
   // Lit dots (HI-4b, lib/joining.md): `picked` is the base, the first lit; `others` are lit after it, to take from.

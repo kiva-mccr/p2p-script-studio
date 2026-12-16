@@ -3956,19 +3956,28 @@ KP-47 to KP-51 in Known problems.
 - [x] **CM-7** Done 2026-12-16 (the user's pick A): words copied from the script and pasted into a reply (or an edit of
   one's own comment) go in as a quote with "— Row 3 · Dialogue", a button to the row; one Ctrl+Z leaves the plain
   words (issue #786). lib/replyquote.ts.
-- [ ] **CM-8** Warn when a comment undoes an earlier one, with a link to it and a pick from earlier text (issue #787).
-  Needs scoping and a mock-up.
+- [x] **CM-8** Done 2026-12-16 (the user's pick A, mock-up https://claude.ai/artifact/MJMhvWGu3zHYnrXBrFeT4D): while a
+  suggestion is written in Review, a note says when its new words put back what an accepted suggestion changed away
+  from (exact match, suggestions only; never blocks), with See it; Pick from before lists the selected words as
+  History's versions wrote them (issue #787). lib/undoes.ts, screens/SuggestPast.svelte.
 - [ ] **CM-9** Identical comments (same person, cell, words and text) shown as one card that resolves together
   (issue #778, after finding why they were written).
-- [ ] **RF-1** Write and Review take turns: the tab for the wrong step is locked, a click points at the step's
+- [x] **RF-1** Write and Review take turns: the tab for the wrong step is locked, a click points at the step's
   button, and a Quick fix way in (issue #782). Mock-up https://claude.ai/artifact/Vns17jX9rXaM8H7kEFYwRG (pick A).
+  - [x] **RF-1a** Done 2026-12-16: in review Write is locked, a draft has Review locked (approved and published lock
+    neither; the try-it examples never, the user's pick); a click on the locked tab shows why with the step's button,
+    which pulses; a send or send back moves you to the open tab. lib/turns.ts.
+  - [x] **RF-1b** Done 2026-12-16: Quick fix. The cue's "Just a typo? Make a quick fix" opens Write while in review
+    with an amber bar and Done; History titles those saves "Quick fix during review: …", and Review tags the rows
+    changed since the send "Changed during review".
 - [x] **WK-2** Done 2026-12-16: the wiki page's tools take less room (issue #776; the user's pick B, mock-up
   https://claude.ai/artifact/R7agc9hYTQtae97RNFznUu). One Add dropdown by the page's title (Choose a file…, Reuse a
   file…, Build a calculator…), and Versions in the line under the title; the row of four buttons is gone.
 - [ ] **TA-1** Template shot sketches (SVG) that come with the app, for quick previs (issue #246). The user,
   2026-12-16: "Not now", save the idea.
 - [ ] **BD-1** Storyboard view (the user, 2026-12-16): every row a pane in a big grid, left to right, top to bottom,
-  like an animation storyboard.
+  like an animation storyboard. The user, 2026-12-16: each cut (each clip's turn in each place) is its own frame, in a
+  2D "snake" page; the clip unification's "place" format (step 6) must keep per-cut detail for it.
 - [ ] **DR-1** A plugin for a free, open-source, HTML-based drawing tool (the user, 2026-12-16), e.g. to sketch
   storyboard panes; through the plugin system (PL-1).
 - [ ] **DR-2** Drawing on footage as review markup on a frame or clip (the user, 2026-12-16).

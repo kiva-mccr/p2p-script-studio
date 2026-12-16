@@ -57,6 +57,7 @@
     me,
     sent,
     reviewedAt,
+    sentAt,
     visit,
     voice,
     player,
@@ -66,6 +67,7 @@
     onCaption,
     onPlayFrom,
     onNotice,
+    past,
   }: {
     dir: FileSystemDirectoryHandle; // the script's folder: files on comments (RV-11) are read from it
     root: FileSystemDirectoryHandle; // the picked folder: the wiki's sources (AP-8) and lessons (WL-1)
@@ -78,6 +80,7 @@
     me: string; // this person's name: Edit and Delete show on what they wrote (RV-7)
     sent?: Version; // the note sent with it for review (RV-8), shown at the top while it is in review
     reviewedAt?: Version; // when the last review ended (RV-4): rows changed since are marked
+    sentAt?: Version; // this round's send, while the tabs take turns (RF-1b): rows changed since are quick fixes
     visit: Marks | null; // changed since you last looked (RV-15): marked instead when there is no reviewedAt
     // `files`: new files to attach to it (RV-11).
     onAdd: (note: Omit<Note, 'v' | 'id' | 'when' | 'who'>, files?: File[]) => Promise<boolean>;
@@ -91,6 +94,7 @@
     canPlay: boolean; // a row's number plays from that row (onPlayFrom)
     onPlayFrom: (id: string) => void;
     onNotice: (message: string) => void;
+    past: () => Promise<Version[]>; // this line's versions, read when a suggestion picks from before (CM-8)
   } = $props();
   opens('tab: Review');
 
@@ -210,6 +214,8 @@
     growing = true;
     tick().then(() => (growing = false));
   });
+  // Rows changed since this round's send (RF-1b): quick fixes, tagged for the reviewers.
+  const fixed = $derived(sentAt ? sinceReview(parseVersion(sentAt.text), script).changed : null);
   const since = $derived(reviewedAt ? sinceReview(parseVersion(reviewedAt.text), script) : null);
   // With no review round to compare with, the rows others changed since your last look are marked the same way.
   const marks = $derived(since ? (marking ? since : null) : visit);
@@ -365,7 +371,7 @@
         {#if isFar(block.id)}
           <div class="far-row" data-row={block.id} data-play={block.id} data-visit={by ? block.id : undefined} style:height="{heightOf(block.id)}px" {@attach near}></div>
         {:else}
-          <ReviewRow {dir} {block} n={numbers.get(block.id) ?? 0} named={named.has(block) ? tintOf(block.speaker, cast) : null} {grid} {shut} {kit} {was} {by} quoted={filesQuoted(block.id)} stepped={!!by && visit?.on === block.id} {edits} flag={flagged.get(block.id)} {voice} {player} {canPlay}
+          <ReviewRow fixed={!!fixed?.has(block.id)} {dir} {block} n={numbers.get(block.id) ?? 0} named={named.has(block) ? tintOf(block.speaker, cast) : null} {grid} {shut} {kit} {was} {by} quoted={filesQuoted(block.id)} stepped={!!by && visit?.on === block.id} {edits} flag={flagged.get(block.id)} {voice} {player} {canPlay}
             active={activeRow === block.id} growing={() => growing} onPick={(e) => pickLine(e, block.id)} onPlay={() => play(block.id)} {onPlayFrom} onSeen={() => visit?.onSeen(block.id)}
             onComment={() => start({ row: block.id, field: 'dialogue', quote: '' })} onSelect={(field, cell) => selecting(block.id, field, cell)} onQuote={goToQuote} onHover={hover} onShown={shown} />
         {/if}
@@ -377,7 +383,7 @@
       onComment={(row) => start({ row, field: 'dialogue', quote: '', on: 'timeline' })} />
   </div>
 
-  <ReviewComments bind:this={comments} {root} {title} bind:drafts bind:openDraft bind:active={() => active, pick} {lit} playing={player.on ? player.row : ''} {dir} {notes} {notesRead} {ends} {me} rows={rowList} {numbers} {onAdd} {onApply}
+  <ReviewComments bind:this={comments} {root} {title} bind:drafts bind:openDraft bind:active={() => active, pick} {lit} playing={player.on ? player.row : ''} {dir} {notes} {notesRead} {ends} {me} rows={rowList} {numbers} {past} {onAdd} {onApply}
     onShow={(row) => { const el = rowEl(row); if (el) bring(el); }} />
 </div>
 {#if card}
