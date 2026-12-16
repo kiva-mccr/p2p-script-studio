@@ -702,6 +702,8 @@
   .add-line { display: flex; align-items: center; gap: 6px; max-width: 100%; }
   /* The Add button (AS-19) shows on the row's hover or focus, as + Add did, so a script isn't a column of buttons. */
   .add-line :global(.add-button), .paste-hint { opacity: 0; }
+  /* As tall as + Add was, so no row grows (the tour's drag card needs the next row's cell in view at 800 px). */
+  .add-line :global(.add-button) { min-height: 24px; padding: 0 8px; }
   .paste-hint { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--text-s); color: var(--muted); }
   .add-line :global(.add-button[data-state='open']), :global(.row:hover) .add-line :is(:global(.add-button), .paste-hint),
     :global(.row:focus-within) .add-line :is(:global(.add-button), .paste-hint) { opacity: 1; }

@@ -21,7 +21,8 @@ preview's bottom on hover or focus (#209, AP-58).
   found in review). A HEIC's tile gets its picture once converted, and a note says it was saved as a JPEG.
 - Add is the Add dropdown (AS-19, the user's pick A, `AddMenu`): Choose a file…, Reuse a file…, Paste a link,
   Describe what to find. It is faint until the row is hovered or focused, as + Add was, so a script isn't a column
-  of buttons. Paste a link and Describe what to find open one small box (`adding` 'link' or 'words'; only the
+  of buttons, and as tall as + Add was (24 px), so no row grows: the tour's drag card needs the next row's cell in
+  view at 800 px (tour.spec failed at 32 px). Paste a link and Describe what to find open one small box (`adding` 'link' or 'words'; only the
   placeholder differs: the box knows a link from words, as before). The box closes on Escape (its own keydown,
   stopped there so it doesn't also stop playback) and on a pointerdown outside it (#263), but not while "Reuse a
   file…" is open. Escape puts focus back on Add. Clicks in Feedback's panel
