@@ -14,7 +14,7 @@
   import { texImage } from '../lib/texpicture';
   import type { ClipEdit } from '../lib/clipedit';
   import type { InsetNow } from '../lib/onscreen';
-  import { insetBox } from '../lib/collage';
+  import { insetBox, type Box as Place } from '../lib/collage';
   import { isVideo, type InsetClip } from '../lib/timeline';
   import { playback } from '../lib/speed.svelte';
   import MediaPlayer from './MediaPlayer.svelte';
@@ -23,15 +23,16 @@
   // of the tracks; above the folded drawer's right end; or big (⤢), floating over the script, moved by its bar and
   // resized by its corner, where it was left kept in this browser (one box for wide, one for upright).
   let {
-    insets = [], pointed = null, paths, edits = {}, at, ats, next = null, urls, card, placeholder, tag, said = null, title = null, time, total, on, onPlay, upright, docked, drawer, end, big = $bindable(), onClose,
+    insets = [], pointed = null, paths, edits = {}, boxes, at, ats, next = null, urls, card, placeholder, tag, said = null, title = null, time, total, on, onPlay, upright, docked, drawer, end, big = $bindable(), onClose,
   }: {
     paths: string[]; urls: Record<string, string>;
     insets?: InsetNow[]; // AS-22, AS-25: the inset clips of the moment, bottom to top, each in its box over the picture, muted
     pointed?: InsetClip | null; // AS-29: the clip on top pointed at in the tracks: its box outlined, dashed if not on show now
     edits?: Record<string, ClipEdit | null>; // each video's edit (AS-5)
+    boxes?: Place[]; // a collage's places once a layout is picked or one is set by hand (step 3)
     at?: number; // seconds into the shot, for a video: it shows that moment and plays only while `on` (SB-25)
     ats?: number[]; // each picture's own seconds, in a collage whose pictures take turns (AS-12)
-    next?: { paths: string[]; edits: Record<string, ClipEdit | null>; at?: number; ats?: number[] } | null; // the shot after it, made ready (PB-1)
+    next?: { paths: string[]; edits: Record<string, ClipEdit | null>; boxes?: Place[]; at?: number; ats?: number[] } | null; // the shot after it, made ready (PB-1)
     card: string; placeholder: boolean; tag: string; // a card in place of a picture; the label over it
     said?: Shown | null; // over the picture's foot (SB-23): the dialogue's words, one lit
     title?: Part[] | null; // at the picture's top (SB-26): the on-screen text, its equations drawn (EQ-2)
@@ -107,7 +108,7 @@
     </div>
   {/if}
   <div class="screen">
-    <PreviewShot {paths} {edits} {urls} {upright} {at} {ats} {next} playing={on} />
+    <PreviewShot {paths} {edits} {boxes} {urls} {upright} {at} {ats} {next} playing={on} />
     {#if card}<span class="pcard" class:ph={placeholder} data-hide>{card}</span>{/if}
     <!-- AS-22: after the card (a placeholder's or a row's words), so they show over it as in the video. AS-25: one box for each place in use, bottom to top. One player per clip (keyed by its row and place in the row's line), following the script's clock. -->
     {#each insets as inset (`${inset.clip.id}/${inset.clip.n}/${inset.clip.path}`)}

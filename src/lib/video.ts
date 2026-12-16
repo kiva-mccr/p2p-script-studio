@@ -80,7 +80,7 @@ export function wrap(text: string, room: number, measure: (s: string) => number,
 // playing.
 type Playing = { kind: 'video'; next: (local: number) => Promise<CanvasImageSource | null>; done: () => void };
 type Ready =
-  | { kind: 'pics'; pics: (Drawable | null)[]; collage: boolean; videos?: (Playing | null)[] }
+  | { kind: 'pics'; pics: (Drawable | null)[]; collage: boolean; videos?: (Playing | null)[]; boxes?: Box[] }
   | { kind: 'card'; text: string; find?: string[] }
   | Playing;
 // What went wrong reading the media: files that can't be read (`missing`), and videos the browser can't decode, so
@@ -116,7 +116,7 @@ async function ready(dir: FileSystemDirectoryHandle, source: Source, item: Item,
       const videos = await Promise.all(source.paths.map((path, i) => (playing && isVideo(path) ? play(path, on(i)) : null)));
       const pics = await Promise.all(source.paths.map((path, i) => (videos[i] ? null : one(path, false, source.edits?.[i] ?? undefined))));
       source.paths.forEach((path, i) => !pics[i] && !videos[i] && !trouble.stills.has(path) && trouble.missing.add(path));
-      return { kind: 'pics', pics, collage: true, videos: videos.some(Boolean) ? videos : undefined };
+      return { kind: 'pics', pics, collage: true, videos: videos.some(Boolean) ? videos : undefined, boxes: source.boxes };
     }
     case 'last': {
       const pic = await one(source.path, true, source.edit);
@@ -220,7 +220,7 @@ function paint(g: CanvasRenderingContext2D, width: number, height: number, look:
   if (look?.kind === 'card') card(g, look.text, width, height, look.find);
   else if (look?.kind === 'pics') {
     const pics = shots ? look.pics.map((pic, i) => (shots[i] as Drawable | null) ?? pic) : look.pics;
-    if (look.collage) collage(g, pics, width, height);
+    if (look.collage) collage(g, pics, width, height, look.boxes);
     else if (pics[0]) fit(g, pics[0], 0, 0, width, height);
   }
   else if (shot) fit(g, shot as Drawable, 0, 0, width, height);
