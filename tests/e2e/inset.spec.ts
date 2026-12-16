@@ -523,7 +523,7 @@ test('a press on a closed strip that slips a few pixels only opens it, never mov
   expect(await readFile(page, 'Inset/script.md')).toContain('inset assets/moon.svg for 1.5 s bottom left small');
 });
 
-test('the Now badge by the playhead picks a clip on show; pointing at a clip outlines its box on the preview (AS-29)', async ({ page }) => {
+test('the Now badge beside the playhead\'s dot picks a clip on show; pointing at a clip outlines its box on the preview (AS-29)', async ({ page }) => {
   await setUp(page, '#/Inset', manyFiles);
   const t = timeline(page);
   const face = await box(strip(page, 'face'));
@@ -532,6 +532,11 @@ test('the Now badge by the playhead picks a clip on show; pointing at a clip out
   const now = t.getByRole('group', { name: 'Clips on top now' });
   await expect(now.getByRole('button')).toHaveCount(3);
   await expect(now.getByRole('button').first()).toHaveAccessibleName('Pick face.svg'); // the top line's, in front
+  // Beside the playhead's red dot on the ruler, on its right (Kiva, 2026-12-16).
+  const grip = await box(t.locator('.grip')), badge = await box(now);
+  expect(badge.x).toBeGreaterThan(grip.x + grip.width / 2 + 7);
+  expect(badge.x).toBeLessThan(grip.x + grip.width / 2 + 20);
+  expect(Math.abs(badge.y + badge.height / 2 - (grip.y + 11))).toBeLessThan(4);
   await strip(page, 'map').hover();
   await expect(page.locator('.screen [data-outline="on"]')).toBeVisible();
   await strip(page, 'star').hover(); // from 2 s: not on show now

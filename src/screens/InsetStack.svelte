@@ -1,12 +1,11 @@
 <script lang="ts">
   import { swapActs, type SwapTo, type Way } from '../lib/swap';
   import { untrack, type Snippet } from 'svelte';
-  import NowBadge from './NowBadge.svelte';
   import StackHead from './StackHead.svelte';
   import { acts } from '../lib/acts';
   import { fileDrag } from '../lib/filedrag.svelte';
   import { keys } from '../lib/keys';
-  import { carried, fitIn, freeSpot, showingAt, stackOf, trimRoom, type Outline } from '../lib/insetstack';
+  import { carried, fitIn, freeSpot, stackOf, trimRoom, type Outline } from '../lib/insetstack';
   import { placeKey, secs, snapTo, STILL, type Inset, type InsetClip } from '../lib/timeline';
   import { NEAR_PX } from '../lib/snaps';
   import { keepAt } from '../lib/keepat';
@@ -16,10 +15,10 @@
   // (`<row id>/<n>`); `pickedLine`: the chosen line; `open`: whether it is open (the tracks hide a tile's hover text
   // meanwhile); `pointed`: the place the preview outlines; `layers`: the script's, front first, changed by `onLayers`.
   type Place = Pick<Inset, 'corner' | 'size' | 'box'>;
-  let { insets, layers = [], pickedLine = $bindable(''), pct, pxPer, small, readOnly, picked = $bindable(), open = $bindable(false), lift = $bindable(0), pointed = $bindable(null), snaps = [], at = null, end, children,
+  let { insets, layers = [], pickedLine = $bindable(''), pct, pxPer, small, readOnly, picked = $bindable(), open = $bindable(false), lift = $bindable(0), pointed = $bindable(null), snaps = [], end, children,
     onPlace, onTrim, onDrop, onAdd, onReuse, onShow, onDropFile, onLayers, waysOf = () => [], onSwap = () => {} }: {
     insets: InsetClip[]; layers?: string[]; pct: (seconds: number) => number; pxPer: number; small: Record<string, string>; readOnly: boolean; picked: string; open?: boolean; lift?: number;
-    pointed?: Outline | null; pickedLine?: string; snaps?: number[]; at?: number | null; end: number; children: Snippet; onLayers: (keys: string[]) => void;
+    pointed?: Outline | null; pickedLine?: string; snaps?: number[]; end: number; children: Snippet; onLayers: (keys: string[]) => void;
     onPlace: (clip: InsetClip, start: number, change: Partial<Inset>) => void; onTrim: (clip: InsetClip, seconds: number) => void; onDrop: (clip: InsetClip) => void;
     onAdd: (files: File[]) => void; onReuse: () => void; onShow: (clip: InsetClip) => void; onDropFile: (file: File, start: number, place: Place | null) => void;
     waysOf?: (clip: InsetClip) => Way[]; onSwap?: (clip: InsetClip, to: SwapTo) => void; } = $props(); // Use as (lib/swap.ts) on a right-click
@@ -260,8 +259,13 @@
     onDropFile(file, d.start, stack.lines[d.line]?.place ?? null);
   }
 
-  // The "Now at the playhead" badge (NowBadge.svelte): while closed; a click on a chip picks it (and opens the stack).
-  const now = $derived(at === null || isOpen ? [] : showingAt(insets, at, layers));
+  // The "Now at the playhead" badge (NowBadge.svelte, drawn by TimelineTracks beside the playhead's dot): a click on
+  // a chip picks it and opens the stack; pointing at one outlines its place on the preview.
+  export function pickNow(c: InsetClip) {
+    shown = true;
+    picked = keyOf(c);
+  }
+  export const pointNow = (c: InsetClip | null) => (c ? point(c) : (pointing = ''));
 
   // The room grows above the track, and the tiles must never move (Kiva's pick "Steady drawer", 2026-12-16): the
   // drawer (Timeline.svelte) grows upward by `lift`, the room's height, at once (no animation). Where it can't (it
@@ -345,9 +349,6 @@
         <span class="ghost" data-landing style:left="{pct(dropping.start)}%" style:width="{pct(STILL)}%" style:top="{lineTop(dropping.line) + 1}px">{secs(dropping.start)}</span>
       {/if}
       {#if land && land.at !== null && moved(held)}<span class="snapped" data-snapped style:left="{pct(land.at)}%" style:top="{lineTop(land.line) - 3}px"></span>{/if}
-      {#if now.length && at !== null}
-        <NowBadge {now} at={pct(at)} {small} onPick={(c) => ((shown = true), (picked = keyOf(c)))} onPoint={(c) => (c ? point(c) : (pointing = ''))} />
-      {/if}
     </div>
   </div>
 </div>

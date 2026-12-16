@@ -1987,6 +1987,8 @@ Fixes with no new look (UX-3, 5, 6, 8, 9) need no board.
       with it), or chosen and moved with ↑ ↓ in the header (a picked clip's line too, and its right-click menu);
       "+ Line placed by hand" adds an empty line on top, its box dragged on the preview (a place set by hand moves
       there with all its clips); an empty line can be taken off.
+    - [x] **AS-29c** The Now badge moved up onto the ruler, just right of the playhead's red dot, so it is easier to
+      see (Kiva 2026-12-16, same-size chips; mock-up https://claude.ai/artifact/Fq7kDD8Xn9xnSBy38rvb2i).
   - [ ] **AS-30** Clip unification steps 3 to 7 (Kiva's go 2026-12-16 16:40Z, "Do B and go"; mock-up
     https://claude.ai/artifact/GTU9yViQ2HuSj6VVpgZ1GY; spec /mnt/project-files/unify-3-7/handoff.md). Five steps:
     - [x] **AS-30a** (step 3) A collage's places from ready-made layouts (two places: eight; three: five; the app's own

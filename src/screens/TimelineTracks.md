@@ -1,7 +1,7 @@
 # `src/screens/TimelineTracks.svelte`
 
 The open drawer's tracks (RL-3, out of `Timeline.svelte`): the ruler, the sections, the blocks with their pictures,
-the playhead's line and dot, the voice-over, the strip under them with ◀ ▶ (`TimelineStrip.svelte`), the docked
+the playhead's line and dot with the Now badge beside it (NowBadge.svelte), the voice-over, the strip under them with ◀ ▶ (`TimelineStrip.svelte`), the docked
 preview beside them (the Timeline's `docked` snippet) and the picked block's panel (`TimelinePanel.svelte`).
 
 - **Used by:** `screens/Timeline.svelte`, only while the drawer is open. **Tests:** `tests/e2e/timeline.spec.ts`,

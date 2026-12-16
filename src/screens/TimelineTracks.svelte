@@ -27,7 +27,8 @@
   import { markTimelineOnly } from '../lib/script';
   import { shownFiles } from '../lib/shown';
   import InsetStack from './InsetStack.svelte';
-  import type { Outline } from '../lib/insetstack';
+  import NowBadge from './NowBadge.svelte';
+  import { showingAt, type Outline } from '../lib/insetstack';
   import InsetAdd from './InsetAdd.svelte';
   import InsetPanel from './InsetPanel.svelte';
   import type { Swapping, SwapTo, Way } from '../lib/swap';
@@ -92,6 +93,9 @@
   let slotH = $state(0), tallest = $state(0); // the panel's height now, and the most it has been while the drawer is open
   $effect(() => { if (slotH > tallest) tallest = slotH; });
   let stackOpen = $state(false); // the stack of clips on top is open: no tile's hover text over its lines
+  // The Now badge (AS-29c): on the ruler beside the playhead's dot, while the stack is closed (NowBadge.md).
+  let stackBox = $state<InsetStack>();
+  const nowClips = $derived(head.now && !stackOpen ? showingAt(insets, head.headTime, layers) : []);
   const pickedInset = $derived(insets.find((c) => `${c.id}/${c.n}` === insetPicked));
   $effect(() => { if (selected) insetPicked = ''; });
   $effect(() => { if (insetPicked) selected = ''; });
@@ -271,7 +275,7 @@
             {/each}
           </div>
           <!-- AS-26: the inset clips lie on the Pictures track and open upward into a line for each place (InsetStack.svelte). -->
-          <InsetStack {insets} {layers} {onLayers} {pct} {pxPer} {small} {readOnly} {snaps} at={head.now ? head.headTime : null} end={ending} bind:picked={insetPicked} bind:open={stackOpen} bind:lift bind:pointed bind:pickedLine onPlace={moveInset} onTrim={trimInset} onDropFile={addInset} onDrop={dropIt} onAdd={addInsets} onReuse={() => (reusing = !!root)} onShow={(c) => onShow?.(c.id)} waysOf={(c) => swapsFor(c.id, { top: c.n })} onSwap={(c, to) => onSwap(c.id, { top: c.n }, to)}>
+          <InsetStack {insets} {layers} {onLayers} {pct} {pxPer} {small} {readOnly} {snaps} end={ending} bind:this={stackBox} bind:picked={insetPicked} bind:open={stackOpen} bind:lift bind:pointed bind:pickedLine onPlace={moveInset} onTrim={trimInset} onDropFile={addInset} onDrop={dropIt} onAdd={addInsets} onReuse={() => (reusing = !!root)} onShow={(c) => onShow?.(c.id)} waysOf={(c) => swapsFor(c.id, { top: c.n })} onSwap={(c, to) => onSwap(c.id, { top: c.n }, to)}>
           <div class="lane blocks">
             {#each laid.blocks as b (b.id)}
               {@const row = b.kind === 'row' ? byId.get(b.id) : undefined}
@@ -318,6 +322,7 @@
             <span class="head" class:over={stackOpen} aria-hidden="true" style:left="{pct(head.headTime)}%"></span>
             <button class="grip" class:held={head.drag !== null} style:left="{pct(head.headTime)}%" aria-label="Playhead at {clock(head.headTime)}: drag to play from somewhere else"
               title="Drag to play from somewhere else" onpointerdown={head.grab} onpointermove={head.move} onpointerup={head.drop} onpointercancel={head.drop} onkeydown={head.nudge}></button>
+            {#if nowClips.length}<NowBadge now={nowClips} at={pct(head.headTime)} {small} onPick={(c) => stackBox?.pickNow(c)} onPoint={(c) => stackBox?.pointNow(c)} />{/if}
           {/if}
           <div class="lane voice" class:penned={!readOnly && helpers.on('row-length')}>
             {#each laid.blocks as b (b.id)}
