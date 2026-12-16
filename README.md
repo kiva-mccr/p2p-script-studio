@@ -1,6 +1,6 @@
 # Script Studio: steps, what shipped, and the numbers
 
-Written on every merge to main (newest: PR 799, 2026-12-16). The numbers are in [tally.csv](tally.csv) (the app's size) and [index.csv](index.csv) (the speed session).
+Written on every merge to main (newest: PR 801, 2026-12-16). The numbers are in [tally.csv](tally.csv) (the app's size) and [index.csv](index.csv) (the speed session).
 
 ## Steps
 
@@ -34,6 +34,7 @@ A step drops off once a merged PR names its ID.
 
 ## Merged
 
+- 2026-12-16 · [PR 801](https://github.com/kiva-mccr/p2p-script-studio/pull/801): AS-28: cut a sequence at a time, beside cutting on a word (unification step 2)
 - 2026-12-16 · [PR 799](https://github.com/kiva-mccr/p2p-script-studio/pull/799): AS-27: a clip on top runs on or stops, like a row's clip (unification step 1)
 - 2026-12-16 · [PR 794](https://github.com/kiva-mccr/p2p-script-studio/pull/794): AS-26 way A: inset clips stacked on the main clip, opening upward
 - 2026-12-16 · [PR 792](https://github.com/kiva-mccr/p2p-script-studio/pull/792): Fix three small bugs: branch name spacing, branch from a pill, long Send back note (\#789-\#791)
@@ -73,7 +74,6 @@ A step drops off once a merged PR names its ID.
 - 2026-12-13 · [PR 728](https://github.com/kiva-mccr/p2p-script-studio/pull/728): WK-1: a wiki calculator's picture into the files
 - 2026-12-13 · [PR 727](https://github.com/kiva-mccr/p2p-script-studio/pull/727): Keep typing safe before the new-version Reload (NV-1)
 - 2026-12-13 · [PR 725](https://github.com/kiva-mccr/p2p-script-studio/pull/725): KP-19, KP-20, KP-29: notes match the code, status.md short, the second PB-7 is PB-7b (text only)
-- 2026-12-13 · [PR 723](https://github.com/kiva-mccr/p2p-script-studio/pull/723): UI-5: ⋯ is round like ? beside it
 
 ## The app's size
 
