@@ -5,9 +5,11 @@
 import { diffArrays } from 'diff';
 import { sensed } from './sense';
 import { perRow } from './rowmemo';
-import { editedLength, inSlot, readEdit, withEdit, type ClipEdit } from './clipedit';
+import { editedLength, inSlot, readEdit, type ClipEdit } from './clipedit';
 import { editOf, plain as unmarked, shown, shownFiles } from './shown';
-import { frontValue, setFrontValue, withLine, type Row, type Script } from './script';
+import { frontValue, setFrontValue, type Row, type Script } from './script';
+import { placedBoxes, type Box } from './collage';
+import { assignCuts, readPlace, topPart, turnsPart, type PlacePart } from './placewords';
 
 // The video's shape (SB-3), kept with the script in its front matter: `shape: upright` (9:16), else wide (16:9).
 export type Shape = 'wide' | 'upright';
@@ -28,9 +30,12 @@ export type After = { kind: 'hold'; seconds: number } | { kind: 'placeholder'; s
 export type Clip = 'runs' | 'waits' | 'stops';
 type Choices = {
   collage: boolean; // all the pictures at once, side by side (else one after another)
+  layout?: string; // step 3: a collage's ready-made layout (lib/collage.ts `layoutsFor`), as written: `collage big and small`
+  boxes?: Record<string, FreeBox>; // step 3: places set by hand, by first picture: `"a.mp4" at 0% 25% size 50%`; kept in a sequence (`layout x` too)
   without: string[]; // image paths left out
   same: string[]; // AS-12: pictures that share the place of the picture before them in a collage, and play after it there
   cuts: string[]; // words in the dialogue where the next picture starts, in order
+  at?: number[]; // AS-28: cuts at a time, seconds from the row's start (written among the words: `cuts at "leaf" 2.5 s`); unset when none
   after: After | null; // a hold or placeholder after the row
   clip: Clip; // what a last picture that is a video longer than the row does (SB-20)
   lasts: number | null; // SB-30: the row's length set by hand, over its take, read time or silent length
@@ -39,6 +44,7 @@ type Choices = {
 };
 
 const SECONDS = '(\\d+(?:\\.\\d+)?) ?s';
+const PCT = '(\\d+(?:\\.\\d+)?)%';
 const HOLD = new RegExp(`^then hold ${SECONDS}$`, 'i');
 const PLACEHOLDER = new RegExp(`^then placeholder ${SECONDS}(?: "([^"]*)")?$`, 'i');
 const LASTS = new RegExp(`^lasts ${SECONDS}$`, 'i');
@@ -54,28 +60,54 @@ export type InsetSize = 'small' | 'medium' | 'large';
 // `over` (Kiva, 2026-12-14): by default an inset waits for a clip running on under its row from the row before
 // (SB-20), as the row's own pictures do, and `from` counts from where that clip ends; `over run-on` starts it from the
 // row's own start, over the running clip.
-export type Inset = { path: string; from: number; for: number | null; corner: Corner; size: InsetSize; over?: boolean };
+// `box` (AS-25, Kiva 2026-12-16: "common patterns but also custom placement"): a place set by hand instead of a
+// corner and size, in whole percents of the frame: its top left corner across and down, and its width (its height is
+// the same share of the frame's height, so it keeps the frame's shape). Written `at 12% 8% size 30%`.
+export type FreeBox = { x: number; y: number; w: number };
+// `stops` (unification step 1, Kiva's go 2026-12-16): any place chooses whether it runs on under the next rows. An
+// inset runs on by default (as since AS-22); ` stops` cuts it at its row's end, as `clip stops` does a row's clip.
+export type Inset = { path: string; from: number; for: number | null; corner: Corner; size: InsetSize; box?: FreeBox; over?: boolean; stops?: boolean };
 export const CORNERS: Corner[] = ['top left', 'top right', 'bottom left', 'bottom right'];
-const INSET = new RegExp(`^inset ("[^"]+"|.+?)(?: from ${SECONDS})?(?: for ${SECONDS})?(?: (top left|top right|bottom left|bottom right))?(?: (small|medium|large))?( over run-on)?$`, 'i');
+const INSET = new RegExp(`^inset ("[^"]+"|.+?)(?: from ${SECONDS})?(?: for ${SECONDS})?(?: (top left|top right|bottom left|bottom right))?(?: (small|medium|large))?(?: at ${PCT} ${PCT} size ${PCT})?( over run-on)?( stops)?$`, 'i');
+// A box set by hand kept inside the frame: 5% to 100% wide, never off an edge.
+export function freeBox(x: number, y: number, w: number): FreeBox {
+  const width = Math.min(100, Math.max(5, Math.round(w)));
+  const within = (n: number) => Math.min(100 - width, Math.max(0, Math.round(n)));
+  return { x: within(x), y: within(y), w: width };
+}
+// The place an inset plays in, as a word for it: clips with the same place take turns there (the later one shows),
+// clips in different places show together (AS-25).
+export const placeKey = (i: Pick<Inset, 'corner' | 'size' | 'box'>): string => (i.box ? `at ${i.box.x}% ${i.box.y}% size ${i.box.w}%` : `${i.corner} ${i.size}`);
+// Step 3: a collage's place set by hand, by its first picture, always quoted (a bare path could read as a keyword).
+const PLACED = new RegExp(`^"([^"]+)" at ${PCT} ${PCT} size ${PCT}$`, 'i');
 export function writeInset(i: Inset): string {
   // A path with a comma (common in Windows names) is quoted: the line's parts are split on commas outside quotes.
   const path = /[,"]/.test(i.path) ? `"${i.path.replace(/"/g, '”')}"` : i.path;
-  return [`inset ${path}`, i.from > 0.001 && `from ${round(i.from)} s`, i.for && `for ${round(i.for)} s`, i.corner !== 'bottom right' && i.corner, i.size !== 'medium' && i.size, i.over && 'over run-on']
+  return [`inset ${path}`, i.from > 0.001 && `from ${round(i.from)} s`, i.for && `for ${round(i.for)} s`, !i.box && i.corner !== 'bottom right' && i.corner, !i.box && i.size !== 'medium' && i.size, i.box && placeKey(i), i.over && 'over run-on', i.stops && 'stops']
     .filter(Boolean).join(' ');
 }
 
 export function readChoices(line: string): Choices {
   const choices: Choices = { collage: false, without: [], same: [], cuts: [], after: null, clip: 'stops', lasts: null, insets: [], rest: [] };
   for (const part of split(line)) {
-    let m: RegExpMatchArray | null;
-    if (/^(sequence|collage)$/i.test(part)) choices.collage = part.toLowerCase() === 'collage';
+    let m: RegExpMatchArray | null, p: PlacePart | null;
+    if ((m = part.match(PLACED))) (choices.boxes ??= {})[m[1]] = freeBox(Number(m[2]), Number(m[3]), Number(m[4]));
+    else if ((p = readPlace(part))) addPlace(choices, p);
+    else if ((m = part.match(/^layout (.+)$/i))) choices.layout = m[1].trim().toLowerCase();
+    else if (/^(sequence|collage)$/i.test(part)) choices.collage = part.toLowerCase() === 'collage';
+    else if ((m = part.match(/^collage (.+)$/i))) { choices.collage = true; if (!/^by hand$/i.test(m[1].trim())) choices.layout = m[1].trim().toLowerCase(); }
     else if ((m = part.match(/^without (.+)$/i))) choices.without.push(m[1].trim());
     else if ((m = part.match(/^same place (.+)$/i))) choices.same.push(m[1].trim());
-    else if ((m = part.match(/^cuts? at ((?:"[^"]+"\s*)+)$/i))) choices.cuts.push(...[...m[1].matchAll(/"([^"]+)"/g)].map((w) => w[1]));
+    else if ((m = part.match(/^cuts? at ((?:(?:"[^"]+"|\d+(?:\.\d+)? ?s)\s*)+)$/i))) {
+      for (const w of m[1].matchAll(/"([^"]+)"|(\d+(?:\.\d+)?) ?s/g)) {
+        if (w[1] !== undefined) choices.cuts.push(w[1]);
+        else if (Number(w[2]) > 0) (choices.at ??= []).push(Number(w[2]));
+      }
+    }
     else if ((m = part.match(/^clip (runs|waits|stops)$/i))) choices.clip = m[1].toLowerCase() as Clip;
     else if ((m = part.match(LASTS)) && Number(m[1]) > 0) choices.lasts = Number(m[1]);
     else if ((m = part.match(INSET))) choices.insets.push({ path: m[1].trim().replace(/^"(.*)"$/, '$1'), from: Number(m[2] ?? 0), for: m[3] && Number(m[3]) > 0 ? Number(m[3]) : null,
-      corner: (m[4]?.toLowerCase() ?? 'bottom right') as Corner, size: (m[5]?.toLowerCase() ?? 'medium') as InsetSize, ...(m[6] ? { over: true } : {}) });
+      corner: (m[4]?.toLowerCase() ?? 'bottom right') as Corner, size: (m[5]?.toLowerCase() ?? 'medium') as InsetSize, ...(m[6] ? { box: freeBox(Number(m[6]), Number(m[7]), Number(m[8])) } : {}), ...(m[9] ? { over: true } : {}), ...(m[10] ? { stops: true } : {}) });
     else if ((m = part.match(HOLD))) choices.after = { kind: 'hold', seconds: Number(m[1]) };
     else if ((m = part.match(PLACEHOLDER))) choices.after = { kind: 'placeholder', seconds: Number(m[1]), label: m[2] ?? '' };
     else choices.rest.push(part);
@@ -85,10 +117,14 @@ export function readChoices(line: string): Choices {
 
 export function writeChoices(c: Choices): string {
   const parts: string[] = [];
-  if (c.collage) parts.push('collage');
+  const boxes = Object.entries(c.boxes ?? {});
+  if (c.collage) parts.push(`collage${c.layout ? ` ${c.layout}` : boxes.length ? ' by hand' : ''}`);
+  else if (c.layout) parts.push(`layout ${c.layout}`);
   for (const path of c.without) parts.push(`without ${path}`);
   for (const path of c.same) parts.push(`same place ${path}`);
-  if (c.cuts.length) parts.push(`cuts at ${c.cuts.map((w) => `"${unquote(w)}"`).join(' ')}`);
+  for (const [path, b] of boxes) parts.push(`"${path.replace(/"/g, '”')}" at ${b.x}% ${b.y}% size ${b.w}%`);
+  const at = c.at ?? [];
+  if (c.cuts.length || at.length) parts.push(`cuts at ${[...c.cuts.map((w) => `"${unquote(w)}"`), ...at.map((t) => `${round(t)} s`)].join(' ')}`);
   if (c.clip !== 'stops') parts.push(`clip ${c.clip}`);
   if (c.lasts) parts.push(`lasts ${round(c.lasts)} s`);
   for (const i of c.insets) parts.push(writeInset(i));
@@ -101,11 +137,42 @@ export function writeChoices(c: Choices): string {
   return parts.join(', ');
 }
 
-// A row's line with one choice changed.
+// Step 6 (AS-30e, lib/placewords.ts): a `place` part read into the choices: a collage's place shares (its pictures after
+// the first share it; its box), a sequence fills, and each turn's cut; clips on top are insets.
+function addPlace(c: Choices, p: PlacePart) {
+  const fit = (b?: FreeBox) => (b ? freeBox(b.x, b.y, b.w) : undefined);
+  if (p.kind === 'top') return void c.insets.push(...p.clips.map((x) => ({ ...x, ...(x.box ? { box: fit(x.box) } : {}) })));
+  if (p.kind === 'shares') (c.collage = true), c.same.push(...p.clips.slice(1).map((x) => x.path));
+  if (p.kind === 'shares' && p.box) (c.boxes ??= {})[p.clips[0].path] = fit(p.box)!;
+  for (const t of p.clips) if (typeof t.cut === 'string') c.cuts.push(t.cut); else if (t.cut) (c.at ??= []).push(t.cut);
+}
+// A row's line with one choice changed, in the `place` words (step 6: only a row that changes gets them). `row.files`
+// must be the Files the line goes with: a caller changing both passes the new ones.
 export function changeChoices(row: Row, change: (c: Choices) => void): string {
   const c = readChoices(row.timeline);
   change(c);
-  return writeChoices(c);
+  return writeRow(row, c);
+}
+function writeRow(row: Row, c: Choices): string {
+  const all = pictureFiles(row).map((f) => f.path), off = new Set([...c.without, ...c.insets.map((i) => i.path)]);
+  const shown = all.filter((path) => !off.has(path)), parts: string[] = [];
+  const left: Choices = { ...c, insets: [], rest: [], after: null };
+  if (c.collage && shown.length) {
+    const places = placesOf(all, c.same, shown), turning = cutPlace(places);
+    const cuts = turning ? assignCuts(turning.length, c.cuts, c.at ?? []) : null, heads = new Set(places.map((x) => x[0]));
+    for (const x of places) parts.push(turnsPart('shares', x, x === turning && cuts ? cuts : [], c.boxes?.[x[0]]));
+    const said = new Set(places.flatMap((x) => x.slice(1)));
+    Object.assign(left, { collage: false, same: c.same.filter((x) => !said.has(x)), boxes: Object.fromEntries(Object.entries(c.boxes ?? {}).filter(([k]) => !heads.has(k))) });
+    if (cuts) Object.assign(left, { cuts: [], at: undefined });
+  } else if (!c.collage && shown.length > 1 && (c.cuts.length || c.at?.length)) {
+    const cuts = assignCuts(shown.length, c.cuts, c.at ?? []);
+    if (cuts) parts.push(turnsPart('fills', shown, cuts)), Object.assign(left, { cuts: [], at: undefined });
+  }
+  // Clips on top: one part for each run of clips in one place, in the line's order (their `n`), starting later each.
+  const runs: Inset[][] = [];
+  for (const i of c.insets) { const run = runs.at(-1); if (run && placeKey(run[0]) === placeKey(i) && i.from >= run.at(-1)!.from) run.push(i); else runs.push([i]); }
+  const tail = writeChoices({ collage: false, without: [], same: [], cuts: [], after: c.after, clip: 'stops', lasts: null, insets: [], rest: c.rest });
+  return [writeChoices(left), ...parts, ...runs.map(topPart), tail].filter(Boolean).join(', ');
 }
 
 const IMAGE = /\.(jpe?g|png|gif|webp|svg|avif|bmp)$/i;
@@ -181,9 +248,9 @@ export type Shot = { path: string; start: number; seconds: number }; // one pict
 // block's start), which video, and the row it belongs to.
 type Covered = { seconds: number; path: string; from: string };
 // `places` (AS-12): a collage's places in the frame, each with its pictures' turns (one for the whole row, or a few
-// one after another); empty when the row is not a collage.
+// one after another); empty when the row is not a collage. `boxes` (step 3): each place's box (`placedBoxes`), or none.
 export type TimeBlock =
-  | { kind: 'row'; id: string; start: number; seconds: number; take: boolean; collage: boolean; shots: Shot[]; places: Shot[][]; picks: string[]; covered?: Covered }
+  | { kind: 'row'; id: string; start: number; seconds: number; take: boolean; collage: boolean; shots: Shot[]; places: Shot[][]; picks: string[]; covered?: Covered; boxes?: Box[] }
   | { kind: 'hold' | 'placeholder'; id: string; start: number; seconds: number; label: string; after: string; covered?: Covered; clip?: string };
 // A hold with `clip` (id "wait:<row id>") is SB-20's: the row's video playing on to its end, in silence.
 export type Lane = { title: string; start: number; seconds: number; first: string }; // a section's span, and its first row
@@ -300,6 +367,7 @@ function layoutNow(
   const blocks: TimeBlock[] = [];
   const lanes: Lane[] = [];
   let t = 0;
+  const upright = shapeOf(script.front) === 'upright';
   let lane: Lane | null = null;
   let running: { end: number; path: string; from: string } | null = null; // a video running on past its row
   const cover = (start: number, seconds: number): Covered | undefined =>
@@ -313,9 +381,10 @@ function layoutNow(
     const long = length(block);
     const { seconds, take } = long;
     const { c, shown, collage, cut, places } = placed(block, long, words);
+    const boxes = collage ? placedBoxes(places.length, c.layout, places.map((p) => c.boxes?.[p[0].path]), upright) : undefined;
     if (seconds > 0) {
       // What is kept with the row is handed out as it is; the last shot is copied below before it is lengthened.
-      const row: TimeBlock = { kind: 'row', id: block.id, start: t, seconds, take, collage, shots: cut, places, picks: shown };
+      const row: TimeBlock = { kind: 'row', id: block.id, start: t, seconds, take, collage, shots: cut, places, picks: shown, ...(boxes ? { boxes } : {}) };
       const covered = cover(t, seconds);
       if (covered) row.covered = covered;
       blocks.push(row);
@@ -400,7 +469,7 @@ export function cutPlace(places: string[][]): string[] | null {
 // sequence does, on the cut words when theirs is the only such place.
 export function placeShots(places: string[][], seconds: number, c: Choices, words: Words | null): Shot[][] {
   const cut = cutPlace(places);
-  return places.map((p) => turns(p, seconds, p === cut ? c.cuts : [], words));
+  return places.map((p) => turns(p, seconds, p === cut ? c.cuts : [], words, p === cut ? c.at : undefined));
 }
 
 // Each picture's turn in a sequence: from a cut word to the next, or equal shares without cuts (or without word
@@ -409,12 +478,14 @@ export function placeShots(places: string[][], seconds: number, c: Choices, word
 export function shots(paths: string[], seconds: number, c: Choices, words: Words | null, places = placesOf(paths, c.same)): Shot[] {
   if (!paths.length) return [];
   if (c.collage && places.length > 1) return paths.map((path) => ({ path, start: 0, seconds }));
-  return turns(paths, seconds, c.cuts, words);
+  return turns(paths, seconds, c.cuts, words, c.at);
 }
-function turns(paths: string[], seconds: number, cuts: string[], words: Words | null): Shot[] {
+// AS-28 (unification step 2, Kiva 2026-12-14: "sequence via a duration marker as well as words"): cuts at a time join
+// the cuts on a word; all of them, in time order, start the pictures after the first. A cut at a time needs no words.
+function turns(paths: string[], seconds: number, cuts: string[], words: Words | null, at: number[] = []): Shot[] {
   if (paths.length === 1) return [{ path: paths[0], start: 0, seconds }];
   const starts = [0];
-  const times = words && cuts.length ? cutTimes(cuts, words) : [];
+  const times = [...(words && cuts.length ? cutTimes(cuts, words) : []), ...at].sort((a, b) => a - b);
   for (let i = 1; i < paths.length; i++) {
     const at = times[i - 1];
     starts.push(at !== undefined && at > starts[i - 1] && at < seconds ? at : NaN);
@@ -429,6 +500,25 @@ function turns(paths: string[], seconds: number, cuts: string[], words: Words | 
     for (let k = i; k < j; k++) starts[k] = from + ((to - from) * (k - i + 1)) / (j - i + 1);
   }
   return paths.map((path, i) => ({ path, start: starts[i], seconds: (i + 1 < starts.length ? starts[i + 1] : seconds) - starts[i] }));
+}
+
+// AS-28: which cut drew each line of a row's turns (`starts`: each picture's start, the layout's; line k starts
+// picture k, from 1): 'time' for a cut at a time, a number for the word cut of that rank (word cuts are matched in
+// order, so the untimed lines take the word cuts in turn), null for an equal share. `words`: how many word cuts there are.
+export function cutLines(starts: number[], at: number[], words: number): ('time' | number | null)[] {
+  let j = 0;
+  return starts.map((t, k) => (k === 0 ? null : at.some((x) => Math.abs(x - t) < 0.001) ? 'time' : j < words ? j++ : null));
+}
+// AS-28: a row's cuts after line `k` is dragged to `to`: it becomes a cut at a time. A cut at a time there moves; a
+// word cut there is taken off; an equal share gains the cut, and the equal shares before it are kept where they are
+// as cuts at a time, so the cut lands on that picture, not an earlier one. A cut at a time past the row's end
+// (`seconds`: the row got shorter) is dropped.
+export function moveCut(c: Pick<Choices, 'cuts' | 'at'>, dialogue: string[], starts: number[], k: number, to: number, seconds = Infinity): { cuts: string[]; at: number[] } {
+  const on = cutPositions(dialogue, c.cuts), lines = cutLines(starts, c.at ?? [], on.length), by = lines[k];
+  const kept = (c.at ?? []).filter((x) => Math.abs(x - starts[k]) >= 0.001 && x < seconds);
+  const shares = by === null ? starts.filter((_, i) => i > 0 && i < k && lines[i] === null) : [];
+  const cuts = typeof by === 'number' ? cutWords(dialogue, on.filter((_, i) => i !== by)) : c.cuts;
+  return { cuts, at: [...kept, ...shares, to].map((t) => Math.round(t * 10) / 10).sort((a, b) => a - b) };
 }
 
 // When each cut word is said: the first time it is heard after the previous cut.
@@ -584,10 +674,13 @@ export function clipEnds(blocks: TimeBlock[], clip: (path: string, id: string, s
 
 // AS-22: the inset track laid out: each inset clip from its row's start plus its `from`, for its `for` (or a video's
 // edited length, a picture `STILL`), ended at the script's end. A row left out (no length) shows none. In start order;
-// where two overlap, the later one is on show (`insetAt`, lib/onscreen.ts). `n`: its place in its row's line.
-export type InsetClip = Inset & { id: string; n: number; start: number; seconds: number; video: boolean };
+// where two in one place overlap, the later one is on show; clips in different places show together (`insetsAt`,
+// lib/onscreen.ts). `n`: its place in its row's line. `past`: how far its own length reaches past its row's end (0:
+// it ends inside its row), whether it runs on there or `stops` cuts it at the row's end (unification step 1); `cut`:
+// what `stops` took off, so a clip fitted to its slot keeps its pace (the cut drops its end, never speeds it up).
+export type InsetClip = Inset & { id: string; n: number; start: number; seconds: number; video: boolean; past: number; cut: number; turnEnd?: number; turnBy?: 'row' | 'next' | 'end' };
 // How long an inset waits after its row starts: the run-on covering the row (unless `over`).
-const waitFor = (b: TimeBlock, i: { over?: boolean }) => (i.over ? 0 : Math.min(b.covered?.seconds ?? 0, b.seconds));
+export const waitFor = (b: TimeBlock, i: { over?: boolean }) => (i.over ? 0 : Math.min(b.covered?.seconds ?? 0, b.seconds));
 export function insetsOf(blocks: TimeBlock[], byId: Map<string, Row>, clip: (path: string) => number | undefined, total = Infinity): InsetClip[] {
   const out: InsetClip[] = [];
   for (const b of blocks) {
@@ -596,58 +689,40 @@ export function insetsOf(blocks: TimeBlock[], byId: Map<string, Row>, clip: (pat
     readChoices(row.timeline).insets.forEach((i, n) => {
       const start = b.start + waitFor(b, i) + i.from, video = isVideo(i.path);
       const own = i.for ?? (video ? editedClip(row, i.path, clip) ?? STILL : STILL);
-      const seconds = Math.min(own, total - start);
-      if (seconds > 0.001) out.push({ ...i, id: row.id, n, start, seconds, video });
+      const end = b.start + b.seconds, past = Math.max(0, start + own - end);
+      // A clip starting at or after its row's end (a long delay, a run-on covering the row) can't stop there: it runs on.
+      const cut = i.stops && start < end - 0.001 ? past : 0;
+      const seconds = Math.min(own - cut, total - start);
+      if (seconds > 0.001) out.push({ ...i, id: row.id, n, start, seconds, video, past, cut, ...(i.for == null && insetEdit(row, i.path)?.fitTurn ? { turnEnd: end } : {}) });
     });
   }
-  return out.sort((a, b) => a.start - b.start);
-}
-
-// The script's insets as a row's Timeline line changes them: the `n`th of row `id`'s set to `to` (null removes it).
-export function changeInset(row: Row, n: number, to: Inset | null): string {
-  return changeChoices(row, (c) => (c.insets = to ? c.insets.map((x, k) => (k === n ? to : x)) : c.insets.filter((_, k) => k !== n)));
-}
-
-// AS-22: an inset clip moved to start at `start` (seconds from the script's start), or added there (`n` -1, `line` its
-// Files line): it belongs to the row whose block is under that moment (a hold or placeholder's, the row before it;
-// before every row, the first). Each row it changes, with its Files and Timeline line: one, or two when it moves rows
-// (its Files line goes with it, edit and all).
-export type InsetChange = { id: string; files: string[]; line: string };
-export function placeInset(blocks: TimeBlock[], byId: Map<string, Row>, clip: Inset & { id: string; n: number }, start: number, line?: string): InsetChange[] {
-  const rowsIn = blocks.filter((b) => b.kind === 'row');
-  const at = rowsIn.findLast((b) => b.start <= start + 1e-6) ?? rowsIn[0];
-  const to = at && byId.get(at.id);
-  if (!to) return [];
-  const inset: Inset = { path: clip.path, from: Math.max(0, Math.round((start - at.start - waitFor(at, clip)) * 10) / 10), for: clip.for, corner: clip.corner, size: clip.size, ...(clip.over ? { over: true } : {}) };
-  const from = clip.n >= 0 ? byId.get(clip.id) : undefined;
-  // A file the row already shows as a picture stays its picture (its Files line is the row's own, not the inset's).
-  if (to.id !== from?.id && picks(to).includes(clip.path)) return [];
-  if (from && from.id === to.id) return [{ id: to.id, files: to.files, line: changeInset(to, clip.n, inset) }];
-  const own = line ?? (from && from.files.find((_, k) => fileIs(from.files, k, clip.path)));
-  if (!own) return [];
-  const out: InsetChange[] = [];
-  if (from) {
-    const others = readChoices(from.timeline).insets.filter((x, k) => k !== clip.n && x.path === clip.path).length;
-    out.push({ id: from.id, files: others ? from.files : from.files.filter((_, k) => !fileIs(from.files, k, clip.path)), line: changeInset(from, clip.n, null) });
+  out.sort((a, b) => a.start - b.start);
+  for (const c of out) if (c.turnEnd !== undefined) { // Fit its turn (own `for` wins): to its place's next clip, across rows unless `stops` (Kiva 18:42Z); none: row end
+    const next = out.find((x) => x !== c && x.start > c.start + 0.001 && placeKey(x) === placeKey(c))?.start;
+    const ends = ([[next ?? Infinity, 'next'], [(c.stops || next === undefined) && c.turnEnd > c.start + 0.001 ? c.turnEnd : Infinity, 'row'], [total, 'end']] as const).reduce((a, b) => (b[0] < a[0] - 1e-6 ? b : a));
+    const to = Number.isFinite(ends[0]) ? Math.max(ends[0], c.start + 0.1) : c.start + STILL; // no end known: a still's time
+    Object.assign(c, { seconds: to - c.start, past: Math.max(0, to - c.turnEnd), cut: 0, for: null, turnBy: ends[1] });
   }
-  out.push({ id: to.id, files: withLine(to.files, own), line: changeChoices(to, (c) => c.insets.push(inset)) });
   return out;
 }
 
-// AS-22: a row with one of its inset clips taken off: its part, and its Files line unless another inset there uses it.
-export function dropInset(row: Row, n: number): InsetChange {
-  const c = readChoices(row.timeline), path = c.insets[n]?.path;
-  const kept = c.insets.some((x, k) => k !== n && x.path === path);
-  return { id: row.id, files: kept || !path ? row.files : row.files.filter((_, k) => !fileIs(row.files, k, path)), line: changeInset(row, n, null) };
+// AS-25: the places the script's inset clips play in (`placeKey`), bottom to top: in the order each is first used.
+// The preview, the MP4 and Resolve / Premiere all stack them by this, so where two places overlap they agree.
+// AS-29b: with `layers` (front first, `readLayers`), the listed places go at the back in that order (the first on top
+// of them), the rest in front of them in the order each is first used.
+export function placeOrder(insets: InsetClip[], layers: string[] = []): string[] {
+  const used = [...new Set(insets.map(placeKey))];
+  if (!layers.length) return used;
+  const listed = new Set(layers);
+  return [...layers.filter((k) => used.includes(k)).reverse(), ...used.filter((k) => !listed.has(k))];
 }
+
 // An inset clip's edit (cut, speed, crop: its Files line's, Kiva 2026-12-14 "Edit…" on the inset panel): read, and
 // the row's Files with it changed. The line is found by path; none (a hand-edited script): null, and the files as they were.
 export const insetEdit = (row: Row, path: string): ClipEdit | null => {
   const k = row.files.findIndex((_, i) => fileIs(row.files, i, path));
   return k < 0 ? null : readEdit(row.files[k]);
 };
-export const withInsetEdit = (row: Row, path: string, edit: ClipEdit): string[] =>
-  row.files.map((l, i) => (fileIs(row.files, i, path) ? withEdit(l, edit) : l));
 
 // Snapping (Kiva's pick A, 2026-12-14): the nearest of `points` within `near` seconds of `t`, or null.
 export function snapTo(t: number, points: number[], near: number): number | null {
@@ -656,4 +731,4 @@ export function snapTo(t: number, points: number[], near: number): number | null
   return best;
 }
 // Whether the `k`th of a row's Files lines is the file at `path` (read through lib/shown.ts, the one door).
-const fileIs = (files: string[], k: number, path: string) => { const r = shownFiles(files)[k]?.ref; return r?.kind === 'path' && r.target === path; };
+export const fileIs = (files: string[], k: number, path: string) => { const r = shownFiles(files)[k]?.ref; return r?.kind === 'path' && r.target === path; };

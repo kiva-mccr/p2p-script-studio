@@ -16,7 +16,11 @@ The whole of P2P Script Studio, part by part. The [README](../README.md) is the 
 - **Review:** comments and suggestions that writers accept or reject. The comments scroll on their own, with the new
   comment box and "Open · n" kept at the top, beside the script or under it. Click a card to go to its words in the
   script, or the highlighted words to go to their card. Comments, replies and reasons are typed the same way as the
-  plan (formatted as you type, the line you are on showing its Markdown) and shown formatted.
+  plan (formatted as you type, the line you are on showing its Markdown) and shown formatted. A suggestion that puts
+  back words an accepted one changed says so, with a link to it, and "Pick from before" lists the words' earlier wordings.
+  Write and Review take turns: while a script is in review Write is locked, and a draft has Review locked; a click on
+  the locked tab says why and points at Send back to writer or Send for review (the try-it example never locks). "Make a quick fix" opens Write for a typo
+  during review: History names the save, and Review tags the row "Changed during review".
 - **Production:** print, teleprompter, Fountain, Final Draft and subtitle exports, plus captions for YouTube.
 
 Open it at **https://p2p-script-studio.kivamccr.xyz/** (Chrome or Edge on a desktop computer).
@@ -79,12 +83,12 @@ Status: a first working version. What it does today:
   shows, so a computer new to the folder shows its counts in seconds, while the script's files still match it.
 - **Writing:** each row is dialogue, what's on screen, and its images and files. Click to type; hover a row to move,
   add or delete it. A row can also be carried to its new place: drag the ⠿ grip beside its number, or hold the mouse
-  down on the row, anywhere outside its text boxes, until the ring is full, then move (Esc puts it back). The grip is faint on every row and the ring says "Hold to move" (a helper: Settings › Help and helpers). + Add under Images & files opens a small menu; Escape or a click outside closes it. Keys: Tab goes to the next box (Shift+Tab back), Ctrl+Down and Ctrl+Up go straight to the row
+  down on the row, anywhere outside its text boxes, until the ring is full, then move (Esc puts it back). The grip is faint on every row and the ring says "Hold to move" (a helper: Settings › Help and helpers). Add under Images & files (shown on the row's hover) opens the Add menu: Choose a file…, Reuse a file…, Paste a link, Describe what to find; the last two open one small box. Escape or a click outside closes it. Keys: Tab goes to the next box (Shift+Tab back), Ctrl+Down and Ctrl+Up go straight to the row
   below or above (same column, past section titles), Ctrl+Enter adds a row below and Ctrl+Shift+Enter one above,
   Alt+Up and Alt+Down move the row, Ctrl+Shift+Backspace deletes it (Undo at the bottom puts it back; it stays 5 seconds, or until you carry on typing or clicking; delete several and each Undo brings back the one before). Ctrl+Z undoes
   any change to the script, in order (typing, Replace all, moves, deletes, pastes, the timeline, takes, flags), and Ctrl+Y or
   Ctrl+Shift+Z does it again; someone else's saves since stay. In Review and
-  Write's Comments tab, Alt+N and Alt+P go to the next and previous open comment (replying and deciding stay clicks).
+  Write's Comments tab, Alt+N and Alt+P go to the next and previous open comment (replying and deciding stay clicks). Once the script has been sent for review, a bar at the top of Write's Comments says how many of this round's comments are resolved ("4 of 6 from this round resolved"; held ones and older ones don't count). While you type in a cell, a comment's quoted words stay marked there, faint, and the mark follows them as you type. A comment whose words you type over waits, faded, showing the old and new words, and is resolved when you leave the cell.
   ⋯ > Settings lists every key; click one to change it (kept in this browser), Reset puts it back. No key switches
   between Write, Review and History. Add section puts a new section right after the box you are typing in (or at the end); a section
   left with no title is removed once you click out of it. A row's § (hover it) turns it into a section heading right
@@ -166,6 +170,8 @@ Status: a first working version. What it does today:
   At the top, a timeline draws the newest versions: saves as dots on the working line (saves on the same rows share
   a dot; a new dot starts when another row is first changed), official versions as pills
   on the main line, a save made at the same time as another on a line of its own until it is merged. Click one to see what it changed.
+  History opens where you are: the newest save of the line you work in has the yellow ring, even after a review. A
+  branch split off an official version starts from its pill, as Split Off's preview shows.
   A save that only changed how the video looks (a video's cut, speed or crop, a row's storyboard timeline, the
   video's shape) is a small tick across the line instead of a dot: rest the pointer on it to see what it did, and
   the list names it the same way ("Cut the video in row 3"). Picked, it stays a bar, with the yellow ring.
@@ -380,14 +386,14 @@ Status: a first working version. What it does today:
   and size under them; other files a chip; clicking opens one. They are kept in the script's `.studio/files/` and never deleted. The Write and Review tabs show what's new for you: Review, once it is sent for review, the rows changed since it was last sent back; Write, once it is sent back, the comments and suggestions from the review still open. Opening a tab clears its number, and it then counts only what comes later (your own never count). Send for review (in Write), with an optional note for the
   reviewers that they see at the top of Review, then Approve or Send back to writer (with an optional note for the
   writer, with bold, italic, lists and tick boxes, shown at the top of Comments in Write; each reviewer can "Add my note"
-  without sending, and whoever sends it back sends them all); each step (and the note)
+  without sending, and whoever sends it back sends them all; a long note scrolls inside the menu); each step (and the note)
   is noted in History, and the list shows the status. The top bar's status says how long it has been there ("In
   review · 2 days"); hover it for who and when. If comments, suggestions or missing files are still open,
   Approve first lists them (click one to go to it); "Approve anyway" still approves, and History notes how many were open.
   **For me:** the script list labels what waits for you: "Your review" (in review and someone else sent it; "Your review · Shorter cut" when it is a branch, and clicking the row opens that branch on Review), "2
   replies" (open comments you wrote in where someone else has the last word), "Sent back to you" and "2 to find"
   (missing shots given to you in Assets). The All · For
-  me switch above the list shows only those scripts (remembered on your computer).
+  me switch above the list shows only those scripts (remembered on your computer). There, "Replies to you" lists the newest replies first: who, which script and row, their first words; a click opens the script at that comment.
   **What's changed:** once a script has been sent back or approved, Review marks the rows changed since then (a blue
   bar and "Changed" or "New"; a removed row stays as one struck-through grey line), so a reviewer rereads only those.
   The bar above the script says how many; "Show the edits" puts the old text struck through above the new, and "Only
@@ -420,7 +426,7 @@ Status: a first working version. What it does today:
   runs in a locked box: no folder, no internet. A calculator's picture can go into the files: its own Download
   button, or Take a picture on its caption, shows "It made chart.png" with Save to the script's files or Save to the
   wiki's files; when that name is there already, Replace it (a new file that the rows or pages show instead; the old
-  one is kept) or Keep both. Build a calculator… on a page gives a brief to paste into an assistant and a starter
+  one is kept) or Keep both. A page's Add (by its title) chooses a file, reuses one, or builds a calculator: Build a calculator… gives a brief to paste into an assistant and a starter
   file. Each page and source lists the scripts and rows citing it; a row
   points at a page by citing it, and the card's "Open in the wiki" goes there. No History for every save: "Save as a
   major version" keeps one, and Versions can bring it back. The asset browser shows the wiki's files first. Never in
@@ -428,7 +434,7 @@ Status: a first working version. What it does today:
 - **Lessons:** the bookmark in a comment card's corner (Write's Comments tab and Review, open or done; also on its
   right-click menu) saves the comment as a lesson: type the lesson in one line, and a page in the wiki's Lessons folder
   keeps it with the row as it was, the comment, its replies and how it ended. The bookmark then shows a + and, in
-  Write, opens the page. The pages are written so an assistant can later learn from them (not built yet).
+  Write, opens the page. A lesson saved while its comment is still open fills in how it ended by itself later. Words copied from the script and pasted into a reply become a quote with a link to their row (Ctrl+Z makes them plain words). The pages are written so an assistant can later learn from them (not built yet).
 - **Flags:** flag a row to come back to it (the flag under its number, shown when you point at the row), with an
   optional note such as "Needs a source". Step through flagged rows with ‹ › above the table or on any flag's note ("2 of 4"), and Clear each one.
   Review shows them, the list counts them ("2 flagged"), and they are listed before Approve. A flag set in a branch
@@ -487,11 +493,41 @@ Status: a first working version. What it does today:
   side, and Crop keeps a rectangle of it or flattens a board or screen photographed at an angle, with the same
   handles, magnifier and zoom as a video's (a small picture has Edit picture on its right-click menu). The photo itself
   is never changed; the edit is saved on its line, and the tile, the timeline, the video export and the Resolve /
-  Premiere zip (as `name-edited.png`) show it.
-- **Inset track:** under the timeline's voice-over, a track of clips that play in a small box over the picture
-  (picture-in-picture), each from where you put it for its own length, across rows. Add puts a new picture or clip, or reuses one (Reuse a file), at the
-  playhead; drag one to move it, its end to trim it; click it to pick a corner and a size (S, M, L), type a delay, open its Edit window (cut, speed, crop), or let it start over a clip running on. A dragged clip snaps to row starts, where a clip running on ends, the playhead and other insets (Alt drags freely); an inset waits for a clip running on under its row, as the row's own pictures do. It plays without
+  Premiere zip (as `name-edited.png`) show it. Copy from another picture takes the turn or crop (tick which) from
+  another edited picture in the script. Replace (From this computer… or Reuse a file…) puts a newer version in the
+  picture's place on its row, its turn, crop, credit and timing kept; the old file stays in the folder, Undo puts it
+  back, and other rows using the old file are named with "Replace it there too".
+- **Inset clips (clips on top):** clips that play in a small box over the picture (picture-in-picture), each from
+  where you put it for its own length, across rows. They lie on the timeline's pictures as thin strips, along the
+  top of a tile for a place high in the picture and along the bottom for one low; click a strip (or tap it) and
+  they open upward, one line for each place, named ("Top left · small", "Placed by hand"), with the playhead running
+  up through them; they stay open while you work (playhead, zoom, View, the panel) and close on Esc, Close, a row's
+  tile or a click outside the timeline, and nothing under the pointer moves as they open. Closed, a "Now"
+  badge by the playhead picks a clip on show; pointing at a clip outlines its box on the preview. Add (on the slim Inset
+  line under the voice-over, or in the open stack's corner) puts a new picture or clip, or reuses one (Reuse a file), at the
+  playhead, and a file dragged in from your computer lands on the line under the pointer; drag a clip along its line
+  or onto another one (its place changes), either end to trim it (no two clips overlap in one line). The lines are
+  layers: the top one shows in front, in the preview, the video and the Resolve / Premiere zip; pick a line up and
+  drag it higher or lower (or choose it and use ↑ ↓), and "+ Line placed by hand" adds an empty one on top whose box
+  you drag on the preview, so boxes that overlap in the picture each stay reachable on their own line; click it to pick one of nine spots and a size (S, M, L, Full), type a delay, open its Edit window (cut, speed, crop), or let it start over a clip running on. A dragged clip snaps to row starts, where a clip running on ends, the playhead and other insets (Alt drags freely); an inset waits for a clip running on under its row, as the row's own pictures do. It plays without
   its sound, and shows in the preview, the video and the Resolve / Premiere zip (on a track of its own).
+- **Insets together, anywhere:** inset clips in different places show at the same time (one top left, one bottom
+  right), and clips one after another in the same place take turns there. Drag a clip on top's box, or a collage
+  place (numbered and coloured, "1 · river.mp4"), on the preview to put it anywhere; click one to pick it (its panel
+  opens) and size it by a corner (the opposite corner stays) or the dot in its middle (it grows or shrinks around the
+  middle). Boxes snap to a quarter, a third, half, two thirds, three quarters and the whole frame, to the edges, the
+  margin, thirds, the middle and each other, with a yellow line; hold Alt to place exactly. Fit its turn fills the gap
+  until the next clip in its place, across rows, unless the clip stops at its row's end (with no next clip, it
+  ends with its row).
+- **Use as:** swap a clip between the row's pictures and the clips on top without adding it again. Use as on a clip on
+  top's panel, or on a row's pictures line, or "Use as: …" on a right-click of the clip (its strip, its picture in the
+  row's panel or the Order line, its box on the preview): its own place in the collage, joined to a place (it plays
+  in turn there), or a clip on top (from its turn, for its turn, stopping at the row's end; or the whole place as one
+  line). It stays where it showed on screen, and the other places keep theirs. One Ctrl+Z undoes it.
+- **Several files at once:** click each file you want in Reuse a file (no Shift needed), or pick several from the
+  computer. They join what the row is: a sequence takes them in turn, a collage gives each its own place, and an empty
+  row or a row of one picture becomes a collage. "Add as" beside Add in Reuse a file can make them a sequence, a
+  collage or clips on top instead. Several added to the clips on top start at the playhead, each in its own corner.
 - **Playback speed:** the timeline bar's View button opens a Speed slider that stops at 0.25×, 0.5×, 0.75×, 1×, 1.25×, 1.5×, 2×, 3×
   and 4×; double-click the value to type any speed from 0.25 to 4. Everything that plays follows it: takes (the
   voice keeps its pitch), rows with no take, the lit words, the playhead and the preview's video clips. Away from 1×, a small
@@ -514,8 +550,9 @@ Status: a first working version. What it does today:
   browser remembers it for every script. Folded, scrolling down again once you're at the end of the script slides it
   open, and scrolling up folds it again (opened with its bar, it stays open). Open, it takes at most about half the screen, and the script's last row
   always clears it. Playing or not it looks the same: the playhead, the preview and the picked block's panel stay put, and only the playhead moves. Hover a block for its dialogue (its length is a hover on the timeline's total too); click it to move the playhead to its start (playing, it plays on from there), bring its row into view, light it up, and pick its
-  pictures, switch Sequence or Collage (in a collage, a numbered line of its pictures has a + between neighbours: click it and the second plays after the first in the same place, beside the others, sharing the row's time or cut on a word, in the exported video and Resolve / Premiere too; drag a picture along the line to change the order; a collage's places show where they sit in the frame: drag one onto another,
-  or press an arrow key, to swap them; the order is the row's Files order), or add a picture just for the timeline (Files shows those
+  pictures, switch Sequence or Collage (in a collage, a numbered line of its pictures has a + between neighbours: click it and the second plays after the first in the same place, beside the others, sharing the row's time or cut on a word, in the exported video and Resolve / Premiere too; drag a picture along the line to change the order; each place has a number and colour; under Where, Size and Arrange, a place's spot card (click another
+  place to swap them), its position and size by hand (S M L Full or a number), ready-made layouts (eight for two places, five for three)
+  and layouts saved for everyone in the folder (× to delete, Undo to bring back); the order is the row's Files order), or add a picture just for the timeline (Files shows those
   minimised, "+1 for the timeline"). A Hold (the last picture stays, in silence) or a Placeholder (a shot still to
   come, with its length) can follow any row; it shows as a bar between the rows too: click it to change it, ✕ to
   remove it (with Undo). A video longer than its row (the row's last picture) stops at the row's end, marked by a red

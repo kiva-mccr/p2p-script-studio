@@ -13,6 +13,10 @@ a waveform (a dashed "no take" bar for read time). A click picks a block: its ro
 
 ## Rules and pitfalls
 
+- "Loading videos for smooth playing" sits inside the bar's button, beside the length (KP-44 B), so View, zoom and
+  Fold never move when it comes and goes. A status inside a button isn't read out, so the words are said from a
+  hidden `role="status"` beside the button, and the shown one is `aria-hidden`.
+
 - RL-3 (2026-12-11, nothing on screen changed): this file is the drawer, its bar, the pictures and waveforms, and the
   preview's two places. The open drawer's tracks are `TimelineTracks.svelte`, the strip `TimelineStrip.svelte`; the
   playhead (`lib/playhead.svelte.ts`), the tracks' scroll and follow (`lib/timelinescroll.svelte.ts`) and what the
@@ -52,7 +56,9 @@ a waveform (a dashed "no take" bar for read time). A click picks a block: its ro
   folded. It replaced SB-2's Unpin / Pin and the old Hide (`timeline-hidden`, `timeline-unpinned` are no longer read).
 - The tour (SB-7) opens the drawer for its timeline step through the window's `tour-drawer` event and folds it again
   after, only if it opened it (`byTour`); not remembered. Folding or opening by hand clears `byTour`.
-- Open, the tracks and panel scroll inside `.body` (at most about half the screen), never the section: overflow on
+- Open in Write, `.body` is one height (`.steady`, Kiva's "Steady drawer", 2026-12-16: half the screen with the
+  bar, plus `lift` while the clips on top are open), so nothing under the pointer moves as panels come and go; in
+  Review at most that. The tracks and panel scroll inside `.body`, never the section: overflow on
   the section would clip the preview above it.
 - `use:room` keeps the drawer's height as the page's `scroll-padding-bottom` (so `scrollIntoView` lands rows above
   it) and as `--drawer`, which lifts Undo (App) and the messages (Editor) above it; code that scrolls only "when not in view" compares with `floor()` (`lib/floor.ts`), not `innerHeight`.
@@ -112,3 +118,5 @@ a waveform (a dashed "no take" bar for read time). A click picks a block: its ro
   can play), `.watch` beside `.sum` says how long the script takes to watch, `clock(total / playback.rate)`, open or
   folded. `.sum` itself stays the script's own length, as the ruler, Play's clock and the exports do. Tests:
   `tests/e2e/speed.spec.ts`.
+- Step 7 (AS-30d): the boxes on the preview (`grabs`, lib/grabs.ts) and the one with handles (`grabbed`): a clip on top's place key, kept while its panel is open, or `place:<n>` for the picked collage row's place, let go when another block is picked. The file is at its 400-line ceiling: new preview logic goes in lib/grabs.ts.
+- Use as (AS-31a, Kiva 2026-12-16, lib/swap.ts): `swapClip` is the one place that writes a swap (`swapIn`, then `onFiles` once: one Undo step) and picks the clip where it went: its strip on top, or the row's panel; `swapsFor` gives every menu its ways (none in Review).

@@ -245,7 +245,8 @@ test('Build a calculator gives the brief and a starter file whose Download pictu
   await wiki.getByRole('button', { name: 'Discard' }).click();
   await expect(wiki.getByText('It made')).toHaveCount(0);
 
-  await wiki.getByRole('button', { name: 'Build a calculator…' }).click();
+  await wiki.getByRole('button', { name: 'Add to this page' }).click();
+  await page.getByRole('menuitem', { name: 'Build a calculator…' }).click();
   const help = page.getByRole('dialog', { name: 'Build a calculator' });
   await expect(help.getByText('Build one self-contained .html file')).toBeVisible();
   const [file] = await Promise.all([page.waitForEvent('download'), help.getByRole('button', { name: 'Get the starter file' }).click()]);
@@ -322,4 +323,28 @@ test('code shows as written in the live box, and a link over two lines keeps its
   await box.focus();
   await page.keyboard.type('X');
   await expect.poll(() => readFile(page, 'wiki/Shell.md')).toMatch(/^# Shell\n\nX```/);
+});
+
+// WK-2 (issue #776, the user's pick B): the page's tools are one Add dropdown by the title, and Versions sits in the
+// line under it; no row of buttons above the page.
+test('a page adds through the Add dropdown by its title, and Versions is in the line under it (WK-2)', async ({ page }) => {
+  const wiki = await openWiki(page);
+  await wiki.getByRole('button', { name: /^Style guide/ }).click();
+  const add = wiki.getByRole('button', { name: 'Add to this page' });
+  const title = wiki.getByRole('heading', { name: 'Style guide' });
+  // Beside the title, on its line.
+  const [a, t] = [(await add.boundingBox())!, (await title.boundingBox())!];
+  expect(a.x).toBeGreaterThan(t.x);
+  expect(a.y).toBeLessThan(t.y + t.height);
+  await expect(wiki.locator('.meta').getByRole('button', { name: 'Versions · 0' })).toBeVisible();
+  await add.click();
+  await expect(page.getByRole('menu', { name: 'Add' }).getByRole('menuitem')).toHaveText(['Choose a file…', 'Reuse a file…', 'Build a calculator…']);
+  const chooser = page.waitForEvent('filechooser');
+  await page.getByRole('menuitem', { name: 'Choose a file…' }).click();
+  await (await chooser).setFiles({ name: 'leaf.svg', mimeType: 'image/svg+xml', buffer: Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" width="10" height="10"/>') });
+  await expect.poll(() => readFile(page, 'wiki/Style guide.md')).toContain('![[leaf.svg]]');
+  expect(await listFiles(page, 'wiki/assets')).toContain('leaf.svg');
+  await add.click();
+  await page.getByRole('menuitem', { name: 'Reuse a file…' }).click();
+  await expect(page.getByRole('dialog', { name: 'Reuse a file' })).toBeVisible();
 });

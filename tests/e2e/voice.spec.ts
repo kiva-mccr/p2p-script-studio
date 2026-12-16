@@ -5,8 +5,8 @@ import { readFile, setUp, writeFile } from './folder';
 const example = readFileSync('docs/example/Episode 03 - How Photosynthesis Works/script.md', 'utf8');
 
 // The microphone is faked: a "recording" is half a second of silence as a real WAV, so it can be played back.
-async function openExample(page: Page) {
-  await page.addInitScript(() => {
+function fakeMic(page: Page) {
+  return page.addInitScript(() => {
     const wav = () => {
       const rate = 8000, n = rate / 2, buf = new DataView(new ArrayBuffer(44 + n * 2));
       const text = (at: number, s: string) => [...s].forEach((c, i) => buf.setUint8(at + i, c.charCodeAt(0)));
@@ -19,6 +19,10 @@ async function openExample(page: Page) {
       stop: async () => wav(),
     });
   });
+}
+
+async function openExample(page: Page) {
+  await fakeMic(page);
   await setUp(page, '#/Episode%2003', { 'Episode 03/script.md': example });
   await expect(page.getByLabel('Dialogue, row 1')).toBeVisible();
 }
@@ -117,6 +121,23 @@ test('a double click on Stop saves the take once, and the row is free again (KP-
   await page.getByRole('button', { name: 'Stop recording row 3' }).click();
   await expect(page.getByRole('button', { name: 'Record row 3 again' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Record row 1', exact: true })).toBeVisible(); // undone, not back
+});
+
+test('Ctrl+Z as soon as a new take shows undoes it, however slow the folder (KP-43)', async ({ page, studio }) => {
+  await fakeMic(page);
+  await studio.openExample();
+  // Sound read slowly, as from a busy shared drive: Undo once waited on reading the new take back, after it showed.
+  await page.evaluate(() => {
+    const read = Blob.prototype.arrayBuffer;
+    Blob.prototype.arrayBuffer = function () {
+      return read.call(this).then((data) => new Promise((done) => setTimeout(() => done(data), 300)));
+    };
+  });
+  await page.getByRole('button', { name: 'Record row 1', exact: true }).click();
+  await page.getByRole('button', { name: 'Stop recording row 1' }).click();
+  await expect(page.getByRole('button', { name: 'Record row 1 again' })).toBeVisible();
+  await page.keyboard.press('Control+z');
+  await expect(page.getByRole('button', { name: 'Record row 1', exact: true })).toBeVisible();
 });
 
 test('Esc during the cue after Stop keeps the take: Stop came first (KP-27)', async ({ page }) => {

@@ -5,6 +5,7 @@
 import { sensed } from './sense';
 import { COMPARED, fieldText as text, setFieldText as set, type Compared } from './fields';
 import { shapeOf, withShape } from './timeline';
+import { readLayers, withLayers } from './layers';
 import { frontList, frontValue, parseVersion, setFrontValue, writeScript, type Block, type Row, type Script } from './script';
 import { mergeCredits, readCredits, writeCredits } from './people';
 
@@ -108,6 +109,9 @@ function mergeNow(baseText: string, mineText: string, theirsText: string): Merge
   // The timeline's shape (SB-3): whoever changed it wins, never a clash.
   const shape = shapeOf(mine.front) !== shapeOf(base.front) ? shapeOf(mine.front) : shapeOf(theirs.front);
   if (shape !== shapeOf(front)) front = withShape(front, shape);
+  const layersOf = (f: string | null) => readLayers(f ?? '').join('|');
+  const layers = readLayers((layersOf(mine.front) !== layersOf(base.front) ? mine.front : theirs.front) ?? '');
+  if (layers.join('|') !== layersOf(front)) front = withLayers(front, layers);
   const authors = [...new Set([...frontList(theirs.front, 'authors'), ...frontList(mine.front, 'authors')])];
   if (authors.length) front = setFrontValue(front, 'authors', `[${authors.join(', ')}]`);
   // Credits (AP-31): combined person by person, never a clash.

@@ -11,6 +11,7 @@ chosen, your own (#217) included, or null while a Custom box isn't one.
 
 ## Rules and pitfalls
 
+- The inset tracks follow the script's `layers` (AS-29b, `readLayers(script.front)`), as the preview does.
 - A collage on its own tracks (`stacked`) puts each picture in its `collageBoxes` place (lib/collage.ts): Basic
   Motion's Scale fits it in its box and Center moves it there, a fraction of the frame from its middle (down and right
   positive, from a 2007 Final Cut list post; never seen in real Resolve or Premiere).
@@ -52,3 +53,4 @@ chosen, your own (#217) included, or null while a Custom box isn't one.
   filter (a turn has none, and a flattened picture needs a corner pin); the clip is a plain still. A collage's
   `edits` carry its pictures' (only when one has one, so an unedited collage's source is as before).
 - AS-22: the inset track is the top track of `video` (and `insets`, for the MP4), each item with its corner's `box` (`insetBox`), so the XML scales and moves it as a stacked collage's picture. Its stretches are cut where the preview's clip of the moment changes; a clip that comes back carries `into`. `plan` needs `clip` (the videos' lengths) for an inset that lasts its own length: both export screens pass `clipSeconds`.
+- AS-25: `insets` is a list of tracks, one for each place in use (`placeOrder`, bottom to top), each cut as the one track was; they are the top tracks of `video` in that order.

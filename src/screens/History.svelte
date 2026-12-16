@@ -9,6 +9,7 @@
 </script>
 
 <script lang="ts">
+  import { duringReview, QUICK } from '../lib/turns';
   import Icon from './Icon.svelte';
   import IcChevronDown from '@lucide/svelte/icons/chevron-down';
   import IcChevronRight from '@lucide/svelte/icons/chevron-right';
@@ -50,6 +51,7 @@
     onPublish,
     onOpen,
     onDelete,
+    quick = false,
   }: {
     dir: FileSystemDirectoryHandle;
     notes: Note[];
@@ -64,6 +66,7 @@
     onPublish: (name: string) => Promise<Version | null>;
     onOpen: (id: string) => void; // a still-open comment, in Review
     onDelete: (version: Version) => void; // a version with nothing in it of its own (HI-9); a split takes its branch along
+    quick?: boolean; // the tabs take turns (RF-1): an edit saved while in review is titled a quick fix (lib/turns.ts)
   } = $props();
   opens('tab: History', () => !!versions);
 
@@ -108,11 +111,10 @@
       // which in another branch reads "Starting from …" (seen on the live site, 2026-12-09).
       const [read, branches] = await Promise.all([listVersions(dir), listBranches(dir).catch(() => [])]);
       const list = read.reverse();
-      // With official versions, History opens on the newest one. In a named branch, or with no official version
-      // of script.md's yet (another branch's is not its own, HI-4d), on the newest save of the branch worked in.
-      const newestOfficial = list.findIndex((v) => isOfficial(v) && inBranch(v));
+      // History opens where you are: the newest save of the branch worked in (#780). It opened on the newest official
+      // version, so after a review the timeline's ring sat on the pill, not on your own newest save.
       named = new Map(branches.map((b) => [b.id, b]));
-      picked = branch || newestOfficial < 0 ? Math.max(list.findIndex(inBranch), 0) : newestOfficial;
+      picked = Math.max(list.findIndex(inBranch), 0);
       versions = list;
       [others, trail, picks, naming] = [[], [], {}, null]; // naming: a box left open keeps itself showing (HI-4k)
       shown = Math.max(PAGE, picked + 1);
@@ -201,7 +203,9 @@
     const v = versions![i];
     const name = names.get(v.id);
     if (name) return `${name} · ${v.note}`;
-    return still(i) ? `${v.note} (still ${still(i)})` : summary(v, before(i));
+    if (still(i)) return `${v.note} (still ${still(i)})`;
+    const words = summary(v, before(i));
+    return quick && duringReview(v, before(i)) ? `${QUICK}: ${words.charAt(0).toLowerCase()}${words.slice(1)}` : words;
   }
 
   // Lit dots (HI-4b, lib/joining.md): `picked` is the base, the first lit; `others` are lit after it, to take from.

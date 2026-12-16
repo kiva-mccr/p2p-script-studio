@@ -74,3 +74,21 @@ test('the menu opens the window, and Cancel writes nothing', async ({ page, stud
   await expect(box).toHaveCount(0);
   expect(await listFiles(page, 'wiki/Lessons').catch(() => [])).toEqual([]);
 });
+
+test('a lesson saved while its comment was open says how it ended once it is resolved (CM-6)', async ({ page, studio }) => {
+  const open = SAVED.replace('comment: ben00001\n', 'comment: ben00001\nkind: comment\noutcome: open\nsaved-by: Kiva\n') +
+    '\n## How it ended\n\nStill open when it was saved.\n\n## Notes\n\nKiva added this.\n';
+  await studio.open(files({ 'wiki/Lessons/name-where-the-oxygen-goes.md': open }));
+  await page.getByRole('button', { name: '1 open comment on row 4' }).click();
+  const card = page.getByRole('complementary', { name: 'Comments' }).getByRole('article', { name: 'Comment by Ben' });
+  await expect(card.getByRole('button', { name: 'Saved as a lesson: open it' })).toBeVisible();
+  await card.getByRole('button', { name: 'Resolve' }).click();
+  // Not while Undo is offered; then by itself.
+  await expect(card).toContainText('Resolved.');
+  expect(await readFile(page, 'wiki/Lessons/name-where-the-oxygen-goes.md')).toContain('outcome: open');
+  await expect.poll(() => readFile(page, 'wiki/Lessons/name-where-the-oxygen-goes.md'), { timeout: 10000 }).toContain('outcome: resolved\n');
+  expect(await readFile(page, 'wiki/Lessons/name-where-the-oxygen-goes.md')).toContain('decided-by: Sam\n');
+  const text = await readFile(page, 'wiki/Lessons/name-where-the-oxygen-goes.md');
+  expect(text).toMatch(/## How it ended\n\nResolved by Sam, \d{4}-\d\d-\d\d\.\n\n## Notes\n\nKiva added this\.\n/);
+  expect(text).not.toContain('Still open');
+});

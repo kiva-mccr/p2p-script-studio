@@ -36,6 +36,8 @@ or Suggest a change, files through `AttachBox.svelte`), "Open · n" with the sor
   `active`, so Review opens a folded column) and scrolls the card and its row (`[data-play]`, Review's row) into view.
 - Sorted (RV-16): `lib/commentsort.ts`; the switch (`SortSwitch.svelte`) is beside "Open · n", sharing Write's
   remembered choice. By Type, an `h3.kind` heading starts each kind in the open list.
+- A suggestion's new words carry `SuggestPast` under them (CM-8): a note when they undo an accepted suggestion, with
+  See it (`see`: Resolved opened, the card picked and flashed), and Pick from before, from `past` (the line's versions).
 - A suggestion's reason (RV-27): "+ Add a reason" opens "Why (optional)" (focused); it is sent as `text` only when
   not blank, and Cancel or sending clears and folds it again.
 - What is typed is kept (UX-9): a draft's `said` holds the comment while suggesting, `changed` the new words while back

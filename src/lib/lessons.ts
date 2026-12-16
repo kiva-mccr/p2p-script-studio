@@ -6,7 +6,7 @@ import type { Thread } from './comments';
 import { keyFor } from './cite';
 import { listing, readFile } from './read';
 import { subpath } from './dirs';
-import { frontOf, frontValue } from './script';
+import { frontOf, frontValue, setFrontValue } from './script';
 import { writeFile } from './files';
 import { shown } from './shown';
 import type { Row } from './script';
@@ -39,7 +39,8 @@ export function outcome(t: Thread): { word: string; said: string } {
   if (t.decision) return { word: t.decision, said: `${t.decision === 'accepted' ? 'Accepted' : 'Rejected'} by ${by}${on}.` };
   if (t.resolved && t.gone) {
     const how = t.gone.why === 'deleted' ? `${by} deleted the row` : 'the words were replaced';
-    return { word: 'resolved', said: `Resolved when ${how}${on}.` };
+    const change = t.gone.why === 'replaced' && t.gone.was ? `: “${line(t.gone.was)}” → “${line(t.gone.now ?? '')}”` : '';
+    return { word: 'resolved', said: `Resolved when ${how}${on}${change}.` };
   }
   if (t.resolved) return { word: 'resolved', said: `Resolved by ${by}${on}.` };
   if (t.held) return { word: 'on hold', said: `On hold (put on hold by ${line(t.held.who)}) when it was saved.` };
@@ -100,8 +101,42 @@ async function lessonsDir(root: FileSystemDirectoryHandle, create = false): Prom
   }
 }
 
-/** Every saved lesson, by the comment it came from: its page's path ("Lessons/one-idea-per-row"). */
-export async function savedLessons(root: FileSystemDirectoryHandle): Promise<Map<string, string>> {
+// A lesson saved before its comment ended (CM-6): its front matter's outcome, which `ended` fills in later.
+const STILL = ['open', 'on hold'];
+
+/** A lesson page with "How it ended" filled in, once the thread it was saved from has ended (CM-6, the user's pick A):
+ *  the front matter's outcome, who and when, and the section's words. Null when there is nothing to fill in: the
+ *  page already says how it ended, or the thread is still open. Anything else on the page, edits too, is kept. */
+export function ended(page: string, t: Thread): string | null {
+  const text = page.replace(/\r\n?/g, '\n');
+  const front = frontOf(text);
+  const now = outcome(t);
+  if (front === null || !STILL.includes(frontValue(front, 'outcome')) || STILL.includes(now.word)) return null;
+  let next = setFrontValue(front, 'outcome', now.word);
+  if (t.by) next = setFrontValue(next, 'decided-by', line(t.by));
+  if (t.done) next = setFrontValue(next, 'decided', day(t.done));
+  const body = text.slice(text.indexOf('\n---', 4) + 4);
+  const at = body.indexOf('\n## How it ended\n');
+  const after = at < 0 ? -1 : body.indexOf('\n## ', at + 1);
+  const section = `\n## How it ended\n\n${now.said}\n`;
+  const kept = at < 0 ? `${body.trimEnd()}\n${section}` : `${body.slice(0, at)}${section}${after < 0 ? '' : body.slice(after)}`;
+  return `---\n${next}\n---${kept}`;
+}
+
+/** Fills in "How it ended" on a saved lesson's page (`ended`); false when there was nothing to write. */
+export async function endLesson(root: FileSystemDirectoryHandle, path: string, t: Thread): Promise<boolean> {
+  const dir = await lessonsDir(root);
+  const name = `${path.slice(LESSONS.length + 1)}.md`;
+  if (!dir || !path.startsWith(`${LESSONS}/`)) return false;
+  const next = ended(await (await readFile(dir, name)).text(), t);
+  if (next === null) return false;
+  await writeFile(dir, name, next);
+  return true;
+}
+
+/** Every saved lesson, by the comment it came from: its page's path ("Lessons/one-idea-per-row"). `open` gets the
+ *  comments whose lesson still says it was open or on hold (CM-6). */
+export async function savedLessons(root: FileSystemDirectoryHandle, open?: Set<string>): Promise<Map<string, string>> {
   const dir = await lessonsDir(root);
   const saved = new Map<string, string>();
   if (!dir) return saved;
@@ -109,8 +144,10 @@ export async function savedLessons(root: FileSystemDirectoryHandle): Promise<Map
     if (e.kind !== 'file' || !e.name.endsWith('.md') || e.name.startsWith('.')) return;
     try {
       // Only the head: the front matter is at the top (a cut-off last line is never read, `frontOf`).
-      const id = commentOf(await (await readFile(dir, e.name)).slice(0, 4096).text());
+      const head = (await (await readFile(dir, e.name)).slice(0, 4096).text()).replace(/\r\n?/g, '\n');
+      const id = commentOf(head);
       if (id) saved.set(id, `${LESSONS}/${e.name.slice(0, -3)}`);
+      if (id && STILL.includes(frontValue(frontOf(head), 'outcome'))) open?.add(id);
     } catch {
       // still being brought in by the shared folder: read next time
     }

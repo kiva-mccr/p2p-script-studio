@@ -8,6 +8,8 @@ Reverse), the edited length, ▶ to play it in place, Whole frame / Result, Rese
 A picture's Edit window (AS-6, `picture`, Kiva's picks 2026-12-11, mock-up
 https://claude.ai/artifact/DPtnG32s5Ky499JzRNbMmL): the same window with only Turn (↺ Left, ↻ Right) and Crop, Whole
 picture / Result, zoom and the magnifier; the size used in the file's pixels where the timeline's length was.
+Replace (AS-33, lib/replace.svelte.md): an Add-style menu in the title bar (From this computer…, Reuse a file…) hands
+the edit so far to the row (`onReplace`), which swaps the file and opens the window again; `replaced` is its note.
 
 - **Used by:** `screens/FilesCell.svelte`. **Tests:** `tests/e2e/clipedit.spec.ts`.
 - **Tour:** none.
@@ -62,7 +64,8 @@ picture / Result, zoom and the magnifier; the size used in the file's pixels whe
   ruler) and, for a corner, the sizes from the fixed corner (blue); the one it's on is yellow. Shift keeps the video's
   own shape (as wide a part as it is tall) and doesn't snap.
 - Copy from another video (AS-7, lib/copyedit.md): the list comes from Write through a Svelte context
-  (`sharedEdited`), leaving out this file on this row. Esc or a click elsewhere in the window closes the panel first.
+  (`sharedEdited`), leaving out this file on this row. A picture's window lists only pictures and a video's only
+  videos (`kindOf`, AS-7b); the Copied note sits outside the video-only parts so a picture shows it too. Esc or a click elsewhere in the window closes the panel first.
   The values beside the tick boxes are `.val`, not `.help`, so Hide help text keeps them.
 - Played in place backwards, the stage's frames come decoded ahead from lib/backwards.ts and are drawn on a canvas
   over the paused `<video>` (hidden while paused, when the element is sought to the playhead); the cut's end is kept

@@ -19,17 +19,25 @@
     type ClipEdit, type Crop, type Point,
   } from '../lib/clipedit';
   import Speed from './Speed.svelte';
-  import { copiedText, copyParts, partsOf, sharedEdited, type Part } from '../lib/copyedit';
+  import { copiedText, copyParts, kindOf, partsOf, sharedEdited, type Part } from '../lib/copyedit';
   import Window from './Window.svelte';
+  import AddMenu from './AddMenu.svelte';
+  import IcReplace from '@lucide/svelte/icons/arrow-left-right';
+  import IcUpload from '@lucide/svelte/icons/upload';
+  import IcFolder from '@lucide/svelte/icons/folder-open';
 
   // Edit a video (AS-5, mock-up agreed by the user): cut, speed, sound, direction and crop (a rectangle, or four
   // corners straightened out, as a document scanner does). The file is never changed: Done, ×, Esc or a click outside
   // hands the edit to the row, which writes it on the file's line (one Ctrl+Z takes it back).
   // `picture` (AS-6, Kiva's picks, 2026-12-11): a picture instead, read whole from its file: only Turn and Crop.
   // `fit` (AS-20): the clip's turn in its row, in seconds, and what decides it; null while the row has no length.
-  let { name, path, url, row, start, onDone, onNotice, picture, fit = null }: {
+  // `onReplace` (AS-33, lib/replace.md): a picture's Replace menu hands the edit so far to the row, which swaps the
+  // file and opens this window again on the new one; `replaced` is the note it shows then.
+  let { name, path, url, row, start, onDone, onNotice, picture, fit = null, onReplace, replaced = null }: {
     name: string; path: string; url: string; row: number; start: ClipEdit | null; onDone: (edit: ClipEdit) => void; onNotice: (message: string) => void;
     picture?: () => Promise<File | null>; fit?: { seconds: number; what: string } | null;
+    onReplace?: (way: 'choose' | 'reuse', edit: ClipEdit) => void;
+    replaced?: { text: string; elsewhere: string; onUndo: () => void; onAlso: () => void } | null;
   } = $props();
   const isPicture = untrack(() => !!picture); // a window is for a video or a picture, never both
   opens(isPicture ? 'window: Edit picture' : 'window: Edit clip');
@@ -40,9 +48,11 @@
 
   // Copy from another video (AS-7, mock-up agreed by the user, 2026-12-08): the script's other edited videos, and a
   // tick box for each part the picked one changed (all but the cut ticked at first). Copy sets them here; the note's
-  // Undo puts back what was there.
+  // Undo puts back what was there. A picture copies from the script's other edited pictures the same way (AS-7b,
+  // Kiva's picks 2026-12-16: pictures only, one at a time): its turn and crop.
   const edited = sharedEdited();
-  const others = $derived(isPicture ? [] : edited().filter((s) => !(s.path === path && s.row === row)));
+  const kind = isPicture ? 'picture' : 'video';
+  const others = $derived(edited().filter((s) => kindOf(s.path) === kind && !(s.path === path && s.row === row)));
   let copying = $state(false);
   let picked = $state(0);
   let ticks = $state<Part[]>([]);
@@ -500,6 +510,7 @@
     if (how === 'fit') return void (edit.fit = true);
     if (edit.fit && raw) edit.speed = roundSpeed(speed);
     delete edit.fit;
+    delete edit.fitTurn;
   }
   const playsAs = $derived(inSlot(edit, fit?.seconds));
   const speed = $derived(speedOf(playsAs, raw));
@@ -555,15 +566,21 @@
   onpointerdown={(e) => copying && !(e.target as Element).closest('.from, .copy') && (copying = false)}>
   {#snippet top()}
       <h2 id="edit-title">Edit <span data-hide>{name}</span> <span class="row">· row {row}</span></h2>
+      {#if isPicture && onReplace}
+        <AddMenu small label="Replace" icon={IcReplace} what={name} head="Put a newer version in its place: its turn, crop and timing stay." ways={[
+          { name: 'From this computer…', icon: IcUpload, run: () => onReplace('choose', $state.snapshot(edit)) },
+          { name: 'Reuse a file…', icon: IcFolder, run: () => onReplace('reuse', $state.snapshot(edit)) },
+        ]} />
+      {/if}
       {#if others.length}
         <button class="link copy" aria-expanded={copying} onclick={openCopy}>
           <Icon of={IcCopy} size={14} />
-          Copy from another video</button>
+          Copy from another {kind}</button>
       {/if}
       <button class="link" onclick={reset}>{isPicture ? 'Reset to the whole picture' : 'Reset to the whole video'}</button>
   {/snippet}
     {#if copying && source}
-      <div class="from" role="group" aria-label="Copy from another video">
+      <div class="from" role="group" aria-label="Copy from another {kind}">
         <b>Copy from</b>
         <div {@attach glide} class="sources">
           {#each others as s, i (s.row + s.path)}
@@ -579,7 +596,7 @@
             <label><input type="checkbox" checked={ticks.includes(p.part)} onchange={(e) => tickPart(p.part, e.currentTarget.checked)} /> {p.label} <span class="val">{p.value}</span></label>
           {/each}
         </div>
-        <span class="help">Only what that video changed is listed. The cut is left off at first: its times belong to that file.</span>
+        <span class="help">Only what that {kind} changed is listed.{isPicture ? '' : ' The cut is left off at first: its times belong to that file.'}</span>
         <button class="done" disabled={!ticks.length} onclick={copy}>Copy</button>
       </div>
     {/if}
@@ -753,9 +770,11 @@
           </span>
           {#if edit.reversed}<span class="help">Played backwards without sound.</span>{/if}
         </div>
-        {#if copied}<Notice kind="done" row><p data-hide>{copied.text}</p><button class="link" onclick={uncopy}>Undo</button></Notice>{/if}
-        {#if raw}<p class="sum" role="status">On the timeline: <b>{secs(length)}</b><span class="whole">The whole video is {secs(raw)}.</span></p>{/if}
         {/if}
+        {#if copied}<Notice kind="done" row><p data-hide>{copied.text}</p><button class="link" onclick={uncopy}>Undo</button></Notice>{/if}
+        {#if replaced}<Notice kind="done" row data-replaced><p data-hide>{replaced.text}</p><button class="link" onclick={replaced.onUndo}>Undo</button></Notice>
+          {#if replaced.elsewhere}<Notice kind="note" row><p>{replaced.elsewhere}</p><button class="link" onclick={replaced.onAlso}>Replace it there too</button></Notice>{/if}{/if}
+        {#if !isPicture && raw}<p class="sum" role="status">On the timeline: <b>{secs(length)}</b><span class="whole">The whole video is {secs(raw)}.</span></p>{/if}
         {#if isPicture && ready}<p class="sum" role="status">{badges(edit).length ? 'Used as' : 'The whole picture'}: <b>{used}</b></p>{/if}
       </div>
     </div>

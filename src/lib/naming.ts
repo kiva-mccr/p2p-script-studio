@@ -8,7 +8,7 @@ import { listing } from './read';
 import { announce } from './news';
 import { move } from './prune';
 import { changeChoices, readChoices } from './timeline';
-import { readFileRef, type Script } from './script';
+import { readFileRef, type Row, type Script } from './script';
 
 // A name a camera, phone or screen grab gave: IMG_4021, DSC00071, PXL_20261204_093112, Screenshot 2026-…, or any
 // run of six digits or more.
@@ -40,23 +40,33 @@ export function newName(old: string, typed: string): string | null {
 // Returns whether any changed.
 export function renameInRows(script: Script, from: string, to: string): boolean {
   let any = false;
-  for (const block of script.blocks) {
-    if (block.type !== 'row') continue;
-    const files = block.files.map((line) => {
-      const ref = readFileRef(line.trim());
-      if (ref.kind !== 'path' || ref.target !== from) return line;
-      const at = line.indexOf(from);
-      return line.slice(0, at) + to + line.slice(at + from.length);
+  for (const block of script.blocks) if (block.type === 'row' && renameInRow(block, from, to)) any = true;
+  return any;
+}
+
+// One row's Files and Timeline lines (Replace on a picture's Edit window changes one row at a time, AS-33).
+export function renameInRow(block: Row, from: string, to: string): boolean {
+  let any = false;
+  const files = block.files.map((line) => {
+    const ref = readFileRef(line.trim());
+    if (ref.kind !== 'path' || ref.target !== from) return line;
+    const at = line.indexOf(from);
+    return line.slice(0, at) + to + line.slice(at + from.length);
+  });
+  if (files.some((line, i) => line !== block.files[i])) (block.files = files), (any = true);
+  const low = from.toLowerCase();
+  const named = readChoices(block.timeline);
+  // Every part of the line that names the file: left out, sharing a place (AS-12), a place set by hand (step 3), a clip
+  // on top (AS-22), or a place's turns (step 6, written again from the renamed Files).
+  if ([...named.without, ...named.same, ...Object.keys(named.boxes ?? {}), ...named.insets.map((i) => i.path)].some((p) => p.toLowerCase() === low) || block.timeline.toLowerCase().includes(low)) {
+    const renamed = (paths: string[]) => paths.map((p) => (p.toLowerCase() === low ? to : p));
+    block.timeline = changeChoices(block, (c) => {
+      c.without = renamed(c.without);
+      c.same = renamed(c.same);
+      if (c.boxes) c.boxes = Object.fromEntries(Object.entries(c.boxes).map(([k, b]) => [renamed([k])[0], b]));
+      c.insets = c.insets.map((i) => ({ ...i, path: renamed([i.path])[0] }));
     });
-    if (files.some((line, i) => line !== block.files[i])) (block.files = files), (any = true);
-    const low = from.toLowerCase();
-    const named = readChoices(block.timeline);
-    // Every part of the line that names the file: left out, or sharing a place (AS-12).
-    if ([...named.without, ...named.same].some((p) => p.toLowerCase() === low)) {
-      const renamed = (paths: string[]) => paths.map((p) => (p.toLowerCase() === low ? to : p));
-      block.timeline = changeChoices(block, (c) => ((c.without = renamed(c.without)), (c.same = renamed(c.same))));
-      any = true;
-    }
+    any = true;
   }
   return any;
 }

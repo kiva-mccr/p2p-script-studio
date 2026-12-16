@@ -85,3 +85,16 @@ describe('forAll (PF-12, the shared summary)', () => {
     }
   });
 });
+
+describe('replies to you (CM-5)', () => {
+  it('says who answered, their first words, when and where, newest first', () => {
+    const at = (n: Note, row: string, text: string): Note => ({ ...n, row, field: 'on_screen', text });
+    const notes = [at(note('c', 'Kiva', 'comment', 1), 'r2', 'Real leaf?'), at(note('d', 'Ana', 'reply', 2, 'c'), 'r2', 'I can   film\none.'),
+      at(note('e', 'Kiva', 'comment', 3), 'r9', 'Gone?'), at(note('f', 'Leo', 'reply', 4, 'e'), 'r9', 'x'.repeat(200))];
+    const { said } = forMe('Kiva', 'draft', [], notes, {}, null, ['r1', 'r2']);
+    expect(said?.map((s) => [s.id, s.key, s.who, s.row, s.field])).toEqual([['e', 'f', 'Leo', 0, 'on_screen'], ['c', 'd', 'Ana', 2, 'on_screen']]);
+    expect(said?.[1].text).toBe('I can film one.');
+    expect(said?.[0].text).toHaveLength(140);
+    expect(pick(forAll('draft', [], notes, {}, null, ['r1', 'r2']), 'Kiva')).toEqual(forMe('Kiva', 'draft', [], notes, {}, null, ['r1', 'r2']));
+  });
+});

@@ -7,6 +7,7 @@
   import { kind, sample } from '../lib/sense';
   import type { Stage } from '../lib/shotstage';
   import { rasterFor } from '../lib/raster';
+  import { collageBoxes, type Box } from '../lib/collage';
 
   // The playing preview's picture(s) (issue #260): a cut put a new <img> or <video> in place of the old one, and
   // the browser showed nothing until it had decoded it, a flicker of black. Now each shot is a layer drawn over
@@ -18,15 +19,17 @@
   // next (PB-1): the shot after this one, made ready under it: its pictures decoded and a video at its first frame, so
   // at its cut it only has to come to the top, on the frame it is due, every picture in it together.
   // ats (AS-12): each picture's own seconds, in a collage where one place's pictures take turns, in place of `at`.
-  let { paths, urls, edits = {}, upright = false, playing = true, at, ats, next = null }: {
-    paths: string[]; urls: Record<string, string>; edits?: Record<string, ClipEdit | null>; upright?: boolean; playing?: boolean; at?: number; ats?: number[];
-    next?: { paths: string[]; edits: Record<string, ClipEdit | null>; at?: number; ats?: number[] } | null;
+  // boxes (step 3): a collage's places once a layout is picked or one is set by hand (lib/collage.ts `placedBoxes`),
+  // each picture fitted in its box; without them a collage is laid out as before.
+  let { paths, urls, edits = {}, boxes, upright = false, playing = true, at, ats, next = null }: {
+    paths: string[]; urls: Record<string, string>; edits?: Record<string, ClipEdit | null>; boxes?: Box[]; upright?: boolean; playing?: boolean; at?: number; ats?: number[];
+    next?: { paths: string[]; edits: Record<string, ClipEdit | null>; boxes?: Box[]; at?: number; ats?: number[] } | null;
   } = $props();
 
   // z: the order on screen (a layer made ready ahead, `ahead`, is 0, under the shot on show). Layers are never moved
   // in the page: a <video> taken out and put back is paused by the browser. decoded: every picture in it is ready.
   // due: when it was asked for on screen (the "preview: cut" sensor).
-  type Layer = { id: number; key: string; paths: string[]; urls: Record<string, string>; edits: Record<string, ClipEdit | null>; waiting: number;
+  type Layer = { id: number; key: string; paths: string[]; urls: Record<string, string>; edits: Record<string, ClipEdit | null>; boxes?: Box[]; waiting: number;
     decoded: boolean; ready: boolean; ahead: boolean; z: number; at?: number; ats?: number[]; due: number; early: boolean };
   let layers = $state<Layer[]>([]);
   const BLEND = 33; // ms: a cut is a one-frame blend (Kiva's pick, 2026-12-09), drawn by the stage (`.in` without one)
@@ -60,15 +63,16 @@
   let count = 0;
   // A picture's URL counts only as there or not (PF-22): a video's URL changing to its copy in memory mid-shot doesn't
   // start it again. Each layer keeps the URLs it was made with.
-  const keyOf = (list: string[], cuts: Record<string, ClipEdit | null>) => list.map((p) => `${p}\n${urls[p] ? 1 : 0}\n${JSON.stringify(cuts[p] ?? null)}`).join('\n');
-  const key = $derived(keyOf(paths, edits));
+  const keyOf = (list: string[], cuts: Record<string, ClipEdit | null>, places?: Box[]) =>
+    list.map((p) => `${p}\n${urls[p] ? 1 : 0}\n${JSON.stringify(cuts[p] ?? null)}`).join('\n') + (places ? `\n${JSON.stringify(places)}` : '');
+  const key = $derived(keyOf(paths, edits, boxes));
   // PB-14: only the shot of the moment (its layer's key is `key`) follows the playhead's `at`. The one going out was
   // handed the new shot's time (`at` changes with `key`, before the layers do) and sought for nothing as it went.
-  const nextKey = $derived(next ? keyOf(next.paths, next.edits) : '');
+  const nextKey = $derived(next ? keyOf(next.paths, next.edits, next.boxes) : '');
 
-  function make(k: string, list: string[], cuts: Record<string, ClipEdit | null>, ahead: boolean, from?: number, each?: number[]): Layer {
+  function make(k: string, list: string[], cuts: Record<string, ClipEdit | null>, places: Box[] | undefined, ahead: boolean, from?: number, each?: number[]): Layer {
     const id = ++count;
-    const layer: Layer = { id, key: k, paths: [...list], urls: Object.fromEntries(list.map((p) => [p, urls[p] ?? ''])), edits: { ...cuts },
+    const layer: Layer = { id, key: k, paths: [...list], urls: Object.fromEntries(list.map((p) => [p, urls[p] ?? ''])), edits: { ...cuts }, ...(places ? { boxes: places } : {}),
       waiting: list.filter((p) => urls[p]).length, decoded: false, ready: false, ahead, z: ahead ? 0 : id, at: from, ats: each, due: performance.now(), early: false };
     layer.decoded = !layer.waiting;
     return layer;
@@ -89,17 +93,17 @@
         if (made.decoded) show(made.id);
         return;
       }
-      const layer = make(k, paths, edits, false);
+      const layer = make(k, paths, edits, boxes, false);
       layers = [...layers, layer];
       if (layer.decoded) show(layer.id);
     });
   });
   // The shot after this one: made ready under it; one no longer next goes.
   $effect(() => {
-    const k = nextKey, list = next?.paths ?? [], cuts = next?.edits ?? {}, from = next?.at, each = next?.ats;
+    const k = nextKey, list = next?.paths ?? [], cuts = next?.edits ?? {}, places = next?.boxes, from = next?.at, each = next?.ats;
     untrack(() => {
       layers = layers.filter((l) => !l.ahead || l.key === k);
-      if (k && !layers.some((l) => l.key === k)) layers = [make(k, list, cuts, true, from, each), ...layers];
+      if (k && !layers.some((l) => l.key === k)) layers = [make(k, list, cuts, places, true, from, each), ...layers];
     });
   });
 
@@ -181,17 +185,19 @@
 
 <div class="shots" class:gl={!!stage} {@attach staging}>
 {#each layers as layer (layer.id)}
-  <div class="layer" class:waiting={!layer.ready && !layer.ahead} style:z-index={layer.z} class:collage-on={layer.paths.length > 1} class:grid={layer.paths.length === 4} class:upright class:in={layer.ready} data-ready={layer.ready || undefined}>
+  <div class="layer" class:waiting={!layer.ready && !layer.ahead} style:z-index={layer.z} class:placed={layer.paths.length > 1} class:upright class:in={layer.ready} data-ready={layer.ready || undefined}>
     {#each layer.paths as path, i (path)}
+      {@const b = layer.paths.length > 1 ? (layer.boxes ?? collageBoxes(layer.paths.length, upright))[i] : undefined}
+      {@const spot = b ? `left:${b.x * 100}%;top:${b.y * 100}%;width:${b.w * 100}%;height:${b.h * 100}%` : undefined}
       {#if isVideo(path) && layer.urls[path]}
-        <span class="cut" use:late={[layer.id, path]}><MediaPlayer url={layer.urls[path]} edit={layer.edits[path] ?? null} follow={!layer.edits[path]} at={layer.ahead ? layer.ats?.[i] ?? layer.at : layer.key === key ? ats?.[i] ?? at : undefined} start={layer.edits[path] ? (layer.ahead ? layer.ats?.[i] : ats?.[i]) : undefined} playing={!layer.ahead && playing} rate={playback.rate} muted warm name={path} onReady={() => readyFor(layer.id, path)} onMedia={(v) => seen(layer.id, path, v)} onFrames={(c) => seen(layer.id, path, c)} /></span>
+        <span class="cut" style={spot} use:late={[layer.id, path]}><MediaPlayer url={layer.urls[path]} edit={layer.edits[path] ?? null} follow={!layer.edits[path]} at={layer.ahead ? layer.ats?.[i] ?? layer.at : layer.key === key ? ats?.[i] ?? at : undefined} start={layer.edits[path] ? (layer.ahead ? layer.ats?.[i] : ats?.[i]) : undefined} playing={!layer.ahead && playing} rate={playback.rate} muted warm name={path} onReady={() => readyFor(layer.id, path)} onMedia={(v) => seen(layer.id, path, v)} onFrames={(c) => seen(layer.id, path, c)} /></span>
       {:else if layer.urls[path] && stage !== false && !/\.gif$/i.test(path)}
-        <span class="pic" use:photo={[layer.id, path, layer.urls[path]]}></span>
+        <span class="pic" style={spot} use:photo={[layer.id, path, layer.urls[path]]}></span>
       {:else if layer.urls[path]}
         <!-- No WebGL, or a GIF (it may move: the browser plays it, over the canvas). -->
-        <img src={layer.urls[path]} alt="" use:ready={layer.id} />
+        <img src={layer.urls[path]} alt="" style={spot} use:ready={layer.id} />
       {:else}
-        <span class="vid" data-hide>{path.split('/').at(-1)}</span>
+        <span class="vid" data-hide style={spot}>{path.split('/').at(-1)}</span>
       {/if}
     {/each}
   </div>
@@ -207,11 +213,9 @@
   .layer.in { animation: cut-in 33ms linear; }
   @keyframes cut-in { from { opacity: 0; } }
   @media (prefers-reduced-motion: reduce) { .layer.in { animation: none; } }
-  .layer.collage-on { padding: 8% 6%; box-sizing: border-box; }
-  .layer.upright { flex-direction: column; }
-  .layer.upright.collage-on { padding: 6% 8%; }
-  /* Four make a 2×2 grid, wide or upright (lib/collage.ts collageBoxes). */
-  .layer.grid, .layer.upright.grid { display: grid; grid-template: 1fr 1fr / 1fr 1fr; padding: 3%; }
+  /* A collage: each picture in its place's box (an inline style), as the MP4 draws it (lib/collage.ts), so a place
+     set by hand (step 3) never moves the others. */
+  .placed > :is(img, .pic, .vid, .cut) { position: absolute; }
   .cut { display: block; }
   img, .pic, .vid, .cut { flex: 1; min-width: 0; min-height: 0; width: 100%; height: 100%; object-fit: contain; }
   /* PB-11: with the stage, the canvas under the layers shows the pictures; the layers only hold their places (and

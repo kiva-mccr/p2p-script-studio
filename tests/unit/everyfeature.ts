@@ -11,8 +11,9 @@ import type * as Caption from '../../src/lib/caption';
 import type * as Changes from '../../src/lib/changes';
 import type * as Merge from '../../src/lib/merge';
 import type * as Format from '../../src/lib/format';
+import type * as Layers from '../../src/lib/layers';
 
-export type Lib = { script: typeof Script; clip: typeof Clip; finders: typeof Finders; cite: typeof Cite; timeline: typeof Timeline; people: typeof People; caption: typeof Caption; changes: typeof Changes; merge: typeof Merge; format: typeof Format };
+export type Lib = { script: typeof Script; clip: typeof Clip; finders: typeof Finders; cite: typeof Cite; timeline: typeof Timeline; people: typeof People; caption: typeof Caption; changes: typeof Changes; merge: typeof Merge; format: typeof Format; layers: typeof Layers };
 
 // The same script after an afternoon's work by two people, to compare, save as a change and merge.
 const mine = (text: string) => text
@@ -32,7 +33,7 @@ const theirs = (text: string) => text
   .replace(/## 3 <!-- id: aa003 -->[^]*?(?=## 4 )/, (row3) => row3.replace('(to find: Ana, Sam)', '(to find: Sam)')) + '\n## 7 <!-- id: aa007 -->\nDialogue:\nA row added at the end.\n\nOn screen:\n\nFiles:\n';
 
 export function readAll(lib: Lib, text: string, mineText = mine(text), theirsText = theirs(text)) {
-  const { script, clip, finders, cite, timeline, people, caption, changes, merge, format } = lib;
+  const { script, clip, finders, cite, timeline, people, caption, changes, merge, format, layers } = lib;
   const parsed = script.parseScript(text);
   const rows = script.rows(parsed);
   const noMore = (value: unknown) => JSON.parse(JSON.stringify(value, (key, v) => (key === 'more' && v === '' ? undefined : v)));
@@ -43,7 +44,7 @@ export function readAll(lib: Lib, text: string, mineText = mine(text), theirsTex
     'the script written back': script.writeScript(script.parseScript(text)),
     'front matter': {
       title: script.frontValue(parsed.front, 'title'), status: script.frontValue(parsed.front, 'status'), authors: script.frontList(parsed.front, 'authors'),
-      credits: people.readCredits(parsed.front), speakers: people.speakers(parsed.front), shape: timeline.shapeOf(parsed.front), 'silent rows': timeline.stillOf(parsed.front), 'preview text': caption.captionOf(parsed.front),
+      credits: people.readCredits(parsed.front), speakers: people.speakers(parsed.front), shape: timeline.shapeOf(parsed.front), 'silent rows': timeline.stillOf(parsed.front), 'preview text': caption.captionOf(parsed.front), layers: layers.readLayers(parsed.front),
       'unknown key': script.frontValue(parsed.front, 'a key the app does not know'),
     },
     'each Files line': Object.fromEntries(rows.flatMap((row, r) => row.files.map((line, i) => [`row ${r + 1}, line ${i + 1}: ${line}`, {

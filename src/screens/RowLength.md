@@ -20,3 +20,4 @@ seconds. Written as `lasts 4 s` in the row's Timeline line (lib/timeline.md); "B
   the edge closed the control before the drag could start. Esc in the typed length only ends the typing.
 - Amber (`warn`) when the length overrides a take or a read time; the words of the warning are `paceWarning`'s, shown
   in the panel (screens/TimelinePanel.svelte).
+- Step 5: snaps with the timeline's one rule (lib/snaps.md): `NEAR_PX`, Alt exact, a dashed blue guide.

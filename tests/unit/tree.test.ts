@@ -22,6 +22,14 @@ describe('tree', () => {
     expect(t.mine).toBe('work');
   });
 
+  it('forks a named branch split off an official version from its pill, as the preview shows (#790)', () => {
+    const t = tree([v('a', []), official('r', ['a']), v('b', ['r']), v('s', ['r'], { kind: 'split', branch: 'cut' }), v('c', ['s'], { branch: 'cut' })]);
+    expect(t.nodes.map((x) => [x.b, x.from])).toEqual([['work', -1], [MAIN, 0], ['work', 0], ['cut', 1], ['cut', 3]]);
+    // The preview of that Split Off draws its ghost from the pill too.
+    const p = preview(tree([v('a', []), official('r', ['a']), v('b', ['r'])]), 1, [], 'cut');
+    expect(p.nodes.at(-1)!.from).toBe(1);
+  });
+
   it('joins a pill to the pill before it and to the save it was made of', () => {
     const t = tree([v('a', []), official('r1', ['a']), v('b', ['r1']), official('r2', ['b'])]);
     expect(t.nodes[3]).toMatchObject({ b: MAIN, from: 1, also: [2], tag: 'r2' });

@@ -24,3 +24,6 @@ ones (`add`, `flag`). Reading and writing the files is `lib/comments.ts`.
   leaves this branch and stays as it was in its own, where the words still are.
 - `add`'s third argument (PL-1c) writes the note in another name: only a plugin's suggestion uses it
   ("<plugin> (plugin)"), so it can't pass for a person's.
+- Words typed over in the cell still being typed in (CM-2, lib/typingcell.md) aren't resolved by a save: `left`
+  resolves them when the cell is left, comparing its text then with its text when typing started. Words typed back
+  before leaving resolve nothing.

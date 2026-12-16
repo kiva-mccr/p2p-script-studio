@@ -80,7 +80,7 @@ export function wrap(text: string, room: number, measure: (s: string) => number,
 // playing.
 type Playing = { kind: 'video'; next: (local: number) => Promise<CanvasImageSource | null>; done: () => void };
 type Ready =
-  | { kind: 'pics'; pics: (Drawable | null)[]; collage: boolean; videos?: (Playing | null)[] }
+  | { kind: 'pics'; pics: (Drawable | null)[]; collage: boolean; videos?: (Playing | null)[]; boxes?: Box[] }
   | { kind: 'card'; text: string; find?: string[] }
   | Playing;
 // What went wrong reading the media: files that can't be read (`missing`), and videos the browser can't decode, so
@@ -116,7 +116,7 @@ async function ready(dir: FileSystemDirectoryHandle, source: Source, item: Item,
       const videos = await Promise.all(source.paths.map((path, i) => (playing && isVideo(path) ? play(path, on(i)) : null)));
       const pics = await Promise.all(source.paths.map((path, i) => (videos[i] ? null : one(path, false, source.edits?.[i] ?? undefined))));
       source.paths.forEach((path, i) => !pics[i] && !videos[i] && !trouble.stills.has(path) && trouble.missing.add(path));
-      return { kind: 'pics', pics, collage: true, videos: videos.some(Boolean) ? videos : undefined };
+      return { kind: 'pics', pics, collage: true, videos: videos.some(Boolean) ? videos : undefined, boxes: source.boxes };
     }
     case 'last': {
       const pic = await one(source.path, true, source.edit);
@@ -213,18 +213,18 @@ export function between(t: number, a: number, b: number): number {
 // Draws one frame: the clip's picture fitted on black (a card on grey), then the text (EX-30).
 // `shots`: a collage's videos' frames now, in its pictures' places.
 // `pics`: the title's equations drawn (`titlePictures`), the rest as plain text.
-// `inset` (AS-22): the inset clip of the moment, drawn in its box over the picture, under the text.
-function paint(g: CanvasRenderingContext2D, width: number, height: number, look: Ready | null, shot: CanvasImageSource | null, text: TextNow | null, pics: Pics, shots?: (CanvasImageSource | null)[], inset?: Inset | null) {
+// `insets` (AS-22, AS-25): the inset clips of the moment, bottom to top, each drawn in its box over the picture, under the text.
+function paint(g: CanvasRenderingContext2D, width: number, height: number, look: Ready | null, shot: CanvasImageSource | null, text: TextNow | null, pics: Pics, shots?: (CanvasImageSource | null)[], insets: Inset[] = []) {
   g.fillStyle = look?.kind === 'card' ? '#e9e9e9' : '#000000';
   g.fillRect(0, 0, width, height);
   if (look?.kind === 'card') card(g, look.text, width, height, look.find);
   else if (look?.kind === 'pics') {
     const pics = shots ? look.pics.map((pic, i) => (shots[i] as Drawable | null) ?? pic) : look.pics;
-    if (look.collage) collage(g, pics, width, height);
+    if (look.collage) collage(g, pics, width, height, look.boxes);
     else if (pics[0]) fit(g, pics[0], 0, 0, width, height);
   }
   else if (shot) fit(g, shot as Drawable, 0, 0, width, height);
-  if (inset) drawInset(g, width, height, inset);
+  for (const inset of insets) drawInset(g, width, height, inset);
   if (text?.title.length) drawTitle(g, text.title, pics, width, height);
   if (text?.lines.length) drawSub(g, text.lines, width, height);
 }
@@ -385,13 +385,16 @@ export async function frame(dir: FileSystemDirectoryHandle, p: Plan, t: number, 
   const items = p.video[0] ?? [];
   const i = itemAt(items, t);
   const look = i >= 0 ? await ready(dir, p.media.get(items[i].name)!, items[i], false, { missing: new Set(), stills: new Set() }) : null;
-  const ins = p.insets ?? [];
-  const j = itemAt(ins, t);
-  const over = j >= 0 ? await ready(dir, p.media.get(ins[j].name)!, ins[j], false, { missing: new Set(), stills: new Set() }) : null;
+  const overs: Inset[] = [];
+  for (const track of p.insets ?? []) {
+    const j = itemAt(track, t);
+    const over = j >= 0 ? await ready(dir, p.media.get(track[j].name)!, track[j], false, { missing: new Set(), stills: new Set() }) : null;
+    if (over) overs.push({ look: over, shot: null, box: track[j].box! });
+  }
   const pics = await titlePictures(text, canvas.width, canvas.height);
   const g = canvas.getContext('2d')!;
-  if (latest.get(canvas) === call) paint(g, canvas.width, canvas.height, look, null, text && textAt(text, t), pics, undefined, over && { look: over, shot: null, box: ins[j].box! });
-  for (const l of [look, over]) if (l?.kind === 'pics') l.pics.forEach((pic) => pic && free(pic));
+  if (latest.get(canvas) === call) paint(g, canvas.width, canvas.height, look, null, text && textAt(text, t), pics, undefined, overs);
+  for (const l of [look, ...overs.map((o) => o.look)]) if (l?.kind === 'pics') l.pics.forEach((pic) => pic && free(pic));
 }
 
 // The voice-over (and, if asked, the videos' own sound, quieter) on one mono track as long as the video.
@@ -550,11 +553,9 @@ async function makeVideoNow(dir: FileSystemDirectoryHandle, p: Plan, how: VideoH
     }
   };
   const letGo = () => (done(look), (look = null));
-  // AS-22: the inset track's clip of the moment, read and played as the picture track's are.
-  const insets = p.insets ?? [];
-  let overNow = -1;
-  let over: Ready | null = null;
-  const letGoOver = () => (done(over), (over = null));
+  // AS-22: each inset track's clip of the moment (AS-25: a track for each place), read and played as the picture track's are.
+  const overs = (p.insets ?? []).map((items) => ({ items, now: -1, look: null as Ready | null }));
+  const letGoOver = (o?: (typeof overs)[number]) => { for (const x of o ? [o] : overs) { done(x.look); x.look = null; } };
   let sent = 0; // seconds of sound given to the encoder, kept about a second ahead of the picture
   let breath = performance.now();
   try {
@@ -573,14 +574,17 @@ async function makeVideoNow(dir: FileSystemDirectoryHandle, p: Plan, how: VideoH
       const local = i >= 0 ? t - items[i].start : 0;
       const shot = look?.kind === 'video' ? await look.next(local) : null;
       const shots = look?.kind === 'pics' && look.videos ? await Promise.all(look.videos.map((v) => v?.next(local) ?? null)) : undefined;
-      const j = itemAt(insets, t);
-      if (j !== overNow) {
-        letGoOver();
-        overNow = j;
-        if (j >= 0) over = await ready(dir, p.media.get(insets[j].name)!, insets[j], true, trouble, fps, { width, height });
+      const drawn: Inset[] = [];
+      for (const o of overs) {
+        const j = itemAt(o.items, t);
+        if (j !== o.now) {
+          letGoOver(o);
+          o.now = j;
+          if (j >= 0) o.look = await ready(dir, p.media.get(o.items[j].name)!, o.items[j], true, trouble, fps, { width, height });
+        }
+        if (o.look) drawn.push({ look: o.look, shot: o.look.kind === 'video' ? await o.look.next(t - o.items[j].start) : null, box: o.items[j].box! });
       }
-      const overShot = over?.kind === 'video' ? await over.next(t - insets[j].start) : null;
-      paint(g, width, height, look, shot, text && textAt(text, t), pics, shots, over && { look: over, shot: overShot, box: insets[j].box! });
+      paint(g, width, height, look, shot, text && textAt(text, t), pics, shots, drawn);
       await picture.add(t, 1 / fps);
       while (sent < Math.min(p.total, t + 1)) {
         const from = Math.round(sent * RATE);

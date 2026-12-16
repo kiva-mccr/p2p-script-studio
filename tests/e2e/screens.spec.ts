@@ -48,8 +48,8 @@ test('every screen looks as it did', async ({ page }) => {
   await page.getByRole('button', { name: 'Open the wiki' }).click();
   await shot(page, 'write-wiki');
   await page.getByRole('button', { name: 'Close wiki' }).click();
-  await page.getByRole('button', { name: '+ Add' }).first().click();
-  await page.getByRole('button', { name: 'Reuse a file…' }).first().click();
+  await page.getByRole('button', { name: /^Add to row \d+'s files$/ }).first().click();
+  await page.getByRole('menuitem', { name: 'Reuse a file…' }).first().click();
   await expect(page.getByRole('dialog')).toBeVisible();
   await shot(page, 'write-reuse-a-file');
   await page.keyboard.press('Escape');

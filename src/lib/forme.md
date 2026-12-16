@@ -27,3 +27,6 @@ them ("For me").
 - Comments on hold (RV-19) don't count as answered replies until a send or a version brings them back
   (`holdEnds(versions)`).
 - `pick` also finds you under an earlier name (ME-1): a summary another computer left before the rename.
+- `said` (CM-5): the newest word in each reply waiting for you, for "Replies to you" (screens/ListReplies.svelte):
+  its first 140 characters, who, when and where (`order`, the rows' ids, gives the row's number). It goes into the
+  shared summary with the rest of `forAll`, so the comments' words are in the script's `.studio/` folder twice.

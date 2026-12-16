@@ -19,8 +19,8 @@ test('the page behind a window stays still, and its timeline stays folded, while
   await expect(drawer).toHaveAttribute('aria-expanded', 'false');
   const pageY = () => page.evaluate(() => window.scrollY);
   await page.getByLabel('Dialogue, row 1', { exact: true }).hover();
-  await page.getByRole('group', { name: 'Images and files, row 1', exact: true }).getByRole('button', { name: '+ Add' }).click();
-  await page.getByRole('button', { name: 'Reuse a file…' }).click();
+  await page.getByRole('group', { name: 'Images and files, row 1', exact: true }).getByRole('button', { name: /^Add to row \d+'s files$/ }).click();
+  await page.getByRole('menuitem', { name: 'Reuse a file…' }).click();
   const box = page.getByRole('dialog', { name: 'Reuse a file' });
   await expect(box.locator('.tile')).toHaveCount(40);
   const list = box.locator('.body');

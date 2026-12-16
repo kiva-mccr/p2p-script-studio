@@ -11,6 +11,15 @@ Copy for Teams, EX-10) above Export (Print…, Fountain, Final Draft, Voice-over
 
 ## Rules and pitfalls
 
+- #789: the Send back, Still open and Send for review menus (`.approve-menu`) are at most the window's height under the
+  bar (`--bar-h`, less 32 px: the menu starts a little below the bar's measured height) and scroll, so a long note never
+  runs off the bottom with the buttons under it.
+
+- Write and Review take turns (RF-1, lib/turns.md): `closed` is the tab the step closes, drawn greyed with a lock
+  and `aria-disabled` (tests click it with `force`). A click opens the cue under the tabs (`menu = 'turn'`, a region
+  named "Write is closed" / "Review is closed"), and the button that opens it pulses; the cue's own button opens that
+  step's panel, on the tab it lives on. The cue sits inside `.modes`, whose button style it undoes for its own.
+
 - "Getting N new files…" after the length is `CopiesLine.svelte` (LF-1d): copies to the folder on this computer.
 
 - "Couldn't save" has the copy icon (AP-41), keyed by `SAVE_FAILED` from `lib/saving.svelte.ts`, which records

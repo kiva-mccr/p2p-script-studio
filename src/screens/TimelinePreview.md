@@ -2,7 +2,11 @@
 
 The storyboard timeline's preview while playing (#226, board 85): the picture of the moment (`PreviewShot.svelte`),
 its label, the time, ⤢ and ✕, and the text over it (SB-23 / SB-26: `said`, the dialogue's words with one lit, at the
-foot; `title`, the on-screen text, at the top; either or both). Its own file so Timeline.svelte doesn't grow.
+foot; `title`, the on-screen text, at the top; either or both). Its own file so Timeline.svelte doesn't grow. AS-29:
+`pointed`, the clip on top pointed at in the tracks (InsetStack.svelte), has its box outlined over the picture, solid
+when it is on show now and dashed when not (`data-outline` "on" / "away"; tests/e2e/inset.spec.ts). Step 7 (AS-30d): the boxes
+that can be grabbed are `PreviewBoxes.svelte` (`grabs`, `grabbed`, `onGrab`, `onPlace`, `onHover`); the box being dragged
+(`dragged`) moves the picture in it (an inset, or a collage place through PreviewShot's `boxes`) before it is written.
 
 - **Used by:** `screens/Timeline.svelte` (the `preview` snippet). **Tests:** `tests/e2e/timeline.spec.ts`; the box's
   maths `tests/unit/floatbox.test.ts`.
@@ -39,3 +43,6 @@ foot; `title`, the on-screen text, at the top; either or both). Its own file so 
   from the picture's width (`cqw`, the screen is a size container), never under 11 px.
 - AS-22: the inset is a `MediaPlayer` (or an `<img>`) in a box over `PreviewShot`, outside the Pixi stage, keyed by its clip so each clip gets its own player; it follows the script's clock as a plain clip does (`follow`, `at`), muted. It sits before the tag and words in the page, so they stay on top.
 - AS-22 review: the inset comes after `.pcard` in the page, so a placeholder's or a row's words card never covers it (the video draws the inset over cards too).
+- AS-25: one box for each inset on show (`insets`, bottom to top), keyed by its clip; a box set by hand is placed by `insetBox`'s third argument.
+- The outline's class is `ring`: app.css has a global `.outline` (a button's look, white, 44 px high) that filled it white over the clip (found in step 7).
+- The tag is `pointer-events: none`: it sat over a box in the top left corner, so a press there missed the box.

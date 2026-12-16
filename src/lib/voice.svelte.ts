@@ -324,7 +324,7 @@ export class VoiceOver {
 
   #stops = 0; // takes stopped so far, so only the newest clears `saving`
   #saves: Promise<void> = Promise.resolve(); // the stopped takes being measured and written, one after another
-  #stopping: { recording: Recording; done: Promise<boolean> } | null = null; // a stop waiting for its recording's sound
+  #stopping: { recording: Recording; done: Promise<Held | false> } | null = null; // a stop waiting for its recording's sound
   #gone = new Map<string, number>(); // by row: takes deleted or put back, so a save started before one is dropped
   #asked: Recording | null = null; // the recording Stop was clicked on, before Write calls `stop` (it holds the old take first)
 
@@ -336,8 +336,9 @@ export class VoiceOver {
   // text: the row's dialogue now, kept with the take. A second Stop on the same recording (a double click) waits for
   // the first instead of stopping it again: the recorder hears one `onstop`, and a second one left the first stop
   // waiting for ever (KP-27).
-  // Resolves false when no take was written: nothing was recording, or it was deleted or put back meanwhile.
-  stop(dir: FileSystemDirectoryHandle, by: string, text: string): Promise<boolean> {
+  // Resolves with the take as written, in memory for Undo (KP-43), or false when none was: nothing was recording, or it
+  // was deleted or put back meanwhile.
+  stop(dir: FileSystemDirectoryHandle, by: string, text: string): Promise<Held | false> {
     const recording = this.#take;
     if (recording && this.#stopping?.recording === recording) return this.#stopping.done;
     const done = this.#stop(dir, by, text);
@@ -345,7 +346,7 @@ export class VoiceOver {
     return done;
   }
 
-  async #stop(dir: FileSystemDirectoryHandle, by: string, text: string): Promise<boolean> {
+  async #stop(dir: FileSystemDirectoryHandle, by: string, text: string): Promise<Held | false> {
     const id = this.recording;
     const recording = this.#take;
     if (!id || !recording) return false;
@@ -378,7 +379,7 @@ export class VoiceOver {
         if (found) Object.assign(take, found.measured, { wave: found.wave });
         if (dropped()) return false;
         await this.#keep(dir, id, blob, take);
-        return true;
+        return { take, sound: blob };
       });
       this.#saves = turn.then(() => {}, () => {});
       return await turn;
@@ -391,11 +392,14 @@ export class VoiceOver {
   }
 
   // A sound file used as a row's take (#228, board 85): copied in like a recording, measured for the clean-up and
-  // heard for cuts on a word the same way, with its name kept. Throws `NotSound` when it can't be decoded.
-  async useFile(dir: FileSystemDirectoryHandle, id: string, file: File, by: string, text: string) {
-    let samples: Float32Array;
+  // heard for cuts on a word the same way, with its name kept. Throws `NotSound` when it can't be decoded. Resolves with
+  // the take as written, in memory for Undo (KP-43): its bytes copied, as the picked file could change after.
+  async useFile(dir: FileSystemDirectoryHandle, id: string, file: File, by: string, text: string): Promise<Held> {
+    let sound: Blob, samples: Float32Array;
     try {
-      samples = await decoder(MEASURE_RATE)(await file.arrayBuffer());
+      const bytes = await file.arrayBuffer();
+      sound = new Blob([bytes], { type: file.type }); // copied before decoding, which empties `bytes`
+      samples = await decoder(MEASURE_RATE)(bytes);
     } catch {
       throw new NotSound(file.name);
     }
@@ -404,9 +408,10 @@ export class VoiceOver {
     const found = studied(samples);
     Object.assign(take, found.measured, { wave: found.wave });
     // After any recording still being written (KP-27): the file picked last is the row's take.
-    const turn = this.#saves.then(() => this.#keep(dir, id, file, take));
+    const turn = this.#saves.then(() => this.#keep(dir, id, sound, take));
     this.#saves = turn.catch(() => {});
     await turn;
+    return { take, sound };
   }
 
   // Writes a new take's sound and note, and tells the others. Each file is tried again for a few seconds (a shared

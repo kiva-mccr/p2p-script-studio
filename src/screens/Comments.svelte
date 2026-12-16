@@ -9,12 +9,16 @@
   import { keys } from '../lib/keys';
   import { flash } from '../lib/quotehit';
   import { grow, slideAway } from '../lib/slide';
-  import { quoteGone, threads, type Attachment, type Field, type Note, type Thread } from '../lib/comments';
+  import { changed } from '../lib/autoresolve';
+  import { plain } from '../lib/format';
+  import { typing } from '../lib/typingcell.svelte';
+  import { fieldText, quoteGone, threads, type Attachment, type Field, type Note, type Thread } from '../lib/comments';
   import type { Version } from '../lib/history';
   import type { Row, Script } from '../lib/script';
   import { ago } from '../lib/when';
   import CommentCard from './CommentCard.svelte';
-  import { lessonKit, readLessons } from '../lib/lessons.svelte';
+  import { quoteFor } from '../lib/replyquote';
+  import { endLessons, lessonKit, readLessons } from '../lib/lessons.svelte';
   import SortSwitch from './SortSwitch.svelte';
   import { heading, newestResolved, sortThreads, toSort, SORT_KEY } from '../lib/commentsort';
   import { recall } from '../lib/remember';
@@ -23,6 +27,7 @@
   import { flipTick } from '../lib/planning';
   import NoteText from './NoteText.svelte';
   import Loading from './Loading.svelte';
+  import { cheer, roundProgress } from '../lib/roundprogress';
 
   // Write's Comments tab (RV-13, board 37 idea A): the writer replies, resolves and accepts or rejects suggestions
   // beside the text. New comments are started in Review. A card takes you to its row (onShow).
@@ -36,6 +41,7 @@
     ends,
     me,
     back,
+    since = '',
     looks = 0,
     active = $bindable(),
     goTo = 0,
@@ -54,6 +60,7 @@
     ends: string[]; // sends for review and official versions: holds before one are over (RV-19)
     me: string;
     back?: Version; // the send back (its notes at the top), while the script is a draft again
+    since?: string; // when it was last sent for review: the round's comments are the ones made since (CM-1)
     looks?: number; // the Editor's rounds that looked inside the script: the notes' ticks are read again then
     active: string; // the card being read; its quote is marked darker in Write
     goTo?: number; // bumped each time Write asks for `active` (a bubble or a quote), even the same one again (RV-17)
@@ -85,6 +92,8 @@
   const held = $derived(sorted.filter((t) => !t.resolved && t.held && !recent.has(t.comment.id)));
   const resolved = $derived(newestResolved(all.filter((t) => t.resolved && !recent.has(t.comment.id))));
   const numbers = $derived(new Map(rows.map((row, i) => [row.id, i + 1])));
+  // CM-1 (issue #788, the user's pick A): how far through this review round, at the top.
+  const round = $derived(roundProgress(all, since));
 
   // Only the cards near the panel's view are drawn (AR-1b, lib/cardwindow.md): code that looks for a card draws it first.
   const cards = cardWindow();
@@ -102,7 +111,21 @@
   }
 
   // Save as a lesson (WL-1): which comments are saved is read when the tab opens.
+  // Words pasted from the script into a reply become a quote of their row (CM-7).
+  const quoteIn = (text: string) => quoteFor(text, rows, plain);
   $effect(() => void readLessons(root));
+  // A lesson saved while its comment was open fills in how it ended (CM-6).
+  $effect(() => endLessons(root, all));
+  // Its words typed over in the cell still being typed in (CM-2, the user's pick B): the card stays, faded, showing
+  // the old and new words it will be resolved with when the cell is left.
+  function leaving(t: Thread): [string, string] | null {
+    const c = t.comment;
+    const cell = typing.cell;
+    if (!cell || t.resolved || !c.quote || !typing.is(c.row, c.field) || !quoteGone(c, rows)) return null;
+    const was = plain(cell.was);
+    const row = rows.find((r) => r.id === c.row);
+    return row && was.includes(c.quote) ? changed(was, plain(fieldText(row, cell.field)), c.quote) : null;
+  }
   const lesson = (t: Thread) => lessonKit(root, title, me, t, rows, numbers.get(t.comment.row ?? '') ?? 0);
 
   function where(c: Note) {
@@ -169,12 +192,19 @@
     {@render backed({ id: back.id, by: back.who, made: back.when, text: back.message ?? '' }, ' sent it back')}
     {#each back.notes ?? [] as n (n.id)}{@render backed(n, "'s note")}{/each}
   {/if}
+  {#if round}
+    <div class="round" class:all={round.done === round.of}>
+      <p><b>{round.done === round.of ? `All ${round.of}` : `${round.done} of ${round.of}`}</b> from this round resolved</p>
+      <div class="track" role="progressbar" aria-label="This round resolved" aria-valuemin={0} aria-valuemax={round.of} aria-valuenow={round.done}><div class="fill" style:width="{(round.done / round.of) * 100}%"></div></div>
+      {#if cheer(round)}<p class="cheer" aria-live="polite">{cheer(round)}</p>{/if}
+    </div>
+  {/if}
   {#if all.length}<div class="bar"><SortSwitch bind:sort /></div>{/if}
   {#each shown as t, i (t.comment.id)}
     {#if heading(shown, i, sort)}<h3 class="kind">{heading(shown, i, sort)}</h3>{/if}
     <div class="slot" data-card={t.comment.id} {@attach cards.near} out:slideAway>
       {#if cards.isFar(t.comment.id)}{@render far(t.comment.id)}{:else}
-      <CommentCard {t} {dir} {me} lesson={lesson(t)} where={where(t.comment)} gone={quoteGone(t.comment, rows)} active={t.comment.id === active || lit.includes(t.comment.id)}
+      <CommentCard {t} {dir} {me} quote={quoteIn} onRow={onShow} lesson={lesson(t)} where={where(t.comment)} gone={quoteGone(t.comment, rows)} leaving={leaving(t)} active={t.comment.id === active || lit.includes(t.comment.id)}
         recent={recent.has(t.comment.id)} undoResolve use={t.resolved ? undefined : use(t.comment)} onActivate={() => ((active = t.comment.id), t.comment.row && onShow(t.comment.row))}
         {onAdd} {onApply} onDecided={(id) => recent.add(id)} onHeld={(id) => recent.add(id)}
         onGone={(id, deleted) => (gone = deleted ? [...gone, id] : gone.filter((g) => g !== id))} />
@@ -193,7 +223,7 @@
         {#each held as t (t.comment.id)}
           <div class="slot" data-card={t.comment.id} {@attach cards.near} out:slideAway>
             {#if cards.isFar(t.comment.id)}{@render far(t.comment.id)}{:else}
-            <CommentCard {t} {dir} {me} lesson={lesson(t)} where={where(t.comment)} gone={quoteGone(t.comment, rows)} active={t.comment.id === active}
+            <CommentCard {t} {dir} {me} quote={quoteIn} onRow={onShow} lesson={lesson(t)} where={where(t.comment)} gone={quoteGone(t.comment, rows)} active={t.comment.id === active}
               onActivate={() => ((active = t.comment.id), t.comment.row && onShow(t.comment.row))} {onAdd} {onApply} onDecided={() => {}} onGone={() => {}} />
             {/if}
           </div>
@@ -211,7 +241,7 @@
         {#each resolved as t (t.comment.id)}
           <div class="slot" data-card={t.comment.id} {@attach cards.near} out:slideAway>
             {#if cards.isFar(t.comment.id)}{@render far(t.comment.id)}{:else}
-            <CommentCard {t} {dir} {me} lesson={lesson(t)} where={where(t.comment)} gone={quoteGone(t.comment, rows)} active={false} onActivate={() => {}}
+            <CommentCard {t} {dir} {me} quote={quoteIn} onRow={onShow} lesson={lesson(t)} where={where(t.comment)} gone={quoteGone(t.comment, rows)} active={false} onActivate={() => {}}
               {onAdd} {onApply} onDecided={() => {}} onGone={() => {}} />
             {/if}
           </div>
@@ -233,5 +263,12 @@
   .group { display: flex; flex-direction: column; gap: inherit; }
   .quiet { margin: 0; font-size: var(--text-s); color: var(--muted); }
   .bar { display: flex; justify-content: flex-end; }
+  .round { display: flex; flex-direction: column; gap: 6px; }
+  .round p { margin: 0; font-size: var(--text-m); color: var(--ink-2); }
+  .round b { font-weight: 600; color: var(--ink); }
+  .track { height: 8px; border-radius: var(--radius-xl); background: var(--line); overflow: hidden; }
+  .fill { height: 100%; border-radius: inherit; background: var(--status-approved); transition: width 0.4s; }
+  .round .cheer { font-size: var(--text-s); color: var(--added); }
+  @media (prefers-reduced-motion: reduce) { .fill { transition: none; } }
   .kind { margin: 4px 0 0; font-size: var(--text-s); font-weight: 600; color: var(--muted); }
 </style>

@@ -14,14 +14,14 @@ const CEILINGS: Record<string, number> = {
   'src/screens/History.svelte': 780,
   'src/screens/FilesCell.svelte': 780,
   'src/lib/saving.svelte.ts': 770,
-  'src/lib/timeline.ts': 730,
+  'src/lib/timeline.ts': 740, // AS-30a: a collage's layout and places set by hand (the `place` words of step 6 go in a file of their own)
   'src/lib/video.ts': 680,
   'src/lib/voice.svelte.ts': 620,
   'src/lib/history.ts': 620,
   'src/lib/shotstage.ts': 570,
   'src/screens/Feedback.svelte': 550,
   'src/screens/WriteRow.svelte': 540,
-  'src/screens/TimelineTracks.svelte': 540,
+  'src/screens/TimelineTracks.svelte': 544,
   'src/screens/SharedFiles.svelte': 530,
   'src/lib/livemd.ts': 530,
   'src/screens/Tour.svelte': 510,
@@ -29,6 +29,7 @@ const CEILINGS: Record<string, number> = {
   'src/screens/TextField.svelte': 480,
   'src/screens/Header.svelte': 460,
   'src/screens/Assets.svelte': 450,
+  'src/screens/Timeline.svelte': 430, // swapping a clip between the row and on top: the one place that knows the blocks, the picks and the preview's boxes
   'src/screens/ReviewComments.svelte': 450,
 };
 

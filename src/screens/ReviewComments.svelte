@@ -20,15 +20,19 @@
   import { typesText } from '../lib/selecting';
   import { leave, opening, wrote, type Draft, type Target } from '../lib/drafts';
   import { grow, slideAway } from '../lib/slide';
-  import { quoteGone, threads, type Field, type Note, type Thread } from '../lib/comments';
+  import { fieldText, quoteGone, threads, type Field, type Note, type Thread } from '../lib/comments';
   import { heading, newestResolved, sortThreads, toSort, PLAY_SORT_KEY, SORT_KEY } from '../lib/commentsort';
   import { recall } from '../lib/remember';
   import { cardWindow, cardsAre } from '../lib/cardwindow.svelte';
   import type { Row } from '../lib/script';
   import AttachBox from './AttachBox.svelte';
   import CommentCard from './CommentCard.svelte';
-  import { lessonKit, readLessons } from '../lib/lessons.svelte';
+  import { quoteFor } from '../lib/replyquote';
+  import { plain } from '../lib/format';
+  import { endLessons, lessonKit, readLessons } from '../lib/lessons.svelte';
   import SortSwitch from './SortSwitch.svelte';
+  import SuggestPast from './SuggestPast.svelte';
+  import type { Version } from '../lib/history';
   import Loading from './Loading.svelte';
   import Spin from './Spin.svelte';
   import MarkdownBox from './MarkdownBox.svelte';
@@ -54,6 +58,7 @@
     onAdd,
     onApply,
     onShow,
+    past,
   }: {
     dir: FileSystemDirectoryHandle; // files on comments (RV-11) are read from it
     root: FileSystemDirectoryHandle; // the picked folder: lessons go in its wiki (WL-1)
@@ -72,10 +77,15 @@
     onAdd: (note: Omit<Note, 'v' | 'id' | 'when' | 'who'>, files?: File[]) => Promise<boolean>;
     onApply: (row: string, field: Field, from: string, to: string) => boolean;
     onShow: (row: string) => void; // a card clicked: the script goes to its row
+    past: () => Promise<Version[]>; // this line's versions, for a suggestion's earlier wordings (CM-8)
   } = $props();
 
   // Save as a lesson (WL-1): which comments are saved is read when Review opens.
+  // Words pasted from the script into a reply become a quote of their row (CM-7).
+  const quoteIn = (text: string) => quoteFor(text, rows, plain);
   $effect(() => void readLessons(root));
+  // A lesson saved while its comment was open fills in how it ended (CM-6).
+  $effect(() => endLessons(root, all));
 
   const LABELS: Record<Field, string> = { dialogue: 'Dialogue', on_screen: 'On screen', files: 'Images & files' };
 
@@ -157,6 +167,14 @@
     const card = await cardOf(id);
     card?.scrollIntoView({ block: 'nearest' });
     flash(card);
+  }
+
+  // A suggestion's cell as it reads (CM-8), and See it: the earlier suggestion's card, with Resolved opened.
+  const cellOf = (d: Draft) => { const r = rows.find((r) => r.id === d.row); return r ? plain(fieldText(r, d.field)) : ''; };
+  async function see(id: string) {
+    showResolved = true;
+    active = id;
+    await show(id);
   }
 
   // The first card on the row being played, else on the next row with one, is brought to the top of the list.
@@ -290,6 +308,7 @@
         {#if cur!.suggesting}
           <!-- The new words are the script's own, not a comment: a plain box (LM-3). -->
           <textarea {@attach glide} bind:this={area} bind:value={cur!.text} oninput={() => (draftMissing = '')} aria-label="Replace with" rows="3"></textarea>
+          <SuggestPast list={all} cell={cellOf(cur!)} row={cur!.row} field={cur!.field} quote={cur!.quote} bind:text={cur!.text} {past} onSee={see} />
         {:else}
           <MarkdownBox bind:box={live} bind:value={cur!.text} oninput={() => (draftMissing = '')} label="Comment" lines={3} autofocus={takeFocus} />
         {/if}
@@ -361,7 +380,7 @@
 
 {#snippet card(t: Thread)}
   {#if cards.isFar(t.comment.id)}<div class="far-card" style:height="{cards.heightOf(t.comment.id)}px"></div>{:else}
-  <CommentCard {t} {dir} {me} lesson={lessonKit(root, title, me, t, rows, numbers.get(t.comment.row ?? '') ?? 0)} where={where(t)} gone={quoteGone(t.comment, rows)} active={t.comment.id === active || (!t.resolved && !t.held && lit.includes(t.comment.id))} recent={recent.includes(t.comment.id) || holding.has(t.comment.id)}
+  <CommentCard {t} {dir} {me} quote={quoteIn} onRow={onShow} lesson={lessonKit(root, title, me, t, rows, numbers.get(t.comment.row ?? '') ?? 0)} where={where(t)} gone={quoteGone(t.comment, rows)} active={t.comment.id === active || (!t.resolved && !t.held && lit.includes(t.comment.id))} recent={recent.includes(t.comment.id) || holding.has(t.comment.id)}
     onActivate={(e) => activate(t, e)} {onAdd} {onApply} onDecided={(id) => (recent = [...recent, id])} onHeld={(id) => holding.add(id)} onGone={setGone} />
   {/if}
 {/snippet}

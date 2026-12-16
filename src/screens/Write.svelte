@@ -32,7 +32,7 @@
   import { speakers } from '../lib/people';
   import { whoShown } from '../lib/whoshown';
   import { chosenMic } from '../lib/mic';
-  import { autoLength, lastsOf, NotSound, TakeKept, type VoiceOver } from '../lib/voice.svelte';
+  import { autoLength, lastsOf, NotSound, TakeKept, type Held, type VoiceOver } from '../lib/voice.svelte';
   import Find from './Find.svelte';
   import { titlePieces, type TitleMark } from '../lib/find';
   import FlagIcon from './FlagIcon.svelte';
@@ -41,10 +41,12 @@
   const { heightOf, isFar, near, rowsAre } = writeRows;
   import { citeKit } from '../lib/sources.svelte';
   import { editedFiles, shareEdited } from '../lib/copyedit';
+  import { shareRows } from '../lib/replace.svelte';
   import { citeOrder, rowCites } from '../lib/cite';
   import FoldHeads from './FoldHeads.svelte';
   import Timeline from './Timeline.svelte';
   import TimelineBar from './TimelineBar.svelte';
+  import { readLayers, withLayers } from '../lib/layers';
   import { changeChoices, readChoices, shapeOf, withShape, withStill, type After, type Shape } from '../lib/timeline';
   import { withCaption, type Caption } from '../lib/caption';
   import { lock } from '../lib/lock.svelte';
@@ -89,6 +91,8 @@
   // The script's edited videos, for the Edit window's Copy from (AS-7).
   const edited = $derived(sense('write: edited', () => editedFiles(script.blocks.flatMap((b) => (b.type === 'row' ? [b] : [])))));
   shareEdited(() => edited);
+  // Its rows, for Replace on a picture's Edit window (AS-33, lib/replace.md): the other rows using the old file.
+  shareRows({ rows: () => rows(script), changed: () => onChange() });
 
   // Columns folded away to a thin strip (AP-17), remembered in this browser for every script, never in the script.
   const folds = new Folds('write-folded');
@@ -159,13 +163,13 @@
     await newTake(id, () => voice.stop(dir, name, lineOf(id)));
   }
 
-  // A take made by `make` (recorded, or a sound file), with the same Undo as above.
-  async function newTake(id: string, make: () => Promise<unknown>) {
+  // A take made by `make` (recorded, or a sound file), with the same Undo as above. `make` hands back the take it wrote,
+  // still in memory: reading it back left a gap after the row showed the take in which Ctrl+Z found no Undo (KP-43).
+  async function newTake(id: string, make: () => Promise<Held | false>) {
     const held = await voice.hold(dir, id);
-    if ((await make()) === false) return;
-    const n = numbers.get(script.blocks.find((b) => b.type === 'row' && b.id === id)!);
-    const made = voice.takes[id] && (await voice.hold(dir, id));
+    const made = await make();
     if (!made) return;
+    const n = numbers.get(script.blocks.find((b) => b.type === 'row' && b.id === id)!);
     const again = () => voice.putBack(dir, id, made);
     if (held) onUndo({ what: `New take for row ${n} saved.`, label: 'Undo, keep the old take', back: () => voice.putBack(dir, id, held), again, row: id });
     else onAct({ back: () => voice.remove(dir, id), again, row: id });
@@ -533,6 +537,19 @@
     row.timeline = line;
     onChange();
   }
+  // AS-29b: the places as layers, front first, in the front matter.
+  function setLayers(keys: string[]) {
+    if (lock.on || readLayers(script.front).join('|') === keys.join('|')) return;
+    script.front = withLayers(script.front, keys);
+    onChange();
+  }
+  // AS-29b: a place moved on the preview: its clips in every row and its name in the layers, as one Ctrl+Z step.
+  function setPlace(lines: [string, string][], keys: string[]) {
+    if (lock.on) return;
+    for (const [id, line] of lines) { const row = rowOf(id); if (row) row.timeline = line; }
+    if (readLayers(script.front).join('|') !== keys.join('|')) script.front = withLayers(script.front, keys);
+    onChange();
+  }
   function setShape(shape: Shape) {
     if (shapeOf(script.front) === shape) return;
     script.front = withShape(script.front, shape);
@@ -668,7 +685,7 @@
 </Lift>
 <!-- Put aside (TS-1), Write has no timeline: Review draws its own, and two would both follow the player. -->
 {#if shown}
-  <Timeline {script} {dir} {root} here={folderName} {voice} {player} {canPlay} readOnly={lock.on} bind:selected={chosen} onTimeline={setTimeline} onFiles={setFiles} onRemoveAfter={removeAfter} onShape={setShape} onCaption={setCaption} onStill={setStill}
+  <Timeline {script} {dir} {root} {onUndo} here={folderName} {voice} {player} {canPlay} readOnly={lock.on} bind:selected={chosen} onTimeline={setTimeline} onFiles={setFiles} onRemoveAfter={removeAfter} onShape={setShape} onLayers={setLayers} onPlace={setPlace} onCaption={setCaption} onStill={setStill}
     onShow={showRow} {onPlayFrom} {onNotice} />
 {/if}
 

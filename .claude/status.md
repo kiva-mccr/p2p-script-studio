@@ -5,6 +5,18 @@ step is ticked in ROADMAP.md (search by its ID), not listed here. Rewritten shor
 history is in git (`git log -- .claude/status.md`).
 
 ## Now
+- AS-29c is done (the user's go 2026-12-16 22:50Z): the Now badge sits on the ruler just right of the playhead's dot.
+- AS-33 is done (the user's go 2026-12-16 22:04Z): Replace in a picture's Edit window puts a newer version in its
+  place (turn and crop kept); other rows using the old file are offered, not changed.
+- AS-32 is done (the user's go 2026-12-16 21:14Z): several files added at once join what the row is (lib/addas.ts),
+  Add as in Reuse a file, and the clips on top take several at once.
+- AS-31 (swap a clip between the row's pictures and the clips on top, the user's go 2026-12-16 20:06Z, picks: Use as
+  and drag, "stays where it was"): AS-31a Use as is done (lib/swap.ts); AS-31b drag between is next.
+- AS-7b is done: a picture's Edit window copies turn and crop from another edited picture (Kiva's picks 2026-12-16).
+- AS-30 (clip unification steps 3 to 7, Kiva's go 2026-12-16, spec /mnt/project-files/unify-3-7/handoff.md): AS-30a
+  (collage layouts, places by hand, saved layouts), AS-30b snapping, AS-30c Fit its turn and AS-30d (preview drag and
+  handles, the clip-on-top panel in columns; Fit its turn now fills the gap to the next clip, Kiva 18:42Z) and AS-30e
+  (the `place` word) are done; the playback, cuts and export check the user asked for (2026-12-16 18:09Z) is next.
 - ST-1 (Settings in groups by where a person looks, the user's go 2026-12-13) is done.
 - ST-2 is done: Speed sensors are their own section in Help, now named Help and debugging (the user's ask, 2026-12-14).
 - Filed bugs (the user's go, 2026-12-13): NV-1 is done (Reload saves from the moment the script shows); KP-30 is
@@ -23,6 +35,9 @@ history is in git (`git log -- .claude/status.md`).
   time; the script's length for every silent row in its front matter; a pencil helper; the user's picks 2026-12-14).
   KP-37 is done (the MP4 export shows what the timeline shows: a collage's videos keep their edits, a covered clip
   starts partway in; the user's report 2026-12-14). KP-38 (Left out drops silent rows) waits to be ranked.
+  KP-43 is done (Ctrl+Z right after a take shows undoes it; the voice.spec double-Stop flake's cause).
+  KP-55 is done (the user's report 2026-12-16: timeline menus closing and things moving; their picks: the drawer keeps
+  one height, the clips on top close only when asked, Pin gone).
   KP-44 is done ("Loading videos" shows only after half a second, so View no longer jumps at cuts; the user's pick A).
   RV-34 is done (Review's pictures carry their names on hover, as in Write, the user's pick 2026-12-14).
   PW-1 is done (the page stays still behind any open window; the timeline no longer unfolds behind one; the user's
@@ -33,6 +48,9 @@ history is in git (`git log -- .claude/status.md`).
   SP-1a is done (our own spell check, Harper, in Write's boxes: click an underlined word for fixes, Ignore, Add to
   the script's words; the user's picks 2026-12-14). SP-1b is done (the same in Planning, comments and the wiki).
   Each in ROADMAP.md "Known problems"; at most two building at once.
+- Open GitHub issues gone through (overnight 2026-12-16): #789, #790, #791 fixed (KP-47..49, PR 792), #780's
+  opening fixed (KP-50, PR 793); features logged as CM-1..9, RF-1, WK-2, TA-1, with BD-1, DR-1..3 (storyboard and
+  drawing). #778 waits on details from the user; #779 is KP-52 (the user's picks 2026-12-16 are being built: done #779, KP-44 B, AS-19, WK-2, CM-1, CM-4, CM-2 B, CM-5, CM-6, CM-7, CM-8; RF-1 lock, cue and Quick fix). Plans: /mnt/project-files/overnight-1216/decisions-issues.md.
 - LY-1 is done (one order for what floats, the user's picks 2026-12-14: every window and the big view drawn at the
   page's top level, so Reuse a file from the inset track covers the big preview; the big preview keeps clear of side panels).
 - AS-16 (the asset browser up to modern editors, the user's go 2026-12-13): four steps, one PR each. AS-16a (kind
@@ -43,6 +61,15 @@ history is in git (`git log -- .claude/status.md`).
   Find it… on a missing file) is done. AS-19 (use the add menu's style elsewhere) waits to be ranked.
   AS-20 is done (Speed / Length / Fit the row for a clip in its Edit window, the user's pick B, 2026-12-14).
 - HI-9 is done (delete a version or branch with nothing of its own yet, with Undo; the user's ask 2026-12-14).
+- AS-25 is done (several inset clips at once, each in its own place, and a place set by hand from the frame in
+  small; the user's ask 2026-12-16). How insets show on the timeline was built three ways for the user to pick one.
+- AS-26 is done (the user picked way A, 2026-12-16, PR 794 after a fresh-eyes review): the inset clips as strips on
+  the Pictures track that open upward into a line per place (screens/InsetStack.svelte, lib/insetstack.ts).
+- Unification (the user's go for steps 1 and 2, 2026-12-16): AS-27 is done (a clip on top runs on or stops, the row
+  clip's choice and words, `RunOn.svelte`); AS-28 is done (cuts at a time in a row's sequence, `TimeCuts.svelte`). AS-29 (handier stacked
+  insets, the user's go 2026-12-16): AS-29a is done (editing the stack: open on a click, Pin, Now badge, preview
+  outline, drop from the computer, drag to another line, both ends trim, no overlaps); AS-29b is done (lines as
+  layers, `layers:` in the front matter). Steps 3-7 of the unification need a new go.
 - AS-22 is done (an inset track of clips, picture-in-picture, the user's picks 2026-12-14: its own track, four corners
   and S / M / L, sound off). AS-23 (drag the box freely) waits to be ranked.
 - Locked against getting worse (the user's go, 2026-12-15: automatic guards only, all four): LK-1 (import rules,

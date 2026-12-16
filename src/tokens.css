@@ -25,6 +25,13 @@
   /* The one action colour and its tints. */
   --accent: #2a5bd7;
   --accent-dark: #1e47ae; /* hover, pressed, and accent text on a tint */
+  /* A collage's places (step 3, Kiva 2026-12-16): one colour each wherever the place shows (panel, spot card,
+     layouts, the line's chips); a fourth or later is grey. */
+  --place-1: #1d4ed8;
+  --place-2: #be185d;
+  --place-3: var(--flag-mark);
+  --place-more: #6b7280;
+  --spot: #ffd54a; /* the place picked, on the spot card */
   --accent-tint: #eef2fb; /* the example banner, the play pill, a selected item */
   --accent-tint-strong: #d6e2fb; /* the spoken word, the ring of the comment being read */
   --accent-line: #c9d5f2; /* borders on accent tints */

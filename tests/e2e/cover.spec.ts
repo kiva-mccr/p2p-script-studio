@@ -119,7 +119,8 @@ test('Cover hides the script and names on every screen, and none of the app\'s o
   await page.getByRole('complementary', { name: 'Wiki' }).getByRole('button', { name: 'Take a picture' }).click();
   await expect(page.getByRole('complementary', { name: 'Wiki' }).getByText('It made')).toBeVisible();
   await check(page, 'Write, a calculator made a picture');
-  await page.getByRole('complementary', { name: 'Wiki' }).getByRole('button', { name: 'Build a calculator…' }).click();
+  await page.getByRole('complementary', { name: 'Wiki' }).getByRole('button', { name: 'Add to this page' }).click();
+  await page.getByRole('menuitem', { name: 'Build a calculator…' }).click();
   await check(page, 'Write, build a calculator', false);
   await page.getByRole('dialog', { name: 'Build a calculator' }).getByRole('button', { name: 'Close' }).click();
   await page.getByRole('button', { name: '‹ Wiki' }).click();
@@ -139,8 +140,8 @@ test('Cover hides the script and names on every screen, and none of the app\'s o
   await page.getByRole('button', { name: 'Export / Share' }).click();
   await check(page, 'Write, export and share menu', false);
   await page.keyboard.press('Escape');
-  await page.getByRole('button', { name: '+ Add' }).first().click();
-  await page.getByRole('button', { name: 'Reuse a file…' }).first().click();
+  await page.getByRole('button', { name: /^Add to row \d+'s files$/ }).first().click();
+  await page.getByRole('menuitem', { name: 'Reuse a file…' }).first().click();
   await expect(page.getByRole('dialog')).toBeVisible();
   await readsDone(page); // the files it offers are listed
   await check(page, 'Write, reuse a file', false);

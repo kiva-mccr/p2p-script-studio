@@ -1797,6 +1797,9 @@ Fixes with no new look (UX-3, 5, 6, 8, 9) need no board.
   Built so: Copy from another video in the Edit window's header (shown when the script has another edited video) opens
   a panel: the script's edited videos with their badges, a tick box for each part the picked one changed, and Copy. A
   note says what was copied, with Undo; Done writes it as any edit. A copied cut is kept inside this file's length.
+  - [x] **AS-7b** Copy edits between pictures (Kiva, 2026-12-16: "copy edits to other photos just like I can with
+    other videos"; mock-up https://claude.ai/artifact/6RF874CtDQRDPfpA1joMdv; picks: pictures copy from pictures only,
+    one at a time like videos). Built so: a picture's Edit window has Copy from another picture, with Turn and Crop.
 - [x] **AS-8** Slide the cut along the video (Kiva, 2026-12-08: "drag the in out box back and forth to reposition";
   mock-up https://claude.ai/artifact/VkwAzZQ4kxEuu3rXyiMeAa agreed, pick A: grab the box anywhere). Built so: the yellow
   box on the Edit window's filmstrip is dragged anywhere inside to move the whole cut, its length kept, stopping at the
@@ -1900,9 +1903,11 @@ Fixes with no new look (UX-3, 5, 6, 8, 9) need no board.
     copies a file in under the missing name, so no row changes). screens/QuickAdd.svelte, screens/AddMenu.svelte
     (Bits UI's menu), lib/fill.ts. No new library: Uppy, FilePond and browser-fs-access are made for uploading to a
     server. Not taken: B, a "Fill one by one" window; Add on the note's chip in Write.
-  - [ ] **AS-19** (idea, unranked; Kiva, 2026-12-14: "I adore the add dropdown style, we should use it more
-    elsewhere"): use AddMenu (an outlined button with its icon, a menu with a grey line on top and an icon on each
-    way) in other places, such as a row's + Add in Write. Not built.
+  - [x] **AS-19** Done 2026-12-16 (Kiva, 2026-12-14: "I adore the add dropdown style, we should use it more
+    elsewhere"; the user's pick A, mock-up https://claude.ai/artifact/4LoL1jYoAZxX3Bzy4zKDSd): a row's + Add in Write
+    is the Add dropdown (AddMenu): Choose a file…, Reuse a file…, Paste a link, Describe what to find. The last two
+    open one small box in the cell; nothing else unfolds. It shows on the row's hover, as + Add did; drop and Ctrl+V
+    work as before. Pick B (the same button for + Add row / + Add section under the script) is left for later.
   - [x] **AS-20** Speed a clip to a length, or fit it to its row (Kiva, 2026-12-14: "duration selection for speed up,
     maybe even allowing locking the duration to the auto extracted based off audio or the read time"; mock-up
     https://claude.ai/artifact/MtjGmuR7Cf2UpNauZnebYQ). Kiva's picks: B, Speed / Length / Fit the row in the Edit
@@ -1945,6 +1950,100 @@ Fixes with no new look (UX-3, 5, 6, 8, 9) need no board.
       also snap to each spoken word of the voice-over. Not built.
   - [ ] **AS-23** Drag and resize the inset box freely on the preview (Kiva's pick 2026-12-14: "corners now, free drag
     later"). Inset sound, a second inset track and other box looks (round, shadow) are not asked for.
+  - [x] **AS-25** Several inset clips at once, each in its own place, and a place set by hand (Kiva, 2026-12-16: a
+    main clip with little clips on top "depending on the inset place", "common patterns but also custom placement").
+    Clips in different places show together (the preview, the MP4, Resolve / Premiere: a track for each place); of
+    two in one place the later shows, so clips one after another in a place are a sequence cut at a time. The inset's
+    panel has the frame in small: drag the box anywhere, its corner to size it (`at 12% 8% size 30%`); the corners
+    and S / M / L stay the common places. Dragging on the preview itself is still AS-23.
+  - [x] **AS-26** The inset clips on the timeline, built way A, "little clips stacked on the main clip" (Kiva's ask
+    and drawing, 2026-12-16: "a main clip and then lil clips that can lie on top depending on the inset place … if
+    you hover over it [it] expands upwards so you can select and drag and edit"; one of three ways built that night
+    for Kiva to pick). The separate inset lane is gone: each clip is a thin strip on the Pictures track's tiles, along
+    the top for a place high in the picture, along the bottom for one low, places in a band stepped apart. Pointing at
+    a strip (or focusing it, picking it, a tap on a touch screen) opens the stack upward: a line for each place, named
+    ("Top left · small", "Placed by hand"), where a clip is picked, dragged, trimmed and keyed as on the old lane; it
+    closes a quarter second after the pointer leaves with nothing picked. Add stays on a slim Inset line under the
+    voice-over and in the open stack's corner.
+  - [x] **AS-27** One switch for running on, for any place (unification step 1, Kiva's go 2026-12-16; plan in the
+    morning's decisions, "a row's picture is a set of places … any place can run under the next rows"). A clip on top
+    that lasts past its row's end gets the row clip's choice, in the same words and the same buttons (`RunOn.svelte`):
+    "Run on under the next row" (its default, as since AS-22) or "Stop at the row’s end" (` stops` on its `inset`
+    part: cut at the row's end in the preview, the MP4 and Resolve / Premiere alike).
+  - [x] **AS-28** Cuts at a time for a row's own sequence (unification step 2, Kiva's go 2026-12-16; Kiva 2026-12-14:
+    "sequence via a duration marker as well as words"): under Cut on a word, Cut at a time is a bar of the row's
+    pictures with a line where each starts; drag a line (or ← →) to cut there at a time, Delete takes it off. Written
+    among the words, `cuts at "water" 4.5 s`; a time cut needs no take or word timings.
+  - [ ] **AS-29** Handier stacked insets (Kiva 2026-12-16: "any quality of life changes we could make?"; mock-up
+    https://claude.ai/artifact/RsbhotP5jsD5AiF1YcTJVd; Kiva's picks and go 15:36Z). Two steps:
+    - [x] **AS-29a** Editing the stack: opens on a click only (a hover shows its name, place and length); Esc, a press
+      outside or × Close closes it; Pin keeps it open, remembered on this computer; the playhead runs up through it;
+      pointing at a clip outlines its box on the preview (dashed when not on show then); closed, a "Now" badge by the
+      playhead picks a clip on show; a file dragged in from the computer lands on the line under the pointer; a clip
+      dragged along its line or onto another (its place changes), lifted with a dashed landing box; both ends trim;
+      no two clips overlap in one line (a moved one slides to the nearest gap, a trimmed end stops at the next clip).
+    - [x] **AS-29b** Lines as layers: the top line in front in the picture (preview, MP4, XML), kept in the front
+      matter (`layers: [...]`, front first); a line picked up and dragged up or down (the others slide, its clips go
+      with it), or chosen and moved with ↑ ↓ in the header (a picked clip's line too, and its right-click menu);
+      "+ Line placed by hand" adds an empty line on top, its box dragged on the preview (a place set by hand moves
+      there with all its clips); an empty line can be taken off.
+    - [x] **AS-29c** The Now badge moved up onto the ruler, just right of the playhead's red dot, so it is easier to
+      see (Kiva 2026-12-16, same-size chips; mock-up https://claude.ai/artifact/Fq7kDD8Xn9xnSBy38rvb2i).
+  - [ ] **AS-30** Clip unification steps 3 to 7 (Kiva's go 2026-12-16 16:40Z, "Do B and go"; mock-up
+    https://claude.ai/artifact/GTU9yViQ2HuSj6VVpgZ1GY; spec /mnt/project-files/unify-3-7/handoff.md). Five steps:
+    - [x] **AS-30a** (step 3) A collage's places from ready-made layouts (two places: eight; three: five; the app's own
+      first, wide or upright) or set by hand from the panel (Where: a spot card of the places, numbered and coloured,
+      a click on another swaps; H and V; Size: S M L Full with a marker, or a number); + Save layout keeps one for
+      everyone in the folder (`.studio/layouts/`), × or right-click deletes it, Undo brings it back. Written
+      `collage big and small`, `a.mp4 at 0% 25% size 50%`; a collage without them is drawn as before. Panel
+      arrangement B (Where | Size | Arrange). Not decided yet: layouts for four places or more; renaming a saved one.
+    - [x] **AS-30b** (step 5) One snapping rule on the timeline (lib/snaps.ts): a row's length, a cut at a time and a
+      clip on top snap to rows' edges, the playhead, cut markers and clips' ends within 8 px (never spoken words);
+      Alt is exact; a dashed blue guide shows the point.
+    - [x] **AS-30c** (step 4) Speed | Length | Fit its turn for clips on top: Speed from a list (a picture has none),
+      Length typed (`for`; a video sped to fit), Fit its turn (`(edit: fit turn)`: until the next clip in its place
+      starts, else its row's end), with a short note of what each does. Changed in AS-30d (Kiva 18:42Z, "choose for
+      me based on other video editor behavior"): Fit its turn fills the gap to the next clip in its place like an
+      editor's fit to fill, across rows while the clip runs on (the default), to its row's end when none follows;
+      with "Stops at the row's end" it ends there at most. A use with its own length keeps it.
+    - [x] **AS-30d** (step 7, AS-23) Clips on top and collage places dragged and sized on the big preview
+      (PreviewBoxes.svelte): a click picks (its panel opens) and shows four corner handles (sizing from the opposite
+      corner) and a middle dot (sizing around the middle); a click on the picture away lets go; box snapping to
+      ¼ ⅓ ½ ⅔ ¾ full, the edges, the 4% margin, thirds, the middle and other boxes, with a yellow line, Alt exact
+      (lib/boxsnap.ts). A collage place shows "1 · name" in its colour and lights in the panel. The clip-on-top panel
+      in arrangement B: Where (nine spots or Custom, H, V) | Size (S M L Full, marker, number) | Timing; the small
+      frame retired. Old words (`top left small`) are kept wherever a box is exactly one of them. Not built: the
+      keyboard on the preview's boxes (the panel's numbers do it), handles in the small docked preview are tiny.
+    - [x] **AS-30e** (step 6) The format word `place`; only rows changed get the new words (lib/placewords.ts):
+      `place fills: a then b at "w"`, `place shares[ at X% Y% size W%]: a then b at 2.5 s`, `place on top[ left small |
+      at X% Y% size W%]: a from 1 s for 4 s then b at 6 s`. Old words still read, a row nobody changes keeps them; a
+      row changed is written whole in the new words. Each cut stays its own clip with its own time or word (for
+      BD-1). Kept in the old words: cuts mixing words and times (`cuts at "w" 4.5 s`), a picture left in `same place`
+      that no place lists. Place keys did not change, so `layers:` needs no rename. The inset edits moved to
+      lib/insetedit.ts (timeline.ts at its ceiling).
+  - [ ] **AS-31** Swap a clip between the row's pictures and the clips on top (Kiva 2026-12-16 19:59Z: "easy ways to
+    swap stuff between being used as a collage/sequence or inset"; mock-up https://claude.ai/artifact/BjUKe7nm4uyMfsZuWmCRtB;
+    her picks: Use as and drag, "stays where it was"; Go 20:06Z). Two steps:
+    - [x] **AS-31a** Use as (lib/swap.ts, UseAs.svelte, the add dropdown's style): on a clip on top's panel and a row's
+      pictures line, and as "Use as: …" on the right-click of a clip on top's strip, a picture in the row panel, a chip
+      in the Order line and a box on the big preview. A clip on top becomes its own place in the collage (where it
+      showed, set by hand) or joins a place (plays last there); a picture goes on top at its box, from its turn for its
+      turn, stopping at the row's end (a picture that filled the frame: top right, small), or the whole place goes as one
+      line; a picture leaves a shared place for one of its own (layout for the new count). The other places keep where
+      they showed when the count changes. Its Files line is untouched; one Undo step.
+    - [ ] **AS-31b** Drag between: a picture's tile up onto Clips on top, a strip down onto a place or "its own place".
+  - [x] **AS-32** Pick several files and add them as the row already is (Kiva 2026-12-16 19:59Z: "I desperately need file
+    selection to allow me to select more than one without selecting a group"; 21:13Z "if there is a sequence it goes in
+    the sequence, if only a collage it adds to the collage"; mock-up https://claude.ai/artifact/7fr3czfj1L9c9G4Aqg4ZRL;
+    Go with Add as 21:14Z). lib/addas.ts: files added to a row join its sequence, or its collage a place each (an empty
+    row or one picture given several: a collage); Reuse a file has "Add as: Sequence / Collage / On top" beside Add,
+    starting on what the row is. Clips on top's Add (Choose a file… and Reuse a file…) takes several, at the
+    playhead, each in its own small corner (it kept one before).
+  - [x] **AS-33** Replace a picture with a newer version (Kiva 2026-12-16 21:58Z: "a replace feature in the edit mode of
+    pictures ... to just quickly replace it with a newer version"; mock-up https://claude.ai/artifact/GqsXUoungJY57un2EccUxG;
+    picks: a menu with From this computer… / Reuse a file…, turn and crop kept, other rows "give me a choice"; Go
+    22:04Z). lib/replace.svelte.ts: the row keeps its place, timing, credit and edit, only the path changes (as a
+    rename does); the old file stays; the note has Undo and, when other rows use the old file, "Replace it there too".
 - [x] **UX-1** A voice-over take is gone in one click: the × beside it deletes the recording file at once, with no
   Undo (seen). The same × sits in "Outdated" on that line, where it only hides the label. Fix: Undo for a few
   seconds, as rows have (keep the file until it ends), and words instead of × for "the take still matches".
@@ -3549,14 +3648,54 @@ Found by a code audit (2026-12-12, PRs 666 to 697 read against their notes; noth
   0.5 s and ran 0.4 s behind the clock all row ("play: drift" -398 ms; every later row 0 to 14 ms), so PB-15 came
   back there; the 4K clip started 2.3 s behind its row and was put back ("video: resync" 2267 ms), its cut changed
   nothing for 1 s, and it stood 350 ms once.
-- [ ] **KP-43** (seen 2026-12-14 on PR 760's CI, not built) tests/e2e/voice.spec.ts:107, a double click on Stop (KP-27),
+- [x] **KP-43** Done 2026-12-15: `stop` and `useFile` hand Write the take as written, so its Undo is offered the
+  moment the row shows it, with no read back (a new test slows the folder's reads; 80/80 under load). Was: (seen 2026-12-14 on PR 760's CI) tests/e2e/voice.spec.ts:107, a double click on Stop (KP-27),
   fails about 3 runs in 20 on main under load (`--repeat-each=20 --workers=8`): "Record row 1 again" shows before
   Write's `newTake` has read the take back (`voice.hold`) and registered its Undo, so a quick Ctrl+Z finds nothing to
   undo. The same gap is real for a person pressing Ctrl+Z at once. Find the root cause, no retries (rules/tests.md).
+- [ ] **KP-45** (found in KP-43's review, 2026-12-15, not built) Stop on a row that already has a take reads the old
+  take's sound for Undo (`voice.hold` in Write's `newTake`) before it stops the recorder: on a slow shared drive the
+  mic keeps recording through that read, so the take runs long and Stop looks slow. Stop first, then hold the old take.
+- [ ] **KP-46** (found in KP-43's review, not built) Two new takes on one row in quick succession (a recording, then a
+  sound file before it is written): the second's Undo holds the take before the first, so Undo skips the first.
+  Also `useFile` doesn't check `#gone` as `stop` does, so a file queued behind a save is written after a delete or
+  Undo on that row. Narrow timing on a slow drive; hold after the row's queued saves.
+- [x] **KP-47** Done 2026-12-16 (issue #791): on History's timeline a branch's person (" · Sam") sat ~22 px after its
+  name: the hidden pencil and bin still took their room. They now come after the person and "in review".
+- [x] **KP-48** Done 2026-12-16 (issue #790): a branch split off an official version (a pill) was drawn forking from
+  the save under the pill, though Split Off's preview drew it from the pill. It now forks from the pill (lib/tree.ts).
+- [x] **KP-49** Done 2026-12-16 (issue #789): a long note in Send back (also Still open and Send for review) ran the
+  menu off the bottom of the window with no way to scroll; the menu now stays in the window and scrolls.
+- [x] **KP-50** Done 2026-12-16 (issue #780, part): History opened on the newest official version, so after a review
+  the timeline's ring sat on the pill, not where the person was. It now opens on the newest save of the branch worked
+  in. The rest of #780 ("where you are" and how comments are carried need untangling) waits for a plan.
+- [ ] **KP-51** (seen 2026-12-16 while checking #790, not built) On History's timeline, with a pill picked, the
+  working line's "committed" tag sits over its " · in review" label.
+- [x] **KP-52** Done 2026-12-16 (issue #779; the user: the picture comes out "Blank"): Feedback's picture of the side
+  panel. A scrolled panel was pictured at its top, not where it was scrolled to; what is scrolled out of view is now
+  left out of the copy (which also keeps a panel's pasted screenshots out of it). A picture with words in it that
+  comes out one flat colour is drawn again once, then refused ("couldn't be made"). The blank itself was never seen
+  in Chromium here: whether Edge on Windows now draws it is unverified.
+- [ ] **KP-53** (seen 2026-12-16 on PRs 794-796, 801 and on main, not built) The speed check's "main" side times out
+  in tests/speed/session.spec.ts:72: row 1's Dialogue box doesn't appear within 5 s at 4× CPU slowdown, on main's own
+  build. Not a required check, but it turns PRs red.
+- [ ] **KP-54** (seen 2026-12-16 on PR 804 and on main, 1 run in 40 on main, not built) longscript.spec.ts:63 "Find
+  reaches a far row…" fails when Find's jump leaves row 200 under the top bar (top 46-136 px); the click then scrolls it
+  to the window's bottom (~625) and typing moves it 24 px. Cause in lib/reveal.ts: its watch stops after three in-view
+  looks, and the rows above are drawn at their real heights after that.
+- [x] **KP-55** Done 2026-12-16 (the user's report: timeline menus "keep closing on me and stuff moving around"; their
+  picks "Steady drawer" and "Only when you ask"): the open clips on top closed on any press outside them (the
+  playhead, zoom, View, Play) and a quarter second after the pointer left an unpicked stack; a close shrank the drawer
+  under the click, so View took two clicks; a panel opening under the tracks lifted the tiles 133 px, then the
+  stack's lines pushed them back. Now the drawer keeps one height in Write (a hint holds the panel's place, which
+  never shrinks while open), the clips on top grow it upward by just their lines, and they close only on Esc, Close, a
+  row's tile or a press outside the timeline; Pin went (lib/keepat.ts, screens/InsetStack.md).
 - [x] **KP-44** Done 2026-12-14 (the user's report: the timeline's View "gets longer on cuts and flickers back"; their
   pick A): "Loading videos for smooth playing" showed while any clip was being copied into memory, and a copy from this
   computer takes about 13 ms, so at each cut it flashed in beside View for a frame and View, zoom and Fold jumped left
   and back. It now shows only after half a second of copying and stays at least a second (lib/patience.ts).
+  Part B (the user's "actually both", picked again 2026-12-16): the status moved to the left, beside the length, so a
+  slow copy (the shared drive) still says so and View, zoom and Fold stay put.
 
 ### Improvement ideas (overnight survey, 2026-12-12; the user: "check for any opportunities to better the UX/UI, functionality, speed"; unranked, nothing built)
 
@@ -3860,6 +3999,61 @@ Settings › You; older work follows a new name; the picture is centred, and can
   broke focus and bound elements, as it mounts the window apart). The layers are one list in tokens.css (`--z-…`,
   bottom to top), and rules.test.ts fails a z-index of 7 or more written by hand. The big preview's room leaves out
   the side docks, open, wide or folded to tabs (lib/docked.svelte.md).
+
+### From the GitHub issues and the user's overnight asks (2026-12-16; unranked, nothing built)
+
+Plans and Claude's picks: /mnt/project-files/overnight-1216/decisions-issues.md. Bugs from the same issues are
+KP-47 to KP-51 in Known problems.
+
+- [x] **CM-1** Done 2026-12-16 (the user's pick A): how far through a review round (issue #788): a bar at the top of
+  Write's Comments, "4 of 6 from this round resolved", for the comments made since the last send for review (held
+  and older ones don't count), green "All 6" at the end, a few words at the start, halfway, one left and the end (the
+  user: kept "for now"). Mock-up https://claude.ai/artifact/3BGUudCQHb5X2y1xLe73Kp. lib/roundprogress.ts.
+- [x] **CM-2** Done 2026-12-16 (the user's pick B, not Claude's A): a comment whose words are typed over is resolved
+  only when the cell is left (issue #784). Till then its card stays in place, faded, with "Resolves when you leave this
+  cell: old → new" (the user: "make sure it previews the resolve message"); words typed back keep it open. Mock-up
+  https://claude.ai/artifact/6kAmHngew4JViwemZZn5WQ. lib/typingcell.svelte.ts.
+- [ ] **CM-3** A plain comment's resolve records what changed on its line (issue #781), shown as "old → new".
+- [x] **CM-4** Done 2026-12-16 (the user's pick A): a comment's highlight stays on its words, faint (the comment yellow
+  at half strength), while the cell is typed in, and follows the words through every change (issue #785). Mock-up
+  https://claude.ai/artifact/AzzSbQgPGGNM7VWkyjykC6. lib/quotefollow.ts.
+- [x] **CM-5** Done 2026-12-16 (the user's pick A): "Replies to you · newest first" above the scripts in For me (issue
+  #777): who replied, on which script, row and column, the first words and when; a click opens the script in Write at
+  that comment, and the reply leaves the list. Mock-up https://claude.ai/artifact/9RtenBBZd5iJ8i8pap52cb.
+  screens/ListReplies.svelte.
+- [x] **CM-6** Done 2026-12-16 (the user's pick A): a lesson saved before its comment ended fills in "How it ended"
+  by itself once it is resolved, accepted or rejected (issue #783): who, when, and for replaced words "old" → "new";
+  the rest of the page is kept. lib/lessons.ts `ended`.
+- [x] **CM-7** Done 2026-12-16 (the user's pick A): words copied from the script and pasted into a reply (or an edit of
+  one's own comment) go in as a quote with "— Row 3 · Dialogue", a button to the row; one Ctrl+Z leaves the plain
+  words (issue #786). lib/replyquote.ts.
+- [x] **CM-8** Done 2026-12-16 (the user's pick A, mock-up https://claude.ai/artifact/MJMhvWGu3zHYnrXBrFeT4D): while a
+  suggestion is written in Review, a note says when its new words put back what an accepted suggestion changed away
+  from (exact match, suggestions only; never blocks), with See it; Pick from before lists the selected words as
+  History's versions wrote them (issue #787). lib/undoes.ts, screens/SuggestPast.svelte.
+- [ ] **CM-9** Identical comments (same person, cell, words and text) shown as one card that resolves together
+  (issue #778, after finding why they were written).
+- [x] **RF-1** Write and Review take turns: the tab for the wrong step is locked, a click points at the step's
+  button, and a Quick fix way in (issue #782). Mock-up https://claude.ai/artifact/Vns17jX9rXaM8H7kEFYwRG (pick A).
+  - [x] **RF-1a** Done 2026-12-16: in review Write is locked, a draft has Review locked (approved and published lock
+    neither; the try-it examples never, the user's pick); a click on the locked tab shows why with the step's button,
+    which pulses; a send or send back moves you to the open tab. lib/turns.ts.
+  - [x] **RF-1b** Done 2026-12-16: Quick fix. The cue's "Just a typo? Make a quick fix" opens Write while in review
+    with an amber bar and Done; History titles those saves "Quick fix during review: …", and Review tags the rows
+    changed since the send "Changed during review".
+- [x] **WK-2** Done 2026-12-16: the wiki page's tools take less room (issue #776; the user's pick B, mock-up
+  https://claude.ai/artifact/R7agc9hYTQtae97RNFznUu). One Add dropdown by the page's title (Choose a file…, Reuse a
+  file…, Build a calculator…), and Versions in the line under the title; the row of four buttons is gone.
+- [ ] **TA-1** Template shot sketches (SVG) that come with the app, for quick previs (issue #246). The user,
+  2026-12-16: "Not now", save the idea.
+- [ ] **BD-1** Storyboard view (the user, 2026-12-16): every row a pane in a big grid, left to right, top to bottom,
+  like an animation storyboard. The user, 2026-12-16: each cut (each clip's turn in each place) is its own frame, in a
+  2D "snake" page; the clip unification's "place" format (step 6) must keep per-cut detail for it (it does, AS-30e:
+  every clip of a place keeps its own start, by a word or a time).
+- [ ] **DR-1** A plugin for a free, open-source, HTML-based drawing tool (the user, 2026-12-16), e.g. to sketch
+  storyboard panes; through the plugin system (PL-1).
+- [ ] **DR-2** Drawing on footage as review markup on a frame or clip (the user, 2026-12-16).
+- [ ] **DR-3** Drawings on footage added to the video as keyframed animation (the user, 2026-12-16).
 
 ## Last (the user's order: these wait until everything above is done)
 

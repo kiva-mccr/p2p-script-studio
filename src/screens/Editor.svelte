@@ -11,6 +11,7 @@
   import { forgetDrafts } from '../lib/drafts';
   import { problem } from '../lib/problems';
   import { onDestroy, onMount, tick, untrack } from 'svelte';
+  import { typing } from '../lib/typingcell.svelte';
   import { assetList, missingFiles } from '../lib/assets';
   import { bringBack } from '../lib/prune';
   import { Playing } from '../lib/playing.svelte';
@@ -27,7 +28,7 @@
   import { frontValue, rows, withLine } from '../lib/script';
   import { renameInRows } from '../lib/naming';
   import { comeAlong } from '../lib/comealong';
-  import { backNote, holdEnds, listVersions, ofBranch, OUTSIDE, putVersionBack, recentVersions, reviewEnd, reviewNote, takeVersion, unchanged, type Version } from '../lib/history';
+  import { backNote, holdEnds, isSend, listVersions, ofBranch, OUTSIDE, putVersionBack, recentVersions, reviewEnd, reviewNote, takeVersion, unchanged, type Version } from '../lib/history';
   import { Session } from '../lib/session.svelte';
   import { arrivedOnReview, arriveOnReview, chooseBranch, chosenBranch, closeBranch, land, landed, leaveRemoved, listBranches, removeBranch, removedLeft, renameBranch, reviewed, splitOff, stillEmpty, wasRemoved, WORKING, type Branch, type Removed, type Reviewed } from '../lib/branches';
   import Assets from './Assets.svelte';
@@ -78,12 +79,14 @@
   import { drawCard } from '../lib/cardwindow.svelte';
   import { Places } from '../lib/tabplace';
   import { lock, LOCKED } from '../lib/lock.svelte';
+  import { closedTab, QUICK, turnsOn } from '../lib/turns';
   import { publishedOn, readVideo, saveVideo, type Video } from '../lib/published';
   import { spell } from '../lib/spell.svelte';
 
   // review: opened from a shared link, so it starts on the Review tab (RV-10). tour: in the example only, the guided
   // tour (AP-34), a count that goes up when Take the tour is clicked.
-  let { folder, path, name, review = false, tour, onBranch = () => {} }: { folder: FileSystemDirectoryHandle; path: string[]; name: string; review?: boolean; tour?: number; onBranch?: () => void } =
+  // comment: a reply picked on the script list (CM-5): Write opens with that comment open in Comments.
+  let { folder, path, name, review = false, comment = '', tour, onBranch = () => {} }: { folder: FileSystemDirectoryHandle; path: string[]; name: string; review?: boolean; comment?: string; tour?: number; onBranch?: () => void } =
     $props();
   opens('screen: script', () => !!script && !!dir);
 
@@ -158,6 +161,7 @@
   // what it deleted or replaced (RV-24).
   const noted = new Notes({ get script() { return script; }, get dir() { return dir; }, get branch() { return file.branch; }, get name() { return name; }, notice: (message) => (notice = message) });
   file.saved = noted.saved;
+  onDestroy(typing.onLeave(noted.left)); // a cell left resolves what lost its words there (CM-2)
   const notes = $derived(noted.list);
   const flagged = $derived(noted.flagged);
   const flag = (row: string, text: string | null) => noted.flag(row, text, (act) => file.steps.act(act));
@@ -219,6 +223,16 @@
     goTo++;
     side.show('comments');
   }
+  // Opened from a reply on the script list (CM-5): once the comments are read, its card, and its row in Write.
+  let wanted = untrack(() => comment);
+  $effect(() => {
+    if (!wanted || !noted.read || !script) return;
+    const id = wanted;
+    wanted = '';
+    const row = untrack(() => noted.threads.find((t) => t.comment.id === id)?.comment.row);
+    untrack(() => showComment(id));
+    if (row) tick().then(() => showRow(row));
+  });
   // A card in the panel: Write scrolls to its row.
   // Only when the row isn't already in view (UX-6): picking a card for a row on screen left the page moving.
   function showRow(id: string) {
@@ -570,6 +584,24 @@
   // The lock (YT-1c, lib/lock.svelte.ts): the published branch stays as the video was made, everywhere but on the
   // Published video page. Comments, flags, Play, Find, History and the exports stay open.
   const locked = $derived(reviewStatus === 'published');
+  // Write and Review take turns (RF-1, lib/turns.ts): the tab the step closes, nothing until the script is read (its
+  // status is unknown till then) and nothing in the examples. Never left open on it: a send or a send back, yours or
+  // another's, moves you to the other one.
+  // Quick fix (RF-1b): Write opened from the cue for a typo while in review. Done, another tab or a change of
+  // status ends it, and Write closes again.
+  let quick = $state(false);
+  const closed = $derived(script && !quick ? closedTab(reviewStatus, tour !== undefined) : '');
+  $effect(() => {
+    if (quick && (mode !== 'write' || reviewStatus !== 'in review')) quick = false;
+  });
+  function quickFix() {
+    quick = true;
+    switchMode('write');
+  }
+  $effect(() => {
+    const c = closed;
+    if (c && mode === c) untrack(() => switchMode(c === 'write' ? 'review' : 'write'));
+  });
   $effect(() => {
     lock.on = locked;
     return () => (lock.on = false);
@@ -625,6 +657,7 @@
 
   let sent = $state<Version>();
   let reviewedAt = $state<Version>();
+  let sentAt = $state<Version>(); // this round's send, while in review with the tabs taking turns (RF-1b)
   // RV-15's bar: in Write, and in Review only when that has no "What's changed" round of its own (RV-4).
   const showVisit = $derived(!!marks && (mode === 'write' || (mode === 'review' && !reviewedAt)));
   let back = $state<Version>();
@@ -632,7 +665,7 @@
   function readReview() {
     const n = ++reading;
     const [m, status] = [mode, reviewStatus];
-    if ((m !== 'review' && m !== 'write') || !dir) return void ((sent = undefined), (reviewedAt = undefined), (back = undefined));
+    if ((m !== 'review' && m !== 'write') || !dir) return void ((sent = undefined), (sentAt = undefined), (reviewedAt = undefined), (back = undefined));
     recentVersions(dir, '', file.branch)
       .then((all) => {
         if (n !== reading) return;
@@ -640,6 +673,8 @@
         const versions = ofBranch(all, file.branch); // the round is this branch's own (HI-4d)
         sent = m === 'review' && status === 'in review' ? reviewNote(versions) : undefined;
         reviewedAt = m === 'review' ? reviewEnd(versions) : undefined;
+        // Quick fixes (RF-1b): Review marks the rows changed since this round's send.
+        sentAt = m === 'review' && status === 'in review' && turnsOn(tour !== undefined) ? versions.findLast(isSend) : undefined;
         back = m === 'write' && status === 'draft' ? backNote(versions) : undefined;
         if (back && back.who !== name && recall('seen-back') !== back.id) {
           keep('seen-back', back.id);
@@ -846,7 +881,7 @@
       onSend={(message, sentNotes) => (close(), (backDraft = ''), setStatus('draft', 'Sent back to writer', message, sentNotes))} />
   {/if}
 {/snippet}
-<Header folder={folder.name} root={folder} title={title ?? ''} branch={branchNamed} reviewed={out} elsewhere={!!elsewhere} ready={!!script} {locked} outThere={outThere && outName ? { on: publishedOn(outThere.published), name: outName, named: !!outThere.branch } : null} {mode} writeCount={mode === 'write' ? 0 : fresh.write} reviewCount={mode === 'review' ? 0 : fresh.review} {loose} missingCount={lostFiles.size} {filesChecked} {going} voiceText={playing.length} voiceWpm={takesSpeed(voice.takes)} editors={file.editors} seen={file.seen} folding={file.folding} {reviewStatus} stateAge={fresh.age} heldCount={noted.held} {status} problem={file.problem}
+<Header {closed} onQuick={quickFix} folder={folder.name} root={folder} title={title ?? ''} branch={branchNamed} reviewed={out} elsewhere={!!elsewhere} ready={!!script} {locked} outThere={outThere && outName ? { on: publishedOn(outThere.published), name: outName, named: !!outThere.branch } : null} {mode} writeCount={mode === 'write' ? 0 : fresh.write} reviewCount={mode === 'review' ? 0 : fresh.review} {loose} missingCount={lostFiles.size} {filesChecked} {going} voiceText={playing.length} voiceWpm={takesSpeed(voice.takes)} editors={file.editors} seen={file.seen} folding={file.folding} {reviewStatus} stateAge={fresh.age} heldCount={noted.held} {status} problem={file.problem}
   play={canPlay ? { time: player.started ? `${clock(player.time)} / ${clock(player.total)}` : '', on: player.on, only: player.only ? playing.number : 0 } : null} onPlay={() => play()}
   onMode={switchMode}
   onAllow={() => file.allow()} onStatus={setStatus} onLoose={showLoose} onExport={openExport} onShare={shareNow} nextVersion={(series) => file.nextVersion(series)} {backMenu} onFind={() => (switchMode('write'), (finding = true))} onCredits={() => (crediting = true)} onPlugins={() => (plugs.managing = true)} onPrompt={() => (status === 'waiting' && save(), player.stop(), (promptFrom = whereAmI()), (prompting = true))} />
@@ -869,12 +904,12 @@
   {:else if script && dir && mode === 'review'}
     {#if elsewhere}<ReviewElsewhere out={elsewhere} here={branchNamed} onGo={reviewThere} />{/if}
     {#if showVisit && marks}{@render visitBar(marks)}{/if}
-    <Review {dir} root={folder} title={title ?? ''} {script} {notes} notesRead={noted.read} ends={noted.ends} {flagged} me={name} {sent} {reviewedAt} visit={reviewedAt ? null : marks} {voice} {player} {canPlay} onPlayFrom={play} onNotice={(m) => (notice = m)} onAdd={noted.add} onApply={apply} onCaption={setCaption} />
+    <Review {dir} root={folder} title={title ?? ''} {script} {notes} notesRead={noted.read} ends={noted.ends} {flagged} me={name} {sent} {sentAt} {reviewedAt} visit={reviewedAt ? null : marks} {voice} {player} {canPlay} onPlayFrom={play} onNotice={(m) => (notice = m)} onAdd={noted.add} onApply={apply} onCaption={setCaption} past={() => listVersions(dir!).then((v) => ofBranch(v, file.branch))} />
   {:else if script && dir && mode === 'assets'}
     <Assets bind:script={() => script!, (s) => (file.script = s)} {dir} root={folder} folderName={path[0]} missing={lostFiles} onFiles={checkFiles} checked={filesChecked} onJump={jump} onNotice={(m) => (notice = m)} onChange={changed} onApart={() => file.apart()} onUndo={offer} />
   {:else if script && dir && mode === 'history'}
     {#key historyAt}
-      <History {dir} {notes} branch={file.branch} onGo={goInto} onSplit={splitFrom} onRename={renameLine} onRestore={restore} onJoin={join} onPublish={(official) => file.publish(official)} onOpen={openComment} onDelete={deleteVersion} />
+      <History {dir} {notes} branch={file.branch} onGo={goInto} onSplit={splitFrom} onRename={renameLine} onRestore={restore} onJoin={join} onPublish={(official) => file.publish(official)} onOpen={openComment} onDelete={deleteVersion} quick={turnsOn(tour !== undefined)} />
     {/key}
   {:else if script && dir}
     {#if locked}
@@ -884,6 +919,12 @@
           <button class="link" onclick={() => openExport('published')}>Open the Published video page</button>
           <button class="link" onclick={unpublish}>Unpublish to edit</button>
         </span>
+      </div>
+    {/if}
+    {#if quick}
+      <div class="quick" role="note">
+        <span><b>{QUICK}.</b> What you change is saved as usual, and the reviewers see the rows marked as changed during review.</span>
+        <button class="outline" onclick={() => (quick = false)}>Done</button>
       </div>
     {/if}
     {#if showVisit && marks}{@render visitBar(marks)}{/if}
@@ -913,7 +954,7 @@
 {#if plugs.win}<PluginWindow plugged={plugs} />{/if}
 {#snippet comments()}
   {#if script && dir}
-    <Comments {dir} root={folder} title={title ?? ''} {script} {notes} ready={noted.read} ends={noted.ends} me={name} {back} looks={session.looks} bind:active={() => talking, (id) => ((talking = id), (talkLit = []))} lit={talkLit} {goTo} onAdd={noted.add} onApply={apply} onShow={showRow} onUse={useFile} />
+    <Comments {dir} root={folder} title={title ?? ''} {script} {notes} ready={noted.read} ends={noted.ends} me={name} {back} since={roundFrom} looks={session.looks} bind:active={() => talking, (id) => ((talking = id), (talkLit = []))} lit={talkLit} {goTo} onAdd={noted.add} onApply={apply} onShow={showRow} onUse={useFile} />
   {/if}
 {/snippet}
 </div>
@@ -925,7 +966,10 @@
   .page { display: flex; }
   .locked { display: flex; align-items: center; gap: 12px 24px; flex-wrap: wrap; margin-bottom: 16px; padding: 10px 16px; border-radius: var(--radius-l);
     background: color-mix(in srgb, var(--accent) 8%, var(--ground)); color: var(--accent); font-size: var(--text-l); line-height: 1.5; }
-  .locked > span:first-child { flex: 1; min-width: 280px; }
+  .locked > span:first-child, .quick > span:first-child { flex: 1; min-width: 280px; }
+  /* Quick fix during review (RF-1b): amber like a flag, as the mock-up. */
+  .quick { display: flex; align-items: center; gap: 12px 24px; flex-wrap: wrap; margin-bottom: 16px; padding: 10px 16px; border-radius: var(--radius-l);
+    border: 1px solid var(--flag-line); background: var(--flag-tint); color: var(--flag); font-size: var(--text-l); line-height: 1.5; }
   .locked .acts { display: flex; gap: 20px; }
   .locked .link { border: 0; padding: 0; background: none; color: var(--accent); font-weight: 500; text-decoration: underline; }
   main { flex: 1; max-width: 1180px; margin: 0 auto; padding: 32px 16px 64px; }

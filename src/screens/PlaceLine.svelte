@@ -10,15 +10,18 @@
   import type { Carrier } from '../lib/lift.svelte';
   import IconButton from './IconButton.svelte';
   import Lift from './Lift.svelte';
+  import { placeColour } from '../lib/collage';
+  import { acts, type Act } from '../lib/acts';
 
   // places: the collage's places, each with its pictures' paths. onLink: this picture joins, or leaves, the place of
   // the one before it. onMove: this picture goes where that one is in the line.
-  let { places, picture, onLink, onMove }: {
-    places: string[][]; picture: Snippet<[string]>; onLink: (path: string) => void; onMove: (path: string, to: string) => void;
+  // lit (step 3): the place pointed at here or in the panel's other columns, lit in both.
+  let { places, picture, lit = $bindable(-1), actsOf = () => [], onLink, onMove }: {
+    places: string[][]; picture: Snippet<[string]>; lit?: number; actsOf?: (path: string) => Act[]; onLink: (path: string) => void; onMove: (path: string, to: string) => void;
   } = $props();
 
-  // The line: every picture, with whether it shares the place of the one before it, and of the one after.
-  const line = $derived(places.flatMap((p) => p.map((path, k) => ({ path, joined: k > 0, joins: k < p.length - 1 }))));
+  // The line: every picture, with its place, and whether it shares the place of the one before it, and of the one after.
+  const line = $derived(places.flatMap((p, at) => p.map((path, k) => ({ path, at, joined: k > 0, joins: k < p.length - 1 }))));
   let over = $state('');
 
   // A chip is carried, and takes one carried onto it (Lift.md: the library's own classes, as a file in FilesCell).
@@ -47,10 +50,11 @@
   {#snippet children(carrier)}
     <span class="places" role="group" aria-label="Pictures that share a place">
       {#each line as p, i (p.path)}
-        <button class="chip grip" class:joined={p.joined} class:joins={p.joins} class:over={over === p.path} data-picture={p.path}
+        <button class="chip grip" class:joined={p.joined} class:joins={p.joins} class:over={over === p.path} class:lit={places.length > 1 && lit === p.at} data-picture={p.path}
+          style:--place={placeColour(p.at)} onpointerenter={() => (lit = p.at)} onpointerleave={() => (lit = -1)}
           title="Drag onto another picture to move it there" aria-label="Picture {i + 1}: {name(p.path)}. Arrow keys move it along the line."
-          onkeydown={(e) => key(e, i)} {@attach chip(carrier, p.path)}>
-          <span class="pic">{@render picture(p.path)}</span>{i + 1}
+          onkeydown={(e) => key(e, i)} {@attach chip(carrier, p.path)} {@attach acts(() => actsOf(p.path))}>
+          <span class="pic">{@render picture(p.path)}</span>{i + 1}{#if places.length > 1}<span class="badge" title="Place {p.at + 1}">{p.at + 1}</span>{/if}
         </button>
         {#if i < line.length - 1}
           {@const on = line[i + 1].joined}
@@ -69,6 +73,11 @@
   .chip.joins, .chip.joined { border-color: var(--accent-line); background: var(--accent-tint); }
   .chip.joins { border-top-right-radius: 0; border-bottom-right-radius: 0; }
   .chip.joined { border-top-left-radius: 0; border-bottom-left-radius: 0; }
+  /* Step 3: the place's number in its colour, and its colour under the chip; lit with the place elsewhere. */
+  .chip { box-shadow: inset 0 -2px 0 var(--place); }
+  .chip.lit { outline: 2px solid var(--place); outline-offset: 1px; }
+  .badge { min-width: 14px; height: 14px; padding: 0 3px; box-sizing: border-box; border-radius: var(--radius-s); background: var(--place); color: var(--on-dark); font-size: var(--text-xs); font-weight: 700;
+    line-height: 14px; text-align: center; }
   .chip.over { outline: 2px solid var(--accent); outline-offset: 1px; }
   .chip:focus-visible, .places :global(.chain:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
   .pic { display: flex; width: 34px; height: 24px; overflow: hidden; border-radius: var(--radius-s); background: var(--line); pointer-events: none; }

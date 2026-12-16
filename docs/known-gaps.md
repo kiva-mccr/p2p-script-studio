@@ -282,6 +282,9 @@ drive (SMB) rather than OneDrive: where a line says "real OneDrive", read "the r
 - Feedback's picture (AR-10a): a part taller than the window drawn only where it shows, and one copy for both
   pictures, were seen only in test Chromium on the made-up 240-row script; Edge on Windows and a real script are unseen.
 - Drawing on Feedback's picture (AP-78) was tried with a mouse in Chromium on Linux only: not with a touchpad, a pen or in Edge on Windows.
+- Feedback's picture of the comments beside the script (issue #779) came out blank in Edge on Windows; never blank in
+  Chromium here. Now a scrolled panel is pictured where it is scrolled to, and a blank picture is drawn again once,
+  then refused. Whether Edge now draws it is unseen.
 - The timeline preview's first cut (AR-10l): measured only in test Chromium with software WebGL, where starting Pixi
   slows the photo's decoding beside it; on a real graphics card both are likely quicker. The renderer started ahead
   in a quiet moment was seen only with a 1.5 s pause per tour step added by hand (the speed run clicks too fast for one).
@@ -467,6 +470,12 @@ drive (SMB) rather than OneDrive: where a line says "real OneDrive", read "the r
 - Deleting a version or an empty branch (HI-9, 2026-12-14): checked in test Chromium on a pretend folder. Not seen on
   the Windows network drive, where removing a version file another computer has open may be refused (the page then
   says it couldn't be deleted), nor with a second person watching History while it goes.
+- The inset clips stacked on the Pictures track (AS-26, way A): seen only in test Chromium with a mouse and a test
+  touch screen (a tap); never on a real touch screen, nor in Edge on Windows, nor with a drawer so full that it
+  scrolls on a small laptop screen (the tiles are held still by moving the drawer's scroll while the stack opens).
+- Several insets at once (AS-25): the MP4 and the Resolve / Premiere XML with more than one inset track (a track for
+  each place) are held by unit tests only; no real file was exported and watched, nor opened in either app. A place
+  set by hand was dragged in Chromium with a mouse only (no touch screen, no Edge on Windows).
 - The inset track (AS-22): its video track in the Resolve / Premiere XML (scaled and moved into its corner, as a stacked
   collage's picture) was never opened in either app. An older copy of the app reads an inset clip's file as one more
   picture in its row's sequence (it keeps the `inset` part as typed). The preview shows an inset picture without its
@@ -481,3 +490,18 @@ drive (SMB) rather than OneDrive: where a line says "real OneDrive", read "the r
   preview kept clear of side panels, seen only in test Chromium at 1280 × 800. Unseen in real Edge on the work PC, on a
   very narrow window with both sides open (the preview's room can shrink to its smallest), and with the Feedback
   panel open over a window.
+- KP-43 (2026-12-15): Ctrl+Z straight after a take shows was seen to undo it only with slow reads simulated in test
+  Chromium; unseen on the real shared drive in Edge on Windows.
+- Preview drag and handles (AS-30d, 2026-12-16): clips on top and collage places dragged, picked, sized by corner and
+  middle handles and snapped, seen only in test Chromium with a mouse at 1280 and 1440 wide. Unseen: Edge on Windows, a
+  touch screen or pen, a high-DPI screen, and the small docked preview (its handles are tiny). Resolve / Premiere
+  placing a box at S/M/L/Full is unchanged code (a box set by hand), not opened in either.
+- The `place` word (AS-30e, 2026-12-16): a copy of the app from before it, still open on another computer, keeps a
+  `place …` part as text it doesn't know, so that row shows no collage places, cuts or clips on top there until the
+  page is reloaded. Seen only in tests; two computers on the shared drive not tried.
+- Steady drawer and the clips on top closing only when asked (KP-55, 2026-12-16): tiles measured still frame by frame
+  in test Chromium at 1280 × 720 and 1600 × 900 only. Unseen: Edge on Windows with display scaling, a slow work PC
+  (the drawer's growth and a short page's pin settle a frame apart there too), a touch screen.
+- Use as (AS-31a): the right-click on a box on the big preview was only checked in code, not by a test or by hand; the swap was seen only in test Chromium on Linux, never on the work PC.
+- Several files at once (AS-32): seen only in test Chromium on Linux; the Windows file picker with several files picked
+  and Reuse a file on the real shared drive not tried.

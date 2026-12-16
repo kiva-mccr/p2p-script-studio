@@ -120,8 +120,14 @@ test('in Write the writer accepts a suggestion, resolves with Undo and replies w
   await ana.getByLabel('Reply').fill('We can, next week.');
   await ana.getByRole('button', { name: 'Reply' }).click();
   await expect(ana).toContainText('We can, next week.');
-  // Replacing the words it is on resolves it once saved, keeping the old and new words (RV-24).
-  await page.getByLabel('On screen, row 1').fill('Slow push-in on a real leaf.');
+  // Replacing the words it is on resolves it once the cell is left, keeping the old and new words (RV-24). Till then
+  // the card stays in place, faded, showing what it will be resolved with (CM-2, the user's pick B).
+  const screen = page.getByLabel('On screen, row 1');
+  await screen.fill('Slow push-in on a real leaf.');
+  await expect.poll(() => readFile(page, SCRIPT)).toContain('a real leaf');
+  await expect(ana).toContainText('Resolves when you leave this cell: sunlit leaf → real leaf');
+  await expect(ana.locator('.text').first()).toHaveCSS('opacity', '0.45');
+  await screen.blur();
   await expect(ana).toHaveCount(0);
   await panel.getByRole('button', { name: /Resolved · / }).click();
   await expect(ana).toContainText('The words it was on were changed: sunlit leaf → real leaf');
@@ -433,4 +439,96 @@ test('a reply answers without listing the comments folder again; others still he
   // The next check lists the folder and keeps the reply, read from memory.
   await expect.poll(lists, { timeout: 15000 }).toBeGreaterThan(before);
   await expect(ana).toContainText('We can, next week.');
+});
+
+// CM-1 (issue #788, the user's pick A): a bar at the top of Comments says how far through this review round the writer
+// is: the comments made since the last send for review; an older one and a held one don't count.
+test('a bar at the top of Comments fills as this round is resolved; older and held comments don\'t count (CM-1)', async ({ page }) => {
+  const sent: [string, string] = [`${VERSIONS}/20261110T085000Z_sent0000.json`,
+    JSON.stringify({ v: 1, id: 'sent0000', parents: [], who: 'Sam', when: '2026-11-10T08:50:00Z', kind: 'review', note: 'Sent for review', sha256: '', text: example })];
+  const old = note({ id: 'old00001', kind: 'comment', who: 'Ana', when: '2026-11-01T09:00:00Z', row: id(2), field: 'dialogue', quote: '', text: 'From the round before.' });
+  await open(page, [sent, old, ANA, BEN, sentBack('Sam')]);
+  await page.getByRole('button', { name: /^Open comments/ }).click();
+  const panel = page.getByRole('complementary', { name: 'Comments' });
+  const bar = panel.getByRole('progressbar', { name: 'This round resolved' });
+  await expect(panel.getByText('0 of 2 from this round resolved')).toBeVisible();
+  await expect(bar).toHaveAttribute('aria-valuenow', '0');
+  await panel.getByRole('article', { name: 'Comment by Ana' }).filter({ hasText: 'Could we shoot' }).getByRole('button', { name: 'Resolve' }).click();
+  await expect(panel.getByText('1 of 2 from this round resolved')).toBeVisible();
+  await expect(panel.getByText('One left.')).toBeVisible();
+  await panel.getByRole('article', { name: 'Comment by Ben' }).getByRole('button', { name: 'Resolve' }).click();
+  await expect(panel.getByText('All 2 from this round resolved')).toBeVisible();
+  await expect(panel.getByText('All resolved. Send it back for review when ready.')).toBeVisible();
+  await expect(bar).toHaveAttribute('aria-valuenow', '2');
+});
+
+test('with no send for review yet there is no round bar (CM-1)', async ({ page }) => {
+  await open(page, [ANA, BEN]);
+  await page.getByRole('button', { name: /^Open comments/ }).click();
+  await expect(page.getByRole('complementary', { name: 'Comments' }).getByRole('article')).toHaveCount(2);
+  await expect(page.getByRole('progressbar', { name: 'This round resolved' })).toHaveCount(0);
+});
+
+test('a quote stays marked, faint, on its words while its field is typed in (CM-4)', async ({ page }) => {
+  await open(page, [ANA]);
+  await expect(page.getByRole('button', { name: '1 open comment on row 1' })).toBeVisible();
+  const box = page.getByLabel('On screen, row 1');
+  const faint = page.locator('.screen .quotes mark');
+  await box.click();
+  await box.press('Home');
+  await expect(faint).toHaveText('sunlit leaf');
+  await box.pressSequentially('A very ');
+  await expect(faint).toHaveText('sunlit leaf');
+  // Typing inside the words stretches the mark over them.
+  await box.evaluate((el: HTMLTextAreaElement) => el.setSelectionRange(el.value.indexOf(' leaf'), el.value.indexOf(' leaf')));
+  await box.pressSequentially(' green');
+  await expect(faint).toHaveText('sunlit green leaf');
+  // The faint copy sits on the box's own words.
+  const [a, b] = await Promise.all([faint.boundingBox(), box.evaluate((el: HTMLTextAreaElement) => el.value)]);
+  expect(a!.width).toBeGreaterThan(0);
+  expect(b).toContain('sunlit green leaf');
+  await box.blur();
+  await expect(page.locator('.quotes')).toHaveCount(0);
+});
+
+test('a comment whose words come back before the cell is left stays open (CM-2)', async ({ page }) => {
+  await open(page, [ANA]);
+  await page.getByRole('button', { name: 'Open comments, 1 open' }).click();
+  const ana = page.getByRole('complementary', { name: 'Comments' }).getByRole('article', { name: 'Comment by Ana' });
+  const screen = page.getByLabel('On screen, row 1');
+  await screen.fill('Slow push-in on a leaf.');
+  await expect(ana).toContainText('Resolves when you leave this cell: sunlit leaf → leaf');
+  await screen.fill('Slow push-in on a sunlit leaf, closer.');
+  await expect(ana).not.toContainText('Resolves when you leave');
+  await screen.blur();
+  await expect.poll(() => readFile(page, SCRIPT)).toContain('sunlit leaf, closer');
+  await expect(ana.getByRole('button', { name: 'Resolve' })).toBeVisible();
+  expect((await readJsonFiles(page, COMMENTS)).map((f) => f.kind)).toEqual(['comment']);
+});
+
+test('words pasted from the script into a reply quote their row; Undo leaves the plain words (CM-7)', async ({ page }) => {
+  await open(page, [ANA]);
+  await page.getByRole('button', { name: 'Open comments, 1 open' }).click();
+  const ana = page.getByRole('complementary', { name: 'Comments' }).getByRole('article', { name: 'Comment by Ana' });
+  await ana.getByRole('button', { name: 'Reply' }).click();
+  const box = ana.getByLabel('Reply');
+  await box.click();
+  const paste = (text: string) => box.evaluate((el, text) => {
+    const data = new DataTransfer();
+    data.setData('text/plain', text);
+    el.dispatchEvent(new ClipboardEvent('paste', { clipboardData: data, bubbles: true, cancelable: true }));
+  }, text);
+  await paste('running a tiny factory');
+  await expect(box).toHaveText('running a tiny factory— Row 1 · Dialogue'); // live Markdown: the marks show on the caret's line only
+  await page.keyboard.press('Control+z');
+  await expect(box).toHaveText('running a tiny factory');
+  await page.keyboard.press('Control+y');
+  await box.press('End');
+  await page.keyboard.type('Too cute?');
+  await ana.getByRole('button', { name: 'Reply', exact: true }).last().click();
+  // Shown as a quote, its last line a button to the row.
+  await expect(ana.locator('.quote.words')).toHaveText('running a tiny factory');
+  await expect(ana.getByRole('button', { name: 'Row 1 · Dialogue' })).toBeVisible();
+  const reply = (await readJsonFiles(page, COMMENTS)).find((f) => f.kind === 'reply');
+  expect(reply.text).toContain(`> running a tiny factory\n> — [Row 1 · Dialogue](#row/${id(1)})\n`);
 });

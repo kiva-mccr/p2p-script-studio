@@ -399,16 +399,16 @@ test('Cover leaves the app\'s own words on buttons in a row, but covers file nam
   await page.getByRole('button', { name: 'Flag row 1' }).click();
   await startFeedback(page);
   await page.keyboard.press('u'); // opening ? closes the add menu (#263)
-  await row.getByRole('button', { name: '+ Add' }).click();
-  await page.getByRole('button', { name: 'Pick', exact: true }).click(); // U would type in the add menu's box
-  await expect(row.getByRole('button', { name: 'Choose a file…' })).toBeVisible();
+  await row.getByRole('button', { name: /^Add to row \d+'s files$/ }).click();
+  await page.getByRole('menuitem', { name: 'Describe what to find' }).click();
+  await page.getByRole('button', { name: 'Pick', exact: true }).click(); // U would type in the add box
+  await expect(row.getByLabel('Link or description')).toBeVisible();
   const clear = row.getByRole('button', { name: 'Clear', exact: true });
   await clear.click();
   const picture = page.getByRole('region', { name: 'Feedback' }).getByRole('img', { name: 'The part, outlined' });
   await expect(picture).toBeVisible();
-  const grey = await greyAt(picture, clear, [clear, row.getByRole('button', { name: 'Choose a file…' }),
-    row.getByRole('button', { name: 'Reuse a file…' }), row.locator('.flag-note .by'), row.locator('.chip [data-hide]').first()]);
-  expect(grey).toEqual([false, false, false, true, true]); // Clear, Choose a file…, Reuse a file…, Sam, a file's name
+  const grey = await greyAt(picture, clear, [clear, row.locator('.drop-hint'), row.locator('.flag-note .by'), row.locator('.chip [data-hide]').first()]);
+  expect(grey).toEqual([false, false, true, true]); // Clear, the add box's hint, Sam, a file's name
 });
 
 test('Cover leaves "commented" on a comment card, but covers who wrote it (issue #257)', async ({ page }) => {
@@ -620,4 +620,83 @@ test('a click on the picture rings the spot, a drag draws, and the copied pictur
   await panel.getByRole('button', { name: 'Clear' }).click();
   await expect(marks.locator('circle, path')).toHaveCount(0);
   await expect(panel.getByRole('button', { name: 'Undo' })).toHaveCount(0);
+});
+
+// Comments by Ben on each row, enough that the side panel scrolls (issue #779).
+function manyComments(n: number): Record<string, string> {
+  const ids = [...example.matchAll(/## \d+ <!-- id: (\w+) -->/g)].map((m) => m[1]);
+  const files: Record<string, string> = { 'Episode 03/script.md': example };
+  for (let i = 0; i < n; i++) {
+    const id = `ben000${String(i).padStart(2, '0')}`;
+    const at = `2026-11-10T09:${String(i).padStart(2, '0')}:00Z`;
+    files[`Episode 03/.studio/comments/${at.replace(/[-:]/g, '')}_${id}.json`] = JSON.stringify({ v: 1, id, kind: 'comment', who: 'Benedict', when: at, row: ids[i % ids.length], field: 'dialogue', quote: '', text: `Comment number ${i}.` });
+  }
+  return files;
+}
+
+// How alike two pictures are: both made 24 × 48 grey squares, the mean gap between them (0 the same).
+const gap = (page: Page, a: string, b: string) => page.evaluate(async ([a, b]) => {
+  const grey = async (src: string) => {
+    const img = new Image();
+    img.src = src;
+    await img.decode();
+    const c = document.createElement('canvas');
+    c.width = 24;
+    c.height = 48;
+    const g = c.getContext('2d')!;
+    g.drawImage(img, 0, 0, 24, 48);
+    const d = g.getImageData(0, 0, 24, 48).data;
+    return Array.from({ length: 24 * 48 }, (_, i) => (d[i * 4] + d[i * 4 + 1] + d[i * 4 + 2]) / 3);
+  };
+  const [x, y] = await Promise.all([grey(a), grey(b)]);
+  return x.reduce((s, v, i) => s + Math.abs(v - y[i]), 0) / x.length;
+}, [a, b]);
+
+test('a scrolled side panel is pictured where it was scrolled to, not at its top (issue #779)', async ({ page }) => {
+  await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
+  await setUp(page, '#/Episode%2003', manyComments(16));
+  await page.getByRole('button', { name: /^Open comments/ }).first().click();
+  const body = page.locator('aside.panel > .body');
+  await expect(body.getByRole('article')).toHaveCount(16);
+  const shot = async () => 'data:image/png;base64,' + (await body.screenshot()).toString('base64');
+  const top = await shot();
+  await body.evaluate((b) => (b.scrollTop = b.scrollHeight));
+  const bottom = await shot();
+  await startFeedback(page);
+  const box = (await body.boundingBox())!;
+  await page.mouse.click(box.x + 4, box.y + box.height - 4);
+  const panel = page.getByRole('region', { name: 'Feedback' });
+  await panel.getByLabel("Cover the script's words and names").uncheck();
+  const picture = panel.getByRole('img', { name: 'The part, outlined' });
+  await expect(picture).toBeVisible();
+  const src = (await picture.getAttribute('src'))!;
+  const pic = await page.evaluate(async (s) => {
+    const b = await (await fetch(s)).blob();
+    return await new Promise<string>((r) => { const f = new FileReader(); f.onload = () => r(f.result as string); f.readAsDataURL(b); });
+  }, src);
+  expect(await gap(page, pic, bottom)).toBeLessThan(await gap(page, pic, top));
+});
+
+test('a picture that comes out blank is drawn again, then given up on (issue #779)', async ({ page }) => {
+  // The browser's drawing of the page's copy is skipped, as Edge's once was: the first time only, then every time.
+  await page.addInitScript(() => {
+    const draw = CanvasRenderingContext2D.prototype.drawImage;
+    (window as unknown as { skips: number }).skips = 1;
+    CanvasRenderingContext2D.prototype.drawImage = function (this: CanvasRenderingContext2D, ...a: unknown[]) {
+      const w = window as unknown as { skips: number };
+      if (a[0] instanceof HTMLImageElement && a[0].src.startsWith('data:image/svg+xml') && w.skips > 0) return void w.skips--;
+      return (draw as (...a: unknown[]) => void).apply(this, a);
+    } as typeof draw;
+  });
+  await openScript(page);
+  await startFeedback(page);
+  await page.getByLabel('Dialogue, row 1').click();
+  const panel = page.getByRole('region', { name: 'Feedback' });
+  await expect(panel.getByRole('img', { name: 'The part, outlined' })).toBeVisible();
+  await expect(panel.getByText("The picture couldn't be made.")).toHaveCount(0);
+
+  await page.evaluate(() => ((window as unknown as { skips: number }).skips = 99));
+  await panel.getByRole('button', { name: 'Pick again' }).click();
+  await page.getByLabel('Dialogue, row 2').click();
+  await expect(panel.getByText("The picture couldn't be made.")).toBeVisible();
 });

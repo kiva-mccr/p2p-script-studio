@@ -91,3 +91,5 @@ deleting, keys, the flag bar, find, quotes marked, removed rows, the word count 
   off its own with Undo. The logic is lib/carry.ts; Write only wires it. ↑ ↓ and Alt+↑ / Alt+↓ are unchanged.
 - KP-27: `stopTake` acts once per recording (a second Stop click does nothing), calls `voice.willStop()` before
   reading the old take for Undo, and makes no Undo when `stop` says the take was dropped (lib/voice.md).
+- KP-43: `newTake` gets the new take from `stop`/`useFile` as written (still in memory) and offers its Undo at once.
+  It used to read the take back after the row showed it, so a quick Ctrl+Z (a person's, or a test's) found no Undo.

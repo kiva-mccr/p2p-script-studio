@@ -1,7 +1,7 @@
 # `src/screens/TimelineTracks.svelte`
 
 The open drawer's tracks (RL-3, out of `Timeline.svelte`): the ruler, the sections, the blocks with their pictures,
-the playhead's line and dot, the voice-over, the strip under them with ◀ ▶ (`TimelineStrip.svelte`), the docked
+the playhead's line and dot with the Now badge beside it (NowBadge.svelte), the voice-over, the strip under them with ◀ ▶ (`TimelineStrip.svelte`), the docked
 preview beside them (the Timeline's `docked` snippet) and the picked block's panel (`TimelinePanel.svelte`).
 
 - **Used by:** `screens/Timeline.svelte`, only while the drawer is open. **Tests:** `tests/e2e/timeline.spec.ts`,
@@ -9,6 +9,16 @@ preview beside them (the Timeline's `docked` snippet) and the picked block's pan
 - **Tour:** none.
 
 ## Rules and pitfalls
+
+- Several files for the clips on top at once (AS-32, Choose a file… or Reuse a file…): all at the playhead, each in
+  the first small corner no clip on top of the row plays in then (`spotOf`, lib/addas.ts `spotOnTop`), a notice when
+  none is; one file keeps the bottom right, medium. Reuse a file's links are left out (it lists them; a link can't be on top).
+
+- Steady drawer (Kiva's pick, 2026-12-16): with nothing picked, a hint ("Click a row or a clip on top to change it
+  here.") holds the panel's place, and that place (`.panelroom`) keeps the tallest any panel has been while the drawer
+  is open (`tallest`; `.panelbox` is its own block so a panel's margins count): a panel going or a shorter one coming
+  never shrinks what the body scrolls over, so a body scrolled down to a panel doesn't spring back. `lift` (the open
+  clips on top's room) is bound up to Timeline.svelte, which grows the drawer by it.
 
 - It is made again on every unfold: anything that must outlast folding (zoom, the view box, the follow, the
   pictures, the waveforms, the playhead) is the Timeline's and comes in as props. Keep it that way.
@@ -59,4 +69,5 @@ preview beside them (the Timeline's `docked` snippet) and the picked block's pan
   The `row-length` helper (`penned`) puts a pencil in the length's place under the pointer.
 - KP-36: a take's waveform is drawn from its width on screen (`voWidth`, `bind:clientWidth` on `.vo`) through
   `evenBars`, so every take's bars are spaced alike at any zoom; `waves` holds peaks, not paths.
-- AS-22: the inset lane (`InsetLane.svelte`) sits under the voice lane, in Review only when there are inset clips. A picked inset (`insetPicked`) and a picked block (`selected`) clear each other; the inset's panel (`InsetPanel.svelte`) shows in the block panel's place. Every inset change goes through `onFiles(id, files, line)`, one call per row it touches. Reuse a file (Kiva, 2026-12-14) opens `SharedFiles` with `one`, only where Write passes `root`: the file's line goes through the same `putInset` as a chosen file.
+- AS-22, AS-26: the inset clips lie on the Pictures track: `InsetStack.svelte` wraps the blocks lane and opens upward into a line per place (`stackOpen` hides a tile's hover text meanwhile); under the voice lane a slim Inset line holds only Add (`InsetAdd.svelte`), not in Review. A picked inset (`insetPicked`) and a picked block (`selected`) clear each other; the inset's panel (`InsetPanel.svelte`) shows in the block panel's place. Every inset change goes through `onFiles(id, files, line)`, one call per row it touches. Reuse a file (Kiva, 2026-12-14) opens `SharedFiles` with `one`, only where Write passes `root`: the file's line goes through the same `putInset` as a chosen file.
+- Step 7 (AS-30d): `insetPicked`, and the collage place picked and lit (`place`, `lit`, TimelinePanel's), are bound up to Timeline.svelte, where a click on the big preview's boxes picks them (lib/grabs.ts).

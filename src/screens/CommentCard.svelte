@@ -27,6 +27,9 @@
     me,
     where,
     gone,
+    leaving = null,
+    quote,
+    onRow,
     active,
     recent = false,
     undoResolve = false,
@@ -44,6 +47,13 @@
     me: string; // this person's name: Edit and Delete show on what they wrote
     where: string; // "row 3", or "row 3, Dialogue"
     gone: boolean; // its quote is no longer in the row
+    // Its words typed over in the cell still being typed in (CM-2): faded, with the old and new words it will be
+    // resolved with when the cell is left.
+    leaving?: [string, string] | null;
+    // Words pasted from the script go into a reply as a quote of their row (CM-7, lib/replyquote.ts), and a quote's
+    // row button takes Write there (`onRow`).
+    quote?: (text: string) => string | null;
+    onRow?: (row: string) => void;
     active: boolean; // the one being read: its quote is marked darker
     recent?: boolean; // decided, resolved or put on hold here just now: kept in place with Undo
     undoResolve?: boolean; // Resolve keeps it in place with Undo (Write, RV-13) instead of moving it to Resolved (Review)
@@ -197,13 +207,15 @@
   <p class="card deleted" data-id={t.comment.id}>{suggestion ? 'Suggestion' : 'Comment'} deleted. <button disabled={!!busy} class:busy={busy === `undelete ${t.comment.id}`} class="link inline" onclick={() => restore(t.comment)}>{@render act(`undelete ${t.comment.id}`, 'Undo', 'Undoing…')}</button></p>
 {:else}
 <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_noninteractive_element_interactions -->
-<article class="card" data-id={t.comment.id} class:active class:done={t.resolved} class:held={t.held && !recent} aria-label="{suggestion ? 'Suggestion' : 'Comment'} by {t.comment.who}"
+<article class="card" data-id={t.comment.id} class:active class:done={t.resolved} class:held={t.held && !recent} class:leaving={!!leaving} aria-label="{suggestion ? 'Suggestion' : 'Comment'} by {t.comment.who}"
   onclick={onActivate} {@attach acts(cardActs)}>
   <div class="who"><span><PersonDot name={t.comment.who} /> <strong data-hide>{t.comment.who}</strong> <span>{suggestion ? 'suggested' : 'commented'} · {where}</span></span><span class="corner">{#if lesson}{@render mark(lesson)}{/if}{@render time(t.comment)}</span></div>
   <!-- It came into this branch with a join (HI-4d): the branch it was made in. -->
   {#if t.comment.from}<span class="from">from <span data-hide>{t.comment.from}</span></span>{/if}
   {#if t.back}<p class="back-tag">Back from hold · put on hold by <span data-hide>{t.back}</span></p>{/if}
-  {#if gone && !t.decision && !t.gone}<p class="quiet">On text that has since changed: “<span data-hide>{t.comment.quote}</span>”</p>{/if}
+  {#if leaving}
+    <p class="was leaving-note"><span class="was-head">Resolves when you leave this cell:</span> <s data-hide>{leaving[0]}</s>{#if leaving[1]}{' → '}<span data-hide>{leaving[1]}</span>{/if}</p>
+  {:else if gone && !t.decision && !t.gone}<p class="quiet">On text that has since changed: “<span data-hide>{t.comment.quote}</span>”</p>{/if}
   {#if editing === t.comment.id}
     {#if t.comment.quote}<blockquote data-hide>{t.comment.quote}</blockquote>{/if}
     {@render editor(t.comment, suggestion ? 'Replace with' : 'Edit comment')}
@@ -215,7 +227,7 @@
       </button>
     {/if}
   {:else}
-    {#if t.comment.text}<div class="text" data-hide><NoteText text={t.comment.text} /></div>{/if}
+    {#if t.comment.text}<div class="text" data-hide><NoteText text={t.comment.text} onrow={onRow} /></div>{/if}
     {#if t.comment.files?.length}<Attached {dir} files={t.comment.files} use={using(t.comment)} />{/if}
   {/if}
   {#if t.resolved && t.gone}
@@ -231,7 +243,7 @@
     {:else}
       <div class="reply">
         <div class="who"><span><PersonDot name={r.who} size="s" /> <strong data-hide>{r.who}</strong></span><span class="when">{@render time(r)}{#if mine(r) && editing !== r.id}<button class="link inline" onclick={() => startEdit(r)}>Edit</button><button disabled={!!busy} class:busy={busy === `delete ${r.id}`} class="link inline" onclick={() => remove(r)}>{@render act(`delete ${r.id}`, 'Delete', 'Deleting…')}</button>{/if}</span></div>
-        {#if editing === r.id}{@render editor(r, 'Edit reply')}{:else}{#if r.text}<div class="text" data-hide><NoteText text={r.text} /></div>{/if}{#if r.files?.length}<Attached {dir} files={r.files} use={using(r)} />{/if}{/if}
+        {#if editing === r.id}{@render editor(r, 'Edit reply')}{:else}{#if r.text}<div class="text" data-hide><NoteText text={r.text} onrow={onRow} /></div>{/if}{#if r.files?.length}<Attached {dir} files={r.files} use={using(r)} />{/if}{/if}
       </div>
     {/if}
   {/each}
@@ -243,7 +255,7 @@
         <button disabled={!!busy} class:busy={busy === 'reply'} class="primary small" type="submit">{@render act('reply', 'Reply', 'Sending…')}</button>
         <button class="link" type="button" onclick={() => (replying = false)}>Cancel</button>
       {/snippet}
-      <AttachBox {dir} bind:files={replyFiles} actions={buttons}><MarkdownBox bind:value={reply} label="Reply" lines={2} /></AttachBox>
+      <AttachBox {dir} bind:files={replyFiles} actions={buttons}><MarkdownBox bind:value={reply} label="Reply" lines={2} onpaste={quote} /></AttachBox>
     </form>
   {:else}
     {#if t.held && !recent}<p class="quiet">On hold · <span data-hide>{t.held.who}</span>, {ago(Date.parse(t.held.when))}</p>{/if}
@@ -315,7 +327,7 @@
         <textarea {@attach glide} bind:value={edit} oninput={() => (editMissing = '')} onkeydown={(e) => e.key === 'Escape' && (editing = '')}
           aria-label={name} rows="3" autofocus></textarea>
       {:else}
-        <MarkdownBox bind:value={edit} oninput={() => (editMissing = '')} onescape={() => (editing = '')} label={name} lines={n.kind === 'reply' ? 2 : 3} autofocus />
+        <MarkdownBox bind:value={edit} oninput={() => (editMissing = '')} onescape={() => (editing = '')} label={name} lines={n.kind === 'reply' ? 2 : 3} autofocus onpaste={quote} />
       {/if}
       {#if editMissing}<Notice small>{editMissing}</Notice>{/if}
     {/snippet}
@@ -338,6 +350,8 @@
   /* The one being read (RV-20): a blue outline and tint that stand out, not just a pale border. */
   .card.active { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent), 0 0 0 5px var(--accent-tint-strong); background: var(--accent-tint); }
   .card.done { background: var(--surface); }
+  /* Its words typed over (CM-2, pick B): faded in place, all but what it will be resolved with. */
+  .card.leaving > :not(.leaving-note) { opacity: 0.45; transition: opacity 0.3s; }
   .card.held { border-style: dashed; border-color: var(--line-strong); background: var(--surface); }
   .back-tag { align-self: flex-start; margin: 0; padding: 2px 8px; border-radius: var(--radius-xl); background: var(--flag-tint); font-size: var(--text-s); color: var(--warn-ink); }
   .who { display: flex; justify-content: space-between; gap: 8px; font-size: var(--text-m); color: var(--muted); }

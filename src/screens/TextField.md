@@ -11,8 +11,8 @@ Backspace just after a mark takes it off, and numbered lists renumber after ever
 With `equations` (Write's Dialogue and On screen, EQ-1) a strip shows under the box while it is typed in
 (`EquationStrip.svelte`): the equation the caret is in, in MathLive's field or as a live preview, or ∑ Equation.
 
-- **Used by:** `WriteRow.svelte`, `Planning.svelte`, `HelperEquations.svelte`. Uses `lib/caret.ts`, `lib/spell.svelte.ts`, `screens/SpellMenu.svelte`. **Tests:** `tests/e2e/format.spec.ts`, `tests/e2e/editor.spec.ts`,
-  `tests/e2e/lists.spec.ts`, `tests/e2e/spell.spec.ts`.
+- **Used by:** `WriteRow.svelte`, `Planning.svelte`, `HelperEquations.svelte`. Uses `lib/caret.ts`, `lib/quotefollow.ts`, `lib/spell.svelte.ts`, `screens/SpellMenu.svelte`. **Tests:** `tests/e2e/format.spec.ts`, `tests/e2e/editor.spec.ts`,
+  `tests/e2e/lists.spec.ts`, `tests/e2e/spell.spec.ts`, `tests/e2e/comments.spec.ts` (CM-4).
 - **Tour:** none.
 
 ## Rules and pitfalls
@@ -56,3 +56,6 @@ With `equations` (Write's Dialogue and On screen, EQ-1) a strip shows under the 
   is still where it was. `spellcheck="false"` only once ours has answered (`spell.ready`).
 - A new equation from ∑ Equation goes after any selected words (never over them), gets a space before it when stuck
   to a word, and is its own Ctrl+Z step (`apart`). What MathLive gives back goes through `noDollars`.
+- `quotes` (CM-4, Write): the open comments' quoted words. While the box is typed in the full highlight is hidden with
+  the formatted text, so `.quotes` draws them faint over the box (like `.squiggles`), found on focus and moved with
+  every change of `value` (`lib/quotefollow.ts`), whatever made it.

@@ -10,6 +10,10 @@ the script is a draft again: the sender's, then the other reviewers' (#248), for
 
 ## Rules and pitfalls
 
+- The round bar (CM-1, lib/roundprogress.md) sits at the top while the script has been sent for review at least once
+  and a comment has been made since (`since`, the Editor's `roundFrom`). It counts from `all`, so a card resolved a
+  moment ago counts at once though it stays in place with Undo.
+
 - `active` is bound to the Editor (`talking`): a bubble or a quote in Write sets it and bumps `goTo`, and this
   scrolls that card into view and flashes it (`flash` in `lib/quotehit.ts`, yellow since RV-29). `lit` (from the
   Editor) are all the cards on a clicked quote's words, lit with `active`; picking a card here clears it. The scroll follows `goTo`, not `active`, so asking for the card that is
@@ -29,3 +33,6 @@ the script is a draft again: the sender's, then the other reviewers' (#248), for
 - Only the cards near the panel's view are drawn (AR-1b, `lib/cardwindow.md`), as in Review: a far card is an empty
   box in its slot (`[data-card]`), and `cardOf(id)` draws it before the scroll and the flash.
 - `ready` false (the Editor hasn't read the comments yet): "Reading comments…" in place of "No open comments." (AP-75).
+- A card whose words are typed over in the cell still being typed in (CM-2, lib/typingcell.md) stays in the open
+  list, faded, with "Resolves when you leave this cell: old → new" (`leaving`), worked out from the cell's text when
+  typing started and now, as the resolve will be.

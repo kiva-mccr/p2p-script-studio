@@ -384,6 +384,18 @@ test('an open branch is renamed in place on the timeline: Enter keeps, Esc puts 
   await expect(page.getByRole('banner')).toContainText('Short one');
 });
 
+test("a branch's person sits right after its name, with the hidden pencil and bin after them (#791)", async ({ page }) => {
+  await setUp(page, '#/Episode%2003', withBranch());
+  await page.getByRole('button', { name: 'History', exact: true }).click();
+  const timeline = page.getByRole('region', { name: 'Timeline' });
+  const name = await timeline.getByRole('button', { name: 'Work in Shorter cut' }).boundingBox();
+  const who = await timeline.locator('.name').filter({ hasText: 'Shorter cut' }).getByText('Sam', { exact: true }).boundingBox();
+  // Only " · " between them: the hidden pencil once left about 22 px more.
+  expect(who!.x - (name!.x + name!.width)).toBeLessThan(16);
+  const pen = await timeline.getByRole('button', { name: 'Rename Shorter cut' }).boundingBox();
+  expect(pen!.x).toBeGreaterThan(who!.x + who!.width - 1);
+});
+
 test('a closed branch has no pencil (HI-4)', async ({ page }) => {
   const closed = JSON.stringify({ v: 1, id: 'cut00001', name: 'Shorter cut', who: 'Sam', when: '2026-11-01T00:02:00.000Z', from: 'aaaaaaa1', closed: '2026-11-01T00:09:00.000Z' });
   await setUp(page, '#/Episode%2003', withBranch({ [`${BRANCHES}/20261101T000900000Z_cut00001.json`]: closed }));

@@ -17,16 +17,22 @@
   import type { Row } from '../lib/script';
   import { sense } from '../lib/sense';
   import { clock } from '../lib/time';
-  import { changeChoices, changeInset, readChoices, clipBars, clipEnds, dropInset, editedClip, insetEdit, isVideo, withInsetEdit, paceWarning, placeInset, secs, type Clip, type InsetChange, type InsetClip, type Lane, type Pacing, type TimeBlock } from '../lib/timeline';
+  import { changeChoices, readChoices, clipBars, clipEnds, editedClip, insetEdit, isVideo, paceWarning, secs, type Clip, type Inset, type InsetClip, type Lane, type Pacing, type TimeBlock } from '../lib/timeline';
+  import { changeInset, dropInset, placeInset, withInsetEdit, type InsetChange } from '../lib/insetedit';
   import { addAsset, assetFile } from '../lib/folder';
   import EditClip from './EditClip.svelte';
-  import type { ClipEdit } from '../lib/clipedit';
+  import { NO_EDIT, type ClipEdit } from '../lib/clipedit';
   import { problem } from '../lib/problems';
   import { usable } from '../lib/usable';
   import { markTimelineOnly } from '../lib/script';
   import { shownFiles } from '../lib/shown';
-  import InsetLane from './InsetLane.svelte';
+  import InsetStack from './InsetStack.svelte';
+  import NowBadge from './NowBadge.svelte';
+  import { showingAt, type Outline } from '../lib/insetstack';
+  import InsetAdd from './InsetAdd.svelte';
   import InsetPanel from './InsetPanel.svelte';
+  import type { Swapping, SwapTo, Way } from '../lib/swap';
+  import { spotOnTop } from '../lib/addas';
   import type { TracksScroll } from '../lib/timelinescroll.svelte';
   import { kept } from '../lib/videokeep.svelte';
   import { autoLength, lastsOf, type VoiceOver } from '../lib/voice.svelte';
@@ -35,6 +41,8 @@
   import ClipEnd from './ClipEnd.svelte';
   import SharedFiles from './SharedFiles.svelte';
   import TimelinePanel from './TimelinePanel.svelte';
+  import { snapPoints } from '../lib/snaps';
+  import type { Offer } from '../lib/undo.svelte';
   import TimelineStrip from './TimelineStrip.svelte';
   import { wheelZoom } from '../lib/wheelzoom';
   import { helpers } from '../lib/helpers.svelte';
@@ -45,13 +53,14 @@
   // the Timeline's) and the picked block's panel. The Timeline keeps what must outlive folding (zoom, the scroll, the
   // pictures and waveforms) and passes it in. `fit` sets the zoom the first time the tracks show (issue #243); the wheel zooms through `zoomBy` (lib/wheelzoom.md).
   let { insets, laid, byId, numbers, span, widen, zoom, zoomBy, fit, small, waves, dir, root, here, voice, player, canPlay, upright, head, scroll, docked,
-    selected = $bindable(), pacing = $bindable(), readOnly, onTimeline, onFiles, onRemoveAfter, onShow, onComment, onStill, onPlayFrom, onNotice }: {
+    selected = $bindable(), lift = $bindable(0), pacing = $bindable(), pointed = $bindable(null), pickedLine = $bindable(''), insetPicked = $bindable(''), place = $bindable(0), lit = $bindable(-1), layers, onLayers, readOnly, onTimeline, onFiles, onRemoveAfter, onShow, onComment, onStill, onPlayFrom, onNotice, onUndo, swapsFor = () => [], onSwap = () => {} }: {
     insets: InsetClip[]; laid: { blocks: TimeBlock[]; lanes: Lane[] }; byId: Map<string, Row>; numbers: Map<string, number>; span: number; widen: number; zoom: number; zoomBy: (f: number) => boolean;
     fit: (node: HTMLElement) => { destroy: () => void } | void; small: Record<string, string>; waves: Record<string, number[]>; dir: FileSystemDirectoryHandle; root?: FileSystemDirectoryHandle; here: string;
     voice: VoiceOver; player: Player; canPlay: boolean; upright: boolean; head: Playhead; scroll: TracksScroll; docked: Snippet;
-    selected: string; pacing: { id: string; seconds: number } | null; readOnly: boolean; onTimeline: (id: string, line: string) => void; onFiles: (id: string, files: string[], line?: string) => void;
+    selected: string; lift?: number; pacing: { id: string; seconds: number } | null; pointed?: Outline | null; pickedLine?: string; insetPicked?: string; place?: number; lit?: number; layers: string[]; onLayers: (keys: string[]) => void; readOnly: boolean; onTimeline: (id: string, line: string) => void; onFiles: (id: string, files: string[], line?: string) => void;
     onRemoveAfter: (id: string) => void; onShow?: (id: string) => void; onComment?: (row: string) => void; onStill: (seconds: number) => void;
-    onPlayFrom: (id: string) => void; onNotice: (message: string) => void;
+    onPlayFrom: (id: string) => void; onNotice: (message: string) => void; onUndo?: (offer: Offer) => void;
+    swapsFor?: (id: string, who: Swapping) => Way[]; onSwap?: (id: string, who: Swapping, to: SwapTo) => void; // a clip's Use as (lib/swap.ts)
   } = $props();
 
   const pct = (seconds: number) => (span ? (seconds / span) * 100 : 0);
@@ -79,9 +88,14 @@
 
   const block = $derived(laid.blocks.find((b) => b.id === selected));
 
-  // AS-22: the inset track. A picked clip (`<row id>/<n>`) shows its panel in place of a block's; each change is its
+  // AS-22: the inset track. A picked clip (`<row id>/<n>`, `insetPicked`, bound with Timeline.svelte for the big preview) shows its panel in place of a block's; each change is its
   // row's Files and Timeline line together (two rows when a clip moves to another).
-  let insetPicked = $state('');
+  let slotH = $state(0), tallest = $state(0); // the panel's height now, and the most it has been while the drawer is open
+  $effect(() => { if (slotH > tallest) tallest = slotH; });
+  let stackOpen = $state(false); // the stack of clips on top is open: no tile's hover text over its lines
+  // The Now badge (AS-29c): on the ruler beside the playhead's dot, while the stack is closed (NowBadge.md).
+  let stackBox = $state<InsetStack>();
+  const nowClips = $derived(head.now && !stackOpen ? showingAt(insets, head.headTime, layers) : []);
   const pickedInset = $derived(insets.find((c) => `${c.id}/${c.n}` === insetPicked));
   $effect(() => { if (selected) insetPicked = ''; });
   $effect(() => { if (insetPicked) selected = ''; });
@@ -89,8 +103,10 @@
   const insetRow = (c: InsetClip) => byId.get(c.id);
   // Never past the script's end, where it would show for no time and leave no bar to pick.
   const ending = $derived(laid.blocks.reduce((t, b) => Math.max(t, b.start + b.seconds), 0));
-  function moveInset(c: InsetClip, start: number) {
-    const changes = placeInset(laid.blocks, byId, c, Math.min(start, Math.max(0, ending - 0.5)));
+  // `change`: what else changes with it (AS-29): its place (dragged onto another line), or its length (its left end
+  // trimmed, so its start moves and its end stays).
+  function moveInset(c: InsetClip, start: number, change: Partial<Inset> = {}) {
+    const changes = placeInset(laid.blocks, byId, { ...c, ...change }, Math.min(start, Math.max(0, ending - 0.5)));
     if (!changes.length) return onNotice('That row already shows this file as one of its pictures.');
     apply(changes);
     const to = changes.at(-1);
@@ -98,11 +114,25 @@
   }
   function trimInset(c: InsetClip, seconds: number) {
     const row = insetRow(c);
-    if (row) onTimeline(c.id, changeInset(row, c.n, { ...c, for: seconds || null })); // 0: back to its own length
+    // 0: back to its own length. A trim sets its length by hand, so it no longer `stops` at its row's end (AS-27).
+    if (row) onTimeline(c.id, changeInset(row, c.n, { ...c, for: seconds || null, stops: false }));
   }
   function setInset(c: InsetClip, change: Partial<InsetClip>) {
     const row = insetRow(c);
     if (row) onTimeline(c.id, changeInset(row, c.n, { ...c, ...change }));
+  }
+  // Step 4: Speed (its own length at a speed), Length (exactly this long: a video fitted to it, `fit row`) or Fit its
+  // turn (`fit turn`), written on its Files line and its Timeline part together, one Undo step.
+  function timeInset(c: InsetClip, t: { by: 'speed'; speed: number } | { by: 'length'; seconds: number } | { by: 'fit' }) {
+    const row = insetRow(c);
+    if (!row) return;
+    const edit: ClipEdit = { ...(insetEdit(row, c.path) ?? NO_EDIT) };
+    delete edit.fit;
+    delete edit.fitTurn;
+    if (t.by === 'speed') edit.speed = t.speed;
+    else if (c.video || t.by === 'fit') { edit.fit = true; if (t.by === 'fit') edit.fitTurn = true; }
+    const line = changeInset(row, c.n, { ...c, for: t.by === 'length' ? t.seconds : null });
+    onFiles(c.id, withInsetEdit(row, c.path, edit), line);
   }
   function dropIt(c: InsetClip) {
     const row = insetRow(c);
@@ -110,30 +140,29 @@
     insetPicked = '';
   }
   // A file chosen for the inset track: copied into the script's folder (a phone's HEIC as a JPEG), then placed where
-  // the playhead is, on the row under it.
-  async function addInset(picked: File) {
+  // the playhead is, on the row under it; or (AS-29) dropped on the clips on top: where it was let go, in that line's place.
+  async function addInset(picked: File, at?: number, place?: InsetPlace | null) {
     try {
       const { file, said } = await usable(picked);
       if (said) onNotice(said);
-      putInset(await addAsset(dir, file));
+      putInset(await addAsset(dir, file), at, place ?? undefined);
     } catch (e) {
       onNotice(problem("The file couldn't be copied into the script's folder.", 'adding a clip to the inset track', e));
     }
   }
   // A Files line (a new file, or one from Reuse a file: Kiva, 2026-12-14) put on the inset track at the playhead.
-  function putInset(added: string) {
+  type InsetPlace = Pick<Inset, 'corner' | 'size' | 'box'>;
+  function putInset(added: string, at = head.now ? head.headTime : 0, place: InsetPlace = { corner: 'bottom right', size: 'medium' }) {
     const line = markTimelineOnly(added);
     const path = shownFiles([line])[0].ref.target;
-    const changes = placeInset(laid.blocks, byId, { path, from: 0, for: null, corner: 'bottom right', size: 'medium', id: '', n: -1 }, head.now ? head.headTime : 0, line);
+    const changes = placeInset(laid.blocks, byId, { path, from: 0, for: null, ...place, id: '', n: -1 }, Math.min(at, Math.max(0, ending - 0.5)), line);
     if (!changes.length) onNotice('That row already shows this file as one of its pictures.');
     apply(changes);
   }
-  // Snapping (Kiva's pick A, 2026-12-14): row starts, where a clip running on ends, the script's end and the playhead;
-  // InsetLane adds the other insets' starts and ends.
-  const snaps = $derived([
-    ...laid.blocks.flatMap((b) => (b.covered ? [b.start, b.start + b.covered.seconds] : [b.start])),
-    ending, ...(head.now ? [head.headTime] : []),
-  ]);
+  // One snapping rule (step 5, lib/snaps.ts): rows' edges, cut markers, where a clip running on ends, the playhead;
+  // InsetStack adds the other clips on top's starts and ends, and a row's length and a cut at a time snap to them too.
+  const snaps = $derived(snapPoints(laid.blocks, ending, head.now ? head.headTime : null));
+  const allSnaps = $derived([...snaps, ...insets.flatMap((x) => [x.start, x.start + x.seconds])]);
   // Edit… on the inset panel (Kiva, 2026-12-14): the clip's own Edit window (cut, speed, crop), written on its Files line.
   let editingInset = $state<{ clip: InsetClip; url: string } | null>(null);
   async function editInset(c: InsetClip) {
@@ -151,9 +180,12 @@
     const row = insetRow(c);
     if (row) onFiles(c.id, withInsetEdit(row, c.path, edit));
   }
-  // Reuse a file (SharedFiles, `one`: a single file, never a link): this script's files as they are, another's copied in.
+  // Reuse a file (SharedFiles): this script's files as they are, another's copied in; several at once (AS-32).
   let reusing = $state(false);
-  const reusedInset = (added: { line: string }[]) => added[0] && putInset(added[0].line);
+  // Several at once (AS-32, lib/addas.md `spotOnTop`): at the playhead, each in the first free small corner, a link left out.
+  const spotOf = (n: number) => (n > 1 ? spotOnTop(laid.blocks, byId, head.now ? head.headTime : 0, onNotice) : undefined);
+  const reusedInset = (added: { line: string }[]) => added.filter((a) => shownFiles([a.line])[0]?.ref.kind === 'path').forEach((a, _, all) => putInset(a.line, undefined, spotOf(all.length)));
+  const addInsets = async (files: File[]) => { for (const f of files) await addInset(f, undefined, spotOf(files.length)); };
   // Each take's width on screen, so its waveform gets one bar every few pixels at any zoom (lib/waveform.ts evenBars).
   let voWidth = $state<Record<string, number>>({});
 
@@ -242,6 +274,8 @@
                 onclick={() => lane.first && onShow?.(lane.first)}><span class="name">{#if lane.title}<span data-hide>{lane.title}</span>{:else}Untitled section{/if} <span class="len">· {clock(lane.seconds)}</span></span></button>
             {/each}
           </div>
+          <!-- AS-26: the inset clips lie on the Pictures track and open upward into a line for each place (InsetStack.svelte). -->
+          <InsetStack {insets} {layers} {onLayers} {pct} {pxPer} {small} {readOnly} {snaps} end={ending} bind:this={stackBox} bind:picked={insetPicked} bind:open={stackOpen} bind:lift bind:pointed bind:pickedLine onPlace={moveInset} onTrim={trimInset} onDropFile={addInset} onDrop={dropIt} onAdd={addInsets} onReuse={() => (reusing = !!root)} onShow={(c) => onShow?.(c.id)} waysOf={(c) => swapsFor(c.id, { top: c.n })} onSwap={(c, to) => onSwap(c.id, { top: c.n }, to)}>
           <div class="lane blocks">
             {#each laid.blocks as b (b.id)}
               {@const row = b.kind === 'row' ? byId.get(b.id) : undefined}
@@ -274,7 +308,7 @@
                 {:else}
                   <span class="ph-in">Placeholder · {secs(b.seconds)}<small data-hide>{b.label}</small></span>
                 {/if}
-                {#if tipFor === b.id}<span class="tip" class:end={tipEnd} aria-hidden="true" data-hide>{tip(b)}</span>{/if}
+                {#if tipFor === b.id && !stackOpen}<span class="tip" class:end={tipEnd} aria-hidden="true" data-hide>{tip(b)}</span>{/if}
               </button>
             {/each}
             <!-- SB-21: a row's clip longer than the row, as a bar on its own tile (and a tail over what follows). -->
@@ -283,10 +317,12 @@
             {/each}
             {#each ends as end (end.id + end.from)}<ClipEnd {end} {pct} number={numbers.get(end.id)} />{/each}
           </div>
+          </InsetStack>
           {#if head.now}
-            <span class="head" aria-hidden="true" style:left="{pct(head.headTime)}%"></span>
+            <span class="head" class:over={stackOpen} aria-hidden="true" style:left="{pct(head.headTime)}%"></span>
             <button class="grip" class:held={head.drag !== null} style:left="{pct(head.headTime)}%" aria-label="Playhead at {clock(head.headTime)}: drag to play from somewhere else"
               title="Drag to play from somewhere else" onpointerdown={head.grab} onpointermove={head.move} onpointerup={head.drop} onpointercancel={head.drop} onkeydown={head.nudge}></button>
+            {#if nowClips.length}<NowBadge now={nowClips} at={pct(head.headTime)} {small} onPick={(c) => stackBox?.pickNow(c)} onPoint={(c) => stackBox?.pointNow(c)} />{/if}
           {/if}
           <div class="lane voice" class:penned={!readOnly && helpers.on('row-length')}>
             {#each laid.blocks as b (b.id)}
@@ -311,14 +347,15 @@
               {@const b = laid.blocks.find((x) => x.id === paced)}
               {@const row = byId.get(paced)}
               {#if b && row}
-                <RowLength start={b.start} seconds={b.seconds} {pxPer} warn={!!paceWarning(kindOf(row), autoOf(row).seconds, lastsOf(row))} box={voBox(b.id)}
+                <RowLength start={b.start} seconds={b.seconds} {pxPer} snaps={allSnaps} warn={!!paceWarning(kindOf(row), autoOf(row).seconds, lastsOf(row))} box={voBox(b.id)}
                   onSet={(s) => setLasts(b.id, s)} onPreview={(s) => (pacing = s === null ? null : { id: b.id, seconds: s })} onClose={() => (paced = '')} />
               {/if}
             {/if}
           </div>
-          {#if !readOnly || insets.length}
-            <InsetLane {insets} {pct} {pxPer} {small} {readOnly} {snaps} bind:picked={insetPicked} onMove={moveInset} onTrim={trimInset} onDrop={dropIt} onAdd={addInset} onReuse={() => (reusing = !!root)} onShow={(c) => onShow?.(c.id)} />
-            {#if reusing && root}<SharedFiles {root} {here} {dir} where="the inset track" one onAdd={reusedInset} onClose={() => (reusing = false)} />{/if}
+          {#if !readOnly}
+            <!-- AS-26: a slim line holding only Add; the clips themselves lie on the Pictures track. -->
+            <div class="lane inset" role="group" aria-label="Inset track"><span class="iname">Inset</span><InsetAdd what="to the inset track" onAdd={addInsets} onReuse={() => (reusing = !!root)} /></div>
+            {#if reusing && root}<SharedFiles {root} {here} {dir} where="the clips on top" onAdd={reusedInset} onClose={() => (reusing = false)} />{/if}
           {/if}
         </div>
       </div>
@@ -334,12 +371,25 @@
 
       {#if readOnly}
         <!-- In Review, only the tracks. Playing or not, the panel stays (SB-25). -->
-      {:else if pickedInset}
-        <InsetPanel clip={pickedInset} number={numbers.get(pickedInset.id) ?? 0} onSet={(corner, size) => setInset(pickedInset, { corner, size })}
+      {:else}
+      <!-- The panel's place keeps the tallest it has been while the drawer is open: a panel going, or a shorter one
+           coming, never shrinks what the drawer's body scrolls over, so a body scrolled down to a panel doesn't spring
+           back and move the tiles (Kiva's pick "Steady drawer", 2026-12-16). -->
+      <div class="panelroom" style:min-height="{tallest}px"><div class="panelbox" bind:clientHeight={slotH}>
+      {#if pickedInset}
+        <div data-stack-keeps><InsetPanel clip={pickedInset} number={numbers.get(pickedInset.id) ?? 0} edit={insetRow(pickedInset) ? insetEdit(insetRow(pickedInset)!, pickedInset.path) : null}
+          raw={pickedInset.video ? clipSeconds(pickedInset.path) : undefined} onTiming={(t) => timeInset(pickedInset, t)} onPlace={(place) => setInset(pickedInset, place)}
           onFree={() => setInset(pickedInset, { for: null })} onEdit={() => editInset(pickedInset)}
-          onDelay={(from) => setInset(pickedInset, { from })} onOver={(over) => setInset(pickedInset, { over })} onShow={() => onShow?.(pickedInset.id)} onDrop={() => dropIt(pickedInset)} />
-      {:else if block}
-        <TimelinePanel {block} {byId} {numbers} {dir} {voice} {canPlay} {picture} {upright} bind:selected {onTimeline} {onFiles} {onRemoveAfter} {onStill} {onPlayFrom} {onNotice} />
+          onDelay={(from) => setInset(pickedInset, { from })} onOver={(over) => setInset(pickedInset, { over })} onStops={(stops) => setInset(pickedInset, { stops })} onShow={() => onShow?.(pickedInset.id)} onDrop={() => dropIt(pickedInset)}
+          ways={swapsFor(pickedInset.id, { top: pickedInset.n })} onSwap={(to) => onSwap(pickedInset.id, { top: pickedInset.n }, to)} /></div>
+      {:else if !block}
+        <!-- The panel's place stays (Kiva's pick "Steady drawer", 2026-12-16): nothing moves when a row or a clip is picked. -->
+        <p class="hint">Click a row or a clip on top to change it here.</p>
+      {:else}
+        <TimelinePanel snaps={allSnaps} {block} {byId} {numbers} {dir} {root} {onUndo} {voice} {canPlay} {picture} {upright} bind:selected bind:picked={place} bind:lit {onTimeline} {onFiles} {onRemoveAfter} {onStill} {onPlayFrom} {onNotice}
+          waysOf={(path) => swapsFor(block.id, { path })} onSwap={(path, to) => onSwap(block.id, { path }, to)} />
+      {/if}
+      </div></div>
       {/if}
       {#if editingInset}
         {@const e = editingInset}
@@ -393,6 +443,9 @@
   .step { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 22px; padding: 0; border: 1px solid var(--line-strong); border-radius: var(--radius-s); background: var(--white); color: var(--ink-2); }
   .step:disabled { opacity: 0.4; }
   .head { position: absolute; top: 7px; bottom: 0; width: 2px; margin-left: -1px; background: var(--flag-mark); pointer-events: none; z-index: 2; }
+  /* AS-29 (Kiva, 2026-12-16: "the play head extend from the regular timeline up into the inset timeline all as one"):
+     one line from the ruler down through the open stack's lines and the clips on them. */
+  .head.over { z-index: 6; }
   /* The playhead's dot (#207): in the ruler's top band, above its times; the button round it is far bigger than the
      dot, so it's easy to catch. */
   .grip { position: absolute; top: -4px; z-index: 3; width: 32px; height: 26px; margin-left: -16px; padding: 0; border: 0; border-radius: var(--radius-m); background: none; cursor: grab; touch-action: none; }
@@ -411,6 +464,8 @@
   .lane { position: relative; height: 30px; margin-bottom: 4px; }
   .lane.blocks { height: 92px; }
   .lane.voice { height: 34px; margin-bottom: 0; }
+  .lane.inset { height: 24px; margin: 4px 0 0; display: flex; align-items: center; gap: 6px; }
+  .iname { position: sticky; left: 0; padding-left: 6px; font-size: var(--text-xs); color: var(--muted); }
   .sec, .blk, .vo { position: absolute; top: 0; bottom: 0; box-sizing: border-box; border: 1.5px solid var(--ground); }
   /* #332: a section's name and length stay pinned to the left of the view while the section is in it, and slide out
      with its end. Sticky needs the button to clip without being a scroll box: overflow: clip, never hidden. */
@@ -481,6 +536,9 @@
   .still .badge { position: absolute; left: 3px; bottom: 3px; padding: 0 4px; border-radius: var(--radius-s); background: var(--black-a55); color: var(--white); font-size: var(--text-xs); line-height: 14px; }
   .collage .still img { width: auto; }
   /* Four make a 2×2 grid, as in the preview and the exports (lib/collage.ts). */
+  .hint { margin: 8px 0 0; color: var(--muted); font-size: var(--text-s); }
+  /* Its own block, so a panel's margins count in its height (they would otherwise pass through it). */
+  .panelbox { display: flow-root; }
   .collage.grid { display: grid; grid-template: 1fr 1fr / 1fr 1fr; gap: 2px; padding: 2px; }
   .collage.grid img, .collage.grid .vid, .collage.grid .gap, .collage.grid .still { width: 100%; height: 100%; max-width: none; margin: 0; object-fit: cover; min-height: 0; }
 </style>

@@ -16,6 +16,11 @@
   import MarkdownBox from './MarkdownBox.svelte';
   import CalcHelp from './CalcHelp.svelte';
   import type { FileView } from '../lib/livemd';
+  import AddMenu from './AddMenu.svelte';
+  import IcPlus from '@lucide/svelte/icons/plus';
+  import IcUpload from '@lucide/svelte/icons/upload';
+  import IcFolder from '@lucide/svelte/icons/folder-open';
+  import IcCalculator from '@lucide/svelte/icons/calculator';
 
   // One wiki page (AP-69, board B): shown with its pictures and calculators, its links to other pages, and where it is
   // cited and linked from. The page is its own box of live Markdown (LM-1, MarkdownBox): formatted, the marks showing
@@ -164,6 +169,7 @@
     text = `${text.slice(0, cut)}\n\n![[${name}]]\n${text.slice(cut)}`;
     changed();
   }
+  let picker: HTMLInputElement;
   async function picked(e: Event) {
     const input = e.currentTarget as HTMLInputElement;
     for (const f of input.files ?? []) {
@@ -178,15 +184,20 @@
 </script>
 
 <article class="page">
-  <div class="tools">
-    <label class="outline small">+ Add a file<input type="file" hidden onchange={picked} /></label>
-    <button class="outline small" onclick={() => (reusing = true)}>Reuse a file…</button>
-    <button class="outline small" onclick={() => (building = true)}>Build a calculator…</button>
-    <button class="outline small" aria-pressed={showing === 'versions'} onclick={() => ((showing = showing === 'versions' ? 'page' : 'versions'), (old = null))}>Versions · {versions.length}</button>
+  <!-- WK-2 (issue #776, the user's pick B): the ways to add sit in one Add dropdown by the title, and Versions moves into
+       the line under it, beside Save as a major version, so the page has no row of tools of its own. -->
+  <div class="head">
+    <h2 data-hide>{title}</h2>
+    <AddMenu label="Add" icon={IcPlus} head="Add to this page" what="to this page" ways={[
+      { name: 'Choose a file…', icon: IcUpload, run: () => picker.click() },
+      { name: 'Reuse a file…', icon: IcFolder, run: () => (reusing = true) },
+      { name: 'Build a calculator…', icon: IcCalculator, run: () => (building = true) },
+    ]} />
+    <input type="file" hidden bind:this={picker} onchange={picked} />
   </div>
-  <h2 data-hide>{title}</h2>
   <p class="meta">
     <span aria-live="polite">{status === 'failed' ? failed : status === 'saving' ? 'Saving…' : status === 'waiting' ? 'Editing…' : edited ? `Edited ${ago(edited)}` : 'Saved'}</span>
+    · <button class="link" aria-pressed={showing === 'versions'} onclick={() => ((showing = showing === 'versions' ? 'page' : 'versions'), (old = null))}>Versions · {versions.length}</button>
     · <button class="link" onclick={keepVersion}>Save as a major version</button>
     {#if kept}<span aria-live="polite"> · {kept}</span>{/if}
   </p>
@@ -243,11 +254,12 @@
 
 <style>
   .page { display: flex; flex-direction: column; gap: 8px; }
-  .tools { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; }
-  .tools label { display: inline-flex; align-items: center; cursor: pointer; }
-  h2 { margin: 0; font-size: var(--text-6xl); font-weight: 600; overflow-wrap: anywhere; }
+  .head { display: flex; align-items: flex-start; gap: 12px; }
+  .head :global(.add-button) { flex: none; margin-top: 6px; }
+  h2 { flex: 1; min-width: 0; margin: 0; font-size: var(--text-6xl); font-weight: 600; overflow-wrap: anywhere; }
   .meta { margin: 0; font-size: var(--text-m); color: var(--muted); }
   .meta .link { padding: 0; min-height: 0; }
+  .meta .link[aria-pressed='true'] { font-weight: 600; text-decoration: underline; }
   .page :global(.md .cm-content) { min-height: 55vh; }
   .shown { font-size: var(--text-l); line-height: 1.6; overflow-wrap: anywhere; }
   .shown :global(h3), .shown :global(h4), .shown :global(h5), .shown :global(h6) { margin: 18px 0 6px; font-weight: 600; }

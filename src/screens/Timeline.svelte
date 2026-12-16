@@ -8,6 +8,7 @@
 </script>
 
 <script lang="ts">
+  import type { Offer } from '../lib/undo.svelte';
   import IcChevronUp from '@lucide/svelte/icons/chevron-up';
   import IcGauge from '@lucide/svelte/icons/gauge';
   import IcImage from '@lucide/svelte/icons/image';
@@ -29,7 +30,12 @@
   import { playback, rateText } from '../lib/speed.svelte';
   import { keep, recall } from '../lib/remember';
   import { rows, type Row, type Script } from '../lib/script';
-  import { fitZoom, insetsOf, layout, pictureFiles, shapeOf, ZOOM_MAX, type Shape, type TimeBlock } from '../lib/timeline';
+  import { fitZoom, insetsOf, layout, pictureFiles, placeKey, readChoices, shapeOf, ZOOM_MAX, type FreeBox, type Shape, type TimeBlock } from '../lib/timeline';
+  import type { Outline } from '../lib/insetstack';
+  import { placeByHand } from '../lib/places';
+  import { grabsOf, movePlace, pickedCollage } from '../lib/grabs';
+  import { swapActs, swapIn, swapWays, type Swapping, type SwapTo } from '../lib/swap';
+  import { readLayers } from '../lib/layers';
   import { clipSeconds } from '../lib/cliplength.svelte';
   import type { Player } from '../lib/play.svelte';
   import { CUE, rowLength, type VoiceOver } from '../lib/voice.svelte';
@@ -59,10 +65,10 @@
   // onStill sets the script's length for every silent row (SB-30, `silent rows` in its front matter).
   // root and here: the shared folder and this script's folder, for Reuse a file on the inset track (Write only).
   let { script, dir, root, here = '', voice, player, canPlay, selected = $bindable(), readOnly = false, onTimeline = () => {}, onFiles = () => {},
-    onRemoveAfter = () => {}, onShow, onComment, onShape = () => {}, onCaption = () => {}, onStill = () => {}, onPlayFrom, onNotice }: {
+    onRemoveAfter = () => {}, onShow, onComment, onShape = () => {}, onCaption = () => {}, onLayers = () => {}, onPlace = () => {}, onStill = () => {}, onPlayFrom, onNotice, onUndo }: {
     script: Script; dir: FileSystemDirectoryHandle; root?: FileSystemDirectoryHandle; here?: string; voice: VoiceOver; player: Player; canPlay: boolean; selected: string; readOnly?: boolean;
     onTimeline?: (id: string, line: string) => void; onFiles?: (id: string, files: string[], line?: string) => void; onRemoveAfter?: (id: string) => void;
-    onShow?: (id: string) => void; onComment?: (row: string) => void; onShape?: (shape: Shape) => void; onCaption?: (caption: Caption) => void; onStill?: (seconds: number) => void; onPlayFrom: (id: string) => void; onNotice: (message: string) => void;
+    onShow?: (id: string) => void; onComment?: (row: string) => void; onShape?: (shape: Shape) => void; onLayers?: (keys: string[]) => void; onPlace?: (lines: [string, string][], keys: string[]) => void; onCaption?: (caption: Caption) => void; onStill?: (seconds: number) => void; onPlayFrom: (id: string) => void; onNotice: (message: string) => void; onUndo?: (offer: Offer) => void;
   } = $props();
   opens('panel: Timeline');
 
@@ -94,7 +100,7 @@
     if (down && hidden && pastBottom) (hidden = false), (auto = true);
     else if (!down && auto) (hidden = true), (auto = false);
   }));
-  let zoom = $state(1);
+  let zoom = $state(1), lift = $state(0); // lift: the open clips on top's room, px: the drawer grows upward by as much
   // Issue #243: the timeline opens at the zoom that shows the most rows with room to read them (fitZoom), measured
   // the first time it opens with something on it; once zoomed by hand, it stays where it was put.
   let zoomed = false;
@@ -169,6 +175,8 @@
   const byId = $derived.by(() => (void order, untrack(() => sense('timeline: byId', () => new Map(rows(script).map((r) => [r.id, r]))))));
   // AS-22: the inset track's clips, laid out from their rows (read through the script, which a typed change replaces).
   const insets = $derived(sense('timeline: insets', () => insetsOf(laid.blocks, new Map(rows(script).map((r) => [r.id, r])), clipSeconds, total)));
+  // AS-29b: the places as layers, front first (the script's front matter).
+  const layers = $derived(readLayers(script.front));
   const numbers = $derived.by(() => (void order, untrack(() => new Map(rows(script).map((r, i) => [r.id, i + 1])))));
   // The seconds the tracks' width stands for: the length before recording, kept while recording (see `lengths`), or
   // more once the recording outgrows it, the tracks then widening by as much.
@@ -178,7 +186,9 @@
   const span = $derived.by(() => (held ? Math.max(total, idle) : (idle = total)));
   const widen = $derived(held && idle ? span / idle : 1);
   const pct = (seconds: number) => (span ? (seconds / span) * 100 : 0);
-
+  // AS-29: the clip on top under the pointer in the tracks; the preview outlines its box.
+  let pointed = $state<Outline | null>(null);
+  let pickedLine = $state(''); // the line picked in the stack: picked still once its place has moved
   // The pictures, as blob URLs from the script's folder, made while the timeline is open and freed after. Like the
   // previews (AP-39), only once it comes near the screen: opening a script doesn't wait on the timeline's work.
   let shown = $state(false);
@@ -214,6 +224,7 @@
   // Videos play from the copies kept while the script is open (PF-22, lib/videokeep.svelte.ts): never freed by folding
   // or playing, and the one on show is copied next.
   const playUrls = $derived({ ...urls, ...kept.urls });
+  const keeping = $derived(`Loading videos for smooth playing, ${Math.min(kept.inMemory.length + 1, kept.total)} of ${kept.total}`);
 
   // The tracks sideways (follow and scroll, lib/timelinescroll.svelte.ts), the playhead (lib/playhead.svelte.ts) and
   // what the preview shows (lib/previewhost.svelte.ts) live here, so they outlast folding; each reads what it needs.
@@ -225,7 +236,48 @@
   const head: Playhead = new Playhead(at, scroll);
   const host = new PreviewHost({ get blocks() { return laid.blocks; }, get byId() { return byId; }, get numbers() { return numbers; },
     get now() { return head.now; }, get into() { return head.into; }, get drag() { return head.drag; }, get voice() { return voice; },
-    get caption() { return caption; }, get looked() { return looked; }, get insets() { return insets; } });
+    get caption() { return caption; }, get looked() { return looked; }, get insets() { return insets; }, get layers() { return layers; } });
+  // Step 7 (AS-23, Kiva's picks 2026-12-16): the boxes grabbed on the preview (lib/grabs.ts). The clip on top picked
+  // (`<row id>/<n>`) and the collage place picked and lit are the panels' (bound through TimelineTracks); `grabbed` is
+  // the box with handles: a clip on top's place key, or `place:<n>` for a place of the collage row picked.
+  let insetPicked = $state(''), place = $state(0), lit = $state(-1), grabbed = $state('');
+  // A clip on top picked (here or in the tracks) shows its handles; let go, they go; so do a place's on another pick.
+  $effect(() => {
+    const c = insets.find((x) => `${x.id}/${x.n}` === insetPicked);
+    untrack(() => { if (c) grabbed = placeKey(c); else if (!grabbed.startsWith('place:')) grabbed = ''; });
+  });
+  $effect(() => { void selected; untrack(() => grabbed.startsWith('place:') && (grabbed = '')); });
+  const collage = $derived(pickedCollage(byId.get(selected), laid.blocks.find((x) => x.id === selected), head.now?.id, upright));
+  const grabs = $derived(readOnly || player.on ? [] : grabsOf(collage, host.insets, pointed, lit).map((g) => ({ ...g, acts: grabActs(g.key) })));
+  const grab = (key: string, c = host.insets.find((n) => placeKey(n.clip) === key)?.clip) =>
+    void ((grabbed = key), key.startsWith('place:') ? (place = Number(key.slice(6))) : c && (insetPicked = `${c.id}/${c.n}`));
+  function moveGrab(key: string, box: FreeBox) {
+    const c = collage;
+    if (key.startsWith('place:')) return void (c && onTimeline(c.row.id, placeByHand(c.row, c.places, c.cells, Number(key.slice(6)), box, upright)));
+    const moved = movePlace(rows(script), layers, key, box);
+    if (moved === null) return onNotice('Another clip on top is already in that place: the box stays where it was.');
+    if (moved) { onPlace(moved.lines, moved.layers); if (pickedLine === key) pickedLine = moved.to; if (grabbed === key) grabbed = moved.to; }
+  }
+
+  // Swapping a clip between the row's pictures and the clips on top (lib/swap.ts; Kiva's picks 2026-12-16: Use as and
+  // drag, "stays where it was"): one change to its row, then the clip stays picked where it went (on top, its strip and
+  // panel; in the row, the row's panel). Its ways are its Use as menu's and its right-click list's.
+  const swapsFor = (id: string, who: Swapping) => { const row = byId.get(id); return row && !readOnly ? swapWays(row, who) : []; };
+  function swapClip(id: string, who: Swapping, to: SwapTo) {
+    const out = swapIn(laid.blocks, byId, id, who, to, upright);
+    if (!out) return;
+    onFiles(id, out.files, out.line);
+    if (out.said) onNotice(out.said);
+    if (to.kind === 'top') insetPicked = `${id}/${readChoices(out.line).insets.length - 1}`;
+    else (insetPicked = ''), (selected = id);
+  }
+  // A box on the preview: its clip's swaps on a right-click (a collage place's, by its first picture).
+  function grabActs(key: string) {
+    const c = collage, n = host.insets.find((x) => placeKey(x.clip) === key)?.clip;
+    const at = key.startsWith('place:') && c ? { id: c.row.id, who: { path: c.places[Number(key.slice(6))]?.[0] ?? '' } } : n ? { id: n.id, who: { top: n.n } } : null;
+    return () => (at ? swapActs(swapsFor(at.id, at.who), (to) => swapClip(at.id, at.who, to)) : []);
+  }
+
   // The reversed clips two shots ahead start decoding now (lib/backwards.ts `early`); all closed as the script goes.
   $effect(() => {
     const list = host.backSoon, u = playUrls;
@@ -283,6 +335,8 @@
       {#if total}<span class="sum" title={readOnly ? 'Click a block to comment on its row' : 'From the takes, read time where there is none'}>{clock(total)}</span>{/if}
       <!-- SB-31 (Kiva's pick A): at a playback speed other than 1×, how long the script takes to watch, beside its own length. -->
       {#if total && canPlay && playback.rate !== 1}<span class="watch" title="How long it takes to watch at this speed"><Icon of={IcGauge} size={12} />{clock(total / playback.rate)} at {rateText(playback.rate)}</span>{/if}
+      <!-- KP-44 B (Kiva's "actually both", 2026-12-14): on the left, beside the length, so View, zoom and Fold never move. -->
+      {#if !hidden && kept.slow}<span class="keeping" aria-hidden="true"><Spin />{keeping}</span>{/if}
       {#if hidden && total}
         <TimelineStrip open={false} blocks={laid.blocks} lanes={laid.lanes} {pct} {selected} playing={player.on} {head} {scroll} {numbers} />
       {:else}
@@ -301,20 +355,20 @@
       </span>
       <TimelineView {canPlay} {caption} {onCaption} shape={readOnly ? undefined : upright ? 'upright' : 'wide'} {onShape} {onNotice} />
     {/if}
-    {#if !hidden && kept.slow}
-      <span class="keeping" role="status"><Spin />Loading videos for smooth playing, {Math.min(kept.inMemory.length + 1, kept.total)} of {kept.total}</span>
-    {/if}
+    <!-- Said to a screen reader from here: inside the bar's button a status isn't read out. Only there while loading,
+         as before: the page's other status (Saved) is looked for alone. -->
+    {#if !hidden && kept.slow}<span class="said" role="status">{keeping}</span>{/if}
     <!-- Fold sits at the far right, after zoom and View (#238, board 80); the bar still folds too. -->
     <button class="fold" aria-expanded={!hidden} onclick={() => fold(!hidden)}>{hidden ? 'Unfold' : 'Fold'}</button>
   </div>
 
   {#if !hidden}
-  <div {@attach glide} class="body" transition:slide={{ duration: 150 }}>
+  <div {@attach glide} class="body" class:steady={!readOnly && !!total} style:--lift="{lift}px" transition:slide={{ duration: 150 }}>
     {#if !total}
       <p class="empty help">The timeline fills in as rows get dialogue or a take.</p>
     {:else}
-      <TimelineTracks {insets} {laid} {byId} {numbers} {span} {widen} {zoom} {zoomBy} {fit} {small} {waves} {dir} {root} {here} {voice} {player} {canPlay} {upright} {head} {scroll}
-        docked={dockedPreview} bind:selected bind:pacing {readOnly} {onTimeline} {onFiles} {onRemoveAfter} {onShow} {onComment} {onStill} {onPlayFrom} {onNotice} />
+      <TimelineTracks {onUndo} {insets} {laid} {byId} {numbers} {span} {widen} {zoom} {zoomBy} {fit} {small} {waves} {dir} {root} {here} {voice} {player} {canPlay} {upright} {head} {scroll}
+        docked={dockedPreview} bind:lift bind:selected bind:pacing bind:pointed bind:pickedLine bind:insetPicked bind:place bind:lit {layers} {onLayers} {readOnly} {onTimeline} {onFiles} {onRemoveAfter} {onShow} {onComment} {onStill} {onPlayFrom} {onNotice} {swapsFor} onSwap={swapClip} />
     {/if}
   </div>
   {/if}
@@ -323,7 +377,7 @@
 <!-- The preview while playing (#226, board 85): docked in the open drawer, right of the tracks; folded, above the
      drawer's right end; big, floating where it was left. -->
 {#snippet preview(docked: boolean)}
-  <TimelinePreview inset={host.inset} paths={host.showing.paths} edits={host.showing.edits} at={host.onScreen.at} ats={host.onScreen.ats} next={host.upcoming} urls={playUrls} card={host.showing.card} placeholder={head.now?.kind === 'placeholder'} tag={host.showing.tag} said={host.words} title={host.title}
+  <TimelinePreview insets={host.insets} {pointed} {grabs} {grabbed} onGrab={grab} onPlace={moveGrab} onHover={(key) => (lit = key.startsWith('place:') ? Number(key.slice(6)) : -1)} paths={host.showing.paths} edits={host.showing.edits} boxes={host.showing.boxes} at={host.onScreen.at} ats={host.onScreen.ats} next={host.upcoming} urls={playUrls} card={host.showing.card} placeholder={head.now?.kind === 'placeholder'} tag={host.showing.tag} said={host.words} title={host.title}
     time={head.headTime} total={player.started ? player.total : total} on={player.on} onPlay={() => player.playPause()} {upright} {docked} drawer={drawerH} end={() => section?.getBoundingClientRect().right ?? innerWidth} bind:big onClose={() => showPreview(false)} />
 {/snippet}
 
@@ -333,11 +387,14 @@
 
 <style>
   /* The drawer (SB-4): sticks to the bottom of the screen; at the end of the script it rests under the last row, so
-     that row is never hidden behind it. Open, at most about half the screen: the rest scrolls inside .body (not the
+     that row is never hidden behind it. Open, about half the screen in Write (at most that in Review): the rest scrolls inside .body (not the
      section, which would clip the preview above it). A page shorter than the window adds --pin above it (lib/pindown.ts),
      or it would sit right under the last row. */
   .timeline { position: sticky; bottom: 0; z-index: var(--z-drawer); margin-top: calc(32px + var(--pin, 0px)); padding: 0 16px; border: 1px solid var(--line); border-bottom: 0; border-radius: var(--radius-2xl) var(--radius-2xl) 0 0; background: var(--ground); box-shadow: var(--drawer-shadow); }
-  .body { max-height: calc(50vh - 48px); overflow-y: auto; padding-bottom: 16px; }
+  .body { max-height: calc(50vh - 48px + var(--lift, 0px)); overflow-y: auto; padding-bottom: 16px; }
+  /* Kiva's "Steady drawer" (2026-12-16): one height in Write, so a panel opening never moves the tiles; the clips on
+     top grow it upward by just their room (`lift`, InsetStack.svelte). */
+  .body.steady { height: calc(50vh - 68px + var(--lift, 0px)); } /* at most half the screen, with the bar */
   .foldbar { flex: 1 1 320px; display: flex; align-items: center; gap: 12px; min-width: 0; min-height: 44px; padding: 0; border: 0; background: none; font: inherit; color: inherit; text-align: left; cursor: pointer; }
   /* Open, its controls (Speed, Wide / Upright, Text, zoom) need the room for Fold to stay on the line at 1280 px (SB-23). */
   .foldbar :global(.chev) { color: var(--accent); transform: rotate(180deg); }
@@ -358,5 +415,6 @@
   .show { flex: none; display: inline-flex; align-items: center; gap: 5px; min-height: 44px; padding: 0 4px; border: 0; background: none; font-size: var(--text-m); color: var(--accent); cursor: pointer; }
   .fold { flex: none; min-height: 44px; padding: 0 4px; border: 0; background: none; font-size: var(--text-m); color: var(--accent); cursor: pointer; }
   .empty { margin: 0; font-size: var(--text-m); color: var(--muted); }
-  .keeping { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); font-size: var(--text-s); white-space: nowrap; }
+  .keeping { display: inline-flex; align-items: center; gap: 6px; min-width: 0; overflow: hidden; color: var(--muted); font-size: var(--text-s); font-weight: 400; white-space: nowrap; }
+  .said { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 </style>

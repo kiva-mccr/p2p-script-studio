@@ -3,7 +3,8 @@
 import { untrack } from 'svelte';
 import { dialogueShown, onScreenShown, type Caption } from './caption';
 import type { ClipEdit } from './clipedit';
-import { editsOf, insetAt, shotOf, type OnScreen } from './onscreen';
+import type { Box } from './collage';
+import { editsOf, insetsAt, shotOf, type OnScreen } from './onscreen';
 import type { Row } from './script';
 import { editOf } from './shown';
 import { spokenTimes } from './spoken';
@@ -16,7 +17,7 @@ import type { VoiceOver } from './voice.svelte';
 // looked at (no videos are copied before).
 type Stage = {
   blocks: TimeBlock[]; byId: Map<string, Row>; numbers: Map<string, number>; now: TimeBlock | undefined; into: number;
-  drag: number | null; voice: VoiceOver; caption: Caption; looked: boolean; insets: InsetClip[];
+  drag: number | null; voice: VoiceOver; caption: Caption; looked: boolean; insets: InsetClip[]; layers: string[];
 };
 
 const AHEAD = 3;
@@ -28,18 +29,18 @@ export class PreviewHost {
     const { now, into } = this.#at;
     return now ? this.#shotOf(now, into) : { paths: [], card: '', tag: '' };
   });
-  // AS-22: the inset clip of the moment (lib/onscreen.ts `insetAt`), and how far into it the playhead is.
-  readonly inset = $derived.by(() => {
-    const { now, into, insets, byId } = this.#at;
-    return now && insets.length ? insetAt(insets, byId, now.start + into) : null;
+  // AS-22, AS-25: the inset clips of the moment, one for each place in use (lib/onscreen.ts `insetsAt`), and how far
+  // into each the playhead is.
+  readonly insets = $derived.by(() => {
+    const { now, into, insets, byId, layers } = this.#at;
+    return now && insets.length ? insetsAt(insets, byId, now.start + into, layers) : [];
   });
-  // The inset video on show and the next to start after the playhead, as one key: not a new list every frame.
+  // The inset videos on show and the next to start after the playhead, as one key: not a new list every frame.
   #insetSoon = $derived.by(() => {
     const { now, into, insets } = this.#at;
     const t = now ? now.start + into : 0;
-    const on = this.inset?.clip.path;
     const next = insets.find((c) => c.start > t && c.video)?.path;
-    return [on, next].filter((p): p is string => !!p && isVideo(p)).join('\n');
+    return [...this.insets.map((i) => i.clip.path), next].filter((p): p is string => !!p && isVideo(p)).join('\n');
   });
   // Only a change of what's shown (or of its edit) gives the preview new pictures, not every tick of the clock.
   #showingKey = $derived(this.#describe(this.onScreen));
@@ -56,8 +57,8 @@ export class PreviewHost {
   readonly upcoming = $derived.by(() => {
     if (!this.#upcomingKey) return null;
     const [key, at, ats] = JSON.parse(this.#upcomingKey) as [string, number | null, number[] | null];
-    const { paths, edits } = this.#unpack(key);
-    return { paths, edits, at: at ?? undefined, ats: ats ?? undefined };
+    const { paths, edits, boxes } = this.#unpack(key);
+    return { paths, edits, boxes, at: at ?? undefined, ats: ats ?? undefined };
   });
   // The text over the preview (SB-23): the row being said's dialogue (the sentence of the word heard, lit, when its take
   // has heard times) and / or its on-screen text (SB-26: both can show); none on a hold or placeholder, nor On screen
@@ -147,10 +148,10 @@ export class PreviewHost {
   // A shot's pictures, card, tag and each file's edit (a video's, or a picture's turn and crop, AS-6): what makes it a new layer in the preview.
   // A clip fitted to its turn (AS-20) is handed that turn's seconds, from its row's block.
   #describe(shot: OnScreen) {
-    return JSON.stringify([shot.paths, shot.card, shot.tag, editsOf(this.#at, shot)]);
+    return JSON.stringify([shot.paths, shot.card, shot.tag, editsOf(this.#at, shot), shot.boxes ?? null]);
   }
   #unpack(key: string) {
-    const [paths, card, tag, edits] = JSON.parse(key) as [string[], string, string, (ClipEdit | null)[]];
-    return { paths, card, tag, edits: Object.fromEntries(paths.map((p, i) => [p, edits[i]])) as Record<string, ClipEdit | null> };
+    const [paths, card, tag, edits, boxes] = JSON.parse(key) as [string[], string, string, (ClipEdit | null)[], Box[] | null];
+    return { paths, card, tag, edits: Object.fromEntries(paths.map((p, i) => [p, edits[i]])) as Record<string, ClipEdit | null>, boxes: boxes ?? undefined };
   }
 }

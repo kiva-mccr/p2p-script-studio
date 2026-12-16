@@ -25,9 +25,9 @@ function png(comment: string): Buffer {
 
 async function choose(page: Page, row: number, file: { name: string; mimeType: string; buffer: Buffer }) {
   await page.getByLabel(`Dialogue, row ${row}`).hover();
-  await page.getByRole('button', { name: '+ Add', exact: true }).nth(row - 1).click();
+  await page.getByRole('button', { name: /^Add to row \d+'s files$/ }).nth(row - 1).click();
   const chooser = page.waitForEvent('filechooser');
-  await page.getByRole('button', { name: 'Choose a file…' }).click();
+  await page.getByRole('menuitem', { name: 'Choose a file…' }).click();
   await (await chooser).setFiles([file]);
 }
 

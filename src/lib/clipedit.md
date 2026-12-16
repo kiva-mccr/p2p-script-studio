@@ -36,3 +36,4 @@ crop 15% 9% 72% 82%)` (or `flatten x y x y x y x y`, corners from the top left, 
   turned. `sourceCrop` gives the crop on the file's own picture with the turn taken in (its corners moved round, a
   flattened crop), so anything that already draws a crop draws a turn with it; `turnCrop` keeps a crop on the same part
   of the picture when the window turns it. A turned crop's top left is another of the file's corners: compare as a set.
+- Step 4: `fit turn` (`fitTurn`) fits a clip on top to its turn in its place; `insetsOf` gives that turn's length.

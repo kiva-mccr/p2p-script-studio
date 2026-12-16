@@ -14,3 +14,5 @@ notes, and the notes for the writer (Send back, and Write's Comments tab).
 - Only the box ticks, not its words (AP-71): a click on the words is the plan's way to edit. Each box is named
   by its words (`aria-labelledby`, ids from `$props.id()`). Lines carry `data-line` (plan.md's line number) and the
   measured words `.words`, so the plan can place the caret.
+- A quote of the script (CM-7, lib/replyquote.ts): `> ` lines show as a quote; its last line `> — [Row 3 · Dialogue](#row/id)`
+  is a button to the row with `onrow` (Write's Comments, Review), plain words without.
