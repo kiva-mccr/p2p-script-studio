@@ -21,7 +21,7 @@ const CEILINGS: Record<string, number> = {
   'src/lib/shotstage.ts': 570,
   'src/screens/Feedback.svelte': 550,
   'src/screens/WriteRow.svelte': 540,
-  'src/screens/TimelineTracks.svelte': 540,
+  'src/screens/TimelineTracks.svelte': 544,
   'src/screens/SharedFiles.svelte': 530,
   'src/lib/livemd.ts': 530,
   'src/screens/Tour.svelte': 510,

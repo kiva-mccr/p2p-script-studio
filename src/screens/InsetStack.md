@@ -13,7 +13,7 @@ bar (still, name, length). There a clip is clicked to pick it (its panel is `Ins
 line or onto another (lifted, following the pointer, a dashed box where it lands: its place becomes that line's),
 and either end dragged to trim it; on a picked clip ← → move it a tenth of a second, Shift+← → trim it, Delete takes
 it off. Add (`InsetAdd.svelte`, "Add a clip on top") sits in the header. A file dragged in from the computer opens the
-stack and lands on the line under the pointer (`onDropFile`). Closed, a "Now" badge beside the playhead holds a chip
+stack and lands on the line under the pointer (`onDropFile`). Closed, a "Now" badge on the ruler beside the playhead's dot (drawn by TimelineTracks) holds a chip
 for each clip on show there, front first (`showingAt`); a click picks it. The clip under the pointer is `pointed`:
 the preview outlines its box (TimelinePreview.svelte, dashed when it isn't on show then).
 
@@ -27,7 +27,7 @@ clip's line first) with ↑ ↓ and, when empty, × to take it off; "+ Line plac
 a free spot and chooses it. Every change is `onLayers`, the whole order, front first. A clip's right-click menu has
 "Its line further in front / back".
 
-Its header is `StackHead.svelte`, the Now badge `NowBadge.svelte`, and the tiles are held still by the drawer growing upward (`lift`) and lib/keepat.ts.
+Its header is `StackHead.svelte`; the Now badge (`NowBadge.svelte`) is drawn by TimelineTracks beside the playhead's dot and picks or points through `pickNow` / `pointNow`; and the tiles are held still by the drawer growing upward (`lift`) and lib/keepat.ts.
 
 - **Used by:** `screens/TimelineTracks.svelte`, which does every change (lib/timeline.ts `placeInset`, `changeInset`,
   `dropInset`): `onPlace` for a move, a move to another line and a left-end trim (start and length together). **Tests:** `tests/e2e/inset.spec.ts`; `tests/unit/inset.test.ts`, `tests/unit/insetstack.test.ts`.
