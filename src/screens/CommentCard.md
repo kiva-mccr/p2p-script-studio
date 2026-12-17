@@ -9,6 +9,7 @@ the same card.
 
 ## Rules and pitfalls
 
+- A hand-resolved comment (CM-3) shows how its line changed through `LineChange.svelte`.
 - Anything shown with `{@html toHtml(…)}` needs `use:math={text}` (lib/format.ts) on the same element, or an equation
   shows as its code (KP-21: the suggestion's Why).
 

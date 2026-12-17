@@ -263,12 +263,13 @@
   // drag, "stays where it was"): one change to its row, then the clip stays picked where it went (on top, its strip and
   // panel; in the row, the row's panel). Its ways are its Use as menu's and its right-click list's.
   const swapsFor = (id: string, who: Swapping) => { const row = byId.get(id); return row && !readOnly ? swapWays(row, who) : []; };
-  function swapClip(id: string, who: Swapping, to: SwapTo) {
+  // stay (AS-31c, a drag in the row panel's line): the row stays picked, so its line stays in view.
+  function swapClip(id: string, who: Swapping, to: SwapTo, stay = false) {
     const out = swapIn(laid.blocks, byId, id, who, to, upright);
     if (!out) return;
     onFiles(id, out.files, out.line);
     if (out.said) onNotice(out.said);
-    if (to.kind === 'top') insetPicked = `${id}/${readChoices(out.line).insets.length - 1}`;
+    if (to.kind === 'top' && !stay) insetPicked = `${id}/${readChoices(out.line).insets.length - 1}`;
     else (insetPicked = ''), (selected = id);
   }
   // A box on the preview: its clip's swaps on a right-click (a collage place's, by its first picture).
