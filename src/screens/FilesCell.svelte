@@ -124,7 +124,9 @@
 
   // AS-19 (Kiva's pick A, 2026-12-16): + Add is the Add dropdown (AddMenu, as in Assets); Paste a link and Describe
   // what to find open one small box in the cell, which knows a link from words as it always did.
-  let adding = $state<false | 'link' | 'words'>(false);
+  // With the `row-add` helper off (Kiva 2026-12-17: "Maybe as a helper??") it is the grey + Add that unfolds the old
+  // form instead: Choose a file…, Reuse a file…, and one box for a link or words ('all').
+  let adding = $state<false | 'link' | 'words' | 'all'>(false);
   let browsing = $state(false);
   // The add menu closes on Escape from any of its controls and on a click outside it (#263); while "Reuse a
   // file…" is open, clicks land in that box and its own Escape closes only it. Feedback's own panel leaves it open,
@@ -618,18 +620,30 @@
   {:else if adding}
     <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
     <form class="add-form" bind:this={form} onsubmit={addTyped} onkeydown={escape}>
+      {#if adding === 'all'}
+        <span class="ways">
+          <button type="button" class="choose" onclick={() => picker.click()}>Choose a file…</button>
+          <button type="button" class="choose" onclick={() => (browsing = true)}>Reuse a file…</button>
+        </span>
+      {/if}
       <!-- svelte-ignore a11y_autofocus -->
-      <input bind:value={typed} placeholder={adding === 'link' ? 'Paste a link' : 'Describe what to find'} aria-label="Link or description" autofocus onpaste={linkPasted} />
+      <input bind:value={typed} placeholder={adding === 'all' ? 'or paste a link, or describe it' : adding === 'link' ? 'Paste a link' : 'Describe what to find'} aria-label="Link or description" autofocus onpaste={linkPasted} />
       {#if isLink(typed)}
         <span class="name-line">
           <input bind:this={nameBox} bind:value={naming} placeholder="Name" aria-label="Name for the link" />
           <button class="put">Add</button>
         </span>
         <span class="help drop-hint">Name it (optional), then Enter</span>
-      {:else}
+      {:else if adding !== 'all'}
         <span class="help drop-hint">Enter to add, Esc to leave</span>
       {/if}
+      {#if adding === 'all'}<span class="help drop-hint">or drop a file here, or paste a picture</span>{/if}
     </form>
+  {:else if !helpers.on('row-add')}
+    <span class="add-line" bind:this={addLine}>
+      <button class="add" onclick={() => (adding = 'all')}>+ Add</button>
+      <span class="help paste-hint">or paste a picture (Ctrl+V)</span>
+    </span>
   {:else}
     <span class="add-line" bind:this={addLine}>
       <AddMenu label="Add" icon={IcPlus} head="Add to row {row}'s images and files" what="to row {row}'s files" align="start" ways={[
@@ -736,13 +750,19 @@
   /* The hint never takes a second line: in a narrow column it is cut short, so rows don't grow (#304). */
   .add-line { display: flex; align-items: center; gap: 6px; max-width: 100%; }
   /* The Add button (AS-19) shows on the row's hover or focus, as + Add did, so a script isn't a column of buttons. */
-  .add-line :global(.add-button), .paste-hint { opacity: 0; }
+  .add-line :global(.add-button), .add, .paste-hint { opacity: 0; }
+  /* The plain + Add (the `row-add` helper off): a grey link, as before AS-19. */
+  .add { flex: none; border: 0; background: none; padding: 4px 0; color: var(--muted); font-size: var(--text-m); white-space: nowrap; }
+  .add:focus-visible, :global(.row:hover) .add, :global(.row:focus-within) .add { opacity: 1; }
+  .add:hover { color: var(--accent); }
   /* As tall as + Add was, so no row grows (the tour's drag card needs the next row's cell in view at 800 px). */
   .add-line :global(.add-button) { min-height: 24px; padding: 0 8px; }
   .paste-hint { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--text-s); color: var(--muted); }
   .add-line :global(.add-button[data-state='open']), :global(.row:hover) .add-line :is(:global(.add-button), .paste-hint),
     :global(.row:focus-within) .add-line :is(:global(.add-button), .paste-hint) { opacity: 1; }
   .add-form { display: flex; flex-direction: column; gap: 6px; width: 100%; }
+  .ways { display: flex; flex-wrap: wrap; gap: 6px; }
+  .choose { border: 1px solid var(--line-strong); border-radius: var(--radius-m); background: var(--white); padding: 5px 10px; font-size: var(--text-m); }
   .copied { font-size: var(--text-s); color: var(--muted); }
   /* Where a file carried over its own row would land: a blue line that takes no room (the gaps either side cancel). */
   .slot { align-self: stretch; height: 3px; margin: -7.5px 0; border-radius: var(--radius-s); background: var(--accent); pointer-events: none; }

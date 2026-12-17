@@ -152,7 +152,8 @@ Fixes with no new look (UX-3, 5, 6, 8, 9) need no board.
     elsewhere"; the user's pick A, mock-up https://claude.ai/artifact/4LoL1jYoAZxX3Bzy4zKDSd): a row's + Add in Write
     is the Add dropdown (AddMenu): Choose a file…, Reuse a file…, Paste a link, Describe what to find. The last two
     open one small box in the cell; nothing else unfolds. It shows on the row's hover, as + Add did; drop and Ctrl+V
-    work as before. Pick B (the same button for + Add row / + Add section under the script) is left for later.
+    work as before. A helper since 2026-12-17 (Kiva: "Maybe as a helper??"): `row-add` in Settings › Help and
+    helpers, off = the plain grey + Add with its form. Pick B (the same button for + Add row / + Add section under the script) is left for later.
   - [x] **AS-20** Speed a clip to a length, or fit it to its row (Kiva, 2026-12-14: "duration selection for speed up,
     maybe even allowing locking the duration to the auto extracted based off audio or the read time"; mock-up
     https://claude.ai/artifact/MtjGmuR7Cf2UpNauZnebYQ). Kiva's picks: B, Speed / Length / Fit the row in the Edit

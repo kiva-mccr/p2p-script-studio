@@ -179,6 +179,22 @@ test('a row\'s Add is the Add dropdown; its menu and its box close on Escape and
   await expect(page.getByLabel('On screen, row 2')).toBeFocused();
 });
 
+test('with the row-add helper off, a row\'s Add is the plain + Add unfolding its form; the words typed are added (AS-19)', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('helpers-off', 'row-add'));
+  await openExample(page);
+  await page.getByLabel('Dialogue, row 1').hover();
+  await expect(page.getByRole('button', { name: "Add to row 1's files" })).toHaveCount(0);
+  await page.getByRole('button', { name: '+ Add' }).first().click();
+  await expect(page.getByRole('button', { name: 'Choose a file…' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Reuse a file…' })).toBeVisible();
+  const box = page.getByLabel('Link or description');
+  await expect(box).toHaveAttribute('placeholder', 'or paste a link, or describe it');
+  await box.fill('a close-up of a stoma');
+  await box.press('Enter');
+  await expect(box).toHaveCount(0);
+  await expect(page.getByText('a close-up of a stoma')).toBeVisible();
+});
+
 test("a missing asset says so instead of failing", async ({ page }) => {
   await openExample(page);
   await page.getByRole('button', { name: 'icons-ingredients.svg', exact: true }).click();
