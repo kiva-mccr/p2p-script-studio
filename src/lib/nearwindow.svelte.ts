@@ -91,6 +91,8 @@ export class NearWindow {
   };
 
   isFar = (id: string): boolean => this.#on && this.#far.has(id);
+  /** Things near the view still waiting to be drawn: the page above or below may yet grow or shrink. */
+  drawing = (): boolean => this.#on && !this.#paused && [...this.#coming.keys()].some((id) => this.#far.has(id));
   heightOf = (id: string): number => this.#heights.get(id) ?? this.o.guess;
 
   /** Draws one (by id, or by its index in the list) now, if it is a box. */

@@ -2,7 +2,7 @@
 
 The one window that keeps only what is near the view in the page (AR-1b: taken out of `rowwindow` so the comment
 cards use the rows' own, not a copy). `NearWindow` knows a list of ids; one far from the view is drawn by its screen
-as an empty box of the height it last had (`isFar`, `heightOf`), and `{@attach w.near}` on the thing and on its box
+as an empty box of the height it last had (`isFar`, `heightOf`; `drawing()` says some near ones still wait to be drawn), and `{@attach w.near}` on the thing and on its box
 (or on one slot that holds either) lets it watch them. The speed-aware drawing (CR-10b) is here.
 
 - **Used by:** `lib/rowwindow.svelte.ts` (the script's rows, with the page), `lib/cardwindow.svelte.ts` (comment

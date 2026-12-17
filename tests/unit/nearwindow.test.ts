@@ -19,6 +19,14 @@ describe('NearWindow', () => {
     expect(rows.filter((id) => !writeRows.isFar(id))).toEqual(rows.slice(0, 12));
   });
 
+  it('nothing waits to be drawn until a box comes near (KP-54: reveal watches while some do)', () => {
+    const w = make();
+    w.know(ids(5), 3);
+    expect(w.drawing()).toBe(false);
+    w.pause(true);
+    expect(w.drawing()).toBe(false);
+  });
+
   it('a long list starts with only its first ones drawn, and a box guesses its height', () => {
     const w = make();
     w.know(ids(5), 3);
