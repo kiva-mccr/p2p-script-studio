@@ -5,6 +5,7 @@ step is ticked in ROADMAP.md (search by its ID), not listed here. Rewritten shor
 history is in git (`git log -- .claude/status.md`).
 
 ## Now
+- AU-16 is done (the user's go 2026-12-16 23:58Z): a mute button on the timeline preview's bar, kept in this browser.
 - CM-3 and CM-10 are done (the user's go 2026-12-16 23:41Z): a hand Resolve keeps how the comment's line changed;
   a new comment on words an earlier change put in warns, with the earlier wordings (#787).
 - BD-1 is done (Kiva's go 2026-12-16 23:43Z): Export / Share > Storyboard… prints one frame per cut in reading order,

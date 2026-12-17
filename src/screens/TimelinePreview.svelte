@@ -4,6 +4,8 @@
   import Icon from './Icon.svelte';
   import IcGripVertical from '@lucide/svelte/icons/grip-vertical';
   import IcX from '@lucide/svelte/icons/x';
+  import IcVolume2 from '@lucide/svelte/icons/volume-2';
+  import IcVolumeX from '@lucide/svelte/icons/volume-x';
   import { docked as sides } from '../lib/docked.svelte';
   import { fitBox, readBox, startBox, type Box } from '../lib/floatbox';
   import { clock } from '../lib/time';
@@ -19,7 +21,7 @@
   import type { Grab } from '../lib/boxsnap';
   import PreviewBoxes from './PreviewBoxes.svelte';
   import type { Outline } from '../lib/insetstack';
-  import { playback } from '../lib/speed.svelte';
+  import { playback, setMuted } from '../lib/speed.svelte';
   import MediaPlayer from './MediaPlayer.svelte';
 
   // The storyboard timeline's preview while playing (#226, board 85). Three places: docked in the open drawer, right
@@ -104,6 +106,7 @@
 
 {#snippet buttons()}
   <span class="time">{clock(time)} / {clock(total)}</span>
+  <button class="mute" class:off={playback.muted} aria-pressed={playback.muted} aria-label={playback.muted ? 'Sound on' : 'Mute'} title={playback.muted ? 'Sound on' : 'Mute'} onclick={() => setMuted(!playback.muted)}><Icon of={playback.muted ? IcVolumeX : IcVolume2} /></button>
   <button class="pp" aria-label={on ? 'Pause' : 'Play'} title={on ? 'Pause' : 'Play'} onclick={onPlay}><PlayIcon pause={on} /></button>
   <button aria-label={big ? 'Make the preview small' : 'Make the preview big'} title={big ? 'Make the preview small' : 'Make the preview big'} onclick={() => (big = !big)}><Icon of={big ? IcMinimize2 : IcMaximize2} /></button>
   <button aria-label="Close the preview" title="Close the preview" onclick={onClose}><Icon of={IcX} /></button>
@@ -197,8 +200,17 @@
   .time { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .pbar button { flex: none; min-width: 32px; height: 28px; padding: 0; line-height: 1; border: 1px solid var(--muted); border-radius: var(--radius-m); background: none; color: var(--tray); font-size: var(--text-s); }
   .docked .pbar { gap: 4px; padding: 4px 6px; }
+  .pbar .mute { display: inline-flex; align-items: center; justify-content: center; }
+  .pbar .mute.off { border-color: var(--danger-tint); background: var(--danger-tint); color: var(--danger); }
   .pbar .pp { display: inline-flex; align-items: center; justify-content: center; }
   .docked .pbar button { min-width: 28px; height: 26px; }
+  /* Big or upright, with the speaker (AU-16): narrower buttons, so the big bar's ✕ is never cut off at its 200 px
+     least and the time keeps the room it had; the 140 px docked upright bar has no room for the time at all (the top
+     bar's Play shows it), so it isn't drawn there. */
+  .big .pbar, .upright .pbar { gap: 4px; }
+  .big .pbar button, .upright .pbar button { min-width: 26px; }
+  .docked.upright .time { display: none; }
+  .docked.upright .pbar { justify-content: flex-end; }
   .pbar .grip { border: 0; font-size: var(--text-l); cursor: move; }
   /* The resize corner: a 24 px target in the bottom right, drawn as two short lines. */
   .corner { position: absolute; right: 0; bottom: 0; width: 24px; height: 24px; padding: 0; border: 0; background: none; cursor: nwse-resize; touch-action: none; }

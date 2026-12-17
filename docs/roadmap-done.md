@@ -985,6 +985,10 @@ stay in ROADMAP.md; a step ticked there later moves here in the same way.
   user's ask). One speed for every ▶: takes stretched at the voice's own pitch (WSOLA, lib/stretch.ts), silent rows,
   lit words, the playhead and the preview's clips. The times shown are the script's. Kept in this browser; exports and
   the teleprompter unchanged.
+- [x] **AU-16** Mute button (asked by the user, 2026-12-16: "Add a mute button"). Mock-up
+  https://claude.ai/artifact/Y61RNzfeMMKQ9TuNPr8HQm; the user's picks: only on the timeline preview's bar ("just in
+  the preview", no badge on the top bar's Play) and all sound. `playback.muted` (lib/speed.svelte.ts, `play-muted`)
+  mutes the takes' two players; the preview's clips were already silent. Kept in this browser; exports untouched.
 - [x] **AP-75** Loading signs (asked by the user, 2026-12-07: "a popup or loading screen whenever content is loading in
   the background and it missing may confuse users ex: comments aren't loaded yet"; and "the button to finish a comment
   takes longer than expected" on a VPN). Mock-up agreed (https://claude.ai/artifact/W8cYv1v4thtzsezViRLG6m, pick A: a
