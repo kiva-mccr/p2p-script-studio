@@ -16,7 +16,7 @@ Helpers (AR-7, the user 2026-12-10): signs for people new to the app, each with 
   voice-lane box, SB-30) by `screens/TimelineTracks.svelte` (`penned`; `used` when a box opens its length); `row-add` (a row's
   Add in Write is the Add dropdown, off the plain grey + Add with its form; AS-19, Kiva 2026-12-17) by
   `screens/FilesCell.svelte`. `wiki-add` (the wiki page's Add dropdown) and `wiki-dots` (a ⋯ by
-  the page's title, starts off; WK-2, Kiva 2026-12-17 "A and B, pair of helpers") by `screens/WikiPage.svelte`. These
+  the page's title, on to begin with since Kiva's "I like the 3 dots"; WK-2, Kiva 2026-12-17 "A and B, pair of helpers") by `screens/WikiPage.svelte`. These
   three change a control rather than add a sign: no `used` (they never fade) and no intro;
   `replies-ask` (CM-5, Kiva 2026-12-17) is only an intro: the one-time card on the script list's Replies to you that
   asks where they show (`choose` in lib/intros.ts), so off it never asks.

@@ -237,7 +237,7 @@
   {/each}
 </div>
 <label class="check" class:lit={lit === 'wiki-dots'} data-helper="wiki-dots"><input type="checkbox" checked={helpers.switched('wiki-dots')} disabled={!helpers.all} onchange={(e) => helpers.set('wiki-dots', e.currentTarget.checked)} />
-  <span>A ⋯ menu on a wiki page<small>Versions and Save as a major version move from the line under the page's title into a ⋯ beside it (and the ways to add too, with the Add menu off). Starts off.</small>{@render known('wiki-dots')}</span></label>
+  <span>A ⋯ menu on a wiki page<small>Versions and Save as a major version move from the line under the page's title into a ⋯ beside it (and the ways to add too, with the Add menu off).</small>{@render known('wiki-dots')}</span></label>
 <div class="pics">
   {#each [0, 1] as pic (pic)}
     {@const cur = helpers.switched('wiki-dots') === !!pic}

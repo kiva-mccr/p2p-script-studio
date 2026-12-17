@@ -634,15 +634,15 @@ test('Helpers: the wiki page pictures show the Add menu or a row of buttons, and
   const dotsTick = settings.getByRole('checkbox', { name: /A ⋯ menu on a wiki page/ });
   await addOn.scrollIntoViewIfNeeded();
   await expect(settings.getByRole('checkbox', { name: /The Add menu on a wiki page/ })).toBeChecked();
-  await expect(dotsTick).not.toBeChecked();
+  await expect(dotsTick).toBeChecked(); // on to begin with (Kiva: "I like the 3 dots")
   await expect(addOn.getByRole('button', { name: 'Add to the made-up page' })).toBeVisible();
   await addOff.getByRole('button', { name: 'Reuse a file…' }).click();
   await expect(addOff).toContainText('“Reuse a file…” picked.');
   await dotsOn.getByRole('button', { name: 'More for the made-up page' }).click();
   await page.getByRole('menu', { name: 'More' }).getByRole('menuitem', { name: 'Save as a major version' }).click();
   await expect(dotsOn).toContainText('“Save as a major version” picked.');
-  await dotsOn.locator('.tag').dblclick();
-  await expect(dotsTick).toBeChecked();
+  await settings.getByRole('group', { name: 'Wiki ⋯ menu off: try it' }).locator('.tag').dblclick();
+  await expect(dotsTick).not.toBeChecked();
 });
 
 // HP-6: Learning mode's pictures. The menu opens in both; the ⋯ fades at the third use only in On, and Start again brings it back.

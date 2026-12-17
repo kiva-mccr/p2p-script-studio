@@ -201,7 +201,7 @@
 <article class="page">
   <!-- WK-2 (issue #776, the user's pick B): the ways to add sit in one Add dropdown by the title, and Versions moves into
        the line under it, beside Save as a major version, so the page has no row of tools of its own. Kiva 2026-12-17,
-       "A and B, pair of helpers": `wiki-add` is that Add dropdown (on to begin with) and `wiki-dots` (off to begin
+       "A and B, pair of helpers": `wiki-add` is that Add dropdown (on to begin with) and `wiki-dots` (on to begin
        with) a ⋯ by the title holding Versions and Save as a major version, and the ways to add when Add is off. Both off,
        the ways to add are the row of outlined buttons of before WK-2. -->
   {#if !addMenu && !dots}

@@ -10,7 +10,7 @@ shown read-only with `lib/wikitext.ts`) and Bring this version back.
 
 ## Rules and pitfalls
 
-- WK-2's pair of helpers (Kiva 2026-12-17): `wiki-add` on is the Add dropdown by the title; `wiki-dots` on (off to
+- WK-2's pair of helpers (Kiva 2026-12-17): `wiki-add` on is the Add dropdown by the title; `wiki-dots` on (on to
   begin with) is a ⋯ beside it holding Versions and Save as a major version, and the ways to add first when Add is
   off; with it on, the line under the title has neither link. Both off, the ways to add are the row of outlined
   buttons above the title, as before WK-2.

@@ -3409,7 +3409,7 @@ mutation testing (Stryker: too slow for every pull request), ESLint for import r
   https://claude.ai/artifact/R7agc9hYTQtae97RNFznUu). One Add dropdown by the page's title (Choose a file…, Reuse a
   file…, Build a calculator…), and Versions in the line under the title; the row of four buttons is gone. A pair of
   helpers since 2026-12-17 (Kiva: "A and B, pair of helpers"): `wiki-add` (that Add dropdown; off: the row of
-  buttons) and `wiki-dots` (starts off: a ⋯ by the title holding Versions and Save as a major version, and the ways to
+  buttons) and `wiki-dots` (on to begin with, Kiva: "I like the 3 dots": a ⋯ by the title holding Versions and Save as a major version, and the ways to
   add when Add is off).
 - [x] **BD-1** Storyboard (the user, 2026-12-16): one frame for every cut (each clip's turn in each place, run-ons,
   holds, placeholders, clips on top), numbered in time order. Kiva's picks (2026-12-16, mock-up

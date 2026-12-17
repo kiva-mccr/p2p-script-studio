@@ -439,7 +439,7 @@ Status: a first working version. What it does today:
   one is kept) or Keep both. A page's Add (by its title) chooses a file, reuses one, or builds a calculator: Build a calculator… gives a brief to paste into an assistant and a starter
   file. Each page and source lists the scripts and rows citing it; a row
   points at a page by citing it, and the card's "Open in the wiki" goes there. No History for every save: "Save as a
-  major version" keeps one, and Versions can bring it back. Two helpers (Settings › Help and helpers) change these tools: the Add menu (off: a row of buttons) and a ⋯ by the title holding Versions and Save as a major version (starts off). The asset browser shows the wiki's files first. Never in
+  major version" keeps one, and Versions can bring it back. Two helpers (Settings › Help and helpers) change these tools: the Add menu (off: a row of buttons) and a ⋯ by the title holding Versions and Save as a major version. The asset browser shows the wiki's files first. Never in
   Review, no comments.
 - **Lessons:** the bookmark in a comment card's corner (Write's Comments tab and Review, open or done; also on its
   right-click menu) saves the comment as a lesson: type the lesson in one line, and a page in the wiki's Lessons folder

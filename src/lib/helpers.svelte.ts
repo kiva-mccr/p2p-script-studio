@@ -16,11 +16,12 @@ import { keep, recall } from './remember';
 // in the length's place, as that box changes the row's length; row-add (AS-19, Kiva 2026-12-17): a row's Add in Write is
 // the Add dropdown, and off the plain grey + Add with its form; replies-ask (CM-5, Kiva 2026-12-17): the one-time card
 // on the script list's Replies to you asking where they should show (lib/intros.ts `choose`); wiki-add and wiki-dots
-// (WK-2, Kiva 2026-12-17: "A and B, pair of helpers"): the wiki page's Add dropdown, and a ⋯ by its title (starts off).
+// (WK-2, Kiva 2026-12-17: "A and B, pair of helpers"): the wiki page's Add dropdown, and a ⋯ by its title (both on to begin with:
+// Kiva 2026-12-17, "I like the 3 dots").
 const HELPERS = ['learning', 'pencils', 'grip', 'dots', 'row-keys', 'row-hold', 'drop-cells', 'speaker-list', 'wheel-zoom', 'visual-equations', 'join', 'pick-keys', 'row-length', 'row-add', 'replies-ask', 'wiki-add', 'wiki-dots'] as const;
 export type Helper = (typeof HELPERS)[number];
 // The helpers that start off (HP-5, the user's pick): off until switched on, so for these the ones switched on are kept.
-const STARTS_OFF: readonly Helper[] = ['speaker-list', 'wiki-dots'];
+const STARTS_OFF: readonly Helper[] = ['speaker-list'];
 
 const KEY = 'helpers-off';
 const KEY_ON = 'helpers-on';
