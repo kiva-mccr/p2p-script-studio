@@ -160,3 +160,4 @@ date,commit,pr,files,lines,functions,tokens_k,sensors,title
 2026-12-16,20e92f3,829,462,42188,7679,986,101,"One picture line in the row panel, Use as for the picked picture (AS-31b)"
 2026-12-17,201cad6,831,462,42194,7682,986,101,"Find's jump keeps its row in place while rows above are drawn (KP-54)"
 2026-12-17,816e469,833,463,42269,7705,989,101,"Clips on top as a box at the end of the row's picture line, ↳ on wrapped lines (AS-31c)"
+2026-12-17,b3826da,835,464,42318,7711,991,101,"A hand Resolve keeps how the comment's line changed (CM-3)"
