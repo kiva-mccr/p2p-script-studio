@@ -283,7 +283,7 @@
             {/each}
           </div>
           <!-- AS-26: the inset clips lie on the Pictures track and open upward into a line for each place (InsetStack.svelte). -->
-          <InsetStack {insets} {layers} {onLayers} {pct} {pxPer} {small} {readOnly} {snaps} end={ending} {spots} bind:picking={stitchPick} onStitch={stitchInset} lengthOf={(c) => (insetRow(c) ? editedClip(insetRow(c)!, c.path, clipSeconds) : undefined)} bind:this={stackBox} bind:picked={insetPicked} bind:open={stackOpen} bind:lift bind:pointed bind:pickedLine onPlace={moveInset} onTrim={trimInset} onDropFile={addInset} onDrop={dropIt} onAdd={addInsets} onReuse={() => (reusing = !!root)} onShow={(c) => onShow?.(c.id)} waysOf={(c) => swapsFor(c.id, { top: c.n })} onSwap={(c, to) => onSwap(c.id, { top: c.n }, to)}>
+          <InsetStack {insets} {layers} {onLayers} {pct} {pxPer} {small} {readOnly} {snaps} end={ending} {spots} bind:picking={stitchPick} onStitch={stitchInset} lengthOf={(c) => (insetRow(c) && !insetEdit(insetRow(c)!, c.path)?.fit ? editedClip(insetRow(c)!, c.path, clipSeconds) : undefined)} bind:this={stackBox} bind:picked={insetPicked} bind:open={stackOpen} bind:lift bind:pointed bind:pickedLine onPlace={moveInset} onTrim={trimInset} onDropFile={addInset} onDrop={dropIt} onAdd={addInsets} onReuse={() => (reusing = !!root)} onShow={(c) => onShow?.(c.id)} waysOf={(c) => swapsFor(c.id, { top: c.n })} onSwap={(c, to) => onSwap(c.id, { top: c.n }, to)}>
           <div class="lane blocks">
             {#each laid.blocks as b (b.id)}
               {@const row = b.kind === 'row' ? byId.get(b.id) : undefined}

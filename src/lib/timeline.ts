@@ -699,7 +699,7 @@ export function insetsOf(blocks: TimeBlock[], byId: Map<string, Row>, clip: (pat
       const c: InsetClip = { ...i, id: row.id, n, start, seconds: Math.min(long - cut, total - start), video, past, cut, ...(i.for == null && insetEdit(row, i.path)?.fitTurn ? { turnEnd: end } : {}) };
       out.push(c), own.set(c, { long, end }); // an end stitch measures a video by its own length (`for` is where it plays if lost)
       tops.push(!i.stitch ? { key: `${row.id}:${n}`, path: i.path, row: row.id, start, natural: c.seconds, video }
-        : { key: `${row.id}:${n}`, path: i.path, row: row.id, start, natural: video ? length ?? long : long, plain: long, video, stitch: i.stitch, ...(i.stops ? { stops: end } : {}) });
+        : { key: `${row.id}:${n}`, path: i.path, row: row.id, start, natural: video && (i.stitch.to || !insetEdit(row, i.path)?.fit) ? length ?? long : long, plain: long, video, stitch: i.stitch, ...(i.stops ? { stops: end } : {}) });
     });
   }
   if (out.some((c) => c.stitch)) stitchTops(out, tops, own, blocks, total);

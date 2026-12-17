@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { roundSpeed, speedOf, type ClipEdit } from '../lib/clipedit';
+  import { NO_EDIT, roundSpeed, speedOf, type ClipEdit } from '../lib/clipedit';
   import { secs, type InsetClip } from '../lib/timeline';
 
   // A clip on top's timing (clip unification step 4, Kiva's pick 2026-12-16; the same three as a row clip's Edit
@@ -14,7 +14,9 @@
 
   const by = $derived(clip.turnEnd !== undefined ? 'fit' : clip.for || !clip.video ? 'length' : 'speed');
   const SPEEDS = [0.25, 0.5, 0.75, 1, 1.25, 1.5, 2, 3, 4];
-  const speed = $derived(roundSpeed((raw && edit ? speedOf({ ...edit, slot: clip.seconds + clip.cut }, raw) : edit?.speed ?? 1) * (clip.held?.pace ?? 1)));
+  // As it plays (lib/stitched.ts `topEdit`): a fitted stitch fits it, an end stitch keeping its speed drops its own fit.
+  const fit = $derived(clip.held && (held || clip.held.pace !== 1) ? clip.held.pace !== 1 : !!edit?.fit);
+  const speed = $derived(raw ? roundSpeed(speedOf({ ...(edit ?? NO_EDIT), fit, slot: clip.seconds + clip.cut }, raw)) : edit?.speed ?? 1);
   const speeds = $derived(SPEEDS.includes(speed) ? SPEEDS : [...SPEEDS, speed].sort((a, b) => a - b));
   const ends = $derived(clip.turnBy === 'row' ? `at row ${number}’s end` : clip.turnBy === 'next' ? 'where the next clip in its place starts' : 'at the script’s end');
   const note = $derived(held ? `Its end is stitched: ${secs(clip.seconds)}${clip.video ? ` at ${speed}×` : ''}` : by === 'fit' ? `Ends ${ends}: ${secs(clip.seconds)}${clip.video ? ` at ${speed}×` : ''}`

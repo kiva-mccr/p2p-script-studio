@@ -199,7 +199,9 @@
     }
     if (l.start === null) return; // no room in that line: nothing changes
     picked = keyOf(c);
-    if (h.spot) return onStitch(c, side, h.spot.a);
+    // Dropped on a spot it is stitched there (a start dropped so keeps its end where the drag showed it).
+    if (h.spot) return onStitch(c, side, h.spot.a, side === 'start' && !c.stitch?.to ? l.seconds : undefined);
+    if (h.kind !== 'move' && Math.abs(h.dx) < 8) return; // an end moved up or down only, and let go off a spot: nothing changes
     // A dragged end lets go of its stitch (Kiva 16:07Z), one Undo step; a moved clip lets go of both, keeping its length.
     if (h.kind === 'right') return c.stitch?.to ? onStitch(c, 'end', null, l.seconds) : onTrim(c, l.seconds);
     if (h.kind === 'left') return onPlace(c, l.start, { for: l.seconds, stops: false, stitch: without(c.stitch, 'start') });
@@ -213,9 +215,11 @@
       e.preventDefault();
       // No overlaps in a line here either: a trim stops at the next clip, a move into another clip does nothing.
       const others = inLine(lineOf(c), c);
-      if (e.shiftKey) return onTrim(c, Math.max(STEP, Math.min(trimRoom(others, c, end).max - c.start, snap(c.seconds + by))));
+      // On a stitched clip the keys let go as a drag does: a trim its end's stitch, a move both (keeping its length).
+      const len = Math.max(STEP, Math.min(trimRoom(others, c, end).max - c.start, snap(c.seconds + by)));
+      if (e.shiftKey) return c.stitch?.to ? onStitch(c, 'end', null, len) : onTrim(c, len);
       const to = Math.max(0, c.start + by);
-      if (fitIn(others, to, c.seconds, latest) === to) onPlace(c, to, {});
+      if (fitIn(others, to, c.seconds, latest) === to) onPlace(c, to, c.stitch ? { stitch: undefined, for: Math.round(c.seconds * 10) / 10 } : {});
     } else if (e.key === 'Delete' || e.key === 'Backspace') {
       e.preventDefault();
       onDrop(c);
@@ -368,7 +372,7 @@
           onpointerdown={(e) => press(e, c, 'move')} onpointermove={drag} onpointerup={() => letGo(c)} onpointercancel={() => (held = null)} onkeydown={(e) => key(e, c)}
           {@attach acts(() => [
             { name: 'Show its row', run: () => onShow(c) },
-            !readOnly && !!c.for && { name: 'Back to its own length', run: () => onTrim(c, 0) },
+            !readOnly && !!c.for && !c.stitch?.to && { name: 'Back to its own length', run: () => onTrim(c, 0) },
             !readOnly && lineOf(c) < stack.lines.length - 1 && { name: 'Its line further in front', run: () => shift(placeKey(c), 1) },
             !readOnly && lineOf(c) > 0 && { name: 'Its line further back', run: () => shift(placeKey(c), -1) },
             '-' as const, ...(readOnly ? [] : [...swapActs(waysOf(c), (to) => onSwap(c, to)), '-' as const]),
@@ -400,7 +404,7 @@
         {@const name = (k: string) => insets.find((x) => keyOf(x) === k)?.path.split('/').at(-1) ?? ''}
         <StitchLayer {insets} spots={roomy(spots, pxPer)} lit={!!picking || !!c} {picked} {pct} {topOf} lane={LANE} {room} onSpot={pickSpot}
           ring={c && land && !held!.spot ? { t: held!.kind === 'right' ? land.start! + land.seconds : land.start!, y: topOf(c) + 12, dy: held!.cy } : null}
-          hint={picking ? `Click what ${name(picking.key)}’s ${picking.side} holds on to: a word, a row’s edge or another clip’s end. Esc stops.` : ''} />
+          hint={picking ? { name: name(picking.key), side: picking.side } : null} />
       {/if}
     </div>
   </div>

@@ -22,7 +22,7 @@ const CEILINGS: Record<string, number> = {
   'src/screens/Feedback.svelte': 550,
   'src/screens/WriteRow.svelte': 540,
   'src/screens/TimelineTracks.svelte': 558, // TL-1: where the docked preview sits when the timeline fills the window; SW-1b: stitches made and let go
-  'src/screens/InsetStack.svelte': 460, // SW-1b: an end clicked or dragged onto a stitch spot (the drawing is StitchLayer.svelte)
+  'src/screens/InsetStack.svelte': 465, // SW-1b (+review fixes): an end clicked or dragged onto a stitch spot (the drawing is StitchLayer.svelte)
   'src/screens/SharedFiles.svelte': 530,
   'src/lib/livemd.ts': 530,
   'src/screens/Tour.svelte': 510,

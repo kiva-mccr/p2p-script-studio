@@ -10,7 +10,7 @@
   // clip past the script's end, and the ring at the pointer while an end is dragged off its line. See StitchLayer.md.
   let { insets, spots, lit, picked, pct, topOf, lane, room, ring, hint, onSpot }: {
     insets: InsetClip[]; spots: Spot[]; lit: boolean; picked: string; pct: (s: number) => number; topOf: (c: InsetClip) => number;
-    lane: number; room: number; ring: { t: number; y: number; dy: number } | null; hint: string; onSpot: (s: Spot) => void;
+    lane: number; room: number; ring: { t: number; y: number; dy: number } | null; hint: { name: string; side: Side } | null; onSpot: (s: Spot) => void;
   } = $props();
 
   const WORDS = $derived(lane - 22), MID = 12; // the words’ band on the tiles; a line’s middle, from its top
@@ -59,7 +59,7 @@
   <span class="drawn" style:left="{pct(ring.t)}%" style:top="{Math.min(ring.y, y)}px" style:height="{Math.abs(y - ring.y)}px"></span>
   <span class="ring" style:left="{pct(ring.t)}%" style:top="{y}px"></span>
 {/if}
-{#if hint}<span class="hint" style:top="{-room + 4}px">{hint}</span>{/if}
+{#if hint}<span class="hint" style:top="{-room + 4}px">Click what <span data-hide>{hint.name}</span>’s {hint.side} holds on to: a word, a row’s edge or another clip’s end. Esc stops.</span>{/if}
 
 <style>
   /* Threads ease only when a stitch moves them (a re-timed clip, an end locking on), each by its own key. */
