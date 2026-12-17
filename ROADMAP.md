@@ -599,10 +599,6 @@ were left out.
   19, every switch, speed edits, preview on and off, 1850 px). Lead: that bar is glide's (lib/glide.ts) on `.body`,
   redrawn only when the box or its direct children resize, so a deeper width change can leave it stale. The user
   chose to watch, not fix. If it comes back, note what was done just before. Small once seen.
-- [ ] **IM-1** A faster start: load the script screen and its rare windows only when opened. The start file is 413 kB
-  zipped (1.2 MB); App.svelte loads the Editor up front, and Editor.svelte loads History (with d3-zoom, 70 kB),
-  Export, Print, Teleprompter, Tour, Wiki, Review and Planning before any is opened. The same way as AR-7e
-  (440 → 405 kB). The list and Welcome would show sooner, most of all on the work PC. Medium. Opus.
 - [ ] **IM-2** Find across every script, and a filter box on the list: type a word on the list to see which scripts
   and rows say it, or narrow the list by name. RV-12 left "every script at once" out; the list's per-script cache
   (lib/scriptlist.svelte.ts) could feed it. Medium. Mock-up first.

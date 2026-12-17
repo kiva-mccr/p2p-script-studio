@@ -93,6 +93,7 @@ test('Cover hides the script and names on every screen, and none of the app\'s o
   await check(page, 'People', false);
   await page.keyboard.press('Escape');
   await page.getByRole('button', { name: 'Wiki', exact: true }).click();
+  await expect(page.getByRole('dialog', { name: 'Wiki' })).toBeVisible(); // fetched when opened (IM-1)
   await check(page, 'List, wiki', false);
   await page.keyboard.press('Escape');
 
@@ -112,6 +113,7 @@ test('Cover hides the script and names on every screen, and none of the app\'s o
   await page.getByRole('dialog', { name: 'Save as a lesson' }).getByRole('button', { name: 'Cancel' }).click();
   await page.getByRole('button', { name: 'Close comments' }).click();
   await page.getByRole('button', { name: 'Open the wiki' }).click();
+  await expect(page.getByRole('complementary', { name: 'Wiki' }).getByRole('button', { name: /^Style guide/ })).toBeVisible(); // fetched when opened (IM-1)
   await check(page, 'Write, wiki');
   await page.getByRole('complementary', { name: 'Wiki' }).getByRole('button', { name: /^Style guide/ }).click();
   await check(page, 'Write, a wiki page');
@@ -135,6 +137,7 @@ test('Cover hides the script and names on every screen, and none of the app\'s o
   await check(page, 'Write, find');
   await page.keyboard.press('Escape');
   await more(page, 'Plugins');
+  await expect(page.getByRole('dialog', { name: /Plugins/ })).toBeVisible(); // fetched when opened (IM-1)
   await check(page, 'Write, plugins', false);
   await page.keyboard.press('Escape');
   await page.getByRole('button', { name: 'Export / Share' }).click();
@@ -157,6 +160,7 @@ test('Cover hides the script and names on every screen, and none of the app\'s o
   await page.keyboard.press('Escape');
 
   await page.getByRole('button', { name: /^Review/ }).click();
+  await expect(page.getByRole('button', { name: 'Approve' })).toBeVisible(); // fetched when opened (IM-1)
   await check(page, 'Review');
   await page.getByRole('button', { name: 'Approve' }).click();
   await check(page, 'Review, still open before Approve', false);
@@ -169,6 +173,7 @@ test('Cover hides the script and names on every screen, and none of the app\'s o
   await check(page, 'Review, on hold and resolved comments');
 
   await page.getByRole('button', { name: 'History', exact: true }).click();
+  await expect(page.locator('button.entry').first()).toBeVisible(); // fetched when opened (IM-1)
   await check(page, 'History');
   await page.locator('button.entry').nth(2).click();
   await check(page, 'History, an older version');
@@ -189,6 +194,7 @@ test('Cover hides the script and names on every screen, and none of the app\'s o
     ['Voice-over', 'Voice-over (.mp3, .wav)'], ['Resolve / Premiere', 'Resolve / Premiere (.zip)'], ['Video', 'Video (.mp4)']]) {
     await page.getByRole('button', { name: 'Export / Share' }).click();
     await page.getByRole('button', { name: item }).click();
+    await expect(page.getByRole('button', { name: 'Back to the script' })).toBeVisible(); // fetched when opened (IM-1)
     await readsDone(page); // what the export reads to show itself is read
     await check(page, `Export, ${what}`);
     await page.getByRole('button', { name: 'Back to the script' }).click();
@@ -212,6 +218,7 @@ test('Cover hides the script and names on every screen, and none of the app\'s o
 
   await page.getByRole('button', { name: /^Write/ }).first().click();
   await more(page, 'Credits');
+  await expect(page.getByRole('dialog', { name: 'Credits' })).toBeVisible(); // fetched when opened (IM-1)
   await check(page, 'Credits', false);
   await page.keyboard.press('Escape');
   await more(page, 'Settings');
@@ -227,6 +234,7 @@ test('Cover hides the script and names on every screen, and none of the app\'s o
   await expect(pic.locator('math-field')).toHaveCount(0);
   await page.keyboard.press('Escape');
   await more(page, 'Teleprompter');
+  await expect(page.getByRole('dialog', { name: 'Teleprompter' })).toBeVisible(); // fetched when opened (IM-1)
   await check(page, 'Teleprompter');
   await page.goto('./#for-it');
   await expect(page.getByRole('heading', { name: 'Where the data goes' })).toBeVisible();

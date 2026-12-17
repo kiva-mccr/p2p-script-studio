@@ -12,6 +12,9 @@ Also the Download sealed page for `#download-sealed` (SE-10, website only), and 
 
 ## Rules and pitfalls
 
+- IM-1: the Editor is fetched when a script opens (`{#await import()}`), not at start, so the list and Welcome show
+  sooner (start download 497 → 214 kB brotlied, `.size-limit.json`). Meanwhile "Opening the script…"; a failed fetch
+  says so (`unfetched`), and a tab left open across a deploy is offered a reload (lib/newversion.ts).
 - Colours, type sizes, corners and shadows come from the tokens in `tokens.css` (UI-1), never written in a component.
 - The link's `#/…` is never touched by the first-time screen, so a link still opens its script after set-up.
 - GitHub, the live version and Feedback are in the ? menu of every top bar (`HelpMenu.svelte`, SB-5); nothing sits

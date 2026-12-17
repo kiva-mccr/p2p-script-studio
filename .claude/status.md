@@ -5,6 +5,8 @@ step is ticked in ROADMAP.md (search by its ID), not listed here. Rewritten shor
 history is in git (`git log -- .claude/status.md`).
 
 ## Now
+- IM-1 is done (Kiva's go 2026-12-16 23:15Z): the script screen and its rare windows are fetched when opened; the
+  start download is 214 kB brotlied (was 497). IM-4 (windows and the keyboard) and IM-5 (contrast floor test) are next.
 - CM-9 is done (issue #778): the same comment written twice shows as one card that resolves together; a write
   that failed after landing counts as written, and the same comment isn't sent again while open.
 - AU-16 is done (the user's go 2026-12-16 23:58Z): a mute button on the timeline preview's bar, kept in this browser.

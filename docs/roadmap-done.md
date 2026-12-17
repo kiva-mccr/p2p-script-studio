@@ -3404,6 +3404,16 @@ mutation testing (Stryker: too slow for every pull request), ESLint for import r
   print or PDF; a collage cut where one place switches greys the rest, tags the switched place New and says the switch
   in words. Done: Export > Storyboard (lib/storyboard.ts, screens/Storyboard.svelte), read from the video's own plan.
 
+### Improvement ideas (overnight survey, 2026-12-12; the user: "check for any opportunities to better the UX/UI, functionality, speed"; unranked, nothing built)
+
+- [x] **IM-1** A faster start: load the script screen and its rare windows only when opened. The start file is 413 kB
+  zipped (1.2 MB); App.svelte loads the Editor up front, and Editor.svelte loads History (with d3-zoom, 70 kB),
+  Export, Print, Teleprompter, Tour, Wiki, Review and Planning before any is opened. The same way as AR-7e
+  (440 → 405 kB). The list and Welcome would show sooner, most of all on the work PC. Medium. Opus.
+  Built (Kiva's go 2026-12-16 23:15Z): App fetches the Editor when a script opens, and the Editor fetches History,
+  Export, Print, Storyboard, Teleprompter, Credits, Review, Tour, Wiki and Plugins when shown; the list's wiki window
+  too. Start download 497 → 214 kB brotlied; `.size-limit.json`'s ceiling 510 → 260 kB. No library (Vite's `import()`).
+
 ## Last (the user's order: these wait until everything above is done)
 
 - [x] **AS-1** A shared asset browser between scripts (asked by the user): browse and reuse the files of every

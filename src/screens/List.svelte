@@ -18,7 +18,6 @@
   import People from './People.svelte';
   import Settings from './Settings.svelte';
   import SharedFiles from './SharedFiles.svelte';
-  import WikiWindow from './WikiWindow.svelte';
   import { onMount } from 'svelte';
   import { waiting } from '../lib/forme';
   import { arriveOnReview, chooseBranch } from '../lib/branches';
@@ -191,7 +190,7 @@
   <HelpMenu />
 </header>
 {#if __SEALED__}<ModelsOffer />{/if}
-{#if reading}<WikiWindow root={folder} me={name} onClose={() => (reading = false)} />{/if}
+{#if reading}{#await import('./WikiWindow.svelte') then { default: WikiWindow }}<WikiWindow root={folder} me={name} onClose={() => (reading = false)} />{/await}{/if}
 {#if browsing}<SharedFiles root={folder} onClose={() => (browsing = false)} />{/if}
 {#if meeting}<People root={folder} me={name} onClose={() => (meeting = false)} />{/if}
 {#if tuning}<Settings root={folder} onClose={() => ((tuning = false), (settingsAsk.helper = null))} />{/if}
