@@ -3,3 +3,5 @@
 export const lock = $state({ on: false });
 // What a blocked change says, wherever it is still reached (a key, an accepted suggestion, a join).
 export const LOCKED = 'Published, so the script is locked. Unpublish to change it.';
+// What a blocked change says while an older save is looked at (the History ring dropped on it, 2026-12-17).
+export const OLDER = 'This is an older save, so it is read-only. Split Off from here to work from it.';

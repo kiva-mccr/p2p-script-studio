@@ -43,7 +43,7 @@
   import { outside } from '../lib/outside';
 
   type Mode = 'write' | 'review' | 'history' | 'assets';
-  let { folder, root, title, branch = '', branched = false, reviewed = null, elsewhere = false, onElsewhere = () => {}, ready, locked = false, outThere = null, mode, writeCount = 0, reviewCount = 0, loose, missingCount, filesChecked = true, going = '', voiceText, voiceWpm, play, editors, seen = [], folding = '', reviewStatus, stateAge = null, heldCount = 0, status, problem = '', onAllow, onLoose, onMode, onStatus, onFind, onPrompt, onCredits, onPlugins, onExport, onShare, onPlay, nextVersion, backMenu, closed = '', onQuick = () => {} }: {
+  let { folder, root, title, branch = '', branched = false, reviewed = null, elsewhere = false, onElsewhere = () => {}, ready, locked = false, outThere = null, mode, writeCount = 0, reviewCount = 0, loose, missingCount, filesChecked = true, going = '', voiceText, voiceWpm, play, editors, seen = [], folding = '', reviewStatus, stateAge = null, heldCount = 0, status, problem = '', onAllow, onLoose, onMode, onStatus, onFind, onPrompt, onCredits, onPlugins, onExport, onShare, onPlay, nextVersion, backMenu, closed = '', onQuick = () => {}, under }: {
     folder: string; root?: FileSystemDirectoryHandle; title: string; branch?: string; reviewed?: Reviewed | null; elsewhere?: boolean;
     branched?: boolean; // the script has open named branches: the working line shows its name too (#780)
     ready: boolean; mode: Mode;
@@ -66,6 +66,7 @@
     onPlugins: () => void; // ⋯ › Plugins (PL-1a)
     onExport: (to: Format) => void; onShare: () => Promise<Shared>;
     nextVersion: (series: 'r' | 'ap') => Promise<{ name: string; still: boolean }>; // what Send for review or Approve makes (RV-9, #240)
+    under?: Snippet; // a bar of its own under the top bar, counted in --bar-h (an older save looked at, HI-12)
     backMenu: Snippet<[() => void]>; // Send back's menu (#248, SendBack.svelte), given a way to close it
     closed?: Turn | ''; // the tab the script's step closes (RF-1, lib/turns.ts): drawn locked, a click shows the cue
     onQuick?: () => void; // the cue's "Make a quick fix" (RF-1b): Write opened for a typo while in review
@@ -350,6 +351,7 @@
       <HelpMenu tone="dim" />
     </div>
   {/if}
+  {#if under}<div class="under">{@render under()}</div>{/if}
 </header>
 
 {#if settings}<Settings {voiceWpm} {root} onClose={() => ((settings = false), (settingsAsk.helper = null))} />{/if}
@@ -357,6 +359,7 @@
 <style>
   header { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 10px 20px; border-bottom: 1px solid var(--line); }
   /* The bar stays at the top of the window (UX-4, board 75); its height is --bar-h, for what sticks under it. */
+  .under { flex-basis: 100%; }
   header { position: sticky; top: 0; z-index: var(--z-bar); background: var(--ground); } /* over the timeline drawer (z 4) and its preview */
   /* html's scroll-padding-top counts the bar's own place as hidden, so focusing a button in it (Tab, a click)
      scrolled the page to "show" it. Each thing in the bar counts as drawn one bar lower: always in view. */

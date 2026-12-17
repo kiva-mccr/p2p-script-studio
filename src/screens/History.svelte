@@ -52,6 +52,9 @@
     onOpen,
     onDelete,
     me,
+    looking,
+    splitAsked = false,
+    onMove,
     quick = false,
   }: {
     dir: FileSystemDirectoryHandle;
@@ -68,6 +71,9 @@
     onOpen: (id: string) => void; // a still-open comment, in Review
     onDelete: (version: Version) => void; // a version with nothing in it of its own (HI-9); a split takes its branch along
     me: string; // this person's name: their dot on the timeline's "You are here"
+    looking?: string; // an older save looked at (the ring is you, 2026-12-17): History opens on it, "You are here" on it
+    splitAsked?: boolean; // Split Off from here, asked over Write: History opens with the name box open
+    onMove: (version: Version | null, newest: boolean) => void; // the ring dropped: you go there (null: your newest)
     quick?: boolean; // the tabs take turns (RF-1): an edit saved while in review is titled a quick fix (lib/turns.ts)
   } = $props();
   opens('tab: History', () => !!versions);
@@ -116,9 +122,11 @@
       // History opens where you are: the newest save of the branch worked in (#780). It opened on the newest official
       // version, so after a review the timeline's ring sat on the pill, not on your own newest save.
       named = new Map(branches.map((b) => [b.id, b]));
-      picked = Math.max(list.findIndex(inBranch), 0);
+      const looked = looking ? list.findIndex((v) => v.id === looking) : -1; // an older save looked at: you are there
+      picked = looked >= 0 ? looked : Math.max(list.findIndex(inBranch), 0);
       versions = list;
       [others, picks, naming] = [[], {}, null]; // naming: a box left open keeps itself showing (HI-4k)
+      if (splitAsked) startNaming('split');
       shown = Math.max(PAGE, picked + 1);
     } catch (e) {
       error = problem("History couldn't be read. If the shared folder is still syncing, wait a moment and try again.", 'reading History', e);
@@ -153,6 +161,9 @@
     if (split) onDelete(split);
   };
   const mineAt = $derived(Math.max((versions ?? []).findIndex(inBranch), 0));
+  // Where you are (the ring is you, 2026-12-17): the older save looked at, or the newest of the line worked in.
+  const lookedAt = $derived(looking ? (versions ?? []).findIndex((v) => v.id === looking) : -1);
+  const hereAt = $derived(lookedAt >= 0 ? lookedAt : mineAt);
 
   const names = $derived(versionNames([...(versions ?? [])].reverse())); // official versions' names (#240)
   const nextPublished = $derived(nextName(versions ?? [], 'w'));
@@ -220,8 +231,16 @@
     [picked, ...others] = next;
     shown = Math.max(shown, ...next.map((i) => i + 1));
   }
-  // Back to where I am (#780): this person's newest save, alone, as History opens.
-  const home = () => ((moved = null), light([mineAt])); // a Split Off's Cancel then leaves it here
+  // Back to my newest save (#780, was Back to where I am): the newest save of the line worked in, alone, as History
+  // opens; an older save looked at is left (the ring is you).
+  const home = () => ((moved = null), light([mineAt]), lookedAt >= 0 && onMove(null, true)); // a Split Off's Cancel then leaves it here
+  // The ring dropped on a dot (the ring is you, Kiva 2026-12-17): with nothing else lit you go there, to work on a
+  // line's newest save or to look at an older one. With dots lit for a join, it only moves the base, as before.
+  function drop(i: number) {
+    const joining = others.length > 0;
+    light(moveBase(lit, i));
+    if (!joining) onMove(versions![i], tips.has(i) && !named.get(branchOf(i))?.closed);
+  }
 
   // What the lit versions offer for each cell of the base's rows, and what has been taken.
   const sources = $derived(lit.map((i) => versions![i]));
@@ -240,11 +259,12 @@
   const atNewest = $derived(picked === mineAt);
   const lineName = (b: string) => named.get(b)?.name ?? 'the working line';
   const heading = $derived.by(() => {
-    if (!others.length) return naming === 'split' ? 'Starting a new branch' : atNewest ? 'You are at the newest save' : `Looking at ${short(picked)}`;
+    if (!others.length) return naming === 'split' ? 'Starting a new branch' : atNewest ? 'You are at the newest save' : picked === lookedAt ? `You are at ${short(picked)}` : `Looking at ${short(picked)}`;
     return atNewest ? 'Joining into the newest save' : onto !== null ? `Joining into ${lineName(onto)}` : `Joining from ${short(picked)} into a new branch`;
   });
   const status = $derived.by(() => {
-    if (!others.length) return naming === 'split' ? 'Name it below.' : 'Click a dot to light it. Lit dots can be joined into the script.';
+    if (!others.length && !naming && picked === lookedAt) return 'An older save: read-only in Write and Review. Split Off to work from it, or drag the ring to a newest save.';
+    if (!others.length) return naming === 'split' ? 'Name it below.' : 'The ring is where you are: drag it onto a save to go there. Click a dot to light it; lit dots can be joined into the script.';
     if (!takes.length) return `${others.length === 1 ? '1 dot' : `${others.length} dots`} to take from. Take a cell in the rows below to join.`;
     const into = atNewest ? 'the script' : onto !== null ? lineName(onto) : 'a new branch';
     return `${takes.length === 1 ? '1 cell taken. Join Lines puts it' : `${takes.length} cells taken. Join Lines puts them`} into ${into}.`;
@@ -428,7 +448,7 @@
       </div>
       <div class="actions">
         {#if nothing}<Notice kind="note" small>{nothing}</Notice>{/if}
-        <button class="outline" disabled={atNewest && !others.length} onclick={home}>Back to where I am</button>
+        <button class="outline" disabled={atNewest && !others.length && lookedAt < 0} onclick={home}>Back to my newest save</button>
         <button class="primary" class:shake={nothing} class:off={!takes.length} onclick={join}>Join Lines</button>
         <button class="outline" class:off={!canSplit && !fromLit} onclick={startSplit}>Split Off</button>
       </div>
@@ -449,7 +469,7 @@
       <label class="closing"><input type="checkbox" bind:checked={closing} /><span>Close the {closable.length === 1 ? 'branch' : 'branches'} I took from ({#each closable as b, i (b.id)}{i ? ', ' : ''}<span data-hide>{b.name}</span>{/each})<span class="help">: {closable.length === 1 ? 'its line ends' : 'their lines end'} at this join.</span></span></label>
     {/if}
   {/snippet}
-  <HistoryTree {versions} {lit} joining={onto !== null} {landing} apart={fresh ? branchName(branchTyped) || 'New branch' : undefined} {named} {branch} {reviewing} current={mineAt} {me} {onGo} onRename={rename} removable={emptyLines} onRemove={deleteLine} {title} {bar} onLight={(i) => light(toggleLit(lit, i))} onBase={(i) => light(moveBase(lit, i))} />
+  <HistoryTree {versions} {lit} joining={onto !== null} {landing} apart={fresh ? branchName(branchTyped) || 'New branch' : undefined} {named} {branch} {reviewing} current={hereAt} {me} {onGo} onRename={rename} removable={emptyLines} onRemove={deleteLine} {title} {bar} onLight={(i) => light(toggleLit(lit, i))} onBase={drop} />
   <div class="history">
     <div class="versions">
       <div class="nav-top">

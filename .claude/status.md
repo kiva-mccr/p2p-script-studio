@@ -5,6 +5,8 @@ step is ticked in ROADMAP.md (search by its ID), not listed here. Rewritten shor
 history is in git (`git log -- .claude/status.md`).
 
 ## Now
+- HI-12 is done (Kiva's picks and Go 2026-12-17 18:49Z): the History ring is you. Dropped on an open line's newest
+  save you work there; on an older save Write, Review and Assets show it read-only (amber bar, `OlderSave.svelte`).
 - The open stack's "+ Line placed by hand" button is gone (Kiva's ask 2026-12-17 16:01Z). Next in the same thread:
   inset line names kept in view at the timeline's left as it scrolls (mock-up and cards waiting on Kiva).
 - CM-5b is done (Kiva's go 2026-12-17 01:43Z): where Replies to you show is a choice (Settings › Script list: In For

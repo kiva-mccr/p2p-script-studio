@@ -321,7 +321,7 @@ test('Helpers: the join signs\' pictures carry the filled dot back and forth, wi
 
   // On: resting on the filled dot it grows and the note shows; carried, a line follows and the other dots glow.
   let held = await carry(on, 'v4', async () => {
-    await expect(on.getByText('Drag onto a version to join')).toBeVisible();
+    await expect(on.getByText('Drag the ring to go to a save')).toBeVisible();
     await expect.poll(() => on.locator('.dot.base').evaluate((d) => d.getBoundingClientRect().width)).toBeGreaterThan(20);
     await expect(on.locator('.dot.base')).toHaveCSS('cursor', 'grab');
   });
@@ -337,7 +337,7 @@ test('Helpers: the join signs\' pictures carry the filled dot back and forth, wi
 
   // Off: the same carry works with only the ring: no note, no growing, no line, no glow.
   held = await carry(off, 'v2', async () => {
-    await expect(off.getByText('Drag onto a version to join')).toHaveCount(0);
+    await expect(off.getByText('Drag the ring to go to a save')).toHaveCount(0);
     expect(await off.locator('.dot.base').evaluate((d) => d.getBoundingClientRect().width)).toBe(18);
   });
   await expect(off.locator('line')).toHaveCount(0);

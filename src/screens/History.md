@@ -8,8 +8,15 @@ The timeline above the list is `HistoryTree.svelte` (HI-4a); a click there is `p
 that far back.
 
 Lit dots (HI-4b): `picked` is the base and `others` are lit after it; `light` is the one way they change (the list, the
-timeline, a drag, Back to where I am). Back to where I am (#780, was Return, which stepped back one click) lights
-this person's newest save alone (`home`, `mineAt`), as History opens; it is off when that is all that is lit. It clears `moved`, or a Split Off's Cancel lit the old dots again. Looking
+timeline, a drag, Back to my newest save). Back to my newest save (#780 and HI-12; was Back to where I am, before
+that Return) lights the newest save of the line worked in alone (`home`, `mineAt`), as History opens, and leaves an
+older save looked at (`onMove(null)`); it is off when that is all that is lit and no older save is looked at.
+
+HI-12, the ring is you (Kiva's pick A, 2026-12-17): the ring dropped on a dot (`drop`) with nothing else lit is
+`onMove`: an open line's newest save (`tips`, not closed) is worked in, any other save is looked at. The Editor holds
+the older save (`viewing`, passed back as `looking`): History opens on it, "You are here" sits on it (`hereAt`), the
+headline reads "You are at …". With dots lit for a join the drop only moves the base, as before. A click in the
+list or on a dot still only looks. Split Off from here (over Write) opens History with the name box (`splitAsked`). It clears `moved`, or a Split Off's Cancel lit the old dots again. Looking
 round, the headline says "Looking at r1 · you are in Working line" (it said "Starting from r1", which read as moving). With others lit, `HistoryJoin.svelte` takes the place of the
 changes. Join Lines works when the base is the newest save (index 0) and a cell is taken: `onJoin` (Editor, `file.join`).
 Otherwise it says why in a dark line beside it and shakes; it is never `disabled`, so the click can explain.

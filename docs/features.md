@@ -175,9 +175,11 @@ Status: a first working version. What it does today:
   A save that only changed how the video looks (a video's cut, speed or crop, a row's storyboard timeline, the
   video's shape) is a small tick across the line instead of a dot: rest the pointer on it to see what it did, and
   the list names it the same way ("Cut the video in row 3"). Picked, it stays a bar, with the yellow ring.
-  Click a dot to light it; the first one lit is the base (drag its ring to another dot to change it), and Back to
-  where I am returns to your newest save. "You are here", with your dot, always marks the newest save of the line
-  you work in, so looking round never loses your place. With more dots lit, the rows that differ are laid out below, each version's words side by side: click the cell
+  Click a dot to light it; the first one lit is the base. The ring is where you are: drag it onto another line's
+  newest save and you work in that line (Write, Review and Assets show it; what you typed is saved first); drag it
+  onto an older save and they show that save read-only, with Split Off from here and Go to newest. Only the ring
+  moves, the dot stays. "You are here", with your dot, goes with it, and Back to my newest save returns. A click only
+  looks, so looking round never loses your place; with dots lit for a join, dragging the ring moves the base. With more dots lit, the rows that differ are laid out below, each version's words side by side: click the cell
   you want, then Join Lines puts the taken cells into the script as a new version made from both (Undo takes it back).
   On the timeline the line you took from glides into yours and the new dot pops in first (no motion if your
   computer asks for less).

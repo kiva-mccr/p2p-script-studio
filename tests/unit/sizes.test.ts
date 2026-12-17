@@ -27,6 +27,7 @@ const CEILINGS: Record<string, number> = {
   'src/screens/Tour.svelte': 510,
   'src/screens/Review.svelte': 480,
   'src/screens/TextField.svelte': 480,
+  'src/screens/HistoryTree.svelte': 405, // the ring is you (2026-12-17): only the ring is carried off the base
   'src/screens/Header.svelte': 475, // #780: the working line's chip and the link to the branch in review
   'src/screens/Assets.svelte': 450,
   'src/screens/Timeline.svelte': 430, // swapping a clip between the row and on top: the one place that knows the blocks, the picks and the preview's boxes
