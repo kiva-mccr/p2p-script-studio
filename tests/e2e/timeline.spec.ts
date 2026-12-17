@@ -1,4 +1,4 @@
-import { expect, test, type Page } from './base';
+import { expect, test, type Locator, type Page } from './base';
 import { readFileSync } from 'node:fs';
 import { colourAt, readFile, readJsonFiles, setUp, webm } from './folder';
 
@@ -1703,6 +1703,17 @@ test('the dialogue and the on-screen text show over the preview, alone or togeth
   await expect(cap).toHaveText('It needs three simple ingredients: sunlight, water, and carbon dioxide.');
   const [top, foot] = [await title.boundingBox(), await cap.boundingBox()];
   expect(top!.y + top!.height).toBeLessThan(foot!.y);
+  // PB-28 (#848): both step aside while the pointer is over the picture, and come back when it leaves; their size
+  // follows the preview's width (2.6 % of it, 10 to 28 px).
+  const opacity = (l: Locator) => l.evaluate((el) => getComputedStyle(el).opacity);
+  await page.locator('.preview .screen').hover();
+  await expect.poll(() => opacity(title)).toBe('0');
+  await expect.poll(() => opacity(cap)).toBe('0');
+  await page.mouse.move(0, 0);
+  await expect.poll(() => opacity(title)).toBe('1');
+  await expect.poll(() => opacity(cap)).toBe('1');
+  const sizes = await cap.evaluate((el) => ({ font: parseFloat(getComputedStyle(el).fontSize), width: el.closest('.screen')!.getBoundingClientRect().width }));
+  expect(sizes.font).toBeCloseTo(Math.min(28, Math.max(10, sizes.width * 0.026)), 0);
   await saved(page).toContain('\npreview text: dialogue, on screen\n');
   await text.getByRole('button', { name: 'Dialogue' }).click();
   await expect(cap).toHaveCount(0);
