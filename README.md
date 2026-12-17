@@ -1,6 +1,6 @@
 # Script Studio: steps, what shipped, and the numbers
 
-Written on every merge to main (newest: PR 835, 2026-12-17). The numbers are in [tally.csv](tally.csv) (the app's size) and [index.csv](index.csv) (the speed session).
+Written on every merge to main (newest: PR 836, 2026-12-17). The numbers are in [tally.csv](tally.csv) (the app's size) and [index.csv](index.csv) (the speed session).
 
 ## Steps
 
@@ -34,6 +34,7 @@ A step drops off once a merged PR names its ID.
 
 ## Merged
 
+- 2026-12-17 · [PR 836](https://github.com/kiva-mccr/p2p-script-studio/pull/836): Storyboard: one frame per cut, printed from Export / Share (BD-1)
 - 2026-12-17 · [PR 835](https://github.com/kiva-mccr/p2p-script-studio/pull/835): A hand Resolve keeps how the comment's line changed (CM-3)
 - 2026-12-17 · [PR 833](https://github.com/kiva-mccr/p2p-script-studio/pull/833): Clips on top as a box at the end of the row's picture line, ↳ on wrapped lines (AS-31c)
 - 2026-12-17 · [PR 831](https://github.com/kiva-mccr/p2p-script-studio/pull/831): Find's jump keeps its row in place while rows above are drawn (KP-54)
@@ -73,7 +74,6 @@ A step drops off once a merged PR names its ID.
 - 2026-12-14 · [PR 753](https://github.com/kiva-mccr/p2p-script-studio/pull/753): KP-36: timeline waveforms all look alike (evenly spaced bars)
 - 2026-12-14 · [PR 752](https://github.com/kiva-mccr/p2p-script-studio/pull/752): Icons a little bolder: line weight 2.5, help ? in the ⋯'s ink (UI-7b)
 - 2026-12-14 · [PR 751](https://github.com/kiva-mccr/p2p-script-studio/pull/751): AS-20: speed a clip to a length, or fit it to its row
-- 2026-12-14 · [PR 748](https://github.com/kiva-mccr/p2p-script-studio/pull/748): SB-29: run-on joined to its clip; long clips stop by default
 
 ## The app's size
 
