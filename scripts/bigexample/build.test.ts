@@ -180,6 +180,12 @@ it('makes the big example', async () => {
   }
   if (named < 30) throw new Error(`Only ${named} files named`);
   clipsInView(parseScript(final), dirPath);
+  // Today's clip features stay in (BX-13b): a named layout with two pictures taking turns in one place, clips on top in
+  // three places ordered as layers, a clip sped to fit its row, and a cropped photo.
+  for (const want of ['layout big and two small, place shares: assets/sunglint.jpg then ', 'place on top right small: ',
+    'place on top at 6% 6% size 34%: ', 'layers: [', ', fit row)', 'helene-2.jpg (edit: crop ']) {
+    if (!final.includes(want)) throw new Error(`The big example no longer shows "${want}"`);
+  }
   console.log(`Made ${top}: ${count(top)} files`);
 });
 
