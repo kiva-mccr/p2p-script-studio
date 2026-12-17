@@ -142,6 +142,8 @@ export function solve(tops: Top[], scene: Scene, runsOut: 'hold' | 'leave' = 'ho
       else if (runsOut === 'hold') (h.hold = gap - t.natural), (h.seconds = gap);
       else h.seconds = t.natural;
     }
+    // Fitting with its end free: it fills its own `for` (a dragged end, Kiva 18:02Z: on Fits it stretches by slowing).
+    if (!held && s.fits && t.video && t.plain !== undefined && t.plain > 0 && Math.abs(t.plain - t.natural) > 0.001) h.pace = t.natural / t.plain;
     // ` stops` cuts it at its row's end, unless its end is held or it starts at or after that end (it runs on then).
     if (!held && t.stops !== undefined && start < t.stops - 0.001) h.seconds = Math.min(h.seconds, t.stops - start);
     h.seconds = Math.max(0, Math.min(h.seconds, total - start));
@@ -162,3 +164,15 @@ export function wouldLoop(tops: Top[], key: string, a: Anchor, side: Edge = 'sta
 
 // Is a fitted clip pulled further than looks right? Half to double is the range the mock-ups flag.
 export const strained = (pace: number, least = 0.5, most = 2): boolean => pace < least - 0.001 || pace > most + 0.001;
+
+// A stitch carried to another row: words and row edges that named no row (the clip's own) now name the one they meant.
+export function pinRows(s: Stitch, row: string): Stitch {
+  const pin = (a?: Anchor) => (a && a.kind !== 'clip' && !a.row ? { ...a, row } : a);
+  return { ...s, ...(s.from ? { from: pin(s.from) } : {}), ...(s.to ? { to: pin(s.to) } : {}) };
+}
+// The stitch with one end let go (undefined when none is left; `fits` goes with the last end).
+export function without(s: Stitch | undefined, side: 'start' | 'end'): Stitch | undefined {
+  const k = side === 'start' ? 'from' : 'to', rest: Stitch = { ...s };
+  delete rest[k];
+  return rest.from || rest.to ? rest : undefined;
+}

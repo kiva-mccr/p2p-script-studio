@@ -115,3 +115,11 @@ describe('paths that read like a stitch', () => {
     expect(looksStitched('assets/sun.mp4')).toBe(false);
   });
 });
+
+describe('fitting with its end free', () => {
+  it('fills its own `for` when its end is free (a dragged end on Fits)', () => {
+    const t: Top = { key: 'a1:0', path: 'sun.mp4', row: 'a1', start: 1, natural: 3, plain: 6, video: true, stitch: { from: { kind: 'word', word: 'rises' }, fits: true } };
+    expect(solve([t], scene()).get('a1:0')).toMatchObject({ start: 0.5, seconds: 6, pace: 0.5 });
+    expect(solve([{ ...t, stitch: { from: { kind: 'word', word: 'rises' } } }], scene()).get('a1:0')).toMatchObject({ seconds: 6, pace: 1 });
+  });
+});
