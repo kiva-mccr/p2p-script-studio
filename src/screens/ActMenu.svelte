@@ -9,7 +9,9 @@
   import Icon from './Icon.svelte';
   import IcEllipsis from '@lucide/svelte/icons/ellipsis';
   // The right-click menu (AR-7b, the user's pick 1C): the actions of the thing under the pointer and their keys, from
-  // its own list (lib/acts.md). Shift+right-click gives the browser's menu, and so does a text box (Copy and Paste).
+  // its own list (lib/acts.md). Shift+right-click gives the browser's menu. UX-19 (issue #847, Kiva's pick "Never",
+  // 2026-12-17): never the browser's otherwise: a text box or words picked get our Cut, Copy, Paste and Select all, and
+  // a place with no list gets no menu at all.
   // Drawn by Bits UI's DropdownMenu (MIT; the user's pick): arrow keys, a first letter, Esc, and it stays on screen.
   // One for the whole app, in App.svelte.
   import { DropdownMenu } from 'bits-ui';
@@ -46,17 +48,43 @@
       if (on?.closest('.act-menu')) return e.preventDefault(); // on the menu itself: nothing
     }
     if (!on) return;
-    // Words selected under the pointer: the browser's menu, for its Copy.
-    const sel = getSelection();
-    if (sel && !sel.isCollapsed && sel.containsNode(on, true)) return;
-    const list = actsAt(on);
-    if (!list) return;
     e.preventDefault();
+    // A text box, or words picked under the pointer: our own text menu (UX-19).
+    const sel = getSelection();
+    const field = on.closest<HTMLElement>('input, textarea, [contenteditable]:not([contenteditable="false"])');
+    const list = field || (sel && !sel.isCollapsed && sel.containsNode(on, true)) ? textActs(field) : actsAt(on);
+    if (!list?.length) return;
     if (open) (open = false), await tick(); // open on another thing: it closes and opens there
     // From the keyboard's menu key there is no pointer: it opens under the thing itself.
     const box = on.getBoundingClientRect();
     showAt(list, e.clientX || e.clientY ? { x: e.clientX, y: e.clientY } : { x: box.left, y: box.bottom }, on);
   }
+  // UX-19: Cut, Copy, Paste and Select all for a text box (`field`) or words picked on the page (null). The field gets
+  // the focus and its selection back before each runs (the menu took them); Paste reads the clipboard, which Chrome and
+  // Edge ask leave for the first time; insertText keeps the box's own Undo and its input events.
+  function textActs(field: HTMLElement | null): Act[] {
+    const box = field instanceof HTMLInputElement || field instanceof HTMLTextAreaElement ? field : null;
+    const keep = box ? [box.selectionStart, box.selectionEnd] : null;
+    const range = getSelection()?.rangeCount ? getSelection()!.getRangeAt(0).cloneRange() : null;
+    const picked = box ? keep![0] !== keep![1] : !!range && !range.collapsed;
+    const editable = !!field && !(box?.readOnly || box?.disabled) && !(box instanceof HTMLInputElement && /^(checkbox|radio|range|color|file|button|submit)$/.test(box.type));
+    const back = () => {
+      field?.focus();
+      if (box && keep) box.setSelectionRange(keep[0], keep[1]);
+      else if (range) getSelection()?.removeAllRanges(), getSelection()?.addRange(range);
+    };
+    const run = (command: string, text?: string) => () => (back(), document.execCommand(command, false, text));
+    const paste = async () => {
+      const text = await navigator.clipboard.readText().catch(() => null);
+      if (text !== null) run('insertText', text)();
+    };
+    return [
+      ...(editable && picked ? [{ name: 'Cut', key: 'Ctrl+X', run: run('cut') }] : []),
+      ...(picked ? [{ name: 'Copy', key: 'Ctrl+C', run: run('copy') }] : []),
+      ...(editable ? [{ name: 'Paste', key: 'Ctrl+V', run: () => void paste() }, { name: 'Select all', key: 'Ctrl+A', run: run('selectAll') }] : []),
+    ];
+  }
+
   function showAt(list: (Act | '-')[], where: { x: number; y: number }, on: Element) {
     at = where;
     items = list;

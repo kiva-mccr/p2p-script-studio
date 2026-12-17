@@ -23,7 +23,14 @@ click opens that thing's menu. With the helper on the menu ends "Shift+right-cli
 - `App.svelte` loads it with `import()` after the page is up: Bits UI's menu is about 106 kB (32 kB zipped), a tenth
   of the app's own code (measured 2026-12-11), and nobody right-clicks in the first second. Until it has loaded a
   right-click gives the browser's menu.
-- Shift+right-click, a text box, and anywhere nothing has a list: the browser's own menu, untouched.
+- Shift+right-click: the browser's own menu, untouched. Nothing else ever gets it (UX-19, issue #847, Kiva's pick
+  "Never", 2026-12-17): anywhere nothing has a list, no menu at all.
+- A text box (input, textarea, contenteditable, so CodeMirror too) gets `textActs`: Cut and Copy when something is
+  picked, Paste and Select all when it can be typed in. Each puts the focus and the selection back first (the menu took
+  them, and `choose` blurs), then `document.execCommand` (cut, copy, selectAll, insertText): insertText keeps the box's
+  own Undo and input events. Paste reads `navigator.clipboard.readText()`: Chrome and Edge ask leave the first time
+  (Ctrl+V never asks); refused, nothing happens. The row's own actions stay on its number and ⋯: with them under the
+  text ones the menu was so tall it flipped above the window's top (Bits UI shifts only sideways).
 - Esc is taken by a capture layer of `keys` while it is open, and the layer stops the key itself: without that the
   bubble layers heard it too, and Esc on the menu paused the player or threw away a take being recorded (the
   fresh-eyes review, 2026-12-11).
@@ -33,7 +40,7 @@ click opens that thing's menu. With the helper on the menu ends "Shift+right-cli
   (`preventScroll={false}` was tried: focusing the menu then scrolled the page).
 - An action runs after the menu has closed and the focus is on nothing (`choose`): a box it opens with `autofocus`
   (a link's rename, a comment's edit) then takes the keyboard; left to the library, the focus ended on `<body>`.
-- Words selected under the pointer get the browser's menu, for Copy.
+- Words selected under the pointer (not in a box) get our Copy alone (UX-19).
 - It is drawn at the end of `<body>`: its styles are in `src/menu.css`, shared with the speaker list (SpeakerList.md). Feedback's picking holds right-clicks back before
   this hears them.
 - The ⋯ is one button at the end of `<body>`, never a button inside each thing: a timeline block is itself a

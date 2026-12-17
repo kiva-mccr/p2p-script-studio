@@ -715,11 +715,6 @@ KP-47 to KP-51 in Known problems.
 - [ ] **DR-2** Drawing on footage as review markup on a frame or clip (the user, 2026-12-16).
 - [ ] **DR-3** Drawings on footage added to the video as keyframed animation (the user, 2026-12-16).
 
-### From the GitHub issues of 2026-12-17 (unranked; mock-ups first)
-
-- [ ] **UX-19** The app's own right-click menu everywhere it has one, never the browser's (issue #847); text boxes
-  keep the browser's (spelling, paste).
-
 ## Last (the user's order: these wait until everything above is done)
 
 - [-] **CC-2** Update the script to match the video (CC-1's choice C; the user: "maybe", 2026-12-02): offer the
