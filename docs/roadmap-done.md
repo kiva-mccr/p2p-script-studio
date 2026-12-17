@@ -3409,3 +3409,8 @@ mutation testing (Stryker: too slow for every pull request), ESLint for import r
   browser, matched to the video's name and size; it lives in Export beside Video. Built 2026-12-02 (lib/subtitles.ts,
   screens/Subtitles.svelte, `hearVideo` in lib/hear.ts): the video heard in pieces of about 30 s cut at a quiet
   moment; a cue list with chips, nudges and typing over; .srt or .vtt. Tested with a stand-in for the model.
+- [x] **BX-12** The small photosynthesis example inside the big Water Cycle example as a second script (Kiva's ask
+  2026-12-15, go 2026-12-16 "Queue it, as read"), so Reuse a file, the script list and Find have two scripts to work
+  across. `build.test.ts` copies docs/example's episode (files, takes), the two wiki sources it cites, its Guides page
+  and template, and writes its History, comments and visits with `fillScripts` (lib/example.ts, shared with the small
+  example). Opus.

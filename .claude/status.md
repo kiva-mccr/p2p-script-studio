@@ -5,6 +5,8 @@ step is ticked in ROADMAP.md (search by its ID), not listed here. Rewritten shor
 history is in git (`git log -- .claude/status.md`).
 
 ## Now
+- BX-12 is done (Kiva's go 2026-12-16 23:15Z): the big example's folder also holds the small photosynthesis episode
+  and its template, written by `fillScripts` (lib/example.ts).
 - AU-16 is done (the user's go 2026-12-16 23:58Z): a mute button on the timeline preview's bar, kept in this browser.
 - CM-3 and CM-10 are done (the user's go 2026-12-16 23:41Z): a hand Resolve keeps how the comment's line changed;
   a new comment on words an earlier change put in warns, with the earlier wordings (#787).
