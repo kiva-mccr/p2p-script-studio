@@ -21,7 +21,7 @@ const CEILINGS: Record<string, number> = {
   'src/lib/shotstage.ts': 570,
   'src/screens/Feedback.svelte': 550,
   'src/screens/WriteRow.svelte': 540,
-  'src/screens/TimelineTracks.svelte': 544,
+  'src/screens/TimelineTracks.svelte': 548, // TL-1: where the docked preview sits when the timeline fills the window
   'src/screens/SharedFiles.svelte': 530,
   'src/lib/livemd.ts': 530,
   'src/screens/Tour.svelte': 510,

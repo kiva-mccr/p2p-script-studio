@@ -5,6 +5,8 @@ step is ticked in ROADMAP.md (search by its ID), not listed here. Rewritten shor
 history is in git (`git log -- .claude/status.md`).
 
 ## Now
+- TL-1 is done (Kiva's go 2026-12-17 01:11Z): the timeline's Drawer · Full · Big preview switch beside View, the `
+  key and Esc; one timeline shown three ways, kept in step.
 - KP-59 is done (issues #846, #849): Feedback's picture of a scrolled box (the timeline's drawer scrolled down) is
   laid out as the page is, so the orange outline is round the part clicked again, not 160 px above it.
 - IM-1 is done (Kiva's go 2026-12-16 23:15Z): the script screen and its rare windows are fetched when opened; the

@@ -737,6 +737,15 @@ stay in ROADMAP.md; a step ticked there later moves here in the same way.
   away from 1×, a small bubble beside the timeline bar's length says "0:13 at 2.00×", in the Add button's look with a
   gauge icon, open or folded; it follows the slider and goes at 1×. The length, the ruler, Play's clock and the
   export stay in the script's own time. No library (one division).
+- [x] **TL-1** The timeline full screen (asked by the user, 2026-12-17: "could we make it so the timeline can full
+  screen", then "I actually love all of these… as like a writing workflow method for swapping between screens" and
+  "having all the views synced"). Mock-up https://claude.ai/artifact/LaafX1oyu6isKRwTodusBd (clickable), the user's
+  picks: a three-way switch Drawer · Full · Big preview in the timeline bar, left of View; filling the browser window
+  (not the browser's full screen: Esc stays the app's); the ` key steps through them when not typing, Esc goes back
+  to the drawer after any menu or window on top. Full puts a bigger preview beside the tracks, Big preview a big one
+  above them; one timeline shown three ways, so the playhead, playing, zoom, scroll and the picked block carry over,
+  and back in the drawer the script shows the playhead's row. Not remembered. No library (the browser's Fullscreen
+  API was the option not picked; screenfull, its wrapper, has had no release since 2022).
 - [x] **AP-64** The tour's Feedback step lights the outlined row (issue #328, board 92 agreed by the user): the row with
   the orange outline is lit instead of dimmed, and the tour's card always sits on top of the outline, below or above
   the row, clear of Feedback's strip. Done 2026-11-19.

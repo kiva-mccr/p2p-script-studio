@@ -1,0 +1,24 @@
+# `src/lib/shownas.svelte.ts`
+
+How the timeline is shown (TL-1, Kiva's picks 2026-12-17, clickable mock-up
+https://claude.ai/artifact/LaafX1oyu6isKRwTodusBd): `is` is the drawer, `full` (the whole window, a bigger preview
+beside the tracks) or `big` (the whole window, a big preview above them). A class made in `Timeline.svelte`, given
+its values as getters (screens.md: a job is a class in its own file).
+
+- **Used by:** `screens/Timeline.svelte` (the switch is `screens/TimelineLayout.svelte`). **Tests:**
+  `tests/e2e/timelinelayout.spec.ts`.
+
+## Rules and pitfalls
+
+- One timeline shown three ways: `set` only changes `is`, and the Timeline places the same parts again, so the zoom,
+  the scroll, the picked block, the playhead and playing carry over ("having all the views synced", Kiva). Never a
+  second timeline or a remount of the tracks for a layout.
+- Leaving the drawer unfolds it; back in the drawer, the script shows the playhead's row (a hold's or placeholder's
+  `after`), a frame later, once the drawer is back at the foot of the page.
+- Not remembered: a script opens in the drawer.
+- Keys (lib/keys.md): ` (`Backquote`, read by its place, under Esc; Premiere's "fill the screen" key) steps Drawer →
+  Full → Big preview, never while typing in a box or with Ctrl, ⌘ or Alt. Esc is a layer only while filling, so a menu
+  or window opened since (a newer layer) hears it first. Both are heard only while the Timeline's section is on
+  screen (`within`), so Write kept alive behind Review doesn't hear them.
+- Filling the window, not the browser's full screen (Kiva's pick): Esc stays the app's, and Chrome's "Press Esc to
+  exit" never shows. F11 still hides the browser's bars on top.
