@@ -1,6 +1,6 @@
 # Script Studio: steps, what shipped, and the numbers
 
-Written on every merge to main (newest: PR 861, 2026-12-17). The numbers are in [tally.csv](tally.csv) (the app's size) and [index.csv](index.csv) (the speed session).
+Written on every merge to main (newest: PR 863, 2026-12-17). The numbers are in [tally.csv](tally.csv) (the app's size) and [index.csv](index.csv) (the speed session).
 
 ## Steps
 
@@ -34,6 +34,7 @@ A step drops off once a merged PR names its ID.
 
 ## Merged
 
+- 2026-12-17 · [PR 863](https://github.com/kiva-mccr/p2p-script-studio/pull/863): Printed exports: File names tick, video, TIFF and PDF stills (EX-31)
 - 2026-12-17 · [PR 861](https://github.com/kiva-mccr/p2p-script-studio/pull/861): A row's Add menu is a helper: off, the plain + Add with its form (AS-19)
 - 2026-12-17 · [PR 860](https://github.com/kiva-mccr/p2p-script-studio/pull/860): A screen whose file can't be fetched closes and says so; code audit 2026-12-17 (KP-60 to KP-65)
 - 2026-12-17 · [PR 859](https://github.com/kiva-mccr/p2p-script-studio/pull/859): Right-click: the app's own menu everywhere, with Cut, Copy, Paste in text boxes (UX-19, \#847)
@@ -73,7 +74,6 @@ A step drops off once a merged PR names its ID.
 - 2026-12-16 · [PR 812](https://github.com/kiva-mccr/p2p-script-studio/pull/812): Write and Review take turns: in review Write is locked, a draft has Review locked, a click shows why and the step (RF-1a, \#782)
 - 2026-12-16 · [PR 811](https://github.com/kiva-mccr/p2p-script-studio/pull/811): Review: a suggestion that puts back words an accepted one changed says so, with See it and Pick from before (CM-8, \#787)
 - 2026-12-16 · [PR 810](https://github.com/kiva-mccr/p2p-script-studio/pull/810): Replies: words pasted from the script become a quote of their row; one Ctrl+Z leaves them plain (CM-7, \#786)
-- 2026-12-16 · [PR 808](https://github.com/kiva-mccr/p2p-script-studio/pull/808): Lessons: one saved while its comment was open fills in how it ended by itself (CM-6, \#783)
 
 ## The app's size
 

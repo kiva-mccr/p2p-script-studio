@@ -181,3 +181,4 @@ date,commit,pr,files,lines,functions,tokens_k,sensors,title
 2026-12-17,1096d33,859,475,43172,7902,1016,103,"Right-click: the app's own menu everywhere, with Cut, Copy, Paste in text boxes (UX-19, #847)"
 2026-12-17,beee099,860,476,43193,7923,1017,103,"A screen whose file can't be fetched closes and says so; code audit 2026-12-17 (KP-60 to KP-65)"
 2026-12-17,44e3aad,861,477,43267,7931,1019,103,"A row's Add menu is a helper: off, the plain + Add with its form (AS-19)"
+2026-12-17,641c122,863,477,43316,7937,1020,103,"Printed exports: File names tick, video, TIFF and PDF stills (EX-31)"
