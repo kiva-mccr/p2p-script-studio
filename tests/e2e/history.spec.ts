@@ -401,15 +401,15 @@ test('History draws its versions as a timeline: lines, pills, and saves on the s
   await expect(timeline).toContainText('Main line · reviewed');
   await expect(timeline).toContainText('Working line');
   await expect(timeline).toContainText('Saved apart · closed'); // the merge took it in
-  // History opens where you are (#780): the newest save is the base, so nothing is marked "committed".
+  // History opens where you are (#780): the newest save is the base, and "You are here" is on it.
   await expect(dots.last()).toHaveAttribute('aria-current', 'true');
-  await expect(timeline.getByText('committed')).toHaveCount(0);
+  await expect(timeline.getByText('You are here')).toBeVisible();
   // A pill picked stands out: a thick border in its line's colour (option C, 2026-12-09); the newest save is marked.
   await timeline.getByRole('button', { name: 'Version: w1 · First draft' }).click(); // lit
   await dots.last().click(); // the base turned off: the pill is the base
   await expect(timeline.getByRole('button', { name: 'Version: w1 · First draft' })).toHaveAttribute('aria-current', 'true');
   await expect(timeline.getByRole('button', { name: 'Version: w1 · First draft' }).locator('.version-tag')).toHaveCSS('border-top-width', '3px');
-  await expect(timeline.getByText('committed')).toBeVisible();
+  await expect(timeline.getByText('You are here')).toBeVisible(); // it stays on the newest save
   await expect(timeline.getByText('Row 4', { exact: true })).toHaveCount(2); // Ana's save, and the merge that took it in
   // Two saves on the same row are one dot (the user's pick): either one lights it.
   await expect(dots.last()).toHaveAccessibleName('Version: Edited row 1 · 2 saves');
@@ -417,7 +417,6 @@ test('History draws its versions as a timeline: lines, pills, and saves on the s
   await versions(page).nth(2).click(); // the older of the two saves, in the list
   await expect(page.getByRole('region', { name: 'Changes' })).toContainText('Wide shot of a forest at dawn.');
   await expect(dots.last()).toHaveAttribute('aria-current', 'true');
-  await expect(timeline.getByText('committed')).toHaveCount(0); // the newest dot is the base
   await expect(timeline.getByRole('button', { name: 'Version: w1 · First draft' }).locator('.version-tag')).toHaveCSS('border-top-width', '0px');
 });
 
@@ -459,7 +458,7 @@ test('a save that only changed how the video looks is a tick, with a note on hov
   // A click lights it, as a click on a dot does; picked in the list, it is the base.
   await dots.nth(3).click();
   await expect(dots.nth(3)).toHaveAttribute('aria-pressed', 'true');
-  await page.getByRole('button', { name: 'Return' }).click();
+  await page.getByRole('button', { name: 'Back to where I am' }).click();
   await versions(page).nth(2).click();
   await expect(dots.nth(3)).toHaveAttribute('aria-current', 'true');
   await expect(page.getByRole('region', { name: 'Changes' })).toContainText('(edit: 0:01 to 0:03, muted)');
@@ -497,7 +496,7 @@ function twoLines() {
   ]) };
 }
 
-test('a click lights a dot, the first lit is the base, and Return steps back (HI-4b)', async ({ page }) => {
+test('a click lights a dot, the first lit is the base, and Back to where I am returns (HI-4b, #780)', async ({ page }) => {
   await setUp(page, '#/Episode%2003', twoLines().files);
   await page.getByRole('button', { name: 'History', exact: true }).click();
   const timeline = page.getByRole('region', { name: 'Timeline' });
@@ -506,7 +505,7 @@ test('a click lights a dot, the first lit is the base, and Return steps back (HI
   const anas = dot('Edited rows 1 and 4');
   await expect(timeline.getByRole('heading')).toHaveText('You are at the newest save');
   await expect(mine).toHaveAttribute('aria-current', 'true');
-  await expect(page.getByRole('button', { name: 'Return' })).toBeDisabled();
+  await expect(page.getByRole('button', { name: 'Back to where I am' })).toBeDisabled();
   // A second dot is lit to take from; the base stays where it was.
   await anas.click();
   await expect(anas).toHaveAttribute('aria-pressed', 'true');
@@ -522,19 +521,27 @@ test('a click lights a dot, the first lit is the base, and Return steps back (HI
   const size = (b: typeof mine) => b.locator('.mark').evaluate((m) => m.getBoundingClientRect().width);
   expect(await size(anas)).toBe(22);
   expect(await size(mine)).toBe(12);
-  await expect(timeline.getByRole('heading')).toHaveText('Starting from Edited rows 1 and 4');
-  await expect(timeline.getByText('committed')).toBeVisible();
+  // Looking is not moving (#780): the headline says both, and "You are here" stays on this person's newest save.
+  await expect(timeline.getByRole('heading')).toHaveText('Looking at Edited rows 1 and 4 · you are in Working line');
+  const here = timeline.getByText('You are here');
+  const nearMine = async () => {
+    const [a, b] = [await here.boundingBox(), await mine.boundingBox()];
+    return Math.abs(a!.x + a!.width / 2 - (b!.x + b!.width / 2)) < 120 && Math.abs(a!.y - b!.y) < 80;
+  };
+  expect(await nearMine()).toBe(true);
   await expect(page.getByRole('region', { name: 'Changes' })).toContainText('They make sugar');
   // The last lit dot stays lit.
   await anas.click();
   await expect(anas).toHaveAttribute('aria-current', 'true');
-  // Return steps back one click at a time.
-  await page.getByRole('button', { name: 'Return' }).click();
+  // Back to where I am: this person's newest save, alone, in one click.
+  await mine.click(); // lit beside the base
+  await expect(mine).toHaveAttribute('aria-pressed', 'true');
+  await page.getByRole('button', { name: 'Back to where I am' }).click();
   await expect(mine).toHaveAttribute('aria-current', 'true');
-  await expect(anas).toHaveAttribute('aria-pressed', 'true');
-  await page.getByRole('button', { name: 'Return' }).click();
   await expect(anas).toHaveAttribute('aria-pressed', 'false');
-  await expect(page.getByRole('button', { name: 'Return' })).toBeDisabled();
+  await expect(timeline.getByRole('heading')).toHaveText('You are at the newest save');
+  await expect(page.getByRole('button', { name: 'Back to where I am' })).toBeDisabled();
+  expect(await nearMine()).toBe(true);
 });
 
 test('the base ring can be dragged onto another dot (HI-4b)', async ({ page }) => {
