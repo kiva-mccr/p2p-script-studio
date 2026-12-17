@@ -1,7 +1,7 @@
 // An open script's comments and flags (CR-6, out of Editor.svelte): the notes read from `.studio/comments/`, their
 // threads and counts, and writing a new one. See notes.svelte.md.
 import { autoResolve, replaced, type Entry as Resolve } from './autoresolve';
-import { addNote, fieldText, flags, listNotes, notesIn, threads, withNote, type Field, type Note } from './comments';
+import { addNote, fieldText, flags, listNotes, notesIn, sameKey, threads, withNote, type Field, type Note } from './comments';
 import { plain } from './format';
 import { typing, type Cell } from './typingcell.svelte';
 import { problem } from './problems';
@@ -54,8 +54,21 @@ export class Notes {
       // or unflag always names one, `''` for script.md: one that names none is from before, every branch's.
       const flag = entry.kind === 'flag' || entry.kind === 'unflag';
       const branch = flag || (this.#at.branch && (entry.kind === 'comment' || entry.kind === 'suggestion')) ? { branch: this.#at.branch } : {};
-      const added = await addNote(at, { ...entry, ...this.#line(entry), ...branch, who: as || this.#at.name }, undefined, files);
-      if (this.#at.dir === at) this.list = withNote(this.list, added);
+      const full = { ...entry, ...this.#line(entry), ...branch, who: as || this.#at.name };
+      // CM-9 (#778): the same comment again, while the first is still open (a retry after a write that did land, or
+      // a draft sent twice), isn't written again: compared as first written, as threads() groups them. One on hold is
+      // written (it is asked again). Deleting or undeleting a card does the same to its twins, theirs first, so a
+      // failure part way leaves the card as it was.
+      if (!files.length && (full.kind === 'comment' || full.kind === 'suggestion')) {
+        const key = sameKey(full);
+        const open = new Set(this.threads.filter((t) => !t.resolved && !t.held).flatMap((t) => [t.comment.id, ...(t.twins ?? [])]));
+        if (this.list.some((n) => open.has(n.id) && (n.kind === 'comment' || n.kind === 'suggestion') && sameKey(n) === key)) return true;
+      }
+      const twins = full.kind === 'delete' || full.kind === 'undelete' ? threads(this.list, true, this.ends).find((t) => t.comment.id === full.about)?.twins ?? [] : [];
+      for (const about of [...twins, full.about]) {
+        const added = await addNote(at, about === full.about ? full : { ...full, about }, undefined, files);
+        if (this.#at.dir === at) this.list = withNote(this.list, added);
+      }
       return true;
     } catch (e) {
       this.#at.notice(problem("That couldn't be saved. If the shared folder is still syncing, wait a moment and try again.", 'saving a comment', e));

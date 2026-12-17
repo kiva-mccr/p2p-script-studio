@@ -3140,6 +3140,13 @@ since 2024). Write's cells keep their own field (they already show marks only wh
   and back. It now shows only after half a second of copying and stays at least a second (lib/patience.ts).
   Part B (the user's "actually both", picked again 2026-12-16): the status moved to the left, beside the length, so a
   slow copy (the shared drive) still says so and View, zoom and Fold stay put.
+- [x] **KP-45** Done 2026-12-17: Stop on a row with a take stops the mic first; the old take is read for Undo only
+  after, in the take's own turn in the save queue (lib/voice.svelte.ts). Before, a slow shared drive kept the mic
+  recording through that read, so the take ran long and Stop looked slow. Test: voice.spec "stops the mic before".
+- [x] **KP-46** Done 2026-12-17: a new take's Undo holds the take it really replaced, read after the row's queued
+  saves, so two quick takes (a recording, then a sound file) undo one at a time; a sound file waiting behind a save is
+  dropped, as a recording is, when the row's take is deleted or undone meanwhile. Tests: soundfile.spec KP-46 (two).
+  Only simulated with a held-up folder in Chromium; never on the real shared drive.
 ### Simpler code (survey, 2026-12-13; the user: "any opportunities to simplify the existing codebase without sacrificing functionality?"; ranked, nothing built)
 
 - [x] **SM-1** Two stale libraries swapped for kept ones. The .mp3 encoder (wasm-media-encoders, last release May
@@ -3358,6 +3365,13 @@ mutation testing (Stryker: too slow for every pull request), ESLint for import r
   suggestion is written in Review, a note says when its new words put back what an accepted suggestion changed away
   from (exact match, suggestions only; never blocks), with See it; Pick from before lists the selected words as
   History's versions wrote them (issue #787). lib/undoes.ts, screens/SuggestPast.svelte.
+- [x] **CM-9** Done 2026-12-17 (the user's Go on the backlog cards): the same comment written more than once (same
+  person, branch, cell, words, text, new words and files) shows as one card with every reply; the twin whose
+  state changed last leads, so one Resolve clears it and ones resolved one by one stay resolved; Delete does all
+  twins. Nothing is deleted from the folder (issue #778). Why they were written: a save whose write reported a failure
+  after the file had landed (a far drive failing the close), then the person trying again. Now such a write counts as
+  written, and the same comment sent again while the first is open isn't written. Twins are written within 10 minutes
+  of each other and before any was resolved; files are told apart by name and size. lib/comments.ts `sameKey`.
 - [x] **CM-10** Done 2026-12-17 (the user's picks, issue #787's comment half): a new comment on words an earlier
   comment's or suggestion's change put in (anyone's) warns "This may undo Ana's comment of 3 Dec: the line changed
   from "tiny" to "food" for it. See it", with the line's earlier wordings inside the warning box; a click on one turns

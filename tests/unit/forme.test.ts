@@ -7,7 +7,7 @@ const version = (who: string, note: string, kind: Version['kind'] = 'review'): V
   v: 1, id: who + note, parents: [], who, when: '2026-11-09T14:00:00Z', kind, note, sha256: '', text: '',
 });
 const note = (id: string, who: string, kind: Note['kind'], minute: number, about?: string): Note => ({
-  v: 1, id, kind, who, when: `2026-11-09T14:${String(minute).padStart(2, '0')}:00.000Z`, ...(about ? { about } : {}),
+  v: 1, id, kind, who, when: `2026-11-09T14:${String(minute).padStart(2, '0')}:00.000Z`, ...(about ? { about } : { text: id }), // each its own words (CM-9)
 });
 
 describe('forMe', () => {
