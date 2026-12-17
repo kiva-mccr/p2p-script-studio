@@ -3509,6 +3509,11 @@ mutation testing (Stryker: too slow for every pull request), ESLint for import r
   and the ingredients icons on top in two places, layered (`layers`); Sam saves the resolved zoom comment as a lesson.
   The new rows showed the storyboard letting a cut word and a switch line's file names through Cover: both now
   hidden. docs/example's script.md and the takes are unchanged. Opus.
+- [x] **BX-13b** The big example shows today's features too (same go): rows 2 and 8 in the "big and two small"
+  layout, row 2's big place turning from the sea to the river on "land"; row 3's lake clip sped to fit its line
+  (`fit row`); a sunrise on top of row 4; two overlapping clips on top of row 9 (thunderheads, clouds forming), ordered
+  by `layers`; row 14's second Helene photo cropped to the eye. The photosynthesis episode beside it carries BX-13a.
+  `build.test.ts` checks they stay. Opus.
 - [x] **HI-12** The History ring is you (Kiva's ask and picks 2026-12-17 18:49Z, mock-up
   https://claude.ai/artifact/2bg557ydwQABomdJaFmQLA): the yellow ring dragged onto an open line's newest save takes you
   into that line (on History; typing saved first), so Write, Review and Assets show it; onto an older save, they show

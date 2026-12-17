@@ -3,6 +3,7 @@ title: How the Water Cycle Works
 status: in review
 authors: [Kiva, Sam]
 preview text: dialogue, on screen
+layers: [at 6% 6% size 34%, top left small, top right small]
 ---
 
 # Intro
@@ -22,25 +23,25 @@ Dialogue:
 It moves between the sea, the sky, the land and back again, and it never really runs out.
 
 On screen:
-Four pictures at once: the sea, mist, a raindrop, a river meeting the ocean.
+One big, two small: the sea, then a river meeting the ocean on "land"; mist; a raindrop.
 
 Files:
 - assets/sunglint.jpg
+- assets/amazon-mouths.jpg
 - assets/misty-forest.webm (edit: 0.5×)
 - assets/raindrop.mp4 (edit: muted)
-- assets/amazon-mouths.jpg
 
-Timeline: collage
+Timeline: layout big and two small, place shares: assets/sunglint.jpg then assets/amazon-mouths.jpg at "land", place shares: assets/misty-forest.webm, place shares: assets/raindrop.mp4
 
 ## 3 <!-- id: wc3cc -->
 Dialogue:
 Scientists call this journey the water cycle.
 
 On screen:
-Title: **The Water Cycle**, over a misty lake.
+Title: **The Water Cycle**, over a misty lake, sped up to fit the line.
 
 Files:
-- assets/winter-lake.mp4 (edit: to 0:02.15)
+- assets/winter-lake.mp4 (edit: to 0:04, fit row)
 - Title card animation (to find: Maya)
 
 # Evaporation
@@ -50,10 +51,13 @@ Dialogue:
 It starts with the sun. Sunlight warms the ocean, and water at the surface turns into an invisible gas called water vapour.
 
 On screen:
-Sunlight on the sea, sped up.
+Sunlight on the sea, sped up, with the sun rising in the corner.
 
 Files:
 - assets/surf-on-the-beach.mp4 (edit: 0:00.5 to 0:11.6, 1.5×)
+- assets/sunrise-over-clouds.jpg (timeline)
+
+Timeline: place on top right small: assets/sunrise-over-clouds.jpg from 0.5 s for 4 s
 
 ## 5 <!-- id: wc5ee -->
 Dialogue:
@@ -93,24 +97,28 @@ Dialogue:
 As the vapour rises, the air around it gets colder.
 
 On screen:
-Three across: a tall shot of the forest, clouds over the hills, thunderheads from orbit.
+One big, two small: a tall shot of the forest, clouds over the hills, thunderheads from orbit.
 
 Files:
 - assets/forest-upright.mp4
 - assets/clouds-over-forest.mp4
 - assets/thunderheads.jpg
 
-Timeline: collage
+Timeline: layout big and two small, place shares: assets/forest-upright.mp4, place shares: assets/clouds-over-forest.mp4, place shares: assets/thunderheads.jpg
 
 ## 9 <!-- id: wc9ii -->
 Dialogue:
 Cold air can't hold as much vapour, so it turns back into tiny droplets, and the droplets crowd together into clouds.
 
 On screen:
-A storm's rain bands swirling, seen by satellite.
+A storm's rain bands swirling, seen by satellite, with two clips on top, one over the other: thunderheads, and clouds forming over the hills.
 
 Files:
 - assets/harvey-swirl.webm (edit: to 0:10.85, 2×)
+- assets/thunderheads.jpg (timeline)
+- assets/clouds-over-forest.mp4 (edit: to 0:04, muted) (timeline)
+
+Timeline: place on top left small: assets/thunderheads.jpg from 0.5 s for 5 s, place on top at 6% 6% size 34%: assets/clouds-over-forest.mp4 from 2 s for 4 s
 
 ## 10 <!-- id: wc10j -->
 Speaker: Ana
@@ -169,11 +177,11 @@ Dialogue:
 From above, a storm is a spiral of cloud. Look for the eye at its centre, then Milton, seen through the station's window.
 
 On screen:
-Three photos one after another: Helene twice, then Milton.
+Three photos one after another: Helene, then closer in on its eye, then Milton.
 
 Files:
 - assets/helene-1.jpg
-- assets/helene-2.jpg
+- assets/helene-2.jpg (edit: crop 25% 20% 50% 60%)
 - assets/milton-through-the-window.jpg
 
 Timeline: cuts at "eye" "Milton"

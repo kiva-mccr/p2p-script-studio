@@ -16,6 +16,11 @@ from `docs/example/`, and its History, comments and visits are written by the ap
 
 ## Rules and pitfalls
 
+- Since BX-13b (2026-12-17) it shows the clip features too: row 2 and row 8 in the "big and two small" layout (row 2's
+  big place turns from the sea to the river on "land"), row 3's clip sped to fit its row (`fit row`), clips on top on
+  rows 4 and 9 (row 9's two overlap, ordered by the front matter's `layers`), and row 14's second photo cropped to the
+  eye. `build.test.ts` throws if one of these goes. Their Timeline lines are the words the app itself writes: a
+  hand-typed `layout x` without `place shares` is a sequence, not a collage.
 - The photosynthesis episode (BX-12) is the small example's, not a copy: a change in `docs/example/` or
   `lib/example.ts` reaches it only with the next big-example release, which needs a change under scripts/bigexample/
   (the release's tag is that folder's tree hash). Its wiki pages share the folder's wiki: the big Style guide must keep
