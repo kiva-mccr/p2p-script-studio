@@ -516,8 +516,8 @@ Status: a first working version. What it does today:
   playhead, and a file dragged in from your computer lands on the line under the pointer; drag a clip along its line
   or onto another one (its place changes), either end to trim it (no two clips overlap in one line). The lines are
   layers: the top one shows in front, in the preview, the video and the Resolve / Premiere zip; pick a line up and
-  drag it higher or lower (or choose it and use ↑ ↓), and "+ Line placed by hand" adds an empty one on top whose box
-  you drag on the preview, so boxes that overlap in the picture each stay reachable on their own line; click it to pick one of nine spots and a size (S, M, L, Full), type a delay, open its Edit window (cut, speed, crop), or let it start over a clip running on. A dragged clip snaps to row starts, where a clip running on ends, the playhead and other insets (Alt drags freely); an inset waits for a clip running on under its row, as the row's own pictures do. It plays without
+  drag it higher or lower (or choose it and use ↑ ↓), so boxes that overlap in the picture each stay reachable on
+  their own line; click it to pick one of nine spots and a size (S, M, L, Full), type a delay, open its Edit window (cut, speed, crop), or let it start over a clip running on. A dragged clip snaps to row starts, where a clip running on ends, the playhead and other insets (Alt drags freely); an inset waits for a clip running on under its row, as the row's own pictures do. It plays without
   its sound, and shows in the preview, the video and the Resolve / Premiere zip (on a track of its own).
 - **Insets together, anywhere:** inset clips in different places show at the same time (one top left, one bottom
   right), and clips one after another in the same place take turns there. Drag a clip on top's box, or a collage

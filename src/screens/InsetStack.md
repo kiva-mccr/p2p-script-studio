@@ -23,8 +23,7 @@ AS-29b, lines as layers (Kiva 2026-12-16): the lines are the script's places in 
 line is picked up anywhere it holds no clip and dragged up or down (`lifting`: it follows the pointer, a dashed slot
 shows where it lands, the others slide, its clips ride with it), or a press without a drag chooses it
 (`pickedLine`, bindable: Timeline renames it when its place moves). The header shows the chosen line (the picked
-clip's line first) with ↑ ↓ and, when empty, × to take it off; "+ Line placed by hand" adds an empty line on top in
-a free spot and chooses it. Every change is `onLayers`, the whole order, front first. A clip's right-click menu has
+clip's line first) with ↑ ↓ and, when empty, × to take it off ("+ Line placed by hand" went on Kiva's ask, 2026-12-17). Every change is `onLayers`, the whole order, front first. A clip's right-click menu has
 "Its line further in front / back".
 
 Its header is `StackHead.svelte`; the Now badge (`NowBadge.svelte`) is drawn by TimelineTracks beside the playhead's dot and picks or points through `pickNow` / `pointNow`; and the tiles are held still by the drawer growing upward (`lift`) and lib/keepat.ts.

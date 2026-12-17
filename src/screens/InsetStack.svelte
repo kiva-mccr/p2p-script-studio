@@ -5,7 +5,7 @@
   import { acts } from '../lib/acts';
   import { fileDrag } from '../lib/filedrag.svelte';
   import { keys } from '../lib/keys';
-  import { carried, fitIn, freeSpot, stackOf, trimRoom, type Outline } from '../lib/insetstack';
+  import { carried, fitIn, stackOf, trimRoom, type Outline } from '../lib/insetstack';
   import { placeKey, secs, snapTo, STILL, type Inset, type InsetClip } from '../lib/timeline';
   import { NEAR_PX } from '../lib/snaps';
   import { keepAt } from '../lib/keepat';
@@ -86,11 +86,6 @@
   function shift(key: string, by: number) {
     const i = keysNow.indexOf(key);
     if (i + by >= 0 && i + by < keysNow.length) onLayers(frontFirst(carried(keysNow, i, by)));
-  }
-  // "+ Line placed by hand": an empty line on top, in a free spot, picked so the preview shows it to be dragged.
-  function addLine() {
-    const key = freeSpot(keysNow);
-    if (key) (onLayers([key, ...frontFirst(keysNow)]), (pickedLine = key));
   }
   // A picked line keeps the stack open (its place is being moved on the preview); one gone (its place moved) is unpicked.
   $effect(() => { if (pickedLine && !stack.lines.some((l) => l.key === pickedLine)) pickedLine = ''; });
@@ -305,7 +300,7 @@
     {/if}
     {#if insets.length}
       <StackHead lines={stack.lines} {chosen} empty={!!chosen && emptyLine(chosen.key)} hidden={!isOpen} {readOnly} bind:adding
-        onAddLine={addLine} onShift={shift} onDropEmpty={dropEmpty} {onAdd} {onReuse} onClose={close} />
+        onShift={shift} onDropEmpty={dropEmpty} {onAdd} {onReuse} onClose={close} />
     {/if}
   </div>
   <div class="pics" bind:this={pics}>

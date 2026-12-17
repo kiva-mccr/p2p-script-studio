@@ -618,16 +618,18 @@ test('a line picked up by its name and dragged to the top goes in front, its cli
   await script(page).toContain('layers: [at 40% 50% size 30%, bottom left small, top left small]');
 });
 
-test('a new line placed by hand goes on top; its box is dragged on the preview, and an empty line can go (AS-29b)', async ({ page }) => {
-  await setUp(page, '#/Inset', manyFiles);
+// "+ Line placed by hand" went (Kiva, 2026-12-17): an empty line comes from the script's layers.
+test('no "+ Line placed by hand"; an empty line placed by hand has its box dragged on the preview, and can go (AS-29b)', async ({ page }) => {
+  await setUp(page, '#/Inset', { ...manyFiles, 'Inset/script.md': `---\nlayers: [at 35% 35% size 30%, top left small, at 40% 50% size 30%, bottom left small]\n---\n\n${many}` });
   const t = timeline(page);
   const face = await box(strip(page, 'face'));
   const ruler = await box(t.locator('.ruler'));
   await page.mouse.click(face.x + 6, ruler.y + ruler.height / 2); // the playhead in: the preview shows
   await opened(page, strip(page, 'face'));
-  await t.getByRole('button', { name: 'Line placed by hand' }).click();
-  await script(page).toContain('layers: [at 35% 35% size 30%, top left small, at 40% 50% size 30%, bottom left small]');
-  // Picked, its place is outlined on the preview, dashed (nothing on show there), and dragged to a new spot.
+  await expect(t.getByRole('button', { name: /Line placed by hand/ })).toHaveCount(0);
+  const fresh = await box(t.locator('[data-line="at 35% 35% size 30%"]'));
+  await page.mouse.click(fresh.x + fresh.width - 20, fresh.y + fresh.height / 2);
+  // Chosen (a click where it holds no clip), its place is outlined on the preview, dashed (nothing on show there), and dragged to a new spot.
   const outline = page.locator('.screen [data-outline="away"]');
   await expect(outline).toBeVisible();
   await page.locator('.screen:has([data-outline])').scrollIntoViewIfNeeded();

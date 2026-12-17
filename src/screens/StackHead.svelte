@@ -1,5 +1,4 @@
 <script lang="ts">
-  import IcPlus from '@lucide/svelte/icons/plus';
   import IcUp from '@lucide/svelte/icons/chevron-up';
   import IcDown from '@lucide/svelte/icons/chevron-down';
   import IcX from '@lucide/svelte/icons/x';
@@ -7,11 +6,12 @@
   import InsetAdd from './InsetAdd.svelte';
   import type { StackLine } from '../lib/insetstack';
 
-  // The open stack's header (AS-29, InsetStack.svelte): "+ Line placed by hand" and the chosen line with ↑ ↓ (× when
-  // it holds no clips) at the left; Add and × Close at the right (Pin went with the leave timer, Kiva's pick 2026-12-16).
-  let { lines, chosen, empty, hidden, readOnly, adding = $bindable(false), onAddLine, onShift, onDropEmpty, onAdd, onReuse, onClose }: {
+  // The open stack's header (AS-29, InsetStack.svelte): the chosen line with ↑ ↓ (× when it holds no clips) at the
+  // left; Add and × Close at the right (Pin went with the leave timer, Kiva's pick 2026-12-16; "+ Line placed by hand"
+  // went on Kiva's ask, 2026-12-17).
+  let { lines, chosen, empty, hidden, readOnly, adding = $bindable(false), onShift, onDropEmpty, onAdd, onReuse, onClose }: {
     lines: StackLine[]; chosen: StackLine | undefined; empty: boolean; hidden: boolean; readOnly: boolean; adding?: boolean;
-    onAddLine: () => void; onShift: (key: string, by: number) => void; onDropEmpty: (key: string) => void;
+    onShift: (key: string, by: number) => void; onDropEmpty: (key: string) => void;
     onAdd: (files: File[]) => void; onReuse: () => void; onClose: () => void;
   } = $props();
 </script>
@@ -20,7 +20,6 @@
      comes back to its hidden input after the stack may have closed. -->
 <div class="head" class:hidden>
   {#if !readOnly}
-    <button class="tool left" title="An empty line on top, in front of the rest: drag its box on the preview" onclick={onAddLine}><Icon of={IcPlus} /> Line placed by hand</button>
     <!-- The chosen line's order: the picked line's, else the picked clip's (a clip can cover a line's name). -->
     {#if chosen}
       {@const i = lines.indexOf(chosen)}
