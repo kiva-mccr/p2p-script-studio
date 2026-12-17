@@ -1,6 +1,6 @@
 # Script Studio: steps, what shipped, and the numbers
 
-Written on every merge to main (newest: PR 850, 2026-12-17). The numbers are in [tally.csv](tally.csv) (the app's size) and [index.csv](index.csv) (the speed session).
+Written on every merge to main (newest: PR 851, 2026-12-17). The numbers are in [tally.csv](tally.csv) (the app's size) and [index.csv](index.csv) (the speed session).
 
 ## Steps
 
@@ -34,6 +34,7 @@ A step drops off once a merged PR names its ID.
 
 ## Merged
 
+- 2026-12-17 · [PR 851](https://github.com/kiva-mccr/p2p-script-studio/pull/851): A window keeps the keyboard: the page behind is inert, focus goes in and comes back (IM-4)
 - 2026-12-17 · [PR 850](https://github.com/kiva-mccr/p2p-script-studio/pull/850): Open comments come along on Split Off; a closing join folds the rest under Open (HI-11, \#780)
 - 2026-12-17 · [PR 844](https://github.com/kiva-mccr/p2p-script-studio/pull/844): Video Left out keeps silent rows; timeline arrows fixed (KP-38, KP-40)
 - 2026-12-17 · [PR 838](https://github.com/kiva-mccr/p2p-script-studio/pull/838): History says where you are; your branch first in the top bar (HI-10, \#780)
@@ -73,7 +74,6 @@ A step drops off once a merged PR names its ID.
 - 2026-12-15 · [PR 771](https://github.com/kiva-mccr/p2p-script-studio/pull/771): LK-1: import rules held by dependency-cruiser in Tests
 - 2026-12-14 · [PR 770](https://github.com/kiva-mccr/p2p-script-studio/pull/770): KP-44: "Loading videos" shows only after half a second, so View no longer jumps at cuts
 - 2026-12-14 · [PR 767](https://github.com/kiva-mccr/p2p-script-studio/pull/767): PW-1: the page stays still behind an open window
-- 2026-12-14 · [PR 766](https://github.com/kiva-mccr/p2p-script-studio/pull/766): AS-22c: inset quick fixes: snapping, delay, wait for a run-on, Edit…
 
 ## The app's size
 

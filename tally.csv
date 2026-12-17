@@ -170,3 +170,4 @@ date,commit,pr,files,lines,functions,tokens_k,sensors,title
 2026-12-17,82d27bd,838,470,42949,7829,1007,103,"History says where you are; your branch first in the top bar (HI-10, #780)"
 2026-12-17,2de9949,844,470,42953,7830,1007,103,"Video Left out keeps silent rows; timeline arrows fixed (KP-38, KP-40)"
 2026-12-17,a48bd3f,850,471,43029,7858,1010,103,"Open comments come along on Split Off; a closing join folds the rest under Open (HI-11, #780)"
+2026-12-17,e97d19f,851,472,43057,7866,1011,103,"A window keeps the keyboard: the page behind is inert, focus goes in and comes back (IM-4)"
