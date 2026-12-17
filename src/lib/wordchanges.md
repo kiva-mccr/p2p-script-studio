@@ -13,4 +13,6 @@ then shows the old line struck and the new one, as it did before.
 - The marks go through `toHtml` as private-use stand-ins and become `<del>`/`<ins>` after, so the words stay escaped
   by `toHtml` and formatting around a change still draws. That only holds when no changed stretch holds a mark's
   characters (`* ~ < > [ ] @`) or a line break, and no equation is in either text: those get null.
+- `around` (CM-3, a resolved comment's card): the unchanged words beside each change are cut to that many, "…" for
+  the rest; History passes none and shows the whole line.
 - Null too when more than half the letters changed (`MOST`): a rewrite reads better as before and after.

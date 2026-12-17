@@ -730,7 +730,6 @@ Settings › You; older work follows a new name; the picture is centred, and can
 Plans and Claude's picks: /mnt/project-files/overnight-1216/decisions-issues.md. Bugs from the same issues are
 KP-47 to KP-51 in Known problems.
 
-- [ ] **CM-3** A plain comment's resolve records what changed on its line (issue #781), shown as "old → new".
 - [ ] **CM-9** Identical comments (same person, cell, words and text) shown as one card that resolves together
   (issue #778, after finding why they were written).
 - [ ] **TA-1** Template shot sketches (SVG) that come with the app, for quick previs (issue #246). The user,

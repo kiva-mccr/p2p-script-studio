@@ -48,10 +48,14 @@ export type Note = {
   // On a `follow`: the name of the branch the comment came from. On a comment: worked out by notesIn(), never written.
   from?: string;
   files?: Attachment[]; // a comment's or reply's files; on an edit, the whole new list
+  // On a comment (CM-3): its cell as it read (plain) when the comment was made, so a hand Resolve can keep how it changed.
+  line?: string;
   // A resolve written by a save (RV-24, lib/autoresolve.ts): the row was deleted or the words it was on replaced.
+  // A resolve with `was` and `now` but no `why` is a hand Resolve of a comment that kept its cell's `line` (CM-3): the
+  // cell then and at Resolve.
   why?: 'deleted' | 'replaced';
-  was?: string; // the deleted row's words, or the old words
-  now?: string; // the new words (replaced)
+  was?: string; // the deleted row's words, or the old words (or the cell when the comment was made, CM-3)
+  now?: string; // the new words (replaced; or the cell at Resolve, CM-3)
   n?: number; // the deleted row's number then
   after?: string; // the row before the deleted one ('' if it was first), so it keeps its place in line order
   // Worked out by threads(), never written: when its author last edited it, and whether it is deleted.
@@ -64,6 +68,7 @@ export type Thread = {
   comment: Note; replies: Note[]; resolved: boolean; by?: string; decision?: 'accepted' | 'rejected'; deleted?: boolean;
   held?: { who: string; when: string }; back?: string;
   gone?: Note; // resolved by a save that deleted its row or replaced its words (RV-24): that resolve
+  change?: { was: string; now: string }; // resolved by hand (CM-3): its cell when the comment was made, and at Resolve
   done?: string; // when it was resolved, accepted or rejected (Resolved is sorted by it, newest first, RV-25)
   after?: string; // its row was deleted: the row that was before it ('' for the first), kept after a reopen (RV-24)
 };
@@ -192,11 +197,13 @@ export function threads(notes: Note[], withDeleted = false, ends: string[] = [])
       own.set(reply.id, reply);
       continue;
     }
-    thread.held = thread.back = thread.gone = undefined; // whatever happens to it next ends a hold
+    thread.held = thread.back = thread.gone = thread.change = undefined; // whatever happens to it next ends a hold
     if (note.kind === 'hold') thread.held = { who: note.who, when: note.when };
     else if (note.kind === 'reopen') (thread.resolved = false), (thread.decision = undefined), (thread.by = thread.done = undefined);
     else if (note.kind === 'resolve') {
       (thread.resolved = true), (thread.by = note.who), (thread.done = note.when), (thread.gone = note.why ? note : undefined);
+      // (A file from the shared folder is untrusted: only words count.)
+      if (!note.why && typeof note.was === 'string' && typeof (note.now ?? '') === 'string') thread.change = { was: note.was, now: note.now ?? '' };
       if (note.why === 'deleted' && note.after !== undefined) thread.after = note.after;
     } else if (note.kind === 'accept' || note.kind === 'reject') {
       thread.resolved = true;
