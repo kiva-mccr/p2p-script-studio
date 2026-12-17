@@ -1,6 +1,6 @@
 # Script Studio: steps, what shipped, and the numbers
 
-Written on every merge to main (newest: PR 852, 2026-12-17). The numbers are in [tally.csv](tally.csv) (the app's size) and [index.csv](index.csv) (the speed session).
+Written on every merge to main (newest: PR 853, 2026-12-17). The numbers are in [tally.csv](tally.csv) (the app's size) and [index.csv](index.csv) (the speed session).
 
 ## Steps
 
@@ -34,6 +34,7 @@ A step drops off once a merged PR names its ID.
 
 ## Merged
 
+- 2026-12-17 · [PR 853](https://github.com/kiva-mccr/p2p-script-studio/pull/853): Feedback's outline is round the part in a scrolled box again (KP-59, \#846, \#849)
 - 2026-12-17 · [PR 852](https://github.com/kiva-mccr/p2p-script-studio/pull/852): A test holds the contrast floor: words 4.5:1, icons and marks 3:1 (IM-5)
 - 2026-12-17 · [PR 851](https://github.com/kiva-mccr/p2p-script-studio/pull/851): A window keeps the keyboard: the page behind is inert, focus goes in and comes back (IM-4)
 - 2026-12-17 · [PR 850](https://github.com/kiva-mccr/p2p-script-studio/pull/850): Open comments come along on Split Off; a closing join folds the rest under Open (HI-11, \#780)
@@ -73,7 +74,6 @@ A step drops off once a merged PR names its ID.
 - 2026-12-16 · [PR 792](https://github.com/kiva-mccr/p2p-script-studio/pull/792): Fix three small bugs: branch name spacing, branch from a pill, long Send back note (\#789-\#791)
 - 2026-12-15 · [PR 774](https://github.com/kiva-mccr/p2p-script-studio/pull/774): Offer a new take's Undo the moment it shows (KP-43)
 - 2026-12-15 · [PR 771](https://github.com/kiva-mccr/p2p-script-studio/pull/771): LK-1: import rules held by dependency-cruiser in Tests
-- 2026-12-14 · [PR 770](https://github.com/kiva-mccr/p2p-script-studio/pull/770): KP-44: "Loading videos" shows only after half a second, so View no longer jumps at cuts
 
 ## The app's size
 

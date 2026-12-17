@@ -172,3 +172,4 @@ date,commit,pr,files,lines,functions,tokens_k,sensors,title
 2026-12-17,a48bd3f,850,471,43029,7858,1010,103,"Open comments come along on Split Off; a closing join folds the rest under Open (HI-11, #780)"
 2026-12-17,e97d19f,851,472,43057,7866,1011,103,"A window keeps the keyboard: the page behind is inert, focus goes in and comes back (IM-4)"
 2026-12-17,e03ec72,852,472,43057,7866,1011,103,"A test holds the contrast floor: words 4.5:1, icons and marks 3:1 (IM-5)"
+2026-12-17,5168a2f,853,472,43059,7866,1011,103,"Feedback's outline is round the part in a scrolled box again (KP-59, #846, #849)"
