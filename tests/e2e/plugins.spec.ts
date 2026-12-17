@@ -367,7 +367,7 @@ const DIRECT = `<!doctype html><html><head><title>Direct</title></head><body><p 
   const ok = { row: 'p8x2m', quote: 'simple', replace: 'plain' };
   const run = async (what) => {
     if (what === 'words') tell(await tried(studio.words()));
-    else if (what === 'many') { const all = await Promise.all(Array.from({ length: 32 }, () => tried(studio.suggest(ok)))); tell(all.filter((a) => a.startsWith('ok')).length + ' ok, then ' + all.at(-1)); }
+    else if (what === 'many') { const all = await Promise.all(Array.from({ length: 32 }, (_, i) => tried(studio.suggest({ ...ok, replace: 'plain ' + i })))); tell(all.filter((a) => a.startsWith('ok')).length + ' ok, then ' + all.at(-1)); }
     else tell(await tried(studio.suggest(JSON.parse(what))));
   };
   const box = document.body.appendChild(document.createElement('input'));
