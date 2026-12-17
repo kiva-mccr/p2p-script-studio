@@ -3355,12 +3355,17 @@ mutation testing (Stryker: too slow for every pull request), ESLint for import r
   from (exact match, suggestions only; never blocks), with See it; Pick from before lists the selected words as
   History's versions wrote them (issue #787). lib/undoes.ts, screens/SuggestPast.svelte.
 - [x] **CM-9** Done 2026-12-17 (the user's Go on the backlog cards): the same comment written more than once (same
-  person, branch, cell, words, text, new words and file names) shows as one card with every reply; the twin whose
+  person, branch, cell, words, text, new words and files) shows as one card with every reply; the twin whose
   state changed last leads, so one Resolve clears it and ones resolved one by one stay resolved; Delete does all
   twins. Nothing is deleted from the folder (issue #778). Why they were written: a save whose write reported a failure
   after the file had landed (a far drive failing the close), then the person trying again. Now such a write counts as
   written, and the same comment sent again while the first is open isn't written. Twins are written within 10 minutes
   of each other and before any was resolved; files are told apart by name and size. lib/comments.ts `sameKey`.
+- [x] **CM-10** Done 2026-12-17 (the user's picks, issue #787's comment half): a new comment on words an earlier
+  comment's or suggestion's change put in (anyone's) warns "This may undo Ana's comment of 3 Dec: the line changed
+  from "tiny" to "food" for it. See it", with the line's earlier wordings inside the warning box; a click on one turns
+  the comment into a suggestion of those words, the comment becoming its Why. Never blocks. Playable mock-up
+  https://claude.ai/artifact/5g9Kt9tRGk2oPRi5XhfJ8n. lib/undoes.ts `mayUndo`, screens/UndoWarn.svelte.
 - [x] **RF-1** Write and Review take turns: the tab for the wrong step is locked, a click points at the step's
   button, and a Quick fix way in (issue #782). Mock-up https://claude.ai/artifact/Vns17jX9rXaM8H7kEFYwRG (pick A).
   - [x] **RF-1a** Done 2026-12-16: in review Write is locked, a draft has Review locked (approved and published lock
