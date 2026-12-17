@@ -28,7 +28,7 @@
   // of the tracks; above the folded drawer's right end; or big (⤢), floating over the script, moved by its bar and
   // resized by its corner, where it was left kept in this browser (one box for wide, one for upright).
   let {
-    insets = [], pointed = null, grabs = [], grabbed = '', onGrab, onPlace, onHover, paths, edits = {}, boxes, at, ats, next = null, urls, card, placeholder, tag, said = null, title = null, time, total, on, onPlay, upright, docked, drawer, end, big = $bindable(), onClose,
+    insets = [], pointed = null, grabs = [], grabbed = '', onGrab, onPlace, onHover, paths, edits = {}, boxes, at, ats, next = null, urls, card, placeholder, tag, said = null, title = null, time, total, on, onPlay, upright, docked, drawer, end, big = $bindable(), onClose, filling = false,
   }: {
     paths: string[]; urls: Record<string, string>;
     insets?: InsetNow[]; // AS-22, AS-25: the inset clips of the moment, bottom to top, each in its box over the picture, muted
@@ -51,6 +51,7 @@
     end: () => number; // the drawer's right end, px from the window's left: big starts above it
     big: boolean;
     onClose: () => void;
+    filling?: boolean; // TL-1: the timeline fills the window, where the preview is always there at its size: no ⤢ or ✕
   } = $props();
 
   const BAR = 40; // the big preview's bar, px
@@ -108,8 +109,10 @@
   <span class="time">{clock(time)} / {clock(total)}</span>
   <button class="mute" class:off={playback.muted} aria-pressed={playback.muted} aria-label={playback.muted ? 'Sound on' : 'Mute'} title={playback.muted ? 'Sound on' : 'Mute'} onclick={() => setMuted(!playback.muted)}><Icon of={playback.muted ? IcVolumeX : IcVolume2} /></button>
   <button class="pp" aria-label={on ? 'Pause' : 'Play'} title={on ? 'Pause' : 'Play'} onclick={onPlay}><PlayIcon pause={on} /></button>
+  {#if !filling}
   <button aria-label={big ? 'Make the preview small' : 'Make the preview big'} title={big ? 'Make the preview small' : 'Make the preview big'} onclick={() => (big = !big)}><Icon of={big ? IcMinimize2 : IcMaximize2} /></button>
   <button aria-label="Close the preview" title="Close the preview" onclick={onClose}><Icon of={IcX} /></button>
+  {/if}
 {/snippet}
 
 <div class="preview" class:big class:docked class:upright role="img" aria-label="Preview: {tag}"
