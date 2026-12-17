@@ -1,6 +1,6 @@
 # Script Studio: steps, what shipped, and the numbers
 
-Written on every merge to main (newest: PR 866, 2026-12-17). The numbers are in [tally.csv](tally.csv) (the app's size) and [index.csv](index.csv) (the speed session).
+Written on every merge to main (newest: PR 867, 2026-12-17). The numbers are in [tally.csv](tally.csv) (the app's size) and [index.csv](index.csv) (the speed session).
 
 ## Steps
 
@@ -34,6 +34,7 @@ A step drops off once a merged PR names its ID.
 
 ## Merged
 
+- 2026-12-17 · [PR 867](https://github.com/kiva-mccr/p2p-script-studio/pull/867): Dependency updates: Svelte 5.61, Vite 8.4, Vitest 5.1.2, setup-node 7.2 (Dependabot 659, 485)
 - 2026-12-17 · [PR 866](https://github.com/kiva-mccr/p2p-script-studio/pull/866): Take out the open stack's "+ Line placed by hand" button (Kiva, 2026-12-17)
 - 2026-12-17 · [PR 865](https://github.com/kiva-mccr/p2p-script-studio/pull/865): Full and Big preview always show the preview, even one closed or made big in the drawer (TL-1)
 - 2026-12-17 · [PR 864](https://github.com/kiva-mccr/p2p-script-studio/pull/864): Replies to you: In For me, own tab or off, with a one-time ask (CM-5b)
@@ -73,7 +74,6 @@ A step drops off once a merged PR names its ID.
 - 2026-12-16 · [PR 818](https://github.com/kiva-mccr/p2p-script-studio/pull/818): Clips on top: Speed, Length or Fit its turn (AS-30c, unification step 4)
 - 2026-12-16 · [PR 815](https://github.com/kiva-mccr/p2p-script-studio/pull/815): Clips on top: the tiles hold still until the stack's room stops growing, not a fixed 0.4 s
 - 2026-12-16 · [PR 814](https://github.com/kiva-mccr/p2p-script-studio/pull/814): Clips on top: lines as layers, top line in front; + Line placed by hand (AS-29b)
-- 2026-12-16 · [PR 813](https://github.com/kiva-mccr/p2p-script-studio/pull/813): Quick fix during review: Write opens from the cue for a typo; History names the save, Review tags the row (RF-1b, \#782)
 
 ## The app's size
 
