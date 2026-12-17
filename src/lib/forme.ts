@@ -2,7 +2,7 @@
 // comments, a script of yours sent back, and missing shots given to you to find or film (#211). Worked out from the script's History and comment files, so it is the
 // same on every computer; nothing is stored per person.
 
-import { threads, type Field, type Note } from './comments';
+import { isOpen, threads, type Field, type Note } from './comments';
 import { holdEnds, isSend, type Version } from './history';
 import { metName, nowNamed } from './renamed';
 
@@ -64,7 +64,7 @@ function forWho(isMe: (who: string) => boolean, status: string, versions: Versio
   const back = status === 'draft' && !!newest?.note.startsWith('Sent back') && !!send && isMe(send.who);
   // Open comments you wrote in where the newest word is someone else's (not those on hold, RV-19).
   const waits = threads(notes, false, holdEnds(versions)).filter((t) => {
-    if (t.resolved || t.held) return false;
+    if (!isOpen(t)) return false;
     const said = [t.comment, ...t.replies];
     return said.some((n) => isMe(n.who)) && !isMe(said.at(-1)!.who);
   });

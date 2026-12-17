@@ -1,7 +1,7 @@
 // An open script's comments and flags (CR-6, out of Editor.svelte): the notes read from `.studio/comments/`, their
 // threads and counts, and writing a new one. See notes.svelte.md.
 import { autoResolve, replaced, type Entry as Resolve } from './autoresolve';
-import { addNote, fieldText, flags, listNotes, notesIn, sameKey, threads, withNote, type Field, type Note } from './comments';
+import { addNote, fieldText, flags, isOpen, listNotes, notesIn, sameKey, threads, withNote, type Field, type Note } from './comments';
 import { plain } from './format';
 import { typing, type Cell } from './typingcell.svelte';
 import { problem } from './problems';
@@ -19,7 +19,7 @@ export class Notes {
   read = $state(false); // read once: till then the panels say "Reading comments…", not "No open comments"
   ends = $state<string[]>([]); // sends for review and official versions: holds made before one are over (RV-19)
   readonly threads = $derived(threads(this.list, false, this.ends));
-  readonly open = $derived(this.threads.filter((t) => !t.resolved && !t.held)); // on hold: not counted (RV-19)
+  readonly open = $derived(this.threads.filter(isOpen)); // on hold (RV-19) and set aside (#780): not counted
   readonly held = $derived(this.threads.filter((t) => !t.resolved && t.held).length);
   // Flagged rows (AP-9), in row order; kept with the comments.
   readonly flagged = $derived(sense('editor: flagged', () => flags(this.list, this.#at.script ? rows(this.#at.script).map((row) => row.id) : [])));

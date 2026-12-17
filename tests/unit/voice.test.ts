@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { outdated, rowLength, takesSpeed, wpm } from '../../src/lib/voice.svelte';
+import { leaveOutUntaken, outdated, rowLength, takesSpeed, wpm } from '../../src/lib/voice.svelte';
 import type { Row } from '../../src/lib/script';
 
 describe('wpm', () => {
@@ -51,5 +51,19 @@ describe('rowLength with a length set by hand (SB-30)', () => {
     const take = { by: 'Sam', at: 0, seconds: 4, text: 'one two' };
     const long = rowLength({ d: take }, 150, none)(row('d', 'lasts 9 s', 'one two'));
     expect(long).toMatchObject({ seconds: 9, take: true });
+  });
+});
+
+describe('Export › Video "Left out" (KP-38)', () => {
+  const row = (id: string, timeline: string, dialogue = ''): Row => ({ type: 'row', id, speaker: '', dialogue, onScreen: '', files: ['assets/a.png'], timeline, note: '', more: '' });
+  const none = () => undefined;
+  it('leaves out only rows with dialogue and no take; silent rows and rows set by hand keep their length', () => {
+    const take = { by: 'Sam', at: 0, seconds: 4, text: 'one two' };
+    const takes = { t: take };
+    const left = leaveOutUntaken(takes, rowLength(takes, 60, none, 5));
+    expect(left(row('t', '', 'one two')).seconds).toBe(4); // a take
+    expect(left(row('d', '', 'one two')).seconds).toBe(0); // dialogue, no take: left out
+    expect(left(row('s', '')).seconds).toBe(5); // silent row: its silent length
+    expect(left(row('h', 'lasts 3 s', 'one two')).seconds).toBe(3); // set by hand
   });
 });

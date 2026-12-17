@@ -28,7 +28,7 @@
   import { shareLink } from '../lib/route';
   import { frontValue, rows, withLine } from '../lib/script';
   import { renameInRows } from '../lib/naming';
-  import { comeAlong } from '../lib/comealong';
+  import { carryOnSplit, comeAlong } from '../lib/comealong';
   import { backNote, holdEnds, isSend, listVersions, ofBranch, OUTSIDE, putVersionBack, recentVersions, reviewEnd, reviewNote, takeVersion, unchanged, type Version } from '../lib/history';
   import { Session } from '../lib/session.svelte';
   import { arrivedOnReview, arriveOnReview, chooseBranch, chosenBranch, closeBranch, land, landed, leaveRemoved, listBranches, removeBranch, removedLeft, renameBranch, reviewed, splitOff, stillEmpty, wasRemoved, WORKING, type Branch, type Removed, type Reviewed } from '../lib/branches';
@@ -37,11 +37,9 @@
   import SendBack from './SendBack.svelte';
   import type { SentNote } from '../lib/backnotes';
   import Conflict from './Conflict.svelte';
-  import Credits from './Credits.svelte';
   import { shownCredits } from '../lib/people';
-  import Export, { type Board, type Format, type PrintChoices } from './Export.svelte';
+  import type { Board, Format, PrintChoices } from './Export.svelte';
   import Header, { type Loose } from './Header.svelte';
-  import History from './History.svelte';
   import Planning from './Planning.svelte';
   import { DOCK_WIDTH, Docks } from '../lib/docks.svelte';
   import { Plugged, plugging } from '../lib/plugged.svelte';
@@ -49,17 +47,10 @@
   import { plain } from '../lib/format';
   import PluginTab from './PluginTab.svelte';
   import PluginWindow from './PluginWindow.svelte';
-  import Plugins from './Plugins.svelte';
   import { innerWidth } from 'svelte/reactivity/window';
-  import Wiki from './Wiki.svelte';
   import { wikiNav } from '../lib/wikinav.svelte';
-  import Print from './Print.svelte';
-  import Storyboard from './Storyboard.svelte';
-  import Teleprompter from './Teleprompter.svelte';
-  import Review from './Review.svelte';
   import ReviewElsewhere from './ReviewElsewhere.svelte';
   import { withCaption, type Caption } from '../lib/caption';
-  import Tour from './Tour.svelte';
   import Write from './Write.svelte';
   import VisitBar from './VisitBar.svelte';
   import Toasts from './Toasts.svelte';
@@ -247,7 +238,7 @@
   const loose = $derived.by(() => {
     const numbers = new Map(script ? rows(script).map((row, i) => [row.id, i + 1]) : []);
     const items: Loose[] = [...flagged.values()].map((f) => ({ id: `flag:${f.row}`, head: 'Flag', who: f.who, after: ` · row ${numbers.get(f.row)}`, text: f.text || 'No note', own: !!f.text }));
-    items.push(...noted.threads.filter((t) => !t.resolved).map((t) => {
+    items.push(...noted.threads.filter((t) => !t.resolved && !t.aside).map((t) => { // set aside (#780): not counted
       const n = numbers.get(t.comment.row ?? '');
       const suggestion = t.comment.kind === 'suggestion';
       return { id: t.comment.id, head: suggestion ? 'Suggestion' : 'Comment', who: t.comment.who, after: ` · ${n ? `row ${n}` : 'a deleted row'}${t.held ? ' · on hold' : ''}`,
@@ -370,8 +361,14 @@
   }
 
   // From History (RV-6): a still-open comment, in Review.
+  // Review is its own file (IM-1), fetched once: Open in Review waits for it, then for its block to draw, before
+  // looking for the card.
+  let reviewFile: Promise<typeof import('./Review.svelte')> | undefined;
+  const reviewScreen = () => (reviewFile ??= import('./Review.svelte'));
+
   async function openComment(id: string) {
-    await showReview();
+    await Promise.all([reviewScreen(), showReview()]);
+    await tick();
     await tick();
     showLoose(id);
   }
@@ -399,7 +396,10 @@
   // Split Off: a new branch from a version, then straight into it.
   async function splitFrom(typed: string, from: Version) {
     try {
-      await goInto((await splitOff(dir!, typed, name, from)).id);
+      const made = await splitOff(dir!, typed, name, from);
+      // Its open comments and flags come along (#780); if that fails the branch stands, with none.
+      await carryOnSplit(dir!, from.branch ?? '', made.id, name).catch(() => {});
+      await goInto(made.id);
     } catch (e) {
       notice = problem("The branch couldn't be made. If the shared folder is busy, wait a moment and try again.", 'splitting off a branch', e);
     }
@@ -490,8 +490,9 @@
     const d = dir;
     const closed = (await listBranches(d).catch(() => [])).filter((b) => close.includes(b.id) && !b.closed);
     for (const b of closed) await closeBranch(d, b, true).catch(() => {});
-    // The comments on the cells taken from another branch come along (HI-4d), and go back with Undo.
-    const leave = await comeAlong(d, before, text, from, file.branch, name).catch(() => async () => {});
+    // The comments on the cells taken from another branch come along (HI-4d), and a closed branch's others come along
+    // set aside (#780); all go back with Undo.
+    const leave = await comeAlong(d, before, text, from, file.branch, name, closed.map((b) => b.id)).catch(() => async () => {});
     await noted.refresh(d);
     undo.offer({ what: 'Joined lines. Undo goes back to what you had.', back: async () => {
       // First the comments that came along go back: the save below would otherwise see their words go.
@@ -870,21 +871,21 @@
 <svelte:document onfocusin={(e) => { const at = (e.target as HTMLElement).closest?.<HTMLElement>('[data-block]'); if (at) cursorBlock = Number(at.dataset.block); }} onvisibilitychange={() => (document.hidden ? status === 'waiting' && save() : session.shown())} />
 
 {#if prompting && script}
-  <Teleprompter {script} from={promptFrom} onClose={() => (prompting = false)} />
+  {#await import('./Teleprompter.svelte') then { default: Teleprompter }}<Teleprompter {script} from={promptFrom} onClose={() => (prompting = false)} />{/await}
 {/if}
 
 {#if crediting && script}
-  <Credits root={folder} bind:script={() => script!, (s) => (file.script = s)} me={name} onChange={changed} onClose={() => (crediting = false)} />
+  {#await import('./Credits.svelte') then { default: Credits }}<Credits root={folder} bind:script={() => script!, (s) => (file.script = s)} me={name} onChange={changed} onClose={() => (crediting = false)} />{/await}
 {/if}
 <!-- Save as a lesson (WL-1): asked for by a comment card in Write or Review. -->
 {#if asking.kit}<LessonSave kit={asking.kit} onClose={() => (asking.kit = null)} />{/if}
 
 {#if printing && script && dir}
-  <Print {script} {dir} title={title ?? ''} version={printing.version} column={printing.column} lines={printing.lines} scale={printing.scale / 100} hidden={printing.hidden} landscape={printing.landscape} credits={printing.credits ? shownCredits(script.front) : []} citeMarks={printing.citeMarks} citeSources={printing.citeSources} onReady={() => window.print()} />
+  {#await import('./Print.svelte') then { default: Print }}<Print {script} {dir} title={title ?? ''} version={printing.version} column={printing.column} lines={printing.lines} scale={printing.scale / 100} hidden={printing.hidden} landscape={printing.landscape} credits={printing.credits ? shownCredits(script.front) : []} citeMarks={printing.citeMarks} citeSources={printing.citeSources} onReady={() => window.print()} />{/await}
 {/if}
 
 {#if boarding && dir}
-  <Storyboard frames={boarding.frames} {dir} title={title ?? ''} version={boarding.version} show={boarding.show} per={boarding.per} onReady={() => window.print()} />
+  {#await import('./Storyboard.svelte') then { default: Storyboard }}<Storyboard frames={boarding.frames} {dir} title={title ?? ''} version={boarding.version} show={boarding.show} per={boarding.per} onReady={() => window.print()} />{/await}
 {/if}
 
 {#if player.started && !player.following && playing.away && playing.number}
@@ -894,8 +895,8 @@
 <Toasts undoShown={undo.shown} onUndo={undoNow} bind:notice />
 
 {#if exporting && script && dir}
-  <Export {script} {dir} folder={folder.name} title={title ?? ''} version={exporting.version} start={exporting.to} missing={lostFiles} published={locked} branch={file.branch} elsewhere={outThere ? outName : ''}
-    onPrint={print} onStoryboard={printBoard} onBack={() => (exporting = null)} onPublish={(link) => file.publishVideo(link)} onUnpublish={() => file.unpublishVideo()} />
+  {#await import('./Export.svelte') then { default: Export }}<Export {script} {dir} folder={folder.name} title={title ?? ''} version={exporting.version} start={exporting.to} missing={lostFiles} published={locked} branch={file.branch} elsewhere={outThere ? outName : ''}
+    onPrint={print} onStoryboard={printBoard} onBack={() => (exporting = null)} onPublish={(link) => file.publishVideo(link)} onUnpublish={() => file.unpublishVideo()} />{/await}
 {:else}
 {#snippet backMenu(close: () => void)}
   {#if dir}
@@ -926,12 +927,12 @@
   {:else if script && dir && mode === 'review'}
     {#if elsewhere}<ReviewElsewhere out={elsewhere} here={branchNamed} onGo={reviewThere} />{/if}
     {#if showVisit && marks}{@render visitBar(marks)}{/if}
-    <Review {dir} root={folder} title={title ?? ''} {script} {notes} notesRead={noted.read} ends={noted.ends} {flagged} me={name} {sent} {sentAt} {reviewedAt} visit={reviewedAt ? null : marks} {voice} {player} {canPlay} onPlayFrom={play} onNotice={(m) => (notice = m)} onAdd={noted.add} onApply={apply} onCaption={setCaption} past={() => listVersions(dir!).then((v) => ofBranch(v, file.branch))} />
+    {#await reviewScreen() then { default: Review }}<Review {dir} root={folder} title={title ?? ''} {script} {notes} notesRead={noted.read} ends={noted.ends} {flagged} me={name} {sent} {sentAt} {reviewedAt} visit={reviewedAt ? null : marks} {voice} {player} {canPlay} onPlayFrom={play} onNotice={(m) => (notice = m)} onAdd={noted.add} onApply={apply} onCaption={setCaption} past={() => listVersions(dir!).then((v) => ofBranch(v, file.branch))} />{/await}
   {:else if script && dir && mode === 'assets'}
     <Assets bind:script={() => script!, (s) => (file.script = s)} {dir} root={folder} folderName={path[0]} missing={lostFiles} onFiles={checkFiles} checked={filesChecked} onJump={jump} onNotice={(m) => (notice = m)} onChange={changed} onApart={() => file.apart()} onUndo={offer} />
   {:else if script && dir && mode === 'history'}
     {#key historyAt}
-      <History {dir} {notes} branch={file.branch} onGo={goInto} onSplit={splitFrom} onRename={renameLine} onRestore={restore} onJoin={join} onPublish={(official) => file.publish(official)} onOpen={openComment} onDelete={deleteVersion} me={name} quick={turnsOn(tour !== undefined)} />
+      {#await import('./History.svelte') then { default: History }}<History {dir} {notes} branch={file.branch} onGo={goInto} onSplit={splitFrom} onRename={renameLine} onRestore={restore} onJoin={join} onPublish={(official) => file.publish(official)} onOpen={openComment} onDelete={deleteVersion} me={name} quick={turnsOn(tour !== undefined)} />{/await}
     {/key}
   {:else if script && dir}
     {#if locked}
@@ -969,10 +970,10 @@
 {#if script && dir && !clash && (mode === 'write' || (mode === 'review' && !locked))}
   <Planning {dir} {locked} looks={session.looks} docks={side} count={noted.read ? noted.open.length : null} comments={mode === 'write' ? comments : undefined} wiki={mode === 'write' ? wikiPanel : undefined} plugins={mode === 'write' && plugs.tabs.length ? pluginsPanel : undefined} />
 {/if}
-{#if tour !== undefined && script && dir && !clash && !printing && !exporting}<Tour tab={mode} again={tour} onTab={switchMode} />{/if}
-{#snippet wikiPanel()}<Wiki root={folder} me={name} />{/snippet}
+{#if tour !== undefined && script && dir && !clash && !printing && !exporting}{#await import('./Tour.svelte') then { default: Tour }}<Tour tab={mode} again={tour} onTab={switchMode} />{/await}{/if}
+{#snippet wikiPanel()}{#await import('./Wiki.svelte') then { default: Wiki }}<Wiki root={folder} me={name} />{/await}{/snippet}
 {#snippet pluginsPanel()}<PluginTab plugged={plugs} />{/snippet}
-{#if plugs.managing}<Plugins plugged={plugs} onOpen={openPlugin} onClose={() => (plugs.managing = false)} />{/if}
+{#if plugs.managing}{#await import('./Plugins.svelte') then { default: Plugins }}<Plugins plugged={plugs} onOpen={openPlugin} onClose={() => (plugs.managing = false)} />{/await}{/if}
 {#if plugs.win}<PluginWindow plugged={plugs} />{/if}
 {#snippet comments()}
   {#if script && dir}

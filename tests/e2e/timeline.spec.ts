@@ -138,6 +138,28 @@ test('scrolled sideways, a section keeps its name pinned left until its end (#33
   }).toBe(true);
 });
 
+// KP-40: a block's hover text near the tracks' end once reached past it for a moment; the strip measured that wider
+// box, and its ◀ ▶ stayed on after the text had gone. The strip measures the tracks, never what hangs past them.
+test('hover text past the tracks\' end never turns on the strip\'s arrows (KP-40)', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 640 });
+  await setUp(page, '#/Episode%2003', files);
+  const t = timeline(page);
+  await expect(t.getByRole('scrollbar', { name: 'Scroll the timeline' })).toBeVisible();
+  const scroll = t.locator('.scroll');
+  // Hover text that runs past the tracks' end, as it did for that moment: the box can scroll further than its tracks.
+  await scroll.evaluate((el) => {
+    const tip = document.createElement('span');
+    tip.className = 'kp40';
+    tip.style.cssText = 'position:absolute;top:0;left:calc(100% - 20px);width:300px;height:10px';
+    (el.firstElementChild as HTMLElement).append(tip);
+    el.dispatchEvent(new Event('scroll'));
+  });
+  await expect(t.getByRole('button', { name: 'Scroll right' })).toBeDisabled();
+  await scroll.evaluate((el) => el.querySelector('.kp40')!.remove()); // gone, with nothing to make the strip look again
+  await expect(t.getByRole('button', { name: 'Scroll left' })).toBeDisabled();
+  await expect(t.getByRole('button', { name: 'Scroll right' })).toBeDisabled();
+});
+
 // Issue #336 (board 92): open, the strip is the tracks' scroll bar, under them, with ◀ ▶; it scrolls the script too.
 test('open, the strip under the tracks scrolls them and the script, with arrows at its ends (#336)', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 640 });
