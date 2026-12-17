@@ -33,7 +33,7 @@
   import { shareLink } from '../lib/route';
   import Settings from './Settings.svelte';
   import Presence from './Presence.svelte';
-  import type { Reviewed } from '../lib/branches';
+  import { WORKING, type Reviewed } from '../lib/branches';
   import type { StatusAge } from '../lib/statusage';
   import CopiesLine from './CopiesLine.svelte';
   import type { Snippet } from 'svelte';
@@ -42,8 +42,11 @@
   import { outside } from '../lib/outside';
 
   type Mode = 'write' | 'review' | 'history' | 'assets';
-  let { folder, root, title, branch = '', reviewed = null, elsewhere = false, ready, locked = false, outThere = null, mode, writeCount = 0, reviewCount = 0, loose, missingCount, filesChecked = true, going = '', voiceText, voiceWpm, play, editors, seen = [], folding = '', reviewStatus, stateAge = null, heldCount = 0, status, problem = '', onAllow, onLoose, onMode, onStatus, onFind, onPrompt, onCredits, onPlugins, onExport, onShare, onPlay, nextVersion, backMenu, closed = '', onQuick = () => {} }: {
-    folder: string; root?: FileSystemDirectoryHandle; title: string; branch?: string; reviewed?: Reviewed | null; elsewhere?: boolean; ready: boolean; mode: Mode;
+  let { folder, root, title, branch = '', branched = false, reviewed = null, elsewhere = false, onElsewhere = () => {}, ready, locked = false, outThere = null, mode, writeCount = 0, reviewCount = 0, loose, missingCount, filesChecked = true, going = '', voiceText, voiceWpm, play, editors, seen = [], folding = '', reviewStatus, stateAge = null, heldCount = 0, status, problem = '', onAllow, onLoose, onMode, onStatus, onFind, onPrompt, onCredits, onPlugins, onExport, onShare, onPlay, nextVersion, backMenu, closed = '', onQuick = () => {} }: {
+    folder: string; root?: FileSystemDirectoryHandle; title: string; branch?: string; reviewed?: Reviewed | null; elsewhere?: boolean;
+    branched?: boolean; // the script has open named branches: the working line shows its name too (#780)
+    ready: boolean; mode: Mode;
+    onElsewhere?: () => void; // go into the branch out for review, on Review
     locked?: boolean; // this branch is the published one (YT-1c): no Send for review, no Credits
     outThere?: { on: string; name: string; named: boolean } | null; // another branch is the published one: the pill names it
     writeCount?: number; reviewCount?: number; loose: Loose[]; missingCount: number; filesChecked?: boolean; going?: string; voiceText: string; voiceWpm: number; editors: string[]; reviewStatus: string;
@@ -75,6 +78,8 @@
   const shownStatus = $derived(status === 'failed' && errorName ? `Couldn't save (${errorName}), trying again` : statusText[status]);
   const bad = $derived(status === 'failed' || status === 'conflict' || status === 'locked');
   // What was just copied, said in the menu for a moment before it closes.
+  // This branch's own state, said first when another branch is in review (#780).
+  const OWN: Record<string, string> = { draft: 'Draft', approved: 'Approved', published: 'Published' };
   let copied = $state<'' | 'link' | 'teams' | 'failed'>('');
   // Two menus, to keep the bar short (asked by the user): Export / Share (the link and the Teams message with their Copy buttons, #234, then Print,
   // Fountain, Final Draft and later exports, each opening the export screen, EX-9) and ⋯ (Find and replace in Write, Teleprompter, Credits, Settings).
@@ -185,13 +190,15 @@
     <div class="named">
       <div class="line">
         <span class="title" title={title} data-hide>{title}</span>
-        <!-- The branch worked in, when it isn't script.md (HI-4c): picked on History's timeline. -->
-        {#if branch}<span class="branch" title="The branch you are working in. History's timeline changes it."><span data-hide>{branch}</span></span>{/if}
+        <!-- The branch worked in (HI-4c): picked on History's timeline. The working line is named too once there are
+             branches (#780, Kiva's pick A: your branch first). -->
+        {#if branch || branched}<span class="branch" title="The branch you are working in. History's timeline changes it."><span data-hide={branch ? '' : undefined}>{branch || WORKING}</span></span>{/if}
       </div>
       {#if ready}
         <div class="sub">
-          <!-- Another branch is the one in review (HI-4d): the state names it, whichever branch is open here. -->
-          {#if elsewhere && reviewed}<span class="state" title="One branch is reviewed at a time. Review takes you to it."><span class="dot review"></span><span>In review{#if reviewed.version}{' · '}{reviewed.version}{/if}{' · '}<span data-hide={reviewed.branch ? '' : undefined}>{reviewed.name}</span></span></span>
+          <!-- Another branch is in review (HI-4d): this branch's own state comes first, and that one is a link after
+               the length (#780, Kiva's pick A). -->
+          {#if elsewhere && reviewed}<span class="state" title={stateAge?.title}><span class="dot" class:approved={reviewStatus === 'approved'} class:published={reviewStatus === 'published'}></span><span>{OWN[reviewStatus] ?? 'Draft'}</span></span>
           {:else if reviewStatus === 'approved' || (reviewStatus === 'in review' && mode !== 'review')}<span class="state" title={stateAge?.title}><span class="dot" class:review={reviewStatus !== 'approved'} class:approved={reviewStatus === 'approved'}></span><span>{reviewStatus === 'approved' ? 'Approved' : 'In review'}</span>{#if stateAge}<span class="age">{stateAge.age}</span>{/if}</span>
           {:else if reviewStatus === 'published'}<span class="state" title={stateAge?.title}><span class="dot published"></span><span>Published</span>{#if stateAge}<span class="age">{stateAge.age}</span>{/if}</span>{/if}
           <!-- Another branch is the published one (YT-1c): named here; that branch is locked, this one is not. -->
@@ -201,6 +208,7 @@
           <!-- The length follows Saved (mock-up 30, A), and steps aside for a red message. -->
           {#if voiceText && !bad}<span class="voice" title={voiceText.includes('/') ? 'Voice-over recorded so far / the whole script (takes, plus read time for the rest)' : 'Read time of the whole script'}>{voiceText}</span>{/if}
           {#if !bad}<CopiesLine />{/if}
+          {#if elsewhere && reviewed}<button class="link elsewhere" title="One branch is reviewed at a time. This takes you to it, on Review." onclick={onElsewhere}><span>{reviewed.version || 'A version'} is in review in <span data-hide={reviewed.branch ? '' : undefined}>{reviewed.name}</span></span></button>{/if}
         </div>
       {/if}
     </div>
@@ -394,6 +402,9 @@
   .count.bad { background: var(--danger); }
   .state { display: inline-flex; align-items: center; white-space: nowrap; }
   .state .dot { margin-right: 6px; }
+  .sub .elsewhere { min-height: 0; padding: 0; font: inherit; color: inherit; }
+  .sub .elsewhere > span { text-decoration: underline; text-underline-offset: 2px; }
+  .sub .elsewhere:hover { color: var(--ink); }
   .dot { flex: none; display: inline-block; width: 7px; height: 7px; border-radius: var(--round); background: var(--faint); }
   .dot.review { background: var(--status-review); }
   .dot.approved { background: var(--status-approved); }

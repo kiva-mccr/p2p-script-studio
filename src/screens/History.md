@@ -8,7 +8,9 @@ The timeline above the list is `HistoryTree.svelte` (HI-4a); a click there is `p
 that far back.
 
 Lit dots (HI-4b): `picked` is the base and `others` are lit after it; `light` is the one way they change (the list, the
-timeline, a drag, Return), and it keeps `trail` for Return. With others lit, `HistoryJoin.svelte` takes the place of the
+timeline, a drag, Back to where I am). Back to where I am (#780, was Return, which stepped back one click) lights
+this person's newest save alone (`home`, `mineAt`), as History opens; it is off when that is all that is lit. Looking
+round, the headline says "Looking at r1 · you are in Working line" (it said "Starting from r1", which read as moving). With others lit, `HistoryJoin.svelte` takes the place of the
 changes. Join Lines works when the base is the newest save (index 0) and a cell is taken: `onJoin` (Editor, `file.join`).
 Otherwise it says why in a dark line beside it and shakes; it is never `disabled`, so the click can explain.
 

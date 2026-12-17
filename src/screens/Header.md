@@ -103,11 +103,15 @@ Copy for Teams, EX-10) above Export (Print…, Fountain, Final Draft, Voice-over
 - Play's speed badge (AU-15) shows `playback.shown`, which waits while the timeline's slider is held.
 - Spinners (AP-75): on Assets until `filesChecked`, on Review or History while `going` (saving first). They carry no
   label, so the tabs keep their names; the title says why.
-- The branch worked in (HI-4c) shows as a small pill after the title, only when it isn't script.md; its name is in
-  `data-hide`.
-- HI-4d: when another branch is the one in review (`elsewhere`), the status pill reads "In review · r2 · Shorter
-  cut" in every tab, and Send for review is disabled with a title saying why (one branch is reviewed at a time).
-  In the branch that is in review the pill is as it always was.
+- The branch worked in (HI-4c) shows as a small pill after the title; script.md's is "Working line" (#780, Kiva's
+  pick A: your branch first), shown only once the script has open named branches (`branched`, read by the Editor),
+  so a script with none looks as it did. A named branch's name is in `data-hide`, the working line's is not.
+- HI-4d, #780: when another branch is the one in review (`elsewhere`), the grey line says this branch's own state first
+  ("Draft", `OWN`), then Saved and the length, then a link "r1 is in review in Shorter cut" (`onElsewhere`: the
+  Editor's `reviewThere`, into that branch on Review). Send for review is disabled with a title saying why (one branch
+  is reviewed at a time). In the branch that is in review the state is as it always was.
+- The link is a `button.link` (inline-flex): its words are one inner span, or the space before the name collapsed,
+  and the underline is on that span, so the " · " the grey line puts before it is not underlined.
 - YT-1: a published script's pill reads "Published · Dec 10" in blue (`.state.published`), the date from History's
   entry (lib/statusage.md); Export / Share's menu ends with Published video.
 - `locked` (YT-1c): no Send for review and no Credits. `outThere`: another branch is the published one, so a
