@@ -123,7 +123,7 @@ drive (SMB) rather than OneDrive: where a line says "real OneDrive", read "the r
   the fake WAV take and made-up SVGs; cut-on-a-word timing without a heard take is an estimate, never checked against a
   real voice; the drawer (SB-4) and its preview on a small real screen are unseen.
 - The row panel's picture line (AS-31b): carrying a picture into another place's box or onto "Drop here: own place"
-  was only driven by the test browser's mouse; a real mouse on Windows, a touch screen and a very full row (a dozen
+  (and in or out of its Clips on top box, AS-31c) was only driven by the test browser's mouse; a real mouse on Windows, a touch screen and a very full row (a dozen
   pictures wrapping on a laptop) are unseen.
 - Dragging along the folded timeline (SB-28) was only driven by the test browser's mouse: a real mouse or trackpad
   (how far a hand moves during a click, against the 4 px that makes a press a drag) and a long script are unseen.

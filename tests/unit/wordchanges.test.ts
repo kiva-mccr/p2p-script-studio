@@ -24,3 +24,12 @@ describe('wordChanges (UI-6)', () => {
     expect(wordChanges('Same words', 'Same words')).toBeNull();
   });
 });
+
+describe('wordChanges around (CM-3)', () => {
+  it('cuts the unchanged words to a few beside the change', () => {
+    expect(wordChanges('Every leaf you have ever seen is running a tiny factory powered by bright sunlight all day.', 'Every leaf you have ever seen is running a food factory powered by bright sunlight all day.', 3)).toBe(
+      '… is running a <del>tiny</del><ins>food</ins> factory powered by …',
+    );
+    expect(wordChanges('A tiny factory.', 'A food factory.', 3)).toBe('A <del>tiny</del><ins>food</ins> factory.');
+  });
+});
