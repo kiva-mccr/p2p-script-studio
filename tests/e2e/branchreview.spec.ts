@@ -38,8 +38,11 @@ const tab = (page: Page, name: string) => page.getByRole('banner').getByRole('bu
 test('another branch in review: the top bar names it, sending waits, and Review leads to it (HI-4d)', async ({ page }) => {
   await setUp(page, '#/Episode%2003', sentFromBranch());
   const bar = page.getByRole('banner');
-  // On the working line, a draft: the pill names the branch that is out, and this one cannot be sent meanwhile.
-  await expect(bar.getByText('In review · r1 · Shorter cut')).toBeVisible();
+  // On the working line, a draft: its own name and state come first (#780), the branch that is out is a link after
+  // them, and this one cannot be sent meanwhile.
+  await expect(bar.getByText('Working line', { exact: true })).toBeVisible();
+  await expect(bar.getByText('Draft', { exact: true })).toBeVisible();
+  await expect(bar.getByRole('button', { name: 'r1 is in review in Shorter cut' })).toBeVisible();
   await expect(bar.getByRole('button', { name: 'Send for review' })).toBeDisabled();
 
   await tab(page, 'Review').click();
@@ -68,6 +71,18 @@ test('another branch in review: the top bar names it, sending waits, and Review 
   await expect(bar.getByRole('button', { name: 'Send for review' })).toBeEnabled();
 });
 
+test("the top bar's link goes into the branch in review, which then names itself first (#780)", async ({ page }) => {
+  await setUp(page, '#/Episode%2003', sentFromBranch());
+  const bar = page.getByRole('banner');
+  await bar.getByRole('button', { name: 'r1 is in review in Shorter cut' }).click();
+  await expect(tab(page, 'Review')).toHaveAttribute('aria-current', 'page');
+  await expect(page.getByText('Only in the shorter cut.')).toBeVisible();
+  await expect(bar.getByText('Shorter cut', { exact: true })).toBeVisible();
+  await expect(bar.getByRole('button', { name: /is in review in/ })).toHaveCount(0);
+  await tab(page, 'Write').click();
+  await expect(bar.getByText('In review', { exact: true })).toBeVisible();
+});
+
 test("History's main line says which branch each official version came from, and which line is in review (HI-4d)", async ({ page }) => {
   await setUp(page, '#/Episode%2003', sentFromBranch());
   await tab(page, 'History').click();
@@ -75,6 +90,13 @@ test("History's main line says which branch each official version came from, and
   await expect(timeline.getByText('from Shorter cut')).toBeVisible();
   await expect(timeline.getByText('Shorter cut · Sam · in review')).toBeVisible();
   await expect(timeline.getByText('Working line · in review')).toHaveCount(0);
+  // "You are here" (#780) is on the working line's one edit, which sits under the line's name: it goes beside the dot,
+  // clear of the name.
+  const here = await timeline.getByText('You are here').boundingBox();
+  const name = await timeline.getByText('Working line', { exact: true }).boundingBox();
+  const dot = await timeline.getByRole('button', { name: 'Version: Edited row 1' }).boundingBox();
+  expect(here!.y > name!.y + name!.height || here!.x > name!.x + name!.width || here!.y + here!.height < name!.y).toBe(true);
+  expect(here!.x).toBeGreaterThan(dot!.x + dot!.width / 2);
 });
 
 test('a script with no branches shows no branch on its pills or its status (HI-4d)', async ({ page }) => {
@@ -203,29 +225,4 @@ test('a branch you sent yourself does not wait for you in For me (HI-4d)', async
   await expect(page.getByRole('link', { name: /How Photosynthesis Works/ })).toBeVisible();
   await expect(page.getByText('Your review')).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'For me', exact: true })).toBeVisible();
-});
-
-// KP-51: working in a branch that is in review, with a pill picked, "committed" sat over the branch's
-// "· Sam · in review" when its newest dot was near the start of its line. It goes under the dot then.
-test('"committed" keeps clear of a line\'s name (KP-51)', async ({ page }) => {
-  const files = sentFromBranch();
-  const fix = cut.replace('Only in the shorter cut.', 'Only in the shorter cut, fixed.');
-  files[`${BRANCHES}/cut00001/script.md`] = fix;
-  const version = { v: 1, id: 'ddddddd1', parents: ['rrrrrrr1'], who: 'Sam', when: '2026-11-01T00:05:00Z', kind: 'edit', note: '', sha256: createHash('sha256').update(fix).digest('hex'), text: fix, branch: 'cut00001' };
-  files[`${VERSIONS}/20261101T000500Z_ddddddd1.json`] = JSON.stringify(version);
-  await setUp(page, '#/Episode%2003', files);
-  await tab(page, 'History').click();
-  const tree = page.locator('section.tree');
-  await tree.getByRole('button', { name: 'Work in Shorter cut' }).click();
-  await expect(page.getByLabel('Dialogue, row 1')).toBeVisible();
-  await tab(page, 'History').click();
-  await tree.getByRole('button', { name: /^Version: r1/ }).click(); // lit
-  await tree.locator('[data-dot][aria-current="true"]').click(); // the base turned off: the pill is the base
-  const committed = tree.getByText('committed', { exact: true });
-  await expect(committed).toBeVisible();
-  const name = tree.locator('.name').filter({ hasText: 'in review' });
-  await expect(name).toContainText('Shorter cut · Sam · in review');
-  const a = (await committed.boundingBox())!, b = (await name.boundingBox())!;
-  const apart = a.x + a.width <= b.x || b.x + b.width <= a.x || a.y + a.height <= b.y || b.y + b.height <= a.y;
-  expect(apart).toBe(true);
 });

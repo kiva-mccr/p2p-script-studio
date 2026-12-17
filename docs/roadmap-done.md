@@ -3150,8 +3150,8 @@ since 2024). Write's cells keep their own field (they already show marks only wh
 - [x] **KP-38** Done 2026-12-17: Export › Video's "Left out" leaves out only rows with dialogue and no take; silent
   rows and rows given a length by hand keep their length (`leaveOutUntaken`, lib/voice.svelte.ts). The box now reads
   "Rows with dialogue but no take", and its other choice "Silent, as long as on the timeline". Test: voice.test.ts.
-- [x] **KP-51** Done 2026-12-17: "committed" sits under its dot, below the label, when above it would cover a line's name
-  (measured as drawn, HistoryTree.svelte `low`). Test: branchreview.spec KP-51.
+- [x] **KP-51** Done 2026-12-17 by HI-10 (PR 838): "committed" is gone; "You are here" moves beside its dot when above
+  it would sit on a line's name.
 - [x] **KP-40** Done 2026-12-17: the strip measures the tracks' own width, never the box's scrollWidth, so hover text
   hanging past the end no longer turns ◀ ▶ on (lib/timelinescroll.svelte.ts). Test: timeline.spec KP-40 (the overhang
   is faked; the real moment was seen only in a test).
@@ -3431,3 +3431,9 @@ mutation testing (Stryker: too slow for every pull request), ESLint for import r
   browser, matched to the video's name and size; it lives in Export beside Video. Built 2026-12-02 (lib/subtitles.ts,
   screens/Subtitles.svelte, `hearVideo` in lib/hear.ts): the video heard in pieces of about 30 s cut at a quiet
   moment; a cue list with chips, nudges and typing over; .srt or .vtt. Tested with a stand-in for the model.
+- [x] **HI-10** Where you are, in History and the top bar (issue #780, the rest; Kiva's picks and Go 2026-12-16 23:43Z,
+  mock-up https://claude.ai/artifact/RyL93UYxRgZY2QckqK9pNR). History: "You are here" with your dot on the newest
+  save of your branch (replaces "committed"; beside the dot when above would sit on the line's name), the headline
+  "Looking at r1 · you are in Working line", Return became Back to where I am; an official version's "from …" that
+  ran into a branch's name shows on hover. Top bar: your branch first, the working line named once there are
+  branches, your own state, and "r1 is in review in Shorter cut" as a link into that branch.

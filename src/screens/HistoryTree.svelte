@@ -3,6 +3,7 @@
   import IcTrash from '@lucide/svelte/icons/trash-2';
   import IcMinus from '@lucide/svelte/icons/minus';
   import Icon from './Icon.svelte';
+  import PersonDot from './PersonDot.svelte';
   import IcPlus from '@lucide/svelte/icons/plus';
   import { click, double } from '../lib/clicks';
   import { at as clock } from '../lib/when';
@@ -10,6 +11,7 @@
   import { fold, glides, layout, MAIN, newest, preview, roomFor, rowsLabel, tree } from '../lib/tree';
   import type { Snippet } from 'svelte';
   import { helpers } from '../lib/helpers.svelte';
+  import { crowding } from '../lib/crowding';
   import { grows, PanZoom, ZOOM_MOST } from '../lib/panzoom.svelte';
 
   let {
@@ -22,6 +24,7 @@
     branch,
     reviewing,
     current: newestMine,
+    me,
     title,
     onLight,
     onBase,
@@ -40,6 +43,7 @@
     branch: string; // the branch this person works in: '' is script.md
     reviewing: string | undefined; // the branch out for review (HI-4d), once the script has named branches
     current: number; // the newest version of that branch
+    me: string; // this person's name, for their dot on "You are here"
     title: (i: number) => string;
     onLight: (i: number) => void; // a click on a dot: lights it, or turns it off
     onBase: (i: number) => void; // the base's ring dropped on a dot
@@ -78,6 +82,7 @@
   const base = $derived(dotOf(lit[0]));
   // This person's newest dot: the newest of all when theirs is further back than what is drawn.
   const current = $derived(dotOf(newestMine) >= 0 ? dotOf(newestMine) : cut.tree.nodes.length - 1);
+  const mineDrawn = $derived(dotOf(newestMine) >= 0); // "You are here" only on this person's own dot, never a stand-in
   const others = $derived(lit.slice(1).map(dotOf).filter((k) => k >= 0));
   // What a join would make is one more dot, in dashes; its place is held open all the time, so nothing moves.
   // Split Off's, and a join's from an older dot, is the same dot on a line of its own.
@@ -139,6 +144,7 @@
     return pen.measureText(text).width + 8; // the span's padding
   }
   const GAP = 14; // px clear on each side of a label
+  const HERE = 54; // px from the top of "You are here" down to its dot's middle: its pointer clears the base's ring
   const ghostAt = $derived(cut.tree.nodes.length); // the preview's dot, after the drawn ones
   const shown = $derived.by(() => {
     const widths = labels.map((text, k) => Math.max(wide(text, '--text-s', k === base), wide(fromOf(k) && `from ${fromOf(k)}`, '--text-xs')) * s);
@@ -147,31 +153,22 @@
     return roomFor(drawn.dots, widths, [base, ...(ghost ? [ghostAt] : []), ...others, current, ...pills], GAP * s);
   });
   let peek = $state(-1);
+  // Measured once drawn (#780, lib/crowding.md): "You are here" on its line's name goes beside its dot, where the line
+  // has ended; a "from …" on a branch's name waits for its dot to be pointed at.
+  let here = $state<HTMLElement>(), aside = $state(false), crowded = $state(new Set<number>());
+  $effect(() => {
+    void [drawn, current, s, shown];
+    const [tag, inside] = [here, box];
+    if (!tag || !inside) return;
+    const frame = requestAnimationFrame(() => ({ aside, crowded } = crowding(inside, current, tag, HERE, 28)));
+    return () => cancelAnimationFrame(frame);
+  });
   // Under a lit dot its label clears the yellow ring (Kiva, 2026-12-14: "the Row label is occluding the yellow dot
   // highlight"): the ring reaches 20 px out from a lit dot's middle, 24 from the base pill's.
   const below = (k: number, on: boolean) => {
     const pill = cut.tree.nodes[k].kind === 'pill';
     return k === base ? (pill ? 28 : 24) : on ? (pill ? 22 : 18) : 14;
   };
-
-  // "committed" sits above the newest dot of your line, unless that is over a line's name (KP-51: over the working
-  // line's " · in review"): then it goes under the dot, below its label. Measured as drawn, at this zoom.
-  let tag = $state<HTMLElement>();
-  let low = $state(false);
-  $effect(() => {
-    void [drawn, pan.t.x, pan.t.y, s, shown, renaming, reviewing];
-    const dot = box?.querySelector(`[data-dot="${current}"]`);
-    if (!tag || !box || !dot) return;
-    const d = dot.getBoundingClientRect(), t = tag.getBoundingClientRect();
-    const S = pan.t.k * s; // screen px for each px of a label
-    const cx = d.left + d.width / 2, top = d.top + d.height / 2 - 33 * S;
-    const above = { left: cx - t.width / 2, right: cx + t.width / 2, top, bottom: top + t.height };
-    low = [...box.querySelectorAll('.name')].some((el) => {
-      const r = el.getBoundingClientRect();
-      return r.left < above.right && r.right > above.left && r.top < above.bottom && r.bottom > above.top;
-    });
-  });
-  const lowAt = $derived(current >= 0 && current < cut.tree.nodes.length ? below(current, litIn(current) !== undefined) + ((labels[current] || fromOf(current)) && shown.has(current) ? 20 : 0) : 0);
 
   // Renaming an open branch in place (agreed 2026-12-10, option A): a double-click on its name (AR-7), or the pencil
   // beside it (a helper, lib/helpers.svelte.md), turns the name into a field. A click still works in the branch, after
@@ -275,7 +272,7 @@
         {@const down = below(k, on)}
         {#if fromOf(k) && seen}
           <!-- Where an official version came from (HI-4d), once the script has named branches. -->
-          <span class="label from" class:peek={!shown.has(k)} style:left="{dot.x - 60}px" style:top="{dot.y + down}px" style:transform-origin="50% -{down}px"><span>from <span data-hide={versions[at(k)].branch ? '' : undefined}>{fromOf(k)}</span></span></span>
+          <span class="label from" class:peek={!shown.has(k)} class:crowded={crowded.has(k) && peek !== k} data-of={k} style:left="{dot.x - 60}px" style:top="{dot.y + down}px" style:transform-origin="50% -{down}px"><span>from <span data-hide={versions[at(k)].branch ? '' : undefined}>{fromOf(k)}</span></span></span>
         {/if}
         {#if labels[k] && seen}
           <span class="label" class:lit={k === base} class:peek={!shown.has(k)} style:left="{dot.x - 40}px" style:top="{dot.y + down}px" style:transform-origin="50% -{down}px"><span>{labels[k]}</span></span>
@@ -286,10 +283,9 @@
         <span class="new" class:landed={landing} style:left="{dot.x - 7}px" style:top="{dot.y - 7}px" style:--dot={shownTree.branches.find((b) => b.id === shownTree.nodes.at(-1)!.b)!.color}></span>
         <span class="label lit" style:left="{dot.x - 40}px" style:top="{dot.y + 14}px"><span>{landing ? 'joined' : 'new'}</span></span>
       {/if}
-      {#if current !== base}
-        <span class="label committed" style:left="{drawn.dots[current].x - 40}px" style:top="{drawn.dots[current].y + (low ? lowAt : -32)}px"
-          style:transform-origin={low ? `50% -${lowAt}px` : undefined}><span bind:this={tag}>committed</span></span>
-      {/if}
+      <!-- Where this person is (#780, Kiva's pick A), clear of the yellow ring, which is only what they look at. -->
+      {#if mineDrawn && drawn.dots[current]}{@const at = drawn.dots[current]}<span class="here" class:aside bind:this={here} style:left="{aside ? at.x + 28 : at.x - 100}px"
+        style:top="{aside ? at.y - 11 : at.y - HERE}px" style:transform-origin={aside ? '-28px 11px' : `50% ${HERE}px`}><span><PersonDot name={me} size="s" /> You are here</span></span>{/if}
       {#if drag && signs && base >= 0}
         {@const from = drawn.dots[base]}
         <svg class="follow" viewBox="0 0 {drawn.width} {drawn.height}" width={drawn.width} height={drawn.height} aria-hidden="true"
@@ -306,7 +302,7 @@
       : ''}{older
       ? ' Older versions are in the list.'
       : ''}</p>
-    <!-- Under the box, clear of the drawing (a name or "committed" at the top right would sit under it). -->
+    <!-- Under the box, clear of the drawing (a name or "You are here" at the top right would sit under it). -->
     <span class="zoom" role="group" aria-label="Zoom the timeline">
       <span class="help">Drag to move · wheel zooms</span>
       <button aria-label="Zoom out" title="Zoom out" disabled={zoom <= 1} onclick={() => pan.by(1 / 2)}><Icon of={IcMinus} /></button>
@@ -393,7 +389,12 @@
   /* A label without room, shown while its dot is pointed at (HI-8): over its neighbours. */
   .label.peek { z-index: 1; color: var(--ink); }
   .label.peek > span { border-radius: var(--radius-s); box-shadow: var(--shadow-1); }
-  .label.committed { transform-origin: 50% 32px; font-size: var(--text-xs); line-height: 16px; font-weight: 600; }
-  .label.committed span { padding: 1px 6px; border-radius: var(--pill); background: var(--ink); color: var(--white); }
+    /* "You are here" (#780): a dark pill with the person's dot and a small pointer down to their dot. */
+  .here { position: absolute; z-index: 1; width: 200px; text-align: center; pointer-events: none; }
+  .here > span { position: relative; display: inline-flex; align-items: center; gap: 6px; padding: 2px 10px 2px 2px; border-radius: var(--pill); background: var(--ink); color: var(--white); font-size: var(--text-s); line-height: 18px; font-weight: 600; white-space: nowrap; }
+  .label.crowded { visibility: hidden; }
+  .here.aside { width: auto; text-align: left; }
+  .here > span::after { content: ''; position: absolute; left: 50%; top: 100%; margin-left: -5px; border: 5px solid transparent; border-top-color: var(--ink); }
+  .here.aside > span::after { left: auto; right: 100%; top: 50%; margin: -5px 0 0; border-color: transparent; border-right-color: var(--ink); }
   .help { margin: 8px 0 0; font-size: var(--text-m); color: var(--muted); }
 </style>
