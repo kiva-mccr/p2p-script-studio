@@ -11,6 +11,8 @@ grammar is in docs/script-format.md.
 ## Rules and pitfalls
 
 - It imports nothing from lib/timeline.ts (which imports it): the types are its own, the same shapes.
+- A clip on top's stitch (SW-1, lib/stitch.ts) is taken out of its words first (`readStitch`) and written after its
+  `for` (`writeStitch`); its words are quoted, so ` then ` and commas inside them never split it.
 - The old words still read, and a row is only written in these words when it changes (`changeChoices`); `writeChoices`
   alone still writes the old words (it has no row, so no Files to list).
 - Files stay the truth for which pictures there are and their order. A `fills` part only shows the pictures and their
