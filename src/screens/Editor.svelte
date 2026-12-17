@@ -444,6 +444,7 @@
   let historyAt = $state(0);
   const STAYS = 'Something has been saved on it since, so it stays.';
   async function deleteVersion(v: Version) {
+    if (held) return void (notice = heldWhy); // also with the ring on an older save (KP-68)
     if (!dir) return;
     const d = dir;
     try {
@@ -618,7 +619,8 @@
   }
 
   // Review status (RV-3): draft → in review → approved, or sent back to draft. Saved at once, with a History entry.
-  const reviewStatus = $derived(script ? frontValue(script.front, 'status') || 'draft' : 'draft');
+  // The line's own status, never the older save's the History ring is on (code audit 2026-12-17, KP-68).
+  const reviewStatus = $derived(file.script ? frontValue(file.script.front, 'status') || 'draft' : 'draft');
   // The lock (YT-1c, lib/lock.svelte.ts): the published branch stays as the video was made, everywhere but on the
   // Published video page. Comments, flags, Play, Find, History and the exports stay open.
   const locked = $derived(reviewStatus === 'published');

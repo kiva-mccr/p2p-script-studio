@@ -78,7 +78,7 @@
   let mineCount = $derived(scripts?.filter(forMe).length ?? 0);
   // svelte-ignore state_referenced_locally
   const replies = new Replies(folder.name);
-  const waitingReplies = $derived(repliesAt === 'off' ? [] : replies.waiting(scripts ?? []));
+  const waitingReplies = $derived(repliesAt === 'off' ? [] : replies.waiting(kept));
   let shown = $derived(shelf ? archivedList : view === '1' ? (scripts ?? []).filter(forMe) : kept);
 
 
@@ -257,12 +257,12 @@
     {#if !shelf && view === '1' && shown.length === 0}
       <div class="empty nothing">
         <h1>Nothing waiting for you</h1>
-        <p>No scripts to review, no unanswered replies and nothing to find. <button type="button" class="link" onclick={() => show('')}>Show all {scripts.length}</button></p>
+        <p>No scripts to review, no unanswered replies and nothing to find. <button type="button" class="link" onclick={() => show('')}>Show all {kept.length}</button></p>
       </div>
     {:else if !shelf && view === 'published' && out.length === 0}
       <div class="empty nothing">
         <h1>No published videos yet</h1>
-        <p>A script comes here once it is published, from Export / Share › Published video in the script. <button type="button" class="link" onclick={() => show('')}>Show all {scripts.length}</button></p>
+        <p>A script comes here once it is published, from Export / Share › Published video in the script. <button type="button" class="link" onclick={() => show('')}>Show all {kept.length}</button></p>
       </div>
     {:else if !shelf && view === 'published'}
       <!-- The Published view (YT-1): a grid of the videos, newest first. A card opens its script; the screen icon opens the video. -->

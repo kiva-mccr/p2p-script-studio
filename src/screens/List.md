@@ -54,3 +54,5 @@ first; New script; Change folder; Files, to browse every script's files (`Shared
   and Published (`isArchived`). The round archive-box button at the switch's right, shown only when there are some,
   titled "Archived scripts · N", lists them (`shelf`, not kept in this browser); any switch button closes it.
   **Tests:** `tests/e2e/archive.spec.ts`.
+- Archived scripts are out of everything but the shelf: For me, the replies (`replies.waiting(kept)`) and the
+  "Show all N" count use `kept`, not `scripts` (KP-68).

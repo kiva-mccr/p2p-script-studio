@@ -124,3 +124,25 @@ test('Split Off from here opens History on the older save with the name box, and
   await expect(page.getByLabel('On screen, row 1')).toHaveValue('Pass two text.');
   await expect(page.getByLabel('On screen, row 1')).toBeEditable();
 });
+
+test('an archived script stays locked with the ring on an older save: Restore and Delete keep it archived', async ({ page, studio }) => {
+  // Code audit 2026-12-17 (KP-68): the lock was read from the save looked at, not from the line.
+  await studio.openExample();
+  await page.getByLabel('On screen, row 1').fill('Pass one text.');
+  await expect(status(page)).toHaveText('Saved');
+  await page.getByRole('banner').getByRole('button', { name: 'More', exact: true }).click();
+  await page.getByRole('button', { name: 'Archive script' }).click();
+  await expect.poll(async () => (await readFile(page, SCRIPT)).match(/^status: (.*)$/m)?.[1]).toBe('archived');
+  await page.getByRole('button', { name: 'History', exact: true }).click();
+  const line = timeline(page);
+  await drag(page, line.locator('[data-dot][aria-current="true"]'), line.locator('[data-dot]').first());
+  await expect(line).toContainText('An older save: read-only in Write and Review.');
+  await expect(page.getByRole('button', { name: /^Delete this/ })).toHaveCount(0);
+  const restore = page.getByRole('button', { name: 'Restore this version' });
+  if (await restore.count()) {
+    await restore.click();
+    await expect(page.getByText('This script is archived, so it is read-only.').first()).toBeVisible();
+  }
+  expect((await readFile(page, SCRIPT)).match(/^status: (.*)$/m)?.[1]).toBe('archived');
+  expect(await readFile(page, SCRIPT)).toContain('Pass one text.');
+});

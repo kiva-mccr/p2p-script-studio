@@ -3493,6 +3493,11 @@ mutation testing (Stryker: too slow for every pull request), ESLint for import r
   away, so what was below moved up and the orange outline, placed from the page, sat about 160 px above the part.
   lib/feedbackshot.ts now copies what can't be seen as empty boxes of their own size and keeps each box's scroll
   (`restoreScrollPosition`), so the copy is laid out as the page is (`feedback.spec`).
+- [x] **KP-68** Done 2026-12-17 (code audit of PRs 861 to 878): with the History ring on an older save the lock was read
+  from that save, so Restore could overwrite a published or archived script and drop its status (Editor.svelte now
+  reads the line's own status; Delete checks it too); replies on archived scripts still showed and counted; For me's
+  "Show all N" counted archived scripts; the stitch "runs past the end" note used a typed ⚠ (now the icon).
+  Tests: historyring.spec.ts, list.spec.ts, archive.spec.ts.
 - [x] **KP-67** Done 2026-12-17 (Kiva: "how am I supposed to import the zip export into davinci?", then "insets are
   badly sized"; Go on the plan card): Resolve fits each picture to the frame first and reads Basic Motion's Scale and
   Center against that fitted picture (Kiva's test zip: 1080p right, 4K half size, 720p 1.5 times, portrait shifted

@@ -1,5 +1,7 @@
 <script lang="ts">
+  import IcTriangleAlert from '@lucide/svelte/icons/triangle-alert';
   import type { Anchor } from '../lib/stitch';
+  import Icon from './Icon.svelte';
   import { endHeld } from '../lib/stitched';
   import type { Side, Spot } from '../lib/stitchspots';
   import { secs, type InsetClip } from '../lib/timeline';
@@ -43,7 +45,7 @@
   <span class="knot" class:lost={t.lost} class:bold={t.bold} style:left="{pct(t.x)}%" style:top="{t.y2}px" title={t.lost ? 'This stitch found nothing to hold on to: the clip stays where it was' : undefined}></span>
 {/each}
 {#each insets.filter((c) => (c.beyond ?? 0) > 0.05) as c (keyOf(c))}
-  <span class="beyond" style:right="0" style:top="{topOf(c) + 25}px">⚠ <span data-hide>{c.path.split('/').at(-1)}</span> runs {secs(c.beyond!)} past the end</span>
+  <span class="beyond" style:right="0" style:top="{topOf(c) + 25}px"><Icon of={IcTriangleAlert} size={12} /> <span data-hide>{c.path.split('/').at(-1)}</span> runs {secs(c.beyond!)} past the end</span>
 {/each}
 {#if lit}
   {#each spots as s (s.id)}
