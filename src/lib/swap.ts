@@ -63,7 +63,9 @@ export function swapped(row: Row, block: TimeBlock & { kind: 'row' }, who: Swapp
   const insets = [...c.insets];
   if ('top' in who) {
     const clip = insets[who.top];
-    if (!clip || to.kind === 'top') return null;
+    // Only what its Use as offers (a drag in the row panel's line too, AS-31c): a clip with no Files line of its own, or
+    // whose file another clip on top also uses, would vanish from the row.
+    if (!clip || to.kind === 'top' || !swapWays(row, who).length) return null;
     const box = clip.box ?? (({ x, y, w }) => freeBox(x * 100, y * 100, w * 100))(insetBox(clip.corner, clip.size));
     insets.splice(who.top, 1);
     if (to.kind === 'own') {

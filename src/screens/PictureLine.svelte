@@ -6,29 +6,44 @@
   // the next place in turn after this one. A chip carried onto another goes where that one is in the line (the order
   // they play in), into a box joins that place, onto "Drop here: own place" gets a place of its own. See PictureLine.md.
   import type { Snippet } from 'svelte';
+  import IcWrap from '@lucide/svelte/icons/corner-down-right';
+  import IcLayers from '@lucide/svelte/icons/layers';
   import Link from '@lucide/svelte/icons/link';
   import LinkBroken from '@lucide/svelte/icons/link-broken';
   import type { Carrier } from '../lib/lift.svelte';
+  import Icon from './Icon.svelte';
   import IconButton from './IconButton.svelte';
   import Lift from './Lift.svelte';
   import { placeColour } from '../lib/collage';
   import { acts, type Act } from '../lib/acts';
+  import { wrapMarks } from '../lib/linewrap';
 
   // places: the shown pictures by place (a sequence is one place). out: the pictures left out of the timeline, faded at
   // the end. many: the places are a collage's (named Place N), else the row's sequence. pick: the picture picked.
   // onSplit: this picture starts a place of its own (and the ones after it in its place go with it). onJoin: this
   // place's first picture joins the place before. onMove: this picture goes where that one is. onInto: this picture
   // joins place `i`, last. onOwn: this picture gets its own place. onAdd: + Add.
-  let { places, out, many, picture, pick = $bindable(''), lit = $bindable(-1), actsOf = () => [], onSplit, onJoin, onMove, onInto, onOwn, onAdd }: {
-    places: string[][]; out: string[]; many: boolean; picture: Snippet<[string]>; pick?: string; lit?: number; actsOf?: (path: string) => Act[];
+  // AS-31c: tops, the row's clips on top (in their order in the row's line), in the Clips on top box at the end.
+  // onTop: this picture goes on top (`whole`: its whole place, each in its turn). onBack: clip on top `n` comes back,
+  // joined to place `place` (null: a place of its own). onPickTop: clip on top `n` picked (its own panel opens).
+  let { places, out, many, picture, tops = [], pick = $bindable(''), lit = $bindable(-1), actsOf = () => [], topActs = () => [], onSplit, onJoin, onMove, onInto, onOwn, onAdd,
+    onTop = () => {}, onBack = () => {}, onPickTop = () => {} }: {
+    places: string[][]; out: string[]; many: boolean; picture: Snippet<[string]>; tops?: Top[]; pick?: string; lit?: number; actsOf?: (path: string) => Act[];
+    topActs?: (n: number) => Act[];
     onSplit: (path: string) => void; onJoin: (path: string) => void; onMove: (path: string, to: string) => void; onInto: (path: string, place: number) => void;
-    onOwn: (path: string) => void; onAdd: () => void;
+    onOwn: (path: string) => void; onAdd: () => void; onTop?: (path: string, whole: boolean) => void; onBack?: (n: number, place: number | null) => void;
+    onPickTop?: (n: number) => void;
   } = $props();
+  type Top = { path: string; n: number; from: number; for?: number };
+  // What is carried: a picture of a place, a clip on top (`top`), or a whole place by its name (`place`).
+  type Carried = { path: string } | { top: number } | { place: number };
 
   const order = $derived(places.flat());
   const name = (path: string) => path.split('/').at(-1) ?? path;
   const label = (g: string[], at: number) => `${many ? `Place ${at + 1}` : 'In turn'}${g.length > 1 ? ` · ${g.length} in turn` : ''}`;
   let over = $state('');
+  let marks = $state<number[]>([]); // the tops of the lines after the first, where a ↳ shows (lib/linewrap.ts)
+  const secs = (s: number) => `${Math.round(s * 10) / 10} s`;
 
   // A chip is carried and takes one carried onto it; a place's box and the own-place zone take one too, below a chip
   // (Lift.md: the library's own classes). Made once the library is here (AR-7e).
@@ -39,13 +54,30 @@
     const takes = new lib.Droppable({ id: path, element: node, accept: 'picture', collisionDetector: lib.pointerIntersection }, manager);
     return () => (carried.destroy(), takes.destroy());
   };
+  // A clip on top, or a place's name, is carried only (AS-31c).
+  const carries = (carrier: Carrier | null, id: string, data: Carried) => (node: HTMLElement) => {
+    if (!carrier) return;
+    const carried = new carrier.lib.Draggable({ id, element: node, type: 'picture', data }, carrier.manager);
+    return () => carried.destroy();
+  };
   const zone = (carrier: Carrier | null, id: string) => (node: HTMLElement) => {
     if (!carrier) return;
     const takes = new carrier.lib.Droppable({ id, element: node, accept: 'picture', collisionDetector: carrier.lib.pointerIntersection, collisionPriority: 1 }, carrier.manager);
     return () => takes.destroy();
   };
-  function put(path: string, target: string) {
+  function put(what: Carried, target: string) {
+    if ('place' in what) {
+      const g = places[what.place];
+      return void (target === 'top' && g && onTop(g[0], g.length > 1));
+    }
+    if ('top' in what) {
+      if (target === 'top') return;
+      const at = target === 'own' ? null : target.startsWith('place:') ? Number(target.slice(6)) : places.findIndex((g) => g.includes(target));
+      return void (at !== -1 && onBack(what.top, at));
+    }
+    const path = what.path;
     pick = path;
+    if (target === 'top') return onTop(path, false);
     // Already alone in its place: nothing to split out (a swap would leave an empty place and lose its box).
     if (target === 'own') return void (places.find((g) => g.includes(path))?.length !== 1 && onOwn(path));
     if (target.startsWith('place:')) {
@@ -70,14 +102,15 @@
 {/snippet}
 
 <Lift scrolls={false} onAt={(target) => (over = target ? String(target.id) : '')}
-  onEnd={(source, target, dropped) => { over = ''; if (dropped && target) put((source.data as { path: string }).path, String(target.id)); }}>
+  onEnd={(source, target, dropped) => { over = ''; if (dropped && target) put(source.data as Carried, String(target.id)); }}>
   {#snippet children(carrier)}
-    <div class="pictures" role="group" aria-label="The row’s pictures">
+    <div class="pictures" class:wrapped={marks.length > 0} role="group" aria-label="The row’s pictures" {@attach wrapMarks((tops) => (marks = tops))}>
+      {#each marks as top (top)}<span class="wrap" style:top="{top}px" title="Carries on from the line above"><Icon of={IcWrap} /></span>{/each}
       {#each places as g, at (g[0])}
-        <span class="unit">
+        <span class="unit" data-unit>
           <span class="box" role="group" aria-label={label(g, at)} class:over={over === `place:${at}`} class:lit={many && lit === at} style:--place={placeColour(at)} {@attach zone(carrier, `place:${at}`)}
             onpointerenter={() => (lit = at)} onpointerleave={() => (lit = -1)}>
-            <span class="tag">{label(g, at)}</span>
+            <span class="tag grip" title="Drag the name into Clips on top to put the whole place on top" {@attach carries(carrier, `place ${at}`, { place: at })}>{label(g, at)}</span>
             <span class="chips">
               {#each g as path, k (path)}
                 {@const i = order.indexOf(path)}
@@ -102,21 +135,53 @@
         </span>
       {/each}
       {#each out as path (path)}
-        <button class="chip off" class:picked={pick === path} aria-pressed={pick === path} title="Left out of the timeline: pick it to put it back" aria-label="{name(path)}, left out of the timeline"
+        <button data-unit class="chip off" class:picked={pick === path} aria-pressed={pick === path} title="Left out of the timeline: pick it to put it back" aria-label="{name(path)}, left out of the timeline"
           onclick={() => (pick = path)}>
           <span class="pic">{@render picture(path)}</span><span class="name" data-hide>{name(path)}</span>
         </button>
       {/each}
-      {#if order.length > 1}
-        <span class="own" class:over={over === 'own'} {@attach zone(carrier, 'own')}>Drop here: own place</span>
+      {#if order.length + tops.length > 1}
+        <span data-unit class="own" class:over={over === 'own'} {@attach zone(carrier, 'own')}>Drop here: own place</span>
       {/if}
-      <button class="add" onclick={onAdd}>+ Add</button>
+      <button data-unit class="add" onclick={onAdd}>+ Add</button>
+      {#if order.length || tops.length}
+        <!-- AS-31c: the clips on top, one more box at the end, after a divider with the layers mark (Kiva 21:39Z). -->
+        <span data-unit class="unit ontop">
+          <span class="divider" title="On top of the row’s pictures"><Icon of={IcLayers} /></span>
+          <span class="box tops" class:over={over === 'top'} role="group" aria-label="Clips on top" {@attach zone(carrier, 'top')}>
+            <span class="tag">Clips on top</span>
+            <span class="chips">
+              {#each tops as c (c.n)}
+                <button class="chip top grip" aria-label="{name(c.path)}, a clip on top from {secs(c.from)} for {c.for === undefined ? 'its length' : secs(c.for)}: drag it into a place to put it back"
+                  title="Click for its panel · drag into a place to put it back" onclick={() => onPickTop(c.n)} {@attach carries(carrier, `top ${c.n}`, { top: c.n })} {@attach acts(() => topActs(c.n))}>
+                  <span class="pic">{@render picture(c.path)}</span><span class="when"><span class="name" data-hide>{name(c.path)}</span><span class="muted">from {secs(c.from)}{c.for === undefined ? '' : ` for ${secs(c.for)}`}</span></span>
+                </button>
+              {:else}
+                <span class="empty help">Drop a picture or a place’s name here</span>
+              {/each}
+            </span>
+          </span>
+        </span>
+      {/if}
     </div>
   {/snippet}
 </Lift>
 
 <style>
-  .pictures { display: flex; flex-wrap: wrap; align-items: stretch; gap: 8px 6px; }
+  .pictures { position: relative; display: flex; flex-wrap: wrap; align-items: stretch; gap: 8px 6px; }
+  /* A wrapped line: a gutter for the ↳ at the start of each line after the first (measured, lib/linewrap.ts). */
+  .pictures.wrapped { padding-left: 24px; }
+  .wrap { position: absolute; left: 0; display: flex; align-items: center; height: 40px; margin-top: 12px; color: var(--faint); pointer-events: none; }
+  .tag.grip { cursor: grab; touch-action: none; }
+  /* The clips on top: a divider (a line with the layers mark), then a dashed box in ink, not a place's colour. */
+  .ontop { gap: 8px; }
+  .divider { display: flex; flex-direction: column; align-items: center; align-self: stretch; justify-content: center; gap: 3px; color: var(--ink-2); }
+  .divider::before, .divider::after { content: ''; flex: 1; width: 2px; border-radius: var(--radius-s); background: var(--ink-2); }
+  .box.tops { --place: var(--ink-2); border-style: dashed; min-width: 150px; }
+  .chip.top { box-shadow: none; border-color: var(--ink-2); }
+  .when { display: flex; flex-direction: column; align-items: flex-start; line-height: 1.2; text-align: left; }
+  .when .muted { color: var(--muted); font-size: var(--text-xs); }
+  .empty { display: flex; align-items: center; min-height: 40px; padding: 0 4px; color: var(--muted); font-size: var(--text-s); }
   /* A place never splits across lines: its chips wrap inside its own box, and the join after it goes with it. */
   .unit { display: flex; align-items: center; max-width: 100%; min-width: 0; }
   .box { display: flex; flex-direction: column; gap: 2px; min-width: 0; padding: 4px 6px 6px; border: 1.5px solid var(--place); border-radius: var(--radius-xl); background: var(--white); }

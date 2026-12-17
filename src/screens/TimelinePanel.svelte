@@ -32,12 +32,13 @@
   // for the collage's arrange box.
   // root: the picked folder, where saved collage layouts are kept for everyone (step 3). onUndo: a saved layout deleted.
   // snaps: the timeline's snapping points (step 5, lib/snaps.ts), seconds from the script's start, for a cut at a time.
-  let { block, byId, numbers, dir, root, snaps = [], voice, canPlay, picture, upright = false, selected = $bindable(), picked = $bindable(0), lit = $bindable(-1), onTimeline, onFiles, onRemoveAfter, onStill, onPlayFrom, onNotice, onUndo, waysOf = () => [], onSwap = () => {} }: {
+  let { block, byId, numbers, dir, root, snaps = [], voice, canPlay, picture, upright = false, selected = $bindable(), picked = $bindable(0), lit = $bindable(-1), onTimeline, onFiles, onRemoveAfter, onStill, onPlayFrom, onNotice, onUndo, waysOf = () => [], onSwap = () => {}, topWays = () => [], onSwapTop = () => {}, onPickTop = () => {} }: {
     block: TimeBlock; byId: Map<string, Row>; numbers: Map<string, number>; dir: FileSystemDirectoryHandle; root?: FileSystemDirectoryHandle; snaps?: number[]; voice: VoiceOver; canPlay: boolean;
     picture: Snippet<[string]>; upright?: boolean; selected: string; picked?: number; lit?: number; onTimeline: (id: string, line: string) => void; onFiles: (id: string, files: string[], line?: string) => void;
     onRemoveAfter: (id: string) => void; onStill: (seconds: number) => void; onPlayFrom: (id: string) => void; onNotice: (message: string) => void;
     onUndo?: (offer: Offer) => void;
-    waysOf?: (path: string) => Way[]; onSwap?: (path: string, to: SwapTo) => void; // a picture's Use as (lib/swap.ts)
+    waysOf?: (path: string) => Way[]; onSwap?: (path: string, to: SwapTo, stay?: boolean) => void; // a picture's Use as (lib/swap.ts); stay: the row stays picked
+    topWays?: (n: number) => Way[]; onSwapTop?: (n: number, to: SwapTo) => void; onPickTop?: (n: number) => void; // the row's clips on top (AS-31c)
   } = $props();
 
   const selRow = $derived(block.kind === 'row' ? byId.get(block.id) : undefined);
@@ -271,11 +272,13 @@
         <span class="muted">{block.take ? 'from its take' : countWords(selRow.dialogue) ? 'read time (no take yet)' : countWords(selRow.onScreen) ? 'On screen words’ reading time (no dialogue)' : silent.seconds !== STILL && Math.abs(block.seconds - silent.seconds) < 0.05 ? 'every silent row’s length' : 'a picture’s time (no dialogue)'}</span>
       {/if}
     </div>
-    {#if files.length}
+    {#if files.length || c.insets.length}
       <PictureLine places={linePlaces} out={leftOut} many={c.collage && linePlaces.length > 1} {picture} bind:pick={() => chosen, (v) => (pickPath = v)} bind:lit
         actsOf={(path) => swapActs(waysOf(path), (to) => onSwap(path, to))} onSplit={(path) => split(selRow, path)} onJoin={(path) => link(selRow, path)}
         onMove={(path, to) => (c.collage ? setPlaces(selRow, movePicture(linePlaces, path, to), linePlaces) : reorder(selRow, movePicture(linePlaces, path, to).flat()))}
-        onInto={(path, i) => onSwap(path, { kind: 'join', place: i })} onOwn={(path) => onSwap(path, { kind: 'own' })} onAdd={() => picker?.click()} />
+        onInto={(path, i) => onSwap(path, { kind: 'join', place: i })} onOwn={(path) => onSwap(path, { kind: 'own' })} onAdd={() => picker?.click()}
+        tops={c.insets.map((x, n) => ({ path: x.path, n, from: x.from, for: x.for ?? undefined }))} topActs={(n) => swapActs(topWays(n), (to) => onSwapTop(n, to))}
+        onTop={(path, whole) => onSwap(path, { kind: 'top', whole }, true)} onBack={(n, place) => onSwapTop(n, place === null ? { kind: 'own' } : { kind: 'join', place })} {onPickTop} />
     {/if}
     <input type="file" accept="image/*,video/*" multiple hidden bind:this={picker} onchange={() => addPictures(selRow)} />
     <div class="line bar" role="group" aria-label="The picture picked">
