@@ -10,6 +10,8 @@ its row's Edit window.
 
 ## Rules and pitfalls
 
+- SW-1b: its stitches are `ClipStitches.svelte` under the three columns. A stitched start greys the delay; a stitched
+  end greys Timing (ClipTiming's `held`), hides "Back to its own length" and the run-on choice: its stitches time it.
 - It changes nothing itself: each button calls the tracks' handler, which writes the row's Timeline line.
 - Kiva (2026-12-14, before Wednesday's rework): the first line also holds the delay (`from`, a number box, applied on change, rounded to a tenth), the tick box "a clip running on ends" (unticked writes `over run-on`), Edit… (TimelineTracks opens `EditClip` on the clip's Files line: `insetEdit`, `withInsetEdit`), and Remove as an icon, so the panel gets no new line.
 - Step 7 (AS-30d, panel arrangement B, Kiva 16:40Z): under the first line, three fixed columns, Where | Size | Timing, as the row panel's. Where: nine spots (`lib/spots.ts`), the word "Custom" (amber, `data-place-free`) and an outline of the real box between them, and H, V. Size: `PlaceSize`. A spot is an anchor kept by place while the panel is open, so S M L Full keep it. Every change goes out as a place (`onPlace`), in the old words where they say it (`placeOf`). No small frame (Kiva 16:08Z): the box is dragged on the big preview.

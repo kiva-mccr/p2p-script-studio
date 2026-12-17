@@ -12,6 +12,9 @@
   import { freeBox, placeKey, secs, type Inset, type InsetClip } from '../lib/timeline';
   import type { SwapTo, Way } from '../lib/swap';
   import UseAs from './UseAs.svelte';
+  import ClipStitches from './ClipStitches.svelte';
+  import { endHeld } from '../lib/stitched';
+  import type { Side } from '../lib/stitchspots';
 
   // AS-22: the picked clip on top's panel, under the tracks where a block's panel shows. Its cut, speed and crop are its
   // Files line's, in its own Edit window (Edit…). Its delay (`from`) is typed here, and by default it waits for a clip
@@ -19,12 +22,15 @@
   // stops (`onStops`). Step 7 (Kiva's go 2026-12-16, panel arrangement B): three fixed columns, Where (a spot of nine,
   // or Custom, and H, V), Size (PlaceSize) and Timing (step 4's ClipTiming); its box is dragged on the big preview.
   // See InsetPanel.md.
-  let { clip, number, edit = null, raw, onTiming, onPlace, onFree, onEdit, onDelay, onOver, onStops, onShow, onDrop, ways = [], onSwap = () => {} }: {
+  let { clip, number, edit = null, raw, onTiming, onPlace, onFree, onEdit, onDelay, onOver, onStops, onShow, onDrop, ways = [], onSwap = () => {}, numbers, picking = $bindable(null), onLetGo, onFits }: {
     clip: InsetClip; number: number; edit?: ClipEdit | null; raw?: number; onTiming: ComponentProps<typeof ClipTiming>['onTiming'];
     onPlace: (place: Pick<Inset, 'corner' | 'size' | 'box'>) => void; onFree: () => void; onEdit: () => void;
     onDelay: (from: number) => void; onOver: (over: boolean) => void; onStops: (stops: boolean) => void; onShow: () => void; onDrop: () => void;
     ways?: Way[]; onSwap?: (to: SwapTo) => void; // Use as (lib/swap.ts): into its row's pictures
+    // Stitches (SW-1b, ClipStitches.svelte): a stitched start greys the delay, a stitched end the timing and run-on.
+    numbers: Map<string, number>; picking?: { key: string; side: Side } | null; onLetGo: (side: Side) => void; onFits: (fits: boolean) => void;
   } = $props();
+  const startHeld = $derived(!!clip.stitch?.from && !!clip.held && !clip.held.lost.includes('start') && !clip.held.looped.includes('start'));
 
   const box = $derived(boxOf(clip));
   const spot = $derived(spotOf(clip));
@@ -47,11 +53,11 @@
   <div class="line">
     <strong>Inset <span data-hide>{clip.path.split('/').at(-1)}</span> · {secs(clip.seconds)}</strong>
     <span class="muted">from row {number}, starts</span>
-    <input class="delay" type="number" min="0" step="0.1" aria-label="Delay in seconds" value={clip.from}
+    <input class="delay" type="number" min="0" step="0.1" aria-label="Delay in seconds" value={clip.from} disabled={startHeld} title={startHeld ? 'Its start is stitched' : undefined}
       onchange={(e) => { const v = Number(e.currentTarget.value); if (Number.isFinite(v) && v >= 0) onDelay(Math.round(v * 10) / 10); }} />
     <span class="muted">s after</span>
     <label class="muted wait"><input type="checkbox" checked={!clip.over} onchange={(e) => onOver(!e.currentTarget.checked)} /> a clip running on ends</label>
-    {#if clip.for && !edit?.fit}<button class="link small-text" onclick={onFree}>Back to its own length</button>{/if}
+    {#if clip.for && !edit?.fit && !endHeld(clip)}<button class="link small-text" onclick={onFree}>Back to its own length</button>{/if}
     <span class="grow"></span>
     <UseAs what={clip.path.split('/').at(-1) ?? ''} {ways} {onSwap} />
     <button class="plain" onclick={onEdit}><Icon of={IcPencil} size={14} /> Edit…</button>
@@ -83,10 +89,11 @@
     </div>
     <div class="col">
       <span class="head">Timing</span>
-      <ClipTiming {clip} {edit} {raw} {number} {onTiming} />
+      <ClipTiming {clip} {edit} {raw} {number} {onTiming} held={endHeld(clip)} />
     </div>
   </div>
-  {#if clip.past > 0.05 || (clip.turnBy === 'row' && clip.stops)}
+  <ClipStitches {clip} {numbers} bind:picking {onLetGo} {onFits} />
+  {#if !endHeld(clip) && (clip.past > 0.05 || (clip.turnBy === 'row' && clip.stops))}
     <div class="line">
       <span class="muted">{clip.turnEnd !== undefined ? `Fitting its turn, past row ${number}’s end it:` : `It lasts ${secs(clip.past)} past row ${number}’s end:`}</span>
       <RunOn value={clip.stops ? 'stops' : 'runs'} ways={['runs', 'stops']} onChoose={(w) => onStops(w === 'stops')} />

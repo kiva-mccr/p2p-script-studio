@@ -34,6 +34,14 @@ Its header is `StackHead.svelte`; the Now badge (`NowBadge.svelte`) is drawn by 
 
 ## Rules and pitfalls
 
+- Stitches (SW-1b, Kiva 2026-12-17; drawn by StitchLayer.svelte, written by the tracks' `onStitch`): with the stack
+  open, a click on an end (under 8 px of movement, Kiva 18:02Z) starts picking what it holds on to (`picking`,
+  bindable, shared with the panel's buttons): a word or row edge spot, or another clip's end (its press is taken as
+  the pick). Esc or a second click stops. A dragged end over a spot (`spotAt`, `elementsFromPoint`) locks onto it and
+  is stitched there when let go; dragged anywhere else it lets go of its stitch (one Undo step) and stays where it was
+  dropped. A double-click on a stitched end lets go. A video's end that keeps its speed stops at its own length
+  (`lengthOf`); a whole clip moved stops before the script's end (Kiva 18:14Z), and a move to another time lets go of
+  both stitches keeping its length, while a move to another line only keeps them.
 - Open after a click on a strip or a Now chip (`shown`), while a clip of the stack is picked, while a strip has the
   keyboard's focus (`:focus-visible` only: a mouse click's focus doesn't count), while a clip is held, Add's menu or
   picker is up, or files are dragged over it. It closes, and unpicks, only when asked (Kiva's pick, 2026-12-16, after

@@ -12,6 +12,8 @@ note of what it does (`turnBy`: where it ends, its row, the next clip or the scr
 
 ## Rules and pitfalls
 
+- SW-1b: `held` (its end is stitched) disables the three ways and says so; the speed shown is as it plays, the
+  stitch's pace included (`clip.held.pace`).
 - It keeps nothing: `onTiming` goes to TimelineTracks' `timeInset`, which writes the Files line and the Timeline part
   in one change (one Undo step).
 - A picture has no speed: Speed is off for it, and its Length is its `for`.
