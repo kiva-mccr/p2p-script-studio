@@ -48,6 +48,15 @@ export function swapPlaces(places: string[][], a: number, b: number): string[][]
   [out[a], out[b]] = [out[b], out[a]];
   return out;
 }
+// AS-36 (issue #849, Kiva's pick "Move between others", 2026-12-17): place `from` moved whole to where place `to` is,
+// the places between shifting along. A spot on screen stays its number's, so the moved place shows in its new spot.
+export function movePlace(places: string[][], from: number, to: number): string[][] {
+  if (from === to || !places[from] || !places[to]) return places;
+  const out = [...places];
+  const [g] = out.splice(from, 1);
+  out.splice(to, 0, g);
+  return out;
+}
 export function movePicture(places: string[][], path: string, to: string): string[][] {
   const order = places.flat(), i = order.indexOf(path), j = order.indexOf(to);
   if (i < 0 || j < 0 || i === j) return places;

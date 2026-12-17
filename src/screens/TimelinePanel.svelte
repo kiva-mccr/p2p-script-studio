@@ -16,7 +16,7 @@
   import PictureLine from './PictureLine.svelte';
   import RunOn from './RunOn.svelte';
   import TimeCuts from './TimeCuts.svelte';
-  import { frameCell, layoutsFor, movePicture, orderPictures, placeCells, sameAfter, swapPlaces, type Cell, type Layout } from '../lib/collage';
+  import { frameCell, layoutsFor, movePicture, movePlace, orderPictures, placeCells, sameAfter, swapPlaces, type Cell, type Layout } from '../lib/collage';
   import { savedLayouts, saveLayout, type Saved } from '../lib/layouts';
   import { placeByHand } from '../lib/places';
   import { freeBox } from '../lib/timeline';
@@ -288,7 +288,7 @@
         onMove={(path, to) => (c.collage ? setPlaces(selRow, movePicture(linePlaces, path, to), linePlaces) : reorder(selRow, movePicture(linePlaces, path, to).flat()))}
         onInto={(path, i) => onSwap(path, { kind: 'join', place: i })} onOwn={(path) => onSwap(path, { kind: 'own' })} add={addMenu}
         tops={c.insets.map((x, n) => ({ path: x.path, n, from: x.from, for: x.for ?? undefined }))} topActs={(n) => swapActs(topWays(n), (to) => onSwapTop(n, to))}
-        onTop={(path, whole) => onSwap(path, { kind: 'top', whole }, true)} onBack={(n, place) => onSwapTop(n, place === null ? { kind: 'own' } : { kind: 'join', place })} {onPickTop} />
+        onPlace={(from, to) => setPlaces(selRow, movePlace(linePlaces, from, to), linePlaces)} onTop={(path, whole) => onSwap(path, { kind: 'top', whole }, true)} onBack={(n, place) => onSwapTop(n, place === null ? { kind: 'own' } : { kind: 'join', place })} {onPickTop} />
     {/if}
     <input type="file" accept="image/*,video/*" multiple hidden bind:this={picker} onchange={() => addPictures(selRow)} />
     <div class="line bar" role="group" aria-label="The picture picked">

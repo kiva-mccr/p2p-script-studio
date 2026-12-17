@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { collageBoxes, movePicture, orderPictures, sameAfter, sharing, swapPlaces } from '../../src/lib/collage';
+import { collageBoxes, movePicture, movePlace, orderPictures, sameAfter, sharing, swapPlaces } from '../../src/lib/collage';
 import { placesOf } from '../../src/lib/timeline';
 
 describe('collage layout and order', () => {
@@ -27,6 +27,10 @@ describe('collage layout and order', () => {
     const places = [['leaf'], ['a', 'b', 'c'], ['d']];
     expect(swapPlaces(places, 0, 1)).toEqual([['a', 'b', 'c'], ['leaf'], ['d']]);
     expect(swapPlaces(places, 0, 5)).toEqual(places);
+    // AS-36: a whole place moved to where another is, the ones between shifting along.
+    expect(movePlace(places, 2, 0)).toEqual([['d'], ['leaf'], ['a', 'b', 'c']]);
+    expect(movePlace(places, 0, 2)).toEqual([['a', 'b', 'c'], ['d'], ['leaf']]);
+    expect(movePlace(places, 1, 1)).toBe(places);
     // c goes where a is: it plays first in that place.
     expect(movePicture(places, 'c', 'a')).toEqual([['leaf'], ['c', 'a', 'b'], ['d']]);
     // The line is the order and the links stay where they are: leaf moved to the end joins nothing, a takes its place.

@@ -3495,3 +3495,6 @@ mutation testing (Stryker: too slow for every pull request), ESLint for import r
   2026-12-17: "What about just when hovering over the preview?"), playing or paused, and come back when it leaves.
   Their size follows the preview's width: 2.6 % of it, 10 to 28 px (was 4 %, 11 to 22 px). Mock-up
   https://claude.ai/artifact/1QxVmp4PuYh8wcpzsbtKCi.
+- [x] **AS-36** A whole place (a sequence box too) carried by its name in a row's picture line moves between the
+  others, the places between shifting along, with a line on the side it goes in at (issue #849; the user's pick "Move
+  between others", 2026-12-17; mock-up https://claude.ai/artifact/Az3iLjWM1s8MByc5iBuZVZ).

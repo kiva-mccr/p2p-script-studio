@@ -23,16 +23,17 @@
   // onSplit: this picture starts a place of its own (and the ones after it in its place go with it). onJoin: this
   // place's first picture joins the place before. onMove: this picture goes where that one is. onInto: this picture
   // joins place `i`, last. onOwn: this picture gets its own place. add: the Add menu (Choose a file… or Reuse a file…, #846).
+  // onPlace (AS-36, #849): place `from` dragged by its name onto place `to` (its box or a picture in it) moves there.
   // AS-31c: tops, the row's clips on top (in their order in the row's line), in the Clips on top box at the end.
   // onTop: this picture goes on top (`whole`: its whole place, each in its turn). onBack: clip on top `n` comes back,
   // joined to place `place` (null: a place of its own). onPickTop: clip on top `n` picked (its own panel opens).
   let { places, out, many, picture, tops = [], pick = $bindable(''), lit = $bindable(-1), actsOf = () => [], topActs = () => [], onSplit, onJoin, onMove, onInto, onOwn, add,
-    onTop = () => {}, onBack = () => {}, onPickTop = () => {} }: {
+    onTop = () => {}, onBack = () => {}, onPickTop = () => {}, onPlace = () => {} }: {
     places: string[][]; out: string[]; many: boolean; picture: Snippet<[string]>; tops?: Top[]; pick?: string; lit?: number; actsOf?: (path: string) => Act[];
     topActs?: (n: number) => Act[];
     onSplit: (path: string) => void; onJoin: (path: string) => void; onMove: (path: string, to: string) => void; onInto: (path: string, place: number) => void;
     onOwn: (path: string) => void; add: Snippet; onTop?: (path: string, whole: boolean) => void; onBack?: (n: number, place: number | null) => void;
-    onPickTop?: (n: number) => void;
+    onPickTop?: (n: number) => void; onPlace?: (from: number, to: number) => void;
   } = $props();
   type Top = { path: string; n: number; from: number; for?: number };
   // What is carried: a picture of a place, a clip on top (`top`), or a whole place by its name (`place`).
@@ -65,10 +66,17 @@
     const takes = new carrier.lib.Droppable({ id, element: node, accept: 'picture', collisionDetector: carrier.lib.pointerIntersection, collisionPriority: 1 }, carrier.manager);
     return () => takes.destroy();
   };
+  // The place a drop target is in: a place's box (`place:N`) or a picture of it; -1 for anything else.
+  const placeAt = (target: string) => (target.startsWith('place:') ? Number(target.slice(6)) : places.findIndex((g) => g.includes(target)));
+  // AS-36: the place carried by its name, so the place it would land on shows a line on the side it goes in at.
+  let moving = $state(-1);
+  const landing = $derived(moving < 0 || !over ? -1 : placeAt(over));
   function put(what: Carried, target: string) {
     if ('place' in what) {
       const g = places[what.place];
-      return void (target === 'top' && g && onTop(g[0], g.length > 1));
+      if (target === 'top') return void (g && onTop(g[0], g.length > 1));
+      const to = placeAt(target);
+      return void (many && to >= 0 && to !== what.place && onPlace(what.place, to));
     }
     if ('top' in what) {
       if (target === 'top') return;
@@ -101,16 +109,16 @@
   <span class="pic">{@render picture(path)}</span><span class="num" style:--place={colour}>{n}</span><span class="name" data-hide>{name(path)}</span>
 {/snippet}
 
-<Lift scrolls={false} onAt={(target) => (over = target ? String(target.id) : '')}
-  onEnd={(source, target, dropped) => { over = ''; if (dropped && target) put(source.data as Carried, String(target.id)); }}>
+<Lift scrolls={false} onAt={(target) => (over = target ? String(target.id) : '')} onStart={(source) => (moving = 'place' in (source.data as Carried) ? (source.data as { place: number }).place : -1)}
+  onEnd={(source, target, dropped) => { over = ''; moving = -1; if (dropped && target) put(source.data as Carried, String(target.id)); }}>
   {#snippet children(carrier)}
     <div class="pictures" class:wrapped={marks.length > 0} role="group" aria-label="The row’s pictures" {@attach wrapMarks((tops) => (marks = tops))}>
       {#each marks as top (top)}<span class="wrap" style:top="{top}px" title="Carries on from the line above"><Icon of={IcWrap} /></span>{/each}
       {#each places as g, at (g[0])}
         <span class="unit" data-unit>
-          <span class="box" role="group" aria-label={label(g, at)} class:over={over === `place:${at}`} class:lit={many && lit === at} style:--place={placeColour(at)} {@attach zone(carrier, `place:${at}`)}
+          <span class="box" role="group" aria-label={label(g, at)} class:over={over === `place:${at}`} class:before={landing === at && at < moving} class:after={landing === at && at > moving} class:lit={many && lit === at} style:--place={placeColour(at)} {@attach zone(carrier, `place:${at}`)}
             onpointerenter={() => (lit = at)} onpointerleave={() => (lit = -1)}>
-            <span class="tag grip" title="Drag the name into Clips on top to put the whole place on top" {@attach carries(carrier, `place ${at}`, { place: at })}>{label(g, at)}</span>
+            <span class="tag grip" title={many ? 'Drag the name onto another place to move it there, or into Clips on top' : 'Drag the name into Clips on top to put the whole place on top'} {@attach carries(carrier, `place ${at}`, { place: at })}>{label(g, at)}</span>
             <span class="chips">
               {#each g as path, k (path)}
                 {@const i = order.indexOf(path)}
@@ -187,6 +195,10 @@
   .box { display: flex; flex-direction: column; gap: 2px; min-width: 0; padding: 4px 6px 6px; border: 1.5px solid var(--place); border-radius: var(--radius-xl); background: var(--white); }
   .box.lit { box-shadow: 0 0 0 2px color-mix(in srgb, var(--place) 35%, transparent); }
   .box.over { outline: 2px dashed var(--place); outline-offset: 2px; }
+  /* AS-36: a place carried by its name lands before or after the one under it: a line on that side (Kiva's pick). */
+  .box.before, .box.after { outline: none; }
+  .box.before { box-shadow: -5px 0 0 -1px var(--accent); }
+  .box.after { box-shadow: 5px 0 0 -1px var(--accent); }
   .tag { padding: 0 2px; font-size: var(--text-xs); font-weight: 600; color: var(--place); }
   .chips { display: flex; flex-wrap: wrap; align-items: center; row-gap: 4px; }
   .pair { display: inline-flex; align-items: center; }
