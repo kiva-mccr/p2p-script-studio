@@ -96,7 +96,7 @@ back, `onEntry` says a status change's entry was written. `script`, `dir`, `stat
   offered with it is the step, so Ctrl+Z takes back the file and the text together.
 - YT-1: `publishVideo(link)` and `unpublishVideo()` are `setStatus` with the entry's `link` and `was`; `was` is read
   from the branch's newest "Published" entry in the whole History, never guessed. Both return whether it was saved.
-- Archive (AP-80): `archive` sets `archived` with History's "Archived" entry holding the status it had (`was`);
-  `unarchive` puts that back from this person's newest "Archived" entry (a draft when none is found). Unarchive makes
+- Archive (AP-80): `shelve(true)` sets `archived` with History's "Archived" entry holding the status it had (`was`);
+  `shelve(false)` puts that back from this person's newest "Archived" entry (a draft when none is found). Unarchive makes
   no official version (no r, ap or p) even when it puts back in review, approved or published: the series is skipped
   for the note "Unarchived".

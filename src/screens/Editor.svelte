@@ -682,7 +682,7 @@
   async function archive(on: boolean) {
     viewing = null;
     try {
-      if (!(await (on ? file.archive() : file.unarchive()))) throw new Error('not saved');
+      if (!(await file.shelve(on))) throw new Error('not saved');
     } catch (e) {
       notice = problem(`It couldn't be ${on ? 'archived' : 'unarchived'}. If the shared folder is busy, wait a moment and try again.`, on ? 'archiving the script' : 'unarchiving the script', e);
     }

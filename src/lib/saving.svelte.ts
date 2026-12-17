@@ -499,15 +499,10 @@ export class Saving {
 
   // Archived (Kiva, 2026-12-17, mock-up https://claude.ai/artifact/X3VjAvFqJW8LFgxxsf8q9e): put away by hand, with
   // the status it had in History; Unarchive puts that status back (as Unpublish does), a draft when none is found.
-  async archive(): Promise<boolean> {
-    const was = this.script ? frontValue(this.script.front, 'status') || 'draft' : 'draft';
-    if (was !== 'archived') await this.setStatus('archived', ARCHIVED, '', [], { was });
-    return this.status === 'saved';
-  }
-  async unarchive(): Promise<boolean> {
-    if (!this.dir) return false;
-    const was = (await this.#mine(this.dir, await listVersions(this.dir))).findLast((v) => v.note === ARCHIVED)?.was;
-    await this.setStatus(was === 'in review' || was === 'approved' || was === 'published' ? was : 'draft', UNARCHIVED);
+  async shelve(on: boolean): Promise<boolean> {
+    if (!this.dir || !this.script) return false;
+    const was = on ? frontValue(this.script.front, 'status') || 'draft' : (await this.#mine(this.dir, await listVersions(this.dir))).findLast((v) => v.note === ARCHIVED)?.was;
+    await this.setStatus(on ? 'archived' : was === 'in review' || was === 'approved' || was === 'published' ? was : 'draft', on ? ARCHIVED : UNARCHIVED, '', [], on ? { was } : {});
     return this.status === 'saved';
   }
 
