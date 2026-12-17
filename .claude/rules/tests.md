@@ -82,6 +82,9 @@ look at the files can hold it (`tests/unit/rules.test.ts`).
 - A picture of the whole page (`toHaveScreenshot`) first puts the page at its top and waits for `still`: where the
   page rests under the timeline differed by a few pixels one run in 30 (lockedlooks.spec, LK-4). No real video in a
   locked picture: use flat-coloured pictures (`bmp`).
+- `toHaveCount(0)` on what a screen is still to draw passes at once, before the screen is there: wait for the screen
+  first (screens.spec's storyboard: its frames, then no file's name left in place of a picture; a live check of BD-1
+  took its picture with every frame still a name, 2026-12-17).
 
 ## Docs to read first (for Claude)
 - Playwright (the app pins @playwright/test 1.63.0): https://playwright.dev/docs/intro and
