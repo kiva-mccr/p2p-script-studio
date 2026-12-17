@@ -3498,3 +3498,6 @@ mutation testing (Stryker: too slow for every pull request), ESLint for import r
 - [x] **AS-36** A whole place (a sequence box too) carried by its name in a row's picture line moves between the
   others, the places between shifting along, with a line on the side it goes in at (issue #849; the user's pick "Move
   between others", 2026-12-17; mock-up https://claude.ai/artifact/Az3iLjWM1s8MByc5iBuZVZ).
+- [x] **UX-19** Never the browser's right-click menu, only with Shift (issue #847; the user's pick "Never",
+  2026-12-17): a text box gets the app's own Cut, Copy, Paste and Select all (our spell check already opens on a
+  click), words picked on the page get Copy, and a place with no menu gets none. Paste asks for clipboard leave once.
