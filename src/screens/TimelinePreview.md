@@ -61,3 +61,7 @@ that can be grabbed are `PreviewBoxes.svelte` (`grabs`, `grabbed`, `onGrab`, `on
   comes on show, so a cut needs no new player (made at the cut, its box stood black up to 370 ms, then ran late). A
   clip on show with no frame yet is unseen and the clip before it in that place stands (`data-held`) on its last
   frame, at most `HOLD` ms. Only boxes on show (and held) carry `data-inset`; coming ones carry `data-coming`.
+- KP-66 review: which clips stand is worked out before the page is drawn (`standing`, from the clips on show the frame
+  before), so the standing clip never leaves `players` (gone for one frame, its player was made again: black). One
+  player per key across the three lists; `ready` is per key and URL (a copy into memory loads it again); a standing
+  clip gets no `at` (put at its stale time, it sought and lost its frame).

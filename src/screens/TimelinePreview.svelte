@@ -110,44 +110,51 @@
   // yet (a seek, a slow file) leaves the clip it follows in its place, standing on its last frame (`standing`), for at
   // most HOLD ms: never an empty, black box.
   const HOLD = 600;
-  const ready = new SvelteSet<string>();
-  let standing = $state<InsetNow[]>([]);
-  let before: InsetNow[] = [];
-  // Set only when which clips stand changes: `insets` is new every frame, and a new list would start HOLD again.
-  const stand = (list: InsetNow[]) => {
-    const keys = (l: InsetNow[]) => l.map((i) => insetKey(i.clip)).join('\n');
-    if (keys(list) !== keys(standing)) standing = list;
-  };
+  const ready = new SvelteSet<string>(); // `key\nurl` of each player with its frame: a new URL loads it again
+  const isReady = (i: InsetNow) => ready.has(`${insetKey(i.clip)}\n${urls[i.clip.path]}`);
+  const readyKeys = $derived(new Set(insets.filter(isReady).map((i) => insetKey(i.clip))));
+  const once = (list: InsetNow[]) => list.filter((p, i) => list.findIndex((q) => insetKey(q.clip) === insetKey(p.clip)) === i);
+  // Worked out before the page is drawn, from the clips on show the frame before (`last`, set after each draw), so the
+  // clip that stands never leaves the list of players across the cut (gone for a frame, its player was made again,
+  // with no frame: black).
+  let last: InsetNow[] = [];
+  let stood = $state<InsetNow[]>([]);
+  const timedOut = new SvelteSet<string>();
+  const standing = $derived(on ? heldOver(once([...last, ...stood]), insets, readyKeys).filter((i) => !timedOut.has(insetKey(i.clip))) : []);
+  const keys = (l: InsetNow[]) => l.map((i) => insetKey(i.clip)).join('\n');
   $effect(() => {
-    const now = insets, playing = on;
+    const now = insets, hold = standing;
     untrack(() => {
-      const keep = playing ? heldOver([...before, ...standing], now, ready) : [];
-      stand(keep.filter((p, i) => keep.findIndex((q) => insetKey(q.clip) === insetKey(p.clip)) === i));
-      before = now;
+      last = now;
+      if (keys(hold) !== keys(stood)) stood = hold; // set only when which clips stand changes: HOLD starts once
     });
   });
   $effect(() => {
-    if (!standing.length) return;
-    const t = setTimeout(() => (standing = []), HOLD);
+    if (!stood.length) return;
+    const k = stood.map((i) => insetKey(i.clip));
+    const t = setTimeout(() => { for (const x of k) timedOut.add(x); }, HOLD);
     return () => clearTimeout(t);
   });
-  // Once a clip's player has its frame, the one standing in its place goes.
+  // A clip let go after HOLD may stand again later (a new cut after it played again), once it is off the list.
   $effect(() => {
-    void ready.size;
-    untrack(() => { if (standing.length) stand(heldOver(standing, insets, ready)); });
+    const held = new Set(stood.map((i) => insetKey(i.clip)));
+    untrack(() => { for (const x of [...timedOut]) if (!held.has(x) && !on) timedOut.delete(x); });
   });
+  $effect(() => { if (!on) untrack(() => timedOut.clear()); });
+  // One player per clip, whatever lists it is in (KP-66 review: a clip held and coming at once was there twice).
   const players = $derived.by(() => {
-    const on = new Set(insets.map((i) => insetKey(i.clip)));
-    return [
-      ...standing.filter((i) => !on.has(insetKey(i.clip))).map((inset) => ({ inset, as: 'held' as const })),
+    const seen = new Set<string>();
+    const list = [
       ...insets.map((inset) => ({ inset, as: 'on' as const })),
-      ...coming.filter((i) => !on.has(insetKey(i.clip))).map((inset) => ({ inset, as: 'soon' as const })),
-    ];
+      ...standing.map((inset) => ({ inset, as: 'held' as const })),
+      ...coming.map((inset) => ({ inset, as: 'soon' as const })),
+    ].filter(({ inset }) => !seen.has(insetKey(inset.clip)) && !!seen.add(insetKey(inset.clip)));
+    return [...list.filter((p) => p.as === 'held'), ...list.filter((p) => p.as !== 'held')]; // held under the rest
   });
   // A player gone from the list (its clip over, or the script changed) is ready no longer.
   $effect(() => {
-    const keys = new Set(players.map((p) => insetKey(p.inset.clip)));
-    untrack(() => { for (const k of [...ready]) if (!keys.has(k)) ready.delete(k); });
+    const on = new Set(players.map((p) => `${insetKey(p.inset.clip)}\n${urls[p.inset.clip.path]}`));
+    untrack(() => { for (const k of [...ready]) if (!on.has(k)) ready.delete(k); });
   });
 </script>
 
@@ -180,12 +187,12 @@
       {#if urls[inset.clip.path]}
         {@const b = shown(placeKey(inset.clip), insetBox(inset.clip.corner, inset.clip.size, inset.clip.box))}
         {@const k = insetKey(inset.clip)}
-        <div class="inset" class:soon={as === 'soon' || (as === 'on' && !ready.has(k) && standing.some((h) => placeKey(h.clip) === placeKey(inset.clip)))} data-inset={as === 'soon' ? undefined : inset.clip.path} data-coming={as === 'soon' ? inset.clip.path : undefined}
+        <div class="inset" class:soon={as === 'soon' || (as === 'on' && !isReady(inset) && standing.some((h) => placeKey(h.clip) === placeKey(inset.clip)))} data-inset={as === 'soon' ? undefined : inset.clip.path} data-coming={as === 'soon' ? inset.clip.path : undefined}
           data-held={as === 'held' ? '' : undefined} style:left="{b.x * 100}%" style:top="{b.y * 100}%" style:width="{b.w * 100}%" style:height="{b.h * 100}%">
           {#if isVideo(inset.clip.path)}
-            <MediaPlayer url={urls[inset.clip.path]} edit={inset.edit} follow={!inset.edit} at={inset.at} start={inset.edit ? inset.at : undefined} playing={on && as === 'on'} rate={playback.rate} muted onReady={() => ready.add(k)} />
+            <MediaPlayer url={urls[inset.clip.path]} edit={inset.edit} follow={!inset.edit} at={as === 'held' ? undefined : inset.at} start={inset.edit ? inset.at : undefined} playing={on && as === 'on'} rate={playback.rate} muted onReady={() => ready.add(`${k}\n${urls[inset.clip.path]}`)} />
           {:else}
-            <img src={urls[inset.clip.path]} alt="" onload={() => ready.add(k)} onerror={() => ready.add(k)} />
+            <img src={urls[inset.clip.path]} alt="" onload={() => ready.add(`${k}\n${urls[inset.clip.path]}`)} onerror={() => ready.add(`${k}\n${urls[inset.clip.path]}`)} />
           {/if}
         </div>
       {/if}
