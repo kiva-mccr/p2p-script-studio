@@ -35,7 +35,9 @@ const names = people.map((m) => m[1]);
 // A page in a folder is shown as its folders and title ("Guides/Recording: tips & checks", AP-73).
 const shownPaths = globSync(`${wikiDir}/**/*.md`).map((f) => [f.slice(wikiDir.length + 1).split('/').slice(0, -1), /^# (.+)$/m.exec(read(f))?.[1]] as const)
   .filter(([dirs, title]) => dirs.length && title).map(([dirs, title]) => [...dirs, title].join('/'));
-const corpus = [content, ...wiki, ...shownPaths, ...globSync(`${wikiDir}/**/*`).map((f) => f.split('/').at(-1)!.replace(/\.[^.]+$/, '')), ...literals, ...files, ...texts, ...people.map((m) => m[2])].join('\n').replace(/\s+/g, ' ').toLowerCase();
+// A lesson the example saves (WL-1) shows as its folder and title, "Lessons/Give a new idea a few seconds on screen".
+const lessons = literals.map((l) => `Lessons/${l}`);
+const corpus = [content, ...wiki, ...shownPaths, ...lessons, ...globSync(`${wikiDir}/**/*`).map((f) => f.split('/').at(-1)!.replace(/\.[^.]+$/, '')), ...literals, ...files, ...texts, ...people.map((m) => m[2])].join('\n').replace(/\s+/g, ' ').toLowerCase();
 
 // Words that give the script away if they show: the people's names, its files, and its longer words that the app
 // never uses itself (the app's own text is everything in src/ but the example).

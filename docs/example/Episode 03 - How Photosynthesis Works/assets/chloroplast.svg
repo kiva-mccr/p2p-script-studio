@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="270" viewBox="0 0 480 270">
+  <rect width="480" height="270" fill="#F4F1E6"/>
+  <ellipse cx="240" cy="125" rx="170" ry="80" fill="#B9D9A8" stroke="#3D6B35" stroke-width="5"/>
+  <g fill="#6BAF5F" stroke="#3D6B35" stroke-width="3">
+    <rect x="120" y="95" width="34" height="60" rx="8"/>
+    <rect x="185" y="85" width="34" height="80" rx="8"/>
+    <rect x="250" y="85" width="34" height="80" rx="8"/>
+    <rect x="315" y="95" width="34" height="60" rx="8"/>
+  </g>
+  <g fill="none" stroke="#3D6B35" stroke-width="3">
+    <path d="M154 125 H185 M219 125 H250 M284 125 H315"/>
+  </g>
+  <text x="240" y="245" text-anchor="middle" font-family="Arial, sans-serif" font-size="20" fill="#5F5F5F">Chloroplast, packed with chlorophyll (sketch)</text>
+</svg>

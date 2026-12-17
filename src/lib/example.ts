@@ -5,7 +5,8 @@
 
 import { fileOf, listing } from './read';
 import { dbName } from '../appname';
-import { addNote } from './comments';
+import { addNote, listNotes, threads } from './comments';
+import { parseVersion, type Row } from './script';
 import { newId, writeBackNote } from './backnotes';
 import { writeEditing } from './editing';
 import { addVersion } from './history';
@@ -94,10 +95,15 @@ export function samsVersion(text: string): string {
     ['- assets/leaf-push-in.mp4\n\nTimeline: clip runs\n', '- assets/leaf-push-in.mp4\n- A real leaf in sunlight (to film: Jordan)\n\nTimeline: cuts at "running", clip runs\n'],
     ['- assets/music-bed.mp3\n', '- assets/music-bed.mp3\n\nTimeline: then hold 2 s\n'],
     ['Animated zoom: leaf to cell to chloroplast.', 'Slow animated zoom: leaf to cell to chloroplast, a few seconds on *each*.'],
-    ['- assets/cell-micrograph.tif\n', '- assets/cell-micrograph.tif [@plant-cell-atlas]\n- assets/zoom-sketch.svg (timeline)\n'],
+    ['- assets/cell-micrograph.tif\n', '- assets/cell-micrograph.tif [@plant-cell-atlas]\n- assets/zoom-sketch.svg (timeline)\n- assets/leaf-closeup.jpg (timeline)\n- assets/chloroplast.svg (timeline)\n\n'
+      + 'Timeline: layout big and small, place shares: assets/zoom-sketch.svg, place shares: assets/leaf-closeup.jpg then assets/chloroplast.svg at "chlorophyll"\n'],
     ['labelled **C₆H₁₂O₆**.', 'labelled **C₆H₁₂O₆**, then the whole recipe: $6\\,\\mathrm{CO_2} + 6\\,\\mathrm{H_2O} \\rightarrow \\mathrm{C_6H_{12}O_6} + 6\\,\\mathrm{O_2}$ [@wiki/Style guide#Chemical formulas]'],
     ['## 4 <!-- id: b6n0w -->\nDialogue:', '## 4 <!-- id: b6n0w -->\nSpeaker: Ana\n\nDialogue:'],
-    ['- assets/glucose-notes.docx\n', '- assets/glucose-notes.docx\n\nTimeline: then placeholder 3 s "Time-lapse of a seedling growing"\n'],
+    ['- assets/glucose-model.png\n', '- assets/glucose-model.png (edit: crop 10% 8% 80% 84%)\n'],
+    ['- assets/glucose-notes.docx\n', '- assets/glucose-notes.docx\n- assets/leaf-push-in.mp4 (edit: from 0:01, muted) (timeline)\n- assets/icons-ingredients.svg (timeline)\n\n'
+      + 'Timeline: place on top right small: assets/leaf-push-in.mp4 from 0.5 s for 3 s, place on top at 50% 8% size 40%: assets/icons-ingredients.svg from 1 s for 2.5 s, then placeholder 3 s "Time-lapse of a seedling growing"\n'],
+    // The clips on top as layers, front first (AS-29b): the leaf clip in front of the icons it overlaps.
+    ['\n---\n\n# Intro', '\nlayers: [top right small, at 50% 8% size 40%]\n---\n\n# Intro'],
   ];
   for (const [from, to] of edits) {
     if (!text.includes(from)) throw new Error(`The example's script no longer has "${from.trim()}"`);
@@ -170,6 +176,12 @@ export async function fillScripts(folder: FileSystemDirectoryHandle, people: Cre
   const edit = await addVersion(dir, { parents: [back.id], who: 'Sam', kind: 'edit', text: draft(text) }, at('2026-11-10T15:12:00Z'));
   await addNote(dir, { kind: 'reply', who: 'Sam', about: zoom.id, text: 'Slowed down, a few seconds on each step.' }, at('2026-11-10T15:13:00Z'));
   await addNote(dir, { kind: 'resolve', who: 'Sam', about: zoom.id }, at('2026-11-10T15:13:30Z'));
+  // Sam keeps what the zoom taught as a lesson (WL-1): a page in the wiki's Lessons folder, and a + on the bookmark.
+  const zoomed = threads(await listNotes(dir)).find((t) => t.comment.id === zoom.id)!;
+  const row3 = parseVersion(text).blocks.find((b): b is Row => b.type === 'row' && b.id === 't1q7c') ?? null;
+  const { saveLesson } = await import('./lessons'); // only when the example is made: kept out of the start download
+  await saveLesson(folder, { lesson: 'Give a new idea a few seconds on screen', script: 'How Photosynthesis Works', row: row3, n: 3,
+    t: zoomed, saver: 'Sam', when: at('2026-11-10T15:14:00Z') });
   await addNote(dir, { kind: 'flag', who: 'Sam', row: 'z4r5e', text: 'Park shot still to film: Jordan is waiting for a dry morning.' },
     at('2026-11-10T15:20:00Z'));
   // A fact to check (AP-9 with AP-8): citing a source on row 1 clears it. Not on row 2: the tour's Feedback step needs a

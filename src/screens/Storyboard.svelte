@@ -8,7 +8,7 @@
   import Icon from './Icon.svelte';
   import { opens } from '../lib/opening.svelte';
   import { onMount, untrack } from 'svelte';
-  import { frameLength, frameNames, frameTime, frameWhere, type Pic, type StoryFrame } from '../lib/storyboard';
+  import { frameLength, frameNames, frameTime, frameWhere, frameWord, type Pic, type StoryFrame } from '../lib/storyboard';
   import { storyStill } from '../lib/storystills';
 
   // The storyboard (BD-1, Kiva's picks 2026-12-16): one frame per cut, in reading order (left to right, then the next
@@ -83,7 +83,7 @@
       {#each line as f (f.n)}
         <figure class="frame" aria-label="Frame {f.n}">
           {#if show.time}
-            <div class="when"><span class="n">{f.n}</span> <b>{frameTime(f.start)}</b> <span class="where">{frameWhere(f)}</span></div>
+            <div class="when"><span class="n">{f.n}</span> <b>{frameTime(f.start)}</b> <span class="where">{#if frameWord(f)}Row {f.row} · on “<span data-hide>{frameWord(f)}</span>”{:else}{frameWhere(f)}{/if}</span></div>
           {/if}
           <div class="shot">
             {#if f.card}
@@ -115,7 +115,7 @@
             {#if f.section}<span class="section" data-hide>{f.section}</span>{/if}
             {#if f.runsOn}<span class="badge">runs on</span>{:else if f.where === 'hold'}<span class="badge">Hold</span>{/if}
           </div>
-          {#if f.change}<p class="change">{f.change}</p>{/if}
+          {#if f.change}<p class="change" data-hide>{f.change}</p>{/if}
           <!-- A card's line names no file: the app's own words, shown in a feedback picture. File names are off at first
                (Kiva 2026-12-17): the picture, with a video's play mark, says what the frame is. -->
           {#if show.names || show.length}
