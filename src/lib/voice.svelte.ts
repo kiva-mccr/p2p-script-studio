@@ -27,6 +27,8 @@ import { sensed } from './sense';
 // wave: its waveform for the timeline (AR-5c, `waveOf`), made when it was measured.
 export type Take = { by: string; at: number; seconds: number; text: string; words?: Heard; file?: string; wave?: number[] } & Partial<Measure>;
 export type Held = { take: Take; sound: Blob }; // a take kept in memory for Undo (UX-1, UX-2)
+// A new take as written (`made`) and the row's take it replaced (`was`, null for a first take), both for Undo.
+export type Made = { made: Held; was: Held | null };
 // fellBack: the mic picked in Settings wasn't there, so the default is recording (AU-3). level: how loud the mic is
 // right now, in dBFS (its loudest sample of the last moment), for the live level (AU-11).
 export type Recording = { stop: () => Promise<Blob>; fellBack?: boolean; level?: () => number };
@@ -324,9 +326,9 @@ export class VoiceOver {
 
   #stops = 0; // takes stopped so far, so only the newest clears `saving`
   #saves: Promise<void> = Promise.resolve(); // the stopped takes being measured and written, one after another
-  #stopping: { recording: Recording; done: Promise<Held | false> } | null = null; // a stop waiting for its recording's sound
+  #stopping: { recording: Recording; done: Promise<Made | false> } | null = null; // a stop waiting for its recording's sound
   #gone = new Map<string, number>(); // by row: takes deleted or put back, so a save started before one is dropped
-  #asked: Recording | null = null; // the recording Stop was clicked on, before Write calls `stop` (it holds the old take first)
+  #asked: Recording | null = null; // the recording Stop was clicked on, before Write calls `stop`
 
   // Stop was clicked: from now on Esc keeps this recording (KP-27), even before `stop` is called.
   willStop() {
@@ -336,9 +338,9 @@ export class VoiceOver {
   // text: the row's dialogue now, kept with the take. A second Stop on the same recording (a double click) waits for
   // the first instead of stopping it again: the recorder hears one `onstop`, and a second one left the first stop
   // waiting for ever (KP-27).
-  // Resolves with the take as written, in memory for Undo (KP-43), or false when none was: nothing was recording, or it
-  // was deleted or put back meanwhile.
-  stop(dir: FileSystemDirectoryHandle, by: string, text: string): Promise<Held | false> {
+  // Resolves with the take as written, in memory for Undo (KP-43), and the take it replaced, or false when none was:
+  // nothing was recording, or it was deleted or put back meanwhile.
+  stop(dir: FileSystemDirectoryHandle, by: string, text: string): Promise<Made | false> {
     const recording = this.#take;
     if (recording && this.#stopping?.recording === recording) return this.#stopping.done;
     const done = this.#stop(dir, by, text);
@@ -346,7 +348,7 @@ export class VoiceOver {
     return done;
   }
 
-  async #stop(dir: FileSystemDirectoryHandle, by: string, text: string): Promise<Held | false> {
+  async #stop(dir: FileSystemDirectoryHandle, by: string, text: string): Promise<Made | false> {
     const id = this.recording;
     const recording = this.#take;
     if (!id || !recording) return false;
@@ -378,8 +380,12 @@ export class VoiceOver {
         const found = await study(blob);
         if (found) Object.assign(take, found.measured, { wave: found.wave });
         if (dropped()) return false;
+        // The take this one replaces is read for Undo only now: after the recorder stopped (KP-45, the mic kept
+        // recording through the read) and after the row's earlier saves (KP-46, Undo skipped a take still queued).
+        const was = await this.hold(dir, id);
+        if (dropped()) return false;
         await this.#keep(dir, id, blob, take);
-        return { take, sound: blob };
+        return { made: { take, sound: blob }, was };
       });
       this.#saves = turn.then(() => {}, () => {});
       return await turn;
@@ -393,8 +399,11 @@ export class VoiceOver {
 
   // A sound file used as a row's take (#228, board 85): copied in like a recording, measured for the clean-up and
   // heard for cuts on a word the same way, with its name kept. Throws `NotSound` when it can't be decoded. Resolves with
-  // the take as written, in memory for Undo (KP-43): its bytes copied, as the picked file could change after.
-  async useFile(dir: FileSystemDirectoryHandle, id: string, file: File, by: string, text: string): Promise<Held> {
+  // the take as written, in memory for Undo (KP-43): its bytes copied, as the picked file could change after; and the
+  // take it replaced. False when the row's take was deleted or put back while the file waited its turn (KP-46).
+  async useFile(dir: FileSystemDirectoryHandle, id: string, file: File, by: string, text: string): Promise<Made | false> {
+    const gone = this.#gone.get(id) ?? 0;
+    const dropped = () => (this.#gone.get(id) ?? 0) !== gone;
     let sound: Blob, samples: Float32Array;
     try {
       const bytes = await file.arrayBuffer();
@@ -408,10 +417,15 @@ export class VoiceOver {
     const found = studied(samples);
     Object.assign(take, found.measured, { wave: found.wave });
     // After any recording still being written (KP-27): the file picked last is the row's take.
-    const turn = this.#saves.then(() => this.#keep(dir, id, sound, take));
-    this.#saves = turn.catch(() => {});
-    await turn;
-    return { take, sound };
+    const turn = this.#saves.then(async (): Promise<Made | false> => {
+      if (dropped()) return false;
+      const was = await this.hold(dir, id); // after the row's earlier saves (KP-46)
+      if (dropped()) return false;
+      await this.#keep(dir, id, sound, take);
+      return { made: { take, sound }, was };
+    });
+    this.#saves = turn.then(() => {}, () => {});
+    return await turn;
   }
 
   // Writes a new take's sound and note, and tells the others. Each file is tried again for a few seconds (a shared
