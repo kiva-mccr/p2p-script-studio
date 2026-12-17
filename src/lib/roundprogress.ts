@@ -9,7 +9,7 @@ export type Round = { done: number; of: number };
 /** The round's threads since `since` (the last "Sent for review"), or null when there has been no send or no comment since. */
 export function roundProgress(threads: Thread[], since: string): Round | null {
   if (!since) return null;
-  const round = threads.filter((t) => !t.deleted && !t.held && t.comment.when >= since);
+  const round = threads.filter((t) => !t.deleted && !t.held && !t.aside && t.comment.when >= since);
   if (!round.length) return null;
   return { done: round.filter((t) => t.resolved).length, of: round.length };
 }

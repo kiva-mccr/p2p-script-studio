@@ -9,6 +9,7 @@ first; New script; Change folder; Files, to browse every script's files (`Shared
 
 ## Rules and pitfalls
 
+- IM-1: the wiki window is fetched when opened (`{#await import()}`), not with the list.
 - A row the pointer rests on is read ahead (`resting`, `readAhead`, TS-3, lib/readahead.md).
 
 - What the list shows comes from `lib/scriptlist.svelte.ts` (AP-40): remembered in this browser, then checked

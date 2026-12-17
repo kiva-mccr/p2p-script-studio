@@ -13,6 +13,8 @@ click opens that thing's menu. With the helper on the menu ends "Shift+right-cli
 
 ## Rules and pitfalls
 
+- The ⋯ button is `data-over-windows` (IM-4, lib/behind.md): it lives in App, behind any window, and must stay live
+  over one.
 - A menu shown counts as a use of the `dots` helper's gesture for Learning mode (HP-6), except inside `[data-dots]`
   (a picture in Settings).
 - Bits UI's `DropdownMenu` (MIT, pinned, the user's pick over Zag.js and a menu of our own): the arrow keys, a first

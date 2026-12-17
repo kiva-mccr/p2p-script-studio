@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { closeBranch, splitOff } from '../../src/lib/branches';
 import { comeAlong, followers } from '../../src/lib/comealong';
-import { addNote, flags, listNotes, notesIn, threads, type Note } from '../../src/lib/comments';
+import { addNote, flags, isOpen, listNotes, notesIn, threads, type Note } from '../../src/lib/comments';
 import { addVersion, type Version } from '../../src/lib/history';
 import { memFolder } from '../../src/lib/memfolder';
 
@@ -132,5 +132,60 @@ describe('comeAlong: a join writes what follows, and its Undo takes it back', ()
     await closeBranch(dir, branch, true, at(9));
     await comeAlong(dir, first.text, first.text, [edit.id], '', 'Sam');
     expect(await listNotes(dir)).toHaveLength(count);
+  });
+});
+
+// #780: Split Off brings the open comments along; a join that closes a branch sets its other open comments aside.
+describe('splitFollowers and asideFollowers (#780)', () => {
+  const nameOf = (b: string) => (b ? 'Shorter cut' : 'Working line');
+  const notes = [
+    note({ id: 'c1', row: 'aaa11', field: 'dialogue', text: 'open on the working line' }),
+    note({ id: 'c2', row: 'bbb22', field: 'dialogue', text: 'resolved', when: '2026-12-09T10:01:00.000Z' }),
+    note({ id: 's2', kind: 'resolve', about: 'c2', when: '2026-12-09T10:02:00.000Z' }),
+    note({ id: 'f1', kind: 'flag', row: 'aaa11', text: 'check', branch: '', when: '2026-12-09T10:03:00.000Z' }),
+    note({ id: 'c3', row: 'bbb22', field: 'on_screen', text: 'in the cut', branch: 'cut00001', when: '2026-12-09T10:04:00.000Z' }),
+  ];
+
+  it('Split Off: open comments and flags come along, marked from the line split from; resolved ones stay behind', async () => {
+    const { splitFollowers } = await import('../../src/lib/comealong');
+    const follows = splitFollowers(notes, '', 'pass0002', nameOf);
+    expect(follows).toEqual([{ about: 'c1', branch: 'pass0002', from: 'Working line' }, { about: 'f1', branch: 'pass0002', from: 'Working line' }]);
+    const after = [...notes, ...follows.map((f, i) => note({ id: `w${i}`, kind: 'follow', ...f, when: '2026-12-09T10:05:00.000Z' }))];
+    const shown = threads(notesIn(after, 'pass0002'));
+    expect(shown.map((t) => [t.comment.id, t.comment.from])).toEqual([['c1', 'Working line']]);
+    expect([...flags(notesIn(after, 'pass0002'), ['aaa11']).keys()]).toEqual(['aaa11']);
+    // One comment: resolved in the new branch, it is resolved on the working line too.
+    const resolved = [...after, note({ id: 's1', kind: 'resolve', about: 'c1', when: '2026-12-09T10:06:00.000Z' })];
+    expect(threads(notesIn(resolved, '')).find((t) => t.comment.id === 'c1')!.resolved).toBe(true);
+  });
+
+  it('a closed branch’s other open comments come along set aside: shown, folded, not open', async () => {
+    const { asideFollowers } = await import('../../src/lib/comealong');
+    const follows = asideFollowers(notes, ['cut00001'], '', nameOf);
+    expect(follows).toEqual([{ about: 'c3', branch: '', from: 'Shorter cut', aside: true }]);
+    const after = [...notes, note({ id: 'w1', kind: 'follow', ...follows[0], when: '2026-12-09T10:05:00.000Z' })];
+    const t = threads(notesIn(after, '')).find((x) => x.comment.id === 'c3')!;
+    expect(t.aside).toBe('Shorter cut');
+    expect(isOpen(t)).toBe(false);
+    // Already shown here (it came along with the join): not set aside twice.
+    expect(asideFollowers(after, ['cut00001'], '', nameOf)).toEqual([]);
+    // A later join that takes its cell brings it along open.
+    const later = followers(after, text('a', 'b'), text('a', 'c'), [{ ...version('v9', text('a', 'c'), 'cut00001') }], '', nameOf);
+    expect(later).toEqual([]); // on another row than the taken one: still aside
+    const onIt = [...after.slice(0, -1), note({ id: 'c4', row: 'bbb22', field: 'dialogue', text: 'aside on row 2', branch: 'cut00001', when: '2026-12-09T10:04:30.000Z' }), note({ id: 'w2', kind: 'follow', about: 'c4', branch: '', from: 'Shorter cut', aside: true, when: '2026-12-09T10:05:00.000Z' })];
+    expect(followers(onIt, text('a', 'b'), text('a', 'c'), [version('v9', text('a', 'c'), 'cut00001')], '', nameOf)).toEqual([{ about: 'c4', branch: '', from: 'Shorter cut' }]);
+    // Split Off from here takes it along, still set aside, still from its closed branch.
+    const { splitFollowers } = await import('../../src/lib/comealong');
+    expect(splitFollowers(after, '', 'pass0002', nameOf)).toContainEqual({ about: 'c3', branch: 'pass0002', from: 'Shorter cut', aside: true });
+  });
+
+  it('comeAlong with a closed branch sets its other open comments aside, and Undo takes them back', async () => {
+    const dir = await memFolder('Episode 03');
+    await addNote(dir, { kind: 'comment', who: 'Leo', row: 'bbb22', field: 'dialogue', text: 'row 2, never taken', branch: 'cut00001' });
+    const back = await comeAlong(dir, text('a', 'b'), text('a', 'b'), [], '', 'Sam', ['cut00001']);
+    const shown = threads(notesIn(await listNotes(dir), ''));
+    expect(shown.map((t) => t.aside)).toEqual(['Branch']); // no record of the branch here: named "Branch"
+    await back();
+    expect(threads(notesIn(await listNotes(dir), ''))).toEqual([]);
   });
 });

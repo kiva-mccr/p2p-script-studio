@@ -554,16 +554,10 @@ Found by a code audit (2026-12-12, PRs 666 to 697 read against their notes; noth
   words. Held by: plugins are open source, added by a person who saw the licence and source, and pinned by
   fingerprint; the app never claims a plugin can't send anything out (lib/sandbox.md). Look again when browsers gain
   a way to block it.
-- [ ] **KP-38** (seen 2026-12-14, not built) The video's "Rows with no take: Left out" also leaves out silent rows
-  and rows given a length by hand (SB-30), and its other choice still reads "Silent, for their read time".
 - [ ] **KP-39** (seen 2026-12-14, not built) The `speed` check (not required) fails at tests/speed/session.spec.ts:103
   "the session at 4× slower": an element is not found in time. It failed on the main build in the same run as well as
   the branch (PR 756, a text-only change), so main has it, not one PR. Likely a wait in the test too short under the
   4× CPU slowdown; find the root cause, no retries (rules/tests.md).
-- [ ] **KP-40** (seen 2026-12-14 while building AS-22, not built) The timeline strip's ◀ ▶ can stay on after a block's
-  hover text has gone: the text reaches past the tracks' end for a moment, the strip takes that width, and nothing makes
-  it measure again until a scroll or a resize (lib/timelinescroll.svelte.ts). Seen only in timeline.spec's strip test,
-  with the pointer resting on row 3; the test now keeps the pointer off.
 - [ ] **KP-41** (Kiva's work-PC reading, 2026-12-14, not built) PB-23 is not fixed on Erissi. Heavy rows (1 to 4, 9 to
   13, 18, 19 and the hold after it) still read 7 to 8 new pictures a second against 25 to 30 on light rows (5 to 8,
   15 to 17); the graphics card is still 80 to 155 ms behind each drawing (10 to 17 ms on light rows); the page froze
@@ -583,8 +577,6 @@ Found by a code audit (2026-12-12, PRs 666 to 697 read against their notes; noth
   0.5 s and ran 0.4 s behind the clock all row ("play: drift" -398 ms; every later row 0 to 14 ms), so PB-15 came
   back there; the 4K clip started 2.3 s behind its row and was put back ("video: resync" 2267 ms), its cut changed
   nothing for 1 s, and it stood 350 ms once.
-- [ ] **KP-51** (seen 2026-12-16 while checking #790, not built) On History's timeline, with a pill picked, the
-  working line's "committed" tag sits over its " · in review" label.
 - [ ] **KP-57** (seen 2026-12-16 in CI, passed on re-run, not built) feedback.spec.ts:112 "panel is always whole on
   screen": the Feedback panel ran 26 px past a 520 px window once.
 - [ ] **KP-58** (seen 2026-12-16 on PR 775, a pictures-only change, passed on re-run; once before on PR 728, not built)
@@ -607,19 +599,11 @@ were left out.
   19, every switch, speed edits, preview on and off, 1850 px). Lead: that bar is glide's (lib/glide.ts) on `.body`,
   redrawn only when the box or its direct children resize, so a deeper width change can leave it stale. The user
   chose to watch, not fix. If it comes back, note what was done just before. Small once seen.
-- [ ] **IM-1** A faster start: load the script screen and its rare windows only when opened. The start file is 413 kB
-  zipped (1.2 MB); App.svelte loads the Editor up front, and Editor.svelte loads History (with d3-zoom, 70 kB),
-  Export, Print, Teleprompter, Tour, Wiki, Review and Planning before any is opened. The same way as AR-7e
-  (440 → 405 kB). The list and Welcome would show sooner, most of all on the work PC. Medium. Opus.
 - [ ] **IM-2** Find across every script, and a filter box on the list: type a word on the list to see which scripts
   and rows say it, or narrow the list by name. RV-12 left "every script at once" out; the list's per-script cache
   (lib/scriptlist.svelte.ts) could feed it. Medium. Mock-up first.
 - [ ] **IM-3** "Copy link to this row" in a row's menu: the link opens the script at that row (by its id, which
   survives moves), for "look here" in Teams. lib/route.ts knows only the script and `?review` today. Small to medium.
-- [ ] **IM-4** Windows and the keyboard: opening Settings, People and the like leaves Tab able to reach the page
-  behind, and closing one drops focus to the top. Window.svelte opens without `showModal()` on purpose (Feedback must
-  stay usable over a window), so: make the page behind inert except Feedback, focus the first field, and give focus
-  back to the button that opened it. Small.
 - [ ] **IM-5** Row tools too faint: the idle mic (#c4c4c4, 1.7:1 on white), the speaker dot (#b8b8b8, 2.0:1) and
   Find's and Export's greyed parts (#9a9a9a, 2.8:1) are under the 3:1 asked for controls. A floor in the token
   layer (UI-1) for anything clickable, with a rules test; can land before or inside UI-2. Small.
@@ -723,9 +707,8 @@ Settings › You; older work follows a new name; the picture is centred, and can
 Plans and Claude's picks: /mnt/project-files/overnight-1216/decisions-issues.md. Bugs from the same issues are
 KP-47 to KP-51 in Known problems.
 
-- [ ] **HI-11** Comments carried on Split Off and a closing join (issue #780, the rest; Kiva's picks and Go
-  2026-12-16 23:43Z): open comments come along to a branch split off, marked "from …"; a join that closes a branch
-  folds its other open comments into a group under Open in the branch joined into ("From closed Shorter cut · 1").
+- [ ] **CM-9** Identical comments (same person, cell, words and text) shown as one card that resolves together
+  (issue #778, after finding why they were written).
 - [ ] **TA-1** Template shot sketches (SVG) that come with the app, for quick previs (issue #246). The user,
   2026-12-16: "Not now", save the idea.
 - [?] **BD-2** A Storyboard button in the timeline's header (the user, 2026-12-16: "I would be open to a timeline

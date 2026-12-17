@@ -17,7 +17,7 @@
   import { bring } from '../lib/followrow';
   import { grow } from '../lib/slide';
   import { onDestroy, tick, untrack } from 'svelte';
-  import { threads, type Field, type Flag, type Note } from '../lib/comments';
+  import { isOpen, threads, type Field, type Flag, type Note } from '../lib/comments';
   import FoldHeads from './FoldHeads.svelte';
   import ReviewComments from './ReviewComments.svelte';
   import ReviewRow from './ReviewRow.svelte';
@@ -142,7 +142,7 @@
   }
   let block = $state(''); // the block picked on the storyboard timeline (SB-1)
   // Open comments, for marking their quotes (the list itself is ReviewComments').
-  const open = $derived(threads(notes, true, ends).filter((t) => !t.deleted && !t.resolved && !t.held));
+  const open = $derived(threads(notes, true, ends).filter((t) => !t.deleted && isOpen(t)));
   // The words open comments quote in a row's Images & files: a picture's name they quote stays shown over it.
   const filesQuoted = (row: string) => open.flatMap(({ comment: c }) => (c.row === row && c.field === 'files' && c.quote ? [c.quote] : []));
   const rowList = $derived(script.blocks.filter((b): b is Row => b.type === 'row'));

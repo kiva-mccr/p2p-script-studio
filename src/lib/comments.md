@@ -64,6 +64,10 @@ rows (AP-9) are kept here too (`flag`, `unflag`; `flags()` says which rows are f
   names none is from before and stays every branch's (`notesIn` keeps it everywhere). A `follow` about a flag brings
   it into another branch like a comment (lib/comealong.ts). `flagNotes` is the newest flag or unflag per row.
   `threads()` skips `follow` and `unfollow`: they say where a comment shows, and must never end a hold.
+- #780: a `follow` with `aside` (a closed branch's other open comments, lib/comealong.md) makes the copy `aside`, and
+  `threads()` puts the closed branch's name in `Thread.aside`. Such a thread is shown, folded (SetAside.svelte), but
+  never counted: every count of open threads goes through `isOpen` (not resolved, not on hold, not aside). A later
+  plain `follow` about it into the same branch takes the `aside` off, and an `aside` one puts it back on.
 - Two `listNotes` of one folder at once (fixed 2026-12-10, was found 2026-12-09): the faster one clears `written`
   first, so the slower one, whose listing predates the write, also takes every note `read` gained since it started
   (notes are never removed). Only names learnt meanwhile are added, so a file deleted from the folder still drops out

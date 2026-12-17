@@ -7,6 +7,9 @@ history is in git (`git log -- .claude/status.md`).
 ## Now
 - KP-59 is done (issues #846, #849): Feedback's picture of a scrolled box (the timeline's drawer scrolled down) is
   laid out as the page is, so the orange outline is round the part clicked again, not 160 px above it.
+- IM-1 is done (Kiva's go 2026-12-16 23:15Z): the script screen and its rare windows are fetched when opened; the
+  start download is 214 kB brotlied (was 497). IM-4 is done: a window keeps the keyboard (lib/behind.ts). IM-5
+  (contrast floor test) is next.
 - CM-9 is done (issue #778): the same comment written twice shows as one card that resolves together; a write
   that failed after landing counts as written, and the same comment isn't sent again while open.
 - AU-16 is done (the user's go 2026-12-16 23:58Z): a mute button on the timeline preview's bar, kept in this browser.
@@ -92,9 +95,9 @@ history is in git (`git log -- .claude/status.md`).
   `npm run imports`), LK-2 (size ceilings: sizes.test.ts, `npm run size`), LK-3 (a test floor: `npm run floor`) and
   LK-4 (eight more locked pictures: lockedlooks.spec.ts) are done.
 - AS-12b is done (the collage line's join button is one chain, open or closed, held square; the user's pick, 2026-12-14).
-- HI-10 is done (#780, the rest, Kiva's go 2026-12-16 23:43Z): "You are here" in History, Back to where I am, and the
-  top bar's own branch first with the other branch's review as a link. HI-11 (comments carried on Split Off and a
-  closing join) is next, spec /mnt/project-files/history-here/handoff.md.
+- HI-10 and HI-11 are done (#780, the rest, Kiva's go 2026-12-16 23:43Z): "You are here" in History, Back to where I
+  am, the top bar's own branch first with the other branch's review as a link; open comments come along on Split Off,
+  and a closing join folds the closed branch's other open comments under Open (`SetAside.svelte`).
 
 ## Next
 - Simpler code: SM-1, SM-2 and SM-4 are done, SM-5 was looked at and left; SM-3 and SM-6 wait to be ranked.

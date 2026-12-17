@@ -2,8 +2,8 @@
   import Notice from './Notice.svelte';
   import { opens } from '../lib/opening.svelte';
   // Export > Video (SB-3): the same plan as Resolve / Premiere (collages as one picture, no markers), made into an
-  // .mp4 here. Rows with no take are silent for their read time, or left out (then the script is laid out again
-  // without them). The video being made and the one made are the session's, so they outlive a look at another format.
+  // .mp4 here. Rows with dialogue but no take are silent for as long as on the timeline, or left out (then the script
+  // is laid out again without them; silent rows and rows given a length by hand stay, KP-38). The video being made and the one made are the session's, so they outlive a look at another format.
   import { captionOf } from '../lib/caption';
   import { RATES } from '../lib/editxml';
   import { kept } from '../lib/exportkept.svelte';
@@ -61,8 +61,8 @@
       <p class="kept help">Starts as set under View on the timeline. The subtitles are cut as Subtitles (.srt) sets them; a word is lit only where its take was heard.</p>
     </fieldset>
     <fieldset class="plain">
-      <legend>Rows with no take</legend>
-      <label><input type="radio" name="notake" checked={!how.skip} onchange={() => (how.skip = false)} /> Silent, for their read time</label>
+      <legend>Rows with dialogue but no take</legend>
+      <label><input type="radio" name="notake" checked={!how.skip} onchange={() => (how.skip = false)} /> Silent, as long as on the timeline</label>
       <label><input type="radio" name="notake" checked={how.skip} onchange={() => (how.skip = true)} /> Left out</label>
     </fieldset>
     <label><input type="checkbox" bind:checked={how.sound} /> Keep videos' own sound, under the voice</label>

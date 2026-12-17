@@ -10,8 +10,9 @@ settings are kept as `export-video`.
 
 ## Rules and pitfalls
 
-- Rows with no take are silent for their read time: then the layout is the session's own. "Left out" lays the script
-  out again here with those rows at 0 s.
+- Rows with dialogue but no take are silent for as long as on the timeline ("Silent, as long as on the timeline"):
+  then the layout is the session's own. "Left out" lays the script out again here with those rows at 0 s; silent
+  rows and rows given a length by hand stay (KP-38). It once read "for their read time", untrue for those rows.
 - Its cards list what their row still has to find (#227, `how.find`, on by default) from `missing`, the Editor's check
   of the folder, so a file is listed as missing only once that check has run.
 - Text on the picture (EX-30): Dialogue and On screen start as the timeline's View each time Export opens (the user's
