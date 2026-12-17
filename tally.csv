@@ -177,3 +177,4 @@ date,commit,pr,files,lines,functions,tokens_k,sensors,title
 2026-12-17,f4e401b,854,474,43114,7885,1014,103,"The timeline fills the window: Drawer · Full · Big preview (TL-1)"
 2026-12-17,21e5860,855,475,43133,7890,1015,103,"Timeline: the Inset line goes; the picture line's Add can reuse a file (#845, #846)"
 2026-12-17,a5c3a80,857,475,43135,7890,1015,103,"Preview words step aside on hover and follow the preview's width (PB-28, #848)"
+2026-12-17,6501d06,858,475,43150,7895,1015,103,"Drag a whole place by its name to move it between the others (AS-36, #849)"
