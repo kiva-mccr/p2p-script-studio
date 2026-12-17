@@ -29,7 +29,6 @@
   import InsetStack from './InsetStack.svelte';
   import NowBadge from './NowBadge.svelte';
   import { showingAt, type Outline } from '../lib/insetstack';
-  import InsetAdd from './InsetAdd.svelte';
   import InsetPanel from './InsetPanel.svelte';
   import type { Swapping, SwapTo, Way } from '../lib/swap';
   import { spotOnTop } from '../lib/addas';
@@ -353,8 +352,8 @@
             {/if}
           </div>
           {#if !readOnly}
-            <!-- AS-26: a slim line holding only Add; the clips themselves lie on the Pictures track. -->
-            <div class="lane inset" role="group" aria-label="Inset track"><span class="iname">Inset</span><InsetAdd what="to the inset track" onAdd={addInsets} onReuse={() => (reusing = !!root)} /></div>
+            <!-- #845 (Kiva, 2026-12-17: "Just remove it"): no slim Inset line here any more; clips on top are added from the
+                 row's picture line (Clips on top) or the open stack's corner. Reuse a file opened from that corner shows here. -->
             {#if reusing && root}<SharedFiles {root} {here} {dir} where="the clips on top" onAdd={reusedInset} onClose={() => (reusing = false)} />{/if}
           {/if}
         </div>
@@ -386,7 +385,7 @@
         <!-- The panel's place stays (Kiva's pick "Steady drawer", 2026-12-16): nothing moves when a row or a clip is picked. -->
         <p class="hint">Click a row or a clip on top to change it here.</p>
       {:else}
-        <TimelinePanel snaps={allSnaps} {block} {byId} {numbers} {dir} {root} {onUndo} {voice} {canPlay} {picture} {upright} bind:selected bind:picked={place} bind:lit {onTimeline} {onFiles} {onRemoveAfter} {onStill} {onPlayFrom} {onNotice}
+        <TimelinePanel snaps={allSnaps} {block} {byId} {numbers} {dir} {root} {here} {onUndo} {voice} {canPlay} {picture} {upright} bind:selected bind:picked={place} bind:lit {onTimeline} {onFiles} {onRemoveAfter} {onStill} {onPlayFrom} {onNotice}
           waysOf={(path) => swapsFor(block.id, { path })} onSwap={(path, to, stay) => onSwap(block.id, { path }, to, stay)} topWays={(n) => swapsFor(block.id, { top: n })} onSwapTop={(n, to) => onSwap(block.id, { top: n }, to, true)} onPickTop={(n) => insets.some((c) => c.id === block.id && c.n === n) && (insetPicked = `${block.id}/${n}`)} />
       {/if}
       </div></div>
@@ -464,8 +463,6 @@
   .lane { position: relative; height: 30px; margin-bottom: 4px; }
   .lane.blocks { height: 92px; }
   .lane.voice { height: 34px; margin-bottom: 0; }
-  .lane.inset { height: 24px; margin: 4px 0 0; display: flex; align-items: center; gap: 6px; }
-  .iname { position: sticky; left: 0; padding-left: 6px; font-size: var(--text-xs); color: var(--muted); }
   .sec, .blk, .vo { position: absolute; top: 0; bottom: 0; box-sizing: border-box; border: 1.5px solid var(--ground); }
   /* #332: a section's name and length stay pinned to the left of the view while the section is in it, and slide out
      with its end. Sticky needs the button to clip without being a scroll box: overflow: clip, never hidden. */

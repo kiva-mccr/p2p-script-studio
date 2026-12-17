@@ -736,6 +736,16 @@ KP-47 to KP-51 in Known problems.
 - [ ] **DR-2** Drawing on footage as review markup on a frame or clip (the user, 2026-12-16).
 - [ ] **DR-3** Drawings on footage added to the video as keyframed animation (the user, 2026-12-16).
 
+### From the GitHub issues of 2026-12-17 (unranked; mock-ups first)
+
+- [ ] **AS-36** Drag a whole place or sequence box in a row's picture line to reorder the places, not only the clips
+  inside them (issue #849). Waits on the user's pick of what the order means (see the Go card).
+- [ ] **PB-28** The big preview's words while arranging clips (issue #848): the On screen title and the dialogue
+  caption hide while the place boxes are out to arrange, and their size follows the preview's width, smaller than
+  today, with a floor and a ceiling.
+- [ ] **UX-19** The app's own right-click menu everywhere it has one, never the browser's (issue #847); text boxes
+  keep the browser's (spelling, paste).
+
 ## Last (the user's order: these wait until everything above is done)
 
 - [-] **CC-2** Update the script to match the video (CC-1's choice C; the user: "maybe", 2026-12-02): offer the

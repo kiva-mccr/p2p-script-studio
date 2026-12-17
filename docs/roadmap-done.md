@@ -3429,3 +3429,10 @@ mutation testing (Stryker: too slow for every pull request), ESLint for import r
   "Looking at r1 · you are in Working line", Return became Back to where I am; an official version's "from …" that
   ran into a branch's name shows on hover. Top bar: your branch first, the working line named once there are
   branches, your own state, and "r1 is in review in Shorter cut" as a link into that branch.
+
+### From the GitHub issues of 2026-12-17 (unranked; mock-ups first)
+
+- [x] **AS-34** The slim Inset line under the voice-over is gone (issue #845, the user: "Just remove it"): clips on
+  top are added from the row's picture line (Clips on top) or the open stack's Add.
+- [x] **AS-35** The timeline panel's Add offers Reuse a file… beside Choose a file… (issue #846, the user: "Doesn't
+  have a reuse???"), in the add dropdown style the user likes (PictureAdd).

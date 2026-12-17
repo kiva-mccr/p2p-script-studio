@@ -121,10 +121,13 @@ test('an inset dragged far past the end stays on the track, near the end (AS-22)
   await expect(t.getByRole('button', { name: /^Inset face\.svg/ })).toBeVisible();
 });
 
-test('Add on the inset track chooses a new file or reuses one from another script (Kiva, 2026-12-14)', async ({ page }) => {
+test('Add in the open stack chooses a new file or reuses one from another script (Kiva, 2026-12-14)', async ({ page }) => {
   await setUp(page, '#/Inset', { ...files, 'Other/script.md': '# Other\n\n## 1 <!-- id: o1 -->\nFiles:\n- assets/moon.svg\n', 'Other/assets/moon.svg': svg('#777777') });
   const t = timeline(page);
-  await t.getByRole('button', { name: 'Add to the inset track' }).click();
+  // #845 (Kiva, 2026-12-17: "Just remove it"): no slim Inset line under the voice-over any more.
+  await expect(t.getByRole('group', { name: 'Inset track' })).toHaveCount(0);
+  await opened(page, strip(page, 'face'));
+  await t.getByRole('button', { name: 'Add a clip on top' }).click();
   await expect(page.getByRole('menu', { name: 'Add' }).getByRole('menuitem')).toHaveText(['Choose a file…', 'Reuse a file…']);
   await page.getByRole('menuitem', { name: 'Reuse a file…' }).click();
   const box = page.getByRole('dialog');
@@ -133,12 +136,26 @@ test('Add on the inset track chooses a new file or reuses one from another scrip
   await script(page).toMatch(/## 1 [\s\S]*- assets\/moon\.svg \(timeline\)[\s\S]*Timeline: .*place on top: assets\/moon\.svg[\s\S]*## 2/);
   expect(await readFile(page, 'Inset/assets/moon.svg')).toContain('#777777');
   await expect(t.getByRole('button', { name: /^Inset moon\.svg/ })).toBeVisible();
-  // Choose a file… still copies a new one in.
-  await t.getByRole('button', { name: 'Add to the inset track' }).click();
+});
+
+test("a row's picture line Add chooses a file or reuses one from another script (#846)", async ({ page }) => {
+  await setUp(page, '#/Inset', { ...files, 'Other/script.md': '# Other\n\n## 1 <!-- id: o1 -->\nFiles:\n- assets/moon.svg\n', 'Other/assets/moon.svg': svg('#777777') });
+  const t = timeline(page);
+  await t.getByRole('button', { name: /^Row 2 · / }).click();
+  await t.getByRole('button', { name: 'Add a picture to row 2' }).click();
+  await expect(page.getByRole('menu', { name: 'Add' }).getByRole('menuitem')).toHaveText(['Choose a file…', 'Reuse a file…']);
+  await page.getByRole('menuitem', { name: 'Reuse a file…' }).click();
+  const box = page.getByRole('dialog', { name: 'Reuse a file' });
+  await box.getByRole('button', { name: /moon\.svg/ }).first().click();
+  await box.getByRole('button', { name: 'Add to row 2' }).click();
+  await script(page).toMatch(/## 2 [\s\S]*- assets\/sea\.svg\n- assets\/moon\.svg \(timeline\)/);
+  expect(await readFile(page, 'Inset/assets/moon.svg')).toContain('#777777');
+  // Choose a file… still copies a new one in, on the timeline only.
+  await t.getByRole('button', { name: 'Add a picture to row 2' }).click();
   const chooser = page.waitForEvent('filechooser');
   await page.getByRole('menuitem', { name: 'Choose a file…' }).click();
   await (await chooser).setFiles({ name: 'star.svg', mimeType: 'image/svg+xml', buffer: Buffer.from(svg('#ffcc00')) });
-  await script(page).toContain('then assets/star.svg');
+  await script(page).toMatch(/- assets\/moon\.svg \(timeline\)\n- assets\/star\.svg \(timeline\)/);
 });
 
 test('an inset snaps to a row start; its panel sets a delay, the wait for a run-on, and opens Edit (Kiva, 2026-12-14)', async ({ page }) => {
@@ -300,7 +317,7 @@ test('a strip given the keyboard focus opens the stack; in Review the strips ope
   await expect(stack(page)).toHaveAttribute('data-open', 'true');
   await page.getByRole('button', { name: /^Review/ }).click();
   await expect(page.getByRole('button', { name: /^Review/ })).toHaveAttribute('aria-current', /.+/);
-  await expect(t.getByRole('button', { name: 'Add to the inset track' })).toHaveCount(0);
+  await expect(t.getByRole('button', { name: /^Add a picture to row/ })).toHaveCount(0);
   const face = strip(page, 'face');
   await expect(face).toHaveAttribute('aria-label', 'Inset face.svg, 1 s in, for 4 s');
   await opened(page, face);

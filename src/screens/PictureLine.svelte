@@ -22,16 +22,16 @@
   // the end. many: the places are a collage's (named Place N), else the row's sequence. pick: the picture picked.
   // onSplit: this picture starts a place of its own (and the ones after it in its place go with it). onJoin: this
   // place's first picture joins the place before. onMove: this picture goes where that one is. onInto: this picture
-  // joins place `i`, last. onOwn: this picture gets its own place. onAdd: + Add.
+  // joins place `i`, last. onOwn: this picture gets its own place. add: the Add menu (Choose a file… or Reuse a file…, #846).
   // AS-31c: tops, the row's clips on top (in their order in the row's line), in the Clips on top box at the end.
   // onTop: this picture goes on top (`whole`: its whole place, each in its turn). onBack: clip on top `n` comes back,
   // joined to place `place` (null: a place of its own). onPickTop: clip on top `n` picked (its own panel opens).
-  let { places, out, many, picture, tops = [], pick = $bindable(''), lit = $bindable(-1), actsOf = () => [], topActs = () => [], onSplit, onJoin, onMove, onInto, onOwn, onAdd,
+  let { places, out, many, picture, tops = [], pick = $bindable(''), lit = $bindable(-1), actsOf = () => [], topActs = () => [], onSplit, onJoin, onMove, onInto, onOwn, add,
     onTop = () => {}, onBack = () => {}, onPickTop = () => {} }: {
     places: string[][]; out: string[]; many: boolean; picture: Snippet<[string]>; tops?: Top[]; pick?: string; lit?: number; actsOf?: (path: string) => Act[];
     topActs?: (n: number) => Act[];
     onSplit: (path: string) => void; onJoin: (path: string) => void; onMove: (path: string, to: string) => void; onInto: (path: string, place: number) => void;
-    onOwn: (path: string) => void; onAdd: () => void; onTop?: (path: string, whole: boolean) => void; onBack?: (n: number, place: number | null) => void;
+    onOwn: (path: string) => void; add: Snippet; onTop?: (path: string, whole: boolean) => void; onBack?: (n: number, place: number | null) => void;
     onPickTop?: (n: number) => void;
   } = $props();
   type Top = { path: string; n: number; from: number; for?: number };
@@ -143,7 +143,7 @@
       {#if order.length + tops.length > 1}
         <span data-unit class="own" class:over={over === 'own'} {@attach zone(carrier, 'own')}>Drop here: own place</span>
       {/if}
-      <button data-unit class="add" onclick={onAdd}>+ Add</button>
+      <span data-unit class="add">{@render add()}</span>
       {#if order.length || tops.length}
         <!-- AS-31c: the clips on top, one more box at the end, after a divider with the layers mark (Kiva 21:39Z). -->
         <span data-unit class="unit ontop">
@@ -213,8 +213,8 @@
     background: none; color: var(--faint); }
   .pictures :global(.chain:hover) { background: var(--tray); color: var(--ink); }
   .pictures :global(.chain.on) { color: var(--place); }
-  .own, .add { display: flex; align-items: center; min-height: 52px; padding: 0 10px; border: 1px dashed var(--line-strong); border-radius: var(--radius-l); background: none;
+  .own { display: flex; align-items: center; min-height: 52px; padding: 0 10px; border: 1px dashed var(--line-strong); border-radius: var(--radius-l); background: none;
     color: var(--muted); font-size: var(--text-s); white-space: nowrap; }
+  .add { display: flex; align-items: center; min-height: 52px; }
   .own.over { border-color: var(--accent); color: var(--accent); background: var(--accent-tint); }
-  .add { color: var(--ink-2); }
 </style>
