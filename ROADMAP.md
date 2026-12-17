@@ -723,6 +723,9 @@ Settings › You; older work follows a new name; the picture is centred, and can
 Plans and Claude's picks: /mnt/project-files/overnight-1216/decisions-issues.md. Bugs from the same issues are
 KP-47 to KP-51 in Known problems.
 
+- [ ] **HI-11** Comments carried on Split Off and a closing join (issue #780, the rest; Kiva's picks and Go
+  2026-12-16 23:43Z): open comments come along to a branch split off, marked "from …"; a join that closes a branch
+  folds its other open comments into a group under Open in the branch joined into ("From closed Shorter cut · 1").
 - [ ] **TA-1** Template shot sketches (SVG) that come with the app, for quick previs (issue #246). The user,
   2026-12-16: "Not now", save the idea.
 - [?] **BD-2** A Storyboard button in the timeline's header (the user, 2026-12-16: "I would be open to a timeline
