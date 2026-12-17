@@ -7,6 +7,9 @@ history is in git (`git log -- .claude/status.md`).
 ## Now
 - CM-9 is done (issue #778): the same comment written twice shows as one card that resolves together; a write
   that failed after landing counts as written, and the same comment isn't sent again while open.
+- BD-1 is done (Kiva's go 2026-12-16 23:43Z): Export / Share > Storyboard… prints one frame per cut in reading order,
+  read from the video's own plan (lib/storyboard.ts). BD-2 (a timeline button) is
+  saved for later.
 - CM-3 is done (the user's go 2026-12-16 23:41Z): a hand Resolve keeps how the comment's line changed. CM-10 (#787,
   the warning with earlier wordings on plain comments, spec /mnt/project-files/cm3-conflict/handoff.md) is next.
 - SM-6 is done: ticked steps live in docs/roadmap-done.md; ROADMAP.md keeps open steps and Decisions (75 kB).

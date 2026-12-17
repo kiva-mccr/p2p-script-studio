@@ -732,11 +732,6 @@ KP-47 to KP-51 in Known problems.
 
 - [ ] **TA-1** Template shot sketches (SVG) that come with the app, for quick previs (issue #246). The user,
   2026-12-16: "Not now", save the idea.
-- [ ] **BD-1** Storyboard view (the user, 2026-12-16): every row a pane in a big grid, left to right, top to bottom,
-  like an animation storyboard. The user, 2026-12-16: each cut (each clip's turn in each place) is its own frame; the
-  clip unification's "place" format (step 6) must keep per-cut detail for it (it does, AS-30e: every clip of a place
-  keeps its own start, by a word or a time). The user's picks, 2026-12-16 23:28Z: frames in reading order (left to
-  right, then the next line), not a snake; it opens only from Export / Share for now. Build queued.
 - [?] **BD-2** A Storyboard button in the timeline's header (the user, 2026-12-16: "I would be open to a timeline
   button later, save that idea"): opens the storyboard as a clickable full page; a click on a frame moves the playhead
   and scrolls Write to that row. Not planned; BD-1 opens only from Export / Share.

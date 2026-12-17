@@ -511,3 +511,5 @@ drive (SMB) rather than OneDrive: where a line says "real OneDrive", read "the r
 - Duplicate comments (CM-9, issue #778): the cause found (a write that reports a failure after the file landed, then
   a retry) is from reading the code; the real script's `.studio/comments` was never seen, and the failing close was
   only simulated. If duplicates come back, that folder (zipped) would show another cause.
+- The storyboard (BD-1) printed only in test Chromium (page.pdf and a replaced window.print): never seen in Edge's real
+  print window or saved as a PDF on Windows, nor with a long script (many video frames decoded before the window opens).
