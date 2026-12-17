@@ -40,16 +40,39 @@ test('a row\'s right-click menu lists its actions with their keys, and does what
   await page.keyboard.press('Escape');
 });
 
-test('Shift+right-click and a text box keep the browser\'s own menu', async ({ page, studio }) => {
+// UX-19 (issue #847, Kiva's pick "Never", 2026-12-17): only Shift+right-click gives the browser's menu. A text box gets
+// our Cut, Copy, Paste and Select all (its row's actions stay on the row's ⋯ and number); a place with no list gets no menu at all.
+test('Shift+right-click keeps the browser\'s menu; a text box gets our Cut, Copy, Paste; empty space gets none', async ({ page, studio }) => {
+  await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
   await studio.openExample();
   const row = page.locator('[data-row]').nth(1);
   await watch(page);
   await row.locator('.num').click({ button: 'right', modifiers: ['Shift'] });
   await took(page).toBe(false);
   await expect(menu(page)).toHaveCount(0);
+  const box = page.getByLabel('Dialogue, row 2');
+  await box.click();
+  await page.keyboard.press('End');
   await watch(page);
-  await page.getByLabel('Dialogue, row 2').click({ button: 'right' });
-  await took(page).toBe(false);
+  await box.click({ button: 'right' });
+  await took(page).toBe(true);
+  const items = await menu(page).getByRole('menuitem').allTextContents();
+  expect(items).toEqual(['PasteCtrl+V', 'Select allCtrl+A']); // nothing picked: no Cut or Copy
+  // Paste puts the clipboard's words in at the cursor, as Ctrl+V would.
+  await page.evaluate(() => navigator.clipboard.writeText(' Pasted from the menu.'));
+  await menu(page).getByRole('menuitem', { name: 'Paste' }).click();
+  await expect(box).toHaveValue(/Pasted from the menu\./);
+  // Select all, then Copy from the menu: the box's words on the clipboard.
+  await box.click({ button: 'right' });
+  await menu(page).getByRole('menuitem', { name: 'Select all' }).click();
+  await box.click({ button: 'right' });
+  await expect(menu(page).getByRole('menuitem')).toContainText(['Cut', 'Copy', 'Paste', 'Select all']);
+  await menu(page).getByRole('menuitem', { name: 'Copy' }).click();
+  await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toContain('Pasted from the menu.');
+  // Empty space: no browser menu and none of ours.
+  await watch(page);
+  await page.locator('header').click({ button: 'right', position: { x: 300, y: 5 } });
+  await took(page).toBe(true);
   await expect(menu(page)).toHaveCount(0);
   await watch(page);
   await row.locator('.num').click({ button: 'right' });
@@ -101,13 +124,14 @@ test('a timeline block\'s menu shows its row; in Review it comments on it, and t
   expect((await menu(page).getByRole('menuitem').allTextContents()).sort()).toEqual([...shown].sort());
   expect(shown).toContain('Resolve');
   await page.keyboard.press('Escape');
-  // Words selected under the pointer are left to the browser, for Copy.
+  // Words selected under the pointer get our Copy, never the browser's menu (UX-19).
   const words = card.getByText('Name the river here?');
   await words.evaluate((el) => getSelection()!.selectAllChildren(el));
   await watch(page);
   await words.click({ button: 'right' });
-  await took(page).toBe(false);
-  await expect(menu(page)).toHaveCount(0);
+  await took(page).toBe(true);
+  await expect(menu(page).getByRole('menuitem')).toHaveText(['CopyCtrl+C']);
+  await page.keyboard.press('Escape');
   await card.locator('.who').first().click({ button: 'right' });
   await menu(page).getByRole('menuitem', { name: 'Resolve' }).click();
   await expect(card.locator('.actions').getByRole('button', { name: 'Resolve' })).toHaveCount(0);
