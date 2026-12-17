@@ -238,6 +238,9 @@ Fixes with no new look (UX-3, 5, 6, 8, 9) need no board.
       "+ Line placed by hand" adds an empty line on top, its box dragged on the preview (a place set by hand moves
       there with all its clips); an empty line can be taken off. (The "+ Line placed by hand" button went on Kiva's
       ask, 2026-12-17.)
+    - [x] **AS-29d** The open lines' names stay at the timeline's left edge as it scrolls, a small tag in front of
+      the clips that a press goes through (Kiva 2026-12-17, pick B; mock-up
+      https://claude.ai/artifact/9S7uBpWW2EM9jVtj6xf1VE); the header's Add and Close stay in view too.
     - [x] **AS-29c** The Now badge moved up onto the ruler, just right of the playhead's red dot, so it is easier to
       see (Kiva 2026-12-16, same-size chips; mock-up https://claude.ai/artifact/Fq7kDD8Xn9xnSBy38rvb2i).
   - [ ] **AS-30** Clip unification steps 3 to 7 (Kiva's go 2026-12-16 16:40Z, "Do B and go"; mock-up

@@ -510,7 +510,8 @@ Status: a first working version. What it does today:
 - **Inset clips (clips on top):** clips that play in a small box over the picture (picture-in-picture), each from
   where you put it for its own length, across rows. They lie on the timeline's pictures as thin strips, along the
   top of a tile for a place high in the picture and along the bottom for one low; click a strip (or tap it) and
-  they open upward, one line for each place, named ("Top left · small", "Placed by hand"), with the playhead running
+  they open upward, one line for each place, named ("Top left · small", "Placed by hand", the name kept at the
+  timeline's left edge as it scrolls), with the playhead running
   up through them; they stay open while you work (playhead, zoom, View, the panel) and close on Esc, Close, a row's
   tile or a click outside the timeline, and nothing under the pointer moves as they open. Closed, a "Now"
   badge by the playhead picks a clip on show; pointing at a clip outlines its box on the preview. Add (on the slim Inset

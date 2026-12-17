@@ -342,10 +342,12 @@
         {@const n = order.indexOf(l.key)}
         <!-- svelte-ignore a11y_no_static_element_interactions -->
         <div class="line" class:target={(held?.kind === 'move' && moved(held) && land?.line === i) || dropping?.line === i} class:full={(held?.kind === 'move' && land?.line === i && land.start === null) || (dropping?.line === i && dropping.start === null)}
-          class:lifted={lifting?.key === l.key && Math.abs(lifting.dy) >= 4} class:chosen={pickedLine === l.key} data-line={l.key} style:top="{room + topOfLine(l.key)}px"
+          class:lifted={lifting?.key === l.key && Math.abs(lifting.dy) >= 4} class:chosen={pickedLine === l.key} data-line={l.key} title={readOnly ? undefined : 'Drag the line up or down: higher lines show in front'} style:top="{room + topOfLine(l.key)}px"
           onpointerdown={(e) => liftLine(e, l.key, i)} onpointermove={carryLine} onpointerup={dropLine} onpointercancel={() => (lifting = null)}>
+          <!-- Its name, a tag held at the timeline's left edge in front of the clips (Kiva's pick B, 2026-12-17); a press
+               goes through it to the clip or line under it. -->
           <span class="place">
-            <span class="lname" title={readOnly ? undefined : 'Drag the line up or down: higher lines show in front'}>{l.words}{#if n === stack.lines.length - 1 && stack.lines.length > 1}<small> · front</small>{/if}</span>
+            <span class="lname">{l.words}{#if n === stack.lines.length - 1 && stack.lines.length > 1}<small> · front</small>{/if}</span>
           </span>
         </div>
       {/each}
@@ -414,12 +416,14 @@
   .stack { position: relative; }
   /* The room for the open lines: a spacer that grows from nothing above the Pictures track. The drawer is anchored to
      the screen's foot, so it grows upward and the tiles hold still. */
-  .room { position: relative; overflow: hidden; }
+  /* clip, never hidden: hidden makes it a scroll box, and the line names and the header (sticky) would stick to it,
+     not to the tracks' scroll, so they scrolled away (Kiva, 2026-12-17). */
+  .room { position: relative; overflow: clip; }
   .line { position: absolute; left: 0; right: 0; height: 24px; display: flex; align-items: center; border-radius: var(--radius-m); background: var(--surface); }
   .line.target { background: var(--accent-tint); }
   .line.full { background: var(--danger-tint); }
-  .place { position: sticky; left: 0; display: inline-flex; align-items: center; gap: 1px; padding: 0 2px 0 8px; font-size: var(--text-xs); color: var(--muted); white-space: nowrap; }
-  .lname { padding: 3px 4px 3px 0; touch-action: none; user-select: none; }
+  .place { position: sticky; left: 0; z-index: 6; display: inline-flex; align-items: center; padding: 0 0 0 4px; font-size: var(--text-xs); color: var(--ink-2); font-weight: 600; white-space: nowrap; pointer-events: none; }
+  .lname { padding: 2px 6px; border-radius: var(--radius-s); background: var(--white); box-shadow: 0 0 0 1px var(--line), 0 1px 3px color-mix(in srgb, var(--ink) 12%, transparent); user-select: none; }
   .open .line { cursor: grab; }
   .lname small { color: var(--accent-dark); }
   .line { transition: top 0.18s ease; }
