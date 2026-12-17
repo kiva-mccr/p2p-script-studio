@@ -583,6 +583,30 @@ Found by a code audit (2026-12-12, PRs 666 to 697 read against their notes; noth
   review.spec.ts:156 UX-9 "what you type is kept": after Suggest a change → Comment, the Comment box read "" instead
   of "Too technical?" (line 165).
 
+
+Found by a code audit (2026-12-17, PRs 792 to 859 read against their notes; nothing here was run in a browser; none
+loses or corrupts a script. A seventh, screens fetched when opened leaving the app stuck if the fetch failed, was
+fixed in the audit's PR):
+
+- [ ] **KP-60** (medium) A new comment can vanish: CM-9's "same comment again" check (lib/notes.svelte.ts ~63)
+  compares with an open card's words as first written and with no time limit, so writing "Too long" again on the
+  same words, hours later or after the first card was edited, clears the box as if saved but adds no card. Fix:
+  compare within TWIN_GAP (10 minutes, as threads() does) and with the card's words now.
+- [ ] **KP-61** (medium, edge case) Use as → "A clip on top" on a collage row wholly covered by a run-on clip
+  (lib/swap.ts ~84-93): nothing goes on top but the picture still leaves the collage's places, so the collage turns
+  into a sequence with no message. Fix: take out only what was moved, or refuse with a message.
+- [ ] **KP-62** (medium) "Pick from before" under a suggestion (SuggestPast.svelte ~36) reads History once and keeps
+  it: if the suggestion box switches to another draft without closing, the list offers the first draft's wordings.
+  Fix: `{#key}` on the draft's id in ReviewComments.svelte. How a user reaches the switch is unchecked.
+- [ ] **KP-63** (medium) After a window opened from the right-click menu closes, the focus goes to the first open
+  thing on the page (lib/behind.ts ~13, `[aria-expanded="true"]`), often the timeline's bar, so Enter then folds
+  the drawer. Fix: only take the menu's own button.
+- [ ] **KP-64** (low) Full and Big preview can fold (Timeline.svelte ~87-105): a drawer opened by scrolling past the
+  bottom stays "opened by scrolling", so ArrowUp, PageUp or Home folds it while Full hides Fold; only Esc or ` gets
+  out. Fix: clear that when Full or Big preview is picked.
+- [ ] **KP-65** (low) Closing the storyboard while a frame's picture is still being made keeps that picture in memory
+  (Storyboard.svelte ~36-40, the blob URL is made after the check). Fix: check again after the wait and free it.
+
 ### Improvement ideas (overnight survey, 2026-12-12; the user: "check for any opportunities to better the UX/UI, functionality, speed"; unranked, nothing built)
 
 Read in the code only, nothing run in a browser. Already rejected ideas (AP-44's Duplicate row, keys to switch screens)

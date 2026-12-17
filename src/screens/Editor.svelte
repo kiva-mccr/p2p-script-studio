@@ -75,6 +75,7 @@
   import { closedTab, QUICK, turnsOn } from '../lib/turns';
   import { publishedOn, readVideo, saveVideo, type Video } from '../lib/published';
   import { spell } from '../lib/spell.svelte';
+  import { lazy } from '../lib/lazy';
 
   // review: opened from a shared link, so it starts on the Review tab (RV-10). tour: in the example only, the guided
   // tour (AP-34), a count that goes up when Take the tour is clicked.
@@ -360,14 +361,26 @@
     if (ask === asked) (mode = 'history'), (going = '');
   }
 
-  // From History (RV-6): a still-open comment, in Review.
-  // Review is its own file (IM-1), fetched once: Open in Review waits for it, then for its block to draw, before
-  // looking for the card.
-  let reviewFile: Promise<typeof import('./Review.svelte')> | undefined;
-  const reviewScreen = () => (reviewFile ??= import('./Review.svelte'));
+  // The rarer screens and windows are their own files (IM-1), fetched when first opened (lib/lazy.ts). One that
+  // can't be fetched closes what was opening and says so; opening it again tries again.
+  const UNFETCHED = "That part of the app couldn't be fetched. Check the connection, then try again.";
+  const unfetched = (close = () => {}) => () => (close(), (notice = UNFETCHED));
+  const reviewScreen = lazy(() => import('./Review.svelte'), unfetched());
+  const historyScreen = lazy(() => import('./History.svelte'), unfetched());
+  const exportScreen = lazy(() => import('./Export.svelte'), unfetched(() => (exporting = null)));
+  const printScreen = lazy(() => import('./Print.svelte'), unfetched(() => (printing = null)));
+  const boardScreen = lazy(() => import('./Storyboard.svelte'), unfetched(() => (boarding = null)));
+  const promptScreen = lazy(() => import('./Teleprompter.svelte'), unfetched(() => (prompting = false)));
+  const creditsScreen = lazy(() => import('./Credits.svelte'), unfetched(() => (crediting = false)));
+  const tourScreen = lazy(() => import('./Tour.svelte'), unfetched());
+  const wikiScreen = lazy(() => import('./Wiki.svelte'), unfetched());
+  const pluginsScreen = lazy(() => import('./Plugins.svelte'), unfetched(() => (plugs.managing = false)));
 
+  // From History (RV-6): a still-open comment, in Review. Open in Review waits for Review's file, then for its block
+  // to draw, before looking for the card.
   async function openComment(id: string) {
-    await Promise.all([reviewScreen(), showReview()]);
+    const [got] = await Promise.allSettled([reviewScreen(), showReview()]);
+    if (got.status === 'rejected') return;
     await tick();
     await tick();
     showLoose(id);
@@ -871,21 +884,21 @@
 <svelte:document onfocusin={(e) => { const at = (e.target as HTMLElement).closest?.<HTMLElement>('[data-block]'); if (at) cursorBlock = Number(at.dataset.block); }} onvisibilitychange={() => (document.hidden ? status === 'waiting' && save() : session.shown())} />
 
 {#if prompting && script}
-  {#await import('./Teleprompter.svelte') then { default: Teleprompter }}<Teleprompter {script} from={promptFrom} onClose={() => (prompting = false)} />{/await}
+  {#await promptScreen() then { default: Teleprompter }}<Teleprompter {script} from={promptFrom} onClose={() => (prompting = false)} />{:catch}{/await}
 {/if}
 
 {#if crediting && script}
-  {#await import('./Credits.svelte') then { default: Credits }}<Credits root={folder} bind:script={() => script!, (s) => (file.script = s)} me={name} onChange={changed} onClose={() => (crediting = false)} />{/await}
+  {#await creditsScreen() then { default: Credits }}<Credits root={folder} bind:script={() => script!, (s) => (file.script = s)} me={name} onChange={changed} onClose={() => (crediting = false)} />{:catch}{/await}
 {/if}
 <!-- Save as a lesson (WL-1): asked for by a comment card in Write or Review. -->
 {#if asking.kit}<LessonSave kit={asking.kit} onClose={() => (asking.kit = null)} />{/if}
 
 {#if printing && script && dir}
-  {#await import('./Print.svelte') then { default: Print }}<Print {script} {dir} title={title ?? ''} version={printing.version} column={printing.column} lines={printing.lines} scale={printing.scale / 100} hidden={printing.hidden} landscape={printing.landscape} credits={printing.credits ? shownCredits(script.front) : []} citeMarks={printing.citeMarks} citeSources={printing.citeSources} onReady={() => window.print()} />{/await}
+  {#await printScreen() then { default: Print }}<Print {script} {dir} title={title ?? ''} version={printing.version} column={printing.column} lines={printing.lines} scale={printing.scale / 100} hidden={printing.hidden} landscape={printing.landscape} credits={printing.credits ? shownCredits(script.front) : []} citeMarks={printing.citeMarks} citeSources={printing.citeSources} onReady={() => window.print()} />{:catch}{/await}
 {/if}
 
 {#if boarding && dir}
-  {#await import('./Storyboard.svelte') then { default: Storyboard }}<Storyboard frames={boarding.frames} {dir} title={title ?? ''} version={boarding.version} show={boarding.show} per={boarding.per} onReady={() => window.print()} />{/await}
+  {#await boardScreen() then { default: Storyboard }}<Storyboard frames={boarding.frames} {dir} title={title ?? ''} version={boarding.version} show={boarding.show} per={boarding.per} onReady={() => window.print()} />{:catch}{/await}
 {/if}
 
 {#if player.started && !player.following && playing.away && playing.number}
@@ -895,8 +908,8 @@
 <Toasts undoShown={undo.shown} onUndo={undoNow} bind:notice />
 
 {#if exporting && script && dir}
-  {#await import('./Export.svelte') then { default: Export }}<Export {script} {dir} folder={folder.name} title={title ?? ''} version={exporting.version} start={exporting.to} missing={lostFiles} published={locked} branch={file.branch} elsewhere={outThere ? outName : ''}
-    onPrint={print} onStoryboard={printBoard} onBack={() => (exporting = null)} onPublish={(link) => file.publishVideo(link)} onUnpublish={() => file.unpublishVideo()} />{/await}
+  {#await exportScreen() then { default: Export }}<Export {script} {dir} folder={folder.name} title={title ?? ''} version={exporting.version} start={exporting.to} missing={lostFiles} published={locked} branch={file.branch} elsewhere={outThere ? outName : ''}
+    onPrint={print} onStoryboard={printBoard} onBack={() => (exporting = null)} onPublish={(link) => file.publishVideo(link)} onUnpublish={() => file.unpublishVideo()} />{:catch}{/await}
 {:else}
 {#snippet backMenu(close: () => void)}
   {#if dir}
@@ -927,12 +940,12 @@
   {:else if script && dir && mode === 'review'}
     {#if elsewhere}<ReviewElsewhere out={elsewhere} here={branchNamed} onGo={reviewThere} />{/if}
     {#if showVisit && marks}{@render visitBar(marks)}{/if}
-    {#await reviewScreen() then { default: Review }}<Review {dir} root={folder} title={title ?? ''} {script} {notes} notesRead={noted.read} ends={noted.ends} {flagged} me={name} {sent} {sentAt} {reviewedAt} visit={reviewedAt ? null : marks} {voice} {player} {canPlay} onPlayFrom={play} onNotice={(m) => (notice = m)} onAdd={noted.add} onApply={apply} onCaption={setCaption} past={() => listVersions(dir!).then((v) => ofBranch(v, file.branch))} />{/await}
+    {#await reviewScreen() then { default: Review }}<Review {dir} root={folder} title={title ?? ''} {script} {notes} notesRead={noted.read} ends={noted.ends} {flagged} me={name} {sent} {sentAt} {reviewedAt} visit={reviewedAt ? null : marks} {voice} {player} {canPlay} onPlayFrom={play} onNotice={(m) => (notice = m)} onAdd={noted.add} onApply={apply} onCaption={setCaption} past={() => listVersions(dir!).then((v) => ofBranch(v, file.branch))} />{:catch}{/await}
   {:else if script && dir && mode === 'assets'}
     <Assets bind:script={() => script!, (s) => (file.script = s)} {dir} root={folder} folderName={path[0]} missing={lostFiles} onFiles={checkFiles} checked={filesChecked} onJump={jump} onNotice={(m) => (notice = m)} onChange={changed} onApart={() => file.apart()} onUndo={offer} />
   {:else if script && dir && mode === 'history'}
     {#key historyAt}
-      {#await import('./History.svelte') then { default: History }}<History {dir} {notes} branch={file.branch} onGo={goInto} onSplit={splitFrom} onRename={renameLine} onRestore={restore} onJoin={join} onPublish={(official) => file.publish(official)} onOpen={openComment} onDelete={deleteVersion} me={name} quick={turnsOn(tour !== undefined)} />{/await}
+      {#await historyScreen() then { default: History }}<History {dir} {notes} branch={file.branch} onGo={goInto} onSplit={splitFrom} onRename={renameLine} onRestore={restore} onJoin={join} onPublish={(official) => file.publish(official)} onOpen={openComment} onDelete={deleteVersion} me={name} quick={turnsOn(tour !== undefined)} />{:catch}{/await}
     {/key}
   {:else if script && dir}
     {#if locked}
@@ -970,10 +983,10 @@
 {#if script && dir && !clash && (mode === 'write' || (mode === 'review' && !locked))}
   <Planning {dir} {locked} looks={session.looks} docks={side} count={noted.read ? noted.open.length : null} comments={mode === 'write' ? comments : undefined} wiki={mode === 'write' ? wikiPanel : undefined} plugins={mode === 'write' && plugs.tabs.length ? pluginsPanel : undefined} />
 {/if}
-{#if tour !== undefined && script && dir && !clash && !printing && !exporting}{#await import('./Tour.svelte') then { default: Tour }}<Tour tab={mode} again={tour} onTab={switchMode} />{/await}{/if}
-{#snippet wikiPanel()}{#await import('./Wiki.svelte') then { default: Wiki }}<Wiki root={folder} me={name} />{/await}{/snippet}
+{#if tour !== undefined && script && dir && !clash && !printing && !exporting}{#await tourScreen() then { default: Tour }}<Tour tab={mode} again={tour} onTab={switchMode} />{:catch}{/await}{/if}
+{#snippet wikiPanel()}{#await wikiScreen() then { default: Wiki }}<Wiki root={folder} me={name} />{:catch}{/await}{/snippet}
 {#snippet pluginsPanel()}<PluginTab plugged={plugs} />{/snippet}
-{#if plugs.managing}{#await import('./Plugins.svelte') then { default: Plugins }}<Plugins plugged={plugs} onOpen={openPlugin} onClose={() => (plugs.managing = false)} />{/await}{/if}
+{#if plugs.managing}{#await pluginsScreen() then { default: Plugins }}<Plugins plugged={plugs} onOpen={openPlugin} onClose={() => (plugs.managing = false)} />{:catch}{/await}{/if}
 {#if plugs.win}<PluginWindow plugged={plugs} />{/if}
 {#snippet comments()}
   {#if script && dir}

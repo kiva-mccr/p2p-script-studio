@@ -23,6 +23,14 @@ describe('standing rules', () => {
     expect(settings.enabledPlugins).toMatchObject({ 'pixijs-skills@pixijs-skills': true, 'svelte@svelte': true });
   });
 
+  it("the script screen's rarer windows are fetched through lib/lazy.ts, each with a {:catch} (IM-1, 2026-12-17 audit)", () => {
+    const editor = text.get('src/screens/Editor.svelte')!;
+    expect(editor).not.toMatch(/\{#await import\(/);
+    const waits = editor.match(/\{#await \w+Screen\(\)[\s\S]*?\{\/await\}/g) ?? [];
+    expect(waits.length).toBeGreaterThan(5);
+    for (const w of waits) expect(w).toContain('{:catch}');
+  });
+
   it('every code file has a note beside it (name.md), or is named in the heading of one', () => {
     const headings = all.filter((f) => f.endsWith('.md')).map((f) => readFileSync(f, 'utf8').split('\n', 1)[0]);
     const missing = code.filter((f) => {
