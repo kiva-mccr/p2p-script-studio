@@ -167,3 +167,4 @@ date,commit,pr,files,lines,functions,tokens_k,sensors,title
 2026-12-17,cc599d8,837,469,42829,7787,1002,103,"Mute button on the timeline preview's bar (AU-16)"
 2026-12-17,c293646,842,469,42845,7790,1002,103,"Stop stops the mic first; Undo of quick takes keeps each one (KP-45, KP-46)"
 2026-12-17,19473f4,840,469,42896,7811,1004,103,"Same comment written twice shows as one card that resolves together (CM-9, #778)"
+2026-12-17,82d27bd,838,470,42949,7829,1007,103,"History says where you are; your branch first in the top bar (HI-10, #780)"
