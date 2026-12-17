@@ -604,10 +604,6 @@ were left out.
   (lib/scriptlist.svelte.ts) could feed it. Medium. Mock-up first.
 - [ ] **IM-3** "Copy link to this row" in a row's menu: the link opens the script at that row (by its id, which
   survives moves), for "look here" in Teams. lib/route.ts knows only the script and `?review` today. Small to medium.
-- [ ] **IM-4** Windows and the keyboard: opening Settings, People and the like leaves Tab able to reach the page
-  behind, and closing one drops focus to the top. Window.svelte opens without `showModal()` on purpose (Feedback must
-  stay usable over a window), so: make the page behind inert except Feedback, focus the first field, and give focus
-  back to the button that opened it. Small.
 - [ ] **IM-5** Row tools too faint: the idle mic (#c4c4c4, 1.7:1 on white), the speaker dot (#b8b8b8, 2.0:1) and
   Find's and Export's greyed parts (#9a9a9a, 2.8:1) are under the 3:1 asked for controls. A floor in the token
   layer (UI-1) for anything clickable, with a rules test; can land before or inside UI-2. Small.

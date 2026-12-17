@@ -3413,6 +3413,13 @@ mutation testing (Stryker: too slow for every pull request), ESLint for import r
   Built (Kiva's go 2026-12-16 23:15Z): App fetches the Editor when a script opens, and the Editor fetches History,
   Export, Print, Storyboard, Teleprompter, Credits, Review, Tour, Wiki and Plugins when shown; the list's wiki window
   too. Start download 497 → 214 kB brotlied; `.size-limit.json`'s ceiling 510 → 260 kB. No library (Vite's `import()`).
+- [x] **IM-4** Windows and the keyboard: opening Settings, People and the like leaves Tab able to reach the page
+  behind, and closing one drops focus to the top. Window.svelte opens without `showModal()` on purpose (Feedback must
+  stay usable over a window), so: make the page behind inert except Feedback, focus the first field, and give focus
+  back to the button that opened it. Small.
+  Built (Kiva's go 2026-12-16 23:15Z): lib/behind.ts makes the page behind inert (Feedback and the ⋯ button stay
+  live), focuses the window (its box, not its first field, which took Edit clip's keys), and gives the focus back to
+  the opener or the menu's button. No library: the browser's own `inert`.
 
 ## Last (the user's order: these wait until everything above is done)
 
