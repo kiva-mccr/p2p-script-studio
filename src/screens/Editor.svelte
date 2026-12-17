@@ -39,7 +39,7 @@
   import Conflict from './Conflict.svelte';
   import Credits from './Credits.svelte';
   import { shownCredits } from '../lib/people';
-  import Export, { type Format, type PrintChoices } from './Export.svelte';
+  import Export, { type Board, type Format, type PrintChoices } from './Export.svelte';
   import Header, { type Loose } from './Header.svelte';
   import History from './History.svelte';
   import Planning from './Planning.svelte';
@@ -54,6 +54,7 @@
   import Wiki from './Wiki.svelte';
   import { wikiNav } from '../lib/wikinav.svelte';
   import Print from './Print.svelte';
+  import Storyboard from './Storyboard.svelte';
   import Teleprompter from './Teleprompter.svelte';
   import Review from './Review.svelte';
   import ReviewElsewhere from './ReviewElsewhere.svelte';
@@ -121,6 +122,7 @@
   // The last delete (and other undoable steps, UX-1), offered 5 seconds (or until you carry on) so it can be undone.
   $effect(() => undo.listen());
   let printing = $state<(PrintChoices & { version: string }) | null>(null); // the print version, while printing (EX-1)
+  let boarding = $state<(Board & { version: string }) | null>(null); // the storyboard, while printing (BD-1)
   let exporting = $state<{ to: Format; version: string } | null>(null); // the export screen (EX-9), in place of the script
   // A branch deleted while it was open (HI-9): this opening is on the line it came from, on History, with Undo.
   const removed = removedLeft();
@@ -257,7 +259,7 @@
   });
   // The script's sound (lib/playing.svelte.ts): its takes, the one player, the top bar's length and "Back to row N".
   const playing = new Playing({ get script() { return script; }, get dir() { return dir; }, get tab() { return mode; }, get clash() { return !!clash; },
-    get busy() { return prompting || crediting || !!exporting || !!printing; } });
+    get busy() { return prompting || crediting || !!exporting || !!printing || !!boarding; } });
   const { voice, player, play } = playing;
   voice.onLate = () => (notice = 'The take that was kept on this page is saved in the script’s folder now.');
   // PB-27: the browser paused the take itself (headphones or speakers disconnected): the script paused with it, and
@@ -811,6 +813,12 @@
     printing = { ...choices, version: await file.version() };
   }
 
+  // The storyboard (BD-1): printed as Print is, from the frames the export screen worked out.
+  async function printBoard(board: Board) {
+    if (!script || !dir || boarding) return;
+    boarding = { ...board, version: await file.version() };
+  }
+
   // Export (EX-9): saves what is waiting, then opens the export screen on that format, in place of the script.
   async function openExport(to: Format) {
     if (!script) return;
@@ -849,7 +857,7 @@
 
 </script>
 
-<svelte:window onscroll={() => (places.note(mode, scrollY), player.started && !player.following && playing.look())} onbeforeunload={(e) => session.unload(e)} onafterprint={() => (printing = null)} />
+<svelte:window onscroll={() => (places.note(mode, scrollY), player.started && !player.following && playing.look())} onbeforeunload={(e) => session.unload(e)} onafterprint={() => ((printing = null), (boarding = null))} />
 <svelte:document onfocusin={(e) => { const at = (e.target as HTMLElement).closest?.<HTMLElement>('[data-block]'); if (at) cursorBlock = Number(at.dataset.block); }} onvisibilitychange={() => (document.hidden ? status === 'waiting' && save() : session.shown())} />
 
 {#if prompting && script}
@@ -866,6 +874,10 @@
   <Print {script} {dir} title={title ?? ''} version={printing.version} column={printing.column} lines={printing.lines} scale={printing.scale / 100} hidden={printing.hidden} landscape={printing.landscape} credits={printing.credits ? shownCredits(script.front) : []} citeMarks={printing.citeMarks} citeSources={printing.citeSources} onReady={() => window.print()} />
 {/if}
 
+{#if boarding && dir}
+  <Storyboard frames={boarding.frames} {dir} title={title ?? ''} version={boarding.version} show={boarding.show} per={boarding.per} onReady={() => window.print()} />
+{/if}
+
 {#if player.started && !player.following && playing.away && playing.number}
   <!-- Under the top bar, clear of the timeline drawer and the messages at the bottom (UX-12, board 74). -->
   <button class="back-to-row" onclick={playing.back}><Icon of={playing.away === 'up' ? IcArrowUp : IcArrowDown} /> Back to row {playing.number}</button>
@@ -874,7 +886,7 @@
 
 {#if exporting && script && dir}
   <Export {script} {dir} folder={folder.name} title={title ?? ''} version={exporting.version} start={exporting.to} missing={lostFiles} published={locked} branch={file.branch} elsewhere={outThere ? outName : ''}
-    onPrint={print} onBack={() => (exporting = null)} onPublish={(link) => file.publishVideo(link)} onUnpublish={() => file.unpublishVideo()} />
+    onPrint={print} onStoryboard={printBoard} onBack={() => (exporting = null)} onPublish={(link) => file.publishVideo(link)} onUnpublish={() => file.unpublishVideo()} />
 {:else}
 {#snippet backMenu(close: () => void)}
   {#if dir}

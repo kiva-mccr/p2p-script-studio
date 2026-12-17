@@ -508,3 +508,5 @@ drive (SMB) rather than OneDrive: where a line says "real OneDrive", read "the r
 - Use as (AS-31a): the right-click on a box on the big preview was only checked in code, not by a test or by hand; the swap was seen only in test Chromium on Linux, never on the work PC.
 - Several files at once (AS-32): seen only in test Chromium on Linux; the Windows file picker with several files picked
   and Reuse a file on the real shared drive not tried.
+- The storyboard (BD-1) printed only in test Chromium (page.pdf and a replaced window.print): never seen in Edge's real
+  print window or saved as a PDF on Windows, nor with a long script (many video frames decoded before the window opens).

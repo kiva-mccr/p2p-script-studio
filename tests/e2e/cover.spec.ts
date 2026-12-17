@@ -185,7 +185,7 @@ test('Cover hides the script and names on every screen, and none of the app\'s o
   await page.getByRole('button', { name: /^Assets/ }).click();
   await check(page, 'Assets');
 
-  for (const [what, item] of [['Print', 'Print…'], ['Fountain', 'Fountain (.fountain)'], ['Final Draft', 'Final Draft (.fdx)'],
+  for (const [what, item] of [['Print', 'Print…'], ['Storyboard', 'Storyboard…'], ['Fountain', 'Fountain (.fountain)'], ['Final Draft', 'Final Draft (.fdx)'],
     ['Voice-over', 'Voice-over (.mp3, .wav)'], ['Resolve / Premiere', 'Resolve / Premiere (.zip)'], ['Video', 'Video (.mp4)']]) {
     await page.getByRole('button', { name: 'Export / Share' }).click();
     await page.getByRole('button', { name: item }).click();
