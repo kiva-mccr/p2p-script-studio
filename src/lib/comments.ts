@@ -65,6 +65,7 @@ export type Thread = {
   held?: { who: string; when: string }; back?: string;
   gone?: Note; // resolved by a save that deleted its row or replaced its words (RV-24): that resolve
   done?: string; // when it was resolved, accepted or rejected (Resolved is sorted by it, newest first, RV-25)
+  twins?: string[]; // the same comment written again (CM-9, #778): their ids, shown as this one card
   after?: string; // its row was deleted: the row that was before it ('' for the first), kept after a reopen (RV-24)
 };
 export type Flag = { row: string; text: string; who: string; when: string };
@@ -153,7 +154,11 @@ export async function addNote(
   const note: Note = { v: 1, id: randomId(), ...entry, when };
   if (attach.length) note.files = [...(entry.files ?? []), ...(await saveFiles(dir, note.id, attach))];
   const name = fileName(note);
-  await shelved.write(dir, name, note);
+  // A write that says it failed may still have landed (a far shared drive can fail the close after the file is
+  // there): then it is written, not an error, or the person tries again and the same comment is there twice (CM-9).
+  await shelved.write(dir, name, note).catch(async (e) => {
+    if ((await shelved.read(dir, name).catch(() => null))?.id !== note.id) throw e;
+  });
   writtenIn(dir).set(name, note);
   read.get(dir)?.set(name, note);
   void kept.keep([[nameKey(dir, name), note]]);
@@ -166,10 +171,12 @@ export async function addNote(
 // left out, unless `withDeleted` (Review keeps them for Undo, marked `deleted`). `ends` are the times of sends for
 // review and official versions (`holdEnds`): a hold made before one of them is over (RV-19).
 export function threads(notes: Note[], withDeleted = false, ends: string[] = []): Thread[] {
+  const seen = new Set<string>(); // one card per id, even if a drive shows a note's file twice (CM-9)
   const list: Thread[] = notes
-    .filter((n) => n.kind === 'comment' || n.kind === 'suggestion')
+    .filter((n) => (n.kind === 'comment' || n.kind === 'suggestion') && !seen.has(n.id) && !!seen.add(n.id))
     .map((comment) => ({ comment: { ...comment }, replies: [], resolved: false }));
   const byId = new Map(list.map((t) => [t.comment.id, t]));
+  const moved = new Map(list.map((t) => [t.comment.id, t.comment.when])); // when it last changed state (CM-9)
   const own = new Map<string, Note>(list.map((t) => [t.comment.id, t.comment])); // comments, suggestions and replies
   for (const note of byTime(notes)) {
     if (note.kind === 'follow' || note.kind === 'unfollow') continue; // where it shows, not what happened to it
@@ -193,6 +200,7 @@ export function threads(notes: Note[], withDeleted = false, ends: string[] = [])
       continue;
     }
     thread.held = thread.back = thread.gone = undefined; // whatever happens to it next ends a hold
+    moved.set(thread.comment.id, note.when);
     if (note.kind === 'hold') thread.held = { who: note.who, when: note.when };
     else if (note.kind === 'reopen') (thread.resolved = false), (thread.decision = undefined), (thread.by = thread.done = undefined);
     else if (note.kind === 'resolve') {
@@ -211,7 +219,45 @@ export function threads(notes: Note[], withDeleted = false, ends: string[] = [])
     t.deleted = !!t.comment.deleted;
     if (!withDeleted) t.replies = t.replies.filter((r) => !r.deleted);
   }
-  return (withDeleted ? list : list.filter((t) => !t.deleted)).reverse();
+  const shown = twinsTogether(list, moved, new Map(notes.map((n) => [n.id, n])));
+  return (withDeleted ? shown : shown.filter((t) => !t.deleted)).reverse();
+}
+
+/** What makes two comments the same one written twice (CM-9, #778): same kind, person, branch, cell, words, text,
+ * new words and file names, as first written (`n` is the note from the file, before any edit). */
+export function sameKey(n: Pick<Note, 'kind' | 'who' | 'branch' | 'row' | 'field' | 'quote' | 'on' | 'text' | 'replace' | 'files'>): string {
+  return JSON.stringify([n.kind, n.who, n.branch ?? '', n.row ?? '', n.field ?? 'dialogue', n.quote ?? '', n.on ?? '', (n.text ?? '').trim(),
+    n.replace ?? '', (n.files ?? []).map((f) => f.name)]);
+}
+
+// The same comment written more than once (CM-9, #778: a retry, or a draft sent again) shows as one card: the twin
+// whose state changed last (a resolve, reopen, decision or hold, or else its writing) leads, so resolving it resolves
+// them all, and the ones resolved one by one before stay resolved. A deleted twin leads only if all are. Replies of
+// every twin are gathered under it, oldest first. Nothing is written: the files stay as they are.
+function twinsTogether(list: Thread[], moved: Map<string, string>, written: Map<string, Note>): Thread[] {
+  const groups = new Map<string, Thread[]>();
+  for (const t of list) {
+    const key = sameKey(written.get(t.comment.id) ?? t.comment);
+    groups.set(key, [...(groups.get(key) ?? []), t]);
+  }
+  if (groups.size === list.length) return list;
+  const lead = new Map<Thread, Thread[]>();
+  for (const group of groups.values()) {
+    if (group.length < 2) continue;
+    const at = (t: Thread) => moved.get(t.comment.id) ?? t.comment.when;
+    const best = group.reduce((a, b) => (a.deleted !== b.deleted ? (a.deleted ? b : a) : at(b) >= at(a) ? b : a));
+    lead.set(best, group);
+  }
+  const out: Thread[] = [];
+  for (const t of list) {
+    const group = lead.get(t);
+    if (group) {
+      t.twins = group.filter((g) => g !== t).map((g) => g.comment.id);
+      t.replies = group.flatMap((g) => g.replies).sort((a, b) => (a.when < b.when ? -1 : a.when > b.when ? 1 : 0));
+      out.push(t);
+    } else if (groups.get(sameKey(written.get(t.comment.id) ?? t.comment))!.length < 2) out.push(t);
+  }
+  return out;
 }
 
 /** The notes a branch shows (HI-4d), oldest first as given: its own comments and suggestions (a note with no

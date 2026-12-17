@@ -66,3 +66,10 @@ rows (AP-9) are kept here too (`flag`, `unflag`; `flags()` says which rows are f
   (`checkreads.test.ts`). Test: `addnote.test.ts`, "the listNotes race".
 - `listNotes` gives each note under the name its writer has now (ME-1, lib/renamed.md); the caches keep it as
   written. An edit under a new name still counts as its author's.
+- The same comment written twice (CM-9, issue #778): `threads()` shows comments with the same `sameKey` (kind,
+  person, branch, cell, words, text as first written, new words, file names) as one card, `twins` naming the others.
+  The twin whose state changed last (resolve, reopen, decision, hold, or else its writing) leads, so a resolve of
+  the card is one file and old ones resolved one by one stay resolved; a comment written again after a resolve is
+  open. A note's id shows once even if a drive lists its file twice. Nothing is deleted or rewritten.
+- `addNote`: a write that throws but whose file reads back whole counts as written (a far drive can fail the close
+  after the file is there); else the person tried again and the comment was there twice (CM-9).

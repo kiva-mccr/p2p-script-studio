@@ -140,6 +140,25 @@ test('in Write the writer accepts a suggestion, resolves with Undo and replies w
   expect(files.find((f) => f.about === 'ana00001' && f.kind === 'resolve')).toMatchObject({ who: 'Sam', why: 'replaced', was: 'sunlit leaf', now: 'real leaf' });
 });
 
+test('the same comment written three times is one card, and one Resolve clears it (CM-9, #778)', async ({ page }) => {
+  const twin = (n: number) => note({ id: `twin000${n}`, kind: 'comment', who: 'Bill', when: `2026-11-10T09:0${n}:00Z`, row: id(4), field: 'dialogue', quote: '', text: 'Say where the oxygen goes too.' });
+  await open(page, [twin(1), twin(2), twin(3), BEN]);
+  await expect(page.getByRole('button', { name: 'Open comments, 2 open' })).toBeVisible();
+  await page.getByRole('button', { name: 'Open comments, 2 open' }).click();
+  const panel = page.getByRole('complementary', { name: 'Comments' });
+  const bill = panel.getByRole('article', { name: 'Comment by Bill' });
+  await expect(bill).toHaveCount(1);
+  await bill.getByRole('button', { name: 'Resolve' }).click();
+  await expect(bill).toContainText('Resolved.');
+  await expect(panel.getByRole('button', { name: 'Comments · 1' })).toBeVisible();
+  // One resolve is written; the three files stay as they were.
+  const files = await readJsonFiles(page, COMMENTS);
+  expect(files.map((f) => f.kind).sort()).toEqual(['comment', 'comment', 'comment', 'comment', 'resolve']);
+  await page.reload();
+  await expect(panel.getByRole('button', { name: 'Comments · 1' })).toBeVisible();
+  await expect(bill).toHaveCount(0);
+});
+
 test('deleting a row resolves its comments, keeping its words and its place; Undo reopens them (RV-24, RV-25)', async ({ page }) => {
   // Ana's suggestion on row 3 and Lee's comment on row 5 were resolved before.
   const LEE = note({ id: 'lee00001', kind: 'comment', who: 'Lee', when: '2026-11-10T09:03:00Z', row: id(5), field: 'dialogue', quote: '', text: 'Nice ending.' });

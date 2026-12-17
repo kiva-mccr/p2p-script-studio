@@ -731,8 +731,6 @@ Plans and Claude's picks: /mnt/project-files/overnight-1216/decisions-issues.md.
 KP-47 to KP-51 in Known problems.
 
 - [ ] **CM-3** A plain comment's resolve records what changed on its line (issue #781), shown as "old → new".
-- [ ] **CM-9** Identical comments (same person, cell, words and text) shown as one card that resolves together
-  (issue #778, after finding why they were written).
 - [ ] **TA-1** Template shot sketches (SVG) that come with the app, for quick previs (issue #246). The user,
   2026-12-16: "Not now", save the idea.
 - [ ] **BD-1** Storyboard view (the user, 2026-12-16): every row a pane in a big grid, left to right, top to bottom,
