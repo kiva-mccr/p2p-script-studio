@@ -53,7 +53,9 @@ bottom (`Toasts.svelte`).
 - HI-12, an older save looked at (`viewing`, the History ring dropped on it, `moveTo`): `script` is that save parsed,
   read-only through `frozen` (`lock.on`, the guards, Header's `locked`), and every `bind:script` setter is
   `keepScript`, which never writes it over `file.script`. Restore and Join clear it first: they work on the line
-  worked in. The bar is `OlderSave.svelte`. A drop on another line's newest save goes in through `goInto` and
+  worked in. Comments and flags are refused on it (`noteHere`, `flag`): they would land on the line worked in,
+  whose rows may differ. Print, Export and Copy for Teams name it by its own official name, if any (`versionNow`).
+  `arriveOnHistory` is set inside `goInto`, after the save, so a failed save never leaves it for the next opening. The bar is `OlderSave.svelte`. A drop on another line's newest save goes in through `goInto` and
   `arriveOnHistory`, so the script opens there on History.
 - Review and History are shown only once what is waiting is saved; `switchMode` keeps the newest mode asked for, so
   one that finishes late never replaces a mode picked meanwhile (History then Write at once stayed on History).

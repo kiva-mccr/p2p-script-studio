@@ -152,9 +152,11 @@
     } });
   }
   const inBranch = (v: Version) => (v.branch ?? '') === branch;
+  // lock.on is also on while an older save is looked at (HI-12); History's own steps stop only when published.
+  const published = $derived(lock.on && !looking);
   // What can be deleted (HI-9): a version with nothing of its own, nothing built on it, and not a status change; a
   // branch that holds only its split, from the bin on its name. Not while the script is locked (published).
-  const deletable = (v: Version) => !lock.on && !!versions && unchanged(versions, v, [...named.values()].map((b) => b.from));
+  const deletable = (v: Version) => !published && !!versions && unchanged(versions, v, [...named.values()].map((b) => b.from));
   const emptyLines = $derived(new Set((versions ?? []).filter((v) => v.kind === 'split' && v.branch && named.has(v.branch) && deletable(v)).map((v) => v.branch!)));
   const deleteLine = (id: string) => {
     const split = versions?.find((v) => v.kind === 'split' && v.branch === id);
@@ -527,7 +529,7 @@
           {#if deletable(selected)}
             <button class="outline bad" onclick={() => onDelete(selected)}>{selected.kind === 'split' ? 'Delete this branch' : 'Delete this version'}</button>
           {/if}
-          {#if picked !== mineAt && !lock.on}
+          {#if picked !== mineAt && !published}
             <button class="outline" onclick={() => onRestore(selected)}>Restore this version</button>
           {/if}
         </span>

@@ -8,7 +8,7 @@ import { expect, it } from 'vitest';
 // says why (or splits the file, as RL-3 did the timeline). The start-up download has its ceiling in .size-limit.json.
 const ROOM = 400;
 const CEILINGS: Record<string, number> = {
-  'src/screens/Editor.svelte': 1040,
+  'src/screens/Editor.svelte': 1050, // HI-12: an older save looked at is guarded (comments, flags, exports' names)
   'src/screens/EditClip.svelte': 950,
   'src/screens/Write.svelte': 800,
   'src/screens/History.svelte': 780,

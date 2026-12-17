@@ -30,7 +30,7 @@
   import { frontValue, parseVersion, rows, withLine, type Script } from '../lib/script';
   import { renameInRows } from '../lib/naming';
   import { carryOnSplit, comeAlong } from '../lib/comealong';
-  import { backNote, holdEnds, isSend, listVersions, ofBranch, OUTSIDE, putVersionBack, recentVersions, reviewEnd, reviewNote, takeVersion, unchanged, type Version } from '../lib/history';
+  import { backNote, holdEnds, isSend, listVersions, officialName, ofBranch, OUTSIDE, putVersionBack, recentVersions, reviewEnd, reviewNote, takeVersion, unchanged, type Version } from '../lib/history';
   import { Session } from '../lib/session.svelte';
   import { arrivedOnHistory, arriveOnHistory, arrivedOnReview, arriveOnReview, chooseBranch, chosenBranch, closeBranch, land, landed, leaveRemoved, listBranches, removeBranch, removedLeft, renameBranch, reviewed, splitOff, stillEmpty, wasRemoved, WORKING, type Branch, type Removed, type Reviewed } from '../lib/branches';
   import Assets from './Assets.svelte';
@@ -165,7 +165,9 @@
   onDestroy(typing.onLeave(noted.left)); // a cell left resolves what lost its words there (CM-2)
   const notes = $derived(noted.list);
   const flagged = $derived(noted.flagged);
-  const flag = (row: string, text: string | null) => noted.flag(row, text, (act) => file.steps.act(act));
+  // Comments and flags go on the line worked in, so none on an older save looked at (HI-12): its rows may not be there.
+  const flag = (row: string, text: string | null) => (viewing ? ((notice = OLDER), Promise.resolve(false)) : noted.flag(row, text, (act) => file.steps.act(act)));
+  const noteHere: typeof noted.add = async (...a) => (viewing ? ((notice = OLDER), false) : noted.add(...a));
   // The side panels (Planning, and in Write Comments, RV-13, and the Wiki): which side each is docked on, open or
   // closed and its tab are this browser's (DK-1, lib/docks.svelte.md).
   const side = new Docks();
@@ -407,8 +409,9 @@
   // Join Lines (HI-4b), with Undo as a restore has.
   let branchNamed = $state(''); // the name of the branch worked in, for the top bar; '' in script.md
   // Working in another branch (HI-4c): what is waiting is saved here first, then the script opens again in it.
-  async function goInto(branch: string) {
+  async function goInto(branch: string, onHistory = false) {
     await file.leave();
+    if (onHistory) arriveOnHistory(); // set once what waits is saved, or a failed save would leave it for the next opening
     chooseBranch(folder.name, path, branch);
     onBranch();
   }
@@ -417,7 +420,7 @@
   // it opens again there, on History, what waits saved first); on any other save, it is looked at. Null: your newest.
   function moveTo(v: Version | null, newest: boolean) {
     viewing = v && !newest ? v : null;
-    if (v && newest && (v.branch ?? '') !== file.branch) arriveOnHistory(), void goInto(v.branch ?? '');
+    if (v && newest && (v.branch ?? '') !== file.branch) void goInto(v.branch ?? '', true);
   }
   // Split Off from here: History, its ring on the older save, with the name box open.
   let splitAsked = $state(false);
@@ -850,31 +853,33 @@
     undo.take().catch((e) => (notice = problem("That couldn't be undone. If the shared folder is busy, wait a moment and try again.", 'undoing', e)));
   }
 
+  // An older save looked at (HI-12) is named only if it is the newest official version, as the script is otherwise.
+  const versionNow = async () => (viewing ? officialName(await listVersions(dir!).catch(() => []), viewing.text) : file.version());
   // Print (EX-1): saves what is waiting, then shows the print version and opens the browser's print window once its
   // images and equations are in. The version is "v3" only while the script is still that official version.
   async function print(choices: PrintChoices) {
     if (!script || !dir || printing) return;
-    printing = { ...choices, version: await file.version() };
+    printing = { ...choices, version: await versionNow() };
   }
 
   // The storyboard (BD-1): printed as Print is, from the frames the export screen worked out.
   async function printBoard(board: Board) {
     if (!script || !dir || boarding) return;
-    boarding = { ...board, version: await file.version() };
+    boarding = { ...board, version: await versionNow() };
   }
 
   // Export (EX-9): saves what is waiting, then opens the export screen on that format, in place of the script.
   async function openExport(to: Format) {
     if (!script) return;
     player.stop();
-    exporting = { to, version: await file.version() };
+    exporting = { to, version: await versionNow() };
   }
 
   // Copy for Teams (EX-10): saves what is waiting, then the script's facts as a short message (lib/share.ts).
   async function shareNow() {
     if (!script) throw new Error('No script');
-    const v = await file.version();
-    const newest = dir ? ofBranch(await recentVersions(dir, '', file.branch).catch(() => []), file.branch).at(-1) : undefined;
+    const v = await versionNow();
+    const newest = viewing ?? (dir ? ofBranch(await recentVersions(dir, '', file.branch).catch(() => []), file.branch).at(-1) : undefined);
     const who = newest && newest.who !== OUTSIDE ? newest.who : '';
     const voiced = script.blocks.filter((b) => b.type === 'row' && voice.takes[b.id]).length;
     return share({ title: title ?? '', link: shareLink(location.href), status: reviewStatus, version: v, who, when: newest ? Date.parse(newest.when) : 0,
@@ -929,7 +934,7 @@
 <Toasts undoShown={undo.shown} onUndo={undoNow} bind:notice />
 
 {#if exporting && script && dir}
-  {#await exportScreen() then { default: Export }}<Export {script} {dir} folder={folder.name} title={title ?? ''} version={exporting.version} start={exporting.to} missing={lostFiles} published={locked} branch={file.branch} elsewhere={outThere ? outName : ''}
+  {#await exportScreen() then { default: Export }}<Export {script} {dir} folder={folder.name} title={title ?? ''} version={exporting.version} start={exporting.to} missing={lostFiles} published={locked} branch={viewing ? (viewing.branch ?? '') : file.branch} elsewhere={outThere ? outName : ''}
     onPrint={print} onStoryboard={printBoard} onBack={() => (exporting = null)} onPublish={(link) => file.publishVideo(link)} onUnpublish={() => file.unpublishVideo()} />{:catch}{/await}
 {:else}
 {#snippet backMenu(close: () => void)}
@@ -962,7 +967,7 @@
   {:else if script && dir && mode === 'review'}
     {#if elsewhere}<ReviewElsewhere out={elsewhere} here={branchNamed} onGo={reviewThere} />{/if}
     {#if showVisit && marks}{@render visitBar(marks)}{/if}
-    {#await reviewScreen() then { default: Review }}<Review {dir} root={folder} title={title ?? ''} {script} {notes} notesRead={noted.read} ends={noted.ends} {flagged} me={name} {sent} {sentAt} {reviewedAt} visit={reviewedAt ? null : marks} {voice} {player} {canPlay} onPlayFrom={play} onNotice={(m) => (notice = m)} onAdd={noted.add} onApply={apply} onCaption={setCaption} past={() => listVersions(dir!).then((v) => ofBranch(v, file.branch))} />{:catch}{/await}
+    {#await reviewScreen() then { default: Review }}<Review {dir} root={folder} title={title ?? ''} {script} {notes} notesRead={noted.read} ends={noted.ends} {flagged} me={name} {sent} {sentAt} {reviewedAt} visit={reviewedAt ? null : marks} {voice} {player} {canPlay} onPlayFrom={play} onNotice={(m) => (notice = m)} onAdd={noteHere} onApply={apply} onCaption={setCaption} past={() => listVersions(dir!).then((v) => ofBranch(v, file.branch))} />{:catch}{/await}
   {:else if script && dir && mode === 'assets'}
     <Assets bind:script={() => script!, keepScript} {dir} root={folder} folderName={path[0]} missing={lostFiles} onFiles={checkFiles} checked={filesChecked} onJump={jump} onNotice={(m) => (notice = m)} onChange={changed} onApart={() => file.apart()} onUndo={offer} />
   {:else if script && dir && mode === 'history'}
@@ -1012,7 +1017,7 @@
 {#if plugs.win}<PluginWindow plugged={plugs} />{/if}
 {#snippet comments()}
   {#if script && dir}
-    <Comments {dir} root={folder} title={title ?? ''} {script} {notes} ready={noted.read} ends={noted.ends} me={name} {back} since={roundFrom} looks={session.looks} bind:active={() => talking, (id) => ((talking = id), (talkLit = []))} lit={talkLit} {goTo} onAdd={noted.add} onApply={apply} onShow={showRow} onUse={useFile} />
+    <Comments {dir} root={folder} title={title ?? ''} {script} {notes} ready={noted.read} ends={noted.ends} me={name} {back} since={roundFrom} looks={session.looks} bind:active={() => talking, (id) => ((talking = id), (talkLit = []))} lit={talkLit} {goTo} onAdd={noteHere} onApply={apply} onShow={showRow} onUse={useFile} />
   {/if}
 {/snippet}
 </div>

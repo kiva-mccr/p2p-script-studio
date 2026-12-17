@@ -1,5 +1,5 @@
 import { expect, test, type Locator, type Page } from './base';
-import { readFile } from './folder';
+import { readFile, readJsonFiles } from './folder';
 
 // The History ring is you (Kiva, 2026-12-17, src/screens/History.md): dragged onto a line's newest save you work
 // there; dragged onto an older save, Write, Review and Assets show it read-only.
@@ -75,6 +75,8 @@ test('the ring dragged onto an older save shows it read-only, with Split Off fro
   const pin = line.getByText('You are here');
   const [p, d] = [(await pin.boundingBox())!, (await dots.first().boundingBox())!];
   expect(Math.abs(p.y - d.y)).toBeLessThan(80);
+  // History's own steps still work there: Restore puts it back on the line worked in.
+  await expect(page.getByRole('button', { name: /^Restore/ })).toBeVisible();
 
   // Write shows that save, read-only, and nothing typed reaches the line.
   await page.getByRole('button', { name: 'Write', exact: true }).click();
@@ -84,8 +86,13 @@ test('the ring dragged onto an older save shows it read-only, with Split Off fro
   await expect(page.getByLabel('On screen, row 1')).not.toBeEditable();
   await page.getByRole('button', { name: 'Review', exact: true }).click();
   await expect(bar).toBeVisible();
+  await page.getByRole('button', { name: /^Assets/ }).click();
+  await expect(bar).toBeVisible();
   await page.getByRole('button', { name: 'History', exact: true }).click();
   await expect(page.getByRole('navigation', { name: 'Versions' }).getByRole('button')).toHaveCount(saves);
+  // Pass 2, the line worked in, kept its own text: the older save was never written over it.
+  const [record] = await readJsonFiles<{ id: string }>(page, 'Episode 03/.studio/branches');
+  expect(await readFile(page, `Episode 03/.studio/branches/${record.id}/script.md`)).toContain('Pass two text.');
 
   // Go to newest: the newest of that line (Working line), worked in.
   await page.getByRole('button', { name: 'Write', exact: true }).click();
