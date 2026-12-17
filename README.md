@@ -1,6 +1,6 @@
 # Script Studio: steps, what shipped, and the numbers
 
-Written on every merge to main (newest: PR 875, 2026-12-17). The numbers are in [tally.csv](tally.csv) (the app's size) and [index.csv](index.csv) (the speed session).
+Written on every merge to main (newest: PR 862, 2026-12-17). The numbers are in [tally.csv](tally.csv) (the app's size) and [index.csv](index.csv) (the speed session).
 
 ## Steps
 
@@ -34,6 +34,7 @@ A step drops off once a merged PR names its ID.
 
 ## Merged
 
+- 2026-12-17 · [PR 862](https://github.com/kiva-mccr/p2p-script-studio/pull/862): Wiki page tools as a pair of helpers: Add menu and ⋯ (WK-2)
 - 2026-12-17 · [PR 875](https://github.com/kiva-mccr/p2p-script-studio/pull/875): The small example shows today's clip features and a saved lesson (BX-13a)
 - 2026-12-17 · [PR 874](https://github.com/kiva-mccr/p2p-script-studio/pull/874): Clips on top: each line's name stays at the timeline's left edge as it scrolls, a tag in front of the clips (AS-29d)
 - 2026-12-17 · [PR 873](https://github.com/kiva-mccr/p2p-script-studio/pull/873): Resolve sizes insets right; How to open.txt in the zip (KP-67)
@@ -73,7 +74,6 @@ A step drops off once a merged PR names its ID.
 - 2026-12-16 · [PR 830](https://github.com/kiva-mccr/p2p-script-studio/pull/830): Print / PDF's scroll bar at the page's edge, not mid-page (KP-56, \#826)
 - 2026-12-16 · [PR 828](https://github.com/kiva-mccr/p2p-script-studio/pull/828): Speed check scrolls back to the top before leaving Write (KP-53)
 - 2026-12-16 · [PR 827](https://github.com/kiva-mccr/p2p-script-studio/pull/827): Now badge on the ruler beside the playhead's red dot (AS-29c)
-- 2026-12-16 · [PR 824](https://github.com/kiva-mccr/p2p-script-studio/pull/824): Pick several files: they join what the row is; Add as; clips on top take several (AS-32)
 
 ## The app's size
 

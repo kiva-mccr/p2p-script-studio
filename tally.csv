@@ -193,3 +193,4 @@ date,commit,pr,files,lines,functions,tokens_k,sensors,title
 2026-12-17,8912ddf,873,484,43983,8100,1041,103,"Resolve sizes insets right; How to open.txt in the zip (KP-67)"
 2026-12-17,456ba37,874,484,43983,8100,1041,103,"Clips on top: each line's name stays at the timeline's left edge as it scrolls, a tag in front of the clips (AS-29d)"
 2026-12-17,a88cc4a,875,484,43997,8103,1042,103,"The small example shows today's clip features and a saved lesson (BX-13a)"
+2026-12-17,257955d,862,485,44087,8109,1044,103,"Wiki page tools as a pair of helpers: Add menu and ⋯ (WK-2)"
