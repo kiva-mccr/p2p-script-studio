@@ -1,6 +1,6 @@
 # Script Studio: steps, what shipped, and the numbers
 
-Written on every merge to main (newest: PR 854, 2026-12-17). The numbers are in [tally.csv](tally.csv) (the app's size) and [index.csv](index.csv) (the speed session).
+Written on every merge to main (newest: PR 855, 2026-12-17). The numbers are in [tally.csv](tally.csv) (the app's size) and [index.csv](index.csv) (the speed session).
 
 ## Steps
 
@@ -34,6 +34,7 @@ A step drops off once a merged PR names its ID.
 
 ## Merged
 
+- 2026-12-17 · [PR 855](https://github.com/kiva-mccr/p2p-script-studio/pull/855): Timeline: the Inset line goes; the picture line's Add can reuse a file (\#845, \#846)
 - 2026-12-17 · [PR 854](https://github.com/kiva-mccr/p2p-script-studio/pull/854): The timeline fills the window: Drawer · Full · Big preview (TL-1)
 - 2026-12-17 · [PR 856](https://github.com/kiva-mccr/p2p-script-studio/pull/856): Big example: the photosynthesis episode as a second script (BX-12)
 - 2026-12-17 · [PR 853](https://github.com/kiva-mccr/p2p-script-studio/pull/853): Feedback's outline is round the part in a scrolled box again (KP-59, \#846, \#849)
@@ -73,7 +74,6 @@ A step drops off once a merged PR names its ID.
 - 2026-12-16 · [PR 801](https://github.com/kiva-mccr/p2p-script-studio/pull/801): AS-28: cut a sequence at a time, beside cutting on a word (unification step 2)
 - 2026-12-16 · [PR 799](https://github.com/kiva-mccr/p2p-script-studio/pull/799): AS-27: a clip on top runs on or stops, like a row's clip (unification step 1)
 - 2026-12-16 · [PR 794](https://github.com/kiva-mccr/p2p-script-studio/pull/794): AS-26 way A: inset clips stacked on the main clip, opening upward
-- 2026-12-16 · [PR 792](https://github.com/kiva-mccr/p2p-script-studio/pull/792): Fix three small bugs: branch name spacing, branch from a pill, long Send back note (\#789-\#791)
 
 ## The app's size
 
