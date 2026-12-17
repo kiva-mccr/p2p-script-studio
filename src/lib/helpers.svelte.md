@@ -17,7 +17,9 @@ Helpers (AR-7, the user 2026-12-10): signs for people new to the app, each with 
   Add in Write is the Add dropdown, off the plain grey + Add with its form; AS-19, Kiva 2026-12-17) by
   `screens/FilesCell.svelte`. `wiki-add` (the wiki page's Add dropdown) and `wiki-dots` (a ⋯ by
   the page's title, starts off; WK-2, Kiva 2026-12-17 "A and B, pair of helpers") by `screens/WikiPage.svelte`. These
-  three change a control rather than add a sign: no `used` (they never fade) and no intro.
+  three change a control rather than add a sign: no `used` (they never fade) and no intro;
+  `replies-ask` (CM-5, Kiva 2026-12-17) is only an intro: the one-time card on the script list's Replies to you that
+  asks where they show (`choose` in lib/intros.ts), so off it never asks.
   **Tests:** `tests/unit/helpers.test.ts`, `tests/e2e/settings.spec.ts`.
 
 ## Rules and pitfalls

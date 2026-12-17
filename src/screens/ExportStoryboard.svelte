@@ -23,13 +23,14 @@
   // svelte-ignore state_referenced_locally (the session lasts as long as the export screen)
   session.needTakes();
 
-  // Kiva's defaults: Time and row, File and length and Words ticked, On screen not; four frames to a line (M).
-  const how = kept('export-storyboard', { time: true, file: true, words: true, screen: false, size: 'm' as 's' | 'm' | 'l' });
+  // Kiva's defaults: Time and row, Length and Words ticked, File names and On screen not (2026-12-17: "hide the
+  // filenames"); four frames to a line (M). `file` was one tick for both (BD-1); a kept `file` is no longer read.
+  const how = kept('export-storyboard', { time: true, names: false, length: true, words: true, screen: false, size: 'm' as 's' | 'm' | 'l' });
   const SIZES = [{ id: 's', name: 'S', per: 5 }, { id: 'm', name: 'M', per: 4 }, { id: 'l', name: 'L', per: 3 }] as const;
   const per = $derived(SIZES.find((s) => s.id === how.size)?.per ?? 4);
-  const show = $derived<Show>({ time: how.time, file: how.file, words: how.words, screen: how.screen });
+  const show = $derived<Show>({ time: how.time, names: how.names, length: how.length, words: how.words, screen: how.screen });
   const frames = $derived(session.laid && session.length ? storyFrames(script, session.laid, session.length, clipSeconds, (row) => stillToFind(row, missing)) : null);
-  const DETAILS = [{ id: 'time', name: 'Time and row' }, { id: 'file', name: 'File and length' }, { id: 'words', name: 'Words' }, { id: 'screen', name: 'On screen' }] as const;
+  const DETAILS = [{ id: 'time', name: 'Time and row' }, { id: 'names', name: 'File names' }, { id: 'length', name: 'Length' }, { id: 'words', name: 'Words' }, { id: 'screen', name: 'On screen' }] as const;
 </script>
 
 <ExportFrame action="Print…" ready={!!frames?.length} onSave={() => frames && onPrint({ frames, show: $state.snapshot(show), per })}>

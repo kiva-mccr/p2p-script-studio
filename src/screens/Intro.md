@@ -26,3 +26,5 @@ pointer glides to the sign and taps. One for the whole app, in `App.svelte`; the
   at Helpers with the helper lit (screens/HelperSettings.md).
 - The pointer only shows where the gesture starts; the mock-up's small plays (a menu opening, a block widening) are
   not built.
+- A card with `choose` (lib/intros.ts; `replies-ask`, CM-5) asks instead of telling: its buttons set a choice
+  (`choices`) and close it, with no "Turn this helper off…" or "Got it". The current value's button is dark.

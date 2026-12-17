@@ -1,5 +1,8 @@
 import { expect, test, type Page } from './base';
+import { readFileSync } from 'node:fs';
 
+// The example's own clip, so a video frame is drawn.
+const MP4 = 'base64:' + readFileSync('docs/example/Episode 03 - How Photosynthesis Works/assets/leaf-push-in.mp4').toString('base64');
 const SVG = '<svg xmlns="http://www.w3.org/2000/svg" width="40" height="20"><rect width="40" height="20" fill="#4a4"/></svg>';
 
 // BD-1 (Kiva's picks 2026-12-16): Export / Share > Storyboard… shows one frame per cut in reading order, a tick for
@@ -15,7 +18,7 @@ test.beforeEach(async ({ page, studio }) => {
     (window as unknown as { printed: number }).printed = 0;
     window.print = () => void (window as unknown as { printed: number }).printed++;
   });
-  await studio.openExample({ 'Episode 03/assets/icons-ingredients.svg': SVG });
+  await studio.openExample({ 'Episode 03/assets/icons-ingredients.svg': SVG, 'Episode 03/assets/leaf-push-in.mp4': MP4 });
 });
 
 test('the storyboard shows a frame for every cut, numbered in reading order, with the details ticked', async ({ page }) => {
@@ -71,4 +74,20 @@ test('the ticks and the frame size are remembered, and Print… prints only the 
   await page.emulateMedia({ media: 'screen' });
   await page.evaluate(() => window.dispatchEvent(new Event('afterprint')));
   await expect(printed).toHaveCount(0);
+});
+
+// Kiva 2026-12-17: file names are off at first (File names and Length are two ticks); a video's frame carries a play
+// mark with the frame's length.
+test('file names only when ticked, and a video frame is marked as a video', async ({ page }) => {
+  await openStoryboard(page);
+  const board = page.getByTestId('storyboard');
+  const two = board.getByRole('figure').nth(1);
+  await expect(two.locator('img')).toBeVisible(); // leaf-push-in.mp4's frame
+  await expect(two.getByRole('img', { name: /^Video, \d+(\.\d)? s$/ })).toBeVisible();
+  await expect(two.locator('.file')).toHaveText(/^\d+(\.\d)? s$/); // Length only
+  await expect(board).not.toContainText('leaf-push-in.mp4');
+  await page.getByLabel('File names').check();
+  await expect(two.locator('.file')).toHaveText(/^leaf-push-in\.mp4 · \d+(\.\d)? s$/);
+  await page.getByLabel('Length').uncheck();
+  await expect(two.locator('.file')).toHaveText('leaf-push-in.mp4');
 });

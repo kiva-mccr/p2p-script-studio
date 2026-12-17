@@ -5,6 +5,11 @@ step is ticked in ROADMAP.md (search by its ID), not listed here. Rewritten shor
 history is in git (`git log -- .claude/status.md`).
 
 ## Now
+- CM-5b is done (Kiva's go 2026-12-17 01:43Z): where Replies to you show is a choice (Settings › Script list: In For
+  me, Their own tab, Off), and a one-time helper card on the list asks it (`replies-ask`, Intro's `choose`).
+- EX-31 is done (Kiva's go 2026-12-17 12:39Z): printed exports hide file names at first (a File names tick on Print and
+  the storyboard), and the sheet prints video, TIFF and PDF pictures; video stills carry a play mark and length.
+  EX-32 (a Word file's page as shown, docx-preview in the sandbox frame) is next if Kiva wants it.
 - Code audit 2026-12-17 over PRs 792 to 859: KP-60 to KP-65 logged in ROADMAP.md (unbuilt, for Kiva to rank);
   the one clear bug (a window or screen whose file failed to fetch left the app stuck) fixed with lib/lazy.ts.
 - TL-1 is done (Kiva's go 2026-12-17 01:11Z): the timeline's Drawer · Full · Big preview switch beside View, the `
