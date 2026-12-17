@@ -1,6 +1,6 @@
 # Script Studio: steps, what shipped, and the numbers
 
-Written on every merge to main (newest: PR 873, 2026-12-17). The numbers are in [tally.csv](tally.csv) (the app's size) and [index.csv](index.csv) (the speed session).
+Written on every merge to main (newest: PR 874, 2026-12-17). The numbers are in [tally.csv](tally.csv) (the app's size) and [index.csv](index.csv) (the speed session).
 
 ## Steps
 
@@ -34,6 +34,7 @@ A step drops off once a merged PR names its ID.
 
 ## Merged
 
+- 2026-12-17 · [PR 874](https://github.com/kiva-mccr/p2p-script-studio/pull/874): Clips on top: each line's name stays at the timeline's left edge as it scrolls, a tag in front of the clips (AS-29d)
 - 2026-12-17 · [PR 873](https://github.com/kiva-mccr/p2p-script-studio/pull/873): Resolve sizes insets right; How to open.txt in the zip (KP-67)
 - 2026-12-17 · [PR 872](https://github.com/kiva-mccr/p2p-script-studio/pull/872): Clips on top cut in on their frame (KP-66)
 - 2026-12-17 · [PR 871](https://github.com/kiva-mccr/p2p-script-studio/pull/871): History: drag the ring to go to a save (HI-12)
@@ -73,7 +74,6 @@ A step drops off once a merged PR names its ID.
 - 2026-12-16 · [PR 827](https://github.com/kiva-mccr/p2p-script-studio/pull/827): Now badge on the ruler beside the playhead's red dot (AS-29c)
 - 2026-12-16 · [PR 824](https://github.com/kiva-mccr/p2p-script-studio/pull/824): Pick several files: they join what the row is; Add as; clips on top take several (AS-32)
 - 2026-12-16 · [PR 823](https://github.com/kiva-mccr/p2p-script-studio/pull/823): Timeline holds still: a steady drawer, and the clips on top close only when asked (KP-55)
-- 2026-12-16 · [PR 822](https://github.com/kiva-mccr/p2p-script-studio/pull/822): Use as: swap a clip between the row's pictures and the clips on top (AS-31a)
 
 ## The app's size
 

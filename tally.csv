@@ -191,3 +191,4 @@ date,commit,pr,files,lines,functions,tokens_k,sensors,title
 2026-12-17,7755248,871,484,43879,8054,1038,103,"History: drag the ring to go to a save (HI-12)"
 2026-12-17,1fde8e2,872,484,43958,8098,1041,103,"Clips on top cut in on their frame (KP-66)"
 2026-12-17,8912ddf,873,484,43983,8100,1041,103,"Resolve sizes insets right; How to open.txt in the zip (KP-67)"
+2026-12-17,456ba37,874,484,43983,8100,1041,103,"Clips on top: each line's name stays at the timeline's left edge as it scrolls, a tag in front of the clips (AS-29d)"
