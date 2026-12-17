@@ -7,6 +7,11 @@ history is in git (`git log -- .claude/status.md`).
 ## Now
 - HI-12 is done (Kiva's picks and Go 2026-12-17 18:49Z): the History ring is you. Dropped on an open line's newest
   save you work there; on an older save Write, Review and Assets show it read-only (amber bar, `OlderSave.svelte`).
+- SW-1 stitches step 1 (Kiva's go 2026-12-17 18:26Z, hand-off /mnt/project-files/stitch/handoff.md): SW-1a is done
+  (the words read and written, clips on top timed by them in the preview, MP4 and XML: lib/stitched.ts). SW-1b next:
+  the timeline's end handles, threads and the panel's stitch list (mock-up 4XF5PS6JqYzjVucGLGH5ek). Its review notes:
+  a body drag drops stitches (placeInset) but a move to another line must keep them; a stitched clip's panel greys
+  out `for` / Delay / Fit its turn and shows the speed through `topEdit`.
 - The open stack's "+ Line placed by hand" button is gone (Kiva's ask 2026-12-17 16:01Z). Next in the same thread:
   inset line names kept in view at the timeline's left as it scrolls (mock-up and cards waiting on Kiva).
 - CM-5b is done (Kiva's go 2026-12-17 01:43Z): where Replies to you show is a choice (Settings › Script list: In For

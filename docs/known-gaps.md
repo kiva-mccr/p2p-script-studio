@@ -520,3 +520,8 @@ drive (SMB) rather than OneDrive: where a line says "real OneDrive", read "the r
   on a touch screen.
 - A screen or window whose file fails to fetch (lib/lazy.ts, the 2026-12-17 audit) closes and says so: covered by unit
   tests only; a real dropped connection or a deploy mid-session was never seen.
+- Stitches (SW-1a, 2026-12-17): a copy of the app from before them keeps a stitched clip's part whole as text it
+  doesn't know, so that clip shows nowhere there until reloaded. A clip that keeps its speed and runs out before its
+  end stitch holds its last frame in the preview and the MP4 (checked in code, not by eye); in the Resolve / Premiere
+  XML it simply ends early. A fitted clip's speed in Resolve and Premiere was only checked in the XML's numbers.
+  Word times are estimates until a row's take is heard, so a stitched clip moves when the row is first recorded.

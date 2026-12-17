@@ -164,3 +164,109 @@ describe('playback, cuts and export agree (the check after clip unification, 202
     expect(long.start + long.seconds).toBeCloseTo(row5.start + row5.seconds);
   });
 });
+
+// SW-1 (stitches step 1): clips on top whose ends hold on to words, row edges and other clips. The preview and the
+// export plan agree on where each is and on the moment of each video (a fitted one slowed or sped up to fill its time).
+const STITCHED = `# Stitched
+
+## 1 <!-- id: s0001 -->
+Dialogue:
+Water rises from the sea as vapour and cools into clouds high above the hills.
+
+Files:
+- assets/sky.jpg
+- assets/sun.mp4 (timeline)
+- assets/arrow.png (timeline)
+
+Timeline: place on top: assets/sun.mp4 from 1 s from "rises" to "clouds" fits, place on top left small: assets/arrow.png from 2 s from end of assets/sun.mp4 to row s0002 start
+
+## 2 <!-- id: s0002 -->
+Dialogue:
+The clouds drift inland on the wind and fall again as rain.
+
+Files:
+- assets/rain.jpg
+- assets/drops.mp4 (edit: 0:01 to 0:04) (timeline)
+- assets/late.png (timeline)
+
+Timeline: place on top at 50% 50% size 30%: assets/drops.mp4 from 1 s for 2 s from "drift" to "rain", place on top right: assets/late.png from "fall" to row end
+`;
+
+describe('stitched clips on top (SW-1)', () => {
+  const script = parseScript(STITCHED), laid = layout(script, rowLength({}, 160, clip), clip);
+  const byId = new Map(rows(script).map((r) => [r.id, r]));
+  const on = insetsOf(laid.blocks, byId, clip, laid.total);
+  const get = (p: string) => on.find((c) => c.path === `assets/${p}`)!;
+  const said = (id: string, word: string) => {
+    const b = laid.blocks.find((x) => x.kind === 'row' && x.id === id)! as Extract<(typeof laid.blocks)[number], { kind: 'row' }>;
+    return b.start + b.said!.find((w) => w.word.replace(/\W/g, '') === word)!.start;
+  };
+
+  it('reads and writes the stitches beside today’s numbers', () => {
+    expect(rewrite(STITCHED)).toBe(STITCHED);
+    expect(get('sun.mp4').stitch).toEqual({ from: { kind: 'word', word: 'rises' }, to: { kind: 'word', word: 'clouds' }, fits: true });
+  });
+
+  it('times each clip by its stitches: words, another clip’s end, a row’s edge', () => {
+    const sun = get('sun.mp4'), arrow = get('arrow.png'), drops = get('drops.mp4'), late = get('late.png');
+    expect(sun.start).toBeCloseTo(said('s0001', 'rises'));
+    expect(sun.start + sun.seconds).toBeCloseTo(said('s0001', 'clouds'));
+    expect(sun.held!.pace).toBeCloseTo(12 / sun.seconds);
+    expect(arrow.start).toBeCloseTo(sun.start + sun.seconds);
+    expect(arrow.start + arrow.seconds).toBeCloseTo(laid.blocks[1].start);
+    // Keeping its speed (no `fits`), the 3 s cut is held on its last frame to "rain".
+    expect(drops.start + drops.seconds).toBeCloseTo(said('s0002', 'rain'));
+    expect(drops.held).toMatchObject({ pace: 1 });
+    expect(drops.held!.hold).toBeGreaterThan(0);
+    expect(late.start + late.seconds).toBeCloseTo(laid.total);
+  });
+
+  it('shows in the preview what the MP4 and the XML show, every quarter second, each video at the same moment', () => {
+    const p = plan(script, laid, { ...EDIT, stacked: false, markers: false, captions: false }, undefined, clip);
+    let fitted = 0;
+    for (let at = 0.1; at < laid.total - 0.1; at += 0.25) {
+      const preview = insetsAt(on, byId, at).map((n) => ({ path: n.clip.path, at: r2(sourceTime(n.edit, 12, n.at)) }));
+      const video = p.insets.flatMap((track) => {
+        const i = itemAt(track, at), s = i >= 0 ? p.media.get(track[i].name) : undefined;
+        return s && 'path' in s ? [{ path: s.path, at: r2(sourceTime(track[i].edit ?? null, 12, (track[i].into?.[0] ?? 0) + at - track[i].start)) }] : [];
+      });
+      expect(video.map((v) => v.path).sort(), `${r2(at)} s`).toEqual(preview.map((v) => v.path).sort());
+      for (const v of video) expect(Math.abs(v.at - preview.find((x) => x.path === v.path)!.at), `${r2(at)} s ${v.path}`).toBeLessThanOrEqual(0.011);
+      if (preview.some((x) => x.path === 'assets/sun.mp4')) fitted++;
+    }
+    expect(fitted).toBeGreaterThan(4);
+  });
+
+  it('flags a clip a stitch carries past the script’s end, and lets go of a stitch that lost its word', () => {
+    const past = parseScript(STITCHED.replace('from 2 s from end of assets/sun.mp4 to row s0002 start', 'from end of assets/sun.mp4 to row s0002 end').replace('from "drift" to "rain"', 'from "snow" to "rain"').replace('from "fall" to row end', 'for 5 s from "rain"'));
+    const l = layout(past, rowLength({}, 160, clip), clip), all = insetsOf(l.blocks, new Map(rows(past).map((r) => [r.id, r])), clip, l.total);
+    const drops = all.find((c) => c.path === 'assets/drops.mp4')!;
+    expect(drops.held!.lost).toEqual(['start']);
+    expect(drops.start).toBeCloseTo(l.blocks[1].start + 1); // where `from 1 s` puts it
+    const arrow = all.find((c) => c.path === 'assets/arrow.png')!;
+    expect(arrow.beyond ?? 0).toBe(0);
+    expect(arrow.start + arrow.seconds).toBeCloseTo(l.total);
+    const late = all.find((c) => c.path === 'assets/late.png')!;
+    expect(late.beyond).toBeGreaterThan(4);
+    expect(late.start + late.seconds).toBeCloseTo(l.total);
+  });
+});
+
+describe('stitches leave everything else as it was (SW-1 review)', () => {
+  const one = (timeline: string, file = '- assets/walk to row end.mp4 (timeline)') => parseScript(`# One\n\n## 1 <!-- id: o0001 -->\nDialogue:\nA short line of words.\n\nFiles:\n- assets/sky.jpg\n${file}\n\nTimeline: ${timeline}\n`);
+  const on = (script: Script) => { const l = layout(script, rowLength({}, 160, clip), clip); return insetsOf(l.blocks, new Map(rows(script).map((r) => [r.id, r])), clip, l.total); };
+  it('keeps a path with spaces whole, and writes it quoted', () => {
+    const script = one('inset assets/walk to row end.mp4 from 1 s');
+    expect(on(script).map((c) => [c.path, c.stitch])).toEqual([['assets/walk to row end.mp4', undefined]]);
+    expect(rewrite(`Timeline: inset assets/walk to row end.mp4 from 1 s\n`)).toBe(`Timeline: inset assets/walk to row end.mp4 from 1 s\n`);
+    expect(changeChoices(rows(script)[0], () => {})).toBe('place on top: assets/walk to row end.mp4 from 1 s');
+    // One that would read as a stitch is quoted when written, and reads back whole.
+    const odd = one('inset "assets/walk to row end and back.mp4"', '- assets/walk to row end and back.mp4 (timeline)');
+    const line = changeChoices(rows(odd)[0], () => {});
+    expect(line).toBe('place on top: "assets/walk to row end and back.mp4"');
+    expect(on(one(line, '- assets/walk to row end and back.mp4 (timeline)')).map((c) => [c.path, c.stitch])).toEqual([['assets/walk to row end and back.mp4', undefined]]);
+  });
+  it('still leaves out a clip fitted to its turn that starts after the script ends', () => {
+    expect(on(one('inset assets/late.mp4 from 30 s', '- assets/late.mp4 (edit: fit turn) (timeline)'))).toEqual([]);
+  });
+});

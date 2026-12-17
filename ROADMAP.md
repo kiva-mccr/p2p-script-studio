@@ -745,6 +745,21 @@ KP-47 to KP-51 in Known problems.
 - [ ] **DR-2** Drawing on footage as review markup on a frame or clip (the user, 2026-12-16).
 - [ ] **DR-3** Drawings on footage added to the video as keyframed animation (the user, 2026-12-16).
 
+### Stitches (the user, 2026-12-17: "the whole idea is to make retiming automatic"; mock-ups and picks in the project files, stitch/)
+
+A clip on top's start or end held on to a spoken word, a row's start or end, or another clip's start or end, so it
+re-times itself when the script changes. Mock-up of step 1: https://claude.ai/artifact/4XF5PS6JqYzjVucGLGH5ek.
+
+- [ ] **SW-1** Step 1 (the user's go 2026-12-17 18:26Z): both ends of a clip on top stitched, keeping its speed or
+  fitting between them (`fits`), written beside today's `from` / `for` (lib/stitch.ts, lib/stitched.ts).
+  - [x] **SW-1a** The words read and written, the clips timed by them in the preview, the MP4 and the XML alike.
+  - [ ] **SW-1b** The timeline's end handles (click, then click what it holds on to; drop an end on a spot; a drag lets
+    go; double-click unstitches; Ctrl+Z), the threads, and the panel's stitch list with lost and strained flags.
+- [ ] **SW-2** The panel's menus and the old switches (Run on, Waits, Fit its turn) as ready-made stitches.
+- [ ] **SW-3** Beats: a moment inside a clip stitched to a word (marked moments in a clip).
+- [ ] **SW-4** A small gap on a stitch ("0.3 s before the word"), the user's side idea 2026-12-17; and "a share of the
+  row" as a stitch spot for silent rows (offered, not answered).
+
 ## Last (the user's order: these wait until everything above is done)
 
 - [-] **CC-2** Update the script to match the video (CC-1's choice C; the user: "maybe", 2026-12-02): offer the

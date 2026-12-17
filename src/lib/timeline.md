@@ -24,6 +24,9 @@ A clip fitted to its row (AS-20, lib/clipedit.md): `editedClip`, `clipBars` and 
 clip fitted past the guards (`SPEEDS.max`, 1000×) is handed its longer shot and still plays at the most. A video shown twice in one row is handed its
 first turn by `turnOf` / `turnsIn` (the exports use each shot's own); rare, left so.
 
+Stitches (SW-1a): an inset's `stitch` is read and written with its part (lib/stitch.ts words), a row block carries the
+words it says (`said`), and `insetsOf` hands stitched clips to lib/stitched.ts to be timed (`held`, `beyond`).
+
 The video's shape (SB-3) is the front matter's `shape: upright`, else wide (`shapeOf`, `withShape`).
 
 - **Used by:** `screens/Timeline.svelte`, `screens/TimelineTracks.svelte`, `TimelineStrip.svelte`, `lib/playhead.svelte.ts`, `lib/timelinescroll.svelte.ts`, `lib/previewhost.svelte.ts`, `screens/TimelinePanel.svelte` (with `secs`, a length as "2.5 s"), `screens/Write.svelte`, `lib/exportsession.svelte.ts`, `screens/ExportVideo.svelte`, `lib/merge.ts` (shape). **Tests:** `tests/unit/timeline.test.ts`.
