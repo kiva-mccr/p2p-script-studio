@@ -32,6 +32,10 @@
   --place-3: var(--flag-mark);
   --place-more: #6b7280;
   --spot: #ffd54a; /* the place picked, on the spot card */
+  /* Stitches (SW-1, the mock-up's purple): a stitched end, its thread, the spots an end can hold on to. */
+  --stitch: #6a3fb5;
+  --stitch-dark: #4b2a8a; /* stitch text */
+  --stitch-tint: #efe9fa;
   --accent-tint: #eef2fb; /* the example banner, the play pill, a selected item */
   --accent-tint-strong: #d6e2fb; /* the spoken word, the ring of the comment being read */
   --accent-line: #c9d5f2; /* borders on accent tints */

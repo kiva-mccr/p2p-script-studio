@@ -36,6 +36,8 @@ export function stitchTops(out: InsetClip[], tops: Top[], own: Map<InsetClip, { 
 // to its turn (AS-20).
 export function topEdit(row: Row, c: InsetClip): ClipEdit | null {
   const e = editOf(row, c.path);
+  const h = c.held;
+  if (c.video && h && h.pace !== 1) return { ...(e ?? NO_EDIT), fit: true, slot: endHeld(c) ? h.seconds : h.seconds + c.cut };
   if (!c.video || !endHeld(c)) return inSlot(e, c.seconds + c.cut);
-  return c.held!.pace !== 1 ? { ...(e ?? NO_EDIT), fit: true, slot: c.held!.seconds } : e && { ...e, fit: undefined };
+  return e && { ...e, fit: undefined };
 }

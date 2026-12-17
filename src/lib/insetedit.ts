@@ -1,5 +1,6 @@
 import { withEdit, type ClipEdit } from './clipedit';
 import { withLine, type Row } from './script';
+import { pinRows } from './stitch';
 import { changeChoices, fileIs, picks, readChoices, waitFor, type Inset, type TimeBlock } from './timeline';
 
 // Clips on top changed in their rows (AS-22, AS-29; split out of lib/timeline.ts in step 6, AS-30e, for its size). Each
@@ -20,7 +21,9 @@ export function placeInset(blocks: TimeBlock[], byId: Map<string, Row>, clip: In
   const at = rowsIn.findLast((b) => b.start <= start + 1e-6) ?? rowsIn[0];
   const to = at && byId.get(at.id);
   if (!to) return [];
-  const inset: Inset = { path: clip.path, from: Math.max(0, Math.round((start - at.start - waitFor(at, clip)) * 10) / 10), for: clip.for, corner: clip.corner, size: clip.size, ...(clip.box ? { box: clip.box } : {}), ...(clip.over ? { over: true } : {}), ...(clip.stops ? { stops: true } : {}) };
+  // A stitch goes with it (SW-1): a caller letting go of one passes it without; to another row, its own row is named.
+  const stitch = clip.stitch && (clip.n >= 0 && clip.id !== to.id ? pinRows(clip.stitch, clip.id) : clip.stitch);
+  const inset: Inset = { path: clip.path, from: Math.max(0, Math.round((start - at.start - waitFor(at, clip)) * 10) / 10), for: clip.for, corner: clip.corner, size: clip.size, ...(clip.box ? { box: clip.box } : {}), ...(clip.over ? { over: true } : {}), ...(clip.stops ? { stops: true } : {}), ...(stitch ? { stitch } : {}) };
   const from = clip.n >= 0 ? byId.get(clip.id) : undefined;
   // A file the row already shows as a picture stays its picture (its Files line is the row's own, not the inset's).
   if (to.id !== from?.id && picks(to).includes(clip.path)) return [];

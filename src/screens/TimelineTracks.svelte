@@ -30,6 +30,8 @@
   import NowBadge from './NowBadge.svelte';
   import { showingAt, type Outline } from '../lib/insetstack';
   import InsetPanel from './InsetPanel.svelte';
+  import { fitsLine, spotsOf, stitchLine, type Side } from '../lib/stitchspots';
+  import type { Anchor } from '../lib/stitch';
   import type { Swapping, SwapTo, Way } from '../lib/swap';
   import { spotOnTop } from '../lib/addas';
   import type { TracksScroll } from '../lib/timelinescroll.svelte';
@@ -132,6 +134,13 @@
     else if (c.video || t.by === 'fit') { edit.fit = true; if (t.by === 'fit') edit.fitTurn = true; }
     const line = changeInset(row, c.n, { ...c, for: t.by === 'length' ? t.seconds : null });
     onFiles(c.id, withInsetEdit(row, c.path, edit), line);
+  }
+  // Stitches (SW-1b, lib/stitchspots.ts): an end stitched, let go (`keep`: by a drag, at that length) or a fit switched.
+  let stitchPick = $state<{ key: string; side: Side } | null>(null);
+  const spots = $derived(spotsOf(laid.blocks, numbers));
+  function stitchInset(c: InsetClip, side: Side, a: Anchor | null, keep?: number) {
+    const row = insetRow(c), b = laid.blocks.find((x) => x.kind === 'row' && x.id === c.id), line = row && b && stitchLine(row, b, insets, c, side, a, keep);
+    if (row && b) line ? onTimeline(c.id, line) : onNotice('That would tie the clip to itself: the clip it would hold on to already follows it.');
   }
   function dropIt(c: InsetClip) {
     const row = insetRow(c);
@@ -274,7 +283,7 @@
             {/each}
           </div>
           <!-- AS-26: the inset clips lie on the Pictures track and open upward into a line for each place (InsetStack.svelte). -->
-          <InsetStack {insets} {layers} {onLayers} {pct} {pxPer} {small} {readOnly} {snaps} end={ending} bind:this={stackBox} bind:picked={insetPicked} bind:open={stackOpen} bind:lift bind:pointed bind:pickedLine onPlace={moveInset} onTrim={trimInset} onDropFile={addInset} onDrop={dropIt} onAdd={addInsets} onReuse={() => (reusing = !!root)} onShow={(c) => onShow?.(c.id)} waysOf={(c) => swapsFor(c.id, { top: c.n })} onSwap={(c, to) => onSwap(c.id, { top: c.n }, to)}>
+          <InsetStack {insets} {layers} {onLayers} {pct} {pxPer} {small} {readOnly} {snaps} end={ending} {spots} bind:picking={stitchPick} onStitch={stitchInset} lengthOf={(c) => (insetRow(c) && !insetEdit(insetRow(c)!, c.path)?.fit ? editedClip(insetRow(c)!, c.path, clipSeconds) : undefined)} bind:this={stackBox} bind:picked={insetPicked} bind:open={stackOpen} bind:lift bind:pointed bind:pickedLine onPlace={moveInset} onTrim={trimInset} onDropFile={addInset} onDrop={dropIt} onAdd={addInsets} onReuse={() => (reusing = !!root)} onShow={(c) => onShow?.(c.id)} waysOf={(c) => swapsFor(c.id, { top: c.n })} onSwap={(c, to) => onSwap(c.id, { top: c.n }, to)}>
           <div class="lane blocks">
             {#each laid.blocks as b (b.id)}
               {@const row = b.kind === 'row' ? byId.get(b.id) : undefined}
@@ -380,7 +389,8 @@
           raw={pickedInset.video ? clipSeconds(pickedInset.path) : undefined} onTiming={(t) => timeInset(pickedInset, t)} onPlace={(place) => setInset(pickedInset, place)}
           onFree={() => setInset(pickedInset, { for: null })} onEdit={() => editInset(pickedInset)}
           onDelay={(from) => setInset(pickedInset, { from })} onOver={(over) => setInset(pickedInset, { over })} onStops={(stops) => setInset(pickedInset, { stops })} onShow={() => onShow?.(pickedInset.id)} onDrop={() => dropIt(pickedInset)}
-          ways={swapsFor(pickedInset.id, { top: pickedInset.n })} onSwap={(to) => onSwap(pickedInset.id, { top: pickedInset.n }, to)} /></div>
+          ways={swapsFor(pickedInset.id, { top: pickedInset.n })} onSwap={(to) => onSwap(pickedInset.id, { top: pickedInset.n }, to)}
+          {numbers} bind:picking={stitchPick} onLetGo={(side) => stitchInset(pickedInset, side, null)} onFits={(fits) => insetRow(pickedInset) && onTimeline(pickedInset.id, fitsLine(insetRow(pickedInset)!, pickedInset, fits))} /></div>
       {:else if !block}
         <!-- The panel's place stays (Kiva's pick "Steady drawer", 2026-12-16): nothing moves when a row or a clip is picked. -->
         <p class="hint">Click a row or a clip on top to change it here.</p>

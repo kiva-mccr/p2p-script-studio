@@ -519,6 +519,13 @@ Status: a first working version. What it does today:
   drag it higher or lower (or choose it and use ↑ ↓), so boxes that overlap in the picture each stay reachable on
   their own line; click it to pick one of nine spots and a size (S, M, L, Full), type a delay, open its Edit window (cut, speed, crop), or let it start over a clip running on. A dragged clip snaps to row starts, where a clip running on ends, the playhead and other insets (Alt drags freely); an inset waits for a clip running on under its row, as the row's own pictures do. It plays without
   its sound, and shows in the preview, the video and the Resolve / Premiere zip (on a track of its own).
+- **Stitches (SW-1):** a clip on top's start or end can hold on to a spoken word, a row's start or end, or another
+  clip's start or end, and follows it when the script changes. Open the clips on top, click an end, then click what
+  it holds on to (the words and row edges light up), or drag the end and drop it on one; the clip's panel says what
+  each end holds on to, with Let go, and Keeps its speed or Fits (a video plays faster or slower to fill the time).
+  Dragging a stitched end, or double-clicking it, lets go; Ctrl+Z brings it back. A thread runs from each stitched
+  end to what it holds on to; a stitch that loses its word stays where it was, flagged red, as does a clip a stitch
+  carries past the script's end.
 - **Insets together, anywhere:** inset clips in different places show at the same time (one top left, one bottom
   right), and clips one after another in the same place take turns there. Drag a clip on top's box, or a collage
   place (numbered and coloured, "1 · river.mp4"), on the preview to put it anywhere; click one to pick it (its panel

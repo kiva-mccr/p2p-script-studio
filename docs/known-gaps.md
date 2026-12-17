@@ -525,3 +525,6 @@ drive (SMB) rather than OneDrive: where a line says "real OneDrive", read "the r
   end stitch holds its last frame in the preview and the MP4 (checked in code, not by eye); in the Resolve / Premiere
   XML it simply ends early. A fitted clip's speed in Resolve and Premiere was only checked in the XML's numbers.
   Word times are estimates until a row's take is heard, so a stitched clip moves when the row is first recorded.
+- Stitching on the timeline (SW-1b, 2026-12-17): clicks, drags onto a word or a row's edge, double-click and Ctrl+Z
+  seen only in test Chromium on Linux at 1280 px; not in Edge on Windows, on a touch screen, or with a long script
+  zoomed out (words then thin out to row edges and clip ends). A video's speed when fitted was not watched by eye.

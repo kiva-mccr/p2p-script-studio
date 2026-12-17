@@ -23,6 +23,9 @@ Files:
 - assets/sea.svg
 `;
 const files = { 'Inset/script.md': text, 'Inset/assets/sun.svg': svg('#b5651d'), 'Inset/assets/face.svg': svg('#2a5bd7'), 'Inset/assets/sea.svg': svg('#1e6b45') };
+// A whole clip stays before the script's end when dragged (Kiva 2026-12-17 18:14Z): row 2 is shorter than 4 s, so the
+// tests that move a clip into it use a 2 s one.
+const short = { ...files, 'Inset/script.md': text.replace('from 1 s for 4 s', 'from 1 s for 2 s') };
 
 test.beforeEach(({ page }) => page.addInitScript(() => localStorage.getItem('timeline-open') ?? localStorage.setItem('timeline-open', '1')));
 
@@ -69,7 +72,7 @@ test('an inset clip shows on its track and over the preview; the panel moves it 
 });
 
 test('dragging an inset clip past its row moves it, its file line with it; Delete takes it off (AS-22)', async ({ page }) => {
-  await setUp(page, '#/Inset', files);
+  await setUp(page, '#/Inset', short);
   const t = timeline(page);
   const clip = t.getByRole('button', { name: /^Inset face\.svg/ });
   await opened(page, clip);
@@ -79,7 +82,7 @@ test('dragging an inset clip past its row moves it, its file line with it; Delet
   await page.mouse.down();
   await page.mouse.move(at.x + 10 + row1.width, at.y + at.height / 2, { steps: 6 });
   await page.mouse.up();
-  await script(page).toMatch(/## 2 [\s\S]*- assets\/face\.svg \(timeline\)[\s\S]*Timeline: place on top left small: assets\/face\.svg from [\d.]+ s for 4 s/);
+  await script(page).toMatch(/## 2 [\s\S]*- assets\/face\.svg \(timeline\)[\s\S]*Timeline: place on top left small: assets\/face\.svg from [\d.]+ s for 2 s/);
   expect(await readFile(page, 'Inset/script.md')).not.toMatch(/## 1 [\s\S]*face\.svg[\s\S]*## 2/);
   // It stays picked in its new row.
   const moved = t.getByRole('button', { name: /^Inset face\.svg/ });
@@ -108,7 +111,7 @@ test('the playing preview shows the inset in its corner (AS-22)', async ({ page 
 });
 
 test('an inset dragged far past the end stays on the track, near the end (AS-22)', async ({ page }) => {
-  await setUp(page, '#/Inset', files);
+  await setUp(page, '#/Inset', short);
   const t = timeline(page);
   const clip = t.getByRole('button', { name: /^Inset face\.svg/ });
   await opened(page, clip);
@@ -159,7 +162,7 @@ test("a row's picture line Add chooses a file or reuses one from another script 
 });
 
 test('an inset snaps to a row start; its panel sets a delay, the wait for a run-on, and opens Edit (Kiva, 2026-12-14)', async ({ page }) => {
-  await setUp(page, '#/Inset', files);
+  await setUp(page, '#/Inset', short);
   const t = timeline(page);
   const clip = t.getByRole('button', { name: /^Inset face\.svg/ });
   await opened(page, clip);
@@ -171,14 +174,14 @@ test('an inset snaps to a row start; its panel sets a delay, the wait for a run-
   await page.mouse.move(row2.x - 5 + 10, at.y + at.height / 2, { steps: 6 });
   await expect(t.locator('[data-snapped]')).toBeVisible();
   await page.mouse.up();
-  await script(page).toMatch(/## 2 [\s\S]*Timeline: place on top left small: assets\/face\.svg for 4 s/);
+  await script(page).toMatch(/## 2 [\s\S]*Timeline: place on top left small: assets\/face\.svg for 2 s/);
   // The panel: a delay typed, then the tick box off (`over run-on`).
   const delay = t.getByRole('spinbutton', { name: 'Delay in seconds' });
   await delay.fill('2');
   await delay.press('Enter');
-  await script(page).toContain('place on top left small: assets/face.svg from 2 s for 4 s');
+  await script(page).toContain('place on top left small: assets/face.svg from 2 s for 2 s');
   await t.getByRole('checkbox', { name: /a clip running on ends/ }).uncheck();
-  await script(page).toContain('place on top left small: assets/face.svg from 2 s for 4 s over run-on');
+  await script(page).toContain('place on top left small: assets/face.svg from 2 s for 2 s over run-on');
   await t.getByRole('button', { name: 'Edit…' }).click();
   await expect(page.getByRole('dialog')).toBeVisible();
   await page.keyboard.press('Escape');
