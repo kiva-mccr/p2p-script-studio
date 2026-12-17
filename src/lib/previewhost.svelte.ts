@@ -4,9 +4,10 @@ import { untrack } from 'svelte';
 import { dialogueShown, onScreenShown, type Caption } from './caption';
 import type { ClipEdit } from './clipedit';
 import type { Box } from './collage';
-import { editsOf, insetsAt, shotOf, type OnScreen } from './onscreen';
+import { editsOf, insetKey, insetsAt, insetsSoon, shotOf, type InsetNow, type OnScreen } from './onscreen';
 import type { Row } from './script';
 import { editOf } from './shown';
+import { topEdit } from './stitched';
 import { spokenTimes } from './spoken';
 import { coveredAt, isVideo, type InsetClip, type TimeBlock } from './timeline';
 import { want } from './videokeep.svelte';
@@ -35,12 +36,27 @@ export class PreviewHost {
     const { now, into, insets, byId, layers } = this.#at;
     return now && insets.length ? insetsAt(insets, byId, now.start + into, layers) : [];
   });
+  // Inset cuts (2026-12-17): the inset clips due within a second and a half, made ready under the preview (hidden,
+  // on their first frame) so each cuts in on time. As one key, so the list is new only when a clip comes or goes, and
+  // not while the playhead is dragged.
+  #comingKey = $derived.by(() => {
+    const { now, into, insets, byId, drag } = this.#at;
+    return now && drag === null && insets.length ? insetsSoon(insets, byId, now.start + into).map((i) => insetKey(i.clip)).join('\n') : '';
+  });
+  readonly coming = $derived.by((): InsetNow[] => {
+    const keys = this.#comingKey ? this.#comingKey.split('\n') : [];
+    const { insets, byId } = this.#at; // a new list only when the script changes, not every frame
+    return keys.flatMap((k) => {
+      const clip = insets.find((c) => insetKey(c) === k), row = clip && byId.get(clip.id);
+      return clip ? [{ clip, at: 0, edit: row ? topEdit(row, clip) : null }] : [];
+    });
+  });
   // The inset videos on show and the next to start after the playhead, as one key: not a new list every frame.
   #insetSoon = $derived.by(() => {
     const { now, into, insets } = this.#at;
     const t = now ? now.start + into : 0;
     const next = insets.find((c) => c.start > t && c.video)?.path;
-    return [...this.insets.map((i) => i.clip.path), next].filter((p): p is string => !!p && isVideo(p)).join('\n');
+    return [...this.insets.map((i) => i.clip.path), ...this.coming.map((i) => i.clip.path), next].filter((p): p is string => !!p && isVideo(p)).join('\n');
   });
   // Only a change of what's shown (or of its edit) gives the preview new pictures, not every tick of the clock.
   #showingKey = $derived(this.#describe(this.onScreen));

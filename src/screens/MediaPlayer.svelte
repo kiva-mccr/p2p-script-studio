@@ -135,7 +135,9 @@
     // A clip that has run out while its row goes on stays on its last frame: no seek past its end on every tick.
     const over = go && off !== null && t! >= v.duration && v.currentTime >= v.duration - 0.1;
     if (over) return;
-    if (off !== null && (!go || Math.abs(off) > DRIFT)) v.currentTime = t!;
+    // Paused, only when it isn't there already: asked again while it seeks, the seek starts over and never ends (a
+    // clip on top made ready ahead stood with no frame till it played, 2026-12-17).
+    if (off !== null && (go ? Math.abs(off) > DRIFT : Math.abs(off) > 0.001)) v.currentTime = t!;
     // PB-1: a little off while playing is put right by running it a touch faster or slower (at most 10%, gone within
     // about a second), never by a seek, which stutters.
     else if (go && off !== null) {

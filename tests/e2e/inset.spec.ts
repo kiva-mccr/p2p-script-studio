@@ -1,5 +1,5 @@
 import { expect, test, type Locator, type Page } from './base';
-import { readFile, setUp } from './folder';
+import { readFile, setUp, webm } from './folder';
 
 // AS-22: the inset track (Kiva, 2026-12-14, option A): clips in a small box over the picture, timed across rows.
 const svg = (fill: string) => `<svg xmlns="http://www.w3.org/2000/svg" width="160" height="90"><rect width="160" height="90" fill="${fill}"/></svg>`;
@@ -664,4 +664,47 @@ test('no "+ Line placed by hand"; an empty line placed by hand has its box dragg
   await page.mouse.click(empty.x + empty.width - 20, empty.y + empty.height / 2);
   await t.getByRole('button', { name: 'Take off the empty line Placed by hand' }).click();
   await script(page).toContain('layers: [top left small, at 50% 50% size 30%, bottom left small]');
+});
+
+// Inset cuts (Kiva, 2026-12-17: "the insets don't cut smoothly"): a clip on top got its player only at its cut, so its
+// box stood black 80 to 370 ms, then the clip ran late and jumped. Two videos one after the other in one corner, on a
+// computer four times slower: on every frame from the first clip's start to the second's end, the corner shows a
+// video with a frame, and the second shows from its first frame on time.
+test('a clip on top cuts to the next in its place on its frame, never a black box (2026-12-17)', async ({ page, studio }) => {
+  const a = await webm(page, 3000, false, 160, 90), b = await webm(page, 3000, true, 160, 90);
+  const cut = text.replace('- assets/face.svg (timeline)', '- assets/a.webm (timeline)\n- assets/b.webm (timeline)')
+    .replace('inset assets/face.svg from 1 s for 4 s top left small', 'inset assets/a.webm from 0.5 s for 2 s top left small, inset assets/b.webm from 2.5 s for 2 s top left small');
+  await studio.open({ ...files, 'Inset/script.md': cut, 'Inset/assets/a.webm': a, 'Inset/assets/b.webm': b }, 'Inset');
+  await expect(page.getByRole('button', { name: 'Play the script' })).toBeVisible({ timeout: 15000 });
+  const cdp = await page.context().newCDPSession(page);
+  await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 });
+  // Each frame: the clip whose picture shows in the corner (a box not made ready ahead), whether it has a frame, and
+  // how far in it is.
+  await page.evaluate(() => {
+    const w = window as unknown as { frames: string[]; watched: boolean; watch(): void };
+    [w.frames, w.watched] = [[], false];
+    w.watch = () => {
+      const t0 = performance.now();
+      const tick = () => {
+        const shown = [...document.querySelectorAll<HTMLElement>('.screen .inset[data-inset]')].filter((d) => getComputedStyle(d).opacity !== '0');
+        const top = shown.at(-1), v = top?.querySelector('video');
+        w.frames.push(top && v ? `${top.dataset.inset!.slice(7, 8)}${v.readyState >= 2 ? '' : '!'}${v.currentTime.toFixed(2)}` : '-');
+        if (performance.now() - t0 < 5500) requestAnimationFrame(tick);
+        else w.watched = true;
+      };
+      requestAnimationFrame(tick);
+    };
+  });
+  await page.getByRole('button', { name: 'Play the script' }).click();
+  await page.evaluate(() => (window as unknown as { watch(): void }).watch());
+  await expect.poll(() => page.evaluate(() => (window as unknown as { watched: boolean }).watched), { timeout: 20000, intervals: [500] }).toBe(true);
+  await cdp.send('Emulation.setCPUThrottlingRate', { rate: 1 });
+  const frames = await page.evaluate(() => (window as unknown as { frames: string[] }).frames);
+  const from = frames.findIndex((f) => f.startsWith('a')), to = frames.findLastIndex((f) => f.startsWith('b'));
+  expect(from).toBeGreaterThanOrEqual(0);
+  expect(to).toBeGreaterThan(from);
+  const span = frames.slice(from, to + 1);
+  expect(span.filter((f) => f === '-' || f.includes('!'))).toEqual([]); // never an empty or black corner
+  const first = span.find((f) => f.startsWith('b'))!;
+  expect(Number(first.slice(1))).toBeLessThan(0.15); // the second clip starts at its start, not late
 });

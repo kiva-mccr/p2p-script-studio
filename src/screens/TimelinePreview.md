@@ -56,3 +56,8 @@ that can be grabbed are `PreviewBoxes.svelte` (`grabs`, `grabbed`, `onGrab`, `on
   `clamp(10px, 2.6cqw, 28px)` of the preview's width (was 4 %, 11 to 22 px: too big in the big preview).
 - TL-1: `filling` (the timeline fills the window) hides ⤢ and ✕: there the preview is always there at its size
   (lib/shownas.svelte.md).
+- KP-66: the clips on top are one keyed list of players (`players`): held, on show, coming. A coming one is
+  `opacity: 0` (never `visibility: hidden` or `display: none`) and paused at its start, and keeps its player when it
+  comes on show, so a cut needs no new player (made at the cut, its box stood black up to 370 ms, then ran late). A
+  clip on show with no frame yet is unseen and the clip before it in that place stands (`data-held`) on its last
+  frame, at most `HOLD` ms. Only boxes on show (and held) carry `data-inset`; coming ones carry `data-coming`.
