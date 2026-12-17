@@ -2,7 +2,7 @@
 
 Makes the Resolve / Premiere .zip (EX-19): `editZip` reads each media file the plan needs, copies pictures and
 videos as they are, draws .svg pictures, cards and collages as PNGs at the frame's size, a video's last frame for a
-hold, turns takes into WAV, measures them for the XML, and zips the .xml (and .srt) with them.
+hold, turns takes into WAV, measures them for the XML, and zips the .xml (and .srt) with them and "How to open.txt" (`howToOpen`, KP-67).
 
 - **Used by:** `screens/ExportEdit.svelte`, `lib/video.ts` (drawing). **Tests:** `tests/e2e/editexport.spec.ts`.
 

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { parseScript, type Row } from '../../src/lib/script';
 import { layout } from '../../src/lib/timeline';
-import { EDIT, editFps, editFrame, plan, stretches, toSrt, toXml, type EditHow } from '../../src/lib/editxml';
+import { EDIT, editFps, editFrame, howToOpen, plan, stretches, toSrt, toXml, type EditHow } from '../../src/lib/editxml';
 
 const source = `# Intro
 
@@ -166,7 +166,7 @@ describe('toXml', () => {
     expect(xml).toContain('<rate><timebase>30</timebase><ntsc>FALSE</ntsc></rate>');
     expect(xml).toMatch(/<name>push-in\.mp4<\/name><enabled>TRUE<\/enabled><duration>300<\/duration>.*?<start>60<\/start><end>120<\/end><in>0<\/in><out>60<\/out>/);
     expect(xml).toContain('<pathurl>media/leaf.jpg</pathurl>');
-    expect(xml).toContain('<value>50</value>'); // a 4K picture scaled to fit HD
+    expect(xml).not.toContain('Basic Motion'); // a 4K picture fills HD as Resolve fits it: no scale of its own
     expect(xml.match(/<file id="file-1"/g)).toHaveLength(1); // a file is described once, then referred to
     expect(xml).toContain('<sourcetrack><mediatype>audio</mediatype><trackindex>1</trackindex></sourcetrack>');
     expect(xml).toContain('<marker><name>Row 2</name><comment>Sun, water and air.\nNot in the zip: Zoom animation (https://example.com/zoom.mp4)</comment><in>180</in><out>-1</out></marker>');
@@ -313,5 +313,38 @@ describe('a covered clip in Resolve / Premiere (KP-37)', () => {
     const s = covered('- assets/river.mp4 (edit: 0:00 to 0:02)');
     const p = plan(s, layout(s, lengths, clips), EDIT);
     expect(clipItem(toXml(p, 'x', EDIT, info), 'river.mp4')).toBeNull();
+  });
+});
+
+// Seen in real Resolve (2026-12-17, Kiva's test zip): it fits each picture to the frame first and reads Scale and
+// Center against that fitted picture, so a medium inset in the top left fills its box whatever the picture's size.
+describe('a picture in a box, as Resolve sizes it', () => {
+  const box = { x: 0.04, y: 0.04, w: 0.34, h: 0.34 }; // insetBox('top-left', 'medium')
+  const sizes: [string, number, number, string, string][] = [
+    ['4k.png', 3840, 2160, '34', '<horiz>-0.29</horiz><vert>-0.29</vert>'],
+    ['hd.png', 1920, 1080, '34', '<horiz>-0.29</horiz><vert>-0.29</vert>'],
+    ['720.png', 1280, 720, '34', '<horiz>-0.29</horiz><vert>-0.29</vert>'],
+    ['portrait.png', 1080, 1920, '34', '<horiz>-0.9165</horiz><vert>-0.29</vert>'], // fitted 607.5 wide: 556.8 px from the middle
+  ];
+  const p = {
+    total: 12, audio: [], markers: [], sections: [], captions: [], links: [], insets: [],
+    video: [sizes.map(([name], i) => ({ name, start: i * 3, seconds: 3, box }))],
+    media: new Map(sizes.map(([name]) => [name, { kind: 'copy' as const, path: `assets/${name}`, video: false }])),
+  } as unknown as Parameters<typeof toXml>[0];
+  const xml = toXml(p, 'x', EDIT, Object.fromEntries(sizes.map(([name, width, height]) => [name, { width, height }])));
+  it.each(sizes)('%s (%i × %i) is scaled to %s% of its fitted size and centred in the box', (name, _w, _h, scale, center) => {
+    const item = xml.split('<clipitem ').find((c) => c.includes(`<name>${name}</name>`))!;
+    expect(item).toContain(`<parameterid>scale</parameterid><name>Scale</name><valuemin>0</valuemin><valuemax>1000</valuemax><value>${scale}</value>`);
+    expect(item).toContain(center);
+  });
+});
+
+describe('howToOpen', () => {
+  it('gives the Resolve and Premiere steps for the zip, the captions only when there are some', () => {
+    const text = howToOpen('Leaves', true);
+    expect(text).toContain('File > Import > Timeline..., pick "Leaves.xml"');
+    expect(text).toContain('pick "Leaves.srt"');
+    expect(text).toContain('\r\n');
+    expect(howToOpen('Leaves', false)).not.toContain('.srt');
   });
 });

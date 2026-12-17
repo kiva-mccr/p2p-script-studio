@@ -3483,6 +3483,11 @@ mutation testing (Stryker: too slow for every pull request), ESLint for import r
   away, so what was below moved up and the orange outline, placed from the page, sat about 160 px above the part.
   lib/feedbackshot.ts now copies what can't be seen as empty boxes of their own size and keeps each box's scroll
   (`restoreScrollPosition`), so the copy is laid out as the page is (`feedback.spec`).
+- [x] **KP-67** Done 2026-12-17 (Kiva: "how am I supposed to import the zip export into davinci?", then "insets are
+  badly sized"; Go on the plan card): Resolve fits each picture to the frame first and reads Basic Motion's Scale and
+  Center against that fitted picture (Kiva's test zip: 1080p right, 4K half size, 720p 1.5 times, portrait shifted
+  right). The XML now works both out from the fitted size (lib/editxml.ts), the Resolve hint says to bring the media
+  folder in first and relink if needed, and the zip carries "How to open.txt" (`howToOpen`). Premiere still unseen.
 - [x] **KP-66** Done 2026-12-17 (Kiva: "When playing the insets don't cut smoothly"; Go on the plan card): a clip on
   top got its player only at its cut, so its box stood black 80 to 370 ms (four times slower computer), then the clip
   ran late and jumped back. The clips on top due within 1.5 s are made ready hidden on their first frame
