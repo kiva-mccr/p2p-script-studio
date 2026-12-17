@@ -24,6 +24,7 @@
   import { who } from '../lib/who.svelte';
   import { swapActs, type SwapTo, type Way } from '../lib/swap';
   import PickedPicture from './PickedPicture.svelte';
+  import PictureAdd from './PictureAdd.svelte';
 
   // The panel under the timeline's tracks (SB-1) for the block picked: a row's pictures, Sequence or Collage, its cuts
   // on a word, a clip longer than the row, + Hold or + Placeholder; or a hold's or placeholder's seconds and words.
@@ -32,8 +33,8 @@
   // for the collage's arrange box.
   // root: the picked folder, where saved collage layouts are kept for everyone (step 3). onUndo: a saved layout deleted.
   // snaps: the timeline's snapping points (step 5, lib/snaps.ts), seconds from the script's start, for a cut at a time.
-  let { block, byId, numbers, dir, root, snaps = [], voice, canPlay, picture, upright = false, selected = $bindable(), picked = $bindable(0), lit = $bindable(-1), onTimeline, onFiles, onRemoveAfter, onStill, onPlayFrom, onNotice, onUndo, waysOf = () => [], onSwap = () => {}, topWays = () => [], onSwapTop = () => {}, onPickTop = () => {} }: {
-    block: TimeBlock; byId: Map<string, Row>; numbers: Map<string, number>; dir: FileSystemDirectoryHandle; root?: FileSystemDirectoryHandle; snaps?: number[]; voice: VoiceOver; canPlay: boolean;
+  let { block, byId, numbers, dir, root, here = '', snaps = [], voice, canPlay, picture, upright = false, selected = $bindable(), picked = $bindable(0), lit = $bindable(-1), onTimeline, onFiles, onRemoveAfter, onStill, onPlayFrom, onNotice, onUndo, waysOf = () => [], onSwap = () => {}, topWays = () => [], onSwapTop = () => {}, onPickTop = () => {} }: {
+    block: TimeBlock; byId: Map<string, Row>; numbers: Map<string, number>; dir: FileSystemDirectoryHandle; root?: FileSystemDirectoryHandle; here?: string; snaps?: number[]; voice: VoiceOver; canPlay: boolean;
     picture: Snippet<[string]>; upright?: boolean; selected: string; picked?: number; lit?: number; onTimeline: (id: string, line: string) => void; onFiles: (id: string, files: string[], line?: string) => void;
     onRemoveAfter: (id: string) => void; onStill: (seconds: number) => void; onPlayFrom: (id: string) => void; onNotice: (message: string) => void;
     onUndo?: (offer: Offer) => void;
@@ -251,7 +252,16 @@
       onNotice(problem("The picture couldn't be copied into the script's folder.", 'adding a picture to the timeline', e));
     }
   }
+  // #846: files from Reuse a file come in as the picker's do: on the timeline only, last in the row.
+  function reused(row: Row, lines: string[]) {
+    const files = lines.reduce((all, line) => withLine(all, markTimelineOnly(line)), row.files);
+    if (files !== row.files) onFiles(row.id, files);
+  }
 </script>
+
+{#snippet addMenu()}
+  {#if selRow}<PictureAdd row={numbers.get(selRow.id) ?? 0} {root} {here} {dir} onChoose={() => picker?.click()} onReused={(lines) => reused(selRow, lines)} />{/if}
+{/snippet}
 
 {#if selRow && block.kind === 'row'}
   {@const c = readChoices(selRow.timeline)}
@@ -276,7 +286,7 @@
       <PictureLine places={linePlaces} out={leftOut} many={c.collage && linePlaces.length > 1} {picture} bind:pick={() => chosen, (v) => (pickPath = v)} bind:lit
         actsOf={(path) => swapActs(waysOf(path), (to) => onSwap(path, to))} onSplit={(path) => split(selRow, path)} onJoin={(path) => link(selRow, path)}
         onMove={(path, to) => (c.collage ? setPlaces(selRow, movePicture(linePlaces, path, to), linePlaces) : reorder(selRow, movePicture(linePlaces, path, to).flat()))}
-        onInto={(path, i) => onSwap(path, { kind: 'join', place: i })} onOwn={(path) => onSwap(path, { kind: 'own' })} onAdd={() => picker?.click()}
+        onInto={(path, i) => onSwap(path, { kind: 'join', place: i })} onOwn={(path) => onSwap(path, { kind: 'own' })} add={addMenu}
         tops={c.insets.map((x, n) => ({ path: x.path, n, from: x.from, for: x.for ?? undefined }))} topActs={(n) => swapActs(topWays(n), (to) => onSwapTop(n, to))}
         onTop={(path, whole) => onSwap(path, { kind: 'top', whole }, true)} onBack={(n, place) => onSwapTop(n, place === null ? { kind: 'own' } : { kind: 'join', place })} {onPickTop} />
     {/if}
@@ -286,7 +296,7 @@
         <PickedPicture path={chosen} places={linePlaces} collage={c.collage} timelineOnly={files.find((x) => x.path === chosen)?.timelineOnly} ways={waysOf(chosen)}
           onToggle={() => ((pickPath = chosen), toggle(selRow, chosen))} onSwap={(to) => onSwap(chosen, to)} />
       {:else}
-        <button class="add" onclick={() => picker?.click()}>+ Add a picture</button>
+        {@render addMenu()}
       {/if}
       <span class="grow"></span>
       {#if block.picks.length > 1}
@@ -368,7 +378,6 @@
   .grow { flex: 1; }
   /* The picked picture's bar under the line (AS-31b, PickedPicture.svelte). */
   .bar { padding-top: 8px; border-top: 1px solid var(--line); }
-  .add { min-height: 40px; padding: 0 12px; border: 1px dashed var(--line-strong); border-radius: var(--radius-l); background: none; font-size: var(--text-m); color: var(--ink-2); }
   .segs { display: inline-flex; gap: 2px; padding: 3px; border-radius: var(--radius-xl); background: var(--line); }
   .segs button { min-height: 34px; padding: 0 12px; border: 0; border-radius: var(--radius-l); background: none; font-size: var(--text-m); font-weight: 500; }
   .segs button.on { background: var(--white); box-shadow: var(--shadow-1); }

@@ -60,3 +60,6 @@ placeholder, its seconds and words (`AfterEditor.svelte`) and ✕ Remove. Split 
   join them all when Collage is switched on), but a new last picture sets `clip stops` (`reorder`, as swap.ts does).
   A split turns Collage on with the two places, drops the cuts (they were the whole sequence's and would land on
   other pictures) and pins a wordless row's length.
+- #846 (Kiva, 2026-12-17: "Doesn't have a reuse???"): the picture line's Add and the bar's Add (no picture picked) are one
+  `PictureAdd` (snippet `addMenu`): Choose a file… or Reuse a file… (only where Write passes `root`). Reused files come in
+  as chosen ones do: timeline only, last in the row. Needs `here` (the script's folder name) for Reuse a file.

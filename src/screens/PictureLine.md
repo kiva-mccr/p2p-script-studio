@@ -5,7 +5,7 @@ the mock-up https://claude.ai/artifact/CEYc4XzQaMAtni8PCqsqf4). It replaced the 
 for every picture) and the collage's order line (PlaceLine, AS-12): Kiva called the 18-line Use as "in no way usable".
 Each place is a box in its colour, "Place 2 · 3 in turn" (a sequence is one box, "In turn"); a chip is a picture's
 small picture, its number in the place's colour, its name, and the colour under it. Pictures left out of the
-timeline follow the boxes, faded, then "Drop here: own place" and + Add. Last, after a divider (a line with the layers
+timeline follow the boxes, faded, then "Drop here: own place" and Add (the panel's `add` snippet: Choose a file… or Reuse a file…, #846). Last, after a divider (a line with the layers
 mark), Clips on top (AS-31c, Kiva's pick "at the end", 21:39Z): the row's clips on top as one more box, dashed.
 
 - **Used by:** `screens/TimelinePanel.svelte`. **Tests:** `tests/e2e/timeline.spec.ts`, `tests/e2e/collage.spec.ts`,

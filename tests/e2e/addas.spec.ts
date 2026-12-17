@@ -59,9 +59,12 @@ test('a sequence takes files chosen from the computer in turn', async ({ page })
 
 test('clips on top take several files at once, each in its own corner (Choose a file…)', async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem('timeline-open', '1'));
-  await setUp(page, '#/Trailer', FILES);
+  // #845: Add for clips on top is the open stack's (the slim Inset line is gone), so the row starts with one on top.
+  await setUp(page, '#/Trailer', { ...FILES, 'Trailer/script.md': `---\ntitle: Trailer\n---\n\n${row(['assets/sun.svg', 'assets/sun.svg (timeline)'])}\nTimeline: inset assets/sun.svg from 0 s for 1 s bottom right small\n` });
   const t = page.getByRole('region', { name: 'Timeline' });
-  await t.getByRole('button', { name: 'Add to the inset track' }).click();
+  await t.getByRole('button', { name: /^Inset sun\.svg/ }).click();
+  await expect(t.locator('[data-open]')).toHaveAttribute('data-open', 'true');
+  await t.getByRole('button', { name: 'Add a clip on top' }).click();
   const chooser = page.waitForEvent('filechooser');
   await page.getByRole('menuitem', { name: 'Choose a file…' }).click();
   await (await chooser).setFiles([

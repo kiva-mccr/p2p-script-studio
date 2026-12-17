@@ -709,7 +709,7 @@ test("in the timeline's drawer scrolled down, the outline is round the part that
   await openScript(page);
   const t = page.getByRole('region', { name: 'Timeline' });
   await t.getByRole('button', { name: /^Row 2 · / }).click();
-  const add = t.locator('.pictures > button.add');
+  const add = t.locator('.pictures > .add button'); // the picture line's Add (#846: a dropdown in its .add box)
   const body = t.locator('.body');
   await body.evaluate((b) => (b.scrollTop = b.scrollHeight));
   expect(await body.evaluate((b) => b.scrollTop)).toBeGreaterThan(40);
@@ -717,6 +717,7 @@ test("in the timeline's drawer scrolled down, the outline is round the part that
   // The button as the page shows it (taken again while the drawer is still settling and it comes out blank).
   const white = await page.evaluate(() => { const c = document.createElement('canvas'); c.width = c.height = 8; const g = c.getContext('2d')!; g.fillStyle = '#fff'; g.fillRect(0, 0, 8, 8); return c.toDataURL(); });
   let real = '';
+  await add.hover(); // the picture is taken with the pointer on it: the Add dropdown is tinted on hover (#846)
   await expect.poll(async () => gap(page, (real = 'data:image/png;base64,' + (await add.screenshot()).toString('base64')), white)).toBeGreaterThan(3);
   await startFeedback(page);
   await add.click();

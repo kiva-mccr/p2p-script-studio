@@ -60,11 +60,12 @@ test('the timeline looks as it did: open, a block chosen, folded', async ({ page
 });
 
 test('windows on top of each other look as they did: the big preview, Reuse a file over it, a file shown big over both', async ({ page }) => {
+  await timeline(page).getByRole('button', { name: /^Row 2 · / }).click();
   await timeline(page).getByRole('button', { name: 'Make the preview big' }).click();
   await expect(page.locator('.preview.big')).toBeVisible();
   await shot(page, page, 'locked-windows-big-preview');
-  // Opened from the timeline, as layers.spec does: the big preview covers the rows' own + Add.
-  await timeline(page).getByRole('button', { name: 'Add to the inset track' }).click();
+  // Opened from the timeline (row 2's picture line Add, #845/#846), as layers.spec does.
+  await timeline(page).getByRole('button', { name: 'Add a picture to row 2' }).click();
   await page.getByRole('menuitem', { name: 'Reuse a file…' }).click();
   const box = page.getByRole('dialog', { name: 'Reuse a file' });
   await expect(box.getByRole('button', { name: /tall\.bmp/ }).first()).toBeVisible();

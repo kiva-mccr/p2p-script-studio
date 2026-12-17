@@ -3484,3 +3484,10 @@ mutation testing (Stryker: too slow for every pull request), ESLint for import r
   across. `build.test.ts` copies docs/example's episode (files, takes), the two wiki sources it cites, its Guides page
   and template, and writes its History, comments and visits with `fillScripts` (lib/example.ts, shared with the small
   example). Opus.
+
+### From the GitHub issues of 2026-12-17 (unranked; mock-ups first)
+
+- [x] **AS-34** The slim Inset line under the voice-over is gone (issue #845, the user: "Just remove it"): clips on
+  top are added from the row's picture line (Clips on top) or the open stack's Add.
+- [x] **AS-35** The timeline panel's Add offers Reuse a file… beside Choose a file… (issue #846, the user: "Doesn't
+  have a reuse???"), in the add dropdown style the user likes (PictureAdd).
