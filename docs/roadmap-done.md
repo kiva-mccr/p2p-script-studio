@@ -3358,6 +3358,11 @@ mutation testing (Stryker: too slow for every pull request), ESLint for import r
   suggestion is written in Review, a note says when its new words put back what an accepted suggestion changed away
   from (exact match, suggestions only; never blocks), with See it; Pick from before lists the selected words as
   History's versions wrote them (issue #787). lib/undoes.ts, screens/SuggestPast.svelte.
+- [x] **CM-10** Done 2026-12-17 (the user's picks, issue #787's comment half): a new comment on words an earlier
+  comment's or suggestion's change put in (anyone's) warns "This may undo Ana's comment of 3 Dec: the line changed
+  from "tiny" to "food" for it. See it", with the line's earlier wordings inside the warning box; a click on one turns
+  the comment into a suggestion of those words, the comment becoming its Why. Never blocks. Playable mock-up
+  https://claude.ai/artifact/5g9Kt9tRGk2oPRi5XhfJ8n. lib/undoes.ts `mayUndo`, screens/UndoWarn.svelte.
 - [x] **RF-1** Write and Review take turns: the tab for the wrong step is locked, a click points at the step's
   button, and a Quick fix way in (issue #782). Mock-up https://claude.ai/artifact/Vns17jX9rXaM8H7kEFYwRG (pick A).
   - [x] **RF-1a** Done 2026-12-16: in review Write is locked, a draft has Review locked (approved and published lock

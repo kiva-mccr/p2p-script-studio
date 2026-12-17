@@ -1,7 +1,7 @@
 // A suggestion that undoes an earlier one (CM-8, lib/undoes.md).
 import { describe, expect, it } from 'vitest';
 import { threads, type Note } from '../../src/lib/comments';
-import { undoes, wordings } from '../../src/lib/undoes';
+import { mayUndo, undoes, wordings } from '../../src/lib/undoes';
 import type { Version } from '../../src/lib/history';
 
 const note = (n: Partial<Note>): Note => ({ v: 1, id: 'x', kind: 'comment', who: 'Ana', when: '2026-12-03T10:00:00.000Z', ...n });
@@ -55,5 +55,27 @@ describe('wordings (CM-8)', () => {
   it('has nothing for words not in the cell or a row not in the versions', () => {
     expect(wordings([], 'r1', 'dialogue', cell, 'gone', same)).toEqual([]);
     expect(wordings([version('Other.', 'Kiva', '2026-12-01T09:00:00Z')], 'r9', 'dialogue', cell, 'food', same)).toEqual([{ text: 'food', who: '', when: '', now: true }]);
+  });
+});
+
+describe('mayUndo (#787)', () => {
+  const same = (t: string) => t;
+  const comment = note({ id: 'c1', row: 'r1', field: 'dialogue', quote: 'factory', line: 'A tiny factory.' });
+  const resolve = note({ id: 'r', kind: 'resolve', who: 'Kiva', about: 'c1', when: '2026-12-03T12:00:00.000Z', was: 'A tiny factory.', now: 'A food factory.' });
+  it('finds anyone’s comment whose line change put in the selected words, with what it changed', () => {
+    const hit = mayUndo(threads([comment, resolve]), 'r1', 'dialogue', 'food factory', same);
+    expect(hit.map((h) => [h.thread.comment.id, h.from, h.to])).toEqual([['c1', 'tiny', 'food']]);
+    expect(mayUndo(threads([comment, resolve]), 'r1', 'dialogue', 'foo', same).length).toBe(1); // part of a word put in
+  });
+  it('not on other words, another cell, an open comment or a resolve that changed nothing', () => {
+    expect(mayUndo(threads([comment, resolve]), 'r1', 'dialogue', 'factory', same)).toEqual([]);
+    expect(mayUndo(threads([comment, resolve]), 'r1', 'on_screen', 'food', same)).toEqual([]);
+    expect(mayUndo(threads([comment]), 'r1', 'dialogue', 'food', same)).toEqual([]);
+    expect(mayUndo(threads([comment, { ...resolve, now: 'A tiny factory.' }]), 'r1', 'dialogue', 'tiny', same)).toEqual([]);
+  });
+  it('also words typed over (RV-24) and an accepted suggestion, newest first', () => {
+    const typed = [note({ id: 'c2', row: 'r1', field: 'dialogue', quote: 'tiny' }), note({ id: 'g', kind: 'resolve', about: 'c2', when: '2026-12-03T13:00:00.000Z', why: 'replaced', was: 'tiny', now: 'food' })];
+    const hits = mayUndo(threads([...accepted, ...typed]), 'r1', 'dialogue', 'food factory', same);
+    expect(hits.map((h) => h.thread.comment.id)).toEqual(['c2', 's1']);
   });
 });
