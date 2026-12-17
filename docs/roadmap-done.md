@@ -3420,6 +3420,13 @@ mutation testing (Stryker: too slow for every pull request), ESLint for import r
   Built (Kiva's go 2026-12-16 23:15Z): lib/behind.ts makes the page behind inert (Feedback and the ⋯ button stay
   live), focuses the window (its box, not its first field, which took Edit clip's keys), and gives the focus back to
   the opener or the menu's button. No library: the browser's own `inert`.
+- [x] **IM-5** Row tools too faint: the idle mic (#c4c4c4, 1.7:1 on white), the speaker dot (#b8b8b8, 2.0:1) and
+  Find's and Export's greyed parts (#9a9a9a, 2.8:1) are under the 3:1 asked for controls. A floor in the token
+  layer (UI-1) for anything clickable, with a rules test; can land before or inside UI-2. Small.
+  Colours done in UI-2 (2026-12-12): all three are `--faint` #8a8a8a, 3.5:1. Left: the rules test for the floor.
+  Built (Kiva's go 2026-12-16 23:15Z): tests/unit/contrast.test.ts holds text tokens to 4.5:1 on their grounds, marks
+  (--faint, the flag, places) to 3:1, and fails any screen colouring a part under 3:1 on a light ground. Library:
+  colord (already in the app through the colour picker) with its a11y plugin, now a dev dependency.
 
 ## Last (the user's order: these wait until everything above is done)
 
