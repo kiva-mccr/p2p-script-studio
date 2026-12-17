@@ -114,6 +114,11 @@ a waveform (a dashed "no take" bar for read time). A click picks a block: its ro
   when every take looks in view, and all were decoded.
 - PB-26: the reversed clips two shots ahead (`host.backSoon`) are opened early (lib/backwards.md `early`), with the
   URLs the preview plays from; all closed as the timeline goes.
+- TL-1 (Kiva's picks 2026-12-17): drawer, Full or Big preview (`shownAs`, lib/shownas.svelte.md; the switch
+  screens/TimelineLayout.md). Filling the window is a class on the section (`position: fixed`, `--z-full`, over the top
+  bars and side tabs; windows, menus, messages and the tour stay over it), never a second timeline. Its margins are
+  `!important` because use:fullWidth and use:pinDown keep writing inline ones. Filling, `use:room` writes 0 for
+  `--drawer` (Undo and the messages sit at the screen's foot) and Fold and the bar's click don't fold.
 - SB-31 (Kiva's pick A, https://claude.ai/artifact/D1xFmugzG1XtM9xbbAMBM8): away from 1× (and only where something
   can play), `.watch` beside `.sum` says how long the script takes to watch, `clock(total / playback.rate)`, open or
   folded. `.sum` itself stays the script's own length, as the ruler, Play's clock and the exports do. Tests:

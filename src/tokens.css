@@ -105,8 +105,9 @@
   --z-panel: 5; /* a side panel opened wide, over the drawer */
   --z-bar: 7; /* the top bar; Planning's drop halves */
   --z-example: 8; /* the example's bar */
-  --z-helper: 9; /* the welcome card, helper intros, the pointer */
-  --z-toast: 10; /* toasts and Undo */
+  --z-full: 9; /* the timeline filling the window (TL-1): over the top bars and side tabs */
+  --z-helper: 10; /* the welcome card, helper intros, the pointer */
+  --z-toast: 11; /* toasts and Undo */
   --z-update: 19; /* "updated" notice */
   --z-pop: 20; /* a header or list menu, a citation card */
   --z-window: 20; /* every window (screens/Window.svelte) */

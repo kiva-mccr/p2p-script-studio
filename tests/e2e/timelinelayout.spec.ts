@@ -1,0 +1,100 @@
+import { expect, test, type Page } from './base';
+
+// TL-1 (Kiva's picks 2026-12-17): the timeline as the drawer, filling the window with the preview beside the tracks
+// (Full), or filling it with a big preview above them (Big preview). One timeline shown three ways, kept in step.
+test.beforeEach(({ page }) => page.addInitScript(() => localStorage.getItem('timeline-open') ?? localStorage.setItem('timeline-open', '1')));
+
+const timeline = (page: Page) => page.getByRole('region', { name: 'Timeline' });
+const layoutButton = (page: Page, name: string) => timeline(page).getByRole('group', { name: 'Timeline layout' }).getByRole('button', { name, exact: true });
+const box = async (page: Page, selector: string) => (await timeline(page).locator(selector).first().boundingBox())!;
+
+async function fills(page: Page) {
+  const b = (await timeline(page).boundingBox())!, v = page.viewportSize()!;
+  return Math.abs(b.x) < 1 && Math.abs(b.y) < 1 && Math.abs(b.width - v.width) < 1 && Math.abs(b.height - v.height) < 1;
+}
+
+test('the switch moves between the drawer, full and big preview; Fold only in the drawer', async ({ page, studio }) => {
+  await studio.openExample();
+  const t = timeline(page);
+  await expect(t.getByRole('button', { name: /^Row 1 · / })).toBeVisible();
+  await expect(layoutButton(page, 'Drawer')).toHaveAttribute('aria-pressed', 'true');
+  expect(await fills(page)).toBe(false);
+
+  await layoutButton(page, 'Full').click();
+  await expect(layoutButton(page, 'Full')).toHaveAttribute('aria-pressed', 'true');
+  await expect.poll(() => fills(page)).toBe(true);
+  await expect(t.getByRole('button', { name: 'Fold', exact: true })).toHaveCount(0);
+  // Beside: the preview right of the tracks, and bigger than the drawer's.
+  const tracks = await box(page, '.scroll'), preview = await box(page, '.preview.docked');
+  expect(preview.x).toBeGreaterThan(tracks.x + tracks.width - 1);
+  expect(preview.width).toBeGreaterThan(300);
+
+  await layoutButton(page, 'Big preview').click();
+  await expect.poll(() => fills(page)).toBe(true);
+  // Above: the preview over the tracks, which take the whole width.
+  const tracks2 = await box(page, '.scroll'), preview2 = await box(page, '.preview.docked');
+  expect(preview2.y + preview2.height).toBeLessThan(tracks2.y);
+  expect(preview2.width).toBeGreaterThan(preview.width);
+  expect(tracks2.width).toBeGreaterThan(tracks.width);
+
+  await layoutButton(page, 'Drawer').click();
+  await expect.poll(() => fills(page)).toBe(false);
+  await expect(t.getByRole('button', { name: 'Fold', exact: true })).toBeVisible();
+});
+
+test('the ` key steps through the layouts, never while typing; Esc goes back, after a menu on top', async ({ page, studio }) => {
+  await studio.openExample();
+  const t = timeline(page);
+  await expect(t.getByRole('button', { name: /^Row 1 · / })).toBeVisible();
+
+  // Typing in the script types the `.
+  const dialogue = page.getByLabel('Dialogue, row 1');
+  await dialogue.click();
+  await page.keyboard.press('End');
+  await page.keyboard.press('Backquote');
+  await expect(dialogue).toHaveValue(/`$/);
+  await expect(layoutButton(page, 'Drawer')).toHaveAttribute('aria-pressed', 'true');
+
+  // Not typing: Drawer → Full → Big preview → Drawer.
+  await t.getByRole('button', { name: /^Row 2 · / }).click();
+  await page.keyboard.press('Backquote');
+  await expect(layoutButton(page, 'Full')).toHaveAttribute('aria-pressed', 'true');
+  await page.keyboard.press('Backquote');
+  await expect(layoutButton(page, 'Big preview')).toHaveAttribute('aria-pressed', 'true');
+  await page.keyboard.press('Backquote');
+  await expect(layoutButton(page, 'Drawer')).toHaveAttribute('aria-pressed', 'true');
+
+  // Esc closes View's panel first, then the full timeline.
+  await page.keyboard.press('Backquote');
+  await t.getByRole('button', { name: /^View/ }).click();
+  await expect(t.getByRole('group', { name: 'View', exact: true })).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(t.getByRole('group', { name: 'View', exact: true })).toHaveCount(0);
+  await expect(layoutButton(page, 'Full')).toHaveAttribute('aria-pressed', 'true');
+  await page.keyboard.press('Escape');
+  await expect(layoutButton(page, 'Drawer')).toHaveAttribute('aria-pressed', 'true');
+});
+
+test('the layouts stay in step: zoom, the picked row and the playhead carry over; back in the drawer the script shows its row', async ({ page, studio }) => {
+  await studio.openExample();
+  const t = timeline(page);
+  await expect(t.getByRole('button', { name: /^Row 1 · / })).toBeVisible();
+  await t.getByRole('button', { name: 'Zoom in' }).click();
+  await t.getByRole('button', { name: /^Row 3 · / }).click();
+  await expect(t.locator('.panel strong')).toHaveText(/^Row 3 · /);
+  const zoomed = await t.locator('.tracks').getAttribute('style');
+
+  await layoutButton(page, 'Full').click();
+  await expect(t.locator('.panel strong')).toHaveText(/^Row 3 · /);
+  expect(await t.locator('.tracks').getAttribute('style')).toBe(zoomed);
+  // The playhead moved here (Play from the row) stays where it is.
+  await t.getByRole('button', { name: /^Row 4 · / }).click();
+  await layoutButton(page, 'Big preview').click();
+  await expect(t.locator('.panel strong')).toHaveText(/^Row 4 · /);
+  expect(await t.locator('.tracks').getAttribute('style')).toBe(zoomed);
+
+  // Back in the drawer, the row the playhead is on is in view in the script.
+  await page.evaluate(() => scrollTo(0, document.body.scrollHeight));
+  await layoutButton(page, 'Drawer').click();
+  await expect(page.locator('.row').nth(3)).toBeInViewport();
+});

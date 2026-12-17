@@ -593,6 +593,10 @@ Status: a first working version. What it does today:
   shape for everyone (kept in the script): the preview turns upright and collages stack their pictures one above the
   other, here and in the exports. A collage of four is a 2×2 grid, wide or upright.
   Review shows the same timeline, read only: click a block to comment on its row ("row 2, on the timeline"). Kept in the row's `Timeline:` line in script.md.
+  **Full and Big preview:** the switch beside View (Drawer · Full · Big preview) makes the timeline fill the window,
+  with a bigger preview beside the tracks or a big one above them; the ` key (under Esc) steps through the three
+  when you're not typing, and Esc goes back to the drawer. All three are the same timeline: the playhead, playing,
+  zoom and the picked block carry over, and back in the drawer the script shows the playhead's row.
 - **Assets:** the Assets tab lists every file, link and "still to find" note in the script once, with the rows that
   use it, with a thumbnail for pictures, PDFs and videos: what is missing from the folder first, then what is still to find or film, then the rest (or by row). The same Find and kind chips as Reuse a file narrow the list. A click on a file's name or picture shows it big, as in Reuse a file, with ← and → through the files; an icon there opens it in a new tab. F2 on a file's name, or Rename on its right-click menu, renames it in the folder and in every row that uses it (Ctrl+Z takes it back).
   Each shot still to find or film can be given to one or more people: + Who picks from the folder's people (Credits)

@@ -5,6 +5,8 @@ step is ticked in ROADMAP.md (search by its ID), not listed here. Rewritten shor
 history is in git (`git log -- .claude/status.md`).
 
 ## Now
+- TL-1 is done (Kiva's go 2026-12-17 01:11Z): the timeline's Drawer · Full · Big preview switch beside View, the `
+  key and Esc; one timeline shown three ways, kept in step.
 - IM-1 is done (Kiva's go 2026-12-16 23:15Z): the script screen and its rare windows are fetched when opened; the
   start download is 214 kB brotlied (was 497). IM-4 (windows and the keyboard) and IM-5 (contrast floor test) are next.
 - CM-9 is done (issue #778): the same comment written twice shows as one card that resolves together; a write
