@@ -32,7 +32,7 @@
   import { speakers } from '../lib/people';
   import { whoShown } from '../lib/whoshown';
   import { chosenMic } from '../lib/mic';
-  import { autoLength, lastsOf, NotSound, TakeKept, type Held, type VoiceOver } from '../lib/voice.svelte';
+  import { autoLength, lastsOf, NotSound, TakeKept, type Made, type VoiceOver } from '../lib/voice.svelte';
   import Find from './Find.svelte';
   import { titlePieces, type TitleMark } from '../lib/find';
   import FlagIcon from './FlagIcon.svelte';
@@ -165,13 +165,15 @@
 
   // A take made by `make` (recorded, or a sound file), with the same Undo as above. `make` hands back the take it wrote,
   // still in memory: reading it back left a gap after the row showed the take in which Ctrl+Z found no Undo (KP-43).
-  async function newTake(id: string, make: () => Promise<Held | false>) {
-    const held = await voice.hold(dir, id);
-    const made = await make();
-    if (!made) return;
+  // It also hands back the take it replaced, read in its turn after the recorder stopped and the row's earlier saves
+  // (KP-45, KP-46): reading it here first kept the mic recording, and skipped a take still being written.
+  async function newTake(id: string, make: () => Promise<Made | false>) {
+    const got = await make();
+    if (!got) return;
+    const { made, was } = got;
     const n = numbers.get(script.blocks.find((b) => b.type === 'row' && b.id === id)!);
     const again = () => voice.putBack(dir, id, made);
-    if (held) onUndo({ what: `New take for row ${n} saved.`, label: 'Undo, keep the old take', back: () => voice.putBack(dir, id, held), again, row: id });
+    if (was) onUndo({ what: `New take for row ${n} saved.`, label: 'Undo, keep the old take', back: () => voice.putBack(dir, id, was), again, row: id });
     else onAct({ back: () => voice.remove(dir, id), again, row: id });
   }
 

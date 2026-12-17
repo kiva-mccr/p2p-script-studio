@@ -47,6 +47,9 @@ export type Note = {
   branch?: string;
   // On a `follow`: the name of the branch the comment came from. On a comment: worked out by notesIn(), never written.
   from?: string;
+  // On a `follow`: it came along out of the way, from a branch a join closed (#780): folded under Open, not counted.
+  // On a comment: worked out by notesIn(), never written.
+  aside?: boolean;
   files?: Attachment[]; // a comment's or reply's files; on an edit, the whole new list
   // On a comment (CM-3): its cell as it read (plain) when the comment was made, so a hand Resolve can keep how it changed.
   line?: string;
@@ -70,8 +73,12 @@ export type Thread = {
   gone?: Note; // resolved by a save that deleted its row or replaced its words (RV-24): that resolve
   change?: { was: string; now: string }; // resolved by hand (CM-3): its cell when the comment was made, and at Resolve
   done?: string; // when it was resolved, accepted or rejected (Resolved is sorted by it, newest first, RV-25)
+  twins?: string[]; // the same comment written again (CM-9, #778): their ids, shown as this one card
   after?: string; // its row was deleted: the row that was before it ('' for the first), kept after a reopen (RV-24)
+  aside?: string; // came along from a branch a join closed (#780): that branch's name; folded under Open, not counted
 };
+/** Open and counted: not resolved, not on hold (RV-19), not set aside from a closed branch (#780). */
+export const isOpen = (t: Thread) => !t.resolved && !t.held && !t.aside;
 export type Flag = { row: string; text: string; who: string; when: string };
 
 // Every note, oldest first. Files that can't be read (half-synced) are skipped.
@@ -158,7 +165,11 @@ export async function addNote(
   const note: Note = { v: 1, id: randomId(), ...entry, when };
   if (attach.length) note.files = [...(entry.files ?? []), ...(await saveFiles(dir, note.id, attach))];
   const name = fileName(note);
-  await shelved.write(dir, name, note);
+  // A write that says it failed may still have landed (a far shared drive can fail the close after the file is
+  // there): then it is written, not an error, or the person tries again and the same comment is there twice (CM-9).
+  await shelved.write(dir, name, note).catch(async (e) => {
+    if ((await shelved.read(dir, name).catch(() => null))?.id !== note.id) throw e;
+  });
   writtenIn(dir).set(name, note);
   read.get(dir)?.set(name, note);
   void kept.keep([[nameKey(dir, name), note]]);
@@ -171,10 +182,15 @@ export async function addNote(
 // left out, unless `withDeleted` (Review keeps them for Undo, marked `deleted`). `ends` are the times of sends for
 // review and official versions (`holdEnds`): a hold made before one of them is over (RV-19).
 export function threads(notes: Note[], withDeleted = false, ends: string[] = []): Thread[] {
+  const seen = new Set<string>(); // one card per id, even if a drive shows a note's file twice (CM-9)
   const list: Thread[] = notes
-    .filter((n) => n.kind === 'comment' || n.kind === 'suggestion')
-    .map((comment) => ({ comment: { ...comment }, replies: [], resolved: false }));
+    .filter((n) => (n.kind === 'comment' || n.kind === 'suggestion') && !seen.has(n.id) && !!seen.add(n.id))
+    .map((comment) => ({ comment: { ...comment }, replies: [], resolved: false, ...(comment.aside ? { aside: comment.from ?? 'a closed branch' } : {}) }));
   const byId = new Map(list.map((t) => [t.comment.id, t]));
+  // CM-9: when each last changed state, was first resolved or decided, and was last deleted.
+  const moved = new Map(list.map((t) => [t.comment.id, t.comment.when]));
+  const firstDone = new Map<string, string>();
+  const deletedAt = new Map<string, string>();
   const own = new Map<string, Note>(list.map((t) => [t.comment.id, t.comment])); // comments, suggestions and replies
   for (const note of byTime(notes)) {
     if (note.kind === 'follow' || note.kind === 'unfollow') continue; // where it shows, not what happened to it
@@ -186,7 +202,7 @@ export function threads(notes: Note[], withDeleted = false, ends: string[] = [])
         if (note.replace !== undefined) target.replace = note.replace;
         if (note.files !== undefined) target.files = note.files;
         target.edited = note.when;
-      } else target.deleted = note.kind === 'delete';
+      } else (target.deleted = note.kind === 'delete'), target.deleted && deletedAt.set(target.id, note.when);
       continue;
     }
     const thread = note.about ? byId.get(note.about) : undefined;
@@ -198,6 +214,8 @@ export function threads(notes: Note[], withDeleted = false, ends: string[] = [])
       continue;
     }
     thread.held = thread.back = thread.gone = thread.change = undefined; // whatever happens to it next ends a hold
+    moved.set(thread.comment.id, note.when);
+    if ((note.kind === 'resolve' || note.kind === 'accept' || note.kind === 'reject') && !firstDone.has(thread.comment.id)) firstDone.set(thread.comment.id, note.when);
     if (note.kind === 'hold') thread.held = { who: note.who, when: note.when };
     else if (note.kind === 'reopen') (thread.resolved = false), (thread.decision = undefined), (thread.by = thread.done = undefined);
     else if (note.kind === 'resolve') {
@@ -218,7 +236,55 @@ export function threads(notes: Note[], withDeleted = false, ends: string[] = [])
     t.deleted = !!t.comment.deleted;
     if (!withDeleted) t.replies = t.replies.filter((r) => !r.deleted);
   }
-  return (withDeleted ? list : list.filter((t) => !t.deleted)).reverse();
+  const shown = twinsTogether(list, { moved, done: firstDone, gone: deletedAt }, new Map(notes.map((n) => [n.id, n])));
+  return (withDeleted ? shown : shown.filter((t) => !t.deleted)).reverse();
+}
+
+/** What makes two comments the same one written twice (CM-9, #778): same kind, person, branch, cell, words, text,
+ * new words and files (name and size: every pasted screenshot is "image.png"), as first written (`n` is the note
+ * from the file, before any edit). */
+export function sameKey(n: Pick<Note, 'kind' | 'who' | 'branch' | 'row' | 'field' | 'quote' | 'on' | 'text' | 'replace' | 'files'>): string {
+  return JSON.stringify([n.kind, n.who, n.branch ?? '', n.row ?? '', n.field ?? 'dialogue', n.quote ?? '', n.on ?? '', (n.text ?? '').trim(),
+    n.replace ?? '', (n.files ?? []).map((f) => [f.name, f.size])]);
+}
+
+// A twin is written within this long of the one before it (a retry, a draft sent again): the same words much later
+// are a new comment on the same spot (a second typo), its own card.
+const TWIN_GAP = 10 * 60 * 1000;
+type Times = { moved: Map<string, string>; done: Map<string, string>; gone: Map<string, string> };
+
+// The same comment written more than once (CM-9, #778) shows as one card: a twin is the same `sameKey`, written
+// within TWIN_GAP of the one before it, before any of them was resolved or decided. The twin whose state changed
+// last (a resolve, reopen, decision or hold, or else its writing) leads, so resolving it resolves them all, and the
+// ones resolved one by one before stay resolved. A deleted twin leads only if all are. `twins` are the others still in
+// the lead's state (not deleted; or, for a deleted lead, deleted with it), for Delete and Undo. Replies of every twin
+// are gathered under it, oldest first. Nothing is written: the files stay as they are.
+function twinsTogether(list: Thread[], at: Times, written: Map<string, Note>): Thread[] {
+  const groups: Thread[][] = [];
+  const open = new Map<string, Thread[]>(); // by key: the group a new twin may still join
+  for (const t of [...list].sort((a, b) => (a.comment.when < b.comment.when ? -1 : a.comment.when > b.comment.when ? 1 : 0))) {
+    const key = sameKey(written.get(t.comment.id) ?? t.comment);
+    const group = open.get(key);
+    const last = group?.[group.length - 1];
+    const when = t.comment.when;
+    const joins = group && Date.parse(when) - Date.parse(last!.comment.when) <= TWIN_GAP && group.every((g) => !at.done.has(g.comment.id) || at.done.get(g.comment.id)! > when);
+    if (joins) group.push(t);
+    else open.set(key, groups[groups.push([t]) - 1]);
+  }
+  if (groups.length === list.length) return list;
+  const hidden = new Set<Thread>();
+  for (const group of groups) {
+    if (group.length < 2) continue;
+    const moved = (t: Thread) => at.moved.get(t.comment.id) ?? t.comment.when;
+    const lead = group.reduce((a, b) => (a.deleted !== b.deleted ? (a.deleted ? b : a) : moved(b) >= moved(a) ? b : a));
+    // A deleted lead's twins: the ones deleted with it (Delete writes theirs just before), not ones deleted long before.
+    const goneAt = Date.parse(at.gone.get(lead.comment.id) ?? '') - 60_000;
+    const withLead = (g: Thread) => g.deleted === lead.deleted && (!lead.deleted || Date.parse(at.gone.get(g.comment.id) ?? '') >= goneAt);
+    lead.twins = group.filter((g) => g !== lead && withLead(g)).map((g) => g.comment.id);
+    lead.replies = group.flatMap((g) => g.replies).sort((a, b) => (a.when < b.when ? -1 : a.when > b.when ? 1 : 0));
+    for (const g of group) if (g !== lead) hidden.add(g);
+  }
+  return list.filter((t) => !hidden.has(t));
 }
 
 /** The notes a branch shows (HI-4d), oldest first as given: its own comments and suggestions (a note with no
@@ -231,10 +297,14 @@ export function notesIn(notes: Note[], branch: string): Note[] {
   // A `follow` into script.md is about a named branch's note, so a list that names none holds no follow either.
   if (!branch && !notes.some((n) => n.branch)) return notes;
   const came = new Map<string, string>();
+  const aside = new Set<string>(); // came along out of the way, from a branch a join closed (#780)
   for (const n of byTime(notes)) {
     if (!n.about || (n.branch ?? '') !== branch) continue;
-    if (n.kind === 'follow') came.set(n.about, n.from ?? '');
-    else if (n.kind === 'unfollow') came.delete(n.about);
+    if (n.kind === 'follow') {
+      came.set(n.about, n.from ?? '');
+      if (n.aside) aside.add(n.about);
+      else aside.delete(n.about);
+    } else if (n.kind === 'unfollow') came.delete(n.about);
   }
   // Other branches' comments, and through them their replies and the rest. Found first: a reply written in the same
   // second as its comment can come before it in the list (names keep seconds).
@@ -244,7 +314,7 @@ export function notesIn(notes: Note[], branch: string): Note[] {
   const away = new Set(notes.filter(elsewhere).map((n) => n.id));
   return notes.flatMap((n) => {
     if (n.kind === 'follow' || n.kind === 'unfollow' || away.has(top(n) || flag(n) ? n.id : (n.about ?? ''))) return [];
-    return top(n) && came.has(n.id) && (n.branch ?? '') !== branch ? [{ ...n, from: came.get(n.id) || 'another branch' }] : [n];
+    return top(n) && came.has(n.id) && (n.branch ?? '') !== branch ? [{ ...n, from: came.get(n.id) || 'another branch', ...(aside.has(n.id) ? { aside: true } : {}) }] : [n];
   });
 }
 

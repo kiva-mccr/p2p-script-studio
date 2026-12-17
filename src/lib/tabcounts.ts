@@ -2,7 +2,7 @@
 // last sent back, once it is in review; Write counts the open comments and suggestions made since it was sent for
 // review, once it is sent back. Each counts only what is new since this person last had that tab open here.
 
-import type { Thread } from './comments';
+import { isOpen, type Thread } from './comments';
 import { backNote, reviewEnd, type Version } from './history';
 import type { Script } from './script';
 import { sinceVisit } from './visit';
@@ -33,5 +33,5 @@ export function writeCount(versions: Version[], list: Thread[], status: string, 
   if (!back) return 0;
   const sent = versions.findLast((v) => v.kind === 'review' && v.note === 'Sent for review' && v.when <= back.when);
   const from = Math.max(sent ? Date.parse(sent.when) : 0, seen ? Date.parse(seen) : 0);
-  return list.filter((t) => !t.resolved && !t.held && !t.deleted && t.comment.who !== me && Date.parse(t.comment.when) > from).length;
+  return list.filter((t) => isOpen(t) && !t.deleted && t.comment.who !== me && Date.parse(t.comment.when) > from).length;
 }

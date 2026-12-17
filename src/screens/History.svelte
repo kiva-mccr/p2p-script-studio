@@ -22,7 +22,7 @@
   import { onMount } from 'svelte';
   import { webLink } from '../lib/published';
   import { changes, holdEnds, isOfficial, isSend, isUnpublish, listVersions, nextName, officialName, outForReview, OUTSIDE, seriesOf, summary, unchanged, versionNames, type Version } from '../lib/history';
-  import { threads, type Note, type Thread } from '../lib/comments';
+  import { isOpen, threads, type Note, type Thread } from '../lib/comments';
   import { math, toHtml } from '../lib/format';
   import { wordChanges } from '../lib/wordchanges';
   import { cellKey, placeComments, stateParts } from '../lib/historycomments';
@@ -35,7 +35,7 @@
   import HistoryTree from './HistoryTree.svelte';
   import { joined, moveBase, offers, pickKey, taken, toggleLit, type Offer, type Picks } from '../lib/joining';
   import { knob } from '../lib/knobs';
-  import { branchName, listBranches, type Branch } from '../lib/branches';
+  import { branchName, listBranches, WORKING, type Branch } from '../lib/branches';
   import Loading from './Loading.svelte';
   import { undo } from '../lib/undo.svelte';
 
@@ -51,6 +51,7 @@
     onPublish,
     onOpen,
     onDelete,
+    me,
     quick = false,
   }: {
     dir: FileSystemDirectoryHandle;
@@ -66,6 +67,7 @@
     onPublish: (name: string) => Promise<Version | null>;
     onOpen: (id: string) => void; // a still-open comment, in Review
     onDelete: (version: Version) => void; // a version with nothing in it of its own (HI-9); a split takes its branch along
+    me: string; // this person's name: their dot on the timeline's "You are here"
     quick?: boolean; // the tabs take turns (RF-1): an edit saved while in review is titled a quick fix (lib/turns.ts)
   } = $props();
   opens('tab: History', () => !!versions);
@@ -108,7 +110,7 @@
   async function load() {
     try {
       // Read together, then shown in one go: between the two, the newest save of all showed as picked for a moment,
-      // which in another branch reads "Starting from …" (seen on the live site, 2026-12-09).
+      // which in another branch read "Starting from …" (seen on the live site, 2026-12-09).
       const [read, branches] = await Promise.all([listVersions(dir), listBranches(dir).catch(() => [])]);
       const list = read.reverse();
       // History opens where you are: the newest save of the branch worked in (#780). It opened on the newest official
@@ -116,7 +118,7 @@
       named = new Map(branches.map((b) => [b.id, b]));
       picked = Math.max(list.findIndex(inBranch), 0);
       versions = list;
-      [others, trail, picks, naming] = [[], [], {}, null]; // naming: a box left open keeps itself showing (HI-4k)
+      [others, picks, naming] = [[], {}, null]; // naming: a box left open keeps itself showing (HI-4k)
       shown = Math.max(PAGE, picked + 1);
     } catch (e) {
       error = problem("History couldn't be read. If the shared folder is still syncing, wait a moment and try again.", 'reading History', e);
@@ -210,17 +212,16 @@
 
   // Lit dots (HI-4b, lib/joining.md): `picked` is the base, the first lit; `others` are lit after it, to take from.
   let others = $state<number[]>([]);
-  let trail = $state<number[][]>([]); // what was lit before each click, for Return
   let picks = $state<Picks>({});
   const lit = $derived([picked, ...others]);
   // The list reaches as far back as anything lit.
-  function light(next: number[], back = false) {
-    if (next.join() === lit.join()) return; // the last lit dot clicked: nothing changes, nothing to step back to
-    if (!back) trail.push(lit);
+  function light(next: number[]) {
+    if (next.join() === lit.join()) return; // the last lit dot clicked: nothing changes
     [picked, ...others] = next;
     shown = Math.max(shown, ...next.map((i) => i + 1));
   }
-  const back = () => trail.length && light(trail.pop()!, true);
+  // Back to where I am (#780): this person's newest save, alone, as History opens.
+  const home = () => ((moved = null), light([mineAt])); // a Split Off's Cancel then leaves it here
 
   // What the lit versions offer for each cell of the base's rows, and what has been taken.
   const sources = $derived(lit.map((i) => versions![i]));
@@ -239,7 +240,7 @@
   const atNewest = $derived(picked === mineAt);
   const lineName = (b: string) => named.get(b)?.name ?? 'the working line';
   const heading = $derived.by(() => {
-    if (!others.length) return naming === 'split' ? 'Starting a new branch' : atNewest ? 'You are at the newest save' : `Starting from ${short(picked)}`;
+    if (!others.length) return naming === 'split' ? 'Starting a new branch' : atNewest ? 'You are at the newest save' : `Looking at ${short(picked)}`;
     return atNewest ? 'Joining into the newest save' : onto !== null ? `Joining into ${lineName(onto)}` : `Joining from ${short(picked)} into a new branch`;
   });
   const status = $derived.by(() => {
@@ -288,19 +289,19 @@
   // One dot clicked on the timeline, nothing taken: it is the one meant (the user, 2026-12-11, HI-4j), so Split Off
   // makes it the base first; Cancel puts the base back.
   const fromLit = $derived(others.length === 1 && !takes.length);
-  let moved = false;
+  let moved: number[] | null = null; // what was lit before Split Off moved the base
   function startNaming(what: 'split' | 'join') {
-    [naming, branchTyped, branchMissing, moved] = [what, '', false, false];
+    [naming, branchTyped, branchMissing, moved] = [what, '', false, null];
     queueMicrotask(() => branchInput?.focus());
   }
   function stopNaming() {
     naming = null;
-    if (moved) back();
-    moved = false;
+    if (moved) light(moved);
+    moved = null;
   }
   function startSplit() {
     if (canSplit) return startNaming('split');
-    if (fromLit) return startNaming('split'), light([others[0]]), (moved = true);
+    if (fromLit) return startNaming('split'), (moved = lit), light([others[0]]);
     say(others.length > 1 ? 'Split Off starts from one version. Turn the other lit dots off first.' : 'Split Off starts from one version, not the cells taken. Turn the other lit dots off first.');
   }
   async function split(e: SubmitEvent) {
@@ -421,12 +422,13 @@
   {#snippet bar()}
     <div class="bar">
       <div>
-        <h2>{heading}</h2>
+        <!-- Looking round, the headline also says where this person is (#780): looking is not moving. -->
+        <h2>{heading}{#if !atNewest && !others.length && !naming}<span class="in-line">{' · you are in '}<span data-hide={branch ? '' : undefined}>{branch ? lineName(branch) : WORKING}</span></span>{/if}</h2>
         <p class="meta help">{status}</p>
       </div>
       <div class="actions">
         {#if nothing}<Notice kind="note" small>{nothing}</Notice>{/if}
-        <button class="outline" disabled={!trail.length} onclick={back}>Return</button>
+        <button class="outline" disabled={atNewest && !others.length} onclick={home}>Back to where I am</button>
         <button class="primary" class:shake={nothing} class:off={!takes.length} onclick={join}>Join Lines</button>
         <button class="outline" class:off={!canSplit && !fromLit} onclick={startSplit}>Split Off</button>
       </div>
@@ -447,7 +449,7 @@
       <label class="closing"><input type="checkbox" bind:checked={closing} /><span>Close the {closable.length === 1 ? 'branch' : 'branches'} I took from ({#each closable as b, i (b.id)}{i ? ', ' : ''}<span data-hide>{b.name}</span>{/each})<span class="help">: {closable.length === 1 ? 'its line ends' : 'their lines end'} at this join.</span></span></label>
     {/if}
   {/snippet}
-  <HistoryTree {versions} {lit} joining={onto !== null} {landing} apart={fresh ? branchName(branchTyped) || 'New branch' : undefined} {named} {branch} {reviewing} current={mineAt} {onGo} onRename={rename} removable={emptyLines} onRemove={deleteLine} {title} {bar} onLight={(i) => light(toggleLit(lit, i))} onBase={(i) => light(moveBase(lit, i))} />
+  <HistoryTree {versions} {lit} joining={onto !== null} {landing} apart={fresh ? branchName(branchTyped) || 'New branch' : undefined} {named} {branch} {reviewing} current={mineAt} {me} {onGo} onRename={rename} removable={emptyLines} onRemove={deleteLine} {title} {bar} onLight={(i) => light(toggleLit(lit, i))} onBase={(i) => light(moveBase(lit, i))} />
   <div class="history">
     <div class="versions">
       <div class="nav-top">
@@ -544,7 +546,7 @@
               {/each}
             {/if}
           {/if}
-          {#if inRest && !t.resolved && !t.held}<button class="link" onclick={() => onOpen(t.comment.id)}>Open in Review</button>{/if}
+          {#if inRest && isOpen(t)}<button class="link" onclick={() => onOpen(t.comment.id)}>Open in Review</button>{/if}
         </div>
       {/snippet}
       <!-- A comment under the change it led to (UI-6): one line, the change itself shows the words. -->
@@ -627,6 +629,7 @@
 <style>
   .bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; margin-bottom: 10px; }
   .bar h2 { font-size: var(--text-2xl); }
+  .bar h2 .in-line { font-weight: 400; color: var(--muted); }
   .bar .actions { align-items: center; }
   .bar .off { opacity: 0.4; }
   .split { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px 12px; margin-bottom: 12px; padding: 12px 16px; border: 1px solid var(--line); border-radius: var(--radius-xl); background: var(--ground); }

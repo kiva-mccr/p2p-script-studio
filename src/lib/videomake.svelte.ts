@@ -8,11 +8,12 @@ import { EDIT, plan } from './editxml';
 import { kept } from './exportkept.svelte';
 import type { ExportSession } from './exportsession.svelte';
 import { problem } from './problems';
-import type { Row, Script } from './script';
+import type { Script } from './script';
 import { HOW } from './subtitles';
 import { layout, shapeOf } from './timeline';
 import { makeVideo, videoFps, videoFrame, type VideoHow } from './video';
 import { videoText } from './videotext';
+import { leaveOutUntaken } from './voice.svelte';
 
 export const VIDEO_FAILED = "The video couldn't be made. If the shared folder is still syncing, wait a moment and try again.";
 
@@ -32,9 +33,9 @@ export class VideoMake {
   readonly length = $derived.by(() => {
     const { session: { takes, length }, how } = this.#at();
     if (!takes || !length) return null;
-    return how.skip ? (row: Row) => (takes[row.id] ? length(row) : { seconds: 0, take: false }) : length;
+    return how.skip ? leaveOutUntaken(takes, length) : length;
   });
-  // Rows with no take left out: the script is laid out again without them. Otherwise the layout is the session's.
+  // Rows with dialogue but no take left out: the script is laid out again without them. Otherwise the layout is the session's.
   readonly laid = $derived.by(() => {
     const { session, script, how } = this.#at();
     return how.skip ? (this.length ? layout(script, this.length, clipSeconds) : null) : session.laid;

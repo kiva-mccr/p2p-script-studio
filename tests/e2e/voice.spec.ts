@@ -170,6 +170,56 @@ test('Esc after Stop keeps a new take while the old one is read for Undo (KP-27)
   await expect.poll(() => readFile(page, 'Episode 03/voice/row-k3f9a.json')).not.toBe(first);
 });
 
+test('Stop on a row with a take stops the mic before the old take is read for Undo (KP-45)', async ({ page }) => {
+  await openExample(page);
+  await page.getByRole('button', { name: 'Record row 1', exact: true }).click();
+  await page.getByRole('button', { name: 'Stop recording row 1' }).click();
+  await expect(page.locator('.take')).toHaveCount(1);
+  // Log when the recorder is stopped and when sound is read, the reads slow as from a busy shared drive.
+  await page.evaluate(() => {
+    const w = window as unknown as { studioRecord: (...a: unknown[]) => Promise<{ stop: () => Promise<Blob> }>; log: string[] };
+    w.log = [];
+    const real = w.studioRecord;
+    w.studioRecord = async (...a) => {
+      const rec = await real(...a);
+      return { ...rec, stop: () => (w.log.push('stop'), rec.stop()) };
+    };
+    const read = Blob.prototype.arrayBuffer;
+    Blob.prototype.arrayBuffer = function () {
+      w.log.push('read');
+      return read.call(this).then((data) => new Promise((done) => setTimeout(() => done(data), 300)));
+    };
+  });
+  await page.getByRole('button', { name: 'Record row 1 again' }).click();
+  await page.getByRole('button', { name: 'Stop recording row 1' }).click();
+  await expect(page.locator('.toasts')).toContainText('New take for row 1 saved.');
+  const log = await page.evaluate(() => (window as unknown as { log: string[] }).log);
+  expect(log[0]).toBe('stop');
+  expect(log).toContain('read');
+});
+
+test('a take recorded again keeps "Undo, keep the old take" when the old file can\'t be read just then (KP-46 review)', async ({ page }) => {
+  await openExample(page);
+  await page.getByRole('button', { name: 'Record row 1', exact: true }).click();
+  await page.getByRole('button', { name: 'Stop recording row 1' }).click();
+  await expect(page.locator('.take')).toHaveCount(1);
+  const first = await readFile(page, 'Episode 03/voice/row-k3f9a.json');
+  // The take's sound can't be read, as a file still syncing on a shared drive: its sound is still in memory.
+  await page.evaluate(() => {
+    const real = FileSystemFileHandle.prototype.getFile;
+    FileSystemFileHandle.prototype.getFile = function (this: FileSystemFileHandle) {
+      if (this.name === 'row-k3f9a.webm') return Promise.reject(new DOMException('busy', 'NoModificationAllowedError'));
+      return real.call(this);
+    };
+  });
+  await page.waitForTimeout(20); // a new take has a later time
+  await page.getByRole('button', { name: 'Record row 1 again' }).click();
+  await page.getByRole('button', { name: 'Stop recording row 1' }).click();
+  await page.getByRole('button', { name: 'Undo, keep the old take' }).click();
+  await expect.poll(() => readFile(page, 'Episode 03/voice/row-k3f9a.json')).toBe(first);
+  await expect(page.locator('.take')).toHaveCount(1);
+});
+
 test('a quick double click on Stop does not start recording again (KP-27)', async ({ page }) => {
   await openExample(page);
   await page.getByRole('button', { name: 'Record row 1', exact: true }).click();

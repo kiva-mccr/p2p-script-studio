@@ -3140,6 +3140,21 @@ since 2024). Write's cells keep their own field (they already show marks only wh
   and back. It now shows only after half a second of copying and stays at least a second (lib/patience.ts).
   Part B (the user's "actually both", picked again 2026-12-16): the status moved to the left, beside the length, so a
   slow copy (the shared drive) still says so and View, zoom and Fold stay put.
+- [x] **KP-45** Done 2026-12-17: Stop on a row with a take stops the mic first; the old take is read for Undo only
+  after, in the take's own turn in the save queue (lib/voice.svelte.ts). Before, a slow shared drive kept the mic
+  recording through that read, so the take ran long and Stop looked slow. Test: voice.spec "stops the mic before".
+- [x] **KP-46** Done 2026-12-17: a new take's Undo holds the take it really replaced, read after the row's queued
+  saves, so two quick takes (a recording, then a sound file) undo one at a time; a sound file waiting behind a save is
+  dropped, as a recording is, when the row's take is deleted or undone meanwhile. Tests: soundfile.spec KP-46 (two).
+  Only simulated with a held-up folder in Chromium; never on the real shared drive.
+- [x] **KP-38** Done 2026-12-17: Export › Video's "Left out" leaves out only rows with dialogue and no take; silent
+  rows and rows given a length by hand keep their length (`leaveOutUntaken`, lib/voice.svelte.ts). The box now reads
+  "Rows with dialogue but no take", and its other choice "Silent, as long as on the timeline". Test: voice.test.ts.
+- [x] **KP-51** Done 2026-12-17 by HI-10 (PR 838): "committed" is gone; "You are here" moves beside its dot when above
+  it would sit on a line's name.
+- [x] **KP-40** Done 2026-12-17: the strip measures the tracks' own width, never the box's scrollWidth, so hover text
+  hanging past the end no longer turns ◀ ▶ on (lib/timelinescroll.svelte.ts). Test: timeline.spec KP-40 (the overhang
+  is faked; the real moment was seen only in a test).
 ### Simpler code (survey, 2026-12-13; the user: "any opportunities to simplify the existing codebase without sacrificing functionality?"; ranked, nothing built)
 
 - [x] **SM-1** Two stale libraries swapped for kept ones. The .mp3 encoder (wasm-media-encoders, last release May
@@ -3358,6 +3373,13 @@ mutation testing (Stryker: too slow for every pull request), ESLint for import r
   suggestion is written in Review, a note says when its new words put back what an accepted suggestion changed away
   from (exact match, suggestions only; never blocks), with See it; Pick from before lists the selected words as
   History's versions wrote them (issue #787). lib/undoes.ts, screens/SuggestPast.svelte.
+- [x] **CM-9** Done 2026-12-17 (the user's Go on the backlog cards): the same comment written more than once (same
+  person, branch, cell, words, text, new words and files) shows as one card with every reply; the twin whose
+  state changed last leads, so one Resolve clears it and ones resolved one by one stay resolved; Delete does all
+  twins. Nothing is deleted from the folder (issue #778). Why they were written: a save whose write reported a failure
+  after the file had landed (a far drive failing the close), then the person trying again. Now such a write counts as
+  written, and the same comment sent again while the first is open isn't written. Twins are written within 10 minutes
+  of each other and before any was resolved; files are told apart by name and size. lib/comments.ts `sameKey`.
 - [x] **CM-10** Done 2026-12-17 (the user's picks, issue #787's comment half): a new comment on words an earlier
   comment's or suggestion's change put in (anyone's) warns "This may undo Ana's comment of 3 Dec: the line changed
   from "tiny" to "food" for it. See it", with the line's earlier wordings inside the warning box; a click on one turns
@@ -3381,6 +3403,30 @@ mutation testing (Stryker: too slow for every pull request), ESLint for import r
   (Time and row, File and length, Words, On screen), remembered; frame size S/M/L; only from Export / Share, as a
   print or PDF; a collage cut where one place switches greys the rest, tags the switched place New and says the switch
   in words. Done: Export > Storyboard (lib/storyboard.ts, screens/Storyboard.svelte), read from the video's own plan.
+
+### Improvement ideas (overnight survey, 2026-12-12; the user: "check for any opportunities to better the UX/UI, functionality, speed"; unranked, nothing built)
+
+- [x] **IM-1** A faster start: load the script screen and its rare windows only when opened. The start file is 413 kB
+  zipped (1.2 MB); App.svelte loads the Editor up front, and Editor.svelte loads History (with d3-zoom, 70 kB),
+  Export, Print, Teleprompter, Tour, Wiki, Review and Planning before any is opened. The same way as AR-7e
+  (440 → 405 kB). The list and Welcome would show sooner, most of all on the work PC. Medium. Opus.
+  Built (Kiva's go 2026-12-16 23:15Z): App fetches the Editor when a script opens, and the Editor fetches History,
+  Export, Print, Storyboard, Teleprompter, Credits, Review, Tour, Wiki and Plugins when shown; the list's wiki window
+  too. Start download 497 → 214 kB brotlied; `.size-limit.json`'s ceiling 510 → 260 kB. No library (Vite's `import()`).
+- [x] **IM-4** Windows and the keyboard: opening Settings, People and the like leaves Tab able to reach the page
+  behind, and closing one drops focus to the top. Window.svelte opens without `showModal()` on purpose (Feedback must
+  stay usable over a window), so: make the page behind inert except Feedback, focus the first field, and give focus
+  back to the button that opened it. Small.
+  Built (Kiva's go 2026-12-16 23:15Z): lib/behind.ts makes the page behind inert (Feedback and the ⋯ button stay
+  live), focuses the window (its box, not its first field, which took Edit clip's keys), and gives the focus back to
+  the opener or the menu's button. No library: the browser's own `inert`.
+- [x] **IM-5** Row tools too faint: the idle mic (#c4c4c4, 1.7:1 on white), the speaker dot (#b8b8b8, 2.0:1) and
+  Find's and Export's greyed parts (#9a9a9a, 2.8:1) are under the 3:1 asked for controls. A floor in the token
+  layer (UI-1) for anything clickable, with a rules test; can land before or inside UI-2. Small.
+  Colours done in UI-2 (2026-12-12): all three are `--faint` #8a8a8a, 3.5:1. Left: the rules test for the floor.
+  Built (Kiva's go 2026-12-16 23:15Z): tests/unit/contrast.test.ts holds text tokens to 4.5:1 on their grounds, marks
+  (--faint, the flag, places) to 3:1, and fails any screen colouring a part under 3:1 on a light ground. Library:
+  colord (already in the app through the colour picker) with its a11y plugin, now a dev dependency.
 
 ## Last (the user's order: these wait until everything above is done)
 
@@ -3409,6 +3455,21 @@ mutation testing (Stryker: too slow for every pull request), ESLint for import r
   browser, matched to the video's name and size; it lives in Export beside Video. Built 2026-12-02 (lib/subtitles.ts,
   screens/Subtitles.svelte, `hearVideo` in lib/hear.ts): the video heard in pieces of about 30 s cut at a quiet
   moment; a cue list with chips, nudges and typing over; .srt or .vtt. Tested with a stand-in for the model.
+- [x] **HI-10** Where you are, in History and the top bar (issue #780, the rest; Kiva's picks and Go 2026-12-16 23:43Z,
+  mock-up https://claude.ai/artifact/RyL93UYxRgZY2QckqK9pNR). History: "You are here" with your dot on the newest
+  save of your branch (replaces "committed"; beside the dot when above would sit on the line's name), the headline
+  "Looking at r1 · you are in Working line", Return became Back to where I am; an official version's "from …" that
+  ran into a branch's name shows on hover. Top bar: your branch first, the working line named once there are
+  branches, your own state, and "r1 is in review in Shorter cut" as a link into that branch.
+- [x] **KP-59** Done 2026-12-17 (issues #846, #849, the user's Feedback in Chrome on Windows at 1920 × 911: "the
+  feedback photo being off"): with the timeline's drawer scrolled down, Feedback's picture left out what was scrolled
+  away, so what was below moved up and the orange outline, placed from the page, sat about 160 px above the part.
+  lib/feedbackshot.ts now copies what can't be seen as empty boxes of their own size and keeps each box's scroll
+  (`restoreScrollPosition`), so the copy is laid out as the page is (`feedback.spec`).
+- [x] **HI-11** Comments carried on Split Off and a closing join (issue #780, the rest; Kiva's picks and Go
+  2026-12-16 23:43Z): Split Off brings the open comments, suggestions and flags of the line it split from, marked
+  "from …" (resolved ones stay behind); a join that closes a branch folds its other open comments under Open in the
+  branch joined into ("From closed Shorter cut · 1"), not counted, still answerable and resolvable.
 - [x] **BX-12** The small photosynthesis example inside the big Water Cycle example as a second script (Kiva's ask
   2026-12-15, go 2026-12-16 "Queue it, as read"), so Reuse a file, the script list and Find have two scripts to work
   across. `build.test.ts` copies docs/example's episode (files, takes), the two wiki sources it cites, its Guides page

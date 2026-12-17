@@ -393,6 +393,10 @@ It is a warning, not a lock: anyone can still edit, and conflicts are caught as 
   `unfollow` (same `about` and `branch`) takes it out again: the join's Undo writes one, and so does a save in that
   branch that replaces its words or deletes its row. The newest of the two about a comment and a branch counts.
   Replies, resolves and the rest carry no branch: they go wherever their comment shows.
+- Split Off (#780) writes a `follow` into the new branch for every open comment, suggestion and flag of the line it
+  split from, so they show there too, marked "from …"; resolved ones stay behind. A join that closes a branch writes a
+  `follow` with `"aside": true` into the branch joined into for each of the closed branch's other open comments: they
+  show there folded under Open ("From closed Shorter cut · 1") and are not counted as open.
 - Deleting a row, or replacing the words a comment is on, resolves it (RV-24): the `resolve` is written by whoever
   saved that change and keeps what was there: `"why": "deleted"` with `was` (the row's words), `n` (its number then)
   and `after` (the row before it, `""` if it was first, so it keeps its place), or `"why": "replaced"` with `was`

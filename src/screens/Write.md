@@ -89,7 +89,8 @@ deleting, keys, the flag bar, find, quotes marked, removed rows, the word count 
   lib/carry.md), so the rows make room and the numbers follow; `onChange` is called when it is put down, and Esc takes
   it back to where it started. A file put down (`putDown`) is added to the row under it or, outside the rows, taken
   off its own with Undo. The logic is lib/carry.ts; Write only wires it. ↑ ↓ and Alt+↑ / Alt+↓ are unchanged.
-- KP-27: `stopTake` acts once per recording (a second Stop click does nothing), calls `voice.willStop()` before
-  reading the old take for Undo, and makes no Undo when `stop` says the take was dropped (lib/voice.md).
+- KP-27: `stopTake` acts once per recording (a second Stop click does nothing), calls `voice.willStop()` first, and makes no Undo when `stop` says the take was dropped (lib/voice.md).
 - KP-43: `newTake` gets the new take from `stop`/`useFile` as written (still in memory) and offers its Undo at once.
   It used to read the take back after the row showed it, so a quick Ctrl+Z (a person's, or a test's) found no Undo.
+- KP-45, KP-46: the take a new one replaces comes from `stop`/`useFile` too (`was`), read in the voice store's save
+  queue; `newTake` no longer reads it first (that kept the mic on through a slow read, and skipped a queued take).

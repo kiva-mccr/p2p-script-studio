@@ -130,7 +130,7 @@
 <svelte:document onpointerleave={() => (dots = null)} />
 
 <!-- Not in the Tab order: the keyboard has the menu key. The press is held back so the box being typed in keeps the cursor. -->
-{#if dots}<button class="act-dots" style:left="{dots.x}px" style:top="{dots.y}px" tabindex="-1" aria-label="Menu" title="Menu (or right-click)"
+{#if dots}<button class="act-dots" data-over-windows style:left="{dots.x}px" style:top="{dots.y}px" tabindex="-1" aria-label="Menu" title="Menu (or right-click)"
     onpointerdown={(e) => e.preventDefault()} onclick={fromDots}><Icon of={IcEllipsis} /></button>{/if}
 
 <DropdownMenu.Root bind:open>

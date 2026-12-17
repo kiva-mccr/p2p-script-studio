@@ -700,3 +700,57 @@ test('a picture that comes out blank is drawn again, then given up on (issue #77
   await page.getByLabel('Dialogue, row 2').click();
   await expect(panel.getByText("The picture couldn't be made.")).toBeVisible();
 });
+
+// Kiva's report (issues #846, #849, 2026-12-17): with the timeline's drawer scrolled down to a row's pictures, the
+// picture showed the drawer from its top, so the orange outline sat 160 px above the "+ Add" that was clicked.
+test("in the timeline's drawer scrolled down, the outline is round the part that was clicked", async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('timeline-open', '1'));
+  await page.setViewportSize({ width: 1280, height: 640 });
+  await openScript(page);
+  const t = page.getByRole('region', { name: 'Timeline' });
+  await t.getByRole('button', { name: /^Row 2 · / }).click();
+  const add = t.locator('.pictures > button.add');
+  const body = t.locator('.body');
+  await body.evaluate((b) => (b.scrollTop = b.scrollHeight));
+  expect(await body.evaluate((b) => b.scrollTop)).toBeGreaterThan(40);
+  await expect(add).toBeInViewport({ ratio: 1 });
+  // The button as the page shows it (taken again while the drawer is still settling and it comes out blank).
+  const white = await page.evaluate(() => { const c = document.createElement('canvas'); c.width = c.height = 8; const g = c.getContext('2d')!; g.fillStyle = '#fff'; g.fillRect(0, 0, 8, 8); return c.toDataURL(); });
+  let real = '';
+  await expect.poll(async () => gap(page, (real = 'data:image/png;base64,' + (await add.screenshot()).toString('base64')), white)).toBeGreaterThan(3);
+  await startFeedback(page);
+  await add.click();
+  const panel = page.getByRole('region', { name: 'Feedback' });
+  await panel.getByLabel("Cover the script's words and names").uncheck();
+  const picture = panel.getByRole('img', { name: 'The part, outlined' });
+  await expect(picture).toBeVisible();
+  // Where the part is in the picture: its place in the drawn parent (`pictureRoot`), with 12 px round it.
+  const at = await add.evaluate((el) => {
+    const p0 = el.getBoundingClientRect();
+    let root: Element = el;
+    for (let p = el.parentElement; p && p !== document.body; p = p.parentElement) {
+      const r = p.getBoundingClientRect();
+      if (r.width > innerWidth + 1 || r.height > 480) break;
+      if (p0.left < r.left - 1 || p0.top < r.top - 1 || p0.right > r.right + 1 || p0.bottom > r.bottom + 1) continue;
+      root = p;
+    }
+    const r = root.getBoundingClientRect();
+    return { x: p0.x - r.x + 12, y: p0.y - r.y + 12, width: p0.width, height: p0.height, whole: r.width + 24 };
+  });
+  const src = (await picture.getAttribute('src'))!;
+  const crop = await page.evaluate(async ({ src, at }) => {
+    const img = new Image();
+    img.src = src;
+    await img.decode();
+    const s = img.naturalWidth / at.whole;
+    const c = document.createElement('canvas');
+    c.width = Math.round(at.width * s);
+    c.height = Math.round(at.height * s);
+    c.getContext('2d')!.drawImage(img, at.x * s, at.y * s, at.width * s, at.height * s, 0, 0, c.width, c.height);
+    return c.toDataURL();
+  }, { src, at });
+  // The button itself is there (a gap of about 2), not the blank drawer below the lanes (about 16 before the fix).
+  expect(await gap(page, crop, real)).toBeLessThan(8);
+  await panel.getByRole('button', { name: 'Cancel' }).click();
+  await page.keyboard.press('Escape');
+});

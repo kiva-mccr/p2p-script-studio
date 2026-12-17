@@ -64,9 +64,22 @@ rows (AP-9) are kept here too (`flag`, `unflag`; `flags()` says which rows are f
   names none is from before and stays every branch's (`notesIn` keeps it everywhere). A `follow` about a flag brings
   it into another branch like a comment (lib/comealong.ts). `flagNotes` is the newest flag or unflag per row.
   `threads()` skips `follow` and `unfollow`: they say where a comment shows, and must never end a hold.
+- #780: a `follow` with `aside` (a closed branch's other open comments, lib/comealong.md) makes the copy `aside`, and
+  `threads()` puts the closed branch's name in `Thread.aside`. Such a thread is shown, folded (SetAside.svelte), but
+  never counted: every count of open threads goes through `isOpen` (not resolved, not on hold, not aside). A later
+  plain `follow` about it into the same branch takes the `aside` off, and an `aside` one puts it back on.
 - Two `listNotes` of one folder at once (fixed 2026-12-10, was found 2026-12-09): the faster one clears `written`
   first, so the slower one, whose listing predates the write, also takes every note `read` gained since it started
   (notes are never removed). Only names learnt meanwhile are added, so a file deleted from the folder still drops out
   (`checkreads.test.ts`). Test: `addnote.test.ts`, "the listNotes race".
 - `listNotes` gives each note under the name its writer has now (ME-1, lib/renamed.md); the caches keep it as
   written. An edit under a new name still counts as its author's.
+- The same comment written twice (CM-9, issue #778): `threads()` shows comments with the same `sameKey` (kind,
+  person, branch, cell, words, text as first written, new words, files by name and size: every pasted screenshot is
+  "image.png") as one card, if each was written within 10 minutes of the one before and before any was resolved;
+  the same words later (a second typo) or after a resolve are a card of their own. The twin whose state changed last
+  (resolve, reopen, decision, hold, or else its writing) leads, so a resolve of the card is one file and old ones
+  resolved one by one stay resolved. `twins` are the others in the lead's state (for a deleted lead, only those
+  deleted within a minute of it), so Undo never brings back one deleted long before. A note's id shows once even if a drive lists its file twice. Nothing is deleted or rewritten.
+- `addNote`: a write that throws but whose file reads back whole counts as written (a far drive can fail the close
+  after the file is there); else the person tried again and the comment was there twice (CM-9).

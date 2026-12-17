@@ -6,7 +6,6 @@
   import { setLucideProps } from '@lucide/svelte/context';
   import { opensComment, opensReview, parseRoute, routeHash } from './lib/route';
   import { hasAccess, loadFolder, loadName, saveFolder, saveName } from './lib/remember';
-  import Editor from './screens/Editor.svelte';
   import List from './screens/List.svelte';
   import Setup from './screens/Setup.svelte';
   import LocalOffer from './screens/LocalOffer.svelte';
@@ -35,6 +34,8 @@
   import { nowNamed } from './lib/renamed';
 
   import WhoAreYou from './screens/WhoAreYou.svelte';
+  import Loading from './screens/Loading.svelte';
+  import Notice from './screens/Notice.svelte';
   // Every Lucide icon, ours or a library's, at one line weight (UI-7; 2.5, Kiva's pick of four, 2026-12-14; screens/Icon.md).
   setLucideProps({ strokeWidth: 2.5 });
 
@@ -330,7 +331,7 @@
       <List folder={example.folder} name={example.name} onChangeFolder={leaveExample} />
     {:else}
       {#key route.join('/') + branchAt}
-        <Editor folder={example.folder} path={route} name={example.name} {review} tour={tourAgain} onBranch={() => branchAt++} />
+        {#await import('./screens/Editor.svelte')}<Loading text="Opening the script…" big />{:then { default: Editor }}<Editor folder={example.folder} path={route} name={example.name} {review} tour={tourAgain} onBranch={() => branchAt++} />{:catch}{@render unfetched()}{/await}
       {/key}
     {/if}
   {/key}
@@ -349,7 +350,7 @@
     <List {folder} {name} onChangeFolder={() => (screen = 'setup')} />
   {:else}
     {#key route.join('/') + branchAt}
-      <Editor {folder} path={route} {name} {review} {comment} onBranch={() => branchAt++} />
+      {#await import('./screens/Editor.svelte')}<Loading text="Opening the script…" big />{:then { default: Editor }}<Editor {folder} path={route} {name} {review} {comment} onBranch={() => branchAt++} />{:catch}{@render unfetched()}{/await}
     {/key}
   {/if}
 {/if}
@@ -374,6 +375,9 @@
   {#if updating}<SealedUpdate onClose={() => (updating = false)} />{/if}
 {/if}
 
+<!-- IM-1: the script screen is its own file, fetched when a script opens, so the list and Welcome show sooner. A tab
+     left open across a deploy is offered a reload (lib/newversion.ts); offline, this says so. -->
+{#snippet unfetched()}<Notice --notice-margin="32px auto">The script screen couldn't be fetched. Check the connection, then reload the page.</Notice>{/snippet}
 <style>
   .example { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; padding: 4px 24px; background: var(--accent-tint);
     font-size: var(--text-l); }

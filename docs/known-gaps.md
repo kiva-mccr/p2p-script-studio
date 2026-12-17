@@ -284,6 +284,8 @@ drive (SMB) rather than OneDrive: where a line says "real OneDrive", read "the r
   slowed 4×, not on a real work laptop; how much memory a kept 1,000-row Write holds on a real machine is unseen.
 - Feedback's picture (AR-10a): a part taller than the window drawn only where it shows, and one copy for both
   pictures, were seen only in test Chromium on the made-up 240-row script; Edge on Windows and a real script are unseen.
+- Feedback's outline in a scrolled box (KP-59, issues #846, #849) was checked in Chromium on Linux only, not in Chrome on
+  Windows where Kiva saw it.
 - Drawing on Feedback's picture (AP-78) was tried with a mouse in Chromium on Linux only: not with a touchpad, a pen or in Edge on Windows.
 - Feedback's picture of the comments beside the script (issue #779) came out blank in Edge on Windows; never blank in
   Chromium here. Now a scrolled panel is pictured where it is scrolled to, and a blank picture is drawn again once,
@@ -508,5 +510,8 @@ drive (SMB) rather than OneDrive: where a line says "real OneDrive", read "the r
 - Use as (AS-31a): the right-click on a box on the big preview was only checked in code, not by a test or by hand; the swap was seen only in test Chromium on Linux, never on the work PC.
 - Several files at once (AS-32): seen only in test Chromium on Linux; the Windows file picker with several files picked
   and Reuse a file on the real shared drive not tried.
+- Duplicate comments (CM-9, issue #778): the cause found (a write that reports a failure after the file landed, then
+  a retry) is from reading the code; the real script's `.studio/comments` was never seen, and the failing close was
+  only simulated. If duplicates come back, that folder (zipped) would show another cause.
 - The storyboard (BD-1) printed only in test Chromium (page.pdf and a replaced window.print): never seen in Edge's real
   print window or saved as a PDF on Windows, nor with a long script (many video frames decoded before the window opens).

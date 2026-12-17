@@ -1,5 +1,6 @@
 <script lang="ts">
   import Icon from './Icon.svelte';
+  import SetAside from './SetAside.svelte';
   import IcChevronDown from '@lucide/svelte/icons/chevron-down';
   import IcChevronRight from '@lucide/svelte/icons/chevron-right';
   import { opens } from '../lib/opening.svelte';
@@ -12,7 +13,7 @@
   import { changed } from '../lib/autoresolve';
   import { plain } from '../lib/format';
   import { typing } from '../lib/typingcell.svelte';
-  import { fieldText, quoteGone, threads, type Attachment, type Field, type Note, type Thread } from '../lib/comments';
+  import { fieldText, isOpen, quoteGone, threads, type Attachment, type Field, type Note, type Thread } from '../lib/comments';
   import type { Version } from '../lib/history';
   import type { Row, Script } from '../lib/script';
   import { ago } from '../lib/when';
@@ -88,7 +89,8 @@
   const rows = $derived(script.blocks.filter((b): b is Row => b.type === 'row'));
   let sort = $state(toSort(recall(SORT_KEY))); // RV-16: Line by default, or Time or Type
   const sorted = $derived(sortThreads(all, sort, rows));
-  const shown = $derived(sorted.filter((t) => (!t.resolved && !t.held) || recent.has(t.comment.id)));
+  const shown = $derived(sorted.filter((t) => isOpen(t) || recent.has(t.comment.id)));
+  const aside = $derived(sorted.filter((t) => !t.resolved && !t.held && t.aside && !recent.has(t.comment.id))); // #780, SetAside.md
   const held = $derived(sorted.filter((t) => !t.resolved && t.held && !recent.has(t.comment.id)));
   const resolved = $derived(newestResolved(all.filter((t) => t.resolved && !recent.has(t.comment.id))));
   const numbers = $derived(new Map(rows.map((row, i) => [row.id, i + 1])));
@@ -97,7 +99,7 @@
 
   // Only the cards near the panel's view are drawn (AR-1b, lib/cardwindow.md): code that looks for a card draws it first.
   const cards = cardWindow();
-  $effect.pre(() => cardsAre(cards, [...shown, ...held, ...resolved].map((t) => t.comment.id)));
+  $effect.pre(() => cardsAre(cards, [...shown, ...held, ...aside, ...resolved].map((t) => t.comment.id)));
   async function cardOf(id: string): Promise<HTMLElement | null | undefined> {
     await cards.draw(id);
     return list?.querySelector<HTMLElement>(`article[data-id="${id}"]`);
@@ -137,7 +139,7 @@
   // Next and previous comment (AP-44), even while typing in Write: pick it as a click would (Write goes to its row).
   $effect(() => keys.on({ '*': stepKeys })); // Alt+N, Alt+P (lib/shortcuts), heard through lib/keys.ts
   async function stepKeys(e: KeyboardEvent) {
-    const id = stepComment(e, sorted.filter((t) => !t.deleted && !t.resolved && !t.held).map((t) => t.comment.id), active);
+    const id = stepComment(e, sorted.filter((t) => !t.deleted && isOpen(t)).map((t) => t.comment.id), active);
     if (!id) return;
     active = id;
     const row = all.find((t) => t.comment.id === id)?.comment.row;
@@ -231,6 +233,15 @@
       </div>
     {/if}
   {/if}
+  <SetAside list={aside}>{#snippet slot(t)}
+    <div class="slot" data-card={t.comment.id} {@attach cards.near} out:slideAway>
+      {#if cards.isFar(t.comment.id)}{@render far(t.comment.id)}{:else}
+      <CommentCard {t} {dir} {me} quote={quoteIn} onRow={onShow} lesson={lesson(t)} where={where(t.comment)} gone={quoteGone(t.comment, rows)} leaving={leaving(t)} active={t.comment.id === active}
+        recent={recent.has(t.comment.id)} undoResolve use={use(t.comment)} onActivate={() => ((active = t.comment.id), t.comment.row && onShow(t.comment.row))}
+        {onAdd} {onApply} onDecided={(id) => recent.add(id)} onHeld={(id) => recent.add(id)} onGone={() => {}} />
+      {/if}
+    </div>
+  {/snippet}</SetAside>
   {#if resolved.length}
     <button class="link" aria-expanded={showResolved} onclick={() => (showResolved = !showResolved)}>
       <Icon of={showResolved ? IcChevronDown : IcChevronRight} /> Resolved · {resolved.length}

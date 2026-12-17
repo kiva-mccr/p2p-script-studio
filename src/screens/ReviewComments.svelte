@@ -7,6 +7,7 @@
 
 <script lang="ts">
   import Icon from './Icon.svelte';
+  import SetAside from './SetAside.svelte';
   import IcChevronDown from '@lucide/svelte/icons/chevron-down';
   import IcChevronRight from '@lucide/svelte/icons/chevron-right';
   import Notice from './Notice.svelte';
@@ -20,7 +21,7 @@
   import { typesText } from '../lib/selecting';
   import { leave, opening, wrote, type Draft, type Target } from '../lib/drafts';
   import { grow, slideAway } from '../lib/slide';
-  import { fieldText, quoteGone, threads, type Field, type Note, type Thread } from '../lib/comments';
+  import { fieldText, isOpen, quoteGone, threads, type Field, type Note, type Thread } from '../lib/comments';
   import { heading, newestResolved, sortThreads, toSort, PLAY_SORT_KEY, SORT_KEY } from '../lib/commentsort';
   import { recall } from '../lib/remember';
   import { cardWindow, cardsAre } from '../lib/cardwindow.svelte';
@@ -115,19 +116,20 @@
       .filter((t) => !t.deleted || gone.includes(t.comment.id))
       .map((t) => ({ ...t, replies: t.replies.filter((r) => !r.deleted || gone.includes(r.id)) })),
   );
-  const open = $derived(all.filter((t) => !t.deleted && !t.resolved && !t.held));
+  const open = $derived(all.filter((t) => !t.deleted && isOpen(t)));
   let sort = $state(toSort(recall(SORT_KEY))); // RV-16: Line by default, or Time or Type
   // While playing (#210, board 85) the list has its own sort, Line unless changed while playing, and follows the row
   // being played; stopped, it goes back to the sort and the place it had.
   let playSort = $state(toSort(recall(PLAY_SORT_KEY)));
   const sorted = $derived(sortThreads(all, playing ? playSort : sort, rows));
-  const shown = $derived(sorted.filter((t) => (!t.resolved && !t.held) || recent.includes(t.comment.id) || holding.has(t.comment.id)));
+  const shown = $derived(sorted.filter((t) => isOpen(t) || recent.includes(t.comment.id) || holding.has(t.comment.id)));
+  const setAside = $derived(sorted.filter((t) => !t.resolved && !t.held && t.aside && !recent.includes(t.comment.id))); // #780, SetAside.md
   const held = $derived(sorted.filter((t) => !t.resolved && t.held && !holding.has(t.comment.id)));
   const resolved = $derived(newestResolved(all.filter((t) => t.resolved && !recent.includes(t.comment.id))));
 
   // Only the cards near the list's view are drawn (AR-1b, lib/cardwindow.md): code that looks for a card draws it first.
   const cards = cardWindow();
-  $effect.pre(() => cardsAre(cards, [...shown, ...held, ...resolved].map((t) => t.comment.id)));
+  $effect.pre(() => cardsAre(cards, [...shown, ...held, ...setAside, ...resolved].map((t) => t.comment.id)));
   async function cardOf(id: string): Promise<Element | null | undefined> {
     await cards.draw(id);
     return aside?.querySelector(`article[data-id="${id}"]`);
@@ -153,7 +155,7 @@
   // Heard through lib/keys.ts: the blank box's keys, and Alt+N, Alt+P (lib/shortcuts).
   $effect(() => keys.on({ '*': (e) => (draftKeys(e), stepKeys(e)) }));
   async function stepKeys(e: KeyboardEvent) {
-    const id = stepComment(e, sorted.filter((t) => !t.deleted && !t.resolved && !t.held).map((t) => t.comment.id), active);
+    const id = stepComment(e, sorted.filter((t) => !t.deleted && isOpen(t)).map((t) => t.comment.id), active);
     if (!id) return;
     active = id;
     await tick();
@@ -383,6 +385,8 @@
       </div>
     {/if}
   {/if}
+
+  <SetAside list={setAside}>{#snippet slot(t)}<div class="slot" data-card={t.comment.id} {@attach cards.near} out:slideAway>{@render card(t)}</div>{/snippet}</SetAside>
 
   {#if resolved.length}
     <button class="link" aria-expanded={showResolved} onclick={() => (showResolved = !showResolved)}>

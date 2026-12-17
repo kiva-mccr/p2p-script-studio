@@ -3,7 +3,7 @@
 The timeline at the top of History (HI-4a): the newest 40 dots drawn as lines, by `lib/tree.ts`. Saves that changed
 the same rows are one dot (HI-4b's first part). A click on a
 dot or pill picks that version, exactly as a click in the list does; the picked one has the yellow ring, and the
-newest save carries "committed" when another is picked. Read-only: joining and splitting are HI-4b and HI-4c.
+newest save of this person's branch carries "You are here" (#780) with their dot, always. Read-only: joining and splitting are HI-4b and HI-4c.
 
 A click lights a dot or turns it off (HI-4b); the first lit is the base, the version shown: a dot twice the size in its
 line's colour, with a white centre, inside a wider yellow ring (agreed 2026-12-09, "the current one isn't clear enough"). A pill keeps its
@@ -30,7 +30,7 @@ on the newest save, the join is previewed in dashes. What is said and offered ab
   anchor too: the anchor is on the dot or the line it labels, never the element's own edge, or the gap between them
   grows with the zoom (a tick's note 880 px away at 8×). The svgs' strokes are times `s`. The box is at least `TALL`
   high, the drawing in its middle at Fit. − + Fit sit under the box, beside the help line: inside it they covered a
-  name or "committed" at the top right. The box is `overflow: clip`, never `hidden`, which the browser still scrolls
+  name or "You are here" at the top right. The box is `overflow: clip`, never `hidden`, which the browser still scrolls
   (to a focused dot, for Find) behind d3-zoom's back. So a dot or name reached with the keyboard (`:focus-visible`) out of the box is
   glided into it by `pan.show` (KP-15); the browser's own Find in page can't be followed (it sends no event).
 
@@ -53,7 +53,7 @@ on the newest save, the join is previewed in dashes. What is said and offered ab
   its own dot.
 - HI-8 (option B of the mock-up, agreed 2026-12-14): only the labels with room show (`roomFor`, lib/tree.ts): widths are
   measured on a canvas in the tokens' font and times `s`, so they are in the drawing's units; the base, the preview's
-  dot, lit dots, "committed" and pills claim room first. A label without room shows while its dot has the pointer or
+  dot, lit dots, this person's newest and pills claim room first. A label without room shows while its dot has the pointer or
   focus (`peek`, `.label.peek`). An official version's "from …" counts in its dot's width. A label under a lit dot
   sits below the yellow ring (`below`: 24 px under the base, 18 under a lit dot, more for a pill), and its
   `transform-origin` is the same distance up, so it stays on its dot at every zoom.
@@ -61,8 +61,16 @@ on the newest save, the join is previewed in dashes. What is said and offered ab
   which reads only the rows the two texts differ in (AR-2, lib/rowspan.md).
 - Dots carry `data-dot` (their place): tests find dots by it, since the bar's buttons are in the same region, and a
   drag finds the dot under the pointer by it (`elementFromPoint`, so it works whatever the pointer is over).
-- A dot is `aria-pressed` when lit and `aria-current` when it is the base. "committed" marks the newest dot when the
-  base is elsewhere.
+- A dot is `aria-pressed` when lit and `aria-current` when it is the base.
+- "You are here" (#780, Kiva's pick A; it replaced "committed", shown only while another dot was picked): a dark pill
+  with the person's dot (`me`) and a pointer, above this person's newest dot (`current`), clear of the base's ring
+  (`HERE` px from its top to the dot, also its `transform-origin`). It never moves while they look round: the yellow
+  ring alone is "looking at". Above, it can sit on its own line's name (a line of few dots): measured once drawn
+  (an `$effect` a frame later, against every `.name`'s box), it goes beside the dot, pointing left (`aside`), where
+  the line has ended, unless that runs out of the box. The same measure hides an official version's "from …" that
+  sits on a branch's name (`crowded`, seen on the example: "from Shorter cut" ran into "Shorter cut · Leo · in
+  review"); it shows while its dot is pointed at. Drawn only on this person's own dot (`mineDrawn`): when their newest
+  save is older than the drawn dots, `current` stands in with the newest of all, which is not where they are.
 - A dot's `aria-label` starts "Version: " so no test looking for the History or Write button by name finds a dot.
 - The person on a line saved apart is in `data-hide` (Cover); "reviewed" and "closed" are the app's own words.
 - The base's dot is 22 px against 12: the ring carried in a drag (`.carried`) and a drop target (`.over`) are drawn
@@ -71,7 +79,7 @@ on the newest save, the join is previewed in dashes. What is said and offered ab
 - The width is measured on the box looked through, inside its border; measured outside, the drawing was 2 px too
   wide.
 - HI-4c: a line that can be worked in and isn't this person's has its name as a button ("Work in …", `onGo`); a
-  named branch's name is in `data-hide`. "committed" marks the newest dot of this person's branch (`current`).
+  named branch's name is in `data-hide`.
 - The join animation (HI-4f, agreed 2026-12-10): with `landing` (Join Lines pressed) the preview plays the join:
   each line taken from (`glides`, lib/tree.ts) is drawn again in its own svg and glides by `--dy` into the new
   dot's line, then the dashed new dot pops in solid as "joined". It plays on the preview, not the real join,

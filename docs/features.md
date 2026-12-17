@@ -175,8 +175,9 @@ Status: a first working version. What it does today:
   A save that only changed how the video looks (a video's cut, speed or crop, a row's storyboard timeline, the
   video's shape) is a small tick across the line instead of a dot: rest the pointer on it to see what it did, and
   the list names it the same way ("Cut the video in row 3"). Picked, it stays a bar, with the yellow ring.
-  Click a dot to light it; the first one lit is the base (drag its ring to another dot to change it), and Return steps
-  back. With more dots lit, the rows that differ are laid out below, each version's words side by side: click the cell
+  Click a dot to light it; the first one lit is the base (drag its ring to another dot to change it), and Back to
+  where I am returns to your newest save. "You are here", with your dot, always marks the newest save of the line
+  you work in, so looking round never loses your place. With more dots lit, the rows that differ are laid out below, each version's words side by side: click the cell
   you want, then Join Lines puts the taken cells into the script as a new version made from both (Undo takes it back).
   On the timeline the line you took from glides into yours and the new dot pops in first (no motion if your
   computer asks for less).
@@ -184,7 +185,9 @@ Status: a first working version. What it does today:
   in it. From the newest save, Split Off starts a new named pass (say "Pass 2"): the last pass stays as it was, one
   click on its name away. A branch keeps its own text, so two people can work in different branches at once without touching each
   other's; the script's own file stays the working line. The top bar names the branch you are in, and a click on
-  another line's name on the timeline takes you into that one. Comments and flags stay in the branch they were made in, and come along when a join takes their row; takes and
+  another line's name on the timeline takes you into that one. Comments and flags stay in the branch they were made in, and come along when a join takes their row
+  or when you Split Off a new branch (open ones only, marked "from …"); when a join closes a branch, its other open
+  comments wait folded under Open in the branch joined into ("From closed Shorter cut · 1"), not counted; takes and
   files are shared by all branches.
   To rename an open branch, hover its name on the timeline and click the pencil: Enter keeps the new name, Esc puts
   the old one back, and Undo is offered.
@@ -195,8 +198,8 @@ Status: a first working version. What it does today:
   Join Lines lands where the base is: at the newest version of a branch it joins onto that branch (and takes you
   there); at any older version it starts a new branch, which you name first. When you took cells from another
   branch's newest version, a tick box offers to close that branch at the join; Undo opens it again.
-  One branch is out for review at a time. Whichever branch you are in, the top bar names the one that is ("In review
-  · r2 · Shorter cut") and Send for review waits until that review is over. Review, in another branch, says where
+  One branch is out for review at a time. In another branch, the top bar says your own branch and state first ("Working
+  line", "Draft"), then links to the one in review ("r2 is in review in Shorter cut"), and Send for review waits until that review is over. Review, in another branch, says where
   the review is and has a button that takes you into that branch to review it. The tab counts, "what's changed" and
   "since your last visit" count only the branch you are in. On History's timeline each official version says which
   branch it came from, and the line that is out says "in review". A new branch always starts as a draft.
