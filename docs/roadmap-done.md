@@ -3147,6 +3147,9 @@ since 2024). Write's cells keep their own field (they already show marks only wh
   saves, so two quick takes (a recording, then a sound file) undo one at a time; a sound file waiting behind a save is
   dropped, as a recording is, when the row's take is deleted or undone meanwhile. Tests: soundfile.spec KP-46 (two).
   Only simulated with a held-up folder in Chromium; never on the real shared drive.
+- [x] **KP-38** Done 2026-12-17: Export › Video's "Left out" leaves out only rows with dialogue and no take; silent
+  rows and rows given a length by hand keep their length (`leaveOutUntaken`, lib/voice.svelte.ts). The box now reads
+  "Rows with dialogue but no take", and its other choice "Silent, as long as on the timeline". Test: voice.test.ts.
 ### Simpler code (survey, 2026-12-13; the user: "any opportunities to simplify the existing codebase without sacrificing functionality?"; ranked, nothing built)
 
 - [x] **SM-1** Two stale libraries swapped for kept ones. The .mp3 encoder (wasm-media-encoders, last release May
