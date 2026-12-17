@@ -17,6 +17,8 @@ id as state, with start, stop, current, remove and load), `readTakes` (a folder'
   by then (KP-43); and with the take it replaced (`was`), held in the take's own turn in `#saves`, just before it is
   written. Holding it in Write before calling `stop` kept the mic recording through a slow read (KP-45), and a take
   made while the row's earlier take was still queued held the one before that, so Undo skipped it (KP-46).
+  `hold` uses the sound of a take written this visit (`#sounds`, same `at`) instead of reading the file just written,
+  and tries a read again for a few seconds (`patiently`): a busy file once gave no old take, and Undo deleted the new one.
 - `readTakes` reads the take files eight at a time (PF-10, `lib/atonce.ts`).
 - `fitTurns` (AS-20) gives a row's tiles and Edit window each clip's turn as the timeline lays it out (`rowLength`,
   then `turnsIn`), and what decides it, for a clip fitted to its row (lib/clipedit.md).

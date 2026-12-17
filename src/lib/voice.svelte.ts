@@ -451,6 +451,7 @@ export class VoiceOver {
     }
     await announce(dir, 'take').catch(() => {}); // the take is in; others' full look finds it without the note
     this.takes = { ...this.takes, [id]: take };
+    this.#sounds.set(id, { take, sound });
   }
 
   #forget(id: string) {
@@ -538,12 +539,17 @@ export class VoiceOver {
   }
 
   // Undo (UX-1, UX-2): a row's take as it is now, its sound read into memory so it can be written back after a delete
-  // or a new take. Null when the row has none (or it can't be read).
+  // or a new take. Null when the row has none (or it can't be read). A take written here this visit is still in memory
+  // (`#sounds`, told by its `at`): the file just written can be busy on a shared drive, and a failed read here made
+  // Undo delete the new take with the old one already gone (KP-46's review). Reads are tried again for a few seconds.
+  #sounds = new Map<string, Held>();
   async hold(dir: FileSystemDirectoryHandle, id: string): Promise<Held | null> {
     const take = this.takes[id];
     if (!take) return null;
+    const known = this.#sounds.get(id);
+    if (known && known.take.at === take.at) return { take, sound: known.sound };
     try {
-      const file = await takeFile(dir, id);
+      const file = await patiently(() => takeFile(dir, id));
       return { take, sound: new Blob([await file.arrayBuffer()], { type: file.type }) };
     } catch {
       return null;
@@ -558,6 +564,7 @@ export class VoiceOver {
     await writeFile(voice, `row-${id}.json`, JSON.stringify(held.take));
     await announce(dir, 'take');
     this.takes = { ...this.takes, [id]: held.take };
+    this.#sounds.set(id, held);
   }
 
   async remove(dir: FileSystemDirectoryHandle, id: string) {
@@ -567,6 +574,7 @@ export class VoiceOver {
     await announce(dir, 'take');
     const { [id]: _, ...rest } = this.takes;
     this.takes = rest;
+    this.#sounds.delete(id);
   }
 
   // Before a row's take is deleted or put back: a stopped take not yet written for it is dropped, one being written
