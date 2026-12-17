@@ -2,7 +2,7 @@
   import { tourStep } from '../lib/tour';
 
   // This part's own cards in the guided tour (TR-1, lib/tour.md): the tour is made of what the screens declare.
-  tourStep('write', 70, { target: 'timeline', title: 'The storyboard timeline', text: 'The video in rough: every row\'s pictures in order, timed by its take. It folds away at the bottom of the screen: click its bar, or scroll past the bottom, to open it. Click a block to pick its pictures or cut on a word; a video longer than its row runs on under the next. While the script plays, a small preview shows beside the tracks; ⤢ makes it big, to move and resize. View sets the playback speed and puts the words over the preview.', unfold: true });
+  tourStep('write', 70, { target: 'timeline', title: 'The storyboard timeline', text: 'The video in rough: every row\'s pictures in order, timed by its take. It folds away at the bottom of the screen: click its bar, or scroll past the bottom, to open it. Click a block to pick its pictures or cut on a word; a video longer than its row runs on under the next. While the script plays, a small preview shows beside the tracks; ⤢ makes it big, to move and resize. View sets the playback speed and puts the words over the preview. Full and Big preview make it fill the window, with a bigger preview; the ` key steps through them and Esc comes back.', unfold: true });
   tourStep('review', 60, { target: 'review-timeline', title: 'The timeline, to look at', text: 'The same timeline as Write, read only. Comment on a block and it lands on its row, "on the timeline".', unfold: true });
   tourStep('helpers', 80, { helper: 'wheel-zoom', sign: '.wheel-words', unfold: true, demo: 'wheel', title: 'The wheel zooms the timeline', text: 'Turn the wheel on the timeline to zoom. Hold Shift to scroll along it.' });
 </script>
@@ -48,6 +48,8 @@
   import { early } from '../lib/backwards';
   import { TracksScroll } from '../lib/timelinescroll.svelte';
   import TimelineView from './TimelineView.svelte';
+  import TimelineLayout from './TimelineLayout.svelte';
+  import { ShownAs } from '../lib/shownas.svelte';
   import { near } from '../lib/near';
   import { pinDown } from '../lib/pindown';
   import { fullWidth } from '../lib/fullwidth';
@@ -81,6 +83,9 @@
   // The tour (Tour.svelte) opens the drawer for its timeline step and folds it again after, only if it opened it.
   // Neither is remembered.
   let byTour = false;
+  // TL-1: the drawer, or filling the window with the preview beside or above the tracks (lib/shownas.svelte.md).
+  const shownAs = new ShownAs({ get section() { return section; }, get total() { return total; }, get now() { return head.now; }, unfold: () => hidden && ((hidden = false), (auto = false), (byTour = false)), get onShow() { return onShow; } });
+  $effect(shownAs.stepKey); $effect(shownAs.backKey);
   $effect(() => {
     const tour = (e: Event) => {
       if ((e as CustomEvent<boolean>).detail) {
@@ -131,7 +136,8 @@
   function room(node: HTMLElement) {
     const html = document.documentElement;
     const seen = new ResizeObserver(([e]) => {
-      const h = Math.round(e.borderBoxSize[0].blockSize);
+      // TL-1: filling the window, no drawer for Undo and the messages to sit above.
+      const h = shownAs.filling ? 0 : Math.round(e.borderBoxSize[0].blockSize);
       if (h === drawerH) return;
       drawerH = h;
       html.style.scrollPaddingBottom = `${h}px`;
@@ -285,7 +291,7 @@
     untrack(() => early(list.flatMap((x) => (u[x.path] ? [{ name: x.path, url: u[x.path], at: x.at }] : []))));
   });
   $effect(() => () => early([]));
-  const barClick = () => (head.swallowed() || fold(!hidden));
+  const barClick = () => (head.swallowed() || shownAs.filling || fold(!hidden));
   // SB-25: Space plays and pauses in the timeline too, even on its buttons (the Editor's Space leaves buttons alone,
   // and a block clicked keeps the focus). Not on its menus and fields (View's panel, the block's panel).
   function space(e: KeyboardEvent) {
@@ -326,7 +332,7 @@
 </script>
 
 <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
-<section class="timeline" class:folded={hidden} onkeydown={space} aria-label="Timeline" data-videos-kept={kept.inMemory.length} data-tour={readOnly ? 'review-timeline' : 'timeline'} bind:this={section} use:near={() => (shown = true)} use:room use:pinDown use:fullWidth={!readOnly}>
+<section class="timeline" class:folded={hidden} class:full={shownAs.filling} class:big={shownAs.is === 'big'} onkeydown={space} aria-label="Timeline" data-videos-kept={kept.inMemory.length} data-tour={readOnly ? 'review-timeline' : 'timeline'} bind:this={section} use:near={() => (shown = true)} use:room use:pinDown use:fullWidth={!readOnly}>
   {#if head.now && previewOn && (big || (hidden && (player.started || head.scrub)))}{@render preview(false)}{/if}
   <div class="top">
     <!-- The whole bar folds and unfolds the drawer; folded, a thin strip of the blocks (and the playhead) shows. -->
@@ -354,13 +360,14 @@
         <button aria-label="Zoom out" title="Zoom out" disabled={zoom <= 1} onclick={() => zoomBy(1 / 2)}><Icon of={IcMinus} /></button>
         <button aria-label="Zoom in" title="Zoom in" disabled={zoom >= ZOOM_MAX} onclick={() => zoomBy(2)}><Icon of={IcPlus} /></button>
       </span>
+      <TimelineLayout value={shownAs.is} onPick={shownAs.set} />
       <TimelineView {canPlay} {caption} {onCaption} shape={readOnly ? undefined : upright ? 'upright' : 'wide'} {onShape} {onNotice} />
     {/if}
     <!-- Said to a screen reader from here: inside the bar's button a status isn't read out. Only there while loading,
          as before: the page's other status (Saved) is looked for alone. -->
     {#if !hidden && kept.slow}<span class="said" role="status">{keeping}</span>{/if}
     <!-- Fold sits at the far right, after zoom and View (#238, board 80); the bar still folds too. -->
-    <button class="fold" aria-expanded={!hidden} onclick={() => fold(!hidden)}>{hidden ? 'Unfold' : 'Fold'}</button>
+    {#if !shownAs.filling}<button class="fold" aria-expanded={!hidden} onclick={() => fold(!hidden)}>{hidden ? 'Unfold' : 'Fold'}</button>{/if}
   </div>
 
   {#if !hidden}
@@ -369,7 +376,7 @@
       <p class="empty help">The timeline fills in as rows get dialogue or a take.</p>
     {:else}
       <TimelineTracks {onUndo} {insets} {laid} {byId} {numbers} {span} {widen} {zoom} {zoomBy} {fit} {small} {waves} {dir} {root} {here} {voice} {player} {canPlay} {upright} {head} {scroll}
-        docked={dockedPreview} bind:lift bind:selected bind:pacing bind:pointed bind:pickedLine bind:insetPicked bind:place bind:lit {layers} {onLayers} {readOnly} {onTimeline} {onFiles} {onRemoveAfter} {onShow} {onComment} {onStill} {onPlayFrom} {onNotice} {swapsFor} onSwap={swapClip} />
+        docked={dockedPreview} bind:lift bind:selected bind:pacing bind:pointed bind:pickedLine bind:insetPicked bind:place bind:lit {layers} {onLayers} {readOnly} {onTimeline} {onFiles} {onRemoveAfter} {onShow} {onComment} {onStill} {onPlayFrom} {onNotice} {swapsFor} onSwap={swapClip} layout={shownAs.is} />
     {/if}
   </div>
   {/if}
@@ -396,6 +403,8 @@
   /* Kiva's "Steady drawer" (2026-12-16): one height in Write, so a panel opening never moves the tiles; the clips on
      top grow it upward by just their room (`lift`, InsetStack.svelte). */
   .body.steady { height: calc(50vh - 68px + var(--lift, 0px)); } /* at most half the screen, with the bar */
+  /* TL-1: filling the window (--z-full); !important beats use:fullWidth's and use:pinDown's inline margins. */
+  .timeline.full { position: fixed; inset: 0; z-index: var(--z-full); display: flex; flex-direction: column; margin: 0 !important; border: 0; border-radius: 0; box-shadow: none; } .timeline.full .body { flex: 1; height: auto; max-height: none; min-height: 0; overscroll-behavior: contain; }
   .foldbar { flex: 1 1 320px; display: flex; align-items: center; gap: 12px; min-width: 0; min-height: 44px; padding: 0; border: 0; background: none; font: inherit; color: inherit; text-align: left; cursor: pointer; }
   /* Open, its controls (Speed, Wide / Upright, Text, zoom) need the room for Fold to stay on the line at 1280 px (SB-23). */
   .foldbar :global(.chev) { color: var(--accent); transform: rotate(180deg); }

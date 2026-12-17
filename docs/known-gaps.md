@@ -515,3 +515,6 @@ drive (SMB) rather than OneDrive: where a line says "real OneDrive", read "the r
   only simulated. If duplicates come back, that folder (zipped) would show another cause.
 - The storyboard (BD-1) printed only in test Chromium (page.pdf and a replaced window.print): never seen in Edge's real
   print window or saved as a PDF on Windows, nor with a long script (many video frames decoded before the window opens).
+- The timeline's Full and Big preview (TL-1) were seen only in test Chromium at 1280–1440 px: not in Edge on Windows
+  with its scaling, on a small laptop screen, with a non-US keyboard (the ` key is read by its place, under Esc), or
+  on a touch screen.

@@ -53,13 +53,13 @@
   // the Timeline's) and the picked block's panel. The Timeline keeps what must outlive folding (zoom, the scroll, the
   // pictures and waveforms) and passes it in. `fit` sets the zoom the first time the tracks show (issue #243); the wheel zooms through `zoomBy` (lib/wheelzoom.md).
   let { insets, laid, byId, numbers, span, widen, zoom, zoomBy, fit, small, waves, dir, root, here, voice, player, canPlay, upright, head, scroll, docked,
-    selected = $bindable(), lift = $bindable(0), pacing = $bindable(), pointed = $bindable(null), pickedLine = $bindable(''), insetPicked = $bindable(''), place = $bindable(0), lit = $bindable(-1), layers, onLayers, readOnly, onTimeline, onFiles, onRemoveAfter, onShow, onComment, onStill, onPlayFrom, onNotice, onUndo, swapsFor = () => [], onSwap = () => {} }: {
+    selected = $bindable(), lift = $bindable(0), pacing = $bindable(), pointed = $bindable(null), pickedLine = $bindable(''), insetPicked = $bindable(''), place = $bindable(0), lit = $bindable(-1), layers, onLayers, readOnly, onTimeline, onFiles, onRemoveAfter, onShow, onComment, onStill, onPlayFrom, onNotice, onUndo, swapsFor = () => [], onSwap = () => {}, layout = 'drawer' }: {
     insets: InsetClip[]; laid: { blocks: TimeBlock[]; lanes: Lane[] }; byId: Map<string, Row>; numbers: Map<string, number>; span: number; widen: number; zoom: number; zoomBy: (f: number) => boolean;
     fit: (node: HTMLElement) => { destroy: () => void } | void; small: Record<string, string>; waves: Record<string, number[]>; dir: FileSystemDirectoryHandle; root?: FileSystemDirectoryHandle; here: string;
     voice: VoiceOver; player: Player; canPlay: boolean; upright: boolean; head: Playhead; scroll: TracksScroll; docked: Snippet;
     selected: string; lift?: number; pacing: { id: string; seconds: number } | null; pointed?: Outline | null; pickedLine?: string; insetPicked?: string; place?: number; lit?: number; layers: string[]; onLayers: (keys: string[]) => void; readOnly: boolean; onTimeline: (id: string, line: string) => void; onFiles: (id: string, files: string[], line?: string) => void;
     onRemoveAfter: (id: string) => void; onShow?: (id: string) => void; onComment?: (row: string) => void; onStill: (seconds: number) => void;
-    onPlayFrom: (id: string) => void; onNotice: (message: string) => void; onUndo?: (offer: Offer) => void;
+    onPlayFrom: (id: string) => void; onNotice: (message: string) => void; onUndo?: (offer: Offer) => void; layout?: 'drawer' | 'full' | 'big';
     swapsFor?: (id: string, who: Swapping) => Way[]; onSwap?: (id: string, who: Swapping, to: SwapTo, stay?: boolean) => void; // a clip's Use as (lib/swap.ts); stay: its row stays picked
   } = $props();
 
@@ -260,7 +260,7 @@
   };
 </script>
 
-      <div class="beside">
+      <div class="beside" class:full={layout === 'full'} class:big={layout === 'big'}>
       <div class="lanes">
       <div class="scroll" id={tracksId} use:fit use:scroll.inView use:scroll.tracksBox use:wheelZoom={{ zoomIn: () => wheeled(2), zoomOut: () => wheeled(1 / 2) }}>
         <div class="tracks" style:width="{zoom * widen * 100}%" bind:clientWidth={trackW}>
@@ -455,6 +455,10 @@
   .blk.now { box-shadow: inset 0 0 0 2px var(--flag-mark); }
   /* Open, the preview sits right of the tracks (#226); the strip and tracks take the rest. */
   .beside { display: flex; gap: 14px; align-items: flex-start; }
+  /* TL-1: filling the window, the docked preview grows beside the tracks (`full`) or above them (`big`; TimelineTracks.md). */
+  .beside.full :global(.preview.docked) { width: min(34vw, 520px); } .beside.full :global(.preview.docked.upright) { width: min(20vw, 300px); }
+  .beside.big { flex-direction: column-reverse; align-items: stretch; }
+  .beside.big :global(.preview.docked) { align-self: center; width: min(100%, max(320px, calc((100vh - 470px) * 16 / 9))); } .beside.big :global(.preview.docked.upright) { width: max(180px, calc((100vh - 470px) * 9 / 16)); }
   .lanes { flex: 1 1 auto; min-width: 0; }
   .scroll { overflow-x: auto; padding-top: 4px; scrollbar-width: none; }
   .tracks { position: relative; min-width: 100%; }
