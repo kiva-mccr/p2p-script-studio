@@ -1,6 +1,6 @@
 # Script Studio: steps, what shipped, and the numbers
 
-Written on every merge to main (newest: PR 842, 2026-12-17). The numbers are in [tally.csv](tally.csv) (the app's size) and [index.csv](index.csv) (the speed session).
+Written on every merge to main (newest: PR 840, 2026-12-17). The numbers are in [tally.csv](tally.csv) (the app's size) and [index.csv](index.csv) (the speed session).
 
 ## Steps
 
@@ -34,6 +34,7 @@ A step drops off once a merged PR names its ID.
 
 ## Merged
 
+- 2026-12-17 · [PR 840](https://github.com/kiva-mccr/p2p-script-studio/pull/840): Same comment written twice shows as one card that resolves together (CM-9, \#778)
 - 2026-12-17 · [PR 842](https://github.com/kiva-mccr/p2p-script-studio/pull/842): Stop stops the mic first; Undo of quick takes keeps each one (KP-45, KP-46)
 - 2026-12-17 · [PR 837](https://github.com/kiva-mccr/p2p-script-studio/pull/837): Mute button on the timeline preview's bar (AU-16)
 - 2026-12-17 · [PR 841](https://github.com/kiva-mccr/p2p-script-studio/pull/841): screens.spec: wait for the storyboard's frames before waiting for its pictures (BD-1)
@@ -73,7 +74,6 @@ A step drops off once a merged PR names its ID.
 - 2026-12-14 · [PR 765](https://github.com/kiva-mccr/p2p-script-studio/pull/765): SP-1b: our spell check in Planning, comments and the wiki
 - 2026-12-14 · [PR 760](https://github.com/kiva-mccr/p2p-script-studio/pull/760): SP-1a: our own clickable spell check in Write (Harper)
 - 2026-12-14 · [PR 761](https://github.com/kiva-mccr/p2p-script-studio/pull/761): ST-2: Speed sensors move to Help, renamed Help and debugging
-- 2026-12-14 · [PR 758](https://github.com/kiva-mccr/p2p-script-studio/pull/758): AS-22: an inset track of clips (picture-in-picture)
 
 ## The app's size
 
