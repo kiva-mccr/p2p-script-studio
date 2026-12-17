@@ -23,4 +23,12 @@ made), `wordTime` and `strained`.
 - `pace` is against how it plays unstitched (its edit's speed included), not against the raw file.
 - `solve` never throws on a script typed by hand: a loop is left out on the clip that closes it (`loop`), an end
   before its start is left out (`back`), and a clip is never shorter than `LEAST` by a stitch.
+- Each end is worked out on its own (`startOf`, then `one` for the end), so following a clip's start while it follows
+  your end is no loop; an end waits on its own start, so a start being worked out blocks both. `wouldLoop` asks the
+  sum itself (one more loop than before means refuse).
+- A lost, looped or backwards end plays `plain` (its `for`) and ` stops` (`stops`, its row's end) cuts it, exactly as
+  unstitched: a clip that follows its end sees where it really ends.
+- Paths with spaces: a quoted path at the start is never read; `readWith` drops a stitch whose leftover names no file;
+  writers quote a path that would read as one (`looksStitched`). Still ambiguous: a hand-typed unquoted path like
+  `walk to row end and back.mp4` (reads as a stitch); the app never writes one so.
 - Not here yet: marked moments inside a clip (the app has no such marks today), beats, easing.

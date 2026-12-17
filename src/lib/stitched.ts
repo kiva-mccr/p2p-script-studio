@@ -8,7 +8,7 @@ import { solve, type Scene, type Top } from './stitch';
 import type { InsetClip, TimeBlock } from './timeline';
 
 // Whether a clip's end is held by its stitch (not lost, looped or backwards): its length is the stitch's then.
-export const endHeld = (c: InsetClip): boolean => !!(c.stitch?.to && c.held && !c.held.back && !c.held.loop && !c.held.lost.includes('end'));
+export const endHeld = (c: InsetClip): boolean => !!(c.stitch?.to && c.held && !c.held.back && !c.held.looped.includes('end') && !c.held.lost.includes('end'));
 // The stitches worked out: each row's span and words, its own pictures' turns, and the clips as they play. A clip's
 // `held` is the sum's answer (its `seconds` before the script's end cuts it, so a fitted clip keeps its pace);
 // `beyond`: how far a stitch carried it past the script's end (flagged red, Kiva 2026-12-17 18:21Z, not blocked). An
@@ -24,13 +24,9 @@ export function stitchTops(out: InsetClip[], tops: Top[], own: Map<InsetClip, { 
   out.forEach((c, k) => {
     if (!c.stitch) return;
     const h = solved.get(tops[k].key)!, { long, end } = own.get(c)!;
-    c.held = h;
-    c.start = h.start;
-    if (endHeld(c)) Object.assign(c, { seconds: h.seconds, cut: 0, past: Math.max(0, h.start + h.seconds - end) });
-    else {
-      const past = Math.max(0, h.start + long - end), cut = c.stops && h.start < end - 0.001 ? past : 0;
-      Object.assign(c, { seconds: long - cut, cut, past });
-    }
+    Object.assign(c, { held: h, start: h.start, seconds: h.seconds });
+    const reach = endHeld(c) ? h.seconds : long; // how far its own length goes, before ` stops` cuts it
+    Object.assign(c, { past: Math.max(0, h.start + reach - end), cut: Math.max(0, reach - h.seconds) });
     if (c.start + c.seconds > total + 0.001) (c.beyond = c.start + c.seconds - total), (c.seconds = Math.max(0, total - c.start));
   });
 }

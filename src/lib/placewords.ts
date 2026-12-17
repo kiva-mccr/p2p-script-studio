@@ -10,7 +10,7 @@
 // Files stay the truth for which pictures there are and their order: the places say how they share and turn.
 // It knows nothing of lib/timeline.ts (which reads and writes through it), so its types are its own, the same shapes.
 // A clip on top may carry a stitch (SW-1, lib/stitch.ts), written after its `for`: `sun.mp4 from 1 s for 3 s from "rises" to "clouds" fits`.
-import { readStitch, writeStitch, type Stitch } from './stitch';
+import { looksStitched, readWith, writeStitch, type Stitch } from './stitch';
 
 type Box = { x: number; y: number; w: number };
 type Where = { corner: 'top left' | 'top right' | 'bottom left' | 'bottom right'; size: 'small' | 'medium' | 'large'; box?: Box };
@@ -54,13 +54,13 @@ export function readPlace(part: string): PlacePart | null {
   const where: Where = head[8] ? { corner: head[8].toLowerCase() as Where['corner'], size: (head[9]?.toLowerCase() ?? 'medium') as Where['size'] }
     : { corner: 'bottom right', size: 'medium', ...(box(head, 5) ? { box: box(head, 5) } : {}) };
   return { kind: 'top', clips: list.map((c) => {
-    const { stitch, rest } = readStitch(c), m = rest.match(TOP)!;
+    const { stitch, m: found } = readWith(c, TOP), m = found!;
     return { path: unquote(m[1]), from: Number(m[2] ?? 0), for: m[3] && Number(m[3]) > 0 ? Number(m[3]) : null, ...where, ...(m[4] ? { over: true } : {}), ...(m[5] ? { stops: true } : {}), ...(stitch ? { stitch } : {}) };
   }) };
 }
 
 const round = (n: number) => Math.round(n * 1000) / 1000;
-const path = (p: string) => (/[,":]| then /.test(p) ? `"${p.replace(/"/g, '”')}"` : p);
+const path = (p: string) => (/[,":]| then /.test(p) || looksStitched(p) ? `"${p.replace(/"/g, '”')}"` : p);
 const boxWords = (b: Box) => `at ${b.x}% ${b.y}% size ${b.w}%`;
 const cutWords = (cut: Turn['cut']) => (cut === undefined ? '' : typeof cut === 'number' ? ` at ${round(cut)} s` : ` at "${cut.replace(/"/g, '')}"`);
 

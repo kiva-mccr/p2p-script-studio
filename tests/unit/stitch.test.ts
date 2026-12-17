@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { readStitch, solve, strained, wordTime, wouldLoop, writeStitch, type Scene, type Top } from '../../src/lib/stitch';
+import { looksStitched, readStitch, readWith, solve, strained, wordTime, wouldLoop, writeStitch, type Scene, type Top } from '../../src/lib/stitch';
 
 // Stitches, step 1: a clip on top's ends held on to words, row edges and other clips, so re-timing is automatic.
 const say = (text: string, seconds: number) => text.split(' ').map((word, i, all) => ({ word, start: (i * seconds) / all.length }));
@@ -85,5 +85,33 @@ describe('what the stitches work out', () => {
     const out = solve([a, b], scene());
     expect(out.get('a1:1')).toMatchObject({ start: 5, loop: true, lost: [] });
     expect(out.get('a1:0')).toMatchObject({ start: 7, loop: false });
+  });
+
+  it('works each end out on its own: following a clip’s start while it follows your end is no loop', () => {
+    const a = sun({ to: { kind: 'clip', edge: 'end', path: 'arrow.png' } });
+    const b: Top = { key: 'a1:1', path: 'arrow.png', row: 'a1', start: 5, natural: 3, video: false, stitch: { from: { kind: 'clip', edge: 'start', path: 'sun.mp4' } } };
+    const out = solve([a, b], scene());
+    expect(out.get('a1:1')).toMatchObject({ start: 1, seconds: 3, loop: false });
+    expect(out.get('a1:0')).toMatchObject({ start: 1, seconds: 3, loop: false });
+    expect(wouldLoop([a, { ...b, stitch: null }], 'a1:1', { kind: 'clip', edge: 'start', path: 'sun.mp4' })).toBe(false);
+  });
+  it('a lost end plays its own `for`, cut by ` stops`, and the clip after it follows that', () => {
+    const a = sun({ from: { kind: 'word', word: 'rises' }, to: { kind: 'word', word: 'snow' } }, { natural: 10, plain: 4, stops: 3 });
+    const b: Top = { key: 'a1:1', path: 'arrow.png', row: 'a1', start: 5, natural: 2, video: false, stitch: { from: { kind: 'clip', edge: 'end', path: 'sun.mp4' } } };
+    const out = solve([a, b], scene());
+    expect(out.get('a1:0')).toMatchObject({ start: 0.5, seconds: 2.5, lost: ['end'] });
+    expect(out.get('a1:1')!.start).toBeCloseTo(3);
+  });
+});
+
+describe('paths that read like a stitch', () => {
+  const RE = /^("[^"]+"|.+?)(?: for (\d+) s)?$/;
+  it('reads a path with spaces as a path, and quotes one that would read as a stitch', () => {
+    expect(readWith('Walk to row end.png', RE)).toMatchObject({ stitch: null, m: expect.arrayContaining(['Walk to row end.png']) });
+    expect(readWith('Interview from start of shoot.mp4 for 3 s', RE).stitch).toBeNull();
+    expect(readWith('"go to row end.mp4" from "rises"', RE)).toMatchObject({ stitch: { from: { kind: 'word', word: 'rises' } } });
+    expect(readWith('sun.mp4 for 3 s to end of arrow.png fits', RE)).toMatchObject({ stitch: { to: { kind: 'clip', edge: 'end', path: 'arrow.png' }, fits: true } });
+    expect(looksStitched('Interview from start of shoot.mp4')).toBe(true);
+    expect(looksStitched('assets/sun.mp4')).toBe(false);
   });
 });

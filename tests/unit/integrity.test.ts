@@ -251,3 +251,22 @@ describe('stitched clips on top (SW-1)', () => {
     expect(late.start + late.seconds).toBeCloseTo(l.total);
   });
 });
+
+describe('stitches leave everything else as it was (SW-1 review)', () => {
+  const one = (timeline: string, file = '- assets/walk to row end.mp4 (timeline)') => parseScript(`# One\n\n## 1 <!-- id: o0001 -->\nDialogue:\nA short line of words.\n\nFiles:\n- assets/sky.jpg\n${file}\n\nTimeline: ${timeline}\n`);
+  const on = (script: Script) => { const l = layout(script, rowLength({}, 160, clip), clip); return insetsOf(l.blocks, new Map(rows(script).map((r) => [r.id, r])), clip, l.total); };
+  it('keeps a path with spaces whole, and writes it quoted', () => {
+    const script = one('inset assets/walk to row end.mp4 from 1 s');
+    expect(on(script).map((c) => [c.path, c.stitch])).toEqual([['assets/walk to row end.mp4', undefined]]);
+    expect(rewrite(`Timeline: inset assets/walk to row end.mp4 from 1 s\n`)).toBe(`Timeline: inset assets/walk to row end.mp4 from 1 s\n`);
+    expect(changeChoices(rows(script)[0], () => {})).toBe('place on top: assets/walk to row end.mp4 from 1 s');
+    // One that would read as a stitch is quoted when written, and reads back whole.
+    const odd = one('inset "assets/walk to row end and back.mp4"', '- assets/walk to row end and back.mp4 (timeline)');
+    const line = changeChoices(rows(odd)[0], () => {});
+    expect(line).toBe('place on top: "assets/walk to row end and back.mp4"');
+    expect(on(one(line, '- assets/walk to row end and back.mp4 (timeline)')).map((c) => [c.path, c.stitch])).toEqual([['assets/walk to row end and back.mp4', undefined]]);
+  });
+  it('still leaves out a clip fitted to its turn that starts after the script ends', () => {
+    expect(on(one('inset assets/late.mp4 from 30 s', '- assets/late.mp4 (edit: fit turn) (timeline)'))).toEqual([]);
+  });
+});

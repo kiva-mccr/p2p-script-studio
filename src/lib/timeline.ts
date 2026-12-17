@@ -10,7 +10,7 @@ import { editOf, plain as unmarked, shown, shownFiles } from './shown';
 import { frontValue, setFrontValue, type Row, type Script } from './script';
 import { placedBoxes, type Box } from './collage';
 import { assignCuts, readPlace, topPart, turnsPart, type PlacePart } from './placewords';
-import { readStitch, writeStitch, type Held, type Stitch, type Top } from './stitch';
+import { looksStitched, readWith, writeStitch, type Held, type Stitch, type Top } from './stitch';
 import { endHeld, stitchTops } from './stitched';
 
 // The video's shape (SB-3), kept with the script in its front matter: `shape: upright` (9:16), else wide (16:9).
@@ -85,7 +85,7 @@ export const placeKey = (i: Pick<Inset, 'corner' | 'size' | 'box'>): string => (
 const PLACED = new RegExp(`^"([^"]+)" at ${PCT} ${PCT} size ${PCT}$`, 'i');
 export function writeInset(i: Inset): string {
   // A path with a comma (common in Windows names) is quoted: the line's parts are split on commas outside quotes.
-  const path = /[,"]/.test(i.path) ? `"${i.path.replace(/"/g, '”')}"` : i.path;
+  const path = /[,"]/.test(i.path) || looksStitched(i.path) ? `"${i.path.replace(/"/g, '”')}"` : i.path;
   return [`inset ${path}`, i.from > 0.001 && `from ${round(i.from)} s`, i.for && `for ${round(i.for)} s`, writeStitch(i.stitch), !i.box && i.corner !== 'bottom right' && i.corner, !i.box && i.size !== 'medium' && i.size, i.box && placeKey(i), i.over && 'over run-on', i.stops && 'stops']
     .filter(Boolean).join(' ');
 }
@@ -93,7 +93,7 @@ export function writeInset(i: Inset): string {
 export function readChoices(line: string): Choices {
   const choices: Choices = { collage: false, without: [], same: [], cuts: [], after: null, clip: 'stops', lasts: null, insets: [], rest: [] };
   for (const part of split(line)) {
-    let m: RegExpMatchArray | null, p: PlacePart | null;
+    let m: RegExpMatchArray | null, p: PlacePart | null, st: ReturnType<typeof readWith>;
     if ((m = part.match(PLACED))) (choices.boxes ??= {})[m[1]] = freeBox(Number(m[2]), Number(m[3]), Number(m[4]));
     else if ((p = readPlace(part))) addPlace(choices, p);
     else if ((m = part.match(/^layout (.+)$/i))) choices.layout = m[1].trim().toLowerCase();
@@ -109,7 +109,7 @@ export function readChoices(line: string): Choices {
     }
     else if ((m = part.match(/^clip (runs|waits|stops)$/i))) choices.clip = m[1].toLowerCase() as Clip;
     else if ((m = part.match(LASTS)) && Number(m[1]) > 0) choices.lasts = Number(m[1]);
-    else if (/^inset /i.test(part) && (m = readStitch(part).rest.match(INSET))) choices.insets.push({ ...stitchOf(part), path: m[1].trim().replace(/^"(.*)"$/, '$1'), from: Number(m[2] ?? 0), for: m[3] && Number(m[3]) > 0 ? Number(m[3]) : null,
+    else if (/^inset /i.test(part) && (m = (st = readWith(part, INSET)).m)) choices.insets.push({ ...(st.stitch ? { stitch: st.stitch } : {}), path: m[1].trim().replace(/^"(.*)"$/, '$1'), from: Number(m[2] ?? 0), for: m[3] && Number(m[3]) > 0 ? Number(m[3]) : null,
       corner: (m[4]?.toLowerCase() ?? 'bottom right') as Corner, size: (m[5]?.toLowerCase() ?? 'medium') as InsetSize, ...(m[6] ? { box: freeBox(Number(m[6]), Number(m[7]), Number(m[8])) } : {}), ...(m[9] ? { over: true } : {}), ...(m[10] ? { stops: true } : {}) });
     else if ((m = part.match(HOLD))) choices.after = { kind: 'hold', seconds: Number(m[1]) };
     else if ((m = part.match(PLACEHOLDER))) choices.after = { kind: 'placeholder', seconds: Number(m[1]), label: m[2] ?? '' };
@@ -118,7 +118,6 @@ export function readChoices(line: string): Choices {
   return choices;
 }
 
-const stitchOf = (part: string) => { const st = readStitch(part).stitch; return st ? { stitch: st } : {}; };
 export function writeChoices(c: Choices): string {
   const parts: string[] = [];
   const boxes = Object.entries(c.boxes ?? {});
@@ -699,18 +698,19 @@ export function insetsOf(blocks: TimeBlock[], byId: Map<string, Row>, clip: (pat
       const cut = i.stops && start < end - 0.001 ? past : 0;
       const c: InsetClip = { ...i, id: row.id, n, start, seconds: Math.min(long - cut, total - start), video, past, cut, ...(i.for == null && insetEdit(row, i.path)?.fitTurn ? { turnEnd: end } : {}) };
       out.push(c), own.set(c, { long, end }); // an end stitch measures a video by its own length (`for` is where it plays if lost)
-      tops.push({ key: `${row.id}:${n}`, path: i.path, row: row.id, start, natural: !i.stitch ? c.seconds : i.stitch.to && video ? length ?? long : long, video, stitch: i.stitch ?? null });
+      tops.push(!i.stitch ? { key: `${row.id}:${n}`, path: i.path, row: row.id, start, natural: c.seconds, video }
+        : { key: `${row.id}:${n}`, path: i.path, row: row.id, start, natural: video ? length ?? long : long, plain: long, video, stitch: i.stitch, ...(i.stops ? { stops: end } : {}) });
     });
   }
   if (out.some((c) => c.stitch)) stitchTops(out, tops, own, blocks, total);
-  out.sort((a, b) => a.start - b.start);
-  for (const c of out) if (c.turnEnd !== undefined && !endHeld(c)) { // Fit its turn (own `for` wins): to its place's next clip, across rows unless `stops` (Kiva 18:42Z); none: row end
-    const next = out.find((x) => x !== c && x.start > c.start + 0.001 && placeKey(x) === placeKey(c))?.start;
+  const on = out.filter((c) => c.seconds > 0.001).sort((a, b) => a.start - b.start);
+  for (const c of on) if (c.turnEnd !== undefined && !endHeld(c)) { // Fit its turn (own `for` wins): to its place's next clip, across rows unless `stops` (Kiva 18:42Z); none: row end
+    const next = on.find((x) => x !== c && x.start > c.start + 0.001 && placeKey(x) === placeKey(c))?.start;
     const ends = ([[next ?? Infinity, 'next'], [(c.stops || next === undefined) && c.turnEnd > c.start + 0.001 ? c.turnEnd : Infinity, 'row'], [total, 'end']] as const).reduce((a, b) => (b[0] < a[0] - 1e-6 ? b : a));
     const to = Number.isFinite(ends[0]) ? Math.max(ends[0], c.start + 0.1) : c.start + STILL; // no end known: a still's time
     Object.assign(c, { seconds: to - c.start, past: Math.max(0, to - c.turnEnd), cut: 0, for: null, turnBy: ends[1] });
   }
-  return out.filter((c) => c.seconds > 0.001);
+  return on;
 }
 // AS-25: the places the script's inset clips play in (`placeKey`), bottom to top: in the order each is first used.
 // The preview, the MP4 and Resolve / Premiere all stack them by this, so where two places overlap they agree.
