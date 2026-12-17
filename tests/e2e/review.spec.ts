@@ -723,3 +723,41 @@ test('a click on a comment card brings its row into view; its Reply button does 
   await card.getByText('Slower here?').click();
   await expect(page.getByLabel('Dialogue, row 1')).toBeInViewport();
 });
+
+test('a comment on words an earlier comment changed warns, with the earlier wordings; a pick makes it a suggestion (#787)', async ({ page }) => {
+  const now = example.replace('running a tiny factory', 'running a food factory');
+  const version = (id: string, when: string, text: string) => [`Episode 03/.studio/versions/${when.replace(/[-:]/g, '')}_${id}.json`,
+    JSON.stringify({ v: 1, id, parents: [], who: 'Kiva', when, kind: 'edit', note: '', sha256: createHash('sha256').update(text).digest('hex'), text })];
+  const comment = (o: Record<string, string>) => [`${COMMENTS}/${o.when.replace(/[-:]/g, '').replace(/\.\d+Z$/, 'Z')}_${o.id}.json`, JSON.stringify({ v: 1, ...o })];
+  const row1 = example.match(/## 1 <!-- id: (\w+) -->/)![1];
+  await openReview(page, Object.fromEntries([
+    [SCRIPT, now],
+    version('base0000', '2026-11-09T10:00:00Z', example),
+    version('food0000', '2026-11-10T10:00:00Z', now),
+    comment({ id: 'ana00001', kind: 'comment', who: 'Ana', when: '2026-11-09T11:00:00.000Z', row: row1, field: 'dialogue', quote: 'factory', text: '“Tiny” reads as cute.', line: 'Every leaf you have ever seen is running a tiny factory.' }),
+    comment({ id: 'res00001', kind: 'resolve', who: 'Kiva', when: '2026-11-10T10:01:00.000Z', about: 'ana00001', was: 'Every leaf you have ever seen is running a tiny factory.', now: 'Every leaf you have ever seen is running a food factory.' }),
+  ]));
+  const form = newComment(page);
+  const warn = form.getByRole('status').filter({ hasText: 'This may undo' });
+  // Words the change didn't bring in: no warning.
+  await commentOn(page, 'Dialogue, row 1', 'Every leaf');
+  await expect(warn).toHaveCount(0);
+  await form.getByRole('button', { name: 'Cancel' }).click();
+  // On the new words: whose comment, what changed, See it, and the earlier wordings inside the same box.
+  await commentOn(page, 'Dialogue, row 1', 'food factory');
+  await expect(warn).toContainText('This may undo Ana’s comment of');
+  await expect(warn).toContainText('the line changed from “tiny” to “food” for it.');
+  const picks = warn.getByRole('list', { name: 'Earlier wordings' }).getByRole('button');
+  await expect(picks).toHaveCount(2);
+  await expect(picks.nth(0)).toContainText('tiny factory');
+  await expect(picks.nth(1)).toContainText('now');
+  await expect(picks.nth(1)).toBeDisabled();
+  // It never blocks; a pick turns the comment into a suggestion of those words, what was typed becoming its reason.
+  await form.getByLabel('Comment', { exact: true }).fill('Can we go back? Tiny was friendlier.');
+  await picks.nth(0).click();
+  await expect(form.getByLabel('Replace with')).toHaveValue('tiny factory');
+  await expect(form.locator('.why')).toContainText('Can we go back? Tiny was friendlier.');
+  await form.getByRole('button', { name: 'Add suggestion' }).click();
+  await expect(form).toHaveCount(0);
+  await expect.poll(async () => (await readJsonFiles(page, COMMENTS)).find((n) => n.kind === 'suggestion')).toMatchObject({ quote: 'food factory', replace: 'tiny factory', text: 'Can we go back? Tiny was friendlier.' });
+});
