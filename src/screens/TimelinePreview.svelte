@@ -204,6 +204,12 @@
   .pbar .mute.off { border-color: var(--danger-tint); background: var(--danger-tint); color: var(--danger); }
   .pbar .pp { display: inline-flex; align-items: center; justify-content: center; }
   .docked .pbar button { min-width: 28px; height: 26px; }
+  /* Upright, with the speaker (AU-16): narrower buttons, so the big bar's ✕ is never cut off at its 200 px least; the
+     140 px docked bar has no room for the time at all (the top bar's Play shows it), so it isn't drawn there. */
+  .upright .pbar { gap: 4px; }
+  .upright .pbar button { min-width: 26px; }
+  .docked.upright .time { display: none; }
+  .docked.upright .pbar { justify-content: flex-end; }
   .pbar .grip { border: 0; font-size: var(--text-l); cursor: move; }
   /* The resize corner: a 24 px target in the bottom right, drawn as two short lines. */
   .corner { position: absolute; right: 0; bottom: 0; width: 24px; height: 24px; padding: 0; border: 0; background: none; cursor: nwse-resize; touch-action: none; }
