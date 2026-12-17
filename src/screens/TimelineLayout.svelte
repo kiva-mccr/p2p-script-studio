@@ -1,15 +1,8 @@
-<script lang="ts" module>
-  // The three ways the timeline is shown (TL-1, Kiva's picks 2026-12-17): the drawer at the foot of the script, the
-  // whole window with the preview beside the tracks, and the whole window with a big preview above them.
-  export type Layout = 'drawer' | 'full' | 'big';
-  export const LAYOUTS: [Layout, string][] = [['drawer', 'Drawer'], ['full', 'Full'], ['big', 'Big preview']];
-  /** The next layout, for the ` key: Drawer → Full → Big preview → Drawer. */
-  export const nextLayout = (now: Layout): Layout => LAYOUTS[(LAYOUTS.findIndex(([l]) => l === now) + 1) % LAYOUTS.length][0];
-</script>
-
 <script lang="ts">
   // The switch in the timeline's bar, left of View (Kiva's pick A, "Three-way switch in bar"): one click to any layout,
   // and the one in use always shows. Plain buttons with aria-pressed, as KindChips (Bits UI loads only with a menu).
+  import { LAYOUTS, type Layout } from '../lib/shownas.svelte';
+
   let { value, onPick }: { value: Layout; onPick: (to: Layout) => void } = $props();
 </script>
 

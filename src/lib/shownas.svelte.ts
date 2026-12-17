@@ -2,7 +2,11 @@
 // tracks (`full`), or the whole window with a big preview above them (`big`). See shownas.svelte.md.
 import { keys } from './keys';
 import type { TimeBlock } from './timeline';
-import { nextLayout, type Layout } from '../screens/TimelineLayout.svelte';
+
+// The three ways the timeline is shown, in the switch's order (screens/TimelineLayout.svelte) and the ` key's.
+export type Layout = 'drawer' | 'full' | 'big';
+export const LAYOUTS: [Layout, string][] = [['drawer', 'Drawer'], ['full', 'Full'], ['big', 'Big preview']];
+const nextLayout = (now: Layout): Layout => LAYOUTS[(LAYOUTS.findIndex(([l]) => l === now) + 1) % LAYOUTS.length][0];
 
 // What it reads of the Timeline, as getters: the section (keys are heard only while it is on screen), whether there is
 // anything on it, the playhead's block, and how to unfold the drawer and show a row in the script.
