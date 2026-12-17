@@ -1,10 +1,11 @@
 # lock.svelte.ts
 
 Whether the script open here is locked, because its branch is the published one (YT-1c), or because an older save
-is looked at (HI-12: the History ring dropped on it; `OLDER` is its message).
+is looked at (HI-12: the History ring dropped on it; `OLDER` is its message), or because it is archived (AP-80,
+`ARCHIVED_LOCK`).
 
 ## Rules and pitfalls
-- Only the Editor sets `lock.on` (the branch's status is `published`, or `viewing`), and puts it back to false when it
+- Only the Editor sets `lock.on` (the branch's status is `published` or `archived`, or `viewing`), and puts it back to false when it
   closes. History's own steps (Restore, Delete) stop only when published: it reads `lock.on && !looking`.
 - It is a lock in the page, not in the folder: a copy of the app from before YT-1c, or a hand edit of script.md,
   still changes a published script (docs/known-gaps.md).

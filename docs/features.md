@@ -335,6 +335,10 @@ Status: a first working version. What it does today:
   flag and export; typing, the row tools, takes, clip edits and Send for review come back when anyone unpublishes
   it. Only the published branch is locked: in any other branch the top bar names it ("Published · Dec 10 · Working
   line") and you work as usual.
+- **Archive a script:** ⋯ › Archive script puts a script you are done with away. It leaves All and For me on the
+  list; the small archive-box icon at the right of All · For me · Published (shown once something is archived) lists
+  the archived ones. An archived script opens read-only, with a grey bar and Unarchive, which puts back the status it
+  had. History keeps both. Nothing is deleted.
 - **Published videos on the list:** a published script's row shows the video's thumbnail, its title and the date it
   went up, with a Published chip. The Published view beside All and For me shows every published video as a grid,
   newest first; a click on a card opens its script. The small screen icon in a thumbnail's corner opens the video

@@ -155,6 +155,12 @@ bottom (`Toasts.svelte`).
   reached without a button. `video` (video.md) is read on opening, after the Published video page and when the
   status changes; `outThere` is another branch being the published one, named on the top bar's pill.
   `unpublish` (the strip) puts the status back, then clears `published` and `branch` in video.md, as the page does.
+- Archived (AP-80): `archived` is the status `archived`; with `locked` it is `held`, the line's own lock (restore and
+  join stop on it, with `heldWhy`), and the Planning tab goes as when published. The grey `.archived` bar holds
+  Unarchive; ⋯ (Header's `archive`) holds Archive script or Unarchive, only on the working line (the list reads
+  script.md's status) and none while an older save is looked at. Publish is refused while archived (it would write
+  a new p version over the archive and lose the status it had). A failed Archive or Unarchive says so (`notice`).
+  **Tests:** `tests/e2e/archive.spec.ts`.
 - Plugins (PL-1a, lib/plugins.md): `plugs` (a `Plugged`) is what this browser agreed to run for the folder; the Plugins
   window and a window plugin are mounted here, a tab plugin is Planning's `plugins` snippet. `openPlugin` goes to Write
   for a tab plugin, where the side panel has its Plugins tab. PL-1c: `plugs.reader` gives the rows' words as they

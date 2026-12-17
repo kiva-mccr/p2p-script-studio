@@ -49,7 +49,7 @@ The block between the `---` lines at the very top.
 | Key | Meaning | Values |
 |-----|---------|--------|
 | `title` | Shown in the list and the editor | any text |
-| `status` | Where the script is in review, or that its video is out (YT-1) | `draft`, `in review`, `approved`, `published` |
+| `status` | Where the script is in review, that its video is out (YT-1), or that it is put away (AP-80) | `draft`, `in review`, `approved`, `published`, `archived` |
 | `authors` | Who has written in it | a list of names |
 | `credits` | Who worked on it and what they did (AP-31), and the short name each speaker's rows go under (#221) | one line of JSON: `[{"id": "…", "name": "Ana Lima", "role": "Science reviewer", "as": "Ana"}]`; `as` only for someone who speaks |
 | `template` | A template to start new scripts from (AP-15) | `true`, or left out |

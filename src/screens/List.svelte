@@ -1,5 +1,6 @@
 <script lang="ts">
   import Icon from './Icon.svelte';
+  import IcArchive from '@lucide/svelte/icons/archive';
   import IcChevronDown from '@lucide/svelte/icons/chevron-down';
   import IcEye from '@lucide/svelte/icons/eye';
   import IcMessageCircle from '@lucide/svelte/icons/message-circle';
@@ -65,13 +66,20 @@
   // their own tab, 'off' nowhere (For me's "N replies" stays). Settings › Script list, or the helper's one-time ask.
   const repliesAt = $derived(((v) => (v === 'tab' || v === 'off' ? v : ''))(choices.get('list-replies')));
   const view = $derived<View>(((v) => (v === '1' || v === 'published' ? v : v === 'replies' ? (repliesAt === 'tab' ? v : '1') : ''))(choices.get('list-for-me')));
-  const show = (to: View) => choices.set('list-for-me', to);
-  const forMe = (s: Entry) => !s.template && waiting(s.counts?.mine);
+  const show = (to: View) => ((shelf = false), choices.set('list-for-me', to));
+  // Archived scripts (Kiva, 2026-12-17, the little icon): out of All, For me and Published; the archive-box icon at
+  // the switch's right lists them. Not kept: the list always opens on the switch's own view.
+  const isArchived = (s: Entry) => s.status === 'archived';
+  let shelf = $state(false);
+  let kept = $derived((scripts ?? []).filter((s) => !isArchived(s)));
+  let archivedList = $derived((scripts ?? []).filter(isArchived));
+  $effect(() => void (shelf && !archivedList.length && (shelf = false))); // the last one unarchived elsewhere
+  const forMe = (s: Entry) => !s.template && !isArchived(s) && waiting(s.counts?.mine);
   let mineCount = $derived(scripts?.filter(forMe).length ?? 0);
   // svelte-ignore state_referenced_locally
   const replies = new Replies(folder.name);
   const waitingReplies = $derived(repliesAt === 'off' ? [] : replies.waiting(scripts ?? []));
-  let shown = $derived(view === '1' ? (scripts ?? []).filter(forMe) : (scripts ?? []));
+  let shown = $derived(shelf ? archivedList : view === '1' ? (scripts ?? []).filter(forMe) : kept);
 
 
   // Published videos (YT-1): each published script's video.md, read once the list shows and again with each look.
@@ -79,7 +87,7 @@
   const videos = new ListVideos(folder);
   // A script counts as published whichever branch the video was made from (YT-1c): script.md's own status, or a
   // video.md that names an open branch. Only a script with open branches is looked at for the second.
-  const isOut = (s: Entry) => !s.template && (s.status === 'published' || !!videos.found[s.path[0]]?.line);
+  const isOut = (s: Entry) => !s.template && !isArchived(s) && (s.status === 'published' || !!videos.found[s.path[0]]?.line);
   const outNames = $derived((scripts ?? []).filter((s) => !s.template && (s.status === 'published' || !!s.counts?.lines)).map((s) => s.path[0]));
   $effect(() => {
     const names = outNames;
@@ -156,7 +164,7 @@
     chooseBranch(folder.name, script.path, branch.id);
     arriveOnReview();
   }
-  const label: Record<string, string> = { draft: 'Draft', 'in review': 'In review', approved: 'Approved', published: 'Published' };
+  const label: Record<string, string> = { draft: 'Draft', 'in review': 'In review', approved: 'Approved', published: 'Published', archived: 'Archived' };
 
   // Esc closes the menu (lib/keys.ts: a layer on top while it is open).
   $effect(() => {
@@ -233,23 +241,30 @@
       {/if}
     </div>
   {:else if scripts}
+    <div class="bar">
     <div class="switch" role="group" aria-label="Show">
-      <button type="button" aria-pressed={view === ''} onclick={() => show('')}>All <span class="count">{scripts.length}</span></button>
-      <button type="button" aria-pressed={view === '1'} onclick={() => show('1')}>For me{#if mineCount}<span class="badge">{mineCount}</span>{/if}</button>
-      {#if repliesAt === 'tab'}<button type="button" aria-pressed={view === 'replies'} onclick={() => show('replies')}>Replies{#if waitingReplies.length}<span class="badge">{waitingReplies.length}</span>{/if}</button>{/if}
-      <button type="button" aria-pressed={view === 'published'} onclick={() => show('published')}>Published{#if out.length}{' '}<span class="count">{out.length}</span>{/if}</button>
+      <button type="button" aria-pressed={!shelf && view === ''} onclick={() => show('')}>All <span class="count">{kept.length}</span></button>
+      <button type="button" aria-pressed={!shelf && view === '1'} onclick={() => show('1')}>For me{#if mineCount}<span class="badge">{mineCount}</span>{/if}</button>
+      {#if repliesAt === 'tab'}<button type="button" aria-pressed={!shelf && view === 'replies'} onclick={() => show('replies')}>Replies{#if waitingReplies.length}<span class="badge">{waitingReplies.length}</span>{/if}</button>{/if}
+      <button type="button" aria-pressed={!shelf && view === 'published'} onclick={() => show('published')}>Published{#if out.length}{' '}<span class="count">{out.length}</span>{/if}</button>
     </div>
-    {#if view === '1' && shown.length === 0}
+    {#if archivedList.length}
+      {@const many = `Archived scripts · ${archivedList.length}`}
+      <button type="button" class="round archived-shelf" aria-pressed={shelf} aria-label={many} title={many} onclick={() => (shelf = !shelf)}><Icon of={IcArchive} size={16} /></button>
+    {/if}
+    </div>
+    {#if shelf}<p class="shelf-head">Archived scripts. Open one and Unarchive it, in ⋯, to change it.</p>{/if}
+    {#if !shelf && view === '1' && shown.length === 0}
       <div class="empty nothing">
         <h1>Nothing waiting for you</h1>
         <p>No scripts to review, no unanswered replies and nothing to find. <button type="button" class="link" onclick={() => show('')}>Show all {scripts.length}</button></p>
       </div>
-    {:else if view === 'published' && out.length === 0}
+    {:else if !shelf && view === 'published' && out.length === 0}
       <div class="empty nothing">
         <h1>No published videos yet</h1>
         <p>A script comes here once it is published, from Export / Share › Published video in the script. <button type="button" class="link" onclick={() => show('')}>Show all {scripts.length}</button></p>
       </div>
-    {:else if view === 'published'}
+    {:else if !shelf && view === 'published'}
       <!-- The Published view (YT-1): a grid of the videos, newest first. A card opens its script; the screen icon opens the video. -->
       <div class="grid" aria-busy={list.busy}>
         {#each out as { script, at } (script.path.join('/'))}
@@ -265,10 +280,10 @@
         {/each}
       </div>
       {#if list.busy}<Loading text="Checking the scripts for changes…" />{/if}
-    {:else if view === 'replies'}
+    {:else if !shelf && view === 'replies'}
       <ListReplies {replies} waiting={waitingReplies} alone />
     {:else}
-    {#if view === '1' && !repliesAt}<ListReplies {replies} waiting={waitingReplies} />{/if}
+    {#if !shelf && view === '1' && !repliesAt}<ListReplies {replies} waiting={waitingReplies} />{/if}
     <div {@attach glide} class="scroll">
       <div class="table" aria-busy={list.busy}>
         <div class="head"><span>Script</span><span>Status</span><span>Length</span><span>Last edited</span></div>
@@ -337,7 +352,11 @@
   .row:hover .title { color: var(--accent); }
   .title-cell { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; min-width: 0; padding: 8px 0; }
   .mine { flex: none; display: inline-flex; align-items: center; gap: 5px; padding: 2px 8px; border-radius: var(--pill); background: var(--accent-tint); color: var(--accent-dark); font-size: var(--text-s); font-weight: 500; }
-  .switch { display: inline-flex; gap: 2px; margin-bottom: 16px; padding: 3px; border-radius: var(--radius-xl); background: var(--tray); }
+  .bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
+  .archived-shelf { color: var(--muted); }
+  .archived-shelf[aria-pressed='true'] { border-color: var(--accent); color: var(--accent); }
+  .shelf-head { margin: -4px 0 12px; font-size: var(--text-m); color: var(--muted); }
+  .switch { display: inline-flex; gap: 2px; padding: 3px; border-radius: var(--radius-xl); background: var(--tray); }
   .switch button { min-height: 38px; padding: 0 16px; border: 0; border-radius: var(--radius-l); background: none; font: inherit; font-size: var(--text-l); font-weight: 500; color: var(--muted); cursor: pointer; }
   .switch button[aria-pressed='true'] { background: var(--white); color: var(--ink); box-shadow: var(--shadow-1); }
   .count { font-weight: 400; color: var(--muted); }
@@ -352,6 +371,7 @@
   .dot { width: 8px; height: 8px; border-radius: var(--round); background: var(--faint); }
   .dot.in-review { background: var(--status-review); }
   .dot.approved { background: var(--status-approved); }
+  .dot.archived { border-radius: 0; background: var(--faint); }
   .dot.template { border-radius: var(--radius-s); background: var(--muted); }
   .split { position: relative; display: inline-flex; }
   .split > .small:first-child { border-radius: var(--radius-l) 0 0 var(--radius-l); padding-right: 16px; }

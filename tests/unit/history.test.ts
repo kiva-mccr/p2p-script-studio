@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import example from '../../docs/example/Episode 03 - How Photosynthesis Works/script.md?raw';
-import { backNote, changes, describe as say, heads, holdEnds, nextName, officialName, seriesOf, versionNames, reviewEnd, reviewNote, sameScript, sendVersion, sinceReview, summary, touched, type Version } from '../../src/lib/history';
+import { backNote, changes, outForReview, describe as say, heads, holdEnds, nextName, officialName, seriesOf, versionNames, reviewEnd, reviewNote, sameScript, sendVersion, sinceReview, summary, touched, type Version } from '../../src/lib/history';
 import { giveIds, parseScript, parseVersion, rows, writeScript } from '../../src/lib/script';
 
 const edit = (from: string, to: string) => example.replace(from, to);
@@ -162,6 +162,18 @@ describe('backNote (RV-13)', () => {
     expect(backNote([back('a')])?.id).toBe('a');
     expect(backNote([back('a', 'Fix row 3'), version(example, { id: 'b', kind: 'review', note: 'Sent for review' })])).toBeUndefined();
     expect(backNote([])).toBeUndefined();
+  });
+});
+
+describe('Archive and Unarchive (AP-80)', () => {
+  const entry = (id: string, note: string, message?: string) => version(example, { id, kind: 'review', note, message });
+  it('the send back and the send note are found past them', () => {
+    expect(backNote([entry('a', 'Sent back to writer', 'Fix row 3'), entry('b', 'Archived'), entry('c', 'Unarchived')])?.id).toBe('a');
+    expect(reviewNote([entry('a', 'Sent for review', 'Look at row 2'), entry('b', 'Archived'), entry('c', 'Unarchived')])?.id).toBe('a');
+  });
+  it('a send archived since is not out for review, until it is unarchived', () => {
+    expect(outForReview([entry('a', 'Sent for review'), entry('b', 'Archived')])).toBeNull();
+    expect(outForReview([entry('a', 'Sent for review'), entry('b', 'Archived'), entry('c', 'Unarchived')])?.sent.id).toBe('a');
   });
 });
 

@@ -5,6 +5,7 @@ import { filesRead, readText } from '../../src/lib/read';
 import { closed, saved } from '../../src/lib/leaving';
 import { isEditing, readEditing } from '../../src/lib/editing';
 import { Session, type Parts } from '../../src/lib/session.svelte';
+import { frontValue } from '../../src/lib/script';
 
 // An open script's life (lib/session.svelte.ts), against a folder in memory with the clock in the test's hands.
 const SCRIPT = '---\ntitle: T\n---\n';
@@ -65,6 +66,16 @@ describe('Session', () => {
     const none = new Session(await memFolder('Empty'), () => 'Sam', () => {}, () => {});
     sessions.push(none);
     expect(await none.open(['Nothing'], {} as Parts)).toBe(false);
+  });
+
+  it('Archive (AP-80) keeps the status it had in History, and Unarchive puts it back with no new version', async () => {
+    const { session } = await opened();
+    const file = session.file;
+    const status = () => frontValue(file.script?.front ?? null, 'status');
+    expect(await file.shelve(true)).toBe(true);
+    expect(status()).toBe('archived');
+    expect(await file.shelve(false)).toBe(true);
+    expect(status()).toBe('draft');
   });
 
   it('one clock: alone, a look every 30 s (inside only when told), and the editing file every 60 s', async () => {
