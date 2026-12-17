@@ -3,7 +3,7 @@
 The storyboard timeline for DaVinci Resolve and Premiere Pro (EX-19, board 68): `plan` (what goes on V1, any
 stacked tracks, A1, the markers and captions, and which media files are needed; `sections` is only for the preview's
 Sections row, #254, and never reaches the XML), `toXml` (Final Cut Pro 7 XML,
-"xmeml" version 5) and `toSrt` (the dialogue as captions). `EDIT` is the default settings; `editFrame` and `editFps` give the size and rate
+"xmeml" version 5) `toSrt` (the dialogue as captions) and `howToOpen` (the zip's "How to open.txt", KP-67). `EDIT` is the default settings; `editFrame` and `editFps` give the size and rate
 chosen, your own (#217) included, or null while a Custom box isn't one.
 
 - **Used by:** `screens/ExportEdit.svelte`, `screens/ExportVideo.svelte`, `screens/EditPreview.svelte`, `lib/editmedia.ts`.
@@ -13,9 +13,12 @@ chosen, your own (#217) included, or null while a Custom box isn't one.
 
 - The inset tracks follow the script's `layers` (AS-29b, `readLayers(script.front)`), as the preview does.
 - A clip on top's edit is lib/stitched.ts `topEdit` (SW-1), as the preview's: a fitted stitch's pace comes from it.
-- A collage on its own tracks (`stacked`) puts each picture in its `collageBoxes` place (lib/collage.ts): Basic
-  Motion's Scale fits it in its box and Center moves it there, a fraction of the frame from its middle (down and right
-  positive, from a 2007 Final Cut list post; never seen in real Resolve or Premiere).
+- A collage on its own tracks (`stacked`) or an inset puts each picture in its box (lib/collage.ts) with Basic
+  Motion. KP-67, seen in real Resolve 2026-12-17: Resolve first fits every picture to the frame ("Scale entire image
+  to fit", its default), then reads Scale as a share of that fitted picture and Center as a fraction of its width and
+  height from the frame's middle (down and right positive). So both are worked out from the fitted size, never the
+  picture's own pixels (a 4K inset came in at half size, a portrait one shifted right), and a full-frame picture of
+  any size has no Basic Motion. Center goes to four places (a tall picture's fitted width is small). Premiere unseen.
 - AS-12: a collage's places (`b.places`, lib/timeline.ts), never its pictures, set the boxes. One picture: a PNG per
   stretch between turns in any place (`stretches`, `row-N-collage-1.png`, …; one stretch keeps `row-N-collage.png`),
   each with `into`, how far into its turn each picture is, for the video export; cuts closer than a frame are one
@@ -32,8 +35,8 @@ chosen, your own (#217) included, or null while a Custom box isn't one.
 - Frames are counted from each clip's start and end in seconds (not by adding lengths), so rounding never drifts.
   29.97 is timebase 30 with `ntsc` TRUE, counted at 30000/1001; any rate goes through `frameRate` (lib/framing.md),
   so a typed 23.976 is timebase 24 NTSC and 12.5 is rounded to 13.
-- A picture whose size is known and isn't the frame's gets a Basic Motion scale to fit; made PNGs (cards, collages,
-  .svg) are drawn at the frame's size and need none. A video or take shorter than its turn ends early (a gap).
+- A full-frame picture needs no Basic Motion whatever its size (Resolve fits it, KP-67); made PNGs (cards, collages,
+  .svg) are drawn at the frame's size. A video or take shorter than its turn ends early (a gap).
 - What `plan` puts on screen at each moment is what the timeline's preview shows (lib/onscreen.ts), held every quarter
   second by tests/unit/onscreen.test.ts: a collage's videos carry their edits (`clips`), a video whose start an
   earlier row's clip covered shows from where the preview has it (`into`), and an edit fitted to its row gets its turn

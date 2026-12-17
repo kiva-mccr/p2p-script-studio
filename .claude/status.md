@@ -5,6 +5,8 @@ step is ticked in ROADMAP.md (search by its ID), not listed here. Rewritten shor
 history is in git (`git log -- .claude/status.md`).
 
 ## Now
+- KP-67 is done (Kiva's go 2026-12-17 21:47Z): the Resolve XML sizes insets and collage pictures as real Resolve
+  reads them (against the picture fitted to the frame), and the zip has "How to open.txt". Waits on Kiva's re-test.
 - KP-66 is done (Kiva's go 2026-12-17 20:20Z): clips on top cut in on their frame; the ones due within 1.5 s are
   made ready hidden, and a clip with no frame yet leaves the one before it standing (lib/onscreen.ts `insetsSoon`).
 - HI-12 is done (Kiva's picks and Go 2026-12-17 18:49Z): the History ring is you. Dropped on an open line's newest

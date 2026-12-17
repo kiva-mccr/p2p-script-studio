@@ -6,7 +6,7 @@ import { assetFile } from './folder';
 import { collageBoxes, type Box } from './collage';
 import { editedLength, sourceTime, type ClipEdit } from './clipedit';
 import { cropped, picturePart } from './warp';
-import { editFrame, toSrt, toXml, type EditHow, type Info, type Plan, type Source } from './editxml';
+import { editFrame, howToOpen, toSrt, toXml, type EditHow, type Info, type Plan, type Source } from './editxml';
 import { cleaned, decoder, readTake } from './voiceexport';
 import { wav } from './wav';
 import { zip, type ZipEntry } from './zip';
@@ -36,6 +36,7 @@ async function editZipNow(dir: FileSystemDirectoryHandle, p: Plan, title: string
   const text = new TextEncoder();
   const top: ZipEntry[] = [{ name: `${name}.xml`, data: text.encode(toXml(p, title, how, info)) }];
   if (p.captions.length) top.push({ name: `${name}.srt`, data: text.encode(toSrt(p.captions)) });
+  top.push({ name: 'How to open.txt', data: text.encode(howToOpen(name, p.captions.length > 0)) });
   return { zip: await zip([...top, ...entries]), missing };
 }
 export const editZip = sensed('build: zip', editZipNow);
