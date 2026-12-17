@@ -282,9 +282,11 @@ Fixes with no new look (UX-3, 5, 6, 8, 9) need no board.
       as boxes in their colour, chains split, the grey join joins, drag onto a picture reorders, into a box joins, onto
       "Drop here: own place" splits out; + Add. The picked picture's bar: what it is, In the timeline, Use as with only
       its ways, Sequence/Collage, Play from here. Where lost its place tabs and names.
-    - [ ] **AS-31c** Clips on top as one more box at the end of the line, after a divider (line + layers mark): drag a
+    - [x] **AS-31c** Clips on top as one more box at the end of the line, after a divider (line + layers mark): drag a
       picture or a place's name in, a clip out into a place or own place; a ↳ mark at the start of a wrapped line
-      (measured rows, no end mark). Folds in the strip-to-zones drag from the first try (branch claude/project-thread-456qog) if it fits.
+      (measured rows, lib/linewrap.ts, no end mark). A clip on top's click opens its own panel (Where, Size, Timing).
+      The first try's strip-to-zones drag (branch claude/project-thread-456qog) was left out: the box does the same
+      from the row panel, and the strips keep Use as on their right-click.
   - [x] **AS-32** Pick several files and add them as the row already is (Kiva 2026-12-16 19:59Z: "I desperately need file
     selection to allow me to select more than one without selecting a group"; 21:13Z "if there is a sequence it goes in
     the sequence, if only a collage it adds to the collage"; mock-up https://claude.ai/artifact/7fr3czfj1L9c9G4Aqg4ZRL;

@@ -60,7 +60,7 @@
     selected: string; lift?: number; pacing: { id: string; seconds: number } | null; pointed?: Outline | null; pickedLine?: string; insetPicked?: string; place?: number; lit?: number; layers: string[]; onLayers: (keys: string[]) => void; readOnly: boolean; onTimeline: (id: string, line: string) => void; onFiles: (id: string, files: string[], line?: string) => void;
     onRemoveAfter: (id: string) => void; onShow?: (id: string) => void; onComment?: (row: string) => void; onStill: (seconds: number) => void;
     onPlayFrom: (id: string) => void; onNotice: (message: string) => void; onUndo?: (offer: Offer) => void;
-    swapsFor?: (id: string, who: Swapping) => Way[]; onSwap?: (id: string, who: Swapping, to: SwapTo) => void; // a clip's Use as (lib/swap.ts)
+    swapsFor?: (id: string, who: Swapping) => Way[]; onSwap?: (id: string, who: Swapping, to: SwapTo, stay?: boolean) => void; // a clip's Use as (lib/swap.ts); stay: its row stays picked
   } = $props();
 
   const pct = (seconds: number) => (span ? (seconds / span) * 100 : 0);
@@ -387,7 +387,7 @@
         <p class="hint">Click a row or a clip on top to change it here.</p>
       {:else}
         <TimelinePanel snaps={allSnaps} {block} {byId} {numbers} {dir} {root} {onUndo} {voice} {canPlay} {picture} {upright} bind:selected bind:picked={place} bind:lit {onTimeline} {onFiles} {onRemoveAfter} {onStill} {onPlayFrom} {onNotice}
-          waysOf={(path) => swapsFor(block.id, { path })} onSwap={(path, to) => onSwap(block.id, { path }, to)} />
+          waysOf={(path) => swapsFor(block.id, { path })} onSwap={(path, to, stay) => onSwap(block.id, { path }, to, stay)} topWays={(n) => swapsFor(block.id, { top: n })} onSwapTop={(n, to) => onSwap(block.id, { top: n }, to, true)} onPickTop={(n) => insets.some((c) => c.id === block.id && c.n === n) && (insetPicked = `${block.id}/${n}`)} />
       {/if}
       </div></div>
       {/if}
