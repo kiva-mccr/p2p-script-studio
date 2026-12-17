@@ -184,3 +184,4 @@ date,commit,pr,files,lines,functions,tokens_k,sensors,title
 2026-12-17,641c122,863,477,43316,7937,1020,103,"Printed exports: File names tick, video, TIFF and PDF stills (EX-31)"
 2026-12-17,31dccef,864,478,43356,7943,1022,103,"Replies to you: In For me, own tab or off, with a one-time ask (CM-5b)"
 2026-12-17,fbd7896,865,478,43359,7945,1022,103,"Full and Big preview always show the preview, even one closed or made big in the drawer (TL-1)"
+2026-12-17,e15b03e,866,478,43349,7941,1022,103,"Take out the open stack's ""+ Line placed by hand"" button (Kiva, 2026-12-17)"
