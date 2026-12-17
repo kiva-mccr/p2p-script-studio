@@ -7,6 +7,7 @@ import type { Box } from './collage';
 import type { Row } from './script';
 import { editOf } from './shown';
 import { coveredAt, placeKey, placeOrder, turnOf, type InsetClip, type TimeBlock } from './timeline';
+import { topEdit } from './stitched';
 
 // The picture(s) on screen: a sequence's shot of the moment, a collage's all, a hold the last one before it; `from`,
 // the row whose Files hold them, for a video's edit (AS-5); `at`, how far into its shot the playhead is, so a video
@@ -77,6 +78,36 @@ export function insetsAt(insets: InsetClip[], byId: Map<string, Row>, t: number,
     const clip = on.get(key);
     if (!clip) return [];
     const row = byId.get(clip.id);
-    return [{ clip, at: Math.max(0, t - clip.start), edit: row ? inSlot(editOf(row, clip.path), clip.seconds + clip.cut) : null }];
+    return [{ clip, at: Math.max(0, t - clip.start), edit: row ? topEdit(row, clip) : null }];
+  });
+}
+
+// One inset clip's player, from its row, its place in the row's line and its file (the preview keys its box so).
+export const insetKey = (c: InsetClip) => `${c.id}/${c.n}/${c.path}`;
+
+// Inset cuts (2026-12-17): the inset clips starting within `lead` seconds after `t`, soonest first (at most `max`),
+// each at its own start. The preview makes their players ready, hidden and paused on their first frame, so a clip on
+// top cuts in on time: made only at its cut, its box stood empty (black) 80 to 370 ms, then the clip ran late and
+// jumped back (Kiva: "the insets don't cut smoothly").
+const INSET_LEAD = 1.5;
+export function insetsSoon(insets: InsetClip[], byId: Map<string, Row>, t: number, lead = INSET_LEAD, max = 2): InsetNow[] {
+  return insets
+    .filter((c) => c.start > t + 1e-6 && c.start <= t + lead)
+    .sort((a, b) => a.start - b.start)
+    .slice(0, max)
+    .map((clip) => {
+      const row = byId.get(clip.id);
+      return { clip, at: 0, edit: row ? topEdit(row, clip) : null };
+    });
+}
+
+// The inset clips that were on show (`before`) and stay a moment longer: each whose place now shows another clip
+// whose player has no frame yet (`ready` holds the keys of those that have). The old picture holds there, never an
+// empty box; the preview lets it go once the new one is ready, or after a short while at most.
+export function heldOver(before: InsetNow[], now: InsetNow[], ready: Set<string>): InsetNow[] {
+  const by = new Map(now.map((i) => [placeKey(i.clip), i.clip]));
+  return before.filter((p) => {
+    const c = by.get(placeKey(p.clip));
+    return !!c && insetKey(c) !== insetKey(p.clip) && !ready.has(insetKey(c));
   });
 }

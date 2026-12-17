@@ -175,9 +175,11 @@ Status: a first working version. What it does today:
   A save that only changed how the video looks (a video's cut, speed or crop, a row's storyboard timeline, the
   video's shape) is a small tick across the line instead of a dot: rest the pointer on it to see what it did, and
   the list names it the same way ("Cut the video in row 3"). Picked, it stays a bar, with the yellow ring.
-  Click a dot to light it; the first one lit is the base (drag its ring to another dot to change it), and Back to
-  where I am returns to your newest save. "You are here", with your dot, always marks the newest save of the line
-  you work in, so looking round never loses your place. With more dots lit, the rows that differ are laid out below, each version's words side by side: click the cell
+  Click a dot to light it; the first one lit is the base. The ring is where you are: drag it onto another line's
+  newest save and you work in that line (Write, Review and Assets show it; what you typed is saved first); drag it
+  onto an older save and they show that save read-only, with Split Off from here and Go to newest. Only the ring
+  moves, the dot stays. "You are here", with your dot, goes with it, and Back to my newest save returns. A click only
+  looks, so looking round never loses your place; with dots lit for a join, dragging the ring moves the base. With more dots lit, the rows that differ are laid out below, each version's words side by side: click the cell
   you want, then Join Lines puts the taken cells into the script as a new version made from both (Undo takes it back).
   On the timeline the line you took from glides into yours and the new dot pops in first (no motion if your
   computer asks for less).
@@ -508,7 +510,8 @@ Status: a first working version. What it does today:
 - **Inset clips (clips on top):** clips that play in a small box over the picture (picture-in-picture), each from
   where you put it for its own length, across rows. They lie on the timeline's pictures as thin strips, along the
   top of a tile for a place high in the picture and along the bottom for one low; click a strip (or tap it) and
-  they open upward, one line for each place, named ("Top left · small", "Placed by hand"), with the playhead running
+  they open upward, one line for each place, named ("Top left · small", "Placed by hand", the name kept at the
+  timeline's left edge as it scrolls), with the playhead running
   up through them; they stay open while you work (playhead, zoom, View, the panel) and close on Esc, Close, a row's
   tile or a click outside the timeline, and nothing under the pointer moves as they open. Closed, a "Now"
   badge by the playhead picks a clip on show; pointing at a clip outlines its box on the preview. Add (on the slim Inset
@@ -516,9 +519,16 @@ Status: a first working version. What it does today:
   playhead, and a file dragged in from your computer lands on the line under the pointer; drag a clip along its line
   or onto another one (its place changes), either end to trim it (no two clips overlap in one line). The lines are
   layers: the top one shows in front, in the preview, the video and the Resolve / Premiere zip; pick a line up and
-  drag it higher or lower (or choose it and use ↑ ↓), and "+ Line placed by hand" adds an empty one on top whose box
-  you drag on the preview, so boxes that overlap in the picture each stay reachable on their own line; click it to pick one of nine spots and a size (S, M, L, Full), type a delay, open its Edit window (cut, speed, crop), or let it start over a clip running on. A dragged clip snaps to row starts, where a clip running on ends, the playhead and other insets (Alt drags freely); an inset waits for a clip running on under its row, as the row's own pictures do. It plays without
+  drag it higher or lower (or choose it and use ↑ ↓), so boxes that overlap in the picture each stay reachable on
+  their own line; click it to pick one of nine spots and a size (S, M, L, Full), type a delay, open its Edit window (cut, speed, crop), or let it start over a clip running on. A dragged clip snaps to row starts, where a clip running on ends, the playhead and other insets (Alt drags freely); an inset waits for a clip running on under its row, as the row's own pictures do. It plays without
   its sound, and shows in the preview, the video and the Resolve / Premiere zip (on a track of its own).
+- **Stitches (SW-1):** a clip on top's start or end can hold on to a spoken word, a row's start or end, or another
+  clip's start or end, and follows it when the script changes. Open the clips on top, click an end, then click what
+  it holds on to (the words and row edges light up), or drag the end and drop it on one; the clip's panel says what
+  each end holds on to, with Let go, and Keeps its speed or Fits (a video plays faster or slower to fill the time).
+  Dragging a stitched end, or double-clicking it, lets go; Ctrl+Z brings it back. A thread runs from each stitched
+  end to what it holds on to; a stitch that loses its word stays where it was, flagged red, as does a clip a stitch
+  carries past the script's end.
 - **Insets together, anywhere:** inset clips in different places show at the same time (one top left, one bottom
   right), and clips one after another in the same place take turns there. Drag a clip on top's box, or a collage
   place (numbered and coloured, "1 · river.mp4"), on the preview to put it anywhere; click one to pick it (its panel

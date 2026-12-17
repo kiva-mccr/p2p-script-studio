@@ -7,6 +7,7 @@ import { numberedById } from './exported';
 import type { Row, Script } from './script';
 import { corners, editedLength, inSlot, speedOf, type ClipEdit } from './clipedit';
 import { readLayers } from './layers';
+import { topEdit } from './stitched';
 import { insetsOf, placeKey, placeOrder, turnOf, type Lane, type Shot, type TimeBlock } from './timeline';
 import { collageBoxes, insetBox, type Box } from './collage';
 import { OWN, frameRate, readFps, readSide, type Own } from './framing';
@@ -249,7 +250,7 @@ export function plan(script: Script, laid: { blocks: TimeBlock[]; lanes: Lane[];
       if (prev?.c === c) return void (prev.item.seconds = to - prev.item.start);
       const row = rowsById.get(c.id)!;
       const item: Item = { name: picture(c.path, c.video, pictureEdit(row, c.path)), start: from, seconds: to - from, box: insetBox(c.corner, c.size, c.box) };
-      const edit = c.video ? inSlot(editOf(row, c.path), c.seconds + c.cut) : null;
+      const edit = c.video ? topEdit(row, c) : null;
       if (edit) item.edit = edit;
       if (c.video && from - c.start > 0.001) item.into = [from - c.start];
       track.push(item);
@@ -315,15 +316,20 @@ export function toXml(p: Plan, title: string, how: EditHow, info: Record<string,
     const inAt = back ? Math.max(cutIn, cutOut! - Math.round(f(into) * speed) - Math.round(length * speed)) : cutIn + (edit?.reversed ? 0 : Math.round(f(into) * speed));
     const outAt = back ? cutOut! - Math.round(f(into) * speed) : inAt + Math.round(length * speed);
     const duration = moving && about.seconds ? f(about.seconds) : (longest.get(item.name) ?? length);
-    // Pictures bigger or smaller than the frame are scaled to fit it (Basic Motion), as the timeline shows them.
-    // A collage's picture on its own track is fitted into its box instead, and its centre moved there (Center is a
-    // fraction of the frame from its middle, down and right positive).
+    // A collage's picture or an inset on its own track is fitted into its box, and its centre moved there (Basic
+    // Motion). Resolve first fits every picture to the frame ("Scale entire image to fit", its default) and reads Scale
+    // and Center against that fitted picture: Scale is a share of it, Center a fraction of its width and height from
+    // the frame's middle, down and right positive (seen in real Resolve, 2026-12-17). So a full-frame picture of any
+    // size needs none.
+    const sized = kind === 'video' && !!about.width && !!about.height;
+    const fit = sized ? Math.min(width / about.width!, height / about.height!) : 1;
+    const [fw, fh] = sized ? [about.width! * fit, about.height! * fit] : [width, height];
     const [bw, bh] = item.box ? [item.box.w * width, item.box.h * height] : [width, height];
-    const scale = kind === 'video' && about.width && about.height ? Math.min(bw / about.width, bh / about.height) * 100 : item.box ? Math.min(item.box.w, item.box.h) * 100 : 100;
-    const center = item.box ? [item.box.x + item.box.w / 2 - 0.5, item.box.y + item.box.h / 2 - 0.5] : [0, 0];
+    const scale = Math.min(bw / fw, bh / fh) * 100;
+    const center = item.box ? [(item.box.x + item.box.w / 2 - 0.5) * width / fw, (item.box.y + item.box.h / 2 - 0.5) * height / fh] : [0, 0];
     const moved = center.some((c) => Math.abs(c) > 0.0001);
     const motion = Math.abs(scale - 100) > 0.01 || moved
-      ? `<filter><effect><name>Basic Motion</name><effectid>basic</effectid><effectcategory>motion</effectcategory><effecttype>motion</effecttype><mediatype>video</mediatype><parameter><parameterid>scale</parameterid><name>Scale</name><valuemin>0</valuemin><valuemax>1000</valuemax><value>${round(scale)}</value></parameter>${moved ? `<parameter><parameterid>center</parameterid><name>Center</name><value><horiz>${round(center[0])}</horiz><vert>${round(center[1])}</vert></value></parameter>` : ''}</effect></filter>`
+      ? `<filter><effect><name>Basic Motion</name><effectid>basic</effectid><effectcategory>motion</effectcategory><effecttype>motion</effecttype><mediatype>video</mediatype><parameter><parameterid>scale</parameterid><name>Scale</name><valuemin>0</valuemin><valuemax>1000</valuemax><value>${round(scale)}</value></parameter>${moved ? `<parameter><parameterid>center</parameterid><name>Center</name><value><horiz>${round4(center[0])}</horiz><vert>${round4(center[1])}</vert></value></parameter>` : ''}</effect></filter>`
       : '';
     const still = kind === 'video' && !moving ? '<stillframe>TRUE</stillframe>' : '';
     const param = (id: string, value: string, range = '') => `<parameter><parameterid>${id}</parameterid><name>${id}</name>${range}<value>${value}</value></parameter>`;
@@ -360,6 +366,28 @@ ${markers}
 `;
 }
 
+// "How to open.txt" in the zip: the steps, beside the .xml, for whoever unzips it (seen working in real Resolve,
+// 2026-12-17; Premiere's never seen). Windows line ends, so Notepad shows the lines.
+export function howToOpen(name: string, captions: boolean): string {
+  return [
+    `How to open "${name}"`,
+    '',
+    'Unzip it first, somewhere it can stay (the .xml finds its pictures in the media folder beside it).',
+    '',
+    'DaVinci Resolve',
+    '1. Drag the media folder into the Media Pool.',
+    `2. File > Import > Timeline..., pick "${name}.xml". Keep "Use sizing information" ticked.`,
+    '3. Any clip shown offline (red): right-click it > Relink Selected Clips..., and pick the media folder.',
+    "4. Leave Project Settings > Image Scaling > Input Scaling on \"Scale entire image to fit\" (Resolve's default): the clips on top are sized for it.",
+    ...(captions ? [`5. Captions: File > Import > Subtitle..., pick "${name}.srt", and drag it onto the timeline.`] : []),
+    '',
+    'Adobe Premiere Pro',
+    `1. File > Import..., pick "${name}.xml".`,
+    '2. If it asks where the media is, point to the media folder once.',
+    '',
+  ].join('\r\n');
+}
+
 // The dialogue as captions, one per row, timed like the timeline.
 export function toSrt(captions: Caption[]): string {
   const time = (s: number) => stamp(s, ',');
@@ -367,3 +395,5 @@ export function toSrt(captions: Caption[]): string {
 }
 
 const round = (n: number) => Math.round(n * 100) / 100;
+// Center to a ten-thousandth: a hundredth of a tall picture's fitted width is a few pixels off.
+const round4 = (n: number) => Math.round(n * 10000) / 10000;

@@ -62,9 +62,12 @@ export function sealedWorker(): Plugin {
   };
 }
 
-/** A script or stylesheet's text, made safe to sit inside a <script> or <style> tag. */
+/** A script or stylesheet's text, made safe to sit inside a <script> or <style> tag. A raw NUL (Vite 8.4's minifier
+ *  writes `\0` as one inside template strings) is turned into U+FFFD by the HTML parser, so the policy's hash would no
+ *  longer match: it becomes the escape `\x00`, the same character in a JS string, template or regex. */
 export function embeddable(text: string, tag: 'script' | 'style'): string {
-  return text.replace(new RegExp(`</(${tag})`, 'gi'), '<\\/$1').replace(/<!--/g, '<\\!--');
+  const safe = text.replace(new RegExp(`</(${tag})`, 'gi'), '<\\/$1').replace(/<!--/g, '<\\!--');
+  return tag === 'script' ? safe.replaceAll('\0', '\\x00') : safe;
 }
 
 /** The built index.html with its one script and one stylesheet put inside it, and the sealed policy first in <head>.

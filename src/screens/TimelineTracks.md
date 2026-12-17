@@ -10,6 +10,8 @@ preview beside them (the Timeline's `docked` snippet) and the picked block's pan
 
 ## Rules and pitfalls
 
+- SW-1b: stitches are written here (`stitchInset`, lib/stitchspots.ts `stitchLine`, a loop refused with a notice);
+  `stitchPick` is the end being picked, shared by the stack and the panel.
 - Several files for the clips on top at once (AS-32, Choose a file… or Reuse a file…): all at the playhead, each in
   the first small corner no clip on top of the row plays in then (`spotOf`, lib/addas.ts `spotOnTop`), a notice when
   none is; one file keeps the bottom right, medium. Reuse a file's links are left out (it lists them; a link can't be on top).

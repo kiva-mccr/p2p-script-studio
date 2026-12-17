@@ -23,8 +23,7 @@ AS-29b, lines as layers (Kiva 2026-12-16): the lines are the script's places in 
 line is picked up anywhere it holds no clip and dragged up or down (`lifting`: it follows the pointer, a dashed slot
 shows where it lands, the others slide, its clips ride with it), or a press without a drag chooses it
 (`pickedLine`, bindable: Timeline renames it when its place moves). The header shows the chosen line (the picked
-clip's line first) with ↑ ↓ and, when empty, × to take it off; "+ Line placed by hand" adds an empty line on top in
-a free spot and chooses it. Every change is `onLayers`, the whole order, front first. A clip's right-click menu has
+clip's line first) with ↑ ↓ and, when empty, × to take it off ("+ Line placed by hand" went on Kiva's ask, 2026-12-17). Every change is `onLayers`, the whole order, front first. A clip's right-click menu has
 "Its line further in front / back".
 
 Its header is `StackHead.svelte`; the Now badge (`NowBadge.svelte`) is drawn by TimelineTracks beside the playhead's dot and picks or points through `pickNow` / `pointNow`; and the tiles are held still by the drawer growing upward (`lift`) and lib/keepat.ts.
@@ -35,6 +34,14 @@ Its header is `StackHead.svelte`; the Now badge (`NowBadge.svelte`) is drawn by 
 
 ## Rules and pitfalls
 
+- Stitches (SW-1b, Kiva 2026-12-17; drawn by StitchLayer.svelte, written by the tracks' `onStitch`): with the stack
+  open, a click on an end (under 8 px of movement, Kiva 18:02Z) starts picking what it holds on to (`picking`,
+  bindable, shared with the panel's buttons): a word or row edge spot, or another clip's end (its press is taken as
+  the pick). Esc or a second click stops. A dragged end over a spot (`spotAt`, `elementsFromPoint`) locks onto it and
+  is stitched there when let go; dragged anywhere else it lets go of its stitch (one Undo step) and stays where it was
+  dropped. A double-click on a stitched end lets go. A video's end that keeps its speed stops at its own length
+  (`lengthOf`); a whole clip moved stops before the script's end (Kiva 18:14Z), and a move to another time lets go of
+  both stitches keeping its length, while a move to another line only keeps them.
 - Open after a click on a strip or a Now chip (`shown`), while a clip of the stack is picked, while a strip has the
   keyboard's focus (`:focus-visible` only: a mouse click's focus doesn't count), while a clip is held, Add's menu or
   picker is up, or files are dragged over it. It closes, and unpicks, only when asked (Kiva's pick, 2026-12-16, after
@@ -43,8 +50,11 @@ Its header is `StackHead.svelte`; the Now badge (`NowBadge.svelte`) is drawn by 
   (playhead, ruler, zoom, View, Play, the scroll bar, the panel), a strip, the preview's boxes (`data-stack-keeps`), a
   menu or a window (`<dialog>`: Add's menu and Reuse a file are drawn on `<body>`). The pointer leaving does nothing:
   the quarter-second leave timer and Pin went (a close shrank the drawer under the click, so the click missed).
-- A line's name lies under the clips (a clip at the line's start covers it): the clips must stay reachable, so the
-  line's order is in the header and on the clip's menu, never only on its name. Its ↑ ↓ were on the name first and
+- A line's name is a tag held at the timeline's left edge as it scrolls, in front of the clips (Kiva's pick B,
+  2026-12-17: "these should stay locked to the left of the timeline"); it takes no pointer, so a press on it reaches
+  the clip or line under it. The clips must stay reachable, so the line's order is in the header and on the clip's
+  menu, never only on its name. The room is `overflow: clip`, never hidden: hidden makes it a scroll box, and the
+  names' and the header's `sticky` stuck to it instead of the tracks' scroll, so they scrolled away. Its ↑ ↓ were on the name first and
   were covered; a press on a button never lifts the line (pointer capture would take its click).
 - A chosen line keeps the stack open like a picked clip (its place is dragged on the preview, outside the stack).
   Choosing a line unpicks the clip and the other way round: one thing is chosen at a time.

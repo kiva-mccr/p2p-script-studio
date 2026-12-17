@@ -236,7 +236,11 @@ Fixes with no new look (UX-3, 5, 6, 8, 9) need no board.
       matter (`layers: [...]`, front first); a line picked up and dragged up or down (the others slide, its clips go
       with it), or chosen and moved with ↑ ↓ in the header (a picked clip's line too, and its right-click menu);
       "+ Line placed by hand" adds an empty line on top, its box dragged on the preview (a place set by hand moves
-      there with all its clips); an empty line can be taken off.
+      there with all its clips); an empty line can be taken off. (The "+ Line placed by hand" button went on Kiva's
+      ask, 2026-12-17.)
+    - [x] **AS-29d** The open lines' names stay at the timeline's left edge as it scrolls, a small tag in front of
+      the clips that a press goes through (Kiva 2026-12-17, pick B; mock-up
+      https://claude.ai/artifact/9S7uBpWW2EM9jVtj6xf1VE); the header's Add and Close stay in view too.
     - [x] **AS-29c** The Now badge moved up onto the ruler, just right of the playhead's red dot, so it is easier to
       see (Kiva 2026-12-16, same-size chips; mock-up https://claude.ai/artifact/Fq7kDD8Xn9xnSBy38rvb2i).
   - [ ] **AS-30** Clip unification steps 3 to 7 (Kiva's go 2026-12-16 16:40Z, "Do B and go"; mock-up
@@ -743,6 +747,21 @@ KP-47 to KP-51 in Known problems.
   storyboard panes; through the plugin system (PL-1).
 - [ ] **DR-2** Drawing on footage as review markup on a frame or clip (the user, 2026-12-16).
 - [ ] **DR-3** Drawings on footage added to the video as keyframed animation (the user, 2026-12-16).
+
+### Stitches (the user, 2026-12-17: "the whole idea is to make retiming automatic"; mock-ups and picks in the project files, stitch/)
+
+A clip on top's start or end held on to a spoken word, a row's start or end, or another clip's start or end, so it
+re-times itself when the script changes. Mock-up of step 1: https://claude.ai/artifact/4XF5PS6JqYzjVucGLGH5ek.
+
+- [ ] **SW-1** Step 1 (the user's go 2026-12-17 18:26Z): both ends of a clip on top stitched, keeping its speed or
+  fitting between them (`fits`), written beside today's `from` / `for` (lib/stitch.ts, lib/stitched.ts).
+  - [x] **SW-1a** The words read and written, the clips timed by them in the preview, the MP4 and the XML alike.
+  - [x] **SW-1b** The timeline's end handles (click, then click what it holds on to; drop an end on a spot; a drag lets
+    go; double-click unstitches; Ctrl+Z), the threads, and the panel's stitch list with lost and strained flags.
+- [ ] **SW-2** The panel's menus and the old switches (Run on, Waits, Fit its turn) as ready-made stitches.
+- [ ] **SW-3** Beats: a moment inside a clip stitched to a word (marked moments in a clip).
+- [ ] **SW-4** A small gap on a stitch ("0.3 s before the word"), the user's side idea 2026-12-17; and "a share of the
+  row" as a stitch spot for silent rows (offered, not answered).
 
 ## Last (the user's order: these wait until everything above is done)
 

@@ -3,7 +3,7 @@
 import { describe, expect, it } from 'vitest';
 import { insetBox } from '../../src/lib/collage';
 import { EDIT, plan } from '../../src/lib/editxml';
-import { insetsAt } from '../../src/lib/onscreen';
+import { heldOver, insetKey, insetsAt, insetsSoon } from '../../src/lib/onscreen';
 import { parseScript, rows } from '../../src/lib/script';
 import { freeBox, insetEdit, insetsOf, isVideo, layout, picks, placeKey, placeOrder, readChoices, snapTo, writeChoices, writeInset } from '../../src/lib/timeline';
 import { changeInset, dropInset, placeInset, withInsetEdit } from '../../src/lib/insetedit';
@@ -289,5 +289,32 @@ describe('a clip on top runs on under the next rows, or stops at its row’s end
     expect(insetsAt(all, byId, 2)[0].edit?.slot).toBeCloseTo(6);
     const p = plan(cut, laid, { ...EDIT, stacked: false, markers: false, captions: false }, undefined, clip);
     expect(p.insets.flat().find((i) => i.start === 1.5)?.edit?.slot).toBeCloseTo(6);
+  });
+});
+
+// Inset cuts (Kiva, 2026-12-17: "the insets don't cut smoothly"): the clips due next are made ready ahead, and a clip
+// on show with no frame yet leaves the one before it standing in its place.
+describe('inset cuts made ready ahead', () => {
+  const laid = layout(script, len, clip);
+  const byId = new Map(rows(script).map((r) => [r.id, r]));
+  const all = insetsOf(laid.blocks, byId, clip, laid.total);
+
+  it('lists the clips starting within a second and a half, soonest first, each at its start', () => {
+    expect(insetsSoon(all, byId, 0).map((n) => n.clip.path)).toEqual(['assets/my presenter.mp4']);
+    expect(insetsSoon(all, byId, 0)[0].at).toBe(0);
+    expect(insetsSoon(all, byId, 3.6).map((n) => n.clip.path)).toEqual(['assets/face.png']);
+    // One already on show is not coming; nothing due within the lead, nothing listed.
+    expect(insetsSoon(all, byId, 1.5)).toEqual([]);
+    expect(insetsSoon(all, byId, 5)).toEqual([]);
+  });
+
+  it('holds the clip before in a place until the one after it there has a frame', () => {
+    const [a, b] = all.map((clip) => ({ clip, at: 0, edit: null }));
+    const later = { ...b, clip: { ...b.clip, corner: a.clip.corner, size: a.clip.size } }; // b in a's place
+    expect(heldOver([a], [later], new Set())).toEqual([a]);
+    expect(heldOver([a], [later], new Set([insetKey(later.clip)]))).toEqual([]);
+    // In another place, or the same clip still on show: nothing held.
+    expect(heldOver([a], [b], new Set())).toEqual([]);
+    expect(heldOver([a], [a], new Set())).toEqual([]);
   });
 });

@@ -38,7 +38,7 @@ test for it when a look at the files can hold it (`tests/unit/rules.test.ts`).
 - Size ceilings (LK-2): `tests/unit/sizes.test.ts` holds every code file under 400 lines or under its own number
   there (its length on 2026-12-15 plus a tenth), and a number comes down when its file shrinks by a quarter.
   `npm run size` (size-limit, `.size-limit.json`) builds the app and holds the start-up download (index.html, the
-  first script, the styles; brotlied) under 260 kB: 214 kB on 2026-12-17, once the script screen and its rare windows were loaded when opened (IM-1; 497 kB before). To pass either, split the file or load
+  first script, the styles; brotlied) under 260 kB: 214 kB on 2026-12-17, once the script screen and its rare windows were loaded when opened (IM-1; 497 kB before). Vite 8.4 (2026-12-17) folds the 21 small chunks it used to preload into the first script, so the count rose to 246 kB although the real start-up JavaScript fell (221 kB in one file, from 236 kB in 22). To pass either, split the file or load
   the new part lazily (`import()`); raise a number only on purpose, in the same pull request, with the reason.
 
 - Every job runs on `ubuntu-24.04`, never `ubuntu-latest` (`supplychain.test.ts`): ubuntu-latest began landing on

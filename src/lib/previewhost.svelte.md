@@ -38,3 +38,5 @@ under it, PB-1), `words` and `title` (the text over it, SB-23), and the videos t
 - AS-22: `inset` is the inset clip of the moment (`insetAt`, from the playhead's block start plus `into`); its video, and the next inset's, are copied ahead with the shots'.
 - AS-22 review: the inset videos to copy ahead are one key (`#insetSoon`: the one on show and the next video after the playhead), so the list is not made again every frame.
 - AS-25: `insets` (once `inset`) is every inset clip of the moment (`insetsAt`); all their videos are copied ahead.
+- KP-66: `coming` is the clips on top due next (`insetsSoon`), through a string key so it is new only when a clip comes
+  or goes, none while the playhead is dragged; their videos are copied ahead with the others.

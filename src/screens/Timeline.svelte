@@ -333,7 +333,7 @@
 
 <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
 <section class="timeline" class:folded={hidden} class:full={shownAs.filling} class:big={shownAs.is === 'big'} onkeydown={space} aria-label="Timeline" data-videos-kept={kept.inMemory.length} data-tour={readOnly ? 'review-timeline' : 'timeline'} bind:this={section} use:near={() => (shown = true)} use:room use:pinDown use:fullWidth={!readOnly}>
-  {#if head.now && previewOn && (big || (hidden && (player.started || head.scrub)))}{@render preview(false)}{/if}
+  {#if head.now && previewOn && !shownAs.filling && (big || (hidden && (player.started || head.scrub)))}{@render preview(false)}{/if}
   <div class="top">
     <!-- The whole bar folds and unfolds the drawer; folded, a thin strip of the blocks (and the playhead) shows. -->
     <button class="foldbar" aria-expanded={!hidden} onclick={barClick} onkeydown={head.barKey}>
@@ -350,7 +350,7 @@
         <span class="grow"></span>
       {/if}
     </button>
-    {#if head.now && !previewOn}
+    {#if head.now && !previewOn && !shownAs.filling}
       <!-- Blue text with a small picture, like Fold (#333, board 92). -->
       <button class="show" onclick={() => showPreview(true)}><Icon of={IcImage} size={14} />Show preview</button>
     {/if}
@@ -385,12 +385,12 @@
 <!-- The preview while playing (#226, board 85): docked in the open drawer, right of the tracks; folded, above the
      drawer's right end; big, floating where it was left. -->
 {#snippet preview(docked: boolean)}
-  <TimelinePreview insets={host.insets} {pointed} {grabs} {grabbed} onGrab={grab} onPlace={moveGrab} onHover={(key) => (lit = key.startsWith('place:') ? Number(key.slice(6)) : -1)} paths={host.showing.paths} edits={host.showing.edits} boxes={host.showing.boxes} at={host.onScreen.at} ats={host.onScreen.ats} next={host.upcoming} urls={playUrls} card={host.showing.card} placeholder={head.now?.kind === 'placeholder'} tag={host.showing.tag} said={host.words} title={host.title}
-    time={head.headTime} total={player.started ? player.total : total} on={player.on} onPlay={() => player.playPause()} {upright} {docked} drawer={drawerH} end={() => section?.getBoundingClientRect().right ?? innerWidth} bind:big onClose={() => showPreview(false)} />
+  <TimelinePreview insets={host.insets} coming={host.coming} {pointed} {grabs} {grabbed} onGrab={grab} onPlace={moveGrab} onHover={(key) => (lit = key.startsWith('place:') ? Number(key.slice(6)) : -1)} paths={host.showing.paths} edits={host.showing.edits} boxes={host.showing.boxes} at={host.onScreen.at} ats={host.onScreen.ats} next={host.upcoming} urls={playUrls} card={host.showing.card} placeholder={head.now?.kind === 'placeholder'} tag={host.showing.tag} said={host.words} title={host.title}
+    time={head.headTime} total={player.started ? player.total : total} on={player.on} onPlay={() => player.playPause()} {upright} {docked} drawer={drawerH} end={() => section?.getBoundingClientRect().right ?? innerWidth} bind:big={() => big && !shownAs.filling, (v) => (big = v)} filling={shownAs.filling} onClose={() => showPreview(false)} />
 {/snippet}
 
 {#snippet dockedPreview()}
-  {#if head.now && previewOn && !big}{@render preview(true)}{/if}
+  {#if head.now && (shownAs.filling || (previewOn && !big))}{@render preview(true)}{/if}
 {/snippet}
 
 <style>

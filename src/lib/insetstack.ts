@@ -1,5 +1,5 @@
 import { insetBox } from './collage';
-import { freeBox, placeKey, placeOrder, type Inset, type InsetClip } from './timeline';
+import { placeKey, placeOrder, type Inset, type InsetClip } from './timeline';
 import { placeFrom } from './layers';
 
 // AS-26 (Kiva's drawing, 2026-12-16: "a main clip and then lil clips that can lie on top depending on the inset
@@ -94,9 +94,4 @@ export function carried(keys: string[], from: number, by: number): string[] {
   const rest = keys.filter((_, i) => i !== from);
   rest.splice(to, 0, keys[from]);
   return rest;
-}
-// A new line placed by hand: a box 30% wide where no line's is yet (null when all the spots are taken).
-const SPOTS = [[35, 35], [5, 5], [65, 5], [5, 60], [65, 60], [35, 5], [35, 60]];
-export function freeSpot(keys: string[]): string | null {
-  return SPOTS.map(([x, y]) => placeKey({ corner: 'bottom right', size: 'medium', box: freeBox(x, y, 30) })).find((k) => !keys.includes(k)) ?? null;
 }

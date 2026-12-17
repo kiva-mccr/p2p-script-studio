@@ -18,6 +18,7 @@
   import { takePlayer } from '../lib/takesound';
   import { playback } from '../lib/speed.svelte';
   import MediaPlayer from './MediaPlayer.svelte';
+  import OlderSave from './OlderSave.svelte';
   import { forgetVideos } from '../lib/videokeep.svelte';
   import { clock } from '../lib/time';
   import { keep, recall } from '../lib/remember';
@@ -26,12 +27,12 @@
   import { warmThumbs } from '../lib/preview';
   import { share } from '../lib/share';
   import { shareLink } from '../lib/route';
-  import { frontValue, rows, withLine } from '../lib/script';
+  import { frontValue, parseVersion, rows, withLine, type Script } from '../lib/script';
   import { renameInRows } from '../lib/naming';
   import { carryOnSplit, comeAlong } from '../lib/comealong';
-  import { backNote, holdEnds, isSend, listVersions, ofBranch, OUTSIDE, putVersionBack, recentVersions, reviewEnd, reviewNote, takeVersion, unchanged, type Version } from '../lib/history';
+  import { backNote, holdEnds, isSend, listVersions, officialName, ofBranch, OUTSIDE, putVersionBack, recentVersions, reviewEnd, reviewNote, takeVersion, unchanged, type Version } from '../lib/history';
   import { Session } from '../lib/session.svelte';
-  import { arrivedOnReview, arriveOnReview, chooseBranch, chosenBranch, closeBranch, land, landed, leaveRemoved, listBranches, removeBranch, removedLeft, renameBranch, reviewed, splitOff, stillEmpty, wasRemoved, WORKING, type Branch, type Removed, type Reviewed } from '../lib/branches';
+  import { arrivedOnHistory, arriveOnHistory, arrivedOnReview, arriveOnReview, chooseBranch, chosenBranch, closeBranch, land, landed, leaveRemoved, listBranches, removeBranch, removedLeft, renameBranch, reviewed, splitOff, stillEmpty, wasRemoved, WORKING, type Branch, type Removed, type Reviewed } from '../lib/branches';
   import Assets from './Assets.svelte';
   import Comments from './Comments.svelte';
   import SendBack from './SendBack.svelte';
@@ -71,7 +72,7 @@
   import { aside } from '../lib/aside';
   import { drawCard } from '../lib/cardwindow.svelte';
   import { Places } from '../lib/tabplace';
-  import { lock, LOCKED } from '../lib/lock.svelte';
+  import { lock, LOCKED, OLDER } from '../lib/lock.svelte';
   import { closedTab, QUICK, turnsOn } from '../lib/turns';
   import { publishedOn, readVideo, saveVideo, type Video } from '../lib/published';
   import { spell } from '../lib/spell.svelte';
@@ -97,7 +98,11 @@
     void spell.open(dir ?? null);
     return () => void spell.open(null);
   });
-  const script = $derived(file.script);
+  // An older save looked at (the History ring is you, 2026-12-17): shown read-only (`frozen`); `file.script` stays.
+  let viewing = $state.raw<Version | null>(null);
+  const past = $derived(viewing ? parseVersion(viewing.text) : null);
+  const script = $derived(past ?? file.script);
+  const keepScript = (s: Script) => void (viewing || (file.script = s)); // never an older save over the line's own
   const status = $derived(file.status);
   const clash = $derived(file.clash);
   // Every edit is a step for Ctrl+Z (lib/steps.ts); typing in one box (the input's box) runs on as one step, but a
@@ -118,7 +123,8 @@
   let exporting = $state<{ to: Format; version: string } | null>(null); // the export screen (EX-9), in place of the script
   // A branch deleted while it was open (HI-9): this opening is on the line it came from, on History, with Undo.
   const removed = removedLeft();
-  let mode = $state<'write' | 'review' | 'history' | 'assets'>(arrivedOnReview() || untrack(() => review) ? 'review' : removed ? 'history' : 'write');
+  const toHistory = arrivedOnHistory(); // the History ring dropped on another line's newest save
+  let mode = $state<'write' | 'review' | 'history' | 'assets'>(arrivedOnReview() || untrack(() => review) ? 'review' : removed || toHistory ? 'history' : 'write');
   // What every sensor's reading says about the moment (lib/sense.md): numbers and names, never the script's words.
   $effect(() => sensors.conditions(() => untrack(() => ({ blocks: script?.blocks.length ?? 0, tab: mode }))));
   // Each tab keeps where you were in it (UX-3, lib/tabplace.md). A jump to a row (a card, a missing file, Find)
@@ -159,7 +165,9 @@
   onDestroy(typing.onLeave(noted.left)); // a cell left resolves what lost its words there (CM-2)
   const notes = $derived(noted.list);
   const flagged = $derived(noted.flagged);
-  const flag = (row: string, text: string | null) => noted.flag(row, text, (act) => file.steps.act(act));
+  // Comments and flags go on the line worked in, so none on an older save looked at (HI-12): its rows may not be there.
+  const flag = (row: string, text: string | null) => (viewing ? ((notice = OLDER), Promise.resolve(false)) : noted.flag(row, text, (act) => file.steps.act(act)));
+  const noteHere: typeof noted.add = async (...a) => (viewing ? ((notice = OLDER), false) : noted.add(...a));
   // The side panels (Planning, and in Write Comments, RV-13, and the Wiki): which side each is docked on, open or
   // closed and its tab are this browser's (DK-1, lib/docks.svelte.md).
   const side = new Docks();
@@ -180,7 +188,7 @@
   plugs.reader = rowWords;
   plugs.suggester = async (from, change) => {
     if (!script) return 'No script is open.';
-    if (locked) return 'This script is published, so it takes no suggestions.';
+    if (frozen) return viewing ? 'An older save is shown, so it takes no suggestions.' : 'This script is published, so it takes no suggestions.';
     const s = checkSuggestion(change, rowWords());
     if (typeof s === 'string') return s;
     // Accept changes the words as written (`apply`): a quote that runs across formatting or a citation could never
@@ -389,6 +397,7 @@
   // Restore (History) with Undo (UX-11): Undo puts back the script as it was, as an ordinary save.
   async function restore(version: Version) {
     if (locked) return void (notice = LOCKED);
+    viewing = null; // History's own steps work on the line worked in, wherever the ring is
     const before = await file.restore(version);
     if (before === null) return;
     const when = new Date(version.when).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
@@ -400,12 +409,23 @@
   // Join Lines (HI-4b), with Undo as a restore has.
   let branchNamed = $state(''); // the name of the branch worked in, for the top bar; '' in script.md
   // Working in another branch (HI-4c): what is waiting is saved here first, then the script opens again in it.
-  async function goInto(branch: string) {
+  async function goInto(branch: string, onHistory = false) {
     await file.leave();
+    if (onHistory) arriveOnHistory(); // set once what waits is saved, or a failed save would leave it for the next opening
     chooseBranch(folder.name, path, branch);
     onBranch();
   }
 
+  // The History ring is you (Kiva, 2026-12-17): dropped on an open line's newest save you work there (another line:
+  // it opens again there, on History, what waits saved first); on any other save, it is looked at. Null: your newest.
+  function moveTo(v: Version | null, newest: boolean) {
+    viewing = v && !newest ? v : null;
+    if (v && newest && (v.branch ?? '') !== file.branch) void goInto(v.branch ?? '', true);
+  }
+  // Split Off from here: History, its ring on the older save, with the name box open.
+  let splitAsked = $state(false);
+  $effect(() => void (mode !== 'history' && untrack(() => (splitAsked = false))));
+  const splitHere = () => ((splitAsked = true), switchMode('history'));
   // Split Off: a new branch from a version, then straight into it.
   async function splitFrom(typed: string, from: Version) {
     try {
@@ -498,6 +518,7 @@
   // The join itself, in the branch open here; then the branches it closes. Undo puts the text back and opens them again.
   async function joinHere(text: string, from: string[], close: string[]) {
     if (locked) return void (notice = LOCKED);
+    viewing = null; // History's own steps work on the line worked in, wherever the ring is
     const before = await file.join(text, from);
     if (before === null || !dir) return;
     const d = dir;
@@ -521,7 +542,7 @@
   function apply(row: string, field: Field, from: string, to: string): boolean {
     const block = script?.blocks.find((b) => b.type === 'row' && b.id === row);
     if (!block || block.type !== 'row' || field === 'files') return false;
-    if (locked) return void (notice = LOCKED), false;
+    if (frozen) return void (notice = why), false;
     const key = field === 'on_screen' ? 'onScreen' : 'dialogue';
     if (!from || !block[key].includes(from)) {
       notice = 'That text has changed since the suggestion was made. Change it in Write instead.';
@@ -534,7 +555,7 @@
 
   // The text over the timeline's preview (SB-23), from Review: kept in the script's front matter, saved as usual.
   function setCaption(caption: Caption) {
-    if (!script || locked) return;
+    if (!script || frozen) return;
     script.front = withCaption(script.front, caption);
     changed();
   }
@@ -545,7 +566,7 @@
   async function useFile(row: string, item: Attachment, from: string): Promise<boolean> {
     const block = script?.blocks.find((b) => b.type === 'row' && b.id === row);
     if (!dir || !block || block.type !== 'row') return false;
-    if (locked) return void (notice = LOCKED), false;
+    if (frozen) return void (notice = why), false;
     const file = await assetFile(dir, item.path);
     if (!file) {
       notice = `${item.name} isn't here yet. If it was just added, the shared folder may still be syncing.`;
@@ -561,7 +582,7 @@
   async function keepFile(row: string, made: File, from: string, fresh = false): Promise<string> {
     const block = script?.blocks.find((b) => b.type === 'row' && b.id === row);
     if (!dir) return '';
-    if (locked) return void (notice = LOCKED), '';
+    if (frozen) return void (notice = why), '';
     try {
       const line = await addAsset(dir, made, { fresh });
       if (block?.type === 'row') {
@@ -581,7 +602,7 @@
   // still shows what a version showed. Its Files line and those rows' numbers, or null when nothing was kept.
   async function swapFile(old: string, made: File): Promise<{ line: string; rows: number[] } | null> {
     if (!dir || !script) return null;
-    if (locked) return void (notice = LOCKED), null;
+    if (frozen) return void (notice = why), null;
     try {
       const line = await addAsset(dir, made, { fresh: true });
       // Files lines and Timeline lines both (a picture left out of the timeline stays left out): lib/naming.md.
@@ -601,6 +622,9 @@
   // The lock (YT-1c, lib/lock.svelte.ts): the published branch stays as the video was made, everywhere but on the
   // Published video page. Comments, flags, Play, Find, History and the exports stay open.
   const locked = $derived(reviewStatus === 'published');
+  // Nothing changes the script while it is published or an older save is looked at; `why` says which.
+  const frozen = $derived(locked || !!viewing);
+  const why = $derived(viewing ? OLDER : LOCKED);
   // Write and Review take turns (RF-1, lib/turns.ts): the tab the step closes, nothing until the script is read (its
   // status is unknown till then) and nothing in the examples. Never left open on it: a send or a send back, yours or
   // another's, moves you to the other one.
@@ -620,7 +644,7 @@
     if (c && mode === c) untrack(() => switchMode(c === 'write' ? 'review' : 'write'));
   });
   $effect(() => {
-    lock.on = locked;
+    lock.on = frozen;
     return () => (lock.on = false);
   });
   // video.md says which branch the video was made from: read on opening, after the Published video page and with
@@ -728,7 +752,7 @@
   });
   async function setStatus(to: 'draft' | 'in review' | 'approved', note: string, message = '', sentNotes: SentNote[] = []) {
     // One branch is reviewed at a time (HI-4d, the user's pick): the button is off, and this holds if it is reached anyway.
-    if (locked) return void (notice = LOCKED);
+    if (frozen) return void (notice = why);
     if (to === 'in review' && elsewhere) return void (notice = `${elsewhere.name} is in review. One branch is reviewed at a time.`);
     await file.setStatus(to, note, message, sentNotes);
     // Sent back or approved: your unsent drafts in Review are over (RV-32, the user's rule).
@@ -802,7 +826,7 @@
   // Ctrl+Z or Ctrl+Y in Write: the toast's Undo would now put back the wrong thing, so it goes. A take or a flag
   // (an act) is run here; Write is told its row, to scroll to.
   async function step(back: boolean): Promise<Place | { row: string } | null> {
-    if (locked) return null;
+    if (frozen) return null;
     const got = file.step(back);
     if (got === 'clash') notice = CLASH;
     if (!got || got === 'clash') return null;
@@ -829,31 +853,33 @@
     undo.take().catch((e) => (notice = problem("That couldn't be undone. If the shared folder is busy, wait a moment and try again.", 'undoing', e)));
   }
 
+  // An older save looked at (HI-12) is named only if it is the newest official version, as the script is otherwise.
+  const versionNow = async () => (viewing ? officialName(await listVersions(dir!).catch(() => []), viewing.text) : file.version());
   // Print (EX-1): saves what is waiting, then shows the print version and opens the browser's print window once its
   // images and equations are in. The version is "v3" only while the script is still that official version.
   async function print(choices: PrintChoices) {
     if (!script || !dir || printing) return;
-    printing = { ...choices, version: await file.version() };
+    printing = { ...choices, version: await versionNow() };
   }
 
   // The storyboard (BD-1): printed as Print is, from the frames the export screen worked out.
   async function printBoard(board: Board) {
     if (!script || !dir || boarding) return;
-    boarding = { ...board, version: await file.version() };
+    boarding = { ...board, version: await versionNow() };
   }
 
   // Export (EX-9): saves what is waiting, then opens the export screen on that format, in place of the script.
   async function openExport(to: Format) {
     if (!script) return;
     player.stop();
-    exporting = { to, version: await file.version() };
+    exporting = { to, version: await versionNow() };
   }
 
   // Copy for Teams (EX-10): saves what is waiting, then the script's facts as a short message (lib/share.ts).
   async function shareNow() {
     if (!script) throw new Error('No script');
-    const v = await file.version();
-    const newest = dir ? ofBranch(await recentVersions(dir, '', file.branch).catch(() => []), file.branch).at(-1) : undefined;
+    const v = await versionNow();
+    const newest = viewing ?? (dir ? ofBranch(await recentVersions(dir, '', file.branch).catch(() => []), file.branch).at(-1) : undefined);
     const who = newest && newest.who !== OUTSIDE ? newest.who : '';
     const voiced = script.blocks.filter((b) => b.type === 'row' && voice.takes[b.id]).length;
     return share({ title: title ?? '', link: shareLink(location.href), status: reviewStatus, version: v, who, when: newest ? Date.parse(newest.when) : 0,
@@ -888,7 +914,7 @@
 {/if}
 
 {#if crediting && script}
-  {#await creditsScreen() then { default: Credits }}<Credits root={folder} bind:script={() => script!, (s) => (file.script = s)} me={name} onChange={changed} onClose={() => (crediting = false)} />{:catch}{/await}
+  {#await creditsScreen() then { default: Credits }}<Credits root={folder} bind:script={() => script!, keepScript} me={name} onChange={changed} onClose={() => (crediting = false)} />{:catch}{/await}
 {/if}
 <!-- Save as a lesson (WL-1): asked for by a comment card in Write or Review. -->
 {#if asking.kit}<LessonSave kit={asking.kit} onClose={() => (asking.kit = null)} />{/if}
@@ -908,7 +934,7 @@
 <Toasts undoShown={undo.shown} onUndo={undoNow} bind:notice />
 
 {#if exporting && script && dir}
-  {#await exportScreen() then { default: Export }}<Export {script} {dir} folder={folder.name} title={title ?? ''} version={exporting.version} start={exporting.to} missing={lostFiles} published={locked} branch={file.branch} elsewhere={outThere ? outName : ''}
+  {#await exportScreen() then { default: Export }}<Export {script} {dir} folder={folder.name} title={title ?? ''} version={exporting.version} start={exporting.to} missing={lostFiles} published={locked} branch={viewing ? (viewing.branch ?? '') : file.branch} elsewhere={outThere ? outName : ''}
     onPrint={print} onStoryboard={printBoard} onBack={() => (exporting = null)} onPublish={(link) => file.publishVideo(link)} onUnpublish={() => file.unpublishVideo()} />{:catch}{/await}
 {:else}
 {#snippet backMenu(close: () => void)}
@@ -917,9 +943,10 @@
       onSend={(message, sentNotes) => (close(), (backDraft = ''), setStatus('draft', 'Sent back to writer', message, sentNotes))} />
   {/if}
 {/snippet}
-<Header {closed} onQuick={quickFix} folder={folder.name} root={folder} title={title ?? ''} branch={branchNamed} branched={branched && !file.branch} reviewed={out} elsewhere={!!elsewhere} onElsewhere={reviewThere} ready={!!script} {locked} outThere={outThere && outName ? { on: publishedOn(outThere.published), name: outName, named: !!outThere.branch } : null} {mode} writeCount={mode === 'write' ? 0 : fresh.write} reviewCount={mode === 'review' ? 0 : fresh.review} {loose} missingCount={lostFiles.size} {filesChecked} {going} voiceText={playing.length} voiceWpm={takesSpeed(voice.takes)} editors={file.editors} seen={file.seen} folding={file.folding} {reviewStatus} stateAge={fresh.age} heldCount={noted.held} {status} problem={file.problem}
+{#snippet older()}<OlderSave dir={dir!} version={viewing!} worked={file.branch} onSplit={splitHere} onBack={() => (viewing = null)} onGo={goInto} />{/snippet}
+<Header {closed} onQuick={quickFix} folder={folder.name} root={folder} title={title ?? ''} branch={branchNamed} branched={branched && !file.branch} reviewed={out} elsewhere={!!elsewhere} onElsewhere={reviewThere} ready={!!script} locked={frozen} outThere={outThere && outName ? { on: publishedOn(outThere.published), name: outName, named: !!outThere.branch } : null} {mode} writeCount={mode === 'write' ? 0 : fresh.write} reviewCount={mode === 'review' ? 0 : fresh.review} {loose} missingCount={lostFiles.size} {filesChecked} {going} voiceText={playing.length} voiceWpm={takesSpeed(voice.takes)} editors={file.editors} seen={file.seen} folding={file.folding} {reviewStatus} stateAge={fresh.age} heldCount={noted.held} {status} problem={file.problem}
   play={canPlay ? { time: player.started ? `${clock(player.time)} / ${clock(player.total)}` : '', on: player.on, only: player.only ? playing.number : 0 } : null} onPlay={() => play()}
-  onMode={switchMode}
+  onMode={switchMode} under={viewing && dir && !missing && !clash && mode !== 'history' ? older : undefined}
   onAllow={() => file.allow()} onStatus={setStatus} onLoose={showLoose} onExport={openExport} onShare={shareNow} nextVersion={(series) => file.nextVersion(series)} {backMenu} onFind={() => (switchMode('write'), (finding = true))} onCredits={() => (crediting = true)} onPlugins={() => (plugs.managing = true)} onPrompt={() => (status === 'waiting' && save(), player.stop(), (promptFrom = whereAmI()), (prompting = true))} />
 
 <div class="page">
@@ -940,12 +967,12 @@
   {:else if script && dir && mode === 'review'}
     {#if elsewhere}<ReviewElsewhere out={elsewhere} here={branchNamed} onGo={reviewThere} />{/if}
     {#if showVisit && marks}{@render visitBar(marks)}{/if}
-    {#await reviewScreen() then { default: Review }}<Review {dir} root={folder} title={title ?? ''} {script} {notes} notesRead={noted.read} ends={noted.ends} {flagged} me={name} {sent} {sentAt} {reviewedAt} visit={reviewedAt ? null : marks} {voice} {player} {canPlay} onPlayFrom={play} onNotice={(m) => (notice = m)} onAdd={noted.add} onApply={apply} onCaption={setCaption} past={() => listVersions(dir!).then((v) => ofBranch(v, file.branch))} />{:catch}{/await}
+    {#await reviewScreen() then { default: Review }}<Review {dir} root={folder} title={title ?? ''} {script} {notes} notesRead={noted.read} ends={noted.ends} {flagged} me={name} {sent} {sentAt} {reviewedAt} visit={reviewedAt ? null : marks} {voice} {player} {canPlay} onPlayFrom={play} onNotice={(m) => (notice = m)} onAdd={noteHere} onApply={apply} onCaption={setCaption} past={() => listVersions(dir!).then((v) => ofBranch(v, file.branch))} />{:catch}{/await}
   {:else if script && dir && mode === 'assets'}
-    <Assets bind:script={() => script!, (s) => (file.script = s)} {dir} root={folder} folderName={path[0]} missing={lostFiles} onFiles={checkFiles} checked={filesChecked} onJump={jump} onNotice={(m) => (notice = m)} onChange={changed} onApart={() => file.apart()} onUndo={offer} />
+    <Assets bind:script={() => script!, keepScript} {dir} root={folder} folderName={path[0]} missing={lostFiles} onFiles={checkFiles} checked={filesChecked} onJump={jump} onNotice={(m) => (notice = m)} onChange={changed} onApart={() => file.apart()} onUndo={offer} />
   {:else if script && dir && mode === 'history'}
     {#key historyAt}
-      {#await historyScreen() then { default: History }}<History {dir} {notes} branch={file.branch} onGo={goInto} onSplit={splitFrom} onRename={renameLine} onRestore={restore} onJoin={join} onPublish={(official) => file.publish(official)} onOpen={openComment} onDelete={deleteVersion} me={name} quick={turnsOn(tour !== undefined)} />{:catch}{/await}
+      {#await historyScreen() then { default: History }}<History {dir} {notes} branch={file.branch} looking={viewing?.id} {splitAsked} onMove={moveTo} onGo={goInto} onSplit={splitFrom} onRename={renameLine} onRestore={restore} onJoin={join} onPublish={(official) => file.publish(official)} onOpen={openComment} onDelete={deleteVersion} me={name} quick={turnsOn(tour !== undefined)} />{:catch}{/await}
     {/key}
   {:else if script && dir}
     {#if locked}
@@ -971,7 +998,7 @@
        instant and lands where you were, with no rows drawn again. -->
   {#if script && dir && !missing && (writeKept || writeShown)}
     <div class="write" {@attach aside(writeShown)}>
-      <Write {room} bind:script={() => script!, (s) => (file.script = s)} bind:finding shown={writeShown} {dir} root={folder} folderName={path[0]} {voice} {player} canPlay={canPlay} onPlayFrom={play} {name} {flagged} onFlag={flag} onChange={changed} onDeleted={deleted} onUndo={offer} onStep={step} onAct={(a) => file.steps.act(a)} onNotice={(m) => (notice = m)}
+      <Write {room} bind:script={() => script!, keepScript} bind:finding shown={writeShown} {dir} root={folder} folderName={path[0]} {voice} {player} canPlay={canPlay} onPlayFrom={play} {name} {flagged} onFlag={flag} onChange={changed} onDeleted={deleted} onUndo={offer} onStep={step} onAct={(a) => file.steps.act(a)} onNotice={(m) => (notice = m)}
         talk={noted.open} {talking} onTalk={showComment} visit={marks} {came} started={file.started.rows} />
     </div>
   {/if}
@@ -990,7 +1017,7 @@
 {#if plugs.win}<PluginWindow plugged={plugs} />{/if}
 {#snippet comments()}
   {#if script && dir}
-    <Comments {dir} root={folder} title={title ?? ''} {script} {notes} ready={noted.read} ends={noted.ends} me={name} {back} since={roundFrom} looks={session.looks} bind:active={() => talking, (id) => ((talking = id), (talkLit = []))} lit={talkLit} {goTo} onAdd={noted.add} onApply={apply} onShow={showRow} onUse={useFile} />
+    <Comments {dir} root={folder} title={title ?? ''} {script} {notes} ready={noted.read} ends={noted.ends} me={name} {back} since={roundFrom} looks={session.looks} bind:active={() => talking, (id) => ((talking = id), (talkLit = []))} lit={talkLit} {goTo} onAdd={noteHere} onApply={apply} onShow={showRow} onUse={useFile} />
   {/if}
 {/snippet}
 </div>

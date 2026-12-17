@@ -5,10 +5,13 @@
   import { acts } from '../lib/acts';
   import { fileDrag } from '../lib/filedrag.svelte';
   import { keys } from '../lib/keys';
-  import { carried, fitIn, freeSpot, stackOf, trimRoom, type Outline } from '../lib/insetstack';
+  import { carried, fitIn, stackOf, trimRoom, type Outline } from '../lib/insetstack';
   import { placeKey, secs, snapTo, STILL, type Inset, type InsetClip } from '../lib/timeline';
   import { NEAR_PX } from '../lib/snaps';
   import { keepAt } from '../lib/keepat';
+  import StitchLayer from './StitchLayer.svelte';
+  import { without, type Anchor } from '../lib/stitch';
+  import { roomy, type Side, type Spot } from '../lib/stitchspots';
 
   // The clips on top as strips on the Pictures track (`children`), opening upward into a line for each place (AS-26,
   // AS-29, AS-29b; what each part does and its pitfalls: InsetStack.md). `picked`: the picked clip's key
@@ -16,12 +19,16 @@
   // meanwhile); `pointed`: the place the preview outlines; `layers`: the script's, front first, changed by `onLayers`.
   type Place = Pick<Inset, 'corner' | 'size' | 'box'>;
   let { insets, layers = [], pickedLine = $bindable(''), pct, pxPer, small, readOnly, picked = $bindable(), open = $bindable(false), lift = $bindable(0), pointed = $bindable(null), snaps = [], end, children,
-    onPlace, onTrim, onDrop, onAdd, onReuse, onShow, onDropFile, onLayers, waysOf = () => [], onSwap = () => {} }: {
+    onPlace, onTrim, onDrop, onAdd, onReuse, onShow, onDropFile, onLayers, waysOf = () => [], onSwap = () => {}, spots = [], lengthOf = () => undefined, picking = $bindable(null), onStitch = () => {} }: {
     insets: InsetClip[]; layers?: string[]; pct: (seconds: number) => number; pxPer: number; small: Record<string, string>; readOnly: boolean; picked: string; open?: boolean; lift?: number;
     pointed?: Outline | null; pickedLine?: string; snaps?: number[]; end: number; children: Snippet; onLayers: (keys: string[]) => void;
     onPlace: (clip: InsetClip, start: number, change: Partial<Inset>) => void; onTrim: (clip: InsetClip, seconds: number) => void; onDrop: (clip: InsetClip) => void;
     onAdd: (files: File[]) => void; onReuse: () => void; onShow: (clip: InsetClip) => void; onDropFile: (file: File, start: number, place: Place | null) => void;
-    waysOf?: (clip: InsetClip) => Way[]; onSwap?: (clip: InsetClip, to: SwapTo) => void; } = $props(); // Use as (lib/swap.ts) on a right-click
+    waysOf?: (clip: InsetClip) => Way[]; onSwap?: (clip: InsetClip, to: SwapTo) => void; // Use as (lib/swap.ts) on a right-click
+    // Stitches (SW-1b, StitchLayer.svelte): the spots an end can hold on to, a video's own length (a dragged end that
+    // keeps its speed stops there), the end being picked (also from the panel), and a stitch made, let go or dragged.
+    spots?: Spot[]; lengthOf?: (clip: InsetClip) => number | undefined; picking?: { key: string; side: Side } | null;
+    onStitch?: (clip: InsetClip, side: Side, a: Anchor | null, keep?: number) => void; } = $props();
 
   const keyOf = (c: InsetClip) => `${c.id}/${c.n}`;
   // The clip under the pointer, by key: every change makes the clips again, and one taken off never sends a
@@ -87,11 +94,6 @@
     const i = keysNow.indexOf(key);
     if (i + by >= 0 && i + by < keysNow.length) onLayers(frontFirst(carried(keysNow, i, by)));
   }
-  // "+ Line placed by hand": an empty line on top, in a free spot, picked so the preview shows it to be dragged.
-  function addLine() {
-    const key = freeSpot(keysNow);
-    if (key) (onLayers([key, ...frontFirst(keysNow)]), (pickedLine = key));
-  }
   // A picked line keeps the stack open (its place is being moved on the preview); one gone (its place moved) is unpicked.
   $effect(() => { if (pickedLine && !stack.lines.some((l) => l.key === pickedLine)) pickedLine = ''; });
   const chosen = $derived(stack.lines.find((l) => insets.some((c) => keyOf(c) === picked && placeKey(c) === l.key)) ?? stack.lines.find((l) => l.key === pickedLine));
@@ -100,7 +102,7 @@
 
   // A drag: the clip, what is held (the clip itself, or its left or right end), where the pointer started, how far it
   // has gone, and whether Alt is held (no snapping).
-  type Held = { key: string; kind: 'move' | 'left' | 'right'; x: number; y: number; dx: number; dy: number; top: number; free: boolean; open: boolean };
+  type Held = { key: string; kind: 'move' | 'left' | 'right'; x: number; y: number; dx: number; dy: number; top: number; free: boolean; open: boolean; cy: number; spot: { t: number; a: Anchor } | null };
   let held = $state<Held | null>(null);
   // Snapping (Kiva's pick A, 2026-12-14): a moved clip's start or end, or a trimmed end, lands on a row's start, the
   // end, the playhead (`snaps`, from the tracks) or another inset's start or end when within 8 px; Alt drags freely.
@@ -116,10 +118,12 @@
     if (!held || !c || !pxPer) return null;
     const by = held.dx / pxPer, near = NEAR_PX / pxPer, points = held.free ? [] : pointsBut(c), stop = c.start + c.seconds;
     if (held.kind !== 'move') {
-      const line = lineOf(c), r = trimRoom(inLine(line, c), c, end);
+      const line = lineOf(c), r = trimRoom(inLine(line, c), c, end), own = c.video && !c.stitch?.fits ? lengthOf(c) : undefined;
+      // Over a stitch spot the end locks onto it; else a video keeping its speed stops at its own length (Kiva 18:02Z).
+      if (held.spot) return { start: held.kind === 'right' ? c.start : Math.min(stop - STEP, held.spot.t), seconds: held.kind === 'right' ? Math.max(STEP, held.spot.t - c.start) : stop - Math.min(stop - STEP, held.spot.t), at: null, line };
       if (held.kind === 'right') {
         const at = snapTo(stop + by, points, near);
-        const to = Math.min(r.max, Math.max(c.start + STEP, at ?? c.start + snap(c.seconds + by)));
+        const to = Math.min(r.max, own ? c.start + own : Infinity, Math.max(c.start + STEP, at ?? c.start + snap(c.seconds + by)));
         return { start: c.start, seconds: to - c.start, at: at !== null && Math.abs(at - to) < 1e-6 ? at : null, line };
       }
       const at = snapTo(c.start + by, points, near);
@@ -130,26 +134,63 @@
     const a = snapTo(c.start + by, points, near), b = snapTo(stop + by, points, near);
     const useA = a !== null && (b === null || Math.abs(a - c.start - by) <= Math.abs(b - stop - by));
     const want = Math.max(0, useA ? a! : b !== null ? b - c.seconds : c.start + by);
-    const start = fitIn(inLine(line, c), want, c.seconds, latest);
+    const start = fitIn(inLine(line, c), want, c.seconds, Math.min(latest, Math.max(0, end - c.seconds))); // the whole clip before the script's end (Kiva 18:14Z)
     const slid = start === null || Math.abs(start - want) > 1e-6;
     return { start, seconds: c.seconds, at: slid ? null : useA ? a : b, line };
   });
-  const moved = (h: Held | null) => !!h && Math.hypot(h.dx, h.dy) >= 4;
+  // An end counts as dragged after 8 px (Kiva 18:02Z), so a click on it starts a stitch; a clip after 4.
+  const moved = (h: Held | null) => !!h && Math.hypot(h.dx, h.kind === 'move' ? h.dy : h.cy) >= (h.kind === 'move' ? 4 : 8);
   const isHeld = (c: InsetClip) => held?.key === keyOf(c) && moved(held);
   function press(e: PointerEvent, c: InsetClip, kind: Held['kind']) {
     if (e.button !== 0) return;
     e.stopPropagation();
     if (readOnly) return void (shown = true); // a tap on a closed strip opens the stack in Review too
+    const into = picking && insets.find((x) => keyOf(x) === picking!.key);
+    if (into && kind !== 'move' && keyOf(c) !== picking!.key) return choose(into, { kind: 'clip', edge: kind === 'left' ? 'start' : 'end', path: c.path });
     (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
-    held = { key: keyOf(c), kind, x: e.clientX, y: e.clientY, dx: 0, dy: 0, top: topOf(c), free: e.altKey, open: isOpen };
+    held = { key: keyOf(c), kind, x: e.clientX, y: e.clientY, dx: 0, dy: 0, top: topOf(c), free: e.altKey, open: isOpen, cy: 0, spot: null };
   }
   // Closed, a strip only picks (and opens): it moves once it is on its line (`open` when pressed: holding a clip keeps
   // the stack open, so `isOpen` can't tell).
-  const drag = (e: PointerEvent) => held?.open && ((held.dx = e.clientX - held.x), (held.dy = held.kind === 'move' ? e.clientY - held.y : 0), (held.free = e.altKey));
+  function drag(e: PointerEvent) {
+    if (!held?.open) return;
+    Object.assign(held, { dx: e.clientX - held.x, dy: held.kind === 'move' ? e.clientY - held.y : 0, cy: e.clientY - held.y, free: e.altKey });
+    if (held.kind !== 'move') held.spot = moved(held) ? spotAt(e.clientX, e.clientY, held.key) : null;
+  }
+  // The stitch spot under the pointer while an end is dragged: a word, a row's edge, another clip's end (SW-1b). An
+  // end let go there is stitched to it (Kiva 16:07Z); dropped anywhere else it stays free.
+  function spotAt(x: number, y: number, self: string): Held['spot'] {
+    const c = insets.find((i) => keyOf(i) === self);
+    for (const el of document.elementsFromPoint(x, y) as HTMLElement[]) {
+      const s = el.dataset.spot && spots.find((p) => p.id === el.dataset.spot);
+      if (s && c) return { t: s.t, a: s.anchor(c.id) };
+      const [k, side] = (el.dataset.clipEnd ?? '').split(' '), o = k && k !== self ? insets.find((i) => keyOf(i) === k) : undefined;
+      if (o) return { t: side === 'start' ? o.start : o.start + o.seconds, a: { kind: 'clip', edge: side as Side, path: o.path } };
+    }
+    return null;
+  }
+  // A stitch picked by clicks: an end, then what it holds on to (the clip's panel starts one too). Esc stops it.
+  function choose(c: InsetClip, a: Anchor) {
+    const side = picking!.side;
+    picking = null;
+    onStitch(c, side, a);
+  }
+  const pickSpot = (s: Spot) => { const c = picking && insets.find((x) => keyOf(x) === picking!.key); if (c) choose(c, s.anchor(c.id)); };
+  $effect(() => { if (picking) return keys.on({ Escape: () => ((picking = null), true) }); });
+  // A double-click on a stitched end unstitches it (Kiva 16:05Z); Ctrl+Z brings it back.
+  function unstitch(c: InsetClip, side: Side) {
+    picking = null;
+    if (side === 'start' ? c.stitch?.from : c.stitch?.to) onStitch(c, side, null);
+  }
   function letGo(c: InsetClip) {
     const h = held, l = land;
     held = null;
     if (!h) return;
+    const side: Side = h.kind === 'left' ? 'start' : 'end';
+    if (!moved(h) && h.kind !== 'move' && h.open) { // a click on an end: pick what it holds on to (again: stop)
+      picked = keyOf(c);
+      return void (picking = picking?.key === keyOf(c) && picking.side === side ? null : { key: keyOf(c), side });
+    }
     if (!moved(h) || !l) {
       shown = true;
       pickedLine = '';
@@ -158,10 +199,14 @@
     }
     if (l.start === null) return; // no room in that line: nothing changes
     picked = keyOf(c);
-    if (h.kind === 'right') return onTrim(c, l.seconds);
-    if (h.kind === 'left') return onPlace(c, l.start, { for: l.seconds, stops: false });
-    const to = stack.lines[l.line];
-    onPlace(c, l.start, to && to.key !== placeKey(c) ? { corner: to.place.corner, size: to.place.size, box: to.place.box } : {});
+    // Dropped on a spot it is stitched there (a start dropped so keeps its end where the drag showed it).
+    if (h.spot) return onStitch(c, side, h.spot.a, side === 'start' && !c.stitch?.to ? l.seconds : undefined);
+    if (h.kind !== 'move' && Math.abs(h.dx) < 8) return; // an end moved up or down only, and let go off a spot: nothing changes
+    // A dragged end lets go of its stitch (Kiva 16:07Z), one Undo step; a moved clip lets go of both, keeping its length.
+    if (h.kind === 'right') return c.stitch?.to ? onStitch(c, 'end', null, l.seconds) : onTrim(c, l.seconds);
+    if (h.kind === 'left') return onPlace(c, l.start, { for: l.seconds, stops: false, stitch: without(c.stitch, 'start') });
+    const to = stack.lines[l.line], shifted = Math.abs(l.start - c.start) > 1e-6;
+    onPlace(c, l.start, { ...(to && to.key !== placeKey(c) ? { corner: to.place.corner, size: to.place.size, box: to.place.box } : {}), ...(shifted && c.stitch ? { stitch: undefined, for: Math.round(c.seconds * 10) / 10 } : {}) });
   }
   function key(e: KeyboardEvent, c: InsetClip) {
     if (readOnly) return;
@@ -170,9 +215,11 @@
       e.preventDefault();
       // No overlaps in a line here either: a trim stops at the next clip, a move into another clip does nothing.
       const others = inLine(lineOf(c), c);
-      if (e.shiftKey) return onTrim(c, Math.max(STEP, Math.min(trimRoom(others, c, end).max - c.start, snap(c.seconds + by))));
+      // On a stitched clip the keys let go as a drag does: a trim its end's stitch, a move both (keeping its length).
+      const len = Math.max(STEP, Math.min(trimRoom(others, c, end).max - c.start, snap(c.seconds + by)));
+      if (e.shiftKey) return c.stitch?.to ? onStitch(c, 'end', null, len) : onTrim(c, len);
       const to = Math.max(0, c.start + by);
-      if (fitIn(others, to, c.seconds, latest) === to) onPlace(c, to, {});
+      if (fitIn(others, to, c.seconds, latest) === to) onPlace(c, to, c.stitch ? { stitch: undefined, for: Math.round(c.seconds * 10) / 10 } : {});
     } else if (e.key === 'Delete' || e.key === 'Backspace') {
       e.preventDefault();
       onDrop(c);
@@ -186,7 +233,7 @@
   // held or files are dragged over it.
   let shown = $state(false), focused = $state(false), adding = $state(false), dropping = $state<{ start: number | null; line: number } | null>(null);
   const pickedHere = $derived(insets.some((c) => keyOf(c) === picked));
-  const isOpen = $derived(insets.length > 0 && (shown || pickedHere || focused || adding || !!held || !!lifting || !!dropping));
+  const isOpen = $derived(insets.length > 0 && (shown || pickedHere || focused || adding || !!held || !!lifting || !!dropping || !!picking));
   $effect(() => { open = isOpen; });
   function close() {
     shown = false;
@@ -196,6 +243,7 @@
     if (pickedHere) picked = '';
     pointing = '';
     dropping = null;
+    picking = null;
   }
   // Esc: a drag is called off first, then the stack closes (keys go through lib/keys, AR-6).
   $effect(() => {
@@ -286,7 +334,7 @@
 </script>
 
 <!-- svelte-ignore a11y_no_static_element_interactions -->
-<div class="stack" bind:this={box} class:open={isOpen} data-open={isOpen} onfocusin={focusIn} onfocusout={focusOut}
+<div class="stack" bind:this={box} class:open={isOpen} class:stitching={!!picking || (!!held && held.kind !== 'move' && moved(held))} data-open={isOpen} onfocusin={focusIn} onfocusout={focusOut}
   ondragenter={over} ondragover={over} ondragleave={out} ondrop={drop}>
   <div class="room" style:height="{isOpen ? room : 0}px" role="group" aria-label="Clips on top">
     {#if isOpen}
@@ -294,10 +342,12 @@
         {@const n = order.indexOf(l.key)}
         <!-- svelte-ignore a11y_no_static_element_interactions -->
         <div class="line" class:target={(held?.kind === 'move' && moved(held) && land?.line === i) || dropping?.line === i} class:full={(held?.kind === 'move' && land?.line === i && land.start === null) || (dropping?.line === i && dropping.start === null)}
-          class:lifted={lifting?.key === l.key && Math.abs(lifting.dy) >= 4} class:chosen={pickedLine === l.key} data-line={l.key} style:top="{room + topOfLine(l.key)}px"
+          class:lifted={lifting?.key === l.key && Math.abs(lifting.dy) >= 4} class:chosen={pickedLine === l.key} data-line={l.key} title={readOnly ? undefined : 'Drag the line up or down: higher lines show in front'} style:top="{room + topOfLine(l.key)}px"
           onpointerdown={(e) => liftLine(e, l.key, i)} onpointermove={carryLine} onpointerup={dropLine} onpointercancel={() => (lifting = null)}>
+          <!-- Its name, a tag held at the timeline's left edge in front of the clips (Kiva's pick B, 2026-12-17); a press
+               goes through it to the clip or line under it. -->
           <span class="place">
-            <span class="lname" title={readOnly ? undefined : 'Drag the line up or down: higher lines show in front'}>{l.words}{#if n === stack.lines.length - 1 && stack.lines.length > 1}<small> · front</small>{/if}</span>
+            <span class="lname">{l.words}{#if n === stack.lines.length - 1 && stack.lines.length > 1}<small> · front</small>{/if}</span>
           </span>
         </div>
       {/each}
@@ -305,7 +355,7 @@
     {/if}
     {#if insets.length}
       <StackHead lines={stack.lines} {chosen} empty={!!chosen && emptyLine(chosen.key)} hidden={!isOpen} {readOnly} bind:adding
-        onAddLine={addLine} onShift={shift} onDropEmpty={dropEmpty} {onAdd} {onReuse} onClose={close} />
+        onShift={shift} onDropEmpty={dropEmpty} {onAdd} {onReuse} onClose={close} />
     {/if}
   </div>
   <div class="pics" bind:this={pics}>
@@ -324,7 +374,7 @@
           onpointerdown={(e) => press(e, c, 'move')} onpointermove={drag} onpointerup={() => letGo(c)} onpointercancel={() => (held = null)} onkeydown={(e) => key(e, c)}
           {@attach acts(() => [
             { name: 'Show its row', run: () => onShow(c) },
-            !readOnly && !!c.for && { name: 'Back to its own length', run: () => onTrim(c, 0) },
+            !readOnly && !!c.for && !c.stitch?.to && { name: 'Back to its own length', run: () => onTrim(c, 0) },
             !readOnly && lineOf(c) < stack.lines.length - 1 && { name: 'Its line further in front', run: () => shift(placeKey(c), 1) },
             !readOnly && lineOf(c) > 0 && { name: 'Its line further back', run: () => shift(placeKey(c), -1) },
             '-' as const, ...(readOnly ? [] : [...swapActs(waysOf(c), (to) => onSwap(c, to)), '-' as const]),
@@ -332,13 +382,15 @@
           ])}>
           {#if !readOnly}
             <!-- svelte-ignore a11y_no_static_element_interactions -->
-            <span class="end left" title="Drag to trim the start" onpointerdown={(e) => press(e, c, 'left')} onpointermove={drag} onpointerup={() => letGo(c)} onpointercancel={() => (held = null)}></span>
+            <span class="end left" class:sewn={!!c.stitch?.from} class:picking={picking?.key === keyOf(c) && picking.side === 'start'} data-clip-end="{keyOf(c)} start"
+              title="Drag to trim the start; click it, then a word, a row’s edge or a clip’s end, to stitch it there" ondblclick={() => unstitch(c, 'start')} onpointerdown={(e) => press(e, c, 'left')} onpointermove={drag} onpointerup={() => letGo(c)} onpointercancel={() => (held = null)}></span>
           {/if}
           {#if small[c.path]}<img src={small[c.path]} alt="" />{:else}<span class="dot"></span>{/if}
           <span class="label"><span data-hide>{name}</span> <small>{secs(trimmed ? trimmed.seconds : c.seconds)}</small></span>
           {#if !readOnly}
             <!-- svelte-ignore a11y_no_static_element_interactions -->
-            <span class="end right" title="Drag to trim the end" onpointerdown={(e) => press(e, c, 'right')} onpointermove={drag} onpointerup={() => letGo(c)} onpointercancel={() => (held = null)}></span>
+            <span class="end right" class:sewn={!!c.stitch?.to} class:picking={picking?.key === keyOf(c) && picking.side === 'end'} data-clip-end="{keyOf(c)} end"
+              title="Drag to trim the end; click it, then a word, a row’s edge or a clip’s end, to stitch it there" ondblclick={() => unstitch(c, 'end')} onpointerdown={(e) => press(e, c, 'right')} onpointermove={drag} onpointerup={() => letGo(c)} onpointercancel={() => (held = null)}></span>
           {/if}
         </button>
       {/each}
@@ -349,6 +401,13 @@
         <span class="ghost" data-landing style:left="{pct(dropping.start)}%" style:width="{pct(STILL)}%" style:top="{lineTop(dropping.line) + 1}px">{secs(dropping.start)}</span>
       {/if}
       {#if land && land.at !== null && moved(held)}<span class="snapped" data-snapped style:left="{pct(land.at)}%" style:top="{lineTop(land.line) - 3}px"></span>{/if}
+      {#if isOpen}
+        {@const c = held && held.kind !== 'move' && moved(held) ? insets.find((x) => keyOf(x) === held!.key) : undefined}
+        {@const name = (k: string) => insets.find((x) => keyOf(x) === k)?.path.split('/').at(-1) ?? ''}
+        <StitchLayer {insets} spots={roomy(spots, pxPer)} lit={!!picking || !!c} {picked} {pct} {topOf} lane={LANE} {room} onSpot={pickSpot}
+          ring={c && land && !held!.spot ? { t: held!.kind === 'right' ? land.start! + land.seconds : land.start!, y: topOf(c) + 12, dy: held!.cy } : null}
+          hint={picking ? { name: name(picking.key), side: picking.side } : null} />
+      {/if}
     </div>
   </div>
 </div>
@@ -357,12 +416,14 @@
   .stack { position: relative; }
   /* The room for the open lines: a spacer that grows from nothing above the Pictures track. The drawer is anchored to
      the screen's foot, so it grows upward and the tiles hold still. */
-  .room { position: relative; overflow: hidden; }
+  /* clip, never hidden: hidden makes it a scroll box, and the line names and the header (sticky) would stick to it,
+     not to the tracks' scroll, so they scrolled away (Kiva, 2026-12-17). */
+  .room { position: relative; overflow: clip; }
   .line { position: absolute; left: 0; right: 0; height: 24px; display: flex; align-items: center; border-radius: var(--radius-m); background: var(--surface); }
   .line.target { background: var(--accent-tint); }
   .line.full { background: var(--danger-tint); }
-  .place { position: sticky; left: 0; display: inline-flex; align-items: center; gap: 1px; padding: 0 2px 0 8px; font-size: var(--text-xs); color: var(--muted); white-space: nowrap; }
-  .lname { padding: 3px 4px 3px 0; touch-action: none; user-select: none; }
+  .place { position: sticky; left: 0; z-index: 6; display: inline-flex; align-items: center; padding: 0 0 0 4px; font-size: var(--text-xs); color: var(--ink-2); font-weight: 600; white-space: nowrap; pointer-events: none; }
+  .lname { padding: 2px 6px; border-radius: var(--radius-s); background: var(--white); box-shadow: 0 0 0 1px var(--line), 0 1px 3px color-mix(in srgb, var(--ink) 12%, transparent); user-select: none; }
   .open .line { cursor: grab; }
   .lname small { color: var(--accent-dark); }
   .line { transition: top 0.18s ease; }
@@ -391,6 +452,11 @@
   .end.left { left: 0; }
   .end.right { right: 0; }
   .end::after { content: ''; position: absolute; left: 3px; top: 25%; bottom: 25%; width: 2px; border-radius: var(--radius-s); background: var(--accent-line); }
+  /* A stitched end is filled (SW-1b); one being picked is ringed; while an end is picked or dragged, the others are spots. */
+  .end.sewn { background: var(--stitch); }
+  .end.sewn::after { background: var(--on-dark); }
+  .end.picking { box-shadow: 0 0 0 2px var(--stitch); }
+  .stitching .end:not(.picking) { background: var(--stitch-tint); }
   .ghost { position: absolute; height: 24px; box-sizing: border-box; display: flex; align-items: center; justify-content: center; border: 2px dashed var(--accent); border-radius: var(--radius-m); background: color-mix(in srgb, var(--accent) 10%, transparent); color: var(--accent-dark); font-size: var(--text-xs); font-weight: 600; white-space: nowrap; overflow: hidden; pointer-events: none; }
   .snapped { position: absolute; height: 32px; width: 0; border-left: 2px dashed var(--accent); pointer-events: none; z-index: 2; }
   @media (prefers-reduced-motion: reduce) {

@@ -55,7 +55,7 @@ test('the preview shows the tracks, what the zip holds and how to open it; the s
   await expect(takes.locator('.line')).toHaveCount(3);
   await expect(preview.locator('.list > li')).toContainText(['card-row-3.png', 'card-row-5.png']);
   await expect(preview.getByText("Row 3's link (Chloroplast zoom animation) isn't in the zip")).toBeVisible();
-  await expect(preview.getByText('Resolve: unzip, then File › Import › Timeline…')).toHaveClass(/help/);
+  await expect(preview.getByText('Resolve: unzip, drag the media folder into the Media Pool')).toHaveClass(/help/);
 
   await page.getByLabel('Each picture on its own track').check();
   await expect(preview.locator('.name')).toHaveText(['Sections', 'Marks', 'V2', 'V1', 'A1']);
@@ -138,7 +138,7 @@ test('Save .zip gives the XML, the media (takes as WAV, .svg as PNG, cards, the 
   expect(download.suggestedFilename()).toBe('How Photosynthesis Works.zip');
   const zip = unzip(readFileSync(await download.path()));
   expect(Object.keys(zip).sort()).toEqual([
-    'How Photosynthesis Works.srt', 'How Photosynthesis Works.xml',
+    'How Photosynthesis Works.srt', 'How Photosynthesis Works.xml', 'How to open.txt',
     'media/card-row-3.png', 'media/card-row-5.png', 'media/glucose-model.png', 'media/leaf-closeup.jpg', 'media/leaf-push-in.mp4',
     'media/row-2-collage.png', 'media/take-1.wav', 'media/take-2.wav', 'media/take-3.wav', 'media/take-4.wav', 'media/take-5.wav',
   ]);
@@ -146,7 +146,8 @@ test('Save .zip gives the XML, the media (takes as WAV, .svg as PNG, cards, the 
   expect(xml).toContain('<xmeml version="5">');
   expect(xml).toContain('<name>How Photosynthesis Works</name>');
   expect(xml.match(/<clipitem /g)).toHaveLength(6 + 5); // V1: leaf, push-in, collage (held), card 3, glucose, card 5; A1: five takes
-  expect(xml).toContain('<value>300</value>'); // the 640 × 400 leaf scaled up to fit 1920 × 1080 (to 270% high, 300% wide: the smaller wins)
+  expect(xml).not.toContain('Basic Motion'); // the 640 × 400 leaf fills the frame as Resolve fits it: no scale of its own
+  expect(zip['How to open.txt'].toString('utf8')).toContain('File > Import > Subtitle..., pick "How Photosynthesis Works.srt"');
   expect(xml).toContain('<pathurl>media/take-1.wav</pathurl>');
   expect(xml).toContain('<marker><name>Row 3 · Inside the leaf</name>');
   expect(zip['media/take-1.wav'].subarray(0, 4).toString()).toBe('RIFF');

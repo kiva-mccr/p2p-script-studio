@@ -1,5 +1,5 @@
 import { expect, test, type Locator, type Page } from './base';
-import { readFile, setUp } from './folder';
+import { readFile, setUp, webm } from './folder';
 
 // AS-22: the inset track (Kiva, 2026-12-14, option A): clips in a small box over the picture, timed across rows.
 const svg = (fill: string) => `<svg xmlns="http://www.w3.org/2000/svg" width="160" height="90"><rect width="160" height="90" fill="${fill}"/></svg>`;
@@ -23,6 +23,9 @@ Files:
 - assets/sea.svg
 `;
 const files = { 'Inset/script.md': text, 'Inset/assets/sun.svg': svg('#b5651d'), 'Inset/assets/face.svg': svg('#2a5bd7'), 'Inset/assets/sea.svg': svg('#1e6b45') };
+// A whole clip stays before the script's end when dragged (Kiva 2026-12-17 18:14Z): row 2 is shorter than 4 s, so the
+// tests that move a clip into it use a 2 s one.
+const short = { ...files, 'Inset/script.md': text.replace('from 1 s for 4 s', 'from 1 s for 2 s') };
 
 test.beforeEach(({ page }) => page.addInitScript(() => localStorage.getItem('timeline-open') ?? localStorage.setItem('timeline-open', '1')));
 
@@ -69,7 +72,7 @@ test('an inset clip shows on its track and over the preview; the panel moves it 
 });
 
 test('dragging an inset clip past its row moves it, its file line with it; Delete takes it off (AS-22)', async ({ page }) => {
-  await setUp(page, '#/Inset', files);
+  await setUp(page, '#/Inset', short);
   const t = timeline(page);
   const clip = t.getByRole('button', { name: /^Inset face\.svg/ });
   await opened(page, clip);
@@ -79,7 +82,7 @@ test('dragging an inset clip past its row moves it, its file line with it; Delet
   await page.mouse.down();
   await page.mouse.move(at.x + 10 + row1.width, at.y + at.height / 2, { steps: 6 });
   await page.mouse.up();
-  await script(page).toMatch(/## 2 [\s\S]*- assets\/face\.svg \(timeline\)[\s\S]*Timeline: place on top left small: assets\/face\.svg from [\d.]+ s for 4 s/);
+  await script(page).toMatch(/## 2 [\s\S]*- assets\/face\.svg \(timeline\)[\s\S]*Timeline: place on top left small: assets\/face\.svg from [\d.]+ s for 2 s/);
   expect(await readFile(page, 'Inset/script.md')).not.toMatch(/## 1 [\s\S]*face\.svg[\s\S]*## 2/);
   // It stays picked in its new row.
   const moved = t.getByRole('button', { name: /^Inset face\.svg/ });
@@ -108,7 +111,7 @@ test('the playing preview shows the inset in its corner (AS-22)', async ({ page 
 });
 
 test('an inset dragged far past the end stays on the track, near the end (AS-22)', async ({ page }) => {
-  await setUp(page, '#/Inset', files);
+  await setUp(page, '#/Inset', short);
   const t = timeline(page);
   const clip = t.getByRole('button', { name: /^Inset face\.svg/ });
   await opened(page, clip);
@@ -159,7 +162,7 @@ test("a row's picture line Add chooses a file or reuses one from another script 
 });
 
 test('an inset snaps to a row start; its panel sets a delay, the wait for a run-on, and opens Edit (Kiva, 2026-12-14)', async ({ page }) => {
-  await setUp(page, '#/Inset', files);
+  await setUp(page, '#/Inset', short);
   const t = timeline(page);
   const clip = t.getByRole('button', { name: /^Inset face\.svg/ });
   await opened(page, clip);
@@ -171,14 +174,14 @@ test('an inset snaps to a row start; its panel sets a delay, the wait for a run-
   await page.mouse.move(row2.x - 5 + 10, at.y + at.height / 2, { steps: 6 });
   await expect(t.locator('[data-snapped]')).toBeVisible();
   await page.mouse.up();
-  await script(page).toMatch(/## 2 [\s\S]*Timeline: place on top left small: assets\/face\.svg for 4 s/);
+  await script(page).toMatch(/## 2 [\s\S]*Timeline: place on top left small: assets\/face\.svg for 2 s/);
   // The panel: a delay typed, then the tick box off (`over run-on`).
   const delay = t.getByRole('spinbutton', { name: 'Delay in seconds' });
   await delay.fill('2');
   await delay.press('Enter');
-  await script(page).toContain('place on top left small: assets/face.svg from 2 s for 4 s');
+  await script(page).toContain('place on top left small: assets/face.svg from 2 s for 2 s');
   await t.getByRole('checkbox', { name: /a clip running on ends/ }).uncheck();
-  await script(page).toContain('place on top left small: assets/face.svg from 2 s for 4 s over run-on');
+  await script(page).toContain('place on top left small: assets/face.svg from 2 s for 2 s over run-on');
   await t.getByRole('button', { name: 'Edit…' }).click();
   await expect(page.getByRole('dialog')).toBeVisible();
   await page.keyboard.press('Escape');
@@ -618,16 +621,18 @@ test('a line picked up by its name and dragged to the top goes in front, its cli
   await script(page).toContain('layers: [at 40% 50% size 30%, bottom left small, top left small]');
 });
 
-test('a new line placed by hand goes on top; its box is dragged on the preview, and an empty line can go (AS-29b)', async ({ page }) => {
-  await setUp(page, '#/Inset', manyFiles);
+// "+ Line placed by hand" went (Kiva, 2026-12-17): an empty line comes from the script's layers.
+test('no "+ Line placed by hand"; an empty line placed by hand has its box dragged on the preview, and can go (AS-29b)', async ({ page }) => {
+  await setUp(page, '#/Inset', { ...manyFiles, 'Inset/script.md': `---\nlayers: [at 35% 35% size 30%, top left small, at 40% 50% size 30%, bottom left small]\n---\n\n${many}` });
   const t = timeline(page);
   const face = await box(strip(page, 'face'));
   const ruler = await box(t.locator('.ruler'));
   await page.mouse.click(face.x + 6, ruler.y + ruler.height / 2); // the playhead in: the preview shows
   await opened(page, strip(page, 'face'));
-  await t.getByRole('button', { name: 'Line placed by hand' }).click();
-  await script(page).toContain('layers: [at 35% 35% size 30%, top left small, at 40% 50% size 30%, bottom left small]');
-  // Picked, its place is outlined on the preview, dashed (nothing on show there), and dragged to a new spot.
+  await expect(t.getByRole('button', { name: /Line placed by hand/ })).toHaveCount(0);
+  const fresh = await box(t.locator('[data-line="at 35% 35% size 30%"]'));
+  await page.mouse.click(fresh.x + fresh.width - 20, fresh.y + fresh.height / 2);
+  // Chosen (a click where it holds no clip), its place is outlined on the preview, dashed (nothing on show there), and dragged to a new spot.
   const outline = page.locator('.screen [data-outline="away"]');
   await expect(outline).toBeVisible();
   await page.locator('.screen:has([data-outline])').scrollIntoViewIfNeeded();
@@ -659,4 +664,112 @@ test('a new line placed by hand goes on top; its box is dragged on the preview, 
   await page.mouse.click(empty.x + empty.width - 20, empty.y + empty.height / 2);
   await t.getByRole('button', { name: 'Take off the empty line Placed by hand' }).click();
   await script(page).toContain('layers: [top left small, at 50% 50% size 30%, bottom left small]');
+});
+
+// Plays the two clips (a then b in one corner) on a computer four times slower and gives each frame from a's start to
+// b's end: the clip whose picture shows in the corner (a box not made ready ahead), "!" when it has no frame, and how
+// far in it is.
+type Studio = { open(files: Record<string, string>, name: string): Promise<void> };
+const twoClips = async (page: Page) => [await webm(page, 3000, false, 160, 90), await webm(page, 3000, true, 160, 90)];
+async function cornerFrames(page: Page, studio: Studio, [a, b]: string[]) {
+  const cut = text.replace('- assets/face.svg (timeline)', '- assets/a.webm (timeline)\n- assets/b.webm (timeline)')
+    .replace('inset assets/face.svg from 1 s for 4 s top left small', 'inset assets/a.webm from 0.5 s for 2 s top left small, inset assets/b.webm from 2.5 s for 2 s top left small');
+  await studio.open({ ...files, 'Inset/script.md': cut, 'Inset/assets/a.webm': a, 'Inset/assets/b.webm': b }, 'Inset');
+  await expect(page.getByRole('button', { name: 'Play the script' })).toBeVisible({ timeout: 15000 });
+  const cdp = await page.context().newCDPSession(page);
+  await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 });
+  await page.evaluate(() => {
+    const w = window as unknown as { frames: string[]; watched: boolean; watch(): void };
+    [w.frames, w.watched] = [[], false];
+    w.watch = () => {
+      const t0 = performance.now();
+      const tick = () => {
+        const shown = [...document.querySelectorAll<HTMLElement>('.screen .inset[data-inset]')].filter((d) => getComputedStyle(d).opacity !== '0');
+        const top = shown.at(-1), v = top?.querySelector('video');
+        w.frames.push(top && v ? `${top.dataset.inset!.slice(7, 8)}${v.readyState >= 2 ? '' : '!'}${v.currentTime.toFixed(2)}` : '-');
+        if (performance.now() - t0 < 5500) requestAnimationFrame(tick);
+        else w.watched = true;
+      };
+      requestAnimationFrame(tick);
+    };
+  });
+  await page.getByRole('button', { name: 'Play the script' }).click();
+  await page.evaluate(() => (window as unknown as { watch(): void }).watch());
+  await expect.poll(() => page.evaluate(() => (window as unknown as { watched: boolean }).watched), { timeout: 20000, intervals: [500] }).toBe(true);
+  await cdp.send('Emulation.setCPUThrottlingRate', { rate: 1 });
+  const frames = await page.evaluate(() => (window as unknown as { frames: string[] }).frames);
+  const from = frames.findIndex((f) => f.startsWith('a')), to = frames.findLastIndex((f) => f.startsWith('b'));
+  expect(from).toBeGreaterThanOrEqual(0);
+  expect(to).toBeGreaterThan(from);
+  return frames.slice(from, to + 1);
+}
+
+// Inset cuts (Kiva, 2026-12-17: "the insets don't cut smoothly"): a clip on top got its player only at its cut, so its
+// box stood black 80 to 370 ms, then the clip ran late and jumped. On every frame from the first clip's start to the
+// second's end, the corner shows a video with a frame, and the second shows from its first frame on time.
+test('a clip on top cuts to the next in its place on its frame, never a black box (KP-66)', async ({ page, studio }) => {
+  const span = await cornerFrames(page, studio, await twoClips(page));
+  expect(span.filter((f) => f === '-' || f.includes('!'))).toEqual([]); // never an empty or black corner
+  const first = span.find((f) => f.startsWith('b'))!;
+  expect(Number(first.slice(1))).toBeLessThan(0.15); // the second clip starts at its start, not late
+});
+
+// KP-66: a clip whose file comes late (b's given to its player 3 s after asked) has no frame at its cut: the clip
+// before it stands in its place, on a frame, until b has one or for 0.6 s at most, never black at the cut.
+test('a clip on top with no frame yet at its cut leaves the one before it standing (KP-66)', async ({ page, studio }) => {
+  const clips = await twoClips(page);
+  await page.addInitScript((size) => {
+    const make = URL.createObjectURL, late = new Set<string>();
+    URL.createObjectURL = (o: Blob | MediaSource) => {
+      const url = make(o);
+      if (o instanceof Blob && o.size === size) late.add(url); // b's file, by its size
+      return url;
+    };
+    const set = (el: HTMLMediaElement, v: string, put: (v: string) => void) => (late.has(v) ? setTimeout(() => put(v), 3000) : put(v));
+    const src = Object.getOwnPropertyDescriptor(HTMLMediaElement.prototype, 'src')!;
+    Object.defineProperty(HTMLMediaElement.prototype, 'src', { ...src, set(this: HTMLMediaElement, v: string) { set(this, v, (x) => src.set!.call(this, x)); } });
+    const setAttribute = Element.prototype.setAttribute;
+    Element.prototype.setAttribute = function (this: Element, name: string, v: string) {
+      if (this instanceof HTMLMediaElement && name === 'src') return set(this, v, (x) => setAttribute.call(this, name, x));
+      setAttribute.call(this, name, v);
+    };
+  }, Buffer.from(clips[1].slice(7), 'base64').length);
+  const span = await cornerFrames(page, studio, clips);
+  const cut = span.findIndex((f) => f.startsWith('a') && Number(f.slice(1)) > 1.9);
+  expect(cut).toBeGreaterThanOrEqual(0);
+  // Right after a's turn ends, a few frames on: still a, on a frame (held), not an empty or black corner.
+  expect(span.slice(cut, cut + 8).filter((f) => !/^a\d/.test(f))).toEqual([]);
+});
+
+// Kiva 2026-12-17 ("these should stay locked to the left of the timeline … you may need to reference"), pick B: each
+// line's name is a tag held at the timeline's left edge as it scrolls, in front of the clips; a press on it reaches
+// the clip under it. The header's Add and Close stay in view too.
+test('the open lines keep their names at the left edge as the timeline scrolls, and a press on a name reaches its clip', async ({ page }) => {
+  const long = many + Array.from({ length: 8 }, (_, i) => `## ${i + 3} <!-- id: r${i + 3} -->\nDialogue:\n${'Words to read for a while. '.repeat(4)}\n\nFiles:\n- assets/sea.svg\n`).join('\n');
+  await setUp(page, '#/Inset', { ...manyFiles, 'Inset/script.md': long });
+  const t = timeline(page);
+  for (let i = 0; i < 3; i++) await t.getByRole('button', { name: 'Zoom in' }).click();
+  await opened(page, strip(page, 'face'));
+  const names = t.locator('[data-line] .place');
+  await expect(names).toHaveCount(3);
+  // Scrolled so face (top left) starts under its line's name: a press on the name picks face.
+  const sc = t.locator('.scroll').first();
+  const start = await box(sc), was = await box(strip(page, 'face'));
+  await sc.evaluate((el, by) => (el.scrollLeft += by), was.x - start.x - 20);
+  const tag = await box(t.locator('[data-line="top left small"] .place'));
+  await expect.poll(async () => (await box(strip(page, 'face'))).x).toBeLessThan(tag.x + tag.width / 2);
+  await page.mouse.click(tag.x + tag.width / 2, tag.y + tag.height / 2);
+  await expect(strip(page, 'face')).toHaveAttribute('aria-pressed', 'true');
+  // Scrolled far along, every name is still at the left edge, and so are the header's Close.
+  await sc.evaluate((el) => (el.scrollLeft = el.scrollWidth - el.clientWidth));
+  const view = await box(sc);
+  await expect.poll(async () => (await sc.evaluate((el) => el.scrollLeft)) > 200).toBe(true);
+  for (const n of await names.all()) {
+    const b = await box(n);
+    expect(b.x).toBeGreaterThanOrEqual(view.x - 1);
+    expect(b.x).toBeLessThan(view.x + 12);
+    await expect(n).toBeVisible();
+  }
+  const close = await box(t.getByRole('button', { name: 'Close the clips on top' }));
+  expect(close.x + close.width).toBeLessThanOrEqual(view.x + view.width + 1);
 });

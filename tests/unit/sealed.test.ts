@@ -58,5 +58,8 @@ describe('the sealed file', () => {
   it('keeps a script or stylesheet from closing its tag early', () => {
     expect(embeddable('a</SCRIPT>b<!--c', 'script')).toBe('a<\\/SCRIPT>b<\\!--c');
     expect(embeddable('a</style>', 'style')).toBe('a<\\/style>');
+    // Vite 8.4's minifier writes a raw NUL inside template strings; the HTML parser would make it U+FFFD and break the hash
+    expect(embeddable('`a\0b`', 'script')).toBe('`a\\x00b`');
+    expect(new Function(`return ${embeddable('`a\0${1}\0`', 'script')}`)()).toBe('a\x001\x00');
   });
 });
