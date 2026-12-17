@@ -185,7 +185,9 @@ Status: a first working version. What it does today:
   in it. From the newest save, Split Off starts a new named pass (say "Pass 2"): the last pass stays as it was, one
   click on its name away. A branch keeps its own text, so two people can work in different branches at once without touching each
   other's; the script's own file stays the working line. The top bar names the branch you are in, and a click on
-  another line's name on the timeline takes you into that one. Comments and flags stay in the branch they were made in, and come along when a join takes their row; takes and
+  another line's name on the timeline takes you into that one. Comments and flags stay in the branch they were made in, and come along when a join takes their row
+  or when you Split Off a new branch (open ones only, marked "from …"); when a join closes a branch, its other open
+  comments wait folded under Open in the branch joined into ("From closed Shorter cut · 1"), not counted; takes and
   files are shared by all branches.
   To rename an open branch, hover its name on the timeline and click the pencil: Enter keeps the new name, Esc puts
   the old one back, and Undo is offered.

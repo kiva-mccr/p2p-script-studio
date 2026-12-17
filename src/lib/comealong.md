@@ -5,7 +5,7 @@ made in, and comes along, marked "from …", when a join takes its row into anot
 which comments come along; `comeAlong` writes a `follow` note for each after a join and hands back the join's Undo
 for them (an `unfollow` each). Which notes a branch shows is `notesIn` (lib/comments.ts).
 
-- **Used by:** `screens/Editor.svelte` (`joinHere`). **Tests:** `tests/unit/comealong.test.ts`,
+- **Used by:** `screens/Editor.svelte` (`joinHere`, `splitFrom`). **Tests:** `tests/unit/comealong.test.ts`,
   `tests/e2e/branchreview.spec.ts`.
 
 ## Rules and pitfalls
@@ -22,5 +22,14 @@ for them (an `unfollow` each). Which notes a branch shows is `notesIn` (lib/comm
 - It reads all of History and the notes once per join, never while typing.
 - The follow notes are written after the join's version: a join that fails writes none. If writing them fails the
   join stands and nothing comes along (the comment is still in its own branch).
+- #780, a join that closes branches (`closed`): each closed branch's open comments and suggestions that didn't come
+  along with a taken cell come along set aside (`asideFollowers`, a `follow` with `aside`), folded under Open in the
+  branch joined into (Kiva: "out of the way but not completely forgotten"). Flags of a closed branch don't. The
+  join's Undo takes them back with the rest.
+- #780, Split Off (`carryOnSplit`, `splitFollowers`): every open comment and suggestion the line split from shows
+  (on hold too) comes into the new branch, from that line's name, and every flagged row; resolved ones stay behind.
+  One set aside there stays aside, still from its closed branch. It is one comment: resolved in either branch, it is
+  resolved in both. Written after the split: if writing fails the branch stands, with none. Deleting the new branch
+  (HI-9) leaves the follows: into a deleted branch they show nowhere, and its Undo brings them back with it.
 - An Undo's `unfollow` is stamped at least a millisecond after its `follow`: in the same millisecond the two came
   in the order of their random ids (a test caught it).

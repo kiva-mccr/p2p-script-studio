@@ -3429,3 +3429,7 @@ mutation testing (Stryker: too slow for every pull request), ESLint for import r
   "Looking at r1 · you are in Working line", Return became Back to where I am; an official version's "from …" that
   ran into a branch's name shows on hover. Top bar: your branch first, the working line named once there are
   branches, your own state, and "r1 is in review in Shorter cut" as a link into that branch.
+- [x] **HI-11** Comments carried on Split Off and a closing join (issue #780, the rest; Kiva's picks and Go
+  2026-12-16 23:43Z): Split Off brings the open comments, suggestions and flags of the line it split from, marked
+  "from …" (resolved ones stay behind); a join that closes a branch folds its other open comments under Open in the
+  branch joined into ("From closed Shorter cut · 1"), not counted, still answerable and resolvable.

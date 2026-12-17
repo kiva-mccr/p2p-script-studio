@@ -24,6 +24,8 @@ the script is a draft again: the sender's, then the other reviewers' (#248), for
   Deciding the same one again restarts its timer; the timers are cleared when the tab unmounts. Tests drive the
   wait with `page.clock`: wait for "On hold." (the note written) before running it, since the wait starts only then.
 - On hold (RV-19): a folded "On hold · n" between the open cards and Resolved; `ends` comes from the Editor.
+- #780: a closed branch's open comments set aside here fold under On hold (`SetAside.svelte`), left out of the open
+  cards and of the keys that step through them (`isOpen`).
 - "Use in script" (RV-12) is on open cards whose row still exists; the Editor copies the file (`onUse`).
 - Alt+N / Alt+P (AP-44, `stepComment`): a window key, so it works while typing in Write; it picks the next open card
   as a click would (`onShow` takes Write to its row) and scrolls the card into view. Only while this tab is shown.

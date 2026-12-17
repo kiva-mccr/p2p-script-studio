@@ -47,6 +47,9 @@ export type Note = {
   branch?: string;
   // On a `follow`: the name of the branch the comment came from. On a comment: worked out by notesIn(), never written.
   from?: string;
+  // On a `follow`: it came along out of the way, from a branch a join closed (#780): folded under Open, not counted.
+  // On a comment: worked out by notesIn(), never written.
+  aside?: boolean;
   files?: Attachment[]; // a comment's or reply's files; on an edit, the whole new list
   // On a comment (CM-3): its cell as it read (plain) when the comment was made, so a hand Resolve can keep how it changed.
   line?: string;
@@ -72,7 +75,10 @@ export type Thread = {
   done?: string; // when it was resolved, accepted or rejected (Resolved is sorted by it, newest first, RV-25)
   twins?: string[]; // the same comment written again (CM-9, #778): their ids, shown as this one card
   after?: string; // its row was deleted: the row that was before it ('' for the first), kept after a reopen (RV-24)
+  aside?: string; // came along from a branch a join closed (#780): that branch's name; folded under Open, not counted
 };
+/** Open and counted: not resolved, not on hold (RV-19), not set aside from a closed branch (#780). */
+export const isOpen = (t: Thread) => !t.resolved && !t.held && !t.aside;
 export type Flag = { row: string; text: string; who: string; when: string };
 
 // Every note, oldest first. Files that can't be read (half-synced) are skipped.
@@ -179,7 +185,7 @@ export function threads(notes: Note[], withDeleted = false, ends: string[] = [])
   const seen = new Set<string>(); // one card per id, even if a drive shows a note's file twice (CM-9)
   const list: Thread[] = notes
     .filter((n) => (n.kind === 'comment' || n.kind === 'suggestion') && !seen.has(n.id) && !!seen.add(n.id))
-    .map((comment) => ({ comment: { ...comment }, replies: [], resolved: false }));
+    .map((comment) => ({ comment: { ...comment }, replies: [], resolved: false, ...(comment.aside ? { aside: comment.from ?? 'a closed branch' } : {}) }));
   const byId = new Map(list.map((t) => [t.comment.id, t]));
   // CM-9: when each last changed state, was first resolved or decided, and was last deleted.
   const moved = new Map(list.map((t) => [t.comment.id, t.comment.when]));
@@ -291,10 +297,14 @@ export function notesIn(notes: Note[], branch: string): Note[] {
   // A `follow` into script.md is about a named branch's note, so a list that names none holds no follow either.
   if (!branch && !notes.some((n) => n.branch)) return notes;
   const came = new Map<string, string>();
+  const aside = new Set<string>(); // came along out of the way, from a branch a join closed (#780)
   for (const n of byTime(notes)) {
     if (!n.about || (n.branch ?? '') !== branch) continue;
-    if (n.kind === 'follow') came.set(n.about, n.from ?? '');
-    else if (n.kind === 'unfollow') came.delete(n.about);
+    if (n.kind === 'follow') {
+      came.set(n.about, n.from ?? '');
+      if (n.aside) aside.add(n.about);
+      else aside.delete(n.about);
+    } else if (n.kind === 'unfollow') came.delete(n.about);
   }
   // Other branches' comments, and through them their replies and the rest. Found first: a reply written in the same
   // second as its comment can come before it in the list (names keep seconds).
@@ -304,7 +314,7 @@ export function notesIn(notes: Note[], branch: string): Note[] {
   const away = new Set(notes.filter(elsewhere).map((n) => n.id));
   return notes.flatMap((n) => {
     if (n.kind === 'follow' || n.kind === 'unfollow' || away.has(top(n) || flag(n) ? n.id : (n.about ?? ''))) return [];
-    return top(n) && came.has(n.id) && (n.branch ?? '') !== branch ? [{ ...n, from: came.get(n.id) || 'another branch' }] : [n];
+    return top(n) && came.has(n.id) && (n.branch ?? '') !== branch ? [{ ...n, from: came.get(n.id) || 'another branch', ...(aside.has(n.id) ? { aside: true } : {}) }] : [n];
   });
 }
 
