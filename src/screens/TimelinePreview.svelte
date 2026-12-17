@@ -185,8 +185,13 @@
   .tag { position: absolute; left: 8px; top: 8px; pointer-events: none; padding: 2px 6px; border-radius: var(--radius-s); background: var(--black-a60); color: var(--white); font-size: var(--text-xs); }
   /* SB-23: the caption, in the picture's lower part; at most three lines. Before the word being said is white, it is
      yellow, after it grey; with no heard times every word is white (all "said"). */
-  .cap { position: absolute; left: 50%; bottom: 6%; transform: translateX(-50%); width: max-content; max-width: 88%; box-sizing: border-box; margin: 0; padding: 4px 10px; border-radius: var(--radius-m); background: var(--black-a72); color: var(--faint); font-size: clamp(11px, 4cqw, 22px); line-height: 1.35; text-align: center; display: -webkit-box; -webkit-line-clamp: 3; line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; pointer-events: none; }
+  .cap { position: absolute; left: 50%; bottom: 6%; transform: translateX(-50%); width: max-content; max-width: 88%; box-sizing: border-box; margin: 0; padding: 4px 10px; border-radius: var(--radius-m); background: var(--black-a72); color: var(--faint); font-size: clamp(10px, 2.6cqw, 28px); line-height: 1.35; transition: opacity 0.15s; text-align: center; display: -webkit-box; -webkit-line-clamp: 3; line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; pointer-events: none; }
   .cap .said { color: var(--white); }
+  /* PB-28 (issue #848, Kiva 2026-12-17: "What about just when hovering over the preview?"): the words step aside while
+     the pointer is over the picture, so a clip or place can be seen and arranged; they come back when it leaves. Their
+     size follows the preview's width (2.6 % of it, 10 to 28 px), smaller than the 4 % they were. */
+  .screen:hover .cap { opacity: 0; }
+  @media (prefers-reduced-motion: reduce) { .cap { transition: none; } }
   /* SB-26: the on-screen text as a title at the top (under the row's tag), dark on light, so it reads as the video's own words. */
   .cap.os { top: 30px; bottom: auto; max-width: 80%; background: var(--white-a92); color: var(--ink); font-weight: 600; -webkit-line-clamp: 2; line-clamp: 2; padding-bottom: 0; border-bottom: 4px solid transparent; }
   /* EQ-2: its foot is a border, not padding, so what is cut is cut at the words: a tall equation on a third line

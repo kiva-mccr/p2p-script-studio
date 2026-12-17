@@ -719,9 +719,6 @@ KP-47 to KP-51 in Known problems.
 
 - [ ] **AS-36** Drag a whole place or sequence box in a row's picture line to reorder the places, not only the clips
   inside them (issue #849). Waits on the user's pick of what the order means (see the Go card).
-- [ ] **PB-28** The big preview's words while arranging clips (issue #848): the On screen title and the dialogue
-  caption hide while the place boxes are out to arrange, and their size follows the preview's width, smaller than
-  today, with a floor and a ceiling.
 - [ ] **UX-19** The app's own right-click menu everywhere it has one, never the browser's (issue #847); text boxes
   keep the browser's (spelling, paste).
 

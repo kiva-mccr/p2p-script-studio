@@ -51,3 +51,6 @@ that can be grabbed are `PreviewBoxes.svelte` (`grabs`, `grabbed`, `onGrab`, `on
 - AS-25: one box for each inset on show (`insets`, bottom to top), keyed by its clip; a box set by hand is placed by `insetBox`'s third argument.
 - The outline's class is `ring`: app.css has a global `.outline` (a button's look, white, 44 px high) that filled it white over the clip (found in step 7).
 - The tag is `pointer-events: none`: it sat over a box in the top left corner, so a press there missed the box.
+- PB-28 (issue #848, Kiva 2026-12-17): the words over the picture (`.cap`, the On screen title and the dialogue) fade
+  out while the pointer is over `.screen` (CSS `:hover`, playing or paused) and back when it leaves; their size is
+  `clamp(10px, 2.6cqw, 28px)` of the preview's width (was 4 %, 11 to 22 px: too big in the big preview).
