@@ -106,12 +106,12 @@ test('For me with nothing waiting says so, with a way back to all', async ({ pag
 });
 
 // Two replies to Sam on Ep 03 (CM-5).
-const withReplies = (page: Page) => {
+const withReplies = (page: Page, status = 'draft') => {
   const row = (n: number) => example.match(new RegExp(`## ${n} <!-- id: (\\w+) -->`))![1];
   const say = (id: string, who: string, kind: string, when: string, text: string, at: string, about?: string) =>
     json({ id, who, kind, when, text, row: at, field: 'on_screen', quote: '', ...(about ? { about } : {}) });
   return setUp(page, '', {
-    'Ep 03/script.md': example.replace('status: in review', 'status: draft'),
+    'Ep 03/script.md': example.replace('status: in review', `status: ${status}`),
     'Ep 03/.studio/comments/20261109T141000Z_c.json': say('c1', 'Sam', 'comment', '2026-11-09T14:10:00.000Z', 'Real leaf?', row(1)),
     'Ep 03/.studio/comments/20261109T142000Z_d.json': say('d1', 'Ana', 'reply', '2026-11-09T14:20:00.000Z', 'I can film one on Friday.', row(1), 'c1'),
     'Ep 03/.studio/comments/20261109T143000Z_e.json': say('c2', 'Sam', 'comment', '2026-11-09T14:30:00.000Z', 'Too fast?', row(3)),
@@ -134,6 +134,15 @@ test('For me lists replies to you, newest first; one opens its script at the com
   await page.getByRole('link', { name: 'Back to Video Scripts' }).click();
   await expect(replies).toHaveCount(1);
   await expect(replies.first()).toContainText('Leo replied');
+});
+
+test('replies on an archived script stay off the list, with the script (code audit 2026-12-17, KP-68)', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('list-replies', 'tab'));
+  await withReplies(page, 'archived');
+  const show = page.getByRole('group', { name: 'Show' });
+  await expect(show.getByRole('button', { name: 'Replies', exact: true })).toBeVisible(); // no count beside it
+  await show.getByRole('button', { name: 'Replies', exact: true }).click();
+  await expect(page.getByRole('region', { name: 'Replies to you' }).getByRole('link')).toHaveCount(0);
 });
 
 test('the replies ask once where they show; Own tab moves them to a Replies tab, Off hides them (CM-5)', async ({ page }) => {

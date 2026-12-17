@@ -69,6 +69,8 @@ test('the list leaves archived scripts out of All and For me; the little archive
   await expect(row(/^How Photosynthesis Works/)).toHaveCount(0);
   await page.getByRole('button', { name: /^For me/ }).click();
   await expect(row(/^How Photosynthesis Works/)).toHaveCount(0);
+  // "Show all" counts the scripts All lists, not the archived one (code audit 2026-12-17, KP-68).
+  await expect(page.getByRole('button', { name: 'Show all 1', exact: true })).toBeVisible();
 });
 
 test('no archived scripts, no icon', async ({ page }) => {

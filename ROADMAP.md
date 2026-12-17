@@ -616,6 +616,17 @@ fixed in the audit's PR):
 - [ ] **KP-65** (low) Closing the storyboard while a frame's picture is still being made keeps that picture in memory
   (Storyboard.svelte ~36-40, the blob URL is made after the check). Fix: check again after the wait and free it.
 
+Found by a code audit (2026-12-17 evening, PRs 861 to 878 read against their notes; nothing here was run in a browser.
+KP-68's four slips were fixed in the audit's PR):
+
+- [ ] **KP-69** (low) Closing Export › Print while its video, TIFF or PDF stills are still being made (EX-31, one at a
+  time, Print.svelte ~66-93) keeps the stills made after closing in memory and still calls onReady. Same as KP-65.
+  Fix: a `gone` flag set by the cleanup, checked after each wait.
+- [ ] **KP-70** (low, edge case) With one file used twice as a clip on top, the stitch loop check (lib/stitchspots.ts
+  ~58, `topsOf`) can look at a different use of the file than the timing does (it gets the clips sorted by start, the
+  timing takes them in line order), so a looping stitch may be written or a good one refused. Fix: build `topsOf` in
+  line order, as `insetsOf` does.
+
 ### Improvement ideas (overnight survey, 2026-12-12; the user: "check for any opportunities to better the UX/UI, functionality, speed"; unranked, nothing built)
 
 Read in the code only, nothing run in a browser. Already rejected ideas (AP-44's Duplicate row, keys to switch screens)

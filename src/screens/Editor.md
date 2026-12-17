@@ -174,3 +174,6 @@ bottom (`Toasts.svelte`).
 - Write and Review take turns (RF-1, lib/turns.md): `closed` (the tab the status closes) and the effect that keeps
   you off it; `quick` (RF-1b) opens Write during review until Done, another tab or a status change; `sentAt` (this
   round's send) lets Review tag rows changed since.
+- The lock (`locked`, `archived`, `held`) comes from the line's own status (`file.script`), never from the older save
+  the History ring is on: read from `script` it let Restore overwrite a published or archived script (KP-68).
+  `deleteVersion` checks `held` itself, since History's Delete shows while an older save is looked at.
