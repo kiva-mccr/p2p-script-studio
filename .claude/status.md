@@ -5,9 +5,7 @@ step is ticked in ROADMAP.md (search by its ID), not listed here. Rewritten shor
 history is in git (`git log -- .claude/status.md`).
 
 ## Now
-- HI-10 is done (#780, the rest, Kiva's go 2026-12-16 23:43Z): "You are here" in History, Back to where I am, and the
-  top bar's own branch first with the other branch's review as a link. HI-11 (comments carried on Split Off and a
-  closing join) is next, spec /mnt/project-files/history-here/handoff.md.
+- AU-16 is done (the user's go 2026-12-16 23:58Z): a mute button on the timeline preview's bar, kept in this browser.
 - CM-3 and CM-10 are done (the user's go 2026-12-16 23:41Z): a hand Resolve keeps how the comment's line changed;
   a new comment on words an earlier change put in warns, with the earlier wordings (#787).
 - BD-1 is done (Kiva's go 2026-12-16 23:43Z): Export / Share > Storyboard… prints one frame per cut in reading order,
@@ -90,6 +88,9 @@ history is in git (`git log -- .claude/status.md`).
   `npm run imports`), LK-2 (size ceilings: sizes.test.ts, `npm run size`), LK-3 (a test floor: `npm run floor`) and
   LK-4 (eight more locked pictures: lockedlooks.spec.ts) are done.
 - AS-12b is done (the collage line's join button is one chain, open or closed, held square; the user's pick, 2026-12-14).
+- HI-10 is done (#780, the rest, Kiva's go 2026-12-16 23:43Z): "You are here" in History, Back to where I am, and the
+  top bar's own branch first with the other branch's review as a link. HI-11 (comments carried on Split Off and a
+  closing join) is next, spec /mnt/project-files/history-here/handoff.md.
 
 ## Next
 - Simpler code: SM-1, SM-2 and SM-4 are done, SM-5 was looked at and left; SM-3 and SM-6 wait to be ranked.
