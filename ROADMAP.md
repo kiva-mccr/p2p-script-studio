@@ -50,6 +50,10 @@ and suggestions, keeps every version, and exports them for production.
   Risk: it can't be measured here (the models don't run in Claude's container), so every change needs Kiva's voice
   and computer, or it becomes guesswork.
 
+- [ ] **EX-32** A Word file's first page as it looks (Kiva, 2026-12-17: "render them as they would be shown"), in the
+  printed sheet and the app's previews. Library: docx-preview (Apache-2.0); it writes its own <style> tags, which the
+  CSP refuses, so it would draw in the sandbox frame (AP-69) and hand back a picture. Mock-up first.
+
 ## Phase 5: later (asked by the user; mock-ups agreed before any of these is built)
 
 - [ ] **AU-6** Quiet the hum in the pauses of a take (a noise gate between words; suggested while fixing AU-4).

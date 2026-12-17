@@ -14,11 +14,13 @@ import { picturePart } from './warp';
 const WIDE = 480; // the largest a frame prints (three to a line on a landscape page), at twice its size
 const MOST = { width: WIDE, height: WIDE };
 
-export async function storyStill(dir: FileSystemDirectoryHandle, pic: Pic): Promise<string | null> {
+// `onLength`: told a video's edited length when its frame is decoded (the printed sheet's play mark, EX-31).
+export async function storyStill(dir: FileSystemDirectoryHandle, pic: Pic, onLength?: (seconds: number) => void): Promise<string | null> {
   const file = await assetFile(dir, pic.path).catch(() => null);
   if (!file) return null;
   if (pic.video) {
     const got = await framesAt(file, (length) => {
+      onLength?.(editedLength(pic.edit, length));
       const t = pic.at === Infinity ? editedLength(pic.edit, length) : pic.at;
       return [Math.min(sourceTime(pic.edit, length, t), Math.max(0, length - 0.05))];
     }, WIDE);
@@ -28,7 +30,10 @@ export async function storyStill(dir: FileSystemDirectoryHandle, pic: Pic): Prom
   const preview = await makePreview(file, pic.path, thumbKey(dir.name, pic.path)).catch(() => null);
   if (!preview || !('url' in preview)) return null;
   const url = preview.kind === 'video' ? preview.still : preview.url;
-  if (preview.kind === 'video') URL.revokeObjectURL(preview.url);
+  if (preview.kind === 'video') {
+    URL.revokeObjectURL(preview.url);
+    if (Number.isFinite(preview.duration)) onLength?.(editedLength(pic.edit, preview.duration));
+  }
   if (pic.video || (!pic.edit?.turn && !pic.edit?.crop)) return url;
   // A picture turned or cropped (AS-6): drawn so, from its preview.
   try {

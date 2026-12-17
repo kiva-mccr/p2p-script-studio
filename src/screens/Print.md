@@ -36,6 +36,11 @@ printing (the browser's print window makes the PDF, "Save as PDF"), and with `on
 - `onScreen` (the export preview) makes the sheet a column that fills its page: the rows scroll, the lines sit under them.
 - Tests replace `window.print` and look at the page with `emulateMedia({ media: 'print' })`.
 - The credits (AP-31, `credits`) follow the rows, names and blurbs only; the export's Credits switch passes none.
+- EX-31 (Kiva 2026-12-17): `names` off at first (ExportPrint's File names tick, `print-names`). Off, a file prints only
+  its picture, and a file with none (Word, sound, link) not at all; "To find" notes and citation marks still print.
+  Videos, TIFFs and PDFs are drawn by lib/storystills.ts (a video's first frame as it plays, with its edited length
+  for the play mark), one after another, keyed by the Files line (two rows can cut one clip differently). Plain
+  pictures stay the whole file (sharper in print). A Word file's page as shown is EX-32 (unbuilt).
 - A picture linked from another site is never shown (SE-1, the user's pick): only its link. See lib/csp.md.
 - Citations (AP-8): marks and a Sources page after the rows, each an option (`citeMarks`, `citeSources`, on by
   default, remembered). Only sources print: a plain wiki page's mark is left out and the rest are numbered without
