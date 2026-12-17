@@ -3470,3 +3470,8 @@ mutation testing (Stryker: too slow for every pull request), ESLint for import r
   2026-12-16 23:43Z): Split Off brings the open comments, suggestions and flags of the line it split from, marked
   "from …" (resolved ones stay behind); a join that closes a branch folds its other open comments under Open in the
   branch joined into ("From closed Shorter cut · 1"), not counted, still answerable and resolvable.
+- [x] **BX-12** The small photosynthesis example inside the big Water Cycle example as a second script (Kiva's ask
+  2026-12-15, go 2026-12-16 "Queue it, as read"), so Reuse a file, the script list and Find have two scripts to work
+  across. `build.test.ts` copies docs/example's episode (files, takes), the two wiki sources it cites, its Guides page
+  and template, and writes its History, comments and visits with `fillScripts` (lib/example.ts, shared with the small
+  example). Opus.

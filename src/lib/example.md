@@ -61,3 +61,6 @@ Start over and its Undo, and whether the offer on the first-time screen is folde
   Row 5's dialogue cites its source (`[@how-leaves-make-food]`, AP-8, added in CU-1), so the example shows a mark,
   its card and a Sources page. Tests that rebuild the example's words from script.md drop the tag (subtitles.spec),
   and Cover counts the marks and references as the script's (cover.spec).
+- `fillScripts` (the plan, History, comments, visits, script and template) is also run by the big example's build
+  (scripts/bigexample/build.test.ts, BX-12) in Node, on a folder on disk that already holds the episode's files: keep it
+  free of fetch, `import.meta.glob` `?url` reads and anything only a browser has.

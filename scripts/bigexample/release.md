@@ -9,3 +9,6 @@ flattened, with cut windows; a 4K clip; H.264 and VP9; an Apple ProRes file no b
 Outdated); on-screen text, citations and an equation; comments of every kind, flags and back notes; a History of 14
 versions with two branches and a join; a plan, wiki pages and documents on several rows. Footage and photos: NASA,
 public domain (CREDITS.md). The people, comments and voice are made up.
+
+Beside it: the small example's "How Photosynthesis Works" (5 rows, with its History and comments) and a template,
+so there are two scripts to reuse files and find across.

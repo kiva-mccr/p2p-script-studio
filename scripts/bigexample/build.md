@@ -10,8 +10,16 @@ anything here changes on main. People download it, unzip it and open the **Water
 (each take heard by the app's pinned Whisper, its words kept in its JSON, PB-16: `words.md`), then
 `build.test.ts` through `vitest.config.ts`, which copies everything into the folder and writes `.studio/` through
 the app's own functions on a folder on disk (`diskfolder.ts`). `episode/` holds the text: script, plan, wiki, drawings.
+Beside it sits the small example's episode, "How Photosynthesis Works", with its template (BX-12): its files come
+from `docs/example/`, and its History, comments and visits are written by the app's own `fillScripts`
+(`src/lib/example.ts`), so the folder holds two scripts for trying Reuse a file, the script list and Find across them.
 
 ## Rules and pitfalls
+
+- The photosynthesis episode (BX-12) is the small example's, not a copy: a change in `docs/example/` or
+  `lib/example.ts` reaches it only with the next big-example release, which needs a change under scripts/bigexample/
+  (the release's tag is that folder's tree hash). Its wiki pages share the folder's wiki: the big Style guide must keep
+  "## Chemical formulas" (row 4 cites it) and no big page may share a name with docs/example/wiki's sources or Guides.
 
 - Releases can't be made from a Claude session (403): only the workflow publishes. A zip made by hand goes in the
   project's files.

@@ -12,6 +12,8 @@ history is in git (`git log -- .claude/status.md`).
   done: tests/unit/contrast.test.ts holds the contrast floor.
 - CM-9 is done (issue #778): the same comment written twice shows as one card that resolves together; a write
   that failed after landing counts as written, and the same comment isn't sent again while open.
+- BX-12 is done (Kiva's go 2026-12-16 23:15Z): the big example's folder also holds the small photosynthesis episode
+  and its template, written by `fillScripts` (lib/example.ts).
 - AU-16 is done (the user's go 2026-12-16 23:58Z): a mute button on the timeline preview's bar, kept in this browser.
 - CM-3 and CM-10 are done (the user's go 2026-12-16 23:41Z): a hand Resolve keeps how the comment's line changed;
   a new comment on words an earlier change put in warns, with the earlier wordings (#787).

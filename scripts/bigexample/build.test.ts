@@ -3,7 +3,8 @@
 // flags, back notes, visits, a wiki version), written through the app's own functions so it stays in the real format.
 // The footage (media.ts), documents (made.py) and takes (takes.py) are made first, into the same folder. Run by hand:
 //   BIG_EXAMPLE=<folder> npx vitest run -c scripts/bigexample/vitest.config.ts
-// <folder> then holds "Water Cycle/" (the folder to open) with the script in "Episode 07 - How the Water Cycle Works".
+// <folder> then holds "Water Cycle/" (the folder to open) with the script in "Episode 07 - How the Water Cycle Works",
+// and beside it the small example's episode and template (docs/example), written by the app's own example code.
 import { it } from 'vitest';
 import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -16,6 +17,7 @@ import { creditData, savePerson, type Credit } from '../../src/lib/people';
 import { writePlan } from '../../src/lib/planning';
 import { branchFolder, closeBranch, splitOff } from '../../src/lib/branches';
 import { saveVersion } from '../../src/lib/wiki';
+import { fillScripts, SCRIPT as SMALL } from '../../src/lib/example';
 import { writeFile } from '../../src/lib/files';
 import { diskFolder } from './diskfolder';
 import { parseScript, readFileRef, rows, type Script } from '../../src/lib/script';
@@ -54,7 +56,8 @@ it('makes the big example', async () => {
   cpSync(join(HERE, 'episode', 'assets'), join(dirPath, 'assets'), { recursive: true });
   cpSync(join(HERE, 'episode', 'wiki'), join(top, 'wiki'), { recursive: true });
   cpSync(join(out, 'CREDITS.md'), join(top, 'CREDITS.md'));
-  const music = join(HERE, '..', '..', 'docs', 'example', 'Episode 03 - How Photosynthesis Works', 'assets', 'music-bed.mp3');
+  const example = join(HERE, '..', '..', 'docs', 'example');
+  const music = join(example, SMALL, 'assets', 'music-bed.mp3');
   cpSync(music, join(dirPath, 'assets', 'music-bed.mp3'));
 
   const folder = diskFolder(top);
@@ -144,6 +147,20 @@ it('makes the big example', async () => {
     const ids = rows(parseScript(onDisk)).map((row) => row.id);
     if (new Set(ids).size !== ids.length) throw new Error(`${where || 'script.md'} has a row id twice`);
   }
+  // The small example's episode as a second script (Kiva, 2026-12-15), so Reuse a file, the script list and Find have
+  // two scripts to work across: its files and takes, the wiki pages it cites (two sources) and its Guides page, then
+  // its History, comments and template through the app's own example code, with this folder's people.
+  for (const sub of ['assets', 'voice']) cpSync(join(example, SMALL, sub), join(top, SMALL, sub), { recursive: true });
+  for (const sub of ['sources', 'Guides', 'assets']) cpSync(join(example, 'wiki', sub), join(top, 'wiki', sub), { recursive: true });
+  await fillScripts(folder, people, new Blob([readFileSync(join(example, SMALL, 'assets', 'leaf-closeup.jpg'))]), at('2026-12-08T13:00:00Z'));
+  const small = rows(parseScript(readFileSync(join(top, SMALL, 'script.md'), 'utf8')));
+  if (small.length !== 5) throw new Error(`The photosynthesis episode: 5 rows expected, ${small.length} read`);
+  for (const row of small) {
+    for (const line of row.files.filter((l) => l.startsWith('assets/'))) {
+      if (!existsSync(join(top, SMALL, readFileRef(line).target))) throw new Error(`Photosynthesis row ${row.id} names ${line}, which isn't there`);
+    }
+  }
+  if ((await listVersions(await folder.getDirectoryHandle(SMALL))).length < 4) throw new Error('The photosynthesis episode has no History');
   // Every file a wiki page shows is there (the Style guide's calculator was once left out).
   for (const name of readdirSync(join(top, 'wiki')).filter((n) => n.endsWith('.md'))) {
     for (const [, shown] of readFileSync(join(top, 'wiki', name), 'utf8').matchAll(/!\[\[([^\]]+)\]\]/g)) {
