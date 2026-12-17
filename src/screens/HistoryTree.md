@@ -10,7 +10,7 @@ line's colour, with a white centre, inside a wider yellow ring (agreed 2026-12-0
 own colours, a size up, with a thick border in its line's colour (option C, the same day).
 The base's ring can be dragged onto another dot: a ring follows the pointer. The join helper (AR-7d, `join` in
 Settings › Help and helpers, on until switched off) adds the signs: a hand on the base, which grows under the pointer with the
-note "Drag onto a version to join" beside it, and while carried a dashed line from it and the other dots glowing. With more than one dot lit and the base
+note "Drag the ring to go to a save" beside it, and while carried a dashed line from it and the other dots glowing. With more than one dot lit and the base
 on the newest save, the join is previewed in dashes. What is said and offered above the timeline is History's (`bar`).
 
 - **Used by:** `screens/History.svelte`. **Tests:** `tests/e2e/history.spec.ts` (the two HI-4a tests),
@@ -63,9 +63,11 @@ on the newest save, the join is previewed in dashes. What is said and offered ab
   drag finds the dot under the pointer by it (`elementFromPoint`, so it works whatever the pointer is over).
 - A dot is `aria-pressed` when lit and `aria-current` when it is the base.
 - "You are here" (#780, Kiva's pick A; it replaced "committed", shown only while another dot was picked): a dark pill
-  with the person's dot (`me`) and a pointer, above this person's newest dot (`current`), clear of the base's ring
-  (`HERE` px from its top to the dot, also its `transform-origin`). It never moves while they look round: the yellow
-  ring alone is "looking at". Above, it can sit on its own line's name (a line of few dots): measured once drawn
+  with the person's dot (`me`) and a pointer, above where this person is (`current`: their line's newest dot, or the
+  older save the ring was dropped on, HI-12), clear of the base's ring (`HERE` px from its top to the dot, also its
+  `transform-origin`). It never moves on a click: only a drop of the ring moves you (History's `drop`).
+- HI-12 (Kiva, 2026-12-17: "only the golden ring, no dragging the center dot too"): while carried, the base loses
+  its ring (`.dragging .base`) and only `.carried` moves; the dot stays on its line. Above, it can sit on its own line's name (a line of few dots): measured once drawn
   (an `$effect` a frame later, against every `.name`'s box), it goes beside the dot, pointing left (`aside`), where
   the line has ended, unless that runs out of the box. The same measure hides an official version's "from …" that
   sits on a branch's name (`crowded`, seen on the example: "from Shorter cut" ran into "Shorter cut · Leo · in

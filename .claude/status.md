@@ -5,6 +5,8 @@ step is ticked in ROADMAP.md (search by its ID), not listed here. Rewritten shor
 history is in git (`git log -- .claude/status.md`).
 
 ## Now
+- HI-12 is done (Kiva's picks and Go 2026-12-17 18:49Z): the History ring is you. Dropped on an open line's newest
+  save you work there; on an older save Write, Review and Assets show it read-only (amber bar, `OlderSave.svelte`).
 - SW-1 stitches step 1 is done (Kiva's go 2026-12-17 18:26Z): SW-1a the words and timing (PR 869, lib/stitched.ts),
   SW-1b the timeline's end handles, threads, spots and the panel's stitch list (lib/stitchspots.ts,
   screens/StitchLayer.svelte, ClipStitches.svelte). Next steps SW-2 to SW-4 wait for Kiva's ranking.

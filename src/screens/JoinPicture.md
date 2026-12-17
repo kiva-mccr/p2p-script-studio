@@ -2,7 +2,7 @@
 
 The working picture of the `join` helper in Settings › Help and helpers (AR-7d): four made-up versions on a line and the
 filled one (the base) to carry onto another, with the helper's signs (`on`: the dot grows under the pointer, a hand,
-"Drag onto a version to join", a line that follows, the other dots glow) or without (the yellow ring follows, as in
+"Drag the ring to go to a save", a line that follows, the other dots glow) or without (the yellow ring follows, as in
 History). The user's standing rule (2026-12-10): every helper is tried in a working picture, Off beside On.
 
 - **Used by:** `screens/HelperSettings.svelte`. **Tests:** `tests/e2e/settings.spec.ts`.

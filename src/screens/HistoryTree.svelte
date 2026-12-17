@@ -266,7 +266,7 @@
           <!-- The join helper's note, shown by CSS while the pointer or the keyboard is on the base (`~`: a base tick's own note comes first). -->
           <!-- Beside the dot, on the side with room: under it the box ends, and the lines' names sit above. -->
           {@const right = dot.x + 230 <= drawn.width}
-          <span class="note join-note" style:left="{right ? dot.x + dot.half + 12 : dot.x - dot.half - 12}px" style:top="{dot.y - 14}px" style:translate={right ? '50%' : '-50%'} style:transform-origin={right ? `calc(-50% - ${dot.half + 12}px) 14px` : `calc(50% + ${dot.half + 12}px) 14px`}>Drag onto a version to join</span>
+          <span class="note join-note" style:left="{right ? dot.x + dot.half + 12 : dot.x - dot.half - 12}px" style:top="{dot.y - 14}px" style:translate={right ? '50%' : '-50%'} style:transform-origin={right ? `calc(-50% - ${dot.half + 12}px) 14px` : `calc(50% + ${dot.half + 12}px) 14px`}>Drag the ring to go to a save</span>
         {/if}
         {@const seen = shown.has(k) || peek === k}
         {@const down = below(k, on)}
@@ -371,6 +371,7 @@
      whose edge is 9 px out, so a bar's half-width, ground gap and ring stay within 9 px. The base is the taller one. */
   .lit .mark.tick, .base .mark.tick, .dragging .over .mark.tick { width: 6px; height: 20px; border-radius: var(--radius-s); background: var(--dot); box-shadow: 0 0 0 2px var(--ground), 0 0 0 6px var(--lit); }
   .base .mark.tick, .dragging .over .mark.tick { height: 28px; }
+  .dragging .base .mark, .dragging .base .version-tag { box-shadow: 0 0 0 3px var(--white); } /* only the ring is carried (Kiva, 2026-12-17) */
   .carried { position: absolute; width: 40px; height: 40px; box-sizing: border-box; border: 6px solid var(--lit); border-radius: var(--round); pointer-events: none; }
   .new { position: absolute; width: 14px; height: 14px; box-sizing: border-box; border: 2px dashed var(--dot); border-radius: var(--round); background: var(--white); }
   /* Join Lines (agreed 2026-12-10): the lines taken from glide into the new dot's line and fade, then the new dot

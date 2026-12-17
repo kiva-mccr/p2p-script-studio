@@ -138,6 +138,16 @@ export function arrivedOnReview(): boolean {
   return was;
 }
 
+// Moving the History ring onto another line's newest save (the ring is you, 2026-12-17): the script opens there on
+// History, once, so the ring is seen where it was dropped.
+let onHistory = false;
+export const arriveOnHistory = () => void (onHistory = true);
+export function arrivedOnHistory(): boolean {
+  const was = onHistory;
+  onHistory = false;
+  return was;
+}
+
 // The branch this person works in, per script, kept in this browser: '' is script.md.
 const key = (folder: string, path: string[]) => `branch:${folder}/${path.join('/')}`;
 

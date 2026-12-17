@@ -3492,6 +3492,12 @@ mutation testing (Stryker: too slow for every pull request), ESLint for import r
   across. `build.test.ts` copies docs/example's episode (files, takes), the two wiki sources it cites, its Guides page
   and template, and writes its History, comments and visits with `fillScripts` (lib/example.ts, shared with the small
   example). Opus.
+- [x] **HI-12** The History ring is you (Kiva's ask and picks 2026-12-17 18:49Z, mock-up
+  https://claude.ai/artifact/2bg557ydwQABomdJaFmQLA): the yellow ring dragged onto an open line's newest save takes you
+  into that line (on History; typing saved first), so Write, Review and Assets show it; onto an older save, they show
+  it read-only under an amber bar with Split Off from here and Go to newest. Only the ring is carried, the dot stays
+  (Kiva). "You are here" follows; Back to where I am became Back to my newest save. With dots lit for a join, the
+  drag only moves the base, as before; a click in the list still only looks.
 
 ### From the GitHub issues of 2026-12-17 (unranked; mock-ups first)
 

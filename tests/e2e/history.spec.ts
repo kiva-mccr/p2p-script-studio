@@ -458,14 +458,14 @@ test('a save that only changed how the video looks is a tick, with a note on hov
   // A click lights it, as a click on a dot does; picked in the list, it is the base.
   await dots.nth(3).click();
   await expect(dots.nth(3)).toHaveAttribute('aria-pressed', 'true');
-  await page.getByRole('button', { name: 'Back to where I am' }).click();
+  await page.getByRole('button', { name: 'Back to my newest save' }).click();
   await versions(page).nth(2).click();
   await expect(dots.nth(3)).toHaveAttribute('aria-current', 'true');
   await expect(page.getByRole('region', { name: 'Changes' })).toContainText('(edit: 0:01 to 0:03, muted)');
   // As the base its note still shows, beside the join helper's (AR-7d).
   await dots.nth(3).hover();
   await expect(note).toBeVisible();
-  await expect(timeline.getByText('Drag onto a version to join')).toBeVisible();
+  await expect(timeline.getByText('Drag the ring to go to a save')).toBeVisible();
   // Picked, a tick stays a bar (HI-5a, option C): its ring clears the dot 18 px before it, lit or the base.
   const reach = (k: number) => dots.nth(k).locator('.mark').evaluate((m) => {
     const r = m.getBoundingClientRect();
@@ -496,7 +496,7 @@ function twoLines() {
   ]) };
 }
 
-test('a click lights a dot, the first lit is the base, and Back to where I am returns (HI-4b, #780)', async ({ page }) => {
+test('a click lights a dot, the first lit is the base, and Back to my newest save returns (HI-4b, #780)', async ({ page }) => {
   await setUp(page, '#/Episode%2003', twoLines().files);
   await page.getByRole('button', { name: 'History', exact: true }).click();
   const timeline = page.getByRole('region', { name: 'Timeline' });
@@ -505,7 +505,7 @@ test('a click lights a dot, the first lit is the base, and Back to where I am re
   const anas = dot('Edited rows 1 and 4');
   await expect(timeline.getByRole('heading')).toHaveText('You are at the newest save');
   await expect(mine).toHaveAttribute('aria-current', 'true');
-  await expect(page.getByRole('button', { name: 'Back to where I am' })).toBeDisabled();
+  await expect(page.getByRole('button', { name: 'Back to my newest save' })).toBeDisabled();
   // A second dot is lit to take from; the base stays where it was.
   await anas.click();
   await expect(anas).toHaveAttribute('aria-pressed', 'true');
@@ -533,14 +533,14 @@ test('a click lights a dot, the first lit is the base, and Back to where I am re
   // The last lit dot stays lit.
   await anas.click();
   await expect(anas).toHaveAttribute('aria-current', 'true');
-  // Back to where I am: this person's newest save, alone, in one click.
+  // Back to my newest save: this person's newest save, alone, in one click.
   await mine.click(); // lit beside the base
   await expect(mine).toHaveAttribute('aria-pressed', 'true');
-  await page.getByRole('button', { name: 'Back to where I am' }).click();
+  await page.getByRole('button', { name: 'Back to my newest save' }).click();
   await expect(mine).toHaveAttribute('aria-current', 'true');
   await expect(anas).toHaveAttribute('aria-pressed', 'false');
   await expect(timeline.getByRole('heading')).toHaveText('You are at the newest save');
-  await expect(page.getByRole('button', { name: 'Back to where I am' })).toBeDisabled();
+  await expect(page.getByRole('button', { name: 'Back to my newest save' })).toBeDisabled();
   expect(await nearMine()).toBe(true);
 });
 
@@ -555,13 +555,13 @@ test('the base ring can be dragged onto another dot (HI-4b)', async ({ page }) =
   const [from, to] = [(await mine.boundingBox())!, (await first.boundingBox())!];
   await page.mouse.move(from.x + from.width / 2, from.y + from.height / 2);
   // The join helper (AR-7d), on until switched off: resting on the base it grows and says what it does.
-  await expect(timeline.getByText('Drag onto a version to join')).toBeVisible();
+  await expect(timeline.getByText('Drag the ring to go to a save')).toBeVisible();
   await expect.poll(() => mine.locator('.mark').evaluate((m) => m.getBoundingClientRect().width)).toBeGreaterThan(30);
   await page.mouse.down();
   await page.mouse.move(to.x + to.width / 2, to.y + to.height / 2, { steps: 5 });
   await expect(timeline.locator('.carried')).toBeVisible(); // a ring follows the pointer
   await expect(timeline.locator('svg.follow line')).toHaveCount(1); // and, with the helper, a line from the base
-  await expect(timeline.getByText('Drag onto a version to join')).toHaveCount(0);
+  await expect(timeline.getByText('Drag the ring to go to a save')).toHaveCount(0);
   await page.mouse.up();
   // That dot is the base, the old base is dark, the other lit dot stays.
   await expect(first).toHaveAttribute('aria-current', 'true');
@@ -829,7 +829,7 @@ test('with the join helper off, the base still drags onto another dot, with no s
   const first = timeline.getByRole('button', { name: 'Version: History starts here' });
   const [from, to] = [(await mine.boundingBox())!, (await first.boundingBox())!];
   await page.mouse.move(from.x + from.width / 2, from.y + from.height / 2);
-  await expect(timeline.getByText('Drag onto a version to join')).toHaveCount(0);
+  await expect(timeline.getByText('Drag the ring to go to a save')).toHaveCount(0);
   expect(await mine.locator('.mark').evaluate((m) => m.getBoundingClientRect().width)).toBe(22);
   await page.mouse.down();
   await page.mouse.move(to.x + to.width / 2, to.y + to.height / 2, { steps: 5 });

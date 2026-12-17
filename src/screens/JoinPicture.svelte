@@ -46,7 +46,7 @@
     <button class="dot" class:base={k === base} class:over={drag?.over === k} class:target={on && drag && k !== base} style:left="{p}%"
       aria-label="v{k + 1}{k === base ? ', the filled dot' : ''}" tabindex="-1"
       onpointerdown={(e) => press(e, k)} onpointermove={move} onpointerup={drop} onpointercancel={() => (drag = null)}></button>
-    {#if k === base && on && !drag}<span class="note" style:left="{p}%">Drag onto a version to join</span>{/if}
+    {#if k === base && on && !drag}<span class="note" style:left="{p}%">Drag the ring to go to a save</span>{/if}
     <span class="lbl" style:left="{p}%">v{k + 1}</span>
   {/each}
   {#if drag}<span class="carried" style:left="{drag.x}px" style:top="{drag.y}px"></span>{/if}
