@@ -8,7 +8,7 @@ picture is `GripPicture.svelte`), the ⋯ on things that have a menu (HP-1, `Dot
 `KeysPicture.svelte`, its two pictures one over the other) , "Hold to move" with the faint row grip (HP-4, `HoldPicture.svelte`) and "Drop here" on every row while a file is dragged (HP-3,
 `DropPicture.svelte`), the ▾ on the speaker (HP-5, `SpeakerPicture.svelte`: it starts off, so its Off picture is tagged
 "how it starts") and the wheel words by the timeline's − + (HP-5, `WheelPicture.svelte`, one over the other); the join signs
-in History (AR-7d) are `JoinPicture.svelte`; the pencil on the timeline's voice-over boxes (SB-30) is `RowLengthPicture.svelte`; the row's Add menu (AS-19) is `RowAddPicture.svelte`; the two equation helpers are `HelperEquations.svelte` (EQ-1).
+in History (AR-7d) are `JoinPicture.svelte`; the pencil on the timeline's voice-over boxes (SB-30) is `RowLengthPicture.svelte`; the row's Add menu (AS-19) is `RowAddPicture.svelte`; the wiki page's Add menu and ⋯ (WK-2) are `WikiToolsPicture.svelte`; the two equation helpers are `HelperEquations.svelte` (EQ-1).
 
 - **Used by:** `screens/Settings.svelte`. **Tests:** `tests/e2e/settings.spec.ts`, `tests/e2e/helptext.spec.ts`.
 - **Tour:** none.

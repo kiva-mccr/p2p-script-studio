@@ -623,6 +623,28 @@ test('Helpers: the row Add pictures open the Add menu when on and unfold the + A
   await expect(tick).not.toBeChecked();
 });
 
+test('Helpers: the wiki page pictures show the Add menu or a row of buttons, and the ⋯ or links (WK-2)', async ({ page }) => {
+  await open(page, mics);
+  await openSettings(page);
+  await section(page, 'Helpers').click();
+  const settings = page.getByRole('dialog', { name: 'Settings' });
+  const addOff = settings.getByRole('group', { name: 'Wiki Add menu off: try it' });
+  const addOn = settings.getByRole('group', { name: 'Wiki Add menu on: try it' });
+  const dotsOn = settings.getByRole('group', { name: 'Wiki ⋯ menu on: try it' });
+  const dotsTick = settings.getByRole('checkbox', { name: /A ⋯ menu on a wiki page/ });
+  await addOn.scrollIntoViewIfNeeded();
+  await expect(settings.getByRole('checkbox', { name: /The Add menu on a wiki page/ })).toBeChecked();
+  await expect(dotsTick).toBeChecked(); // on to begin with (Kiva: "I like the 3 dots")
+  await expect(addOn.getByRole('button', { name: 'Add to the made-up page' })).toBeVisible();
+  await addOff.getByRole('button', { name: 'Reuse a file…' }).click();
+  await expect(addOff).toContainText('“Reuse a file…” picked.');
+  await dotsOn.getByRole('button', { name: 'More for the made-up page' }).click();
+  await page.getByRole('menu', { name: 'More' }).getByRole('menuitem', { name: 'Save as a major version' }).click();
+  await expect(dotsOn).toContainText('“Save as a major version” picked.');
+  await settings.getByRole('group', { name: 'Wiki ⋯ menu off: try it' }).locator('.tag').dblclick();
+  await expect(dotsTick).not.toBeChecked();
+});
+
 // HP-6: Learning mode's pictures. The menu opens in both; the ⋯ fades at the third use only in On, and Start again brings it back.
 test('Helpers: Learning mode\'s pictures count the menu\'s uses, and the ⋯ fades at the third only when on', async ({ page }) => {
   await open(page, mics);

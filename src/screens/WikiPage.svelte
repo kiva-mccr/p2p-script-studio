@@ -21,6 +21,10 @@
   import IcUpload from '@lucide/svelte/icons/upload';
   import IcFolder from '@lucide/svelte/icons/folder-open';
   import IcCalculator from '@lucide/svelte/icons/calculator';
+  import IcDots from '@lucide/svelte/icons/ellipsis';
+  import IcHistory from '@lucide/svelte/icons/history';
+  import IcSave from '@lucide/svelte/icons/save';
+  import { helpers } from '../lib/helpers.svelte';
 
   // One wiki page (AP-69, board B): shown with its pictures and calculators, its links to other pages, and where it is
   // cited and linked from. The page is its own box of live Markdown (LM-1, MarkdownBox): formatted, the marks showing
@@ -131,6 +135,17 @@
     }
   }
 
+  const adds = [
+    { name: 'Choose a file…', icon: IcUpload, run: () => picker.click() },
+    { name: 'Reuse a file…', icon: IcFolder, run: () => (reusing = true) },
+    { name: 'Build a calculator…', icon: IcCalculator, run: () => (building = true) },
+  ];
+  const addMenu = $derived(helpers.on('wiki-add'));
+  const dots = $derived(helpers.on('wiki-dots'));
+  function toggleVersions() {
+    showing = showing === 'versions' ? 'page' : 'versions';
+    old = null;
+  }
   async function keepVersion() {
     if (text === null) return;
     if (status === 'waiting') await save();
@@ -185,20 +200,31 @@
 
 <article class="page">
   <!-- WK-2 (issue #776, the user's pick B): the ways to add sit in one Add dropdown by the title, and Versions moves into
-       the line under it, beside Save as a major version, so the page has no row of tools of its own. -->
+       the line under it, beside Save as a major version, so the page has no row of tools of its own. Kiva 2026-12-17,
+       "A and B, pair of helpers": `wiki-add` is that Add dropdown (on to begin with) and `wiki-dots` (on to begin
+       with) a ⋯ by the title holding Versions and Save as a major version, and the ways to add when Add is off. Both off,
+       the ways to add are the row of outlined buttons of before WK-2. -->
+  {#if !addMenu && !dots}
+    <div class="tools">
+      {#each adds as way (way.name)}<button class="outline small" onclick={way.run}>{way.name}</button>{/each}
+    </div>
+  {/if}
   <div class="head">
     <h2 data-hide>{title}</h2>
-    <AddMenu label="Add" icon={IcPlus} head="Add to this page" what="to this page" ways={[
-      { name: 'Choose a file…', icon: IcUpload, run: () => picker.click() },
-      { name: 'Reuse a file…', icon: IcFolder, run: () => (reusing = true) },
-      { name: 'Build a calculator…', icon: IcCalculator, run: () => (building = true) },
-    ]} />
+    {#if addMenu}<AddMenu label="Add" icon={IcPlus} head="Add to this page" what="to this page" ways={adds} />{/if}
+    {#if dots}<AddMenu label="More" icon={IcDots} plain head="This page" what="for this page" ways={[
+      ...(addMenu ? [] : adds),
+      { name: `Versions · ${versions.length}`, icon: IcHistory, run: toggleVersions },
+      { name: 'Save as a major version', icon: IcSave, run: keepVersion },
+    ]} />{/if}
     <input type="file" hidden bind:this={picker} onchange={picked} />
   </div>
   <p class="meta">
     <span aria-live="polite">{status === 'failed' ? failed : status === 'saving' ? 'Saving…' : status === 'waiting' ? 'Editing…' : edited ? `Edited ${ago(edited)}` : 'Saved'}</span>
-    · <button class="link" aria-pressed={showing === 'versions'} onclick={() => ((showing = showing === 'versions' ? 'page' : 'versions'), (old = null))}>Versions · {versions.length}</button>
-    · <button class="link" onclick={keepVersion}>Save as a major version</button>
+    {#if !dots}
+      · <button class="link" aria-pressed={showing === 'versions'} onclick={toggleVersions}>Versions · {versions.length}</button>
+      · <button class="link" onclick={keepVersion}>Save as a major version</button>
+    {/if}
     {#if kept}<span aria-live="polite"> · {kept}</span>{/if}
   </p>
 
@@ -254,6 +280,7 @@
 
 <style>
   .page { display: flex; flex-direction: column; gap: 8px; }
+  .tools { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; }
   .head { display: flex; align-items: flex-start; gap: 12px; }
   .head :global(.add-button) { flex: none; margin-top: 6px; }
   h2 { flex: 1; min-width: 0; margin: 0; font-size: var(--text-6xl); font-weight: 600; overflow-wrap: anywhere; }

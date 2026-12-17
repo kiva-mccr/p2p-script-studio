@@ -221,7 +221,9 @@ test('the example shows the wiki, citations on a picture and a page, a flag to s
   // The Style guide: Ana's major version, and row 4 cites its Chemical formulas.
   await wiki.getByRole('button', { name: '‹ Wiki' }).click();
   await wiki.getByRole('button', { name: /^Style guide/ }).click();
-  await expect(wiki.getByRole('button', { name: 'Versions · 1' })).toBeVisible();
+  await wiki.getByRole('button', { name: 'More for this page' }).click();
+  await expect(page.getByRole('menuitem', { name: 'Versions · 1' })).toBeVisible();
+  await page.keyboard.press('Escape');
   await expect(wiki.getByText(/Cited in:.*row 4/)).toBeVisible();
   // Two flags, one a fact to source on row 2.
   await expect(page.getByRole('group', { name: 'Flags' })).toContainText('2 flagged');

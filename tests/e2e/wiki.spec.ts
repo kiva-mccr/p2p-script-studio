@@ -111,18 +111,23 @@ test('a new page is written to wiki/, saved as you type; a major version is kept
   await expect.poll(() => readFile(page, 'wiki/how-to-record.md')).toBe('# How to record\n\nFind a quiet room.\n');
   await expect(wiki.getByText('Find a quiet room.')).toBeVisible();
 
-  await wiki.getByRole('button', { name: 'Save as a major version' }).click();
+  // Versions and Save as a major version are in the page's ⋯ (the wiki-dots helper, on to begin with).
+  const more = wiki.getByRole('button', { name: 'More for this page' });
+  await more.click();
+  await page.getByRole('menuitem', { name: 'Save as a major version' }).click();
   await expect(wiki.getByText(/Kept as a major version/)).toBeVisible();
   await expect.poll(async () => (await listFiles(page, 'wiki/.versions/how-to-record')).filter((n) => n.endsWith(' Sam.md')).length).toBe(1);
 
   await wiki.getByLabel('The page').fill('# How to record\n\nAnywhere will do.\n');
   await expect.poll(() => readFile(page, 'wiki/how-to-record.md')).toContain('Anywhere will do.');
-  await wiki.getByRole('button', { name: 'Versions · 1' }).click();
+  await more.click();
+  await page.getByRole('menuitem', { name: 'Versions · 1' }).click();
   await wiki.getByRole('button', { name: /Sam$/ }).click();
   await expect(wiki.getByText('Find a quiet room.')).toBeVisible();
   await wiki.getByRole('button', { name: 'Bring this version back' }).click();
   await expect.poll(() => readFile(page, 'wiki/how-to-record.md')).toContain('Find a quiet room.');
-  await expect(wiki.getByRole('button', { name: 'Versions · 2' })).toBeVisible(); // the page before was kept too
+  await more.click();
+  await expect(page.getByRole('menuitem', { name: 'Versions · 2' })).toBeVisible(); // the page before was kept too
 });
 
 test('a title may have any character: the file is a short slug, the title its heading, links find it by title', async ({ page }) => {
@@ -328,6 +333,7 @@ test('code shows as written in the live box, and a link over two lines keeps its
 // WK-2 (issue #776, the user's pick B): the page's tools are one Add dropdown by the title, and Versions sits in the
 // line under it; no row of buttons above the page.
 test('a page adds through the Add dropdown by its title, and Versions is in the line under it (WK-2)', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('helpers-off', 'wiki-dots')); // the ⋯ helper off: Versions in the line
   const wiki = await openWiki(page);
   await wiki.getByRole('button', { name: /^Style guide/ }).click();
   const add = wiki.getByRole('button', { name: 'Add to this page' });
@@ -347,4 +353,40 @@ test('a page adds through the Add dropdown by its title, and Versions is in the 
   await add.click();
   await page.getByRole('menuitem', { name: 'Reuse a file…' }).click();
   await expect(page.getByRole('dialog', { name: 'Reuse a file' })).toBeVisible();
+});
+
+// WK-2's pair of helpers (Kiva 2026-12-17, "A and B, pair of helpers"): `wiki-dots` on puts Versions and Save as a major
+// version in a ⋯ by the title; `wiki-add` off puts the ways to add in it too, or, with both off, in a row of buttons.
+test('the wiki page\'s ⋯ helper holds Versions and Save, and with Add off the ways to add (WK-2)', async ({ page }) => {
+  const wiki = await openWiki(page);
+  await wiki.getByRole('button', { name: /^Style guide/ }).click();
+  const more = wiki.getByRole('button', { name: 'More for this page' });
+  await expect(wiki.getByRole('button', { name: 'Add to this page' })).toBeVisible();
+  await expect(wiki.locator('.meta').getByRole('button')).toHaveCount(0);
+  await more.click();
+  await expect(page.getByRole('menu', { name: 'More' }).getByRole('menuitem')).toHaveText(['Versions · 0', 'Save as a major version']);
+  await page.getByRole('menuitem', { name: 'Versions · 0' }).click();
+  await expect(wiki.getByRole('region', { name: 'Versions' })).toBeVisible();
+});
+
+test('with Add off and the ⋯ on, the wiki page\'s ⋯ holds the ways to add first (WK-2)', async ({ page }) => {
+  await page.addInitScript(() => (localStorage.setItem('helpers-off', 'wiki-add')));
+  const wiki = await openWiki(page);
+  await wiki.getByRole('button', { name: /^Style guide/ }).click();
+  await expect(wiki.getByRole('button', { name: 'Add to this page' })).toHaveCount(0);
+  await expect(wiki.locator('.tools')).toHaveCount(0);
+  await wiki.getByRole('button', { name: 'More for this page' }).click();
+  await expect(page.getByRole('menu', { name: 'More' }).getByRole('menuitem')).toHaveText(['Choose a file…', 'Reuse a file…', 'Build a calculator…', 'Versions · 0', 'Save as a major version']);
+});
+
+test('with both wiki helpers off, the ways to add are a row of buttons above the title (WK-2)', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('helpers-off', 'wiki-add wiki-dots'));
+  const wiki = await openWiki(page);
+  await wiki.getByRole('button', { name: /^Style guide/ }).click();
+  await expect(wiki.getByRole('button', { name: 'Add to this page' })).toHaveCount(0);
+  await expect(wiki.getByRole('button', { name: 'More for this page' })).toHaveCount(0);
+  await expect(wiki.locator('.tools').getByRole('button')).toHaveText(['Choose a file…', 'Reuse a file…', 'Build a calculator…']);
+  await wiki.locator('.tools').getByRole('button', { name: 'Reuse a file…' }).click();
+  await expect(page.getByRole('dialog', { name: 'Reuse a file' })).toBeVisible();
+  await expect(wiki.locator('.meta').getByRole('button', { name: 'Versions · 0' })).toBeVisible();
 });

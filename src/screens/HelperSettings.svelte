@@ -20,6 +20,7 @@
   import WheelPicture from './WheelPicture.svelte';
   import RowLengthPicture from './RowLengthPicture.svelte';
   import RowAddPicture from './RowAddPicture.svelte';
+  import WikiToolsPicture from './WikiToolsPicture.svelte';
   import HelperEquations from './HelperEquations.svelte';
 
   // Opened from a helper's intro (HP-8, "Turn this helper off…"): that helper is lit and in view, with Learning mode
@@ -220,6 +221,30 @@
     <div class="pic" class:cur role="group" aria-label="Row Add menu {pic ? 'on' : 'off'}: try it" ondblclick={(e) => pick(e, 'row-add', !!pic)}>
       <span class="tag">{pic ? 'On' : 'Off'}{cur ? ' · in use' : ''}</span>
       <RowAddPicture on={!!pic} />
+    </div>
+  {/each}
+</div>
+<label class="check" class:lit={lit === 'wiki-add'} data-helper="wiki-add"><input type="checkbox" checked={helpers.switched('wiki-add')} disabled={!helpers.all} onchange={(e) => helpers.set('wiki-add', e.currentTarget.checked)} />
+  <span>The Add menu on a wiki page<small>Choose a file…, Reuse a file… and Build a calculator… sit in one Add menu by the page's title. Off, they are a row of buttons above it.</small>{@render known('wiki-add')}</span></label>
+<div class="pics">
+  {#each [0, 1] as pic (pic)}
+    {@const cur = helpers.switched('wiki-add') === !!pic}
+    <!-- svelte-ignore a11y_no_static_element_interactions -->
+    <div class="pic" class:cur role="group" aria-label="Wiki Add menu {pic ? 'on' : 'off'}: try it" ondblclick={(e) => pick(e, 'wiki-add', !!pic)}>
+      <span class="tag">{pic ? 'On' : 'Off'}{cur ? ' · in use' : ''}</span>
+      <WikiToolsPicture which="add" on={!!pic} />
+    </div>
+  {/each}
+</div>
+<label class="check" class:lit={lit === 'wiki-dots'} data-helper="wiki-dots"><input type="checkbox" checked={helpers.switched('wiki-dots')} disabled={!helpers.all} onchange={(e) => helpers.set('wiki-dots', e.currentTarget.checked)} />
+  <span>A ⋯ menu on a wiki page<small>Versions and Save as a major version move from the line under the page's title into a ⋯ beside it (and the ways to add too, with the Add menu off).</small>{@render known('wiki-dots')}</span></label>
+<div class="pics">
+  {#each [0, 1] as pic (pic)}
+    {@const cur = helpers.switched('wiki-dots') === !!pic}
+    <!-- svelte-ignore a11y_no_static_element_interactions -->
+    <div class="pic" class:cur role="group" aria-label="Wiki ⋯ menu {pic ? 'on' : 'off'}: try it" ondblclick={(e) => pick(e, 'wiki-dots', !!pic)}>
+      <span class="tag">{pic ? 'On' : 'Off'}{cur ? ' · in use' : ''}</span>
+      <WikiToolsPicture which="dots" on={!!pic} />
     </div>
   {/each}
 </div>
