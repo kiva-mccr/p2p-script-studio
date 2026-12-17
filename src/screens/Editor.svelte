@@ -28,7 +28,7 @@
   import { shareLink } from '../lib/route';
   import { frontValue, rows, withLine } from '../lib/script';
   import { renameInRows } from '../lib/naming';
-  import { comeAlong } from '../lib/comealong';
+  import { carryOnSplit, comeAlong } from '../lib/comealong';
   import { backNote, holdEnds, isSend, listVersions, ofBranch, OUTSIDE, putVersionBack, recentVersions, reviewEnd, reviewNote, takeVersion, unchanged, type Version } from '../lib/history';
   import { Session } from '../lib/session.svelte';
   import { arrivedOnReview, arriveOnReview, chooseBranch, chosenBranch, closeBranch, land, landed, leaveRemoved, listBranches, removeBranch, removedLeft, renameBranch, reviewed, splitOff, stillEmpty, wasRemoved, WORKING, type Branch, type Removed, type Reviewed } from '../lib/branches';
@@ -238,7 +238,7 @@
   const loose = $derived.by(() => {
     const numbers = new Map(script ? rows(script).map((row, i) => [row.id, i + 1]) : []);
     const items: Loose[] = [...flagged.values()].map((f) => ({ id: `flag:${f.row}`, head: 'Flag', who: f.who, after: ` · row ${numbers.get(f.row)}`, text: f.text || 'No note', own: !!f.text }));
-    items.push(...noted.threads.filter((t) => !t.resolved).map((t) => {
+    items.push(...noted.threads.filter((t) => !t.resolved && !t.aside).map((t) => { // set aside (#780): not counted
       const n = numbers.get(t.comment.row ?? '');
       const suggestion = t.comment.kind === 'suggestion';
       return { id: t.comment.id, head: suggestion ? 'Suggestion' : 'Comment', who: t.comment.who, after: ` · ${n ? `row ${n}` : 'a deleted row'}${t.held ? ' · on hold' : ''}`,
@@ -396,7 +396,10 @@
   // Split Off: a new branch from a version, then straight into it.
   async function splitFrom(typed: string, from: Version) {
     try {
-      await goInto((await splitOff(dir!, typed, name, from)).id);
+      const made = await splitOff(dir!, typed, name, from);
+      // Its open comments and flags come along (#780); if that fails the branch stands, with none.
+      await carryOnSplit(dir!, from.branch ?? '', made.id, name).catch(() => {});
+      await goInto(made.id);
     } catch (e) {
       notice = problem("The branch couldn't be made. If the shared folder is busy, wait a moment and try again.", 'splitting off a branch', e);
     }
@@ -487,8 +490,9 @@
     const d = dir;
     const closed = (await listBranches(d).catch(() => [])).filter((b) => close.includes(b.id) && !b.closed);
     for (const b of closed) await closeBranch(d, b, true).catch(() => {});
-    // The comments on the cells taken from another branch come along (HI-4d), and go back with Undo.
-    const leave = await comeAlong(d, before, text, from, file.branch, name).catch(() => async () => {});
+    // The comments on the cells taken from another branch come along (HI-4d), and a closed branch's others come along
+    // set aside (#780); all go back with Undo.
+    const leave = await comeAlong(d, before, text, from, file.branch, name, closed.map((b) => b.id)).catch(() => async () => {});
     await noted.refresh(d);
     undo.offer({ what: 'Joined lines. Undo goes back to what you had.', back: async () => {
       // First the comments that came along go back: the save below would otherwise see their words go.

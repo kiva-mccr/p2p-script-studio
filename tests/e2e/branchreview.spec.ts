@@ -170,6 +170,58 @@ test("a join's Undo sends the comments that came along back, and a new comment n
   await expect.poll(mine).toEqual(['cut00001']);
 });
 
+// #780: a join that closes a branch sets its other open comments aside, folded under Open; Split Off brings open
+// comments along.
+const elsewhereInTheCut = { ...inTheCut, id: 'leo00002', row: 'z4r5e', field: 'dialogue', quote: '', text: 'Should the ending stay this long?', when: '2026-11-01T00:03:31.000Z' };
+const twoInTheCut = () => ({ ...withComment(), [`${COMMENTS}/20261101T000331Z_leo00002.json`]: JSON.stringify(elsewhereInTheCut) });
+
+test("a join that closes a branch folds its other open comments under Open, not counted (#780)", async ({ page }) => {
+  await setUp(page, '#/Episode%2003', twoInTheCut());
+  await tab(page, 'History').click();
+  await page.getByRole('region', { name: 'Timeline' }).getByRole('button', { name: /^Version: r1/ }).click(); // the cut's newest: closable
+  await page.getByRole('button', { name: 'Take On screen of row 2 from Sam · r1' }).click();
+  await page.getByLabel(/Close the branch I took from/).check();
+  await page.getByRole('button', { name: 'Join Lines' }).click();
+  await expect(page.getByLabel('On screen, row 2')).toHaveValue('Only in the shorter cut.');
+  // Write's Comments panel folds it the same way.
+  await page.getByRole('button', { name: 'Open planning' }).click();
+  await page.getByRole('button', { name: 'Comments · 1' }).click(); // the open one only
+  await expect(page.getByRole('button', { name: 'From closed Shorter cut · 1' })).toBeVisible();
+  await expect(page.getByText('Should the ending stay this long?')).toHaveCount(0);
+  await page.getByRole('button', { name: 'Close comments' }).click();
+  await tab(page, 'Review').click();
+  // The taken cell's comment is open, as before; the other is set aside, folded and not counted.
+  await expect(page.getByRole('heading', { name: 'Open · 1' })).toBeVisible();
+  await expect(page.getByText('Too short?')).toBeVisible();
+  await expect(page.getByText('Should the ending stay this long?')).toHaveCount(0);
+  const fold = page.getByRole('button', { name: 'From closed Shorter cut · 1' });
+  await fold.click();
+  const card = page.getByRole('article', { name: 'Comment by Leo' }).filter({ hasText: 'Should the ending' });
+  await expect(card.getByText('from Shorter cut')).toBeVisible();
+  // Unfolded it works as usual: resolved, it goes to Resolved.
+  await card.getByRole('button', { name: 'Resolve' }).click();
+  await expect(page.getByRole('button', { name: /^Resolved · 1/ })).toBeVisible();
+  await expect(page.getByRole('button', { name: /^From closed/ })).toHaveCount(0);
+});
+
+test('Split Off brings the open comments along, marked from where it split, and leaves resolved ones (#780)', async ({ page }) => {
+  const mine = { ...inTheCut, id: 'ana00001', who: 'Ana', branch: undefined, row: 'k3f9a', field: 'dialogue', quote: '', text: 'Can the opening line be shorter?' };
+  const done = { ...mine, id: 'ana00002', row: 't1q7c', text: 'Already fixed.', when: '2026-11-01T00:03:32.000Z' };
+  const resolve = { v: 1, id: 'res00001', kind: 'resolve', who: 'Sam', about: 'ana00002', when: '2026-11-01T00:03:33.000Z' };
+  await setUp(page, '#/Episode%2003', { ...sentFromBranch(), [`${COMMENTS}/20261101T000330Z_ana00001.json`]: JSON.stringify(mine), [`${COMMENTS}/20261101T000332Z_ana00002.json`]: JSON.stringify(done), [`${COMMENTS}/20261101T000333Z_res00001.json`]: JSON.stringify(resolve) });
+  await tab(page, 'History').click();
+  await page.getByRole('button', { name: 'Split Off', exact: true }).click();
+  await page.getByLabel('Name the new branch').fill('Pass 2');
+  await page.getByRole('form', { name: 'Split Off' }).getByRole('button', { name: 'Split Off' }).click();
+  await expect(page.getByRole('banner').getByText('Pass 2', { exact: true })).toBeVisible();
+  await tab(page, 'Review').click();
+  await expect(page.getByRole('heading', { name: 'Open · 1' })).toBeVisible();
+  const card = page.getByRole('article', { name: 'Comment by Ana' });
+  await expect(card).toContainText('Can the opening line be shorter?');
+  await expect(card.getByText('from Working line')).toBeVisible();
+  await expect(page.getByText('Already fixed.')).toHaveCount(0); // resolved: it stays behind
+});
+
 // Flags stay in their branch too, and follow their row through a join like a comment (src/lib/comealong.md).
 const flagNote = (id: string, extra: object) => ({ [`${COMMENTS}/20261101T000340Z_${id}.json`]: JSON.stringify({ v: 1, id, kind: 'flag', who: 'Leo', when: '2026-11-01T00:03:40.000Z', row: 'p8x2m', ...extra }) });
 async function workInTheCut(page: Page) {
