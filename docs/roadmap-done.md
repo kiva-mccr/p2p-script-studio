@@ -3491,3 +3491,7 @@ mutation testing (Stryker: too slow for every pull request), ESLint for import r
   top are added from the row's picture line (Clips on top) or the open stack's Add.
 - [x] **AS-35** The timeline panel's Add offers Reuse a file… beside Choose a file… (issue #846, the user: "Doesn't
   have a reuse???"), in the add dropdown style the user likes (PictureAdd).
+- [x] **PB-28** The preview's words step aside while the pointer is over its picture (issue #848; the user,
+  2026-12-17: "What about just when hovering over the preview?"), playing or paused, and come back when it leaves.
+  Their size follows the preview's width: 2.6 % of it, 10 to 28 px (was 4 %, 11 to 22 px). Mock-up
+  https://claude.ai/artifact/1QxVmp4PuYh8wcpzsbtKCi.
