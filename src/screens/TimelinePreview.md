@@ -54,3 +54,5 @@ that can be grabbed are `PreviewBoxes.svelte` (`grabs`, `grabbed`, `onGrab`, `on
 - PB-28 (issue #848, Kiva 2026-12-17): the words over the picture (`.cap`, the On screen title and the dialogue) fade
   out while the pointer is over `.screen` (CSS `:hover`, playing or paused) and back when it leaves; their size is
   `clamp(10px, 2.6cqw, 28px)` of the preview's width (was 4 %, 11 to 22 px: too big in the big preview).
+- TL-1: `filling` (the timeline fills the window) hides ⤢ and ✕: there the preview is always there at its size
+  (lib/shownas.svelte.md).

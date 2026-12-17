@@ -98,3 +98,28 @@ test('the layouts stay in step: zoom, the picked row and the playhead carry over
   await layoutButton(page, 'Drawer').click();
   await expect(page.locator('.row').nth(3)).toBeInViewport();
 });
+
+// Kiva, 2026-12-17: "Drawer, Full, Big doesn't have the preview open as intended": a preview closed (✕) or made big
+// (⤢) in the drawer, kept in this browser, left Full and Big preview with no preview beside or above the tracks.
+for (const [kept, value] of [['timeline-preview', 'closed'], ['timeline-preview-big', '1']]) {
+  test(`Full and Big preview always show the preview, even with it ${value === 'closed' ? 'closed' : 'big'} in the drawer`, async ({ page, studio }) => {
+    await page.addInitScript(([k, v]) => localStorage.setItem(k, v), [kept, value]);
+    await studio.openExample();
+    const t = timeline(page);
+    await expect(t.getByRole('button', { name: /^Row 1 · / })).toBeVisible();
+    await expect(t.locator('.preview.docked')).toHaveCount(0);
+    for (const layout of ['Full', 'Big preview']) {
+      await layoutButton(page, layout).click();
+      await expect(t.locator('.preview.docked')).toBeVisible();
+      await expect(t.locator('.preview.big')).toHaveCount(0);
+      // At its size, always there: no ⤢ or ✕, and no Show preview.
+      await expect(t.getByRole('button', { name: 'Close the preview' })).toHaveCount(0);
+      await expect(t.getByRole('button', { name: /^Make the preview/ })).toHaveCount(0);
+      await expect(t.getByRole('button', { name: 'Show preview' })).toHaveCount(0);
+    }
+    // Back in the drawer, the preview is as it was left.
+    await layoutButton(page, 'Drawer').click();
+    await expect(t.locator('.preview.docked')).toHaveCount(0);
+    expect(await page.evaluate((k) => localStorage.getItem(k), kept)).toBe(value);
+  });
+}

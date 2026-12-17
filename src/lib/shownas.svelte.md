@@ -22,3 +22,7 @@ its values as getters (screens.md: a job is a class in its own file).
   screen (`within`), so Write kept alive behind Review doesn't hear them.
 - Filling the window, not the browser's full screen (Kiva's pick): Esc stays the app's, and Chrome's "Press Esc to
   exit" never shows. F11 still hides the browser's bars on top.
+- Filling, the preview is always there, docked at its size (Kiva, 2026-12-17: "doesn't have the preview open as
+  intended"): a preview closed (✕) or made big (⤢) in the drawer, kept in this browser, left Full and Big preview
+  with none. The Timeline renders the docked one whenever filling, passes `big` false to it, and hides the floating
+  one and Show preview; TimelinePreview's `filling` hides ⤢ and ✕. Back in the drawer it is as it was left.
