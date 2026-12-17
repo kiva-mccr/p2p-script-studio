@@ -1,6 +1,7 @@
 // A suggestion that undoes an earlier one (CM-8, issue #787, the user's pick A): while a suggestion is written, the
 // accepted suggestion it would take back, and the cell's earlier wordings of the selected words for "Pick from before".
 
+import { diffWordsWithSpace } from 'diff';
 import { fieldText, type Field, type Thread } from './comments';
 import { parseVersion } from './script';
 import type { Version } from './history';
@@ -48,4 +49,41 @@ export function wordings(versions: Version[], row: string, field: Field, cell: s
     if (words.trim() && words !== quote && !found.has(words)) found.set(words, { text: words, who: v.who, when: v.when, now: false });
   }
   return [...found.values(), { text: quote, who: '', when: '', now: true }];
+}
+
+/** A change an earlier comment or suggestion brought into the line (#787): `from` the words it took out, `to` the ones
+ * it put in, and the words it put in, one by one stretch (`added`). */
+export type Undone = { thread: Thread; from: string; to: string; added: string[] };
+
+// What a hand Resolve's line change (CM-3) did, as the page shows it: the stretch from the first change to the last.
+function stretch(was: string, now: string): { from: string; to: string; added: string[] } {
+  const parts = diffWordsWithSpace(was, now);
+  const first = parts.findIndex((p) => p.added || p.removed);
+  let last = parts.length - 1;
+  while (last >= 0 && !parts[last].added && !parts[last].removed) last--;
+  const mid = first < 0 ? [] : parts.slice(first, last + 1);
+  return {
+    from: mid.filter((p) => !p.added).map((p) => p.value).join('').trim(),
+    to: mid.filter((p) => !p.removed).map((p) => p.value).join('').trim(),
+    added: mid.filter((p) => p.added && p.value.trim()).map((p) => p.value.trim()),
+  };
+}
+
+/** The earlier comments and suggestions, anyone's (the user's pick), whose change put in words that `quote` (on this
+ * row and field, plain as quotes are) is on: a comment resolved by hand with its line's change (CM-3), one resolved
+ * by its words being typed over (RV-24), or an accepted suggestion. Newest first. `look` reads a cell as the page
+ * shows it (`plain`; tests pass their own). */
+export function mayUndo(list: Thread[], row: string, field: Field, quote: string, look: (text: string) => string): Undone[] {
+  const on = (words: string) => !!words && !!quote && (quote.includes(words) || words.includes(quote));
+  const found: Undone[] = [];
+  for (const t of list) {
+    const c = t.comment;
+    if (t.deleted || !t.resolved || c.row !== row || (c.field ?? 'dialogue') !== field) continue;
+    let hit: Omit<Undone, 'thread'> | null = null;
+    if (t.change) hit = stretch(look(t.change.was), look(t.change.now));
+    else if (t.gone?.why === 'replaced' && t.gone.now) hit = { from: t.gone.was ?? '', to: t.gone.now, added: [t.gone.now] };
+    else if (t.decision === 'accepted' && c.replace) hit = { from: c.quote ?? '', to: c.replace, added: [c.replace] };
+    if (hit && hit.added.some(on)) found.push({ thread: t, ...hit });
+  }
+  return found.sort((a, b) => ((b.thread.done ?? '') < (a.thread.done ?? '') ? -1 : 1));
 }
