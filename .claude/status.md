@@ -8,6 +8,8 @@ history is in git (`git log -- .claude/status.md`).
 - BX-13a is done (Kiva's go 2026-12-17 21:43Z): the small example shows a named collage layout, two pictures taking turns
   in one place, a crop, two clips on top as layers and a saved lesson; the storyboard hides cut words and switch lines
   under Cover. BX-13b (the same in the big example) is next in the same thread.
+- KP-67 is done (Kiva's go 2026-12-17 21:47Z): the Resolve XML sizes insets and collage pictures as real Resolve
+  reads them (against the picture fitted to the frame), and the zip has "How to open.txt". Waits on Kiva's re-test.
 - KP-66 is done (Kiva's go 2026-12-17 20:20Z): clips on top cut in on their frame; the ones due within 1.5 s are
   made ready hidden, and a clip with no frame yet leaves the one before it standing (lib/onscreen.ts `insetsSoon`).
 - HI-12 is done (Kiva's picks and Go 2026-12-17 18:49Z): the History ring is you. Dropped on an open line's newest
@@ -15,8 +17,8 @@ history is in git (`git log -- .claude/status.md`).
 - SW-1 stitches step 1 is done (Kiva's go 2026-12-17 18:26Z): SW-1a the words and timing (PR 869, lib/stitched.ts),
   SW-1b the timeline's end handles, threads, spots and the panel's stitch list (lib/stitchspots.ts,
   screens/StitchLayer.svelte, ClipStitches.svelte). Next steps SW-2 to SW-4 wait for Kiva's ranking.
-- The open stack's "+ Line placed by hand" button is gone (Kiva's ask 2026-12-17 16:01Z). Next in the same thread:
-  inset line names kept in view at the timeline's left as it scrolls (mock-up and cards waiting on Kiva).
+- The open stack's "+ Line placed by hand" button is gone (Kiva's ask 2026-12-17 16:01Z), and AS-29d (Kiva's go
+  21:48Z): the open lines' names stay at the timeline's left as it scrolls, a tag in front of the clips.
 - CM-5b is done (Kiva's go 2026-12-17 01:43Z): where Replies to you show is a choice (Settings › Script list: In For
   me, Their own tab, Off), and a one-time helper card on the list asks it (`replies-ask`, Intro's `choose`).
 - EX-31 is done (Kiva's go 2026-12-17 12:39Z): printed exports hide file names at first (a File names tick on Print and

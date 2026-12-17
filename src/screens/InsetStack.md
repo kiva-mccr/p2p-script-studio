@@ -50,8 +50,11 @@ Its header is `StackHead.svelte`; the Now badge (`NowBadge.svelte`) is drawn by 
   (playhead, ruler, zoom, View, Play, the scroll bar, the panel), a strip, the preview's boxes (`data-stack-keeps`), a
   menu or a window (`<dialog>`: Add's menu and Reuse a file are drawn on `<body>`). The pointer leaving does nothing:
   the quarter-second leave timer and Pin went (a close shrank the drawer under the click, so the click missed).
-- A line's name lies under the clips (a clip at the line's start covers it): the clips must stay reachable, so the
-  line's order is in the header and on the clip's menu, never only on its name. Its ↑ ↓ were on the name first and
+- A line's name is a tag held at the timeline's left edge as it scrolls, in front of the clips (Kiva's pick B,
+  2026-12-17: "these should stay locked to the left of the timeline"); it takes no pointer, so a press on it reaches
+  the clip or line under it. The clips must stay reachable, so the line's order is in the header and on the clip's
+  menu, never only on its name. The room is `overflow: clip`, never hidden: hidden makes it a scroll box, and the
+  names' and the header's `sticky` stuck to it instead of the tracks' scroll, so they scrolled away. Its ↑ ↓ were on the name first and
   were covered; a press on a button never lifts the line (pointer capture would take its click).
 - A chosen line keeps the stack open like a picked clip (its place is dragged on the preview, outside the stack).
   Choosing a line unpicks the clip and the other way round: one thing is chosen at a time.
