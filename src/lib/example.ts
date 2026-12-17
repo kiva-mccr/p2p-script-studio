@@ -132,6 +132,15 @@ async function fill(folder: FileSystemDirectoryHandle, now = new Date()): Promis
   for (const [i, person] of PEOPLE.entries()) {
     people.push(await savePerson(folder, { ...person, linkedin: '' }, 'Kiva', new Date(Date.parse('2026-11-09T14:00:00Z') + i * 1000)));
   }
+  await fillScripts(folder, people, blobs.get('leaf-closeup.jpg')!, now);
+  return folder;
+}
+
+// The script's own story into a folder that already holds its files (assets/, voice/): its plan, History, comments,
+// flags, back notes and visits, then the template. Also used by the big example (scripts/bigexample/build.test.ts),
+// which keeps the photosynthesis episode beside its own as a second script, with the folder's people as `people`.
+export async function fillScripts(folder: FileSystemDirectoryHandle, people: Credit[], leafPhoto: Blob, now: Date): Promise<void> {
+  const dir = await folder.getDirectoryHandle(SCRIPT, { create: true });
   // Ana is the second voice (#221): she says row 4, under the short name "Ana", from Sam's version on. The park shot is
   // given to two people from the start, Jordan to film it and Leo to bring the students (#213).
   const sent = credited(raw(SCRIPT, 'script.md'), people.map((p) => (p.name === 'Ana' ? { ...p, as: 'Ana' } : p)))
@@ -143,7 +152,7 @@ async function fill(folder: FileSystemDirectoryHandle, now = new Date()): Promis
   const first = await addVersion(dir, { parents: [], who: 'Kiva', kind: 'edit', text: draft(sent) }, at('2026-11-09T14:20:00Z'));
   const send = await addVersion(dir, { parents: [first.id], who: 'Kiva', kind: 'review', text: sent, note: 'Sent for review',
     message: 'Is the zoom in row 3 too fast?' }, at('2026-11-09T14:41:00Z'));
-  const leaf = new File([blobs.get('leaf-closeup.jpg')!], 'leaf-from-my-garden.jpg', { type: 'image/jpeg' });
+  const leaf = new File([leafPhoto], 'leaf-from-my-garden.jpg', { type: 'image/jpeg' });
   await addNote(dir, { kind: 'comment', who: 'Ana', row: 'k3f9a', field: 'on_screen', quote: 'Slow push-in on a sunlit leaf.',
     text: 'Could we shoot a real leaf for this instead of stock footage?' }, at('2026-11-09T15:02:00Z'), [leaf]);
   await addNote(dir, { kind: 'suggestion', who: 'Ana', row: 'p8x2m', field: 'dialogue', quote: 'simple', replace: 'everyday',
@@ -185,7 +194,6 @@ async function fill(folder: FileSystemDirectoryHandle, now = new Date()): Promis
   // A template to start new scripts from (AP-15), crediting who usually works on one.
   const template = await folder.getDirectoryHandle(TEMPLATE, { create: true });
   await writeFile(template, 'script.md', credited(raw(TEMPLATE, 'script.md'), people.filter((p) => ['Kiva', 'Ana'].includes(p.name))));
-  return folder;
 }
 
 // The open script may be writing a file in the example just then (its 30 s "here" or a History entry): removing a

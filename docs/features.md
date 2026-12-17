@@ -73,7 +73,7 @@ Status: a first working version. What it does today:
   to another row, the wheel zooming the timeline), never changing the script, and ↻ Again on the card plays it once more; with
   your computer set to reduce motion, the gesture's end is shown still instead. The strip stays at the top of the window as you scroll.
 - **The big example:** a long episode with real NASA footage that uses every feature at once, for finding bugs in
-  playback and the export: Settings › Big example gets it into the browser (about 150 MB), with its progress, then Open
+  playback and the export, with the small photosynthesis example beside it as a second script: Settings › Big example gets it into the browser (about 150 MB), with its progress, then Open
   glows until clicked; Start over (with Undo) and Remove. In the sealed download, download `big-example.zip` from the repo's Releases ("Big example"), unzip it and
   open the **Water Cycle** folder (scripts/bigexample/build.md).
 - **The list:** every script in the folder, its status, and who last edited it and when. The gear beside ? opens Settings, as ⋯ > Settings does in a script. Settings lists every choice the site remembers, including the ones made on other screens (Print, the teleprompter, Review, the side panels, this list, Assets: the same switches, kept in step), and Find a setting at its top finds one by a word. New script starts one; the arrow beside it starts one from a template, or makes a new template (templates sit at the bottom of the list).
