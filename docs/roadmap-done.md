@@ -3370,6 +3370,14 @@ mutation testing (Stryker: too slow for every pull request), ESLint for import r
 - [x] **WK-2** Done 2026-12-16: the wiki page's tools take less room (issue #776; the user's pick B, mock-up
   https://claude.ai/artifact/R7agc9hYTQtae97RNFznUu). One Add dropdown by the page's title (Choose a file…, Reuse a
   file…, Build a calculator…), and Versions in the line under the title; the row of four buttons is gone.
+- [x] **BD-1** Storyboard (the user, 2026-12-16): one frame for every cut (each clip's turn in each place, run-ons,
+  holds, placeholders, clips on top), numbered in time order. Kiva's picks (2026-12-16, mock-up
+  https://claude.ai/artifact/NUsHEVtRh9bqeNUT1Vd5T5): reading order, not a snake; no
+  arrows, only the one picture line's wrap mark starting a line that carries on; a tick for each detail under a frame
+  (Time and row, File and length, Words, On screen), remembered; frame size S/M/L; only from Export / Share, as a
+  print or PDF; a collage cut where one place switches greys the rest, tags the switched place New and says the switch
+  in words. Done: Export > Storyboard (lib/storyboard.ts, screens/Storyboard.svelte), read from the video's own plan.
+
 ## Last (the user's order: these wait until everything above is done)
 
 - [x] **AS-1** A shared asset browser between scripts (asked by the user): browse and reuse the files of every

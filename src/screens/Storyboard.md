@@ -1,0 +1,21 @@
+# `src/screens/Storyboard.svelte`
+
+The storyboard (BD-1, mock-up https://claude.ai/artifact/NUsHEVtRh9bqeNUT1Vd5T5): the frames of `lib/storyboard.ts`
+in reading order, `per` to a line (S/M/L = 5/4/3), the details ticked (`show`) under each. Printed landscape like
+Print (EX-1); `onScreen` is the export screen's preview.
+
+- **Used by:** `screens/ExportStoryboard.svelte` (the preview) and `screens/Editor.svelte` (to print).
+  **Tests:** `tests/e2e/storyboard.spec.ts`.
+- **Tour:** none.
+
+## Rules and pitfalls
+
+- Kiva's picks (2026-12-16): reading order only, never a snake; no arrows between frames, only the one picture line's
+  wrap mark (Lucide's corner-down-right, grey, 16 px) at the start of a line that carries on, and an equal blank
+  before the first line so the columns line up. A collage cut where some places switch: the others grey, the switched
+  one outlined with a New tag, and the switch in words under the picture. The section's name on its first frame.
+- Printing works as Print's (screens/Print.md): mounted only while printing, a direct child of `#app`, class
+  `print-view`; Print's global rule hides the rest of the page. `@page` is an adopted stylesheet (SE-1).
+- Pictures are made one after another (a long script would decode dozens of videos at once); `onReady` once all are
+  in, so the print window shows them. A missing picture shows its name instead.
+- Lines and frames have `break-inside: avoid`, so a frame is never cut across two pages.
