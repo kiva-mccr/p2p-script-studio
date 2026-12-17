@@ -15,6 +15,7 @@
   import MarkdownBox from './MarkdownBox.svelte';
   import NoteText from './NoteText.svelte';
   import { math, toHtml } from '../lib/format';
+  import LineChange from './LineChange.svelte';
   import { asking, type LessonKit } from '../lib/lessons.svelte';
   import { keepTyped, typedOf } from '../lib/typed';
   import { untrack } from 'svelte';
@@ -215,7 +216,7 @@
   {#if t.back}<p class="back-tag">Back from hold · put on hold by <span data-hide>{t.back}</span></p>{/if}
   {#if leaving}
     <p class="was leaving-note"><span class="was-head">Resolves when you leave this cell:</span> <s data-hide>{leaving[0]}</s>{#if leaving[1]}{' → '}<span data-hide>{leaving[1]}</span>{/if}</p>
-  {:else if gone && !t.decision && !t.gone}<p class="quiet">On text that has since changed: “<span data-hide>{t.comment.quote}</span>”</p>{/if}
+  {:else if gone && !t.decision && !t.gone && !t.change}<p class="quiet">On text that has since changed: “<span data-hide>{t.comment.quote}</span>”</p>{/if}
   {#if editing === t.comment.id}
     {#if t.comment.quote}<blockquote data-hide>{t.comment.quote}</blockquote>{/if}
     {@render editor(t.comment, suggestion ? 'Replace with' : 'Edit comment')}
@@ -237,6 +238,7 @@
       <s data-hide>{t.gone.was}</s>{#if t.gone.why === 'replaced' && t.gone.now}{' → '}<span data-hide>{t.gone.now}</span>{/if}
     </div>
   {/if}
+  {#if t.resolved && t.change}<LineChange change={t.change} by={t.by ?? ''} />{/if}
   {#each t.replies as r (r.id)}
     {#if r.deleted}
       <p class="reply quiet">Reply deleted. <button disabled={!!busy} class:busy={busy === `undelete ${r.id}`} class="link inline" onclick={() => restore(r)}>{@render act(`undelete ${r.id}`, 'Undo', 'Undoing…')}</button></p>

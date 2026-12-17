@@ -551,3 +551,27 @@ test('words pasted from the script into a reply quote their row; Undo leaves the
   const reply = (await readJsonFiles(page, COMMENTS)).find((f) => f.kind === 'reply');
   expect(reply.text).toContain(`> running a tiny factory\n> — [Row 1 · Dialogue](#row/${id(1)})\n`);
 });
+
+test('a hand Resolve keeps how the line changed since the comment, only the changed words marked (CM-3)', async ({ page }) => {
+  const LINE = note({ id: 'ana00009', kind: 'comment', who: 'Ana', when: '2026-11-10T09:03:00Z', row: id(1), field: 'dialogue', quote: 'factory', text: '“Tiny” reads as cute.', line: 'Every leaf you have ever seen is running a tiny factory.' });
+  const SAME = note({ id: 'ben00009', kind: 'comment', who: 'Ben', when: '2026-11-10T09:04:00Z', row: id(1), field: 'on_screen', quote: 'leaf', text: 'Love this shot.', line: 'Slow push-in on a sunlit leaf.' });
+  await open(page, [LINE, SAME]);
+  await page.getByRole('button', { name: 'Open comments, 2 open' }).click();
+  const panel = page.getByRole('complementary', { name: 'Comments' });
+  const dialogue = page.getByLabel('Dialogue, row 1');
+  await dialogue.fill('Every leaf you have ever seen is running a food factory.');
+  await expect.poll(() => readFile(page, SCRIPT)).toContain('running a food factory');
+  await dialogue.blur();
+  await panel.getByRole('article', { name: 'Comment by Ana' }).getByRole('button', { name: 'Resolve' }).click();
+  await panel.getByRole('article', { name: 'Comment by Ben' }).getByRole('button', { name: 'Resolve' }).click();
+  await panel.getByRole('button', { name: 'Resolved · 2' }).click({ timeout: 15_000 });
+  const ana = panel.getByRole('article', { name: 'Comment by Ana' });
+  await expect(ana).toContainText('Resolved by Sam · the line changed:');
+  await expect(ana.locator('del')).toHaveText('tiny');
+  await expect(ana.locator('ins')).toHaveText('food');
+  await expect(ana).toContainText('… seen is running a tinyfood factory.') // (struck and new side by side, as in History);
+  await expect(panel.getByRole('article', { name: 'Comment by Ben' })).toContainText('Resolved by Sam · the line didn’t change');
+  const files = await readJsonFiles(page, COMMENTS);
+  expect(files.find((f) => f.about === 'ana00009' && f.kind === 'resolve')).toMatchObject({ was: 'Every leaf you have ever seen is running a tiny factory.', now: 'Every leaf you have ever seen is running a food factory.' });
+  expect(files.find((f) => f.about === 'ana00009')?.why).toBeUndefined();
+});

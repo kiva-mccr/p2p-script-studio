@@ -730,7 +730,6 @@ Settings › You; older work follows a new name; the picture is centred, and can
 Plans and Claude's picks: /mnt/project-files/overnight-1216/decisions-issues.md. Bugs from the same issues are
 KP-47 to KP-51 in Known problems.
 
-- [ ] **CM-3** A plain comment's resolve records what changed on its line (issue #781), shown as "old → new".
 - [ ] **TA-1** Template shot sketches (SVG) that come with the app, for quick previs (issue #246). The user,
   2026-12-16: "Not now", save the idea.
 - [ ] **BD-1** Storyboard view (the user, 2026-12-16): every row a pane in a big grid, left to right, top to bottom,

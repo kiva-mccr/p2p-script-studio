@@ -212,3 +212,15 @@ describe('on hold (RV-19)', () => {
     expect([!!again.held, again.back]).toEqual([true, undefined]);
   });
 });
+
+describe('a hand Resolve’s line change (CM-3)', () => {
+  const base = { v: 1 as const, who: 'Ana' };
+  const comment = { ...base, id: 'c1', kind: 'comment' as const, when: '2026-11-10T09:00:00.000Z', row: 'r1', quote: 'tiny', line: 'A tiny factory.' };
+  it('is handed over as change, and only when it holds words', () => {
+    const ok = { ...base, id: 'r1', kind: 'resolve' as const, about: 'c1', when: '2026-11-10T09:01:00.000Z', was: 'A tiny factory.', now: 'A food factory.' };
+    expect(threads([comment, ok])[0].change).toEqual({ was: 'A tiny factory.', now: 'A food factory.' });
+    const odd = { ...ok, was: 5 } as unknown as typeof ok; // a hand-made file
+    expect(threads([comment, odd])[0].change).toBeUndefined();
+    expect(threads([comment, { ...ok, why: 'replaced' as const }])[0].change).toBeUndefined(); // RV-24's is `gone`
+  });
+});

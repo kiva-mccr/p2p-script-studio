@@ -16,6 +16,11 @@ ones (`add`, `flag`). Reading and writing the files is `lib/comments.ts`.
 - `ends` (sends for review and official versions, RV-19) is set by the Editor when it reads History for Review.
 - `saved` is the saver's hook (`file.saved`, RV-24): a save that deleted or replaced what a comment is on resolves
   it; one that brings it back reopens it (lib/autoresolve.ts).
+- CM-3: `add` writes a comment's `line` (its cell's saved text) and, on a hand Resolve (a `resolve` with no `why`) of
+  a comment that has one, `was` and `now`. Both read the open script (`#cell`); a row not in it writes nothing extra.
+  Only comments on words keep a line: a whole-row or timeline comment names no one cell. A comment that came in with
+  a join (`from`) writes no change: its line is its own branch's, and comparing it with this branch's would show
+  the branches' differences as edits.
 - `flag` hands its Ctrl+Z step to the caller (`file.steps.act`), only when the flag really changed.
 - HI-4d: `list` is what the open branch shows (`notesIn`), so the threads, counts, bubbles and auto-resolve all
   keep to it. `add` writes `branch` on a comment or suggestion made in a named branch, and on every flag or unflag (`''` on

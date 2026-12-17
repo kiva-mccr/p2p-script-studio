@@ -1,7 +1,7 @@
 // An open script's comments and flags (CR-6, out of Editor.svelte): the notes read from `.studio/comments/`, their
 // threads and counts, and writing a new one. See notes.svelte.md.
 import { autoResolve, replaced, type Entry as Resolve } from './autoresolve';
-import { addNote, flags, listNotes, notesIn, sameKey, threads, withNote, type Note } from './comments';
+import { addNote, fieldText, flags, listNotes, notesIn, sameKey, threads, withNote, type Field, type Note } from './comments';
 import { plain } from './format';
 import { typing, type Cell } from './typingcell.svelte';
 import { problem } from './problems';
@@ -54,7 +54,7 @@ export class Notes {
       // or unflag always names one, `''` for script.md: one that names none is from before, every branch's.
       const flag = entry.kind === 'flag' || entry.kind === 'unflag';
       const branch = flag || (this.#at.branch && (entry.kind === 'comment' || entry.kind === 'suggestion')) ? { branch: this.#at.branch } : {};
-      const full = { ...entry, ...branch, who: as || this.#at.name };
+      const full = { ...entry, ...this.#line(entry), ...branch, who: as || this.#at.name };
       // CM-9 (#778): the same comment again, while the first is still open (a retry after a write that did land, or
       // a draft sent twice), isn't written again: compared as first written, as threads() groups them. One on hold is
       // written (it is asked again). Deleting or undeleting a card does the same to its twins, theirs first, so a
@@ -75,6 +75,28 @@ export class Notes {
       return false;
     }
   };
+
+  // The cell's text now (as saved, marks and equations kept, as History compares), or undefined when the row isn't in
+  // the open script.
+  #cell(row: string | undefined, field: Field = 'dialogue'): string | undefined {
+    const found = row && this.#at.script ? rows(this.#at.script).find((r) => r.id === row) : undefined;
+    return found ? fieldText(found, field) : undefined;
+  }
+
+  // CM-3: a comment on words keeps its cell (`line`); a hand Resolve of one that kept it writes the cell then and now.
+  // A comment on a whole row or its timeline block names no one cell, so it keeps none. One that came into this
+  // branch with a join (`from`) kept its own branch's cell: comparing it with this branch's would show the branches'
+  // differences as edits, so it writes none.
+  #line(entry: Entry): Partial<Note> {
+    if (entry.kind === 'comment') {
+      const line = entry.quote && !entry.on ? this.#cell(entry.row, entry.field) : undefined;
+      return line === undefined ? {} : { line };
+    }
+    if (entry.kind !== 'resolve' || entry.why) return {};
+    const c = this.threads.find((t) => t.comment.id === entry.about)?.comment;
+    const now = c?.line === undefined || c.from ? undefined : this.#cell(c.row, c.field);
+    return now === undefined ? {} : { was: c!.line, now };
+  }
 
   #setFlag = (row: string, text: string | null) => this.add(text === null ? { kind: 'unflag', row } : { kind: 'flag', row, text });
 

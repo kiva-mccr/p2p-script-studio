@@ -3,7 +3,8 @@ import { describe, expect, it, vi } from 'vitest';
 import { addVersion } from '../../src/lib/history';
 import { memFolder } from '../../src/lib/memfolder';
 import { Notes } from '../../src/lib/notes.svelte';
-import { parseScript } from '../../src/lib/script';
+import { parseScript, rows } from '../../src/lib/script';
+import { threads } from '../../src/lib/comments';
 import type { Act } from '../../src/lib/steps';
 import { TabNew } from '../../src/lib/tabnew.svelte';
 
@@ -103,6 +104,37 @@ describe('Notes', () => {
     await steps[0].again();
     expect(kinds()).toEqual(['flag', 'flag', 'unflag']);
   });
+
+  it('a comment keeps its line, and a hand Resolve writes how the line changed since (CM-3)', async () => {
+    const dir = await memFolder('Episode');
+    let script = parseScript('## 1 <!-- id: k3f9a -->\n\nDialogue:\nRunning a tiny factory.\n');
+    const notes = new Notes({ get script() { return script; }, dir, branch: '', name: 'Kiva', notice: () => {} });
+    const row = rows(script)[0].id;
+    await notes.add({ kind: 'comment', row, field: 'dialogue', quote: 'tiny factory', text: 'Too cute' });
+    const comment = notes.list[0];
+    expect(comment.line).toBe('Running a tiny factory.');
+    script = parseScript('## 1 <!-- id: k3f9a -->\n\nDialogue:\nRunning a food factory.\n');
+    await notes.add({ kind: 'resolve', about: comment.id });
+    const resolve = notes.list.find((n) => n.kind === 'resolve')!;
+    expect([resolve.was, resolve.now, resolve.why]).toEqual(['Running a tiny factory.', 'Running a food factory.', undefined]);
+    expect(threads(notes.list)[0].change).toEqual({ was: 'Running a tiny factory.', now: 'Running a food factory.' });
+    expect(threads(notes.list)[0].gone).toBeUndefined();
+    // A reopen clears it (a few ms later: notes in the same millisecond have no order); a comment from before (no
+    // line) resolves with nothing kept, as before. (Notes sort by file name, seconds then a random id: found by id.)
+    await new Promise((r) => setTimeout(r, 5));
+    await notes.add({ kind: 'reopen', about: comment.id });
+    expect(threads(notes.list)[0].change).toBeUndefined();
+    const old = new Notes({ script: null, dir, branch: '', name: 'Kiva', notice: () => {} });
+    await old.add({ kind: 'comment', row, field: 'dialogue', quote: 'tiny', text: 'Older' });
+    // A whole-row comment names no one cell: no line.
+    await notes.add({ kind: 'comment', row, field: 'dialogue', quote: '', text: 'The whole row' });
+    expect('line' in notes.list.find((n) => n.text === 'The whole row')!).toBe(false);
+    const older = old.list[0];
+    expect('line' in older).toBe(false);
+    await old.add({ kind: 'resolve', about: older.id });
+    expect('was' in old.list.find((n) => n.kind === 'resolve' && n.about === older.id)!).toBe(false);
+  });
+
 });
 
 describe('TabNew', () => {
