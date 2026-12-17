@@ -69,6 +69,9 @@
     closed?: Turn | ''; // the tab the script's step closes (RF-1, lib/turns.ts): drawn locked, a click shows the cue
     onQuick?: () => void; // the cue's "Make a quick fix" (RF-1b): Write opened for a typo while in review
   } = $props();
+  // The Export menu's items, each opening the export screen on its format (EX-9).
+  const EXPORTS: [Format, string][] = [['print', 'Print…'], ['storyboard', 'Storyboard…'], ['fountain', 'Fountain (.fountain)'], ['fdx', 'Final Draft (.fdx)'],
+    ['voice', 'Voice-over (.mp3, .wav)'], ['edit', 'Resolve / Premiere (.zip)'], ['video', 'Video (.mp4)'], ['subtitles', 'Subtitles (.srt, .vtt)'], ['published', 'Published video']];
 
   const statusText = { saved: 'Saved', waiting: 'Editing…', saving: 'Saving…', failed: SAVE_FAILED, conflict: 'Not saved',
     locked: 'Not saved: the browser needs your OK to edit the folder' };
@@ -327,14 +330,7 @@
             </div>
             {#if copied === 'failed'}<Notice small --notice-margin="4px 12px">Couldn't copy. Try again.</Notice>{/if}
             <span class="group rule">Export</span>
-            <button onclick={() => ((menu = ''), onExport('print'))}>Print…</button>
-            <button onclick={() => ((menu = ''), onExport('fountain'))}>Fountain (.fountain)</button>
-            <button onclick={() => ((menu = ''), onExport('fdx'))}>Final Draft (.fdx)</button>
-            <button onclick={() => ((menu = ''), onExport('voice'))}>Voice-over (.mp3, .wav)</button>
-            <button onclick={() => ((menu = ''), onExport('edit'))}>Resolve / Premiere (.zip)</button>
-            <button onclick={() => ((menu = ''), onExport('video'))}>Video (.mp4)</button>
-            <button onclick={() => ((menu = ''), onExport('subtitles'))}>Subtitles (.srt, .vtt)</button>
-            <button onclick={() => ((menu = ''), onExport('published'))}>Published video</button>
+            {#each EXPORTS as [to, name] (to)}<button onclick={() => ((menu = ''), onExport(to))}>{name}</button>{/each}
           </div>
         {/if}
       </span>

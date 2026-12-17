@@ -1,0 +1,50 @@
+// The storyboard's pictures (BD-1): each frame's picture as a small blob URL, as the frame shows it. A picture or PDF
+// through its preview (lib/preview.ts, kept in this browser by lib/thumbs.ts); a video's frame at the moment the
+// frame starts, decoded by Mediabunny (lib/frames.ts), with its edit's cut, speed and direction (`sourceTime`) and its
+// crop; a picture's turn and crop (AS-6) drawn with `picturePart`. The caller revokes the URLs.
+
+import { editedLength, sourceTime } from './clipedit';
+import { framesAt } from './frames';
+import { assetFile } from './folder';
+import { makePreview, revokePreview } from './preview';
+import type { Pic } from './storyboard';
+import { thumbKey } from './thumbs';
+import { picturePart } from './warp';
+
+const WIDE = 480; // the largest a frame prints (three to a line on a landscape page), at twice its size
+const MOST = { width: WIDE, height: WIDE };
+
+export async function storyStill(dir: FileSystemDirectoryHandle, pic: Pic): Promise<string | null> {
+  const file = await assetFile(dir, pic.path).catch(() => null);
+  if (!file) return null;
+  if (pic.video) {
+    const got = await framesAt(file, (length) => {
+      const t = pic.at === Infinity ? editedLength(pic.edit, length) : pic.at;
+      return [Math.min(sourceTime(pic.edit, length, t), Math.max(0, length - 0.05))];
+    }, WIDE);
+    const frame = got?.frames[0];
+    if (frame) return blobUrl(picturePart(frame, frame.width, frame.height, pic.edit, MOST) ?? frame);
+  }
+  const preview = await makePreview(file, pic.path, thumbKey(dir.name, pic.path)).catch(() => null);
+  if (!preview || !('url' in preview)) return null;
+  const url = preview.kind === 'video' ? preview.still : preview.url;
+  if (preview.kind === 'video') URL.revokeObjectURL(preview.url);
+  if (pic.video || (!pic.edit?.turn && !pic.edit?.crop)) return url;
+  // A picture turned or cropped (AS-6): drawn so, from its preview.
+  try {
+    const img = new Image();
+    img.src = url;
+    await img.decode();
+    const part = picturePart(img, img.naturalWidth, img.naturalHeight, pic.edit, MOST);
+    if (!part) return url;
+    URL.revokeObjectURL(url);
+    return await blobUrl(part);
+  } catch {
+    revokePreview(preview);
+    return null;
+  }
+}
+
+function blobUrl(canvas: HTMLCanvasElement): Promise<string | null> {
+  return new Promise((done) => canvas.toBlob((blob) => done(blob ? URL.createObjectURL(blob) : null), 'image/webp', 0.85));
+}

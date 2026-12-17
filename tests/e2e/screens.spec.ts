@@ -61,11 +61,12 @@ test('every screen looks as it did', async ({ page }) => {
   await page.getByRole('button', { name: /^Assets/ }).click();
   await shot(page, 'assets');
 
-  for (const [what, item] of [['print', 'Print…'], ['voice-over', 'Voice-over (.mp3, .wav)'], ['video', 'Video (.mp4)']]) {
+  for (const [what, item] of [['print', 'Print…'], ['storyboard', 'Storyboard…'], ['voice-over', 'Voice-over (.mp3, .wav)'], ['video', 'Video (.mp4)']]) {
     await page.getByRole('button', { name: 'Export / Share' }).click();
     await page.getByRole('button', { name: item }).click();
     // The .mp3 is made in about the time the picture takes (AR-3b's faster encoder): wait for it, or the picture
     // is "Making the .mp3…" one run and "Save .mp3" the next.
+    if (what === 'storyboard') await expect(page.getByTestId('storyboard').locator('.none')).toHaveCount(0, { timeout: 30_000 }); // every picture in
     if (what === 'voice-over') await expect(page.getByRole('button', { name: 'Save .mp3' })).toBeEnabled({ timeout: 30_000 });
     await shot(page, `export-${what}`);
     await page.getByRole('button', { name: 'Back to the script' }).click();

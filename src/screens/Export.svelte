@@ -5,7 +5,11 @@
   // print (EX-16), the page turned sideways (EX-18), and the credits after the rows (AP-31).
   export type PrintChoices = { column: boolean; lines: number; scale: number; hidden: Column[]; landscape: boolean; credits: boolean;
     citeMarks: boolean; citeSources: boolean }; // citations (AP-8): the marks, and the Sources page at the end
-  export type Format = 'print' | 'fountain' | 'fdx' | 'voice' | 'edit' | 'video' | 'subtitles' | 'published';
+  import type { StoryFrame } from '../lib/storyboard';
+  import type { Show } from './Storyboard.svelte';
+  // The storyboard to print (BD-1): its frames, the details under them and how many to a line.
+  export type Board = { frames: StoryFrame[]; show: Show; per: number };
+  export type Format = 'print' | 'storyboard' | 'fountain' | 'fdx' | 'voice' | 'edit' | 'video' | 'subtitles' | 'published';
 </script>
 <script lang="ts">
   // The export screen (EX-9, board 27): opened from Export / Share on one format, in place of the script. Formats
@@ -21,6 +25,7 @@
   import ExportPrint from './ExportPrint.svelte';
   import ExportPublished from './ExportPublished.svelte';
   import ExportScreenplay from './ExportScreenplay.svelte';
+  import ExportStoryboard from './ExportStoryboard.svelte';
   import ExportSubtitles from './ExportSubtitles.svelte';
   import ExportVideo from './ExportVideo.svelte';
   import ExportVoice from './ExportVoice.svelte';
@@ -29,17 +34,18 @@
   // version: "r3", or "" for a draft (Editor's `version()`, which saved what was waiting).
   // missing: the script's files not in the folder (Editor's check), for what placeholders still need (#227).
   // published: the script's status is Published (YT-1). branch: the branch worked in, '' for script.md.
-  let { script, dir, folder, title, version, start, missing = new Set(), published = false, branch = '', elsewhere = '', onPrint, onBack, onPublish, onUnpublish }: {
+  let { script, dir, folder, title, version, start, missing = new Set(), published = false, branch = '', elsewhere = '', onPrint, onStoryboard, onBack, onPublish, onUnpublish }: {
     script: Script; dir: FileSystemDirectoryHandle; folder: string; title: string; version: string; start: Format; missing?: Set<string>;
     published?: boolean; branch?: string;
     elsewhere?: string; // the name of another branch the video was published from (YT-1c), '' when none
-    onPrint: (choices: PrintChoices) => void; onBack: () => void;
+    onPrint: (choices: PrintChoices) => void; onStoryboard: (board: Board) => void; onBack: () => void;
     onPublish: (link: string) => Promise<boolean>; onUnpublish: () => Promise<boolean>;
   } = $props();
   opens('window: Export');
 
   const FORMATS: { id: Format; name: string }[] = [
     { id: 'print', name: 'Print / PDF' },
+    { id: 'storyboard', name: 'Storyboard (print, PDF)' },
     { id: 'fountain', name: 'Fountain (.fountain)' },
     { id: 'fdx', name: 'Final Draft (.fdx)' },
     { id: 'voice', name: 'Voice-over (.mp3, .wav)' },
@@ -90,6 +96,8 @@
 
   {#if format === 'print'}
     <ExportPrint {script} {dir} {title} {version} {onPrint} />
+  {:else if format === 'storyboard'}
+    <ExportStoryboard {session} {script} {dir} {title} {version} {missing} onPrint={onStoryboard} />
   {:else if format === 'fountain' || format === 'fdx'}
     {#key format}<ExportScreenplay {script} kind={format} {title} {name} {version} />{/key}
   {:else if format === 'voice'}

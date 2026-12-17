@@ -83,7 +83,7 @@ test('a published script is locked in Write: no typing, no row tools, no takes; 
   // Play and every Export stay.
   await expect(page.getByRole('banner').getByRole('button', { name: 'Play the script' })).toBeEnabled();
   await page.getByRole('button', { name: 'Export / Share' }).click();
-  await expect(page.locator('.menu > button')).toHaveCount(8);
+  await expect(page.locator('.menu > button')).toHaveCount(9);
   await page.keyboard.press('Escape');
   expect(await readFile(page, SCRIPT)).toBe(out);
 });

@@ -126,7 +126,7 @@ test('A hostile script.md shows as text in Write, Review, History, Share, Print,
 
   // Subtitles from the timeline (EX-5) show the dialogue's words.
   await page.evaluate(() => localStorage.setItem('export-subtitles', JSON.stringify({ from: 'timeline' })));
-  for (const item of ['Print…', 'Fountain (.fountain)', 'Final Draft (.fdx)', 'Resolve / Premiere (.zip)', 'Subtitles (.srt, .vtt)']) {
+  for (const item of ['Print…', 'Storyboard…', 'Fountain (.fountain)', 'Final Draft (.fdx)', 'Resolve / Premiere (.zip)', 'Subtitles (.srt, .vtt)']) {
     await page.getByRole('button', { name: 'Export / Share' }).click();
     await page.getByRole('button', { name: item }).click();
     await expect(page.getByLabel('Preview')).toContainText('<img src=x');

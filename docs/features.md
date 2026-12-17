@@ -284,6 +284,10 @@ Status: a first working version. What it does today:
 - **Print:** Print makes the three-column version for paper or a PDF ("Save as PDF" in the print window; if words can't be selected in the PDF, choose "Microsoft Print to PDF" instead of "Adobe PDF"). Add a
   blank Notes column on each row or Notes lines at the foot of every page (2 to 8 lines), and set the text size. Untick any of the three
   columns (for example to print the dialogue only); the others widen to fill the page, Dialogue first, then Notes.
+- **Storyboard:** Export / Share > Storyboard… prints (or saves as a PDF, landscape) one frame for every cut, numbered
+  in time order and read left to right, line by line: the picture as the video shows it, and under it the ticked
+  details (time and row, file and length, the words said during it, On screen). S, M or L puts 5, 4 or 3 frames on a
+  line. A collage where one place switches shows the others grey, the new one tagged New, and the switch in words.
   Pick Portrait or Landscape for the page: landscape gives the columns more room, and the print window opens already
   turned. The preview shows one page at the paper's shape; with Notes lines on, they take room at its foot and the rows
   scroll above them.
