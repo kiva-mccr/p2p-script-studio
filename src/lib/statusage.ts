@@ -1,14 +1,15 @@
 // How long a script has been in its status (#230, board 87): "2 days" on the top bar's pill, and on hover who put it
 // there and when ("Sent for review by Sam, Monday, Nov 16, 3:12 pm"). Read from History's newest review entry.
 
-import { ARCHIVED, PUBLISHED, type Version } from './history';
+import { ARCHIVED, newestReview, PUBLISHED, type Version } from './history';
 import { publishedOn } from './published';
 
 export type StatusAge = { age: string; title: string };
 
 // The newest review entry, if it is the one that set `status` (not one the front matter was changed past by hand).
 export function statusAge(versions: Version[], status: string, now = Date.now()): StatusAge | null {
-  const entry = versions.findLast((v) => v.kind === 'review');
+  // Unarchive (AP-80) puts a status back: its age is the entry that set it before the archive.
+  const entry = status === 'archived' ? versions.findLast((v) => v.kind === 'review') : newestReview(versions);
   if (!entry) return null;
   const fits = status === 'in review' ? entry.note === 'Sent for review' : status === 'approved' ? entry.note.startsWith('Approved')
     : status === 'published' ? entry.note === PUBLISHED : status === 'archived' ? entry.note === ARCHIVED : false;

@@ -681,8 +681,11 @@
   // Archive and Unarchive (⋯ menu, the archived bar): the status, with History's entry; a failed save says so itself.
   async function archive(on: boolean) {
     viewing = null;
-    if (on) await file.archive();
-    else await file.unarchive();
+    try {
+      if (!(await (on ? file.archive() : file.unarchive()))) throw new Error('not saved');
+    } catch (e) {
+      notice = problem(`It couldn't be ${on ? 'archived' : 'unarchived'}. If the shared folder is busy, wait a moment and try again.`, on ? 'archiving the script' : 'unarchiving the script', e);
+    }
   }
   // Read from History when Review opens, and again after a status change: the note sent with it for review
   // (RV-8, only while it is in review), and the version from when the last review ended (RV-4). In Write, the send
@@ -945,7 +948,7 @@
 
 {#if exporting && script && dir}
   {#await exportScreen() then { default: Export }}<Export {script} {dir} folder={folder.name} title={title ?? ''} version={exporting.version} start={exporting.to} missing={lostFiles} published={locked} branch={viewing ? (viewing.branch ?? '') : file.branch} elsewhere={outThere ? outName : ''}
-    onPrint={print} onStoryboard={printBoard} onBack={() => (exporting = null)} onPublish={(link) => file.publishVideo(link)} onUnpublish={() => file.unpublishVideo()} />{:catch}{/await}
+    onPrint={print} onStoryboard={printBoard} onBack={() => (exporting = null)} onPublish={(link) => (archived ? ((notice = ARCHIVED_LOCK), Promise.resolve(false)) : file.publishVideo(link))} onUnpublish={() => file.unpublishVideo()} />{:catch}{/await}
 {:else}
 {#snippet backMenu(close: () => void)}
   {#if dir}
@@ -954,7 +957,7 @@
   {/if}
 {/snippet}
 {#snippet older()}<OlderSave dir={dir!} version={viewing!} worked={file.branch} onSplit={splitHere} onBack={() => (viewing = null)} onGo={goInto} />{/snippet}
-<Header {closed} onQuick={quickFix} folder={folder.name} root={folder} title={title ?? ''} branch={branchNamed} branched={branched && !file.branch} reviewed={out} elsewhere={!!elsewhere} onElsewhere={reviewThere} ready={!!script} locked={frozen} archive={viewing ? '' : archived ? 'unarchive' : 'archive'} onArchive={archive} outThere={outThere && outName ? { on: publishedOn(outThere.published), name: outName, named: !!outThere.branch } : null} {mode} writeCount={mode === 'write' ? 0 : fresh.write} reviewCount={mode === 'review' ? 0 : fresh.review} {loose} missingCount={lostFiles.size} {filesChecked} {going} voiceText={playing.length} voiceWpm={takesSpeed(voice.takes)} editors={file.editors} seen={file.seen} folding={file.folding} {reviewStatus} stateAge={fresh.age} heldCount={noted.held} {status} problem={file.problem}
+<Header {closed} onQuick={quickFix} folder={folder.name} root={folder} title={title ?? ''} branch={branchNamed} branched={branched && !file.branch} reviewed={out} elsewhere={!!elsewhere} onElsewhere={reviewThere} ready={!!script} locked={frozen} archive={viewing || file.branch ? '' : archived ? 'unarchive' : 'archive'} onArchive={archive} outThere={outThere && outName ? { on: publishedOn(outThere.published), name: outName, named: !!outThere.branch } : null} {mode} writeCount={mode === 'write' ? 0 : fresh.write} reviewCount={mode === 'review' ? 0 : fresh.review} {loose} missingCount={lostFiles.size} {filesChecked} {going} voiceText={playing.length} voiceWpm={takesSpeed(voice.takes)} editors={file.editors} seen={file.seen} folding={file.folding} {reviewStatus} stateAge={fresh.age} heldCount={noted.held} {status} problem={file.problem}
   play={canPlay ? { time: player.started ? `${clock(player.time)} / ${clock(player.total)}` : '', on: player.on, only: player.only ? playing.number : 0 } : null} onPlay={() => play()}
   onMode={switchMode} under={viewing && dir && !missing && !clash && mode !== 'history' ? older : undefined}
   onAllow={() => file.allow()} onStatus={setStatus} onLoose={showLoose} onExport={openExport} onShare={shareNow} nextVersion={(series) => file.nextVersion(series)} {backMenu} onFind={() => (switchMode('write'), (finding = true))} onCredits={() => (crediting = true)} onPlugins={() => (plugs.managing = true)} onPrompt={() => (status === 'waiting' && save(), player.stop(), (promptFrom = whereAmI()), (prompting = true))} />

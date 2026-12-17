@@ -93,7 +93,10 @@ export function outForReview(versions: Version[]): { branch: string; sent: Versi
   const at = versions.findLastIndex(isSend);
   if (at < 0) return null;
   const branch = versions[at].branch ?? '';
-  return versions.slice(at + 1).some((v) => (v.branch ?? '') === branch && isEnd(v)) ? null : { branch, sent: versions[at] };
+  const after = versions.slice(at + 1).filter((v) => (v.branch ?? '') === branch);
+  // Archived since the send (AP-80), and not unarchived: put away, so not out for review.
+  const shelved = after.findLast(isShelf)?.note === ARCHIVED;
+  return shelved || after.some(isEnd) ? null : { branch, sent: versions[at] };
 }
 
 // One read of a script at a time: several screens ask at once when it opens, and the first read is the slow one.
@@ -238,15 +241,20 @@ function inOrder(versions: Version[]): Version[] {
   return versions.sort((a, b) => (a.when !== b.when ? (a.when < b.when ? -1 : 1) : depthOf(a) - depthOf(b)));
 }
 
+// Archive and Unarchive (AP-80) are review entries that only put a script away and back: the review's own notes,
+// its send back and the status's age look past them.
+export const isShelf = (v: Version) => v.kind === 'review' && (v.note === ARCHIVED || v.note === UNARCHIVED);
+export const newestReview = (versions: Version[]) => versions.findLast((v) => v.kind === 'review' && !isShelf(v));
+
 // The note sent with the script for review (RV-8): from the newest review change, if that was a send with a note.
 export function reviewNote(versions: Version[]): Version | undefined {
-  const newest = versions.findLast((v) => v.kind === 'review');
+  const newest = newestReview(versions);
   return newest?.note === 'Sent for review' && newest.message ? newest : undefined;
 }
 
 // The newest review entry when it is a send back (RV-13): Write shows it, and its note, at the top of Comments.
 export function backNote(versions: Version[]): Version | undefined {
-  const newest = versions.findLast((v) => v.kind === 'review');
+  const newest = newestReview(versions);
   return newest?.note.startsWith('Sent back') ? newest : undefined;
 }
 

@@ -3,7 +3,7 @@
 // same on every computer; nothing is stored per person.
 
 import { isOpen, threads, type Field, type Note } from './comments';
-import { holdEnds, isSend, type Version } from './history';
+import { holdEnds, isSend, isShelf, type Version } from './history';
 import { metName, nowNamed } from './renamed';
 
 // `finds` is missing in counts kept before #211. `branch`: a branch (HI-4c) someone else sent for review, waiting
@@ -55,7 +55,7 @@ export function pick(all: ForAll, me: string): ForMe {
 
 function forWho(isMe: (who: string) => boolean, status: string, versions: Version[], notes: Note[], finds: number, out: BranchOut | null, order: string[]): ForMe {
   const reviews = versions.filter((v) => v.kind === 'review');
-  const newest = reviews.at(-1);
+  const newest = reviews.findLast((v) => !isShelf(v)); // past Archive and Unarchive (AP-80)
   const send = reviews.findLast(isSend);
   // In review and someone else sent it (no reviewers are assigned). With no send in History, nobody is known to
   // have sent it, so it waits for everyone.

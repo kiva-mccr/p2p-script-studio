@@ -80,3 +80,6 @@ A script's history: one JSON file per version in `.studio/versions/`, and older 
   this visit's memory; `putVersionBack` (Undo) writes the same name again. Both leave a news note.
 - The lists the screens are handed (`listVersions`, `recentVersions`, `sinceSend`, `lastEditor`) give each version
   under the name its author has now (ME-1, lib/renamed.md); packing reads them as written.
+- Archive and Unarchive (AP-80) are `review` entries that only put a script away and back (`isShelf`): `reviewNote`,
+  `backNote`, For me and the status's age look past them (`newestReview`), and a send archived since (not
+  unarchived) is not out for review (`outForReview`).
