@@ -5,6 +5,9 @@ step is ticked in ROADMAP.md (search by its ID), not listed here. Rewritten shor
 history is in git (`git log -- .claude/status.md`).
 
 ## Now
+- BD-1 is done (Kiva's go 2026-12-16 23:43Z): Export / Share > Storyboard… prints one frame per cut in reading order,
+  read from the video's own plan (lib/storyboard.ts). BD-2 (a timeline button opening a clickable storyboard) waits
+  to be ranked.
 - KP-56 is done (issue #826): Export > Print / PDF's scroll bar sits at the shrunk page's right edge again, not
   mid-page.
 - AS-29c is done (the user's go 2026-12-16 22:50Z): the Now badge sits on the ruler just right of the playhead's dot.

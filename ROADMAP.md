@@ -4047,10 +4047,15 @@ KP-47 to KP-51 in Known problems.
   file…, Build a calculator…), and Versions in the line under the title; the row of four buttons is gone.
 - [ ] **TA-1** Template shot sketches (SVG) that come with the app, for quick previs (issue #246). The user,
   2026-12-16: "Not now", save the idea.
-- [ ] **BD-1** Storyboard view (the user, 2026-12-16): every row a pane in a big grid, left to right, top to bottom,
-  like an animation storyboard. The user, 2026-12-16: each cut (each clip's turn in each place) is its own frame, in a
-  2D "snake" page; the clip unification's "place" format (step 6) must keep per-cut detail for it (it does, AS-30e:
-  every clip of a place keeps its own start, by a word or a time).
+- [x] **BD-1** Storyboard (the user, 2026-12-16): one frame for every cut (each clip's turn in each place, run-ons,
+  holds, placeholders, clips on top), numbered in time order. Kiva's picks (2026-12-16, mock-up
+  https://claude.ai/artifact/NUsHEVtRh9bqeNUT1Vd5T5): reading order, not a snake (supersedes the "snake" above); no
+  arrows, only the one picture line's wrap mark starting a line that carries on; a tick for each detail under a frame
+  (Time and row, File and length, Words, On screen), remembered; frame size S/M/L; only from Export / Share, as a
+  print or PDF; a collage cut where one place switches greys the rest, tags the switched place New and says the switch
+  in words. Done: Export > Storyboard (lib/storyboard.ts, screens/Storyboard.svelte), read from the video's own plan.
+- [ ] **BD-2** A Storyboard button in the timeline's header that opens a clickable storyboard page (a click moves the
+  playhead and Write to that frame's row) (Kiva, 2026-12-16; a later idea from BD-1's cards, not built).
 - [ ] **DR-1** A plugin for a free, open-source, HTML-based drawing tool (the user, 2026-12-16), e.g. to sketch
   storyboard panes; through the plugin system (PL-1).
 - [ ] **DR-2** Drawing on footage as review markup on a frame or clip (the user, 2026-12-16).
