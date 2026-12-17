@@ -187,3 +187,4 @@ date,commit,pr,files,lines,functions,tokens_k,sensors,title
 2026-12-17,e15b03e,866,478,43349,7941,1022,103,"Take out the open stack's ""+ Line placed by hand"" button (Kiva, 2026-12-17)"
 2026-12-17,0cda6e4,867,478,43350,7941,1022,103,"Dependency updates: Svelte 5.61, Vite 8.4, Vitest 5.1.2, setup-node 7.2 (Dependabot 659, 485)"
 2026-12-17,590662c,869,480,43507,7976,1027,103,"Stitches step 1a: clips on top timed by their stitches (SW-1a)"
+2026-12-17,4ab65c0,870,483,43790,8037,1035,103,"Stitches step 1b: stitch a clip's ends on the timeline and in its panel (SW-1b)"
