@@ -112,4 +112,11 @@ describe('swapping a clip between the collage and on top', () => {
   it('a clip on top with no Files line can’t be swapped', () => {
     expect(swapWays(rows(parseScript(row(['assets/a.png'], 'inset assets/x.mp4 from 1 s')))[0], { top: 0 })).toEqual([]);
   });
+  it('a clip on top Use as wouldn’t move is refused by the swap itself too (a drag in the line, AS-31c), never lost', () => {
+    const text = row(['assets/a.png'], 'inset assets/x.mp4 from 1 s');
+    const script = parseScript(text), r = rows(script)[0];
+    const b = layout(script, () => ({ seconds: 6, take: true }), clip).blocks[0] as TimeBlock & { kind: 'row' };
+    expect(swapped(r, b, { top: 0 }, { kind: 'own' })).toBeNull();
+    expect(swapped(r, b, { top: 0 }, { kind: 'join', place: 0 })).toBeNull();
+  });
 });

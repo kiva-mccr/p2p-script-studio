@@ -3336,6 +3336,11 @@ mutation testing (Stryker: too slow for every pull request), ESLint for import r
   only when the cell is left (issue #784). Till then its card stays in place, faded, with "Resolves when you leave this
   cell: old → new" (the user: "make sure it previews the resolve message"); words typed back keep it open. Mock-up
   https://claude.ai/artifact/6kAmHngew4JViwemZZn5WQ. lib/typingcell.svelte.ts.
+- [x] **CM-3** Done 2026-12-16 (the user's pick A): a comment keeps its line as it read when made (`line`), and a hand
+  Resolve writes it with the line at Resolve (`was`, `now`), shown on the card as History marks a change, four words
+  around it ("Resolved by Kiva · the line changed: … running a ~~tiny~~ food factory"), or "the line didn't change"
+  (issue #781). Older comments keep nothing. Playable mock-up https://claude.ai/artifact/5g9Kt9tRGk2oPRi5XhfJ8n.
+  lib/notes.svelte.ts `#line`, lib/wordchanges.ts `around`.
 - [x] **CM-4** Done 2026-12-16 (the user's pick A): a comment's highlight stays on its words, faint (the comment yellow
   at half strength), while the cell is typed in, and follows the words through every change (issue #785). Mock-up
   https://claude.ai/artifact/AzzSbQgPGGNM7VWkyjykC6. lib/quotefollow.ts.

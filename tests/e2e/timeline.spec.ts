@@ -581,6 +581,65 @@ test('the row’s picture line: carried into a place it joins, onto own place it
   await expect(line.getByRole('group', { name: /^Place \d/ })).toHaveCount(3);
 });
 
+// AS-31c (Kiva's go 2026-12-16 22:50Z): Clips on top is one more box at the end of the line, after a divider. A
+// picture carried in goes on top for its turn; a place carried by its name goes whole; a clip carried out into a
+// place's box joins it. The row stays picked throughout. A wrapped line starts with ↳, measured from the real rows.
+test('the row’s picture line: Clips on top box takes a picture or a whole place, and gives a clip back; ↳ on a wrapped line', async ({ page, studio }) => {
+  const three = example.replace('- assets/icons-ingredients.svg\n- assets/music-bed.mp3\n', '- assets/icons-ingredients.svg\n- assets/sun.svg\n- assets/a.svg\n- assets/music-bed.mp3\n\nTimeline: collage, same place assets/a.svg\n');
+  await studio.open({ ...files, 'Episode 03/script.md': three, 'Episode 03/assets/a.svg': svg('#3f8f4a') });
+  const t = timeline(page);
+  await t.getByRole('button', { name: /^Row 2 · / }).click();
+  const line = t.getByRole('group', { name: 'The row’s pictures' }), top = line.getByRole('group', { name: 'Clips on top' });
+  await expect(top).toContainText('Drop a picture or a place’s name here');
+  const carry = async (what: import('@playwright/test').Locator, to: import('@playwright/test').Locator, dx = 0) => {
+    await line.scrollIntoViewIfNeeded(); // the panel scrolls inside the drawer
+    // The line settles first: a change can wrap it or unwrap it, which adds or takes away the ↳ gutter.
+    await expect.poll(async () => { const one = JSON.stringify(await what.boundingBox()); await page.evaluate(() => new Promise(requestAnimationFrame)); return one === JSON.stringify(await what.boundingBox()); }).toBe(true);
+    const a = (await what.boundingBox())!, b = (await to.boundingBox())!;
+    await page.mouse.move(a.x + a.width / 2, a.y + a.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(a.x + a.width / 2 - 8, a.y + a.height / 2, { steps: 3 });
+    await page.mouse.move(b.x + (dx || b.width / 2), b.y + 8, { steps: 8 });
+    await page.mouse.up();
+  };
+  // The ingredients picture into Clips on top: on top in place 1's box, for its turn; the row stays picked.
+  await carry(line.getByRole('button', { name: /^Picture 1: icons-ingredients\.svg/ }), top);
+  await saved(page).toMatch(/place on top at [^\n]*: assets\/icons-ingredients\.svg for [\d.]+ s stops/);
+  await expect(top.getByRole('button', { name: /^icons-ingredients\.svg, a clip on top from 0 s/ })).toBeVisible();
+  await expect(t.locator('.panel strong')).toHaveText(/^Row 2 · /);
+  // Carried out into the place's box: back as one of the row's pictures, joined to the sun and a.
+  await carry(top.getByRole('button', { name: /icons-ingredients\.svg, a clip on top/ }), line.getByRole('group', { name: /^In turn|^Place 1/ }), 12);
+  await saved(page).not.toContain('on top');
+  await expect(top).toContainText('Drop a picture or a place’s name here');
+  // A place by its name: the whole place goes on top, each in its turn.
+  const place = line.getByRole('group', { name: /^(In turn|Place 1) · 3 in turn$/ });
+  await carry(place.getByText(/ · 3 in turn$/), top);
+  await expect(top.getByRole('button', { name: /a clip on top/ })).toHaveCount(3);
+  await saved(page).toMatch(/assets\/sun\.svg for [\d.]+ s stops/);
+  // Back out of the box: each into its own place.
+  await carry(top.getByRole('button', { name: /^sun\.svg, a clip on top/ }), line.getByText('Drop here: own place'));
+  await expect(top.getByRole('button', { name: /a clip on top/ })).toHaveCount(2);
+  await carry(top.getByRole('button', { name: /^a\.svg, a clip on top/ }), line.getByText('Drop here: own place'));
+  await expect(line.getByRole('group', { name: /^Place \d/ })).toHaveCount(2);
+});
+
+test('the row’s picture line wraps place by place, with ↳ at the start of each line after the first, measured', async ({ page, studio }) => {
+  const names = ['sun', 'a', 'b', 'c', 'd'];
+  const six = example.replace('- assets/icons-ingredients.svg\n- assets/music-bed.mp3\n', `- assets/icons-ingredients.svg\n${names.map((n) => `- assets/${n}-a-rather-long-name.svg\n`).join('')}- assets/music-bed.mp3\n\nTimeline: collage, same place assets/sun-a-rather-long-name.svg\n`);
+  await studio.open({ ...files, 'Episode 03/script.md': six, ...Object.fromEntries(names.map((n) => [`Episode 03/assets/${n}-a-rather-long-name.svg`, svg('#3f8f4a')])) });
+  const t = timeline(page);
+  await t.getByRole('button', { name: /^Row 2 · / }).click();
+  const line = t.getByRole('group', { name: 'The row’s pictures' });
+  await expect(line.locator('.wrap')).not.toHaveCount(0);
+  // A place never splits across lines: each box's chips share one unit's top.
+  await expect.poll(async () => {
+    const tops = await line.locator('[data-unit]').evaluateAll((units) => units.map((u) => (u as HTMLElement).offsetTop));
+    const starts = await line.locator('.wrap').evaluateAll((marks) => marks.map((m) => parseFloat((m as HTMLElement).style.top)));
+    return JSON.stringify(starts) === JSON.stringify([...new Set(tops)].sort((x, y) => x - y).slice(1));
+  }).toBe(true);
+  await expect(line.getByRole('group', { name: 'Place 1 · 2 in turn' }).getByRole('button', { name: /^Picture \d+:/ })).toHaveCount(2);
+});
+
 // AS-12: at a cut inside one place, the pictures of the other places come again in the new shot. A video among them
 // must carry on from its moment (made ready there ahead of the cut), never start again; an edited one too (its cut
 // starts 1 s into the file).

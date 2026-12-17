@@ -5,7 +5,8 @@ the mock-up https://claude.ai/artifact/CEYc4XzQaMAtni8PCqsqf4). It replaced the 
 for every picture) and the collage's order line (PlaceLine, AS-12): Kiva called the 18-line Use as "in no way usable".
 Each place is a box in its colour, "Place 2 · 3 in turn" (a sequence is one box, "In turn"); a chip is a picture's
 small picture, its number in the place's colour, its name, and the colour under it. Pictures left out of the
-timeline follow the boxes, faded, then "Drop here: own place" and + Add.
+timeline follow the boxes, faded, then "Drop here: own place" and + Add. Last, after a divider (a line with the layers
+mark), Clips on top (AS-31c, Kiva's pick "at the end", 21:39Z): the row's clips on top as one more box, dashed.
 
 - **Used by:** `screens/TimelinePanel.svelte`. **Tests:** `tests/e2e/timeline.spec.ts`, `tests/e2e/collage.spec.ts`,
   `tests/e2e/swap.spec.ts`.
@@ -25,5 +26,16 @@ timeline follow the boxes, faded, then "Drop here: own place" and + Add.
   pointer wins over the box it sits in. Into a box or onto own place goes through lib/swap.ts (`onInto`, `onOwn`); a picture already alone in its
   place dropped on own place does nothing (a swap there would leave an empty place and lose its box).
 - A place never splits across lines: each box (with the join after it) is one flex item whose chips wrap inside it.
+  The divider stays with Clips on top (one unit). Each line after the first starts with ↳ (Kiva 21:42Z: no end mark),
+  at the real tops of the units (`data-unit`, lib/linewrap.ts), in a gutter that shows only once the line wraps.
+- AS-31c carrying: a picture into Clips on top goes on top (`onTop`, its turn); a place's name (its tag, a grip) goes
+  whole (each in its turn); a clip on top carried into a place's box, onto one of its pictures, or onto own place
+  comes back (`onBack`). All are lib/swap.ts swaps, one undo step each; the row stays picked (`stay`), so the line
+  stays in view. A clip on top's click opens its own panel (InsetPanel: Where, Size, Timing), as its strip's does,
+  only for a clip the timeline shows (one starting past the script's end has no panel: the row stays picked).
+- A clip on top that Use as wouldn't move (no Files line of its own, or its file used by another clip on top) is
+  refused by `swapped` itself: carried out, it stays (fresh-eyes review: it vanished from the row).
+- After a carry the line can wrap or unwrap, which adds or takes away the gutter: a test waits for the chip it
+  presses to stand still first.
 - ← → move a focused chip one along the line; the focus goes with it.
 - The file names are the script's: `data-hide` (Feedback's Cover).
