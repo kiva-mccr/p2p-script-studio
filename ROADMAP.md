@@ -224,7 +224,7 @@ Fixes with no new look (UX-3, 5, 6, 8, 9) need no board.
     "sequence via a duration marker as well as words"): under Cut on a word, Cut at a time is a bar of the row's
     pictures with a line where each starts; drag a line (or ← →) to cut there at a time, Delete takes it off. Written
     among the words, `cuts at "water" 4.5 s`; a time cut needs no take or word timings.
-  - [ ] **AS-29** Handier stacked insets (Kiva 2026-12-16: "any quality of life changes we could make?"; mock-up
+  - [x] **AS-29** Handier stacked insets (Kiva 2026-12-16: "any quality of life changes we could make?"; mock-up
     https://claude.ai/artifact/RsbhotP5jsD5AiF1YcTJVd; Kiva's picks and go 15:36Z). Two steps:
     - [x] **AS-29a** Editing the stack: opens on a click only (a hover shows its name, place and length); Esc, a press
       outside or × Close closes it; Pin keeps it open, remembered on this computer; the playhead runs up through it;
@@ -243,7 +243,7 @@ Fixes with no new look (UX-3, 5, 6, 8, 9) need no board.
       https://claude.ai/artifact/9S7uBpWW2EM9jVtj6xf1VE); the header's Add and Close stay in view too.
     - [x] **AS-29c** The Now badge moved up onto the ruler, just right of the playhead's red dot, so it is easier to
       see (Kiva 2026-12-16, same-size chips; mock-up https://claude.ai/artifact/Fq7kDD8Xn9xnSBy38rvb2i).
-  - [ ] **AS-30** Clip unification steps 3 to 7 (Kiva's go 2026-12-16 16:40Z, "Do B and go"; mock-up
+  - [x] **AS-30** Clip unification steps 3 to 7 (Kiva's go 2026-12-16 16:40Z, "Do B and go"; mock-up
     https://claude.ai/artifact/GTU9yViQ2HuSj6VVpgZ1GY; spec /mnt/project-files/unify-3-7/handoff.md). Five steps:
     - [x] **AS-30a** (step 3) A collage's places from ready-made layouts (two places: eight; three: five; the app's own
       first, wide or upright) or set by hand from the panel (Where: a spot card of the places, numbered and coloured,
@@ -275,7 +275,7 @@ Fixes with no new look (UX-3, 5, 6, 8, 9) need no board.
       BD-1). Kept in the old words: cuts mixing words and times (`cuts at "w" 4.5 s`), a picture left in `same place`
       that no place lists. Place keys did not change, so `layers:` needs no rename. The inset edits moved to
       lib/insetedit.ts (timeline.ts at its ceiling).
-  - [ ] **AS-31** Swap a clip between the row's pictures and the clips on top (Kiva 2026-12-16 19:59Z: "easy ways to
+  - [x] **AS-31** Swap a clip between the row's pictures and the clips on top (Kiva 2026-12-16 19:59Z: "easy ways to
     swap stuff between being used as a collage/sequence or inset"; mock-up https://claude.ai/artifact/BjUKe7nm4uyMfsZuWmCRtB;
     her picks: Use as and drag, "stays where it was"; Go 20:06Z). Two steps:
     - [x] **AS-31a** Use as (lib/swap.ts, UseAs.svelte, the add dropdown's style): on a clip on top's panel and a row's
@@ -679,7 +679,7 @@ New IDs for picks that had none; the others keep theirs (KP-1, RL-3a, CR-12, AR-
 
 ### Plugins (the user, 2026-12-11: "an external tool addon at some point… a way to take advantage of others' code and tools without rebuilding from scratch or otherwise complicating the codebase, basically HTML based plugins")
 
-- [ ] **PL-1** HTML plugins (designed and agreed 2026-12-12, mock-up https://claude.ai/artifact/1nPUZViArmHsieKuD118q8;
+- [x] **PL-1** HTML plugins (designed and agreed 2026-12-12, mock-up https://claude.ai/artifact/1nPUZViArmHsieKuD118q8;
   docs/plugins.md): a tool someone else wrote runs unchanged in its own page inside the site. The user's picks:
   plugins come from a `plugins/` folder beside the scripts (not a list in the site, not a web address); each says
   whether it wants a tab or a window; they read and suggest only, and a file they make is saved as a new file;
@@ -747,7 +747,7 @@ Settings › You; older work follows a new name; the picture is centred, and can
 Plans and Claude's picks: /mnt/project-files/overnight-1216/decisions-issues.md. Bugs from the same issues are
 KP-47 to KP-51 in Known problems.
 
-- [ ] **CM-9** Identical comments (same person, cell, words and text) shown as one card that resolves together
+- [x] **CM-9** Identical comments (same person, cell, words and text) shown as one card that resolves together
   (issue #778, after finding why they were written).
 - [ ] **TA-1** Template shot sketches (SVG) that come with the app, for quick previs (issue #246). The user,
   2026-12-16: "Not now", save the idea.
@@ -764,7 +764,7 @@ KP-47 to KP-51 in Known problems.
 A clip on top's start or end held on to a spoken word, a row's start or end, or another clip's start or end, so it
 re-times itself when the script changes. Mock-up of step 1: https://claude.ai/artifact/4XF5PS6JqYzjVucGLGH5ek.
 
-- [ ] **SW-1** Step 1 (the user's go 2026-12-17 18:26Z): both ends of a clip on top stitched, keeping its speed or
+- [x] **SW-1** Step 1 (the user's go 2026-12-17 18:26Z): both ends of a clip on top stitched, keeping its speed or
   fitting between them (`fits`), written beside today's `from` / `for` (lib/stitch.ts, lib/stitched.ts).
   - [x] **SW-1a** The words read and written, the clips timed by them in the preview, the MP4 and the XML alike.
   - [x] **SW-1b** The timeline's end handles (click, then click what it holds on to; drop an end on a spot; a drag lets
