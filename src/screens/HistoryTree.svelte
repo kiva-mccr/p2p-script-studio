@@ -154,6 +154,25 @@
     return k === base ? (pill ? 28 : 24) : on ? (pill ? 22 : 18) : 14;
   };
 
+  // "committed" sits above the newest dot of your line, unless that is over a line's name (KP-51: over the working
+  // line's " · in review"): then it goes under the dot, below its label. Measured as drawn, at this zoom.
+  let tag = $state<HTMLElement>();
+  let low = $state(false);
+  $effect(() => {
+    void [drawn, pan.t.x, pan.t.y, s, shown, renaming, reviewing];
+    const dot = box?.querySelector(`[data-dot="${current}"]`);
+    if (!tag || !box || !dot) return;
+    const d = dot.getBoundingClientRect(), t = tag.getBoundingClientRect();
+    const S = pan.t.k * s; // screen px for each px of a label
+    const cx = d.left + d.width / 2, top = d.top + d.height / 2 - 33 * S;
+    const above = { left: cx - t.width / 2, right: cx + t.width / 2, top, bottom: top + t.height };
+    low = [...box.querySelectorAll('.name')].some((el) => {
+      const r = el.getBoundingClientRect();
+      return r.left < above.right && r.right > above.left && r.top < above.bottom && r.bottom > above.top;
+    });
+  });
+  const lowAt = $derived(current >= 0 && current < cut.tree.nodes.length ? below(current, litIn(current) !== undefined) + ((labels[current] || fromOf(current)) && shown.has(current) ? 20 : 0) : 0);
+
   // Renaming an open branch in place (agreed 2026-12-10, option A): a double-click on its name (AR-7), or the pencil
   // beside it (a helper, lib/helpers.svelte.md), turns the name into a field. A click still works in the branch, after
   // the wait for a second click (lib/clicks.md). Enter or leaving the field keeps the name, Esc puts the old one back.
@@ -268,7 +287,8 @@
         <span class="label lit" style:left="{dot.x - 40}px" style:top="{dot.y + 14}px"><span>{landing ? 'joined' : 'new'}</span></span>
       {/if}
       {#if current !== base}
-        <span class="label committed" style:left="{drawn.dots[current].x - 40}px" style:top="{drawn.dots[current].y - 32}px"><span>committed</span></span>
+        <span class="label committed" style:left="{drawn.dots[current].x - 40}px" style:top="{drawn.dots[current].y + (low ? lowAt : -32)}px"
+          style:transform-origin={low ? `50% -${lowAt}px` : undefined}><span bind:this={tag}>committed</span></span>
       {/if}
       {#if drag && signs && base >= 0}
         {@const from = drawn.dots[base]}

@@ -558,10 +558,6 @@ Found by a code audit (2026-12-12, PRs 666 to 697 read against their notes; noth
   "the session at 4× slower": an element is not found in time. It failed on the main build in the same run as well as
   the branch (PR 756, a text-only change), so main has it, not one PR. Likely a wait in the test too short under the
   4× CPU slowdown; find the root cause, no retries (rules/tests.md).
-- [ ] **KP-40** (seen 2026-12-14 while building AS-22, not built) The timeline strip's ◀ ▶ can stay on after a block's
-  hover text has gone: the text reaches past the tracks' end for a moment, the strip takes that width, and nothing makes
-  it measure again until a scroll or a resize (lib/timelinescroll.svelte.ts). Seen only in timeline.spec's strip test,
-  with the pointer resting on row 3; the test now keeps the pointer off.
 - [ ] **KP-41** (Kiva's work-PC reading, 2026-12-14, not built) PB-23 is not fixed on Erissi. Heavy rows (1 to 4, 9 to
   13, 18, 19 and the hold after it) still read 7 to 8 new pictures a second against 25 to 30 on light rows (5 to 8,
   15 to 17); the graphics card is still 80 to 155 ms behind each drawing (10 to 17 ms on light rows); the page froze
@@ -583,6 +579,13 @@ Found by a code audit (2026-12-12, PRs 666 to 697 read against their notes; noth
   nothing for 1 s, and it stood 350 ms once.
 - [ ] **KP-51** (seen 2026-12-16 while checking #790, not built) On History's timeline, with a pill picked, the
   working line's "committed" tag sits over its " · in review" label.
+- [ ] **KP-45** (found in KP-43's review, 2026-12-15, not built) Stop on a row that already has a take reads the old
+  take's sound for Undo (`voice.hold` in Write's `newTake`) before it stops the recorder: on a slow shared drive the
+  mic keeps recording through that read, so the take runs long and Stop looks slow. Stop first, then hold the old take.
+- [ ] **KP-46** (found in KP-43's review, not built) Two new takes on one row in quick succession (a recording, then a
+  sound file before it is written): the second's Undo holds the take before the first, so Undo skips the first.
+  Also `useFile` doesn't check `#gone` as `stop` does, so a file queued behind a save is written after a delete or
+  Undo on that row. Narrow timing on a slow drive; hold after the row's queued saves.
 - [ ] **KP-57** (seen 2026-12-16 in CI, passed on re-run, not built) feedback.spec.ts:112 "panel is always whole on
   screen": the Feedback panel ran 26 px past a 520 px window once.
 - [ ] **KP-58** (seen 2026-12-16 on PR 775, a pictures-only change, passed on re-run; once before on PR 728, not built)

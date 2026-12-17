@@ -204,3 +204,28 @@ test('a branch you sent yourself does not wait for you in For me (HI-4d)', async
   await expect(page.getByText('Your review')).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'For me', exact: true })).toBeVisible();
 });
+
+// KP-51: working in a branch that is in review, with a pill picked, "committed" sat over the branch's
+// "· Sam · in review" when its newest dot was near the start of its line. It goes under the dot then.
+test('"committed" keeps clear of a line\'s name (KP-51)', async ({ page }) => {
+  const files = sentFromBranch();
+  const fix = cut.replace('Only in the shorter cut.', 'Only in the shorter cut, fixed.');
+  files[`${BRANCHES}/cut00001/script.md`] = fix;
+  const version = { v: 1, id: 'ddddddd1', parents: ['rrrrrrr1'], who: 'Sam', when: '2026-11-01T00:05:00Z', kind: 'edit', note: '', sha256: createHash('sha256').update(fix).digest('hex'), text: fix, branch: 'cut00001' };
+  files[`${VERSIONS}/20261101T000500Z_ddddddd1.json`] = JSON.stringify(version);
+  await setUp(page, '#/Episode%2003', files);
+  await tab(page, 'History').click();
+  const tree = page.locator('section.tree');
+  await tree.getByRole('button', { name: 'Work in Shorter cut' }).click();
+  await expect(page.getByLabel('Dialogue, row 1')).toBeVisible();
+  await tab(page, 'History').click();
+  await tree.getByRole('button', { name: /^Version: r1/ }).click(); // lit
+  await tree.locator('[data-dot][aria-current="true"]').click(); // the base turned off: the pill is the base
+  const committed = tree.getByText('committed', { exact: true });
+  await expect(committed).toBeVisible();
+  const name = tree.locator('.name').filter({ hasText: 'in review' });
+  await expect(name).toContainText('Shorter cut · Sam · in review');
+  const a = (await committed.boundingBox())!, b = (await name.boundingBox())!;
+  const apart = a.x + a.width <= b.x || b.x + b.width <= a.x || a.y + a.height <= b.y || b.y + b.height <= a.y;
+  expect(apart).toBe(true);
+});

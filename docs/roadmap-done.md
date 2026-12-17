@@ -3150,6 +3150,11 @@ since 2024). Write's cells keep their own field (they already show marks only wh
 - [x] **KP-38** Done 2026-12-17: Export › Video's "Left out" leaves out only rows with dialogue and no take; silent
   rows and rows given a length by hand keep their length (`leaveOutUntaken`, lib/voice.svelte.ts). The box now reads
   "Rows with dialogue but no take", and its other choice "Silent, as long as on the timeline". Test: voice.test.ts.
+- [x] **KP-51** Done 2026-12-17: "committed" sits under its dot, below the label, when above it would cover a line's name
+  (measured as drawn, HistoryTree.svelte `low`). Test: branchreview.spec KP-51.
+- [x] **KP-40** Done 2026-12-17: the strip measures the tracks' own width, never the box's scrollWidth, so hover text
+  hanging past the end no longer turns ◀ ▶ on (lib/timelinescroll.svelte.ts). Test: timeline.spec KP-40 (the overhang
+  is faked; the real moment was seen only in a test).
 ### Simpler code (survey, 2026-12-13; the user: "any opportunities to simplify the existing codebase without sacrificing functionality?"; ranked, nothing built)
 
 - [x] **SM-1** Two stale libraries swapped for kept ones. The .mp3 encoder (wasm-media-encoders, last release May

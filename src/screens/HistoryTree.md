@@ -61,6 +61,8 @@ on the newest save, the join is previewed in dashes. What is said and offered ab
   which reads only the rows the two texts differ in (AR-2, lib/rowspan.md).
 - Dots carry `data-dot` (their place): tests find dots by it, since the bar's buttons are in the same region, and a
   drag finds the dot under the pointer by it (`elementFromPoint`, so it works whatever the pointer is over).
+- KP-51: "committed" sits above its dot unless that is over a line's name (measured as drawn, at the zoom, `low`):
+  then it goes under the dot, below its label. It once sat over a branch's " · Sam · in review".
 - A dot is `aria-pressed` when lit and `aria-current` when it is the base. "committed" marks the newest dot when the
   base is elsewhere.
 - A dot's `aria-label` starts "Version: " so no test looking for the History or Write button by name finds a dot.
