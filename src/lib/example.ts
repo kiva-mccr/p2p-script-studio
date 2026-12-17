@@ -101,7 +101,7 @@ export function samsVersion(text: string): string {
     ['## 4 <!-- id: b6n0w -->\nDialogue:', '## 4 <!-- id: b6n0w -->\nSpeaker: Ana\n\nDialogue:'],
     ['- assets/glucose-model.png\n', '- assets/glucose-model.png (edit: crop 10% 8% 80% 84%)\n'],
     ['- assets/glucose-notes.docx\n', '- assets/glucose-notes.docx\n- assets/leaf-push-in.mp4 (edit: from 0:01, muted) (timeline)\n- assets/icons-ingredients.svg (timeline)\n\n'
-      + 'Timeline: place on top right small: assets/leaf-push-in.mp4 from 0.5 s for 3 s, place on top at 50% 8% size 40%: assets/icons-ingredients.svg from 1 s for 2.5 s, then placeholder 3 s "Time-lapse of a seedling growing"\n'],
+      + 'Timeline: place on top right small: assets/leaf-push-in.mp4 from 0.5 s for 3 s stops, place on top at 50% 8% size 40%: assets/icons-ingredients.svg from 1 s for 2.5 s stops, then placeholder 3 s "Time-lapse of a seedling growing"\n'],
     // The clips on top as layers, front first (AS-29b): the leaf clip in front of the icons it overlaps.
     ['\n---\n\n# Intro', '\nlayers: [top right small, at 50% 8% size 40%]\n---\n\n# Intro'],
   ];
