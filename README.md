@@ -1,6 +1,6 @@
 # Script Studio: steps, what shipped, and the numbers
 
-Written on every merge to main (newest: PR 839, 2026-12-17). The numbers are in [tally.csv](tally.csv) (the app's size) and [index.csv](index.csv) (the speed session).
+Written on every merge to main (newest: PR 841, 2026-12-17). The numbers are in [tally.csv](tally.csv) (the app's size) and [index.csv](index.csv) (the speed session).
 
 ## Steps
 
@@ -34,6 +34,7 @@ A step drops off once a merged PR names its ID.
 
 ## Merged
 
+- 2026-12-17 · [PR 841](https://github.com/kiva-mccr/p2p-script-studio/pull/841): screens.spec: wait for the storyboard's frames before waiting for its pictures (BD-1)
 - 2026-12-17 · [PR 839](https://github.com/kiva-mccr/p2p-script-studio/pull/839): A comment that may undo an earlier change warns, with the earlier wordings (\#787)
 - 2026-12-17 · [PR 836](https://github.com/kiva-mccr/p2p-script-studio/pull/836): Storyboard: one frame per cut, printed from Export / Share (BD-1)
 - 2026-12-17 · [PR 835](https://github.com/kiva-mccr/p2p-script-studio/pull/835): A hand Resolve keeps how the comment's line changed (CM-3)
@@ -73,7 +74,6 @@ A step drops off once a merged PR names its ID.
 - 2026-12-14 · [PR 758](https://github.com/kiva-mccr/p2p-script-studio/pull/758): AS-22: an inset track of clips (picture-in-picture)
 - 2026-12-14 · [PR 754](https://github.com/kiva-mccr/p2p-script-studio/pull/754): SB-30: set a row's length by hand; a script default for silent rows
 - 2026-12-14 · [PR 753](https://github.com/kiva-mccr/p2p-script-studio/pull/753): KP-36: timeline waveforms all look alike (evenly spaced bars)
-- 2026-12-14 · [PR 752](https://github.com/kiva-mccr/p2p-script-studio/pull/752): Icons a little bolder: line weight 2.5, help ? in the ⋯'s ink (UI-7b)
 
 ## The app's size
 
