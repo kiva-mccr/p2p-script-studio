@@ -740,3 +740,36 @@ test('a clip on top with no frame yet at its cut leaves the one before it standi
   // Right after a's turn ends, a few frames on: still a, on a frame (held), not an empty or black corner.
   expect(span.slice(cut, cut + 8).filter((f) => !/^a\d/.test(f))).toEqual([]);
 });
+
+// Kiva 2026-12-17 ("these should stay locked to the left of the timeline … you may need to reference"), pick B: each
+// line's name is a tag held at the timeline's left edge as it scrolls, in front of the clips; a press on it reaches
+// the clip under it. The header's Add and Close stay in view too.
+test('the open lines keep their names at the left edge as the timeline scrolls, and a press on a name reaches its clip', async ({ page }) => {
+  const long = many + Array.from({ length: 8 }, (_, i) => `## ${i + 3} <!-- id: r${i + 3} -->\nDialogue:\n${'Words to read for a while. '.repeat(4)}\n\nFiles:\n- assets/sea.svg\n`).join('\n');
+  await setUp(page, '#/Inset', { ...manyFiles, 'Inset/script.md': long });
+  const t = timeline(page);
+  for (let i = 0; i < 3; i++) await t.getByRole('button', { name: 'Zoom in' }).click();
+  await opened(page, strip(page, 'face'));
+  const names = t.locator('[data-line] .place');
+  await expect(names).toHaveCount(3);
+  // Scrolled so face (top left) starts under its line's name: a press on the name picks face.
+  const sc = t.locator('.scroll').first();
+  const start = await box(sc), was = await box(strip(page, 'face'));
+  await sc.evaluate((el, by) => (el.scrollLeft += by), was.x - start.x - 20);
+  const tag = await box(t.locator('[data-line="top left small"] .place'));
+  await expect.poll(async () => (await box(strip(page, 'face'))).x).toBeLessThan(tag.x + tag.width / 2);
+  await page.mouse.click(tag.x + tag.width / 2, tag.y + tag.height / 2);
+  await expect(strip(page, 'face')).toHaveAttribute('aria-pressed', 'true');
+  // Scrolled far along, every name is still at the left edge, and so are the header's Close.
+  await sc.evaluate((el) => (el.scrollLeft = el.scrollWidth - el.clientWidth));
+  const view = await box(sc);
+  await expect.poll(async () => (await sc.evaluate((el) => el.scrollLeft)) > 200).toBe(true);
+  for (const n of await names.all()) {
+    const b = await box(n);
+    expect(b.x).toBeGreaterThanOrEqual(view.x - 1);
+    expect(b.x).toBeLessThan(view.x + 12);
+    await expect(n).toBeVisible();
+  }
+  const close = await box(t.getByRole('button', { name: 'Close the clips on top' }));
+  expect(close.x + close.width).toBeLessThanOrEqual(view.x + view.width + 1);
+});
