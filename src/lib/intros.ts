@@ -3,7 +3,8 @@
 // (playwright.config.ts) can name them all. See intros.md.
 import type { Helper } from './helpers.svelte';
 
-type Intro = { id: Helper; sign: string; title: string; text: string };
+// `choose`: a card that asks instead of telling (CM-5): its buttons set the choice `key` to their value, then it goes.
+type Intro = { id: Helper; sign: string; title: string; text: string; choose?: { key: string; options: [value: string, label: string][] } };
 
 export const INTROS: readonly Intro[] = [
   { id: 'dots', sign: '.act-dots', title: 'This has a menu',
@@ -22,6 +23,9 @@ export const INTROS: readonly Intro[] = [
     text: 'The ▾ is a helper: the speaker opens as a list. Click it, or select it and type a first letter.' },
   { id: 'join', sign: '.signs .base', title: 'Versions can be joined',
     text: 'The filled dot grows under the pointer: that is a helper. Drag the dot onto another version to join the two.' },
+  { id: 'replies-ask', sign: 'section.replies', title: 'Where should replies show?',
+    text: 'Replies to your comments can stay here above your scripts, have a tab of their own, or not show. Settings › Script list changes it later.',
+    choose: { key: 'list-replies', options: [['', 'Keep here'], ['tab', 'Own tab'], ['off', 'Off']] } },
 ];
 
 /** Whether a sign can be seen: drawn, not see-through, and inside the window. */

@@ -32,7 +32,10 @@
       tick('prompter-cues', 'On-screen cues'),
     ],
     review: [tick('review-changes', 'What’s changed', true), tick('review-edits', 'Show the edits')],
-    list: [{ pick: 'list-for-me', label: 'Shows', options: [['', 'All'], ['1', 'For me'], ['published', 'Published']] }],
+    list: [
+      { pick: 'list-for-me', label: 'Shows', options: [['', 'All'], ['1', 'For me'], ['published', 'Published']] },
+      { pick: 'list-replies', label: 'Replies to you', options: [['', 'In For me'], ['tab', 'Their own tab'], ['off', 'Off']] },
+    ],
     assets: [{ pick: 'assets-order', label: 'Order', options: [['', 'By what needs doing'], ['row', 'By row']] }],
   };
   const TAB_NAMES: Record<SideTab, string> = { planning: 'Planning', comments: 'Comments', wiki: 'Wiki', plugins: 'Plugins' };

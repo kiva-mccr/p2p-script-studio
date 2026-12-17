@@ -1,4 +1,5 @@
-import { expect, test } from './base';
+import { expect, test, type Page } from './base';
+import { INTROS } from '../../src/lib/intros';
 import { readFileSync } from 'node:fs';
 import { readFile, setUp } from './folder';
 
@@ -104,17 +105,22 @@ test('For me with nothing waiting says so, with a way back to all', async ({ pag
   await expect(page.locator('a.row')).toHaveCount(1);
 });
 
-test('For me lists replies to you, newest first; one opens its script at the comment and leaves the list (CM-5)', async ({ page }) => {
+// Two replies to Sam on Ep 03 (CM-5).
+const withReplies = (page: Page) => {
   const row = (n: number) => example.match(new RegExp(`## ${n} <!-- id: (\\w+) -->`))![1];
   const say = (id: string, who: string, kind: string, when: string, text: string, at: string, about?: string) =>
     json({ id, who, kind, when, text, row: at, field: 'on_screen', quote: '', ...(about ? { about } : {}) });
-  await setUp(page, '', {
+  return setUp(page, '', {
     'Ep 03/script.md': example.replace('status: in review', 'status: draft'),
     'Ep 03/.studio/comments/20261109T141000Z_c.json': say('c1', 'Sam', 'comment', '2026-11-09T14:10:00.000Z', 'Real leaf?', row(1)),
     'Ep 03/.studio/comments/20261109T142000Z_d.json': say('d1', 'Ana', 'reply', '2026-11-09T14:20:00.000Z', 'I can film one on Friday.', row(1), 'c1'),
     'Ep 03/.studio/comments/20261109T143000Z_e.json': say('c2', 'Sam', 'comment', '2026-11-09T14:30:00.000Z', 'Too fast?', row(3)),
     'Ep 03/.studio/comments/20261109T150000Z_f.json': say('d2', 'Leo', 'reply', '2026-11-09T15:00:00.000Z', 'Slowed it down.', row(3), 'c2'),
   });
+};
+
+test('For me lists replies to you, newest first; one opens its script at the comment and leaves the list (CM-5)', async ({ page }) => {
+  await withReplies(page);
   await page.getByRole('button', { name: /For me/ }).click();
   const list = page.getByRole('region', { name: 'Replies to you' });
   const replies = list.getByRole('link');
@@ -128,4 +134,37 @@ test('For me lists replies to you, newest first; one opens its script at the com
   await page.getByRole('link', { name: 'Back to Video Scripts' }).click();
   await expect(replies).toHaveCount(1);
   await expect(replies.first()).toContainText('Leo replied');
+});
+
+test('the replies ask once where they show; Own tab moves them to a Replies tab, Off hides them (CM-5)', async ({ page }) => {
+  await page.addInitScript((met) => {
+    if (sessionStorage.getItem('seeded')) return;
+    sessionStorage.setItem('seeded', '1');
+    localStorage.setItem('helpers-met', met);
+  }, INTROS.map((i) => i.id).filter((id) => id !== 'replies-ask').join(' '));
+  await withReplies(page);
+  const show = page.getByRole('group', { name: 'Show' });
+  await show.getByRole('button', { name: /For me/ }).click();
+  const ask = page.getByRole('region', { name: 'Where should replies show?' });
+  await expect(ask.getByRole('button')).toHaveText(['Keep here', 'Own tab', 'Off']);
+  await ask.getByRole('button', { name: 'Own tab' }).click();
+  await expect(ask).toHaveCount(0);
+  // For me keeps the script, without the list; the Replies tab holds the list and counts it.
+  await expect(page.locator('a.row')).toHaveCount(1);
+  await expect(page.getByRole('region', { name: 'Replies to you' })).toHaveCount(0);
+  await show.getByRole('button', { name: 'Replies 2' }).click();
+  await expect(page.getByRole('region', { name: 'Replies to you' }).getByRole('link')).toHaveCount(2);
+  await expect(page.locator('a.row')).toHaveCount(0);
+  expect(await page.evaluate(() => localStorage.getItem('helpers-met'))).toContain('replies-ask');
+  // Asked once: back on the list it doesn't ask again. Settings › Script list changes it.
+  await page.reload();
+  await expect(page.getByRole('region', { name: 'Replies to you' }).getByRole('link')).toHaveCount(2);
+  await expect(ask).toHaveCount(0);
+  await page.getByRole('button', { name: 'Settings' }).click();
+  await page.getByRole('radiogroup', { name: 'Replies to you' }).getByRole('radio', { name: 'Off' }).check();
+  await page.keyboard.press('Escape');
+  await expect(show.getByRole('button', { name: /^Replies/ })).toHaveCount(0);
+  await expect(show.getByRole('button', { name: /For me/ })).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('a.row')).toHaveCount(1);
+  await expect(page.getByRole('region', { name: 'Replies to you' })).toHaveCount(0);
 });

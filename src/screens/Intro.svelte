@@ -5,6 +5,7 @@
   // the moment the gesture is done. One at a time, and one per opening. One for the whole app, in App.svelte.
   // See Intro.md.
   import { untrack } from 'svelte';
+  import { choices } from '../lib/choices.svelte';
   import { settingsAsk } from '../lib/help.svelte';
   import { helpers } from '../lib/helpers.svelte';
   import { INTROS, seen } from '../lib/intros';
@@ -100,10 +101,19 @@
     <span class="kind">Helper · shown once</span>
     <strong>{showing.title}</strong>
     <p>{showing.text}</p>
+    {#if showing.choose}
+      {@const choose = showing.choose}
+      <div class="acts choose" role="group" aria-label={showing.title}>
+        {#each choose.options as [value, label] (value)}
+          <button class={value === choices.get(choose.key) ? 'dark' : ''} onclick={() => (choices.set(choose.key, value), end())}>{label}</button>
+        {/each}
+      </div>
+    {:else}
     <div class="acts">
       <button class="link" onclick={() => ((settingsAsk.helper = showing!.id), end())}>Turn this helper off…</button>
       <button class="dark" onclick={end}>Got it</button>
     </div>
+    {/if}
   </section>
 {/if}
 
@@ -119,5 +129,6 @@
   .acts { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; margin-top: 6px; }
   .link { min-height: 0; padding: 2px 0; border: 0; background: none; color: var(--accent-dark); font-size: var(--text-m); }
   .link:hover { text-decoration: underline; }
-  .dark { min-height: 36px; padding: 0 14px; }
+  .dark, .choose button { min-height: 36px; padding: 0 14px; }
+  .choose { justify-content: flex-start; }
 </style>

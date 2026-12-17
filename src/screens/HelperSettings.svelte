@@ -223,6 +223,8 @@
     </div>
   {/each}
 </div>
+<label class="check" class:lit={lit === 'replies-ask'} data-helper="replies-ask"><input type="checkbox" checked={helpers.switched('replies-ask')} disabled={!helpers.all} onchange={(e) => helpers.set('replies-ask', e.currentTarget.checked)} />
+  <span>Ask where Replies to you should show<small>The first time the script list's For me shows replies to your comments, a small card asks where they should live: above the scripts, in a tab of their own, or nowhere. Asked once; Settings › Script list changes it any time.</small></span></label>
 <label class="check" class:lit={lit === 'pick-keys'} data-helper="pick-keys"><input type="checkbox" checked={helpers.switched('pick-keys')} disabled={!helpers.all} onchange={(e) => helpers.set('pick-keys', e.currentTarget.checked)} />
   <span>“Shift+click ticks a run” in Reuse a file<small>A click ticks a file and a second click unticks it; Ctrl+click does the same, and Shift+click ticks every file from the last one clicked. This says so in small grey words at the window's foot.</small>{@render known('pick-keys')}</span></label>
 <label class="check" class:lit={lit === 'join'} data-helper="join"><input type="checkbox" checked={helpers.switched('join')} disabled={!helpers.all} onchange={(e) => helpers.set('join', e.currentTarget.checked)} />

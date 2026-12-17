@@ -3372,6 +3372,9 @@ mutation testing (Stryker: too slow for every pull request), ESLint for import r
   #777): who replied, on which script, row and column, the first words and when; a click opens the script in Write at
   that comment, and the reply leaves the list. Mock-up https://claude.ai/artifact/9RtenBBZd5iJ8i8pap52cb.
   screens/ListReplies.svelte.
+- [x] **CM-5b** Done 2026-12-17 (Kiva: "Make it configurable. Maybe have it ask as a helper, only run once"): Settings ›
+  Script list › Replies to you: In For me, Their own tab (a Replies switch with its count), Off. The `replies-ask`
+  helper's one-time card on the list asks the same (lib/intros.ts `choose`). lib/replies.svelte.ts.
 - [x] **CM-6** Done 2026-12-16 (the user's pick A): a lesson saved before its comment ended fills in "How it ended"
   by itself once it is resolved, accepted or rejected (issue #783): who, when, and for replaced words "old" → "new";
   the rest of the page is kept. lib/lessons.ts `ended`.
