@@ -47,4 +47,6 @@ first; New script; Change folder; Files, to browse every script's files (`Shared
 - A script counts as published whichever branch the video was made from (YT-1c): `isOut` is script.md's status,
   or a video.md that names an open branch (`line`), and then the chip names it. video.md is read only for scripts
   that are published or have open branches (`counts.lines`).
-- For me shows `ListReplies.svelte` above the scripts (CM-5).
+- For me shows `ListReplies.svelte` above the scripts (CM-5); with `list-replies` = 'tab' they move to a fourth
+  switch, Replies (view 'replies', counted from the same `Replies`), and 'off' hides them. A kept 'replies' view
+  with the tab gone shows For me.

@@ -31,6 +31,7 @@
   import { readAhead, resting } from '../lib/readahead';
   import { routeHash } from '../lib/route';
   import ListReplies from './ListReplies.svelte';
+  import { Replies } from '../lib/replies.svelte';
   import { ago } from '../lib/when';
   import Loading from './Loading.svelte';
   import { untrack } from 'svelte';
@@ -57,12 +58,19 @@
   let makingTemplate = $state(false);
   let newName = $state('');
   let addError = $state('');
-  // The All · For me · Published switch, kept in this browser ('' all, '1' For me, as before YT-1 added the third).
-  type View = '' | '1' | 'published';
-  const view = $derived<View>(((v) => (v === '1' || v === 'published' ? v : ''))(choices.get('list-for-me')));
+  // The All · For me · Published switch, kept in this browser ('' all, '1' For me, as before YT-1 added the third;
+  // 'replies' the Replies tab, CM-5).
+  type View = '' | '1' | 'published' | 'replies';
+  // Where Replies to you show (CM-5, Kiva 2026-12-17 "make it configurable"): '' in For me above the scripts, 'tab'
+  // their own tab, 'off' nowhere (For me's "N replies" stays). Settings › Script list, or the helper's one-time ask.
+  const repliesAt = $derived(((v) => (v === 'tab' || v === 'off' ? v : ''))(choices.get('list-replies')));
+  const view = $derived<View>(((v) => (v === '1' || v === 'published' ? v : v === 'replies' ? (repliesAt === 'tab' ? v : '1') : ''))(choices.get('list-for-me')));
   const show = (to: View) => choices.set('list-for-me', to);
   const forMe = (s: Entry) => !s.template && waiting(s.counts?.mine);
   let mineCount = $derived(scripts?.filter(forMe).length ?? 0);
+  // svelte-ignore state_referenced_locally
+  const replies = new Replies(folder.name);
+  const waitingReplies = $derived(repliesAt === 'off' ? [] : replies.waiting(scripts ?? []));
   let shown = $derived(view === '1' ? (scripts ?? []).filter(forMe) : (scripts ?? []));
 
 
@@ -228,6 +236,7 @@
     <div class="switch" role="group" aria-label="Show">
       <button type="button" aria-pressed={view === ''} onclick={() => show('')}>All <span class="count">{scripts.length}</span></button>
       <button type="button" aria-pressed={view === '1'} onclick={() => show('1')}>For me{#if mineCount}<span class="badge">{mineCount}</span>{/if}</button>
+      {#if repliesAt === 'tab'}<button type="button" aria-pressed={view === 'replies'} onclick={() => show('replies')}>Replies{#if waitingReplies.length}<span class="badge">{waitingReplies.length}</span>{/if}</button>{/if}
       <button type="button" aria-pressed={view === 'published'} onclick={() => show('published')}>Published{#if out.length}{' '}<span class="count">{out.length}</span>{/if}</button>
     </div>
     {#if view === '1' && shown.length === 0}
@@ -256,8 +265,10 @@
         {/each}
       </div>
       {#if list.busy}<Loading text="Checking the scripts for changes…" />{/if}
+    {:else if view === 'replies'}
+      <ListReplies {replies} waiting={waitingReplies} alone />
     {:else}
-    {#if view === '1'}<ListReplies {folder} scripts={scripts} />{/if}
+    {#if view === '1' && !repliesAt}<ListReplies {replies} waiting={waitingReplies} />{/if}
     <div {@attach glide} class="scroll">
       <div class="table" aria-busy={list.busy}>
         <div class="head"><span>Script</span><span>Status</span><span>Length</span><span>Last edited</span></div>

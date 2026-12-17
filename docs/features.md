@@ -401,7 +401,7 @@ Status: a first working version. What it does today:
   **For me:** the script list labels what waits for you: "Your review" (in review and someone else sent it; "Your review · Shorter cut" when it is a branch, and clicking the row opens that branch on Review), "2
   replies" (open comments you wrote in where someone else has the last word), "Sent back to you" and "2 to find"
   (missing shots given to you in Assets). The All · For
-  me switch above the list shows only those scripts (remembered on your computer). There, "Replies to you" lists the newest replies first: who, which script and row, their first words; a click opens the script at that comment.
+  me switch above the list shows only those scripts (remembered on your computer). There, "Replies to you" lists the newest replies first: who, which script and row, their first words; a click opens the script at that comment. Settings › Script list moves them to a tab of their own, Replies, or turns them off; the first time they show, a small card asks which (a helper, asked once).
   **What's changed:** once a script has been sent back or approved, Review marks the rows changed since then (a blue
   bar and "Changed" or "New"; a removed row stays as one struck-through grey line), so a reviewer rereads only those.
   The bar above the script says how many; "Show the edits" puts the old text struck through above the new, and "Only

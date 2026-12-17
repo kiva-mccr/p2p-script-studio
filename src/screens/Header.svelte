@@ -4,6 +4,7 @@
   // This part's own cards in the guided tour (TR-1, lib/tour.md): the tour is made of what the screens declare.
   tourStep('write', 90, { target: 'actions', title: 'Play, share and export', text: 'Play the script, copy a link, print, or export. ⋯ has Find and replace, Teleprompter, Credits and Settings, where you can change the keyboard shortcuts or hide help text like this.' });
   tourStep('review', 70, { target: 'actions', title: 'Approve or send back', text: 'When you are done, approve the script, or send it back to the writer with a note.' });
+  tourStep('helpers', 95, { helper: 'replies-ask', target: 'list', title: 'Where replies to you show', text: 'On the script list, For me lists replies to your comments. The first time, a card asks where they should live; Settings › Script list changes it.' });
   tourStep('helpers', 90, { helper: 'join', target: 'history-tab', title: 'Join versions in History', text: 'In History, the filled dot grows under the pointer: drag it onto another version to join them.' });
 
   // Something still open, listed before Approve (RV-5): a comment or suggestion (its id), or missing files (id '').
@@ -185,7 +186,7 @@
 <header bind:offsetHeight={barHeight} style:top="{exampleBar.height}px">
   <nav class="crumbs" class:locked={ready && status === 'locked'} aria-label="Breadcrumb">
     <!-- A folder icon back to the list (mock-up 30, the user's pick): it leaves room for the length beside Saved. -->
-    <a href="#/" class="back" aria-label="Back to {folder}" title="Back to {folder}">
+    <a href="#/" class="back" data-tour="list" aria-label="Back to {folder}" title="Back to {folder}">
       <Icon of={IcFolder} size={20} />
     </a>
     <!-- The name, and under it one grey line of what is true of the script: its state, Saved and its length (UI-3,

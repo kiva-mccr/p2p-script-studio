@@ -11,7 +11,7 @@ export const SETTINGS_FILE = 'settings.json';
 // last looked), what belongs to one browser (the microphone's id), and the tests' knobs.
 export const SETTINGS = [
   'studio.name', 'hide-help', 'prompter-speed', 'prompter-size', 'prompter-mirror', 'prompter-cues', 'play-speed', 'play-muted',
-  'voice-cleanup', 'video-memory-mb', 'shortcuts', 'comment-sort', 'comment-sort-playing', 'list-for-me', 'review-edits',
+  'voice-cleanup', 'video-memory-mb', 'shortcuts', 'comment-sort', 'comment-sort-playing', 'list-for-me', 'list-replies', 'review-edits',
   'preview text', 'timeline-open', 'timeline-preview-upright', 'timeline-preview-wide', 'planning-open', 'side-tab',
   'side-left', 'side-left-open', 'side-left-tab', 'side-wide', 'tour-skipped', 'tour-seen', 'studio.example-folded', 'copies-limit-gb', 'helpers-off', 'helpers-on', 'helpers-all-off',
   'print-page', 'print-notes', 'print-lines', 'print-line-count', 'print-scale', 'print-hide', 'print-cite-marks', 'print-cite-sources',
