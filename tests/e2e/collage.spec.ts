@@ -33,7 +33,7 @@ test('a collage: a layout picked, a place sized and moved by hand, drawn so in t
   await expect.poll(async () => (await colourAt(page, screen, [[0.3, 0.3], [0.85, 0.5], [0.85, 0.1]])).map(name).join()).toBe('blue,orange,black');
   await page.keyboard.press('Escape');
   // Place 2 picked: L (kept inside the frame), then H 10 by hand. The spot card says so; the layout stays named.
-  await places.getByRole('button', { name: 'Place 2', exact: true }).click();
+  await t.getByRole('group', { name: 'The row’s pictures' }).getByRole('button', { name: /sun\.svg/ }).click();
   await places.getByRole('group', { name: 'Size' }).getByRole('button', { name: 'L', exact: true }).click();
   await saved(page).toContain('Timeline: layout big and small, place shares: assets/icons-ingredients.svg, place shares at 50% 25% size 50%: assets/sun.svg\n');
   await places.getByLabel('Across, % of the frame').fill('10');
@@ -80,16 +80,15 @@ test('a collage’s places dragged, picked and sized on the big preview (step 7)
   const t = timeline(page);
   await t.getByRole('button', { name: /^Row 2 · / }).click();
   await t.getByRole('button', { name: 'Make the preview big' }).click();
-  const places = t.getByRole('group', { name: 'The collage’s places' });
   const screen = page.locator('.preview.big .screen');
   const one = screen.locator('[data-grab="place:0"]'), two = screen.locator('[data-grab="place:1"]');
   await expect(one).toHaveText('1 · icons-ingredients.svg');
   await expect(two).toHaveText('2 · sun.svg');
   await two.hover();
-  await expect(places.getByRole('button', { name: 'Place 2', exact: true })).toHaveClass(/lit/);
-  // A click without moving picks it: its tab in the panel, and its handles.
+  await expect(t.getByRole('group', { name: 'Place 2', exact: true })).toHaveClass(/lit/);
+  // A click without moving picks it: its first picture in the panel's line, and its handles.
   await two.click();
-  await expect(places.getByRole('button', { name: 'Place 2', exact: true })).toHaveAttribute('aria-pressed', 'true');
+  await expect(t.getByRole('group', { name: 'The row’s pictures' }).getByRole('button', { name: /sun\.svg/ })).toHaveAttribute('aria-pressed', 'true');
   await expect(two.locator('[data-handle]')).toHaveCount(5);
   const s = (await screen.boundingBox())!;
   // Place 1 dragged right by 30% of the frame: set by hand, the others staying put.

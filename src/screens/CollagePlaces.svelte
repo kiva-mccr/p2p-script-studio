@@ -1,10 +1,10 @@
 <script lang="ts">
   // A collage's places in the timeline panel (clip unification step 3, Kiva's go 2026-12-16, panel arrangement B):
   // three fixed columns, Where (the place picked: its spot among the layout's cells, and where it starts across and
-  // down), Size (S M L Full with a marker, or a number) and Arrange (the ready-made layouts, saved ones, and the
-  // pictures' line). Each place has a number and colour everywhere; pointing at one lights it in every column.
+  // down), Size (S M L Full with a marker, or a number) and Arrange (the ready-made layouts and saved ones). The place
+  // is picked by picking a picture in the row's line (PictureLine) or a box on the preview. Each place has a number and
+  // colour everywhere; pointing at one lights it in every column.
   // It keeps nothing: every change goes out through the callbacks. See CollagePlaces.md.
-  import type { Snippet } from 'svelte';
   import IcX from '@lucide/svelte/icons/x';
   import Icon from './Icon.svelte';
   import PlaceSize from './PlaceSize.svelte';
@@ -15,10 +15,10 @@
 
   // places: each place's pictures. cells: each place's box as it is now. layouts: the ready-made ones for this many
   // places (the app's own first); saved: the folder's for this many; on: the layout in use (a ready-made one's name,
-  // or a saved one's id). hand: which places are set by hand. order: the pictures' line (PlaceLine), under Arrange.
-  let { places, cells, layouts, saved, on, hand, upright = false, picked = $bindable(0), lit = $bindable(-1), order, onLayout, onPlace, onSwap, onSave, onForget }: {
+  // or a saved one's id). hand: which places are set by hand.
+  let { places, cells, layouts, saved, on, hand, upright = false, picked = $bindable(0), lit = $bindable(-1), onLayout, onPlace, onSwap, onSave, onForget }: {
     places: string[][]; cells: Cell[]; layouts: Layout[]; saved: Saved[]; on: string; hand: boolean[]; upright?: boolean;
-    picked?: number; lit?: number; order: Snippet;
+    picked?: number; lit?: number;
     onLayout: (layout: Layout | Saved) => void; onPlace: (i: number, box: FreeBox) => void; onSwap: (a: number, b: number) => void;
     onSave: (name: string) => void; onForget: (layout: Saved) => void;
   } = $props();
@@ -26,7 +26,6 @@
   const at = $derived(Math.min(picked, places.length - 1));
   const box = $derived(frameCell(cells[at])); // as a box set by hand would be, so H, V and Size start where it shows
   const name = (path: string) => path.split('/').at(-1) ?? path;
-  const title = $derived(places[at].map(name).join(' then '));
   // A new width keeps the place's middle where it was.
   const sized = (w: number) => freeBox(box.x + box.w / 2 - w / 2, box.y + box.w / 2 - w / 2, w);
   const number = (e: Event) => Number((e.currentTarget as HTMLInputElement).value);
@@ -61,15 +60,6 @@
 <div class="cols" role="group" aria-label="The collage’s places">
   <div class="col">
     <span class="head">Where</span>
-    <span class="title">
-      <span class="tabs" role="group" aria-label="Place">
-        {#each places as _, j (j)}
-          <button class="tab" class:on={j === at} class:lit={lit === j} style:--place={placeColour(j)} aria-pressed={j === at} aria-label="Place {j + 1}"
-            onpointerenter={() => (lit = j)} onpointerleave={() => (lit = -1)} onclick={() => (picked = j)}>{j + 1}</button>
-        {/each}
-      </span>
-      <span class="name" {title} data-hide>{title}</span>
-    </span>
     <span class="row">
       <span class="label">Spot</span>
       {@render frame(cells, false, swap)}
@@ -107,7 +97,6 @@
         <button class="save" onclick={save}>Save</button>
       {/if}
     </span>
-    {@render order()}
   </div>
 </div>
 
@@ -120,11 +109,6 @@
   .head { font-size: var(--text-xs); font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
   .row { display: flex; align-items: center; gap: 6px; font-size: var(--text-s); }
   .label { font-size: var(--text-xs); color: var(--muted); }
-  .title { display: flex; align-items: center; gap: 8px; }
-  .tabs { display: inline-flex; gap: 3px; }
-  .tab { width: 24px; height: 24px; padding: 0; border: 1px solid var(--place); border-radius: var(--radius-s); background: var(--white); color: var(--place); font-size: var(--text-xs); font-weight: 700; }
-  .tab.on, .tab.lit { background: var(--place); color: var(--on-dark); }
-  .name { flex: none; width: 200px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: var(--text-s); font-weight: 600; }
   .word { flex: none; width: 96px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-weight: 600; }
   .word.hand { color: var(--flag); }
   label { display: inline-flex; align-items: center; gap: 2px; }

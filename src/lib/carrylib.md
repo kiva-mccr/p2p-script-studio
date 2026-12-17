@@ -5,7 +5,7 @@ its sortable, `@dnd-kit/collision`, and `effect` from `@dnd-kit/state`). It is i
 35 kB zipped) so the website's start never waits on it.
 
 - **Used by:** `lib/lift.svelte.ts` (`loadLib`, the only import, and a dynamic one), then `screens/Lift.svelte`,
-  `SortBlock.svelte`, `FilesCell.svelte`, `SideDock.svelte`, `Planning.svelte`, `PlaceLine.svelte`,
+  `SortBlock.svelte`, `FilesCell.svelte`, `SideDock.svelte`, `Planning.svelte`, `PictureLine.svelte`,
   `GripPicture.svelte` through the `Carrier` Lift hands them. **Tests:** `tests/e2e/lift.spec.ts` (the library comes
   after the start; a failed fetch; a press made before it).
 

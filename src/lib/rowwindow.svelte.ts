@@ -16,6 +16,7 @@ function rowWindow() {
     // its first rows.
     rowsAre: (ids: string[], fresh: boolean): void => rows.are(ids, knob('window-from', 80), fresh),
     isFar: rows.isFar,
+    drawing: rows.drawing,
     heightOf: rows.heightOf,
     near: rows.near,
     draw: rows.draw,
@@ -25,6 +26,9 @@ function rowWindow() {
 
 export const writeRows = rowWindow();
 export const reviewRows = rowWindow();
+
+/** Rows near the view, in either screen, still waiting to be drawn (`reveal` watches until there are none). */
+export const drawing = (): boolean => writeRows.drawing() || reviewRows.drawing();
 
 /** Draws a row (by id) or a block (by index) now, if it is a box, in whichever screen holds it. */
 export const draw = async (at: string | number): Promise<void> => void (await Promise.all([writeRows.draw(at), reviewRows.draw(at)]));

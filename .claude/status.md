@@ -5,15 +5,21 @@ step is ticked in ROADMAP.md (search by its ID), not listed here. Rewritten shor
 history is in git (`git log -- .claude/status.md`).
 
 ## Now
-- CM-3 is done (the user's go 2026-12-16 23:41Z): a hand Resolve keeps how the comment's line changed. #787 (the
-  warning with earlier wordings on plain comments, spec /mnt/project-files/cm3-conflict/handoff.md) is next.
+- CM-3 is done (the user's go 2026-12-16 23:41Z): a hand Resolve keeps how the comment's line changed. CM-10 (#787,
+  the warning with earlier wordings on plain comments, spec /mnt/project-files/cm3-conflict/handoff.md) is next.
+- SM-6 is done: ticked steps live in docs/roadmap-done.md; ROADMAP.md keeps open steps and Decisions (75 kB).
+- KP-53 (speed check scrolls back to the top, PR 828) and KP-54 (Find's jump holds its row, lib/reveal.ts) are done.
+- KP-56 is done (issue #826): Export > Print / PDF's scroll bar sits at the shrunk page's right edge again, not
+  mid-page.
 - AS-29c is done (the user's go 2026-12-16 22:50Z): the Now badge sits on the ruler just right of the playhead's dot.
 - AS-33 is done (the user's go 2026-12-16 22:04Z): Replace in a picture's Edit window puts a newer version in its
   place (turn and crop kept); other rows using the old file are offered, not changed.
 - AS-32 is done (the user's go 2026-12-16 21:14Z): several files added at once join what the row is (lib/addas.ts),
   Add as in Reuse a file, and the clips on top take several at once.
 - AS-31 (swap a clip between the row's pictures and the clips on top, the user's go 2026-12-16 20:06Z, picks: Use as
-  and drag, "stays where it was"): AS-31a Use as is done (lib/swap.ts); AS-31b drag between is next.
+  and drag, "stays where it was"): AS-31a Use as is done (lib/swap.ts); AS-31b the one picture line in the row
+  panel (places as boxes, Use as only for the picked picture; Kiva's go 22:50Z) is done; AS-31c the Clips on top box
+  at the end of that line is next (hand-off /mnt/project-files/clip-swap/handoff-one-line.md).
 - AS-7b is done: a picture's Edit window copies turn and crop from another edited picture (Kiva's picks 2026-12-16).
 - AS-30 (clip unification steps 3 to 7, Kiva's go 2026-12-16, spec /mnt/project-files/unify-3-7/handoff.md): AS-30a
   (collage layouts, places by hand, saved layouts), AS-30b snapping, AS-30c Fit its turn and AS-30d (preview drag and
@@ -75,8 +81,8 @@ history is in git (`git log -- .claude/status.md`).
 - AS-22 is done (an inset track of clips, picture-in-picture, the user's picks 2026-12-14: its own track, four corners
   and S / M / L, sound off). AS-23 (drag the box freely) waits to be ranked.
 - Locked against getting worse (the user's go, 2026-12-15: automatic guards only, all four): LK-1 (import rules,
-  `npm run imports`), LK-2 (size ceilings: sizes.test.ts, `npm run size`) and LK-3 (a test floor: `npm run floor`)
-  are done; LK-4 (more locked pictures) follows.
+  `npm run imports`), LK-2 (size ceilings: sizes.test.ts, `npm run size`), LK-3 (a test floor: `npm run floor`) and
+  LK-4 (eight more locked pictures: lockedlooks.spec.ts) are done.
 - AS-12b is done (the collage line's join button is one chain, open or closed, held square; the user's pick, 2026-12-14).
 
 ## Next

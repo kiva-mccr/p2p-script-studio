@@ -2,10 +2,11 @@
 
 A collage's places in the timeline panel (clip unification step 3, Kiva's go 2026-12-16, mock-up
 https://claude.ai/artifact/GTU9yViQ2HuSj6VVpgZ1GY, panel arrangement B): three fixed columns. Where: the place picked
-(numbered tabs in its colour, its pictures' names), its spot card (the frame in small with every place's box,
+(picked by picking one of its pictures in the row's line, PictureLine, or its box on the preview; AS-31b took out the
+numbered tabs and the pictures' names), its spot card (the frame in small with every place's box,
 numbered and coloured, the picked one yellow; a click on another swaps their pictures) and its position (H, V %).
 Size: S M L Full (a quarter, a third, half, the whole width) with a marker showing where the size sits, and a number.
-Arrange: the ready-made layouts, the folder's saved ones (dashed, × to delete), + Save layout, then the pictures' line.
+Arrange: the ready-made layouts, the folder's saved ones (dashed, × to delete), + Save layout.
 
 - **Used by:** `screens/TimelinePanel.svelte` (a collage of two places or more). **Tests:** `tests/e2e/collage.spec.ts`,
   `tests/e2e/timeline.spec.ts`.
