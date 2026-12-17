@@ -18,4 +18,7 @@ Print (EX-1); `onScreen` is the export screen's preview.
   `print-view`; Print's global rule hides the rest of the page. `@page` is an adopted stylesheet (SE-1).
 - Pictures are made one after another (a long script would decode dozens of videos at once); `onReady` once all are
   in, so the print window shows them. A missing picture shows its name instead.
+- Kiva 2026-12-17: File names and Length are two ticks (were "File and length"; a kept `file` is ignored), names off
+  at first. A video's picture has a play mark top right (a single video with the frame's length), clear of the
+  section name (bottom left) and the runs on / Hold badge (bottom right).
 - Lines and frames have `break-inside: avoid`, so a frame is never cut across two pages.

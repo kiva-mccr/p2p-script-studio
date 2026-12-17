@@ -894,7 +894,7 @@
 {#if asking.kit}<LessonSave kit={asking.kit} onClose={() => (asking.kit = null)} />{/if}
 
 {#if printing && script && dir}
-  {#await printScreen() then { default: Print }}<Print {script} {dir} title={title ?? ''} version={printing.version} column={printing.column} lines={printing.lines} scale={printing.scale / 100} hidden={printing.hidden} landscape={printing.landscape} credits={printing.credits ? shownCredits(script.front) : []} citeMarks={printing.citeMarks} citeSources={printing.citeSources} onReady={() => window.print()} />{:catch}{/await}
+  {#await printScreen() then { default: Print }}<Print {script} {dir} title={title ?? ''} version={printing.version} column={printing.column} lines={printing.lines} scale={printing.scale / 100} hidden={printing.hidden} landscape={printing.landscape} credits={printing.credits ? shownCredits(script.front) : []} citeMarks={printing.citeMarks} citeSources={printing.citeSources} names={printing.names} onReady={() => window.print()} />{:catch}{/await}
 {/if}
 
 {#if boarding && dir}

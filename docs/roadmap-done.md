@@ -3412,6 +3412,11 @@ mutation testing (Stryker: too slow for every pull request), ESLint for import r
   (Time and row, File and length, Words, On screen), remembered; frame size S/M/L; only from Export / Share, as a
   print or PDF; a collage cut where one place switches greys the rest, tags the switched place New and says the switch
   in words. Done: Export > Storyboard (lib/storyboard.ts, screens/Storyboard.svelte), read from the video's own plan.
+- [x] **EX-31** Printed exports without file names, with video stills (Kiva, 2026-12-17, mock-up
+  https://claude.ai/artifact/XD2TxB16aJMoE5td2k87gF): a File names tick, off at first, on Print / PDF and the
+  storyboard (whose "File and length" became File names and Length); the three-column sheet prints a video's first
+  frame as it plays (cut, speed, crop), a TIFF's and a PDF's first page as pictures; a video's still carries a play mark
+  and its length on both. A Word file prints nothing while names are off (its page as shown is EX-32).
 
 ### Improvement ideas (overnight survey, 2026-12-12; the user: "check for any opportunities to better the UX/UI, functionality, speed"; unranked, nothing built)
 

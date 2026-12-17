@@ -48,7 +48,9 @@ test('Print shows only the print version: title, version, every row, files and p
   await expect(sheet.locator('tr.section')).toHaveText(['Intro', 'Inside the leaf', 'Wrap-up']);
   await expect(sheet).toContainText('Slow push-in on a sunlit leaf.');
   await expect(sheet).toContainText('To find: Park b-roll of a deep breath (to film)');
-  await expect(sheet).toContainText('https://example.com/chloroplast-zoom.mp4');
+  // File names are off at first (EX-31): a file prints only its picture, a link or a Word file nothing.
+  await expect(sheet).not.toContainText('https://example.com/chloroplast-zoom.mp4');
+  await expect(sheet).not.toContainText('icons-ingredients.svg');
   await expect(sheet.locator('img:visible')).toHaveCount(1); // the svg; the jpg and png are missing
   await expect(sheet.locator('.lines')).toHaveCount(0); // no room for notes unless asked
   // Closing the print window takes the print version away.
@@ -209,4 +211,32 @@ test('a help line under Print… names the PDF printer to use when words cannot 
   await expect(tip).toContainText('instead of "Adobe PDF"');
   await page.getByRole('button', { name: 'Fountain' }).click();
   await expect(tip).toBeHidden();
+});
+
+// EX-31 (Kiva 2026-12-17): a video prints its first frame as it plays, with a play mark and its length; a TIFF its
+// picture; File names (off at first, remembered) brings the names back.
+test('a video and a TIFF print a picture; file names only when ticked', async ({ page }) => {
+  const assets = 'docs/example/Episode 03 - How Photosynthesis Works/assets/';
+  const bytes = (name: string) => 'base64:' + readFileSync(assets + name).toString('base64');
+  await page.addInitScript(() => {
+    (window as unknown as { printed: number }).printed = 0;
+    window.print = () => void (window as unknown as { printed: number }).printed++;
+  });
+  await setUp(page, '#/Episode%2003', { 'Episode 03/script.md': example, 'Episode 03/assets/icons-ingredients.svg': SVG,
+    'Episode 03/assets/leaf-push-in.mp4': bytes('leaf-push-in.mp4'), 'Episode 03/assets/cell-micrograph.tif': bytes('cell-micrograph.tif') });
+  await expect(page.getByLabel('Dialogue, row 1')).toBeVisible();
+  await openPrint(page);
+  const sheet = page.locator('.sheet');
+  const files = sheet.locator('tbody tr:not(.section) td:last-child');
+  await expect(files.nth(0).locator('img')).toHaveCount(1); // leaf-push-in.mp4's frame (leaf-closeup.jpg is missing)
+  await expect(files.nth(0).getByRole('img', { name: /^Video, \d+(\.\d)? s$/ })).toBeVisible();
+  await expect(files.nth(2).locator('img')).toHaveCount(1); // cell-micrograph.tif
+  await expect(files.nth(0)).not.toContainText('leaf-push-in.mp4');
+  await page.getByLabel('File names').check();
+  await expect(files.nth(0)).toContainText('leaf-push-in.mp4');
+  await expect(sheet).toContainText('https://example.com/chloroplast-zoom.mp4');
+  await page.reload();
+  await expect(page.getByLabel('Dialogue, row 1')).toBeVisible();
+  await openPrint(page);
+  await expect(page.getByLabel('File names')).toBeChecked();
 });

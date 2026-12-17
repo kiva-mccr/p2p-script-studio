@@ -4,7 +4,7 @@
   // Print's choices: a Notes column on each row, Notes lines on every page (how many), the text size in %, the columns that
   // print (EX-16), the page turned sideways (EX-18), and the credits after the rows (AP-31).
   export type PrintChoices = { column: boolean; lines: number; scale: number; hidden: Column[]; landscape: boolean; credits: boolean;
-    citeMarks: boolean; citeSources: boolean }; // citations (AP-8): the marks, and the Sources page at the end
+    citeMarks: boolean; citeSources: boolean; names: boolean }; // names: file names under the files (EX-31, off at first) // citations (AP-8): the marks, and the Sources page at the end
   import type { StoryFrame } from '../lib/storyboard';
   import type { Show } from './Storyboard.svelte';
   // The storyboard to print (BD-1): its frames, the details under them and how many to a line.

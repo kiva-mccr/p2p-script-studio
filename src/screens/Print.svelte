@@ -11,6 +11,10 @@
   import { standOf, today, walk } from '../lib/exported';
   import { frontList, type Script } from '../lib/script';
   import { shown, type ShownFile } from '../lib/shown';
+  import { secs } from '../lib/timeline';
+  import { storyStill } from '../lib/storystills';
+  import IcPlay from '@lucide/svelte/icons/play';
+  import Icon from './Icon.svelte';
 
   // The print version (EX-1, mock-up 9): only shown when printing. `version` is "r3", or "" for a draft.
   // For notes during production (asked by the user): column, a blank Notes column on each row; lines, how many
@@ -19,10 +23,11 @@
   // credits: listed after the rows, names and blurbs only (AP-31; none when the export's Credits switch is off).
   // onReady: called once images and equations are in, so the print window shows the whole page.
   // onScreen: drawn on screen as the export screen's preview (EX-9), never printed.
-  let { script, dir, title, version, column, lines, scale, hidden, landscape = false, credits = [], citeMarks = true, citeSources = true, onScreen = false, onReady = () => {} }: {
+  // names: each file's name printed under its picture (EX-31, Kiva 2026-12-17: off at first).
+  let { script, dir, title, version, column, lines, scale, hidden, landscape = false, credits = [], citeMarks = true, citeSources = true, names = true, onScreen = false, onReady = () => {} }: {
     script: Script; dir: FileSystemDirectoryHandle; title: string; version: string; column: boolean; lines: number; scale: number; hidden: Column[]; landscape?: boolean; credits?: Credit[];
     citeMarks?: boolean; citeSources?: boolean; // citations (AP-8): their marks, and the Sources page after the rows
-    onScreen?: boolean; onReady?: () => void;
+    names?: boolean; onScreen?: boolean; onReady?: () => void;
   } = $props();
   let drawn = $state(false); // images and equations in: the print window's reading ends (lib/opening.svelte.md)
   opens(untrack(() => onScreen) ? 'export: Print preview' : 'window: Print', () => drawn);
@@ -48,6 +53,12 @@
 
   let page: HTMLElement;
   let previews = $state<Record<string, string>>({}); // image files in the script's folder, as blob URLs
+  // A video, TIFF or PDF's picture (EX-31), as the storyboard draws it (lib/storystills.ts): a video's first frame as
+  // it plays (its cut, speed and crop), with its length for the play mark; keyed by the line, as two rows can cut the
+  // same clip differently.
+  let stills = $state<Record<string, { url: string; seconds?: number }>>({});
+  const STILL = /\.(mp4|webm|mov|m4v|tiff?|pdf)$/i;
+  const VIDEO = /\.(mp4|webm|mov|m4v)$/i;
   const cols = $derived(COLUMNS.filter((c) => !hidden.includes(c.id)));
   const width = $derived(widths(hidden, column));
   const walked = $derived(walk(script));
@@ -63,6 +74,16 @@
         if (file) made.push((next[path] = URL.createObjectURL(file)));
       }
       previews = next;
+      // One after another, as the storyboard does: a long script would otherwise decode dozens of videos at once.
+      const files = walked.flatMap((w) => ('row' in w ? shown(w.row).files : [])).filter((f) => f.ref.kind === 'path' && STILL.test(f.ref.target));
+      const got: typeof stills = {};
+      for (const f of files) {
+        if (f.line in got) continue;
+        let seconds: number | undefined;
+        const url = await storyStill(dir, { path: f.ref.target, video: VIDEO.test(f.ref.target), at: 0, edit: f.edit }, (s) => (seconds = s)).catch(() => null);
+        if (url) made.push((got[f.line] = { url, seconds }).url);
+      }
+      stills = got;
       await Promise.resolve(); // let the images be drawn into the page
       await renderMath(page).catch(() => {});
       // A missing or broken image is hidden, not waited for.
@@ -127,12 +148,22 @@
                   {:else}
                     {#each shown(block).files as file, j (j + file.line)}
                       {@const { ref, line } = file}
-                      {@const src = preview(file)}
-                      <div class:words={ref.kind === 'words'}>
-                        {#if src}<img {src} alt="" />{/if}
-                        {#if ref.kind === 'words'}{'To find: '}{/if}<span data-hide>{ref.label}</span>{#if citeMarks && citedIn(line)[0] && label(citedIn(line)[0])}<sup class="cite">{label(citedIn(line)[0])}</sup>{/if}
-                        {#if ref.kind === 'link' && ref.label !== ref.target}<span class="target" data-hide>{ref.target}</span>{/if}
-                      </div>
+                      {@const still = stills[line]}
+                      {@const src = still?.url ?? preview(file)}
+                      {@const mark = citeMarks && citedIn(line)[0] ? label(citedIn(line)[0]) : ''}
+                      <!-- File names are off at first (EX-31): a file then shows only its picture; one with none
+                           (a Word file, a sound, a link) isn't printed. "To find" notes always print. -->
+                      {#if names || src || ref.kind === 'words'}
+                        <div class:words={ref.kind === 'words'}>
+                          {#if src}
+                            <span class="pic"><img {src} alt="" />{#if still && VIDEO.test(ref.target)}<span class="play" role="img" aria-label={still.seconds ? `Video, ${secs(still.seconds)}` : 'Video'}><Icon of={IcPlay} size={10} />{#if still.seconds}{' '}{secs(still.seconds)}{/if}</span>{/if}</span>
+                          {/if}
+                          {#if names || ref.kind === 'words'}
+                            {#if ref.kind === 'words'}{'To find: '}{/if}<span data-hide>{ref.label}</span>{#if mark}<sup class="cite">{mark}</sup>{/if}
+                            {#if ref.kind === 'link' && ref.label !== ref.target}<span class="target" data-hide>{ref.target}</span>{/if}
+                          {:else if mark}<sup class="cite">{mark}</sup>{/if}
+                        </div>
+                      {/if}
                     {/each}
                   {/if}
                 </td>
@@ -196,6 +227,11 @@
   .files { font-size: 0.9em; }
   .files div + div { margin-top: 4px; }
   .files img { display: block; max-width: 100%; max-height: 22mm; margin-bottom: 2px; border-radius: var(--radius-s); }
+  /* A video's play mark and length on its still (EX-31). */
+  .pic { position: relative; display: inline-block; max-width: 100%; }
+  .play { position: absolute; left: 3px; bottom: 5px; display: inline-flex; align-items: center; gap: 2px; padding: 0 4px; border-radius: var(--radius-s);
+    background: color-mix(in srgb, var(--ink) 72%, transparent); color: var(--white); font-size: 0.9em; font-weight: 600; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  .play :global(svg) { fill: currentColor; }
   .words, .target, .note { color: var(--muted); }
   .target { display: block; }
   .note { margin: 0 0 4px; font-size: 0.9em; white-space: pre-wrap; }

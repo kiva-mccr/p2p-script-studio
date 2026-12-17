@@ -139,6 +139,15 @@ function fileLine(f: StoryFrame): string {
   return `${base(f.pics[0]?.path ?? '')}${f.runsOn ? ' runs on' : f.where === 'wait' ? ' plays on' : ''} · ${long}`;
 }
 
+// A frame's line under its picture without its length ("leaf.jpg runs on"), and its length alone ("1.6 s"), for the
+// File names and Length ticks (Kiva's pick 2026-12-17: names off at first).
+export function frameLength(f: StoryFrame): string {
+  return secs(f.seconds);
+}
+export function frameNames(f: StoryFrame): string {
+  return f.file.slice(0, -(` · ${frameLength(f)}`).length);
+}
+
 // "0:01.6": a frame's time, to a tenth of a second when it isn't on one.
 export function frameTime(seconds: number): string {
   const tenths = Math.round(seconds * 10) % 10;

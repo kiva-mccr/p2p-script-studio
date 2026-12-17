@@ -1,13 +1,14 @@
 <script lang="ts" module>
   // The details ticked under each frame.
-  export type Show = { time: boolean; file: boolean; words: boolean; screen: boolean };
+  export type Show = { time: boolean; names: boolean; length: boolean; words: boolean; screen: boolean };
 </script>
 <script lang="ts">
   import IcCornerDownRight from '@lucide/svelte/icons/corner-down-right';
+  import IcPlay from '@lucide/svelte/icons/play';
   import Icon from './Icon.svelte';
   import { opens } from '../lib/opening.svelte';
   import { onMount, untrack } from 'svelte';
-  import { frameTime, frameWhere, type Pic, type StoryFrame } from '../lib/storyboard';
+  import { frameLength, frameNames, frameTime, frameWhere, type Pic, type StoryFrame } from '../lib/storyboard';
   import { storyStill } from '../lib/storystills';
 
   // The storyboard (BD-1, Kiva's picks 2026-12-16): one frame per cut, in reading order (left to right, then the next
@@ -98,11 +99,13 @@
                   style:left={pct(b.x)} style:top={pct(b.y)} style:width={pct(b.w)} style:height={pct(b.h)}>
                   {@render picture(pic, pic.path.split('/').at(-1) ?? '')}
                   <span class="num">{i + 1}</span>
+                  {#if pic.video}<span class="play" role="img" aria-label="Video"><Icon of={IcPlay} size={10} /></span>{/if}
                   {#if f.changed.includes(i)}<span class="tag">New</span>{/if}
                 </div>
               {/each}
             {:else if f.pics.length}
               {@render picture(f.pics[0], f.pics[0].path.split('/').at(-1) ?? '')}
+              {#if f.pics[0].video}<span class="play" role="img" aria-label="Video, {frameLength(f)}"><Icon of={IcPlay} size={10} /> {frameLength(f)}</span>{/if}
             {/if}
             {#each f.onTop as top, i (i)}
               <div class="top" style:left={pct(top.box.x)} style:top={pct(top.box.y)} style:width={pct(top.box.w)} style:height={pct(top.box.h)}>
@@ -113,8 +116,11 @@
             {#if f.runsOn}<span class="badge">runs on</span>{:else if f.where === 'hold'}<span class="badge">Hold</span>{/if}
           </div>
           {#if f.change}<p class="change">{f.change}</p>{/if}
-          <!-- A card's line names no file: the app's own words, shown in a feedback picture. -->
-          {#if show.file}<p class="file" data-hide={f.card ? null : ''}>{f.file}</p>{/if}
+          <!-- A card's line names no file: the app's own words, shown in a feedback picture. File names are off at first
+               (Kiva 2026-12-17): the picture, with a video's play mark, says what the frame is. -->
+          {#if show.names || show.length}
+            <p class="file" data-hide={f.card || !show.names ? null : ''}>{show.names && show.length ? f.file : show.names ? frameNames(f) : frameLength(f)}</p>
+          {/if}
           {#if show.words && f.words}<p class="words" data-hide>{f.words}</p>{/if}
           {#if show.screen && f.screen}<p class="screen" data-hide>{f.screen}</p>{/if}
         </figure>
@@ -147,6 +153,10 @@
   .num { position: absolute; left: 3px; top: 3px; padding: 0 4px; border-radius: var(--radius-s); background: var(--ink); color: var(--white); font-size: 0.75em; font-weight: 600; }
   .tag { position: absolute; right: 3px; bottom: 3px; padding: 1px 5px; border-radius: var(--radius-s); background: var(--accent); color: var(--white); font-size: 0.75em; font-weight: 600; }
   .top { outline: 1px solid var(--white); }
+  /* A video's mark (Kiva's pick 2026-12-17): play and the frame's length, top right, clear of the section and badges. */
+  .play { position: absolute; right: 3px; top: 3px; display: inline-flex; align-items: center; gap: 2px; padding: 1px 5px; border-radius: var(--radius-s);
+    background: color-mix(in srgb, var(--ink) 72%, transparent); color: var(--white); font-size: 0.75em; font-weight: 600; }
+  .play :global(svg) { fill: currentColor; }
   .card { position: absolute; inset: 4px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 6px;
     border: 1.5px dashed var(--faint); border-radius: var(--radius-s); background: var(--surface-sunken); color: var(--ink-2); text-align: center; font-size: 0.9em; overflow: hidden; }
   .find { font-size: 0.8em; color: var(--muted); }
