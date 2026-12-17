@@ -22,7 +22,7 @@ also in the project's instructions; this copy keeps it with the repo.
 - Last thing on every prompt: update CLAUDE.md, status.md or this file if anything important changed (Status, commands, conventions or
   preferences; a rule learnt goes in its `.claude/rules/` file), then commit and push with the rest. Finished steps go in the roadmap, not there.
   Keep CLAUDE.md short to save tokens.
-- Save tokens: search ROADMAP.md by step ID instead of reading it whole; read a file's note before the file.
+- Save tokens: search ROADMAP.md (and docs/roadmap-done.md for done steps) by step ID instead of reading it whole; read a file's note before the file.
 - Model: switch a thread to the model the coordinator names, without asking (the user, 2026-12-09).
 - Fresh-eyes review (Kiva, 2026-12-11): a PR touching playback, saving, the folder, branches or the format gets a
   `/code-review high` before auto-merge, run by a fresh agent that sees only the diff and the notes (CHECKLIST.md §4);

@@ -15,8 +15,8 @@ the new name).
   `tests.md`, `script-format.md`, `folder.md`, `media.md`, `security.md` (src/), `screens.md` (src/screens/),
   `build-deploy.md` (package.json, scripts/, .github/: pins, CI, the deploy and the live site). A new rule goes in
   the file for its area, never here; one a look at the files can hold also gets a test (`tests/unit/rules.test.ts`).
-- ROADMAP.md: steps, status and settled decisions; tick `[x]` as steps land and keep the IDs stable. Search it by
-  step ID instead of reading it whole.
+- ROADMAP.md: open steps and settled decisions; tick `[x]` as steps land, then move them to docs/roadmap-done.md
+  (same headings). Keep the IDs stable. Search both by step ID instead of reading them whole.
 - The script format is docs/script-format.md, `.studio/` is docs/studio-folder.md, the folder on this computer is
   docs/local-folder.md: read the one you touch first. Files in `.studio/` are written once and never edited.
 - Every code file has a short note beside it (`name.md`): purpose, then "Rules and pitfalls". Read it before the

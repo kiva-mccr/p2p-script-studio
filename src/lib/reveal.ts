@@ -3,10 +3,12 @@
 // rows on the way are drawn at their real heights, the target moves. After the scroll settles, the element is looked
 // at again for about a second and, whenever it is not in view, scrolled to without the glide (at most three times).
 import { floor } from './floor';
-import { draw } from './rowwindow.svelte';
+import { draw, drawing } from './rowwindow.svelte';
 
 const TRIES = 3; // scrolls again at most this often
-const CHECKS = 30; // looks, two frames apart
+const CHECKS = 30; // looks, two frames apart, once nothing near is waiting to be drawn
+const DRIFT = 40; // px the element may move from where it was brought before it is brought again
+const WAITS = 90; // looks in all, at most, while rows near are still being drawn
 let turn = 0; // a newer reveal, or a scroll of your own, stops the checks of an older one
 
 function frames(n: number): Promise<void> {
@@ -53,14 +55,18 @@ export async function reveal(el: Element, block: ScrollLogicalPosition = 'center
     }
     el.scrollIntoView({ block, behavior: smooth ? 'smooth' : 'auto' });
     if (smooth) await settled();
-    // Rows near the place are drawn a frame or more after it is reached (later on a busy computer): watch for about a
-    // second, and stop once the element has stayed in view for three looks in a row.
+    // Rows near the place are drawn a frame or more after it is reached (later on a busy computer), and each one
+    // drawn above moves the element: watch for about a second, longer while rows near are still waiting to be drawn
+    // (KP-54), and stop once the element has stayed in view for three looks in a row with none waiting.
+    // A row drawn above can also push the element far from where it was brought yet leave it "in view" (under the
+    // Find bar, then under the top bar once Find closes: KP-54), so a move of more than DRIFT px brings it back too.
     let fixes = 0;
-    for (let look = 0, seen = 0; look < CHECKS && seen < 3; look++) {
+    let aim = el.getBoundingClientRect().top;
+    for (let look = 0, seen = 0; look < WAITS && (look < CHECKS || drawing()) && (seen < 3 || drawing()); look++) {
       await frames(2);
       if (turn !== mine || !el.isConnected) return;
-      if (inView(el)) seen++;
-      else if (fixes++ < TRIES) (el.scrollIntoView({ block }), (seen = 0));
+      if (inView(el) && Math.abs(el.getBoundingClientRect().top - aim) <= DRIFT) seen++;
+      else if (fixes++ < TRIES) (el.scrollIntoView({ block }), (seen = 0), (aim = el.getBoundingClientRect().top));
       else return;
     }
   } finally {
