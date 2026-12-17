@@ -204,10 +204,11 @@
   .pbar .mute.off { border-color: var(--danger-tint); background: var(--danger-tint); color: var(--danger); }
   .pbar .pp { display: inline-flex; align-items: center; justify-content: center; }
   .docked .pbar button { min-width: 28px; height: 26px; }
-  /* Upright, with the speaker (AU-16): narrower buttons, so the big bar's ✕ is never cut off at its 200 px least; the
-     140 px docked bar has no room for the time at all (the top bar's Play shows it), so it isn't drawn there. */
-  .upright .pbar { gap: 4px; }
-  .upright .pbar button { min-width: 26px; }
+  /* Big or upright, with the speaker (AU-16): narrower buttons, so the big bar's ✕ is never cut off at its 200 px
+     least and the time keeps the room it had; the 140 px docked upright bar has no room for the time at all (the top
+     bar's Play shows it), so it isn't drawn there. */
+  .big .pbar, .upright .pbar { gap: 4px; }
+  .big .pbar button, .upright .pbar button { min-width: 26px; }
   .docked.upright .time { display: none; }
   .docked.upright .pbar { justify-content: flex-end; }
   .pbar .grip { border: 0; font-size: var(--text-l); cursor: move; }
