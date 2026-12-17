@@ -69,7 +69,8 @@ on the newest save, the join is previewed in dashes. What is said and offered ab
   (an `$effect` a frame later, against every `.name`'s box), it goes beside the dot, pointing left (`aside`), where
   the line has ended, unless that runs out of the box. The same measure hides an official version's "from …" that
   sits on a branch's name (`crowded`, seen on the example: "from Shorter cut" ran into "Shorter cut · Leo · in
-  review"); it shows while its dot is pointed at.
+  review"); it shows while its dot is pointed at. Drawn only on this person's own dot (`mineDrawn`): when their newest
+  save is older than the drawn dots, `current` stands in with the newest of all, which is not where they are.
 - A dot's `aria-label` starts "Version: " so no test looking for the History or Write button by name finds a dot.
 - The person on a line saved apart is in `data-hide` (Cover); "reviewed" and "closed" are the app's own words.
 - The base's dot is 22 px against 12: the ring carried in a drag (`.carried`) and a drop target (`.over`) are drawn

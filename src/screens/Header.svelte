@@ -201,6 +201,8 @@
           {#if elsewhere && reviewed}<span class="state" title={stateAge?.title}><span class="dot" class:approved={reviewStatus === 'approved'} class:published={reviewStatus === 'published'}></span><span>{OWN[reviewStatus] ?? 'Draft'}</span></span>
           {:else if reviewStatus === 'approved' || (reviewStatus === 'in review' && mode !== 'review')}<span class="state" title={stateAge?.title}><span class="dot" class:review={reviewStatus !== 'approved'} class:approved={reviewStatus === 'approved'}></span><span>{reviewStatus === 'approved' ? 'Approved' : 'In review'}</span>{#if stateAge}<span class="age">{stateAge.age}</span>{/if}</span>
           {:else if reviewStatus === 'published'}<span class="state" title={stateAge?.title}><span class="dot published"></span><span>Published</span>{#if stateAge}<span class="age">{stateAge.age}</span>{/if}</span>{/if}
+          <!-- Right after this branch's state, so a narrow window clips the length first (fresh-eyes review). -->
+          {#if elsewhere && reviewed}<button class="link elsewhere" title="One branch is reviewed at a time. This takes you to it, on Review." onclick={onElsewhere}><span>{reviewed.version || 'A version'} is in review in <span data-hide={reviewed.branch ? '' : undefined}>{reviewed.name}</span></span></button>{/if}
           <!-- Another branch is the published one (YT-1c): named here; that branch is locked, this one is not. -->
           {#if outThere}<span class="state" title="The video was made from that branch, which is locked. This one can be edited."><span class="dot published"></span><span>Published{outThere.on ? ` · ${outThere.on}` : ''}{' · '}<span data-hide={outThere.named ? '' : undefined}>{outThere.name}</span></span></span>{/if}
           <!-- Saved, where Word and Google Docs put it (AP-16, the user's pick): it is about the script, not an action. -->
@@ -208,7 +210,6 @@
           <!-- The length follows Saved (mock-up 30, A), and steps aside for a red message. -->
           {#if voiceText && !bad}<span class="voice" title={voiceText.includes('/') ? 'Voice-over recorded so far / the whole script (takes, plus read time for the rest)' : 'Read time of the whole script'}>{voiceText}</span>{/if}
           {#if !bad}<CopiesLine />{/if}
-          {#if elsewhere && reviewed}<button class="link elsewhere" title="One branch is reviewed at a time. This takes you to it, on Review." onclick={onElsewhere}><span>{reviewed.version || 'A version'} is in review in <span data-hide={reviewed.branch ? '' : undefined}>{reviewed.name}</span></span></button>{/if}
         </div>
       {/if}
     </div>

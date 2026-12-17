@@ -651,10 +651,12 @@
   const elsewhere = $derived(out && out.branch !== file.branch ? out : null);
   // The script has open named branches: the top bar names the working line too (#780). Read again as lines change.
   let branched = $state(false);
+  let branchReads = 0; // only the newest read is kept: an older, slower one would undo it
   $effect(() => {
     const d = dir;
-    void [file.branch, historyAt, fresh.out, mode];
-    if (d) listBranches(d).then((all) => (branched = all.some((b) => !b.closed)), () => {});
+    void [file.branch, historyAt, fresh.out?.sent.id, mode]; // the send's id: `fresh.out` is new on every check
+    const read = ++branchReads;
+    if (d) listBranches(d).then((all) => read === branchReads && (branched = all.some((b) => !b.closed)), () => {});
   });
   async function reviewThere() {
     if (!elsewhere) return;
@@ -888,7 +890,7 @@
       onSend={(message, sentNotes) => (close(), (backDraft = ''), setStatus('draft', 'Sent back to writer', message, sentNotes))} />
   {/if}
 {/snippet}
-<Header {closed} onQuick={quickFix} folder={folder.name} root={folder} title={title ?? ''} branch={branchNamed} {branched} reviewed={out} elsewhere={!!elsewhere} onElsewhere={reviewThere} ready={!!script} {locked} outThere={outThere && outName ? { on: publishedOn(outThere.published), name: outName, named: !!outThere.branch } : null} {mode} writeCount={mode === 'write' ? 0 : fresh.write} reviewCount={mode === 'review' ? 0 : fresh.review} {loose} missingCount={lostFiles.size} {filesChecked} {going} voiceText={playing.length} voiceWpm={takesSpeed(voice.takes)} editors={file.editors} seen={file.seen} folding={file.folding} {reviewStatus} stateAge={fresh.age} heldCount={noted.held} {status} problem={file.problem}
+<Header {closed} onQuick={quickFix} folder={folder.name} root={folder} title={title ?? ''} branch={branchNamed} branched={branched && !file.branch} reviewed={out} elsewhere={!!elsewhere} onElsewhere={reviewThere} ready={!!script} {locked} outThere={outThere && outName ? { on: publishedOn(outThere.published), name: outName, named: !!outThere.branch } : null} {mode} writeCount={mode === 'write' ? 0 : fresh.write} reviewCount={mode === 'review' ? 0 : fresh.review} {loose} missingCount={lostFiles.size} {filesChecked} {going} voiceText={playing.length} voiceWpm={takesSpeed(voice.takes)} editors={file.editors} seen={file.seen} folding={file.folding} {reviewStatus} stateAge={fresh.age} heldCount={noted.held} {status} problem={file.problem}
   play={canPlay ? { time: player.started ? `${clock(player.time)} / ${clock(player.total)}` : '', on: player.on, only: player.only ? playing.number : 0 } : null} onPlay={() => play()}
   onMode={switchMode}
   onAllow={() => file.allow()} onStatus={setStatus} onLoose={showLoose} onExport={openExport} onShare={shareNow} nextVersion={(series) => file.nextVersion(series)} {backMenu} onFind={() => (switchMode('write'), (finding = true))} onCredits={() => (crediting = true)} onPlugins={() => (plugs.managing = true)} onPrompt={() => (status === 'waiting' && save(), player.stop(), (promptFrom = whereAmI()), (prompting = true))} />

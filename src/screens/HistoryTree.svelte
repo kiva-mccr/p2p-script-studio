@@ -82,6 +82,7 @@
   const base = $derived(dotOf(lit[0]));
   // This person's newest dot: the newest of all when theirs is further back than what is drawn.
   const current = $derived(dotOf(newestMine) >= 0 ? dotOf(newestMine) : cut.tree.nodes.length - 1);
+  const mineDrawn = $derived(dotOf(newestMine) >= 0); // "You are here" only on this person's own dot, never a stand-in
   const others = $derived(lit.slice(1).map(dotOf).filter((k) => k >= 0));
   // What a join would make is one more dot, in dashes; its place is held open all the time, so nothing moves.
   // Split Off's, and a join's from an older dot, is the same dot on a line of its own.
@@ -283,7 +284,7 @@
         <span class="label lit" style:left="{dot.x - 40}px" style:top="{dot.y + 14}px"><span>{landing ? 'joined' : 'new'}</span></span>
       {/if}
       <!-- Where this person is (#780, Kiva's pick A), clear of the yellow ring, which is only what they look at. -->
-      {#if drawn.dots[current]}{@const at = drawn.dots[current]}<span class="here" class:aside bind:this={here} style:left="{aside ? at.x + 28 : at.x - 100}px"
+      {#if mineDrawn && drawn.dots[current]}{@const at = drawn.dots[current]}<span class="here" class:aside bind:this={here} style:left="{aside ? at.x + 28 : at.x - 100}px"
         style:top="{aside ? at.y - 11 : at.y - HERE}px" style:transform-origin={aside ? '-28px 11px' : `50% ${HERE}px`}><span><PersonDot name={me} size="s" /> You are here</span></span>{/if}
       {#if drag && signs && base >= 0}
         {@const from = drawn.dots[base]}

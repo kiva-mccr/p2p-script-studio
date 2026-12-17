@@ -105,9 +105,10 @@ Copy for Teams, EX-10) above Export (Print…, Fountain, Final Draft, Voice-over
   label, so the tabs keep their names; the title says why.
 - The branch worked in (HI-4c) shows as a small pill after the title; script.md's is "Working line" (#780, Kiva's
   pick A: your branch first), shown only once the script has open named branches (`branched`, read by the Editor),
-  so a script with none looks as it did. A named branch's name is in `data-hide`, the working line's is not.
+  so a script with none looks as it did; the Editor passes it only on script.md (`!file.branch`), or a named branch
+  flashed "Working line" while its name was still being read. A named branch's name is in `data-hide`, the working line's is not.
 - HI-4d, #780: when another branch is the one in review (`elsewhere`), the grey line says this branch's own state first
-  ("Draft", `OWN`), then Saved and the length, then a link "r1 is in review in Shorter cut" (`onElsewhere`: the
+  ("Draft", `OWN`), then a link "r1 is in review in Shorter cut", before Saved and the length so a narrow window clips those first (`onElsewhere`: the
   Editor's `reviewThere`, into that branch on Review). Send for review is disabled with a title saying why (one branch
   is reviewed at a time). In the branch that is in review the state is as it always was.
 - The link is a `button.link` (inline-flex): its words are one inner span, or the space before the name collapsed,

@@ -221,7 +221,7 @@
     shown = Math.max(shown, ...next.map((i) => i + 1));
   }
   // Back to where I am (#780): this person's newest save, alone, as History opens.
-  const home = () => light([mineAt]);
+  const home = () => ((moved = null), light([mineAt])); // a Split Off's Cancel then leaves it here
 
   // What the lit versions offer for each cell of the base's rows, and what has been taken.
   const sources = $derived(lit.map((i) => versions![i]));
