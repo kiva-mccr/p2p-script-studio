@@ -1,6 +1,6 @@
 # Script Studio: steps, what shipped, and the numbers
 
-Written on every merge to main (newest: PR 838, 2026-12-17). The numbers are in [tally.csv](tally.csv) (the app's size) and [index.csv](index.csv) (the speed session).
+Written on every merge to main (newest: PR 844, 2026-12-17). The numbers are in [tally.csv](tally.csv) (the app's size) and [index.csv](index.csv) (the speed session).
 
 ## Steps
 
@@ -34,6 +34,7 @@ A step drops off once a merged PR names its ID.
 
 ## Merged
 
+- 2026-12-17 · [PR 844](https://github.com/kiva-mccr/p2p-script-studio/pull/844): Video Left out keeps silent rows; timeline arrows fixed (KP-38, KP-40)
 - 2026-12-17 · [PR 838](https://github.com/kiva-mccr/p2p-script-studio/pull/838): History says where you are; your branch first in the top bar (HI-10, \#780)
 - 2026-12-17 · [PR 840](https://github.com/kiva-mccr/p2p-script-studio/pull/840): Same comment written twice shows as one card that resolves together (CM-9, \#778)
 - 2026-12-17 · [PR 842](https://github.com/kiva-mccr/p2p-script-studio/pull/842): Stop stops the mic first; Undo of quick takes keeps each one (KP-45, KP-46)
@@ -73,7 +74,6 @@ A step drops off once a merged PR names its ID.
 - 2026-12-14 · [PR 767](https://github.com/kiva-mccr/p2p-script-studio/pull/767): PW-1: the page stays still behind an open window
 - 2026-12-14 · [PR 766](https://github.com/kiva-mccr/p2p-script-studio/pull/766): AS-22c: inset quick fixes: snapping, delay, wait for a run-on, Edit…
 - 2026-12-14 · [PR 765](https://github.com/kiva-mccr/p2p-script-studio/pull/765): SP-1b: our spell check in Planning, comments and the wiki
-- 2026-12-14 · [PR 760](https://github.com/kiva-mccr/p2p-script-studio/pull/760): SP-1a: our own clickable spell check in Write (Harper)
 
 ## The app's size
 
