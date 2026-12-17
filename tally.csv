@@ -189,3 +189,4 @@ date,commit,pr,files,lines,functions,tokens_k,sensors,title
 2026-12-17,590662c,869,480,43507,7976,1027,103,"Stitches step 1a: clips on top timed by their stitches (SW-1a)"
 2026-12-17,4ab65c0,870,483,43790,8037,1035,103,"Stitches step 1b: stitch a clip's ends on the timeline and in its panel (SW-1b)"
 2026-12-17,7755248,871,484,43879,8054,1038,103,"History: drag the ring to go to a save (HI-12)"
+2026-12-17,1fde8e2,872,484,43958,8098,1041,103,"Clips on top cut in on their frame (KP-66)"
