@@ -5,6 +5,7 @@ step is ticked in ROADMAP.md (search by its ID), not listed here. Rewritten shor
 history is in git (`git log -- .claude/status.md`).
 
 ## Now
+- AU-16 is done (the user's go 2026-12-16 23:58Z): a mute button on the timeline preview's bar, kept in this browser.
 - SM-6 is done: ticked steps live in docs/roadmap-done.md; ROADMAP.md keeps open steps and Decisions (75 kB).
 - KP-53 (speed check scrolls back to the top, PR 828) and KP-54 (Find's jump holds its row, lib/reveal.ts) are done.
 - KP-56 is done (issue #826): Export > Print / PDF's scroll bar sits at the shrunk page's right edge again, not

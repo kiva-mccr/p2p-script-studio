@@ -1,7 +1,8 @@
 # `src/lib/speed.svelte.ts`
 
 Playback speed (AU-15): `playback.rate` (what plays now) and `playback.shown` (the top bar's badge), the slider's
-`STOPS`, reading a typed speed (`readRate`) and writing one (`rateText`, always two places).
+`STOPS`, reading a typed speed (`readRate`) and writing one (`rateText`, always two places). AU-16: `playback.muted`
+(`setMuted`), the mute button on the timeline preview's bar.
 
 - **Used by:** `screens/Speed.svelte` (the slider and value), `screens/Header.svelte` (the badge),
   `lib/play.svelte.ts`, `screens/Editor.svelte` (hands a change to the player), `screens/PreviewShot.svelte` (clips).
@@ -16,3 +17,6 @@ Playback speed (AU-15): `playback.rate` (what plays now) and `playback.shown` (t
 - `readRate(text, min, max)`: a clip's speed (EditClip) passes its own wider bounds; `placeOf` puts a speed past 4× at
   the slider's end (it put it at the start).
 - 1× is stored as nothing, so a browser left at normal speed keeps no key.
+- Muted (AU-16) is kept as `play-muted` = `'1'`, sound on as nothing; it is in `SETTINGS` (lib/localsettings.ts). It
+  mutes only the Editor's two take players (`muted` on their `<audio>`): a muted element is silent through Web Audio
+  too (checked in Chromium), so the take's gain and ride stay as they are. The export (lib/video.ts) never reads it.

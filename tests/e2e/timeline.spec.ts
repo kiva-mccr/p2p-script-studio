@@ -1322,6 +1322,33 @@ test('the playhead keeps playing or paused when moved, and can be set before pla
   await page.keyboard.press('Escape');
 });
 
+// The mute button (the user's ask, 2026-12-16: on the preview's bar only, all sound): the takes' players go silent,
+// the clock plays on, and it is kept for the next visit.
+test('the preview\'s speaker mutes the script and stays muted after a reload', async ({ page }) => {
+  await fakeTake(page);
+  await setUp(page, '#/Episode%2003', files);
+  await page.getByRole('button', { name: 'Record row 2', exact: true }).click();
+  await page.getByRole('button', { name: 'Stop recording row 2' }).click();
+  const t = timeline(page);
+  // The takes' two players (Editor.svelte, the page's only <audio> here), sound on (false) or muted (true).
+  const takes = () => page.evaluate(() => [...document.querySelectorAll('audio')].map((a) => a.muted).join());
+  await page.getByRole('button', { name: 'Play from row 2' }).click();
+  await expect.poll(takes).toBe('false,false');
+  await t.getByRole('button', { name: 'Mute', exact: true }).click();
+  await expect(t.getByRole('button', { name: 'Sound on' })).toHaveAttribute('aria-pressed', 'true');
+  await expect.poll(takes).toBe('true,true');
+  await expect(page.getByRole('button', { name: 'Pause the script' })).toBeVisible(); // still playing
+  expect(await page.evaluate(() => localStorage.getItem('play-muted'))).toBe('1');
+  await page.keyboard.press('Escape');
+  await page.reload();
+  await page.getByRole('button', { name: 'Play from row 2' }).click();
+  await expect(t.getByRole('button', { name: 'Sound on' })).toBeVisible();
+  await expect.poll(takes).toBe('true,true');
+  await t.getByRole('button', { name: 'Sound on' }).click();
+  await expect.poll(takes).toBe('false,false');
+  expect(await page.evaluate(() => localStorage.getItem('play-muted'))).toBeFalsy();
+});
+
 // #225 (board 80): ✕ closes the preview; it stays closed while playing, in this browser, until Show preview.
 test('the preview closes with ✕ and stays closed until Show preview', async ({ page }) => {
   await fakeTake(page);

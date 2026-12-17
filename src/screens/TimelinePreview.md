@@ -14,6 +14,9 @@ that can be grabbed are `PreviewBoxes.svelte` (`grabs`, `grabbed`, `onGrab`, `on
 
 ## Rules and pitfalls
 
+- The speaker before ▶ (AU-16, the user's pick: here only) mutes the script (`setMuted`, lib/speed.svelte.md); red
+  while muted (`aria-pressed`). In the 140 px upright docked preview the four buttons leave no room for the time.
+
 - The videos play with ▶ (`on`), not once the first take is heard: holding them for the take (PB-15) made the first
   cut's row gap about 100 ms on the big example (20 without), every run; a video off the clock is put right by
   MediaPlayer's follow (PB-1).

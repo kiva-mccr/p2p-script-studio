@@ -534,6 +534,9 @@ Status: a first working version. What it does today:
   bubble beside the timeline's length says how long the script takes to watch at that speed ("0:13 at 2.00×"). The times
   shown stay the script's own. When it isn't 1×, the top bar's Play shows the speed too. Exports and the
   teleprompter don't change. This browser remembers it.
+- **Mute:** the speaker on the timeline preview's bar, before ▶, turns the script's sound off while it plays (the
+  takes; the clips in the preview are always silent there); the clock, the lit words and the pictures play on. It
+  turns red while muted, and this browser remembers it. Exports and file previews keep their sound.
 - **Text on the preview:** View on the timeline's bar also has two Text switches, Dialogue and On screen, in Write and Review;
   either, both or neither can be on. Dialogue lays the playing row's dialogue over the foot of the preview like a
   subtitle; On screen puts its On screen words at the top, like a title. Dialogue shows the sentence
