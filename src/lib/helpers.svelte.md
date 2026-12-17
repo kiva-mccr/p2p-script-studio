@@ -13,7 +13,9 @@ Helpers (AR-7, the user 2026-12-10): signs for people new to the app, each with 
   `screens/Lift.svelte` and `screens/WriteRow.svelte`; `drop-cells` ("Drop here" on every row while a file is dragged, HP-3) by
   `screens/FilesCell.svelte`; `speaker-list` (the ▾ on a row's speaker and "Type a letter to pick", HP-5, starts off) by
   `screens/WriteRow.svelte` and `screens/SpeakerList.svelte`; `wheel-zoom` (the words beside − +, HP-5) by `screens/Timeline.svelte`; `row-length` (a pencil in the length's place on a
-  voice-lane box, SB-30) by `screens/TimelineTracks.svelte` (`penned`; `used` when a box opens its length).
+  voice-lane box, SB-30) by `screens/TimelineTracks.svelte` (`penned`; `used` when a box opens its length); `row-add` (a row's
+  Add in Write is the Add dropdown, off the plain grey + Add with its form; AS-19, Kiva 2026-12-17) by
+  `screens/FilesCell.svelte`. It changes a control rather than adding a sign, has no `used` (never fades) and no intro.
   **Tests:** `tests/unit/helpers.test.ts`, `tests/e2e/settings.spec.ts`.
 
 ## Rules and pitfalls

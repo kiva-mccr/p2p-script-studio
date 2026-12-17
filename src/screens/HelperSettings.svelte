@@ -19,6 +19,7 @@
   import SpeakerPicture from './SpeakerPicture.svelte';
   import WheelPicture from './WheelPicture.svelte';
   import RowLengthPicture from './RowLengthPicture.svelte';
+  import RowAddPicture from './RowAddPicture.svelte';
   import HelperEquations from './HelperEquations.svelte';
 
   // Opened from a helper's intro (HP-8, "Turn this helper off…"): that helper is lit and in view, with Learning mode
@@ -207,6 +208,18 @@
     <div class="pic" class:cur role="group" aria-label="Row length pencil {pic ? 'on' : 'off'}: try it" ondblclick={(e) => pick(e, 'row-length', !!pic)}>
       <span class="tag">{pic ? 'On' : 'Off'}{cur ? ' · in use' : ''}</span>
       <RowLengthPicture on={!!pic} />
+    </div>
+  {/each}
+</div>
+<label class="check" class:lit={lit === 'row-add'} data-helper="row-add"><input type="checkbox" checked={helpers.switched('row-add')} disabled={!helpers.all} onchange={(e) => helpers.set('row-add', e.currentTarget.checked)} />
+  <span>The Add menu on a row's images and files<small>A row's Add in Write opens a menu: Choose a file…, Reuse a file…, Paste a link, Describe what to find. Off, it is the plain grey + Add that unfolds the same ways in the cell.</small>{@render known('row-add')}</span></label>
+<div class="pics">
+  {#each [0, 1] as pic (pic)}
+    {@const cur = helpers.switched('row-add') === !!pic}
+    <!-- svelte-ignore a11y_no_static_element_interactions -->
+    <div class="pic" class:cur role="group" aria-label="Row Add menu {pic ? 'on' : 'off'}: try it" ondblclick={(e) => pick(e, 'row-add', !!pic)}>
+      <span class="tag">{pic ? 'On' : 'Off'}{cur ? ' · in use' : ''}</span>
+      <RowAddPicture on={!!pic} />
     </div>
   {/each}
 </div>

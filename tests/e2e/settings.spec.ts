@@ -603,6 +603,26 @@ test('Helpers: the wheel pictures zoom by the wheel and by − +, with the words
   await expect(tick).not.toBeChecked();
 });
 
+test('Helpers: the row Add pictures open the Add menu when on and unfold the + Add form when off (AS-19)', async ({ page }) => {
+  await open(page, mics);
+  await openSettings(page);
+  await section(page, 'Helpers').click();
+  const settings = page.getByRole('dialog', { name: 'Settings' });
+  const tick = settings.getByRole('checkbox', { name: /The Add menu on a row's images and files/ });
+  const off = settings.getByRole('group', { name: 'Row Add menu off: try it' });
+  const on = settings.getByRole('group', { name: 'Row Add menu on: try it' });
+  await on.scrollIntoViewIfNeeded();
+  await expect(tick).toBeChecked();
+  await on.getByRole('button', { name: 'Add to the made-up row' }).click();
+  await page.getByRole('menu', { name: 'Add' }).getByRole('menuitem', { name: 'Paste a link' }).click();
+  await expect(on).toContainText('“Paste a link” picked.');
+  await off.getByRole('button', { name: '+ Add' }).click();
+  await off.getByRole('button', { name: 'Reuse a file…' }).click();
+  await expect(off).toContainText('“Reuse a file…” picked.');
+  await off.locator('.tag').dblclick();
+  await expect(tick).not.toBeChecked();
+});
+
 // HP-6: Learning mode's pictures. The menu opens in both; the ⋯ fades at the third use only in On, and Start again brings it back.
 test('Helpers: Learning mode\'s pictures count the menu\'s uses, and the ⋯ fades at the third only when on', async ({ page }) => {
   await open(page, mics);

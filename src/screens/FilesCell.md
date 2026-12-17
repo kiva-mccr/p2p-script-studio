@@ -24,6 +24,8 @@ preview's bottom on hover or focus (#209, AP-58).
 - Added files (chosen, dropped, pasted) pass `usable` in `copyIn` (lib/usable.md): one at a time in the copy line,
   with the tile and its × already showing (a batch of phone photos converted at once would take all the memory;
   found in review). A HEIC's tile gets its picture once converted, and a note says it was saved as a JPEG.
+- With the `row-add` helper off (Kiva 2026-12-17, "Maybe as a helper??") Add is the plain grey "+ Add" of before
+  AS-19, unfolding Choose a file…, Reuse a file… and one box for a link or words (`adding` 'all').
 - Add is the Add dropdown (AS-19, the user's pick A, `AddMenu`): Choose a file…, Reuse a file…, Paste a link,
   Describe what to find. It is faint until the row is hovered or focused, as + Add was, so a script isn't a column
   of buttons, and as tall as + Add was (24 px), so no row grows: the tour's drag card needs the next row's cell in
