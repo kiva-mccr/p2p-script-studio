@@ -16,6 +16,7 @@
   import { bringBack } from '../lib/prune';
   import { Playing } from '../lib/playing.svelte';
   import { takePlayer } from '../lib/takesound';
+  import { playback } from '../lib/speed.svelte';
   import MediaPlayer from './MediaPlayer.svelte';
   import { forgetVideos } from '../lib/videokeep.svelte';
   import { clock } from '../lib/time';
@@ -898,8 +899,8 @@
 <div class="page">
 <!-- Every take plays in these two (AR-5, PB-2, lib/takesound.md), taking turns: the next row's take is made ready in
      one while a take plays in the other. The script's player leads them. -->
-<MediaPlayer kind="audio" led onMedia={takePlayer} />
-<MediaPlayer kind="audio" led onMedia={takePlayer} />
+<MediaPlayer kind="audio" led muted={playback.muted} onMedia={takePlayer} />
+<MediaPlayer kind="audio" led muted={playback.muted} onMedia={takePlayer} />
 <main aria-busy={!!script && (!noted.read || !voice.read)}>
   {#if missing}
     <div class="empty">

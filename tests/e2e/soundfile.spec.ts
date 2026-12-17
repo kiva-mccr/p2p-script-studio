@@ -91,3 +91,59 @@ test('an .mp3 works too: kept as it is, cropped to its tone', async ({ page }) =
   expect(take.seconds).toBeGreaterThan(3.4);
   expect(take.from).toBeGreaterThan(0.6);
 });
+
+// Writes of row 2's take files wait until the test lets them in, as on a slow shared drive.
+async function holdWrites(page: Page) {
+  await page.evaluate(() => {
+    const real = FileSystemFileHandle.prototype.createWritable;
+    FileSystemFileHandle.prototype.createWritable = async function (this: FileSystemFileHandle, ...args: Parameters<typeof real>) {
+      const w = window as unknown as { letIn?: boolean };
+      while (this.name.startsWith('row-p8x2m') && !w.letIn) await new Promise((r) => setTimeout(r, 20));
+      return real.apply(this, args);
+    };
+  });
+}
+
+async function pick(page: Page, name: string, buffer: Buffer) {
+  await page.getByLabel('Dialogue, row 2').hover();
+  const [chooser] = await Promise.all([page.waitForEvent('filechooser'), page.getByRole('button', { name: 'Use a sound file for row 2' }).click()]);
+  await chooser.setFiles({ name, mimeType: 'audio/wav', buffer });
+}
+
+test('two takes picked in quick succession: Undo of the second gives back the first, not the one before (KP-46)', async ({ page }) => {
+  await open(page);
+  await pick(page, 'first.wav', wav(0.5, 1));
+  await expect(page.locator('.take .about')).toContainText('from first.wav');
+  await holdWrites(page);
+  await pick(page, 'second.wav', wav(0.5, 2));
+  await pick(page, 'third.wav', wav(0.5, 1.5)); // picked while second.wav is still being written
+  await page.evaluate(() => ((window as unknown as { letIn: boolean }).letIn = true));
+  await expect(page.locator('.take .about')).toContainText('from third.wav');
+  await expect(page.locator('.toasts')).toContainText('New take for row 2 saved.');
+  await page.keyboard.press('Control+z');
+  await expect(page.locator('.take .about')).toContainText('from second.wav');
+  await expect.poll(async () => JSON.parse(await readFile(page, 'Episode 03/voice/row-p8x2m.json')).file).toBe('second.wav');
+});
+
+test('a take deleted while a picked sound file waits to be written stays deleted (KP-46)', async ({ page }) => {
+  await open(page);
+  await pick(page, 'first.wav', wav(0.5, 1));
+  await expect(page.locator('.take .about')).toContainText('from first.wav');
+  // A recording still being written holds the file back: here, a held-up write of the file itself is enough to make
+  // the delete come first, as the delete waits for writes already started.
+  await page.evaluate(() => {
+    const read = Blob.prototype.arrayBuffer;
+    let slow = true;
+    Blob.prototype.arrayBuffer = function () {
+      const wait = slow ? 400 : 0;
+      slow = false;
+      return read.call(this).then((data) => new Promise((done) => setTimeout(() => done(data), wait)));
+    };
+  });
+  await pick(page, 'second.wav', wav(0.5, 2)); // read slowly: still decoding when the take is deleted
+  await page.getByRole('button', { name: 'Delete the take of row 2' }).click();
+  await expect(page.getByRole('button', { name: 'Record row 2', exact: true })).toBeVisible();
+  await page.waitForTimeout(800); // nothing comes back late
+  await expect(page.locator('.take')).toHaveCount(0);
+  await expect(readFile(page, 'Episode 03/voice/row-p8x2m.json')).rejects.toThrow();
+});

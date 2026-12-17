@@ -10,7 +10,7 @@ export const SETTINGS_FILE = 'settings.json';
 // Every key that is a setting. Not here: what names a script or a folder (unsaved typing, the list's lines, when you
 // last looked), what belongs to one browser (the microphone's id), and the tests' knobs.
 export const SETTINGS = [
-  'studio.name', 'hide-help', 'prompter-speed', 'prompter-size', 'prompter-mirror', 'prompter-cues', 'play-speed',
+  'studio.name', 'hide-help', 'prompter-speed', 'prompter-size', 'prompter-mirror', 'prompter-cues', 'play-speed', 'play-muted',
   'voice-cleanup', 'video-memory-mb', 'shortcuts', 'comment-sort', 'comment-sort-playing', 'list-for-me', 'review-edits',
   'preview text', 'timeline-open', 'timeline-preview-upright', 'timeline-preview-wide', 'planning-open', 'side-tab',
   'side-left', 'side-left-open', 'side-left-tab', 'side-wide', 'tour-skipped', 'tour-seen', 'studio.example-folded', 'copies-limit-gb', 'helpers-off', 'helpers-on', 'helpers-all-off',

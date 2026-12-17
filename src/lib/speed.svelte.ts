@@ -6,11 +6,14 @@ export const STOPS = [0.25, 0.5, 0.75, 1, 1.25, 1.5, 2, 3, 4]; // the slider's s
 const MIN = STOPS[0];
 const MAX = STOPS.at(-1)!;
 const KEY = 'play-speed';
+const MUTED = 'play-muted';
 
 // rate: what plays now. shown: what the top bar's badge shows, which waits while the slider is held, so the badge
 // doesn't come and go as the slider is dragged through 1× (the user's ask).
 const start = readRate(recall(KEY));
-export const playback = $state({ rate: typeof start === 'number' ? start : 1, shown: typeof start === 'number' ? start : 1 });
+// muted (the user's ask, 2026-12-16, pick "All sound"): the script's sound off while it plays, set on the timeline's
+// preview and kept in this browser like the speed. Only the takes' players follow it; the MP4 export never does.
+export const playback = $state({ rate: typeof start === 'number' ? start : 1, shown: typeof start === 'number' ? start : 1, muted: recall(MUTED) === '1' });
 
 // A typed speed: a number from `min` to `max` (the script's 0.25 to 4 unless told: a clip's are wider), with or without
 // the ×, kept to two places (two figures under 0.1). Else why not, to show.
@@ -35,6 +38,12 @@ export function setRate(rate: number, held = false): void {
 export function release(): void {
   playback.shown = playback.rate;
   keep(KEY, playback.rate === 1 ? '' : String(playback.rate));
+}
+
+/** Sound off or on again while the script plays, kept for the next visit. */
+export function setMuted(muted: boolean): void {
+  playback.muted = muted;
+  keep(MUTED, muted ? '1' : '');
 }
 
 // Where a speed sits on the slider (0 to 8, a stop at each whole number; a typed speed between two stops sits

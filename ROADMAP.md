@@ -583,13 +583,6 @@ Found by a code audit (2026-12-12, PRs 666 to 697 read against their notes; noth
   0.5 s and ran 0.4 s behind the clock all row ("play: drift" -398 ms; every later row 0 to 14 ms), so PB-15 came
   back there; the 4K clip started 2.3 s behind its row and was put back ("video: resync" 2267 ms), its cut changed
   nothing for 1 s, and it stood 350 ms once.
-- [ ] **KP-45** (found in KP-43's review, 2026-12-15, not built) Stop on a row that already has a take reads the old
-  take's sound for Undo (`voice.hold` in Write's `newTake`) before it stops the recorder: on a slow shared drive the
-  mic keeps recording through that read, so the take runs long and Stop looks slow. Stop first, then hold the old take.
-- [ ] **KP-46** (found in KP-43's review, not built) Two new takes on one row in quick succession (a recording, then a
-  sound file before it is written): the second's Undo holds the take before the first, so Undo skips the first.
-  Also `useFile` doesn't check `#gone` as `stop` does, so a file queued behind a save is written after a delete or
-  Undo on that row. Narrow timing on a slow drive; hold after the row's queued saves.
 - [ ] **KP-51** (seen 2026-12-16 while checking #790, not built) On History's timeline, with a pill picked, the
   working line's "committed" tag sits over its " · in review" label.
 - [ ] **KP-57** (seen 2026-12-16 in CI, passed on re-run, not built) feedback.spec.ts:112 "panel is always whole on
@@ -726,8 +719,6 @@ Settings › You; older work follows a new name; the picture is centred, and can
 Plans and Claude's picks: /mnt/project-files/overnight-1216/decisions-issues.md. Bugs from the same issues are
 KP-47 to KP-51 in Known problems.
 
-- [ ] **CM-9** Identical comments (same person, cell, words and text) shown as one card that resolves together
-  (issue #778, after finding why they were written).
 - [ ] **TA-1** Template shot sketches (SVG) that come with the app, for quick previs (issue #246). The user,
   2026-12-16: "Not now", save the idea.
 - [?] **BD-2** A Storyboard button in the timeline's header (the user, 2026-12-16: "I would be open to a timeline

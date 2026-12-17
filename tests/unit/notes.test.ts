@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { addVersion } from '../../src/lib/history';
 import { memFolder } from '../../src/lib/memfolder';
 import { Notes } from '../../src/lib/notes.svelte';
@@ -40,6 +40,49 @@ describe('Notes', () => {
     await cut.refresh(dir);
     await main.refresh(dir);
     expect([cut.list.map((n) => n.text).sort(), main.list.map((n) => n.text)]).toEqual([['In the cut', 'Yes'], ['On the working line']]);
+  });
+
+  it('the same comment again while it is open is not written twice; deleting one deletes its twins (CM-9, #778)', async () => {
+    const { dir, notes } = await open();
+    const same = { kind: 'comment' as const, row: 'r1', field: 'dialogue' as const, quote: 'leaf', text: 'Too fast' };
+    expect(await notes.add(same)).toBe(true);
+    expect(await notes.add(same)).toBe(true);
+    expect(notes.list.length).toBe(1);
+    // Twins already in the folder (written before this fix, or by a retry): one card, deleted together.
+    const other = new Notes({ script: null, dir, branch: '', name: 'Sam', notice: () => {} });
+    await other.load(null);
+    await other.add(same);
+    await notes.refresh(dir);
+    expect([notes.list.length, notes.threads.length]).toEqual([2, 1]);
+    await notes.add({ kind: 'delete', about: notes.threads[0].comment.id });
+    expect(notes.list.filter((n) => n.kind === 'delete').length).toBe(2);
+    expect(notes.threads.length).toBe(0);
+    // On hold, then asked again: written, and the card is open.
+    vi.useFakeTimers({ toFake: ['Date'] });
+    try {
+      vi.setSystemTime(new Date('2026-12-17T09:00:00Z'));
+      const held = { ...same, text: 'Held one' };
+      await notes.add(held);
+      await notes.add({ kind: 'hold', about: notes.threads.find((t) => t.comment.text === 'Held one')!.comment.id });
+      vi.setSystemTime(new Date('2026-12-17T09:00:05Z'));
+      await notes.add(held);
+      expect(notes.open.map((t) => t.comment.text)).toEqual(['Held one']);
+    } finally {
+      vi.useRealTimers();
+    }
+    await notes.add({ kind: 'resolve', about: notes.open[0].comment.id });
+    // Resolved, then asked again a moment later: written.
+    vi.useFakeTimers({ toFake: ['Date'] });
+    try {
+      vi.setSystemTime(new Date('2026-12-17T10:00:00Z'));
+      await notes.add(same);
+      await notes.add({ kind: 'resolve', about: notes.threads[0].comment.id });
+      vi.setSystemTime(new Date('2026-12-17T10:00:05Z'));
+      await notes.add(same);
+      expect(notes.open.length).toBe(1);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('a check that finds nothing new keeps the same list, so nothing is redrawn', async () => {

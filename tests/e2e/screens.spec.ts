@@ -66,7 +66,12 @@ test('every screen looks as it did', async ({ page }) => {
     await page.getByRole('button', { name: item }).click();
     // The .mp3 is made in about the time the picture takes (AR-3b's faster encoder): wait for it, or the picture
     // is "Making the .mp3…" one run and "Save .mp3" the next.
-    if (what === 'storyboard') await expect(page.getByTestId('storyboard').locator('.none')).toHaveCount(0, { timeout: 30_000 }); // every picture in
+    if (what === 'storyboard') {
+      // Every picture in: the frames first (before the board is drawn there is no name to wait on), then no file's name
+      // left standing in for its picture.
+      await expect(page.getByTestId('storyboard').getByRole('figure').first()).toBeVisible({ timeout: 30_000 });
+      await expect(page.getByTestId('storyboard').locator('.none')).toHaveCount(0, { timeout: 30_000 });
+    }
     if (what === 'voice-over') await expect(page.getByRole('button', { name: 'Save .mp3' })).toBeEnabled({ timeout: 30_000 });
     await shot(page, `export-${what}`);
     await page.getByRole('button', { name: 'Back to the script' }).click();

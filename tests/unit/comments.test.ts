@@ -24,6 +24,65 @@ describe('threads', () => {
   });
 });
 
+describe('the same comment written twice (CM-9, #778)', () => {
+  const same = { row: 'r1', field: 'dialogue' as const, quote: 'leaf', text: 'Too fast' };
+  it('shows as one card with every reply, and resolving it resolves them all', () => {
+    const notes = [
+      note('a', 'comment', '00:00', same),
+      note('b', 'comment', '00:02', same),
+      note('c', 'comment', '00:05', { ...same, text: '  Too fast ' }),
+      note('d', 'comment', '00:06', { ...same, who: 'Sam' }), // someone else's: its own card
+      note('e', 'comment', '00:07', { ...same, quote: 'cell' }), // other words: its own card
+      note('r1', 'reply', '01:00', { about: 'b', text: 'Agreed' }),
+      note('r2', 'reply', '00:30', { about: 'a', text: 'First' }),
+    ];
+    const open = threads(notes);
+    expect(open.map((t) => t.comment.id)).toEqual(['e', 'd', 'c']);
+    expect(open[2].twins).toEqual(['a', 'b']);
+    expect(open[2].replies.map((r) => r.text)).toEqual(['First', 'Agreed']);
+    const done = threads([...notes, note('x', 'resolve', '02:00', { about: 'c' })]);
+    expect(done.filter((t) => !t.resolved).map((t) => t.comment.id)).toEqual(['e', 'd']);
+  });
+
+  it('ones resolved one by one stay resolved; the newest change of state leads', () => {
+    const notes = [
+      note('a', 'comment', '00:00', same), note('b', 'comment', '00:01', same),
+      note('x', 'resolve', '01:00', { about: 'b' }), note('y', 'resolve', '01:01', { about: 'a' }),
+    ];
+    expect(threads(notes).map((t) => [t.comment.id, t.resolved])).toEqual([['a', true]]);
+    // Written again after it was resolved: asked again, its own open card.
+    expect(threads([...notes, note('c', 'comment', '02:00', same)]).map((t) => [t.comment.id, t.resolved])).toEqual([['c', false], ['a', true]]);
+  });
+
+  it('the same words much later are a new comment (a second typo), its own card', () => {
+    const later = { ...note('b', 'comment', '00:00', same), when: '2026-11-09T16:00:00Z' };
+    expect(threads([note('a', 'comment', '00:00', same), later]).map((t) => t.comment.id)).toEqual(['b', 'a']);
+  });
+
+  it('two pasted screenshots, both "image.png", are told apart by size', () => {
+    const shot = (size: number) => ({ ...same, text: '', files: [{ name: 'image.png', path: `.studio/files/x/image.png`, size }] });
+    expect(threads([note('a', 'comment', '00:00', shot(10)), note('b', 'comment', '00:01', shot(20))]).length).toBe(2);
+    expect(threads([note('a', 'comment', '00:00', shot(10)), note('b', 'comment', '00:01', shot(10))]).length).toBe(1);
+  });
+
+  it('Undo of a delete names only the twins deleted with it, not one deleted long before', () => {
+    const list = threads([
+      note('a', 'comment', '00:00', same), note('b', 'comment', '00:01', same), note('c', 'comment', '00:02', same),
+      note('da', 'delete', '01:00', { about: 'a' }),
+      note('db', 'delete', '30:00', { about: 'b' }), note('dc', 'delete', '30:00', { about: 'c' }),
+    ], true);
+    expect(list.map((t) => [t.comment.id, t.twins])).toEqual([['c', ['b']]]);
+  });
+
+  it('a twin deleted alone never hides the rest; an edit keeps them together', () => {
+    const notes = [
+      note('a', 'comment', '00:00', same), note('b', 'comment', '00:01', same),
+      note('d', 'delete', '01:00', { about: 'b' }), note('e', 'edit', '01:30', { about: 'a', text: 'Slower please' }),
+    ];
+    expect(threads(notes).map((t) => [t.comment.id, t.comment.text])).toEqual([['a', 'Slower please']]);
+  });
+});
+
 describe('suggestions', () => {
   it('are accepted or rejected by the newest decision, and reopened by Undo', () => {
     const list = threads([

@@ -43,7 +43,7 @@ describe('newestResolved (RV-25)', () => {
     note('a', 'comment', '00', { row: 'r1', text: 'x' }),
     note('b', 'suggestion', '01', { row: 'r2', field: 'dialogue', quote: 'water', replace: 'rain' }),
     note('c', 'comment', '02', { row: 'gone', text: 'x' }),
-    note('d', 'comment', '03', { row: 'r1', text: 'x' }),
+    note('d', 'comment', '03', { row: 'r1', text: 'y' }),
     done('ra', 'resolve', '10', 'a'),
     done('rb', 'accept', '20', 'b'),
     done('rc', 'resolve', '30', 'c', { why: 'deleted', after: 'r1' }),

@@ -12,9 +12,13 @@ id as state, with start, stop, current, remove and load), `readTakes` (a folder'
   line was the slowest thing a key press did. It is made again when the dialogue, the take, its heard words, its
   played part or the speed changes; a take's `words` are replaced, never changed in place.
 - Undo (UX-1, UX-2): `hold` reads a take's sound into memory (a `Held`) before it is deleted or recorded over;
-  `putBack` writes those bytes and the JSON back. Write holds the old take just before `stop` writes the new one.
-  `stop` and `useFile` resolve with the new take as written (a `Held`), never read back from the folder: the row
-  shows the take the moment it is written, and Undo must be ready by then (KP-43).
+  `putBack` writes those bytes and the JSON back. `stop` and `useFile` resolve with the new take as written (`made`,
+  a `Held`), never read back from the folder: the row shows the take the moment it is written, and Undo must be ready
+  by then (KP-43); and with the take it replaced (`was`), held in the take's own turn in `#saves`, just before it is
+  written. Holding it in Write before calling `stop` kept the mic recording through a slow read (KP-45), and a take
+  made while the row's earlier take was still queued held the one before that, so Undo skipped it (KP-46).
+  `hold` uses the sound of a take written this visit (`#sounds`, same `at`) instead of reading the file just written,
+  and tries a read again for a few seconds (`patiently`): a busy file once gave no old take, and Undo deleted the new one.
 - `readTakes` reads the take files eight at a time (PF-10, `lib/atonce.ts`).
 - `fitTurns` (AS-20) gives a row's tiles and Edit window each clip's turn as the timeline lays it out (`rowLength`,
   then `turnsIn`), and what decides it, for a clip fitted to its row (lib/clipedit.md).
@@ -82,14 +86,15 @@ id as state, with start, stop, current, remove and load), `readTakes` (a folder'
 - KP-27: a recorder hears one `onstop`, so a recording is stopped once. A second `stop` on the same recording (a
   double click) returns the first one's promise, and Esc (`cancel`) after Stop does nothing: Stop came first. Before,
   the second stop took the `onstop`, the first never settled, and after Esc `saving` stayed set and the take was lost.
-  Write calls `willStop` the moment Stop is clicked (it reads the old take for Undo before calling `stop`), so an Esc
-  during that read keeps the take too. Write also makes one Undo per recording (told by `started`).
+  Write calls `willStop` the moment Stop is clicked, so an Esc before `stop` runs keeps the take too. Write also makes one Undo per recording (told by `started`).
 - KP-27: `remove` and `putBack` first `#settle` the row: a stopped take not yet written for it is dropped (`#gone`, a
   count per row taken when Stop is pressed), one being written is waited for, a kept one forgotten. Before, a take
   deleted or undone while the new one was saving came back when that save landed. It waits for the retry of kept
   takes too, and forgets the row's kept take again after (a save that failed meanwhile). `stop` resolves false when
   its take was dropped, and Write then makes no Undo. It waits for every row's saves, not just its own: simple, and
-  a save is a second or so. `useFile` waits its turn behind the stopped takes, so the file picked last is the take.
+  a save is a second or so. `useFile` waits its turn behind the stopped takes, so the file picked last is the take; it is dropped (resolves
+  false) like a recording when the row's take is deleted or put back meanwhile (KP-46: it once wrote after the
+  delete).
 - SB-30: `rowLength` is `autoLength` (the take, read time or silent length) with the row's `lasts` over it
   (`lastsOf`, kept with the row); everything that times a row on the timeline goes through `rowLength`, so a length set by hand
   reaches the timeline, Play and the exports at once. The silent length comes from `silent.seconds`, the open
