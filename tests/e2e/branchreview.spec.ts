@@ -183,6 +183,12 @@ test("a join that closes a branch folds its other open comments under Open, not 
   await page.getByLabel(/Close the branch I took from/).check();
   await page.getByRole('button', { name: 'Join Lines' }).click();
   await expect(page.getByLabel('On screen, row 2')).toHaveValue('Only in the shorter cut.');
+  // Write's Comments panel folds it the same way.
+  await page.getByRole('button', { name: 'Open planning' }).click();
+  await page.getByRole('button', { name: 'Comments · 1' }).click(); // the open one only
+  await expect(page.getByRole('button', { name: 'From closed Shorter cut · 1' })).toBeVisible();
+  await expect(page.getByText('Should the ending stay this long?')).toHaveCount(0);
+  await page.getByRole('button', { name: 'Close comments' }).click();
   await tab(page, 'Review').click();
   // The taken cell's comment is open, as before; the other is set aside, folded and not counted.
   await expect(page.getByRole('heading', { name: 'Open · 1' })).toBeVisible();

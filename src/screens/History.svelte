@@ -22,7 +22,7 @@
   import { onMount } from 'svelte';
   import { webLink } from '../lib/published';
   import { changes, holdEnds, isOfficial, isSend, isUnpublish, listVersions, nextName, officialName, outForReview, OUTSIDE, seriesOf, summary, unchanged, versionNames, type Version } from '../lib/history';
-  import { threads, type Note, type Thread } from '../lib/comments';
+  import { isOpen, threads, type Note, type Thread } from '../lib/comments';
   import { math, toHtml } from '../lib/format';
   import { wordChanges } from '../lib/wordchanges';
   import { cellKey, placeComments, stateParts } from '../lib/historycomments';
@@ -546,7 +546,7 @@
               {/each}
             {/if}
           {/if}
-          {#if inRest && !t.resolved && !t.held}<button class="link" onclick={() => onOpen(t.comment.id)}>Open in Review</button>{/if}
+          {#if inRest && isOpen(t)}<button class="link" onclick={() => onOpen(t.comment.id)}>Open in Review</button>{/if}
         </div>
       {/snippet}
       <!-- A comment under the change it led to (UI-6): one line, the change itself shows the words. -->

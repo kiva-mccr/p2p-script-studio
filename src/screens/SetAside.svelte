@@ -33,4 +33,6 @@
 
 <style>
   .group { display: flex; flex-direction: column; gap: 10px; }
+  .link { align-self: flex-start; }
+  .quiet { margin: 0; font-size: var(--text-s); color: var(--muted); }
 </style>

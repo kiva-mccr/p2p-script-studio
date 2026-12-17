@@ -169,6 +169,11 @@ describe('splitFollowers and asideFollowers (#780)', () => {
     expect(isOpen(t)).toBe(false);
     // Already shown here (it came along with the join): not set aside twice.
     expect(asideFollowers(after, ['cut00001'], '', nameOf)).toEqual([]);
+    // A later join that takes its cell brings it along open.
+    const later = followers(after, text('a', 'b'), text('a', 'c'), [{ ...version('v9', text('a', 'c'), 'cut00001') }], '', nameOf);
+    expect(later).toEqual([]); // on another row than the taken one: still aside
+    const onIt = [...after.slice(0, -1), note({ id: 'c4', row: 'bbb22', field: 'dialogue', text: 'aside on row 2', branch: 'cut00001', when: '2026-12-09T10:04:30.000Z' }), note({ id: 'w2', kind: 'follow', about: 'c4', branch: '', from: 'Shorter cut', aside: true, when: '2026-12-09T10:05:00.000Z' })];
+    expect(followers(onIt, text('a', 'b'), text('a', 'c'), [version('v9', text('a', 'c'), 'cut00001')], '', nameOf)).toEqual([{ about: 'c4', branch: '', from: 'Shorter cut' }]);
     // Split Off from here takes it along, still set aside, still from its closed branch.
     const { splitFollowers } = await import('../../src/lib/comealong');
     expect(splitFollowers(after, '', 'pass0002', nameOf)).toContainEqual({ about: 'c3', branch: 'pass0002', from: 'Shorter cut', aside: true });

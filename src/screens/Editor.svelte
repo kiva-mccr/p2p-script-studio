@@ -247,7 +247,7 @@
   const loose = $derived.by(() => {
     const numbers = new Map(script ? rows(script).map((row, i) => [row.id, i + 1]) : []);
     const items: Loose[] = [...flagged.values()].map((f) => ({ id: `flag:${f.row}`, head: 'Flag', who: f.who, after: ` · row ${numbers.get(f.row)}`, text: f.text || 'No note', own: !!f.text }));
-    items.push(...noted.threads.filter((t) => !t.resolved).map((t) => {
+    items.push(...noted.threads.filter((t) => !t.resolved && !t.aside).map((t) => { // set aside (#780): not counted
       const n = numbers.get(t.comment.row ?? '');
       const suggestion = t.comment.kind === 'suggestion';
       return { id: t.comment.id, head: suggestion ? 'Suggestion' : 'Comment', who: t.comment.who, after: ` · ${n ? `row ${n}` : 'a deleted row'}${t.held ? ' · on hold' : ''}`,

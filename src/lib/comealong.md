@@ -25,7 +25,8 @@ for them (an `unfollow` each). Which notes a branch shows is `notesIn` (lib/comm
 - #780, a join that closes branches (`closed`): each closed branch's open comments and suggestions that didn't come
   along with a taken cell come along set aside (`asideFollowers`, a `follow` with `aside`), folded under Open in the
   branch joined into (Kiva: "out of the way but not completely forgotten"). Flags of a closed branch don't. The
-  join's Undo takes them back with the rest.
+  join's Undo takes them back with the rest. One set aside comes along open (a plain `follow`) when a later join
+  takes its cell: `followers` counts only the comments shown open as already here.
 - #780, Split Off (`carryOnSplit`, `splitFollowers`): every open comment and suggestion the line split from shows
   (on hold too) comes into the new branch, from that line's name, and every flagged row; resolved ones stay behind.
   One set aside there stays aside, still from its closed branch. It is one comment: resolved in either branch, it is

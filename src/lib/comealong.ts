@@ -17,7 +17,7 @@ export function followers(notes: Note[], before: string, after: string, sources:
   const others = sources.filter((v) => (v.branch ?? '') !== into).map((v) => ({ branch: v.branch ?? '', rows: byId(v.text) }));
   if (!others.length) return [];
   const was = byId(before);
-  const here = new Set(notesIn(notes, into).map((n) => n.id));
+  const here = new Set(notesIn(notes, into).filter((n) => !n.aside).map((n) => n.id)); // one set aside comes along open
   const shownIn = new Map<string, ReturnType<typeof threads>>();
   const open = (branch: string) => shownIn.get(branch) ?? shownIn.set(branch, threads(notesIn(notes, branch)).filter((t) => !t.resolved)).get(branch)!;
   const flagsIn = new Map<string, Map<string, Note>>();
@@ -46,7 +46,7 @@ export function followers(notes: Note[], before: string, after: string, sources:
  * open comments and suggestions that `into` doesn't show yet come along set aside, folded under Open there. */
 export function asideFollowers(notes: Note[], closed: string[], into: string, nameOf: (branch: string) => string): Follow[] {
   const here = new Set(notesIn(notes, into).map((n) => n.id));
-  return closed.flatMap((b) => threads(notesIn(notes, b)).filter((t) => !t.resolved && !here.has(t.comment.id)).map((t): Follow => ({ about: t.comment.id, branch: into, from: nameOf(b), aside: true })));
+  return closed.flatMap((b) => threads(notesIn(notes, b)).filter((t) => !t.resolved && !here.has(t.comment.id)).map((t): Follow => ({ about: t.comment.id, branch: into, from: t.aside ?? nameOf(b), aside: true })));
 }
 
 /** Split Off from a version of `source` into the new branch `into` (#780, Kiva's pick A): every open comment and
