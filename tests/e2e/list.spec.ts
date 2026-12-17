@@ -161,6 +161,7 @@ test('the replies ask once where they show; Own tab moves them to a Replies tab,
   await expect(page.getByRole('region', { name: 'Replies to you' }).getByRole('link')).toHaveCount(2);
   await expect(ask).toHaveCount(0);
   await page.getByRole('button', { name: 'Settings' }).click();
+  await expect(page.getByRole('radiogroup', { name: 'Shows' }).getByRole('radio', { name: 'Replies' })).toBeChecked();
   await page.getByRole('radiogroup', { name: 'Replies to you' }).getByRole('radio', { name: 'Off' }).check();
   await page.keyboard.press('Escape');
   await expect(show.getByRole('button', { name: /^Replies/ })).toHaveCount(0);

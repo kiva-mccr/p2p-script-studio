@@ -33,7 +33,7 @@
     ],
     review: [tick('review-changes', 'What’s changed', true), tick('review-edits', 'Show the edits')],
     list: [
-      { pick: 'list-for-me', label: 'Shows', options: [['', 'All'], ['1', 'For me'], ['published', 'Published']] },
+      { pick: 'list-for-me', label: 'Shows', options: [['', 'All'], ['1', 'For me'], ['replies', 'Replies'], ['published', 'Published']] },
       { pick: 'list-replies', label: 'Replies to you', options: [['', 'In For me'], ['tab', 'Their own tab'], ['off', 'Off']] },
     ],
     assets: [{ pick: 'assets-order', label: 'Order', options: [['', 'By what needs doing'], ['row', 'By row']] }],
@@ -71,7 +71,8 @@
     {:else if 'pick' in line}
       <div class="pick" role="radiogroup" aria-label={line.label}>
         <span>{line.label}</span>
-        {#each line.options as [value, label] (value)}
+        <!-- Replies is a view only while Replies to you have their own tab (CM-5b). -->
+        {#each line.options.filter(([v]) => v !== 'replies' || choices.get('list-replies') === 'tab') as [value, label] (value)}
           <label><input type="radio" name={line.pick} checked={(line.options.some(([v]) => v === choices.get(line.pick)) ? choices.get(line.pick) : '') === value}
             onchange={() => choices.set(line.pick, value)} /> {label}</label>
         {/each}
