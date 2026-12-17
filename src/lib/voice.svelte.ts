@@ -147,6 +147,12 @@ export function rowLength(takes: Record<string, Take>, wpm: number, clip: (path:
   };
 }
 
+// Export › Video's "Left out" (KP-38): a row with dialogue but no take is left out (0 s); a silent row (no dialogue)
+// and a row given a length by hand keep theirs, as on the timeline. It once left those out too.
+export function leaveOutUntaken(takes: Record<string, Take>, length: (row: Row) => { seconds: number; take: boolean }) {
+  return (row: Row) => (takes[row.id] || lastsOf(row) || !rowWords(row) ? length(row) : { seconds: 0, take: false });
+}
+
 // A clip fitted to its row (AS-20), for a row's tiles and Edit window: each picture's turn in the row as the timeline
 // lays it out (`turnsIn`), and what decides it. A row with no take and no dialogue is as long as its placeholder.
 export function fitTurns(takes: Record<string, Take>, wpm: number, row: Row): (path: string) => { seconds: number; what: string } | null {

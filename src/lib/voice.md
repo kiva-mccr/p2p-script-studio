@@ -95,6 +95,7 @@ id as state, with start, stop, current, remove and load), `readTakes` (a folder'
   a save is a second or so. `useFile` waits its turn behind the stopped takes, so the file picked last is the take; it is dropped (resolves
   false) like a recording when the row's take is deleted or put back meanwhile (KP-46: it once wrote after the
   delete).
+- KP-38: `leaveOutUntaken` is Export › Video's "Left out": only a row with dialogue and no take goes to 0 s.
 - SB-30: `rowLength` is `autoLength` (the take, read time or silent length) with the row's `lasts` over it
   (`lastsOf`, kept with the row); everything that times a row on the timeline goes through `rowLength`, so a length set by hand
   reaches the timeline, Play and the exports at once. The silent length comes from `silent.seconds`, the open

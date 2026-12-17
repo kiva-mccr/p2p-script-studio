@@ -11,5 +11,7 @@ plan from the script laid out in time, the text on the picture, whether the sett
 - Made in a component's setup: `kept` starts an `$effect`.
 - The video being made, the one made and what went wrong are the export session's (`session.video`), so making
   carries on across formats and both screens show the same progress.
-- Rows with no take "Left out" lay the script out again here; otherwise the layout is the session's own.
+- Rows with no take "Left out" lay the script out again here; otherwise the layout is the session's own. Only rows
+  with dialogue and no take are left out (`leaveOutUntaken`, lib/voice.svelte.ts): silent rows and rows given a
+  length by hand keep it (KP-38: they were left out too).
 - A failure sets `session.video.failed`, which the screen must show (FX-4): `problem()` alone shows nothing.

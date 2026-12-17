@@ -10,6 +10,8 @@ The timeline's tracks sideways (RL-3, out of `Timeline.svelte`): the box round t
 ## Rules and pitfalls
 
 - Made while the Timeline is being set up: the follow's effect is the Timeline's. `view` outlasts folding, as before.
+- KP-40: `inView` measures the tracks' own width (the box's first child), never the box's `scrollWidth`: a block's
+  hover text near the end hung past the tracks for a moment, and the strip kept that width, ◀ ▶ on, till a scroll.
 - `inView` measures only in its ResizeObserver's calls (the first comes before the first frame) and on scroll, never as
   the tracks are made (screens.md, RL-3a: they are made again on every unfold). The strip folded while pressed goes
   before its let-go: `tracksBox`'s destroy drops the press (`#held`), or a hover after unfolding would slide the tracks.

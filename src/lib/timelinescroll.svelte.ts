@@ -43,9 +43,11 @@ export class TracksScroll {
   }
 
   inView = (node: HTMLElement) => {
+    // The tracks' own width, never the box's scrollWidth: a block's hover text near the end can hang past the tracks
+    // for a moment, and the strip kept that width (◀ ▶ on) until a scroll or a resize (KP-40).
     const see = () => {
-      const w = node.scrollWidth || 1;
-      this.view = { left: (node.scrollLeft / w) * 100, width: Math.min(100, (node.clientWidth / w) * 100) };
+      const w = (node.firstElementChild as HTMLElement | null)?.offsetWidth || node.scrollWidth || 1;
+      this.view = { left: Math.min((node.scrollLeft / w) * 100, 100), width: Math.min(100, (node.clientWidth / w) * 100) };
       this.viewKnown = true;
     };
     const seen = new ResizeObserver(see);
