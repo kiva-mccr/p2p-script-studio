@@ -132,9 +132,8 @@ drive (SMB) rather than OneDrive: where a line says "real OneDrive", read "the r
   vs WebAssembly in real Chrome, and the 150 MB download now made by everyone who records are unseen.
 - Hearing waits while playing (PB-16): seen with the stand-in only; whether the freezes in Kiva's readings go is
   for Kiva's next reading. The big example's build-time words were made here in Node (CPU) on its Kokoro takes.
-- Resolve / Premiere export (EX-19): Kiva opened it in real Resolve (2026-12-17) and a test zip of insets at four
-  sizes showed how Resolve sizes them (KP-67); the fixed numbers wait on Kiva's second test zip. Premiere was never
-  seen. Relative media paths may need one relink; the mp4 in the
+- Resolve / Premiere export (EX-19): seen working in real Resolve (Kiva, 2026-12-17), insets at 4K, 1080p, 720p and
+  portrait sized right after KP-67. Premiere was never seen. Relative media paths may need one relink; the mp4 in the
   test isn't measured (test Chromium has no H.264), so a real camera video's scale and length in the XML are unseen.
   Your own rate and size (EX-26): an NTSC 23.976 timeline and a 1080 × 1350 sequence were only checked in the XML.
 - The news folder (PF-15) on the real network drive: notes, their clean-up and the 2-minute full look were only seen
