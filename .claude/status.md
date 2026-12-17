@@ -5,6 +5,8 @@ step is ticked in ROADMAP.md (search by its ID), not listed here. Rewritten shor
 history is in git (`git log -- .claude/status.md`).
 
 ## Now
+- KP-59 is done (issues #846, #849): Feedback's picture of a scrolled box (the timeline's drawer scrolled down) is
+  laid out as the page is, so the orange outline is round the part clicked again, not 160 px above it.
 - IM-1 is done (Kiva's go 2026-12-16 23:15Z): the script screen and its rare windows are fetched when opened; the
   start download is 214 kB brotlied (was 497). IM-4 is done: a window keeps the keyboard (lib/behind.ts). IM-5 is
   done: tests/unit/contrast.test.ts holds the contrast floor.

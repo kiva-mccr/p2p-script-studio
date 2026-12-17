@@ -23,13 +23,15 @@ covered, and not), with an orange outline, from the page itself (modern-screensh
   one covers a copy of that copy. Cover only chooses between them: making a new one on each tick showed the page as it
   was by then, not as it was when picked (issue #244). One copy instead of two halved the work (AR-10a).
 - A part taller than the window (such as the page beside the script) is drawn only where it shows:
-  what is wholly above or below the window at the pick is left out of the copy, so what is on screen moves up to the
-  top, and the picture is cut at the window's height (the user's pick, 2026-12-10). Drawing all of the 240-row script
-  took 7.4 s (17.5 s slowed 4×) and was taller than a canvas allows. A row cut by the window's top shows from its own
-  top, and something drawn outside a parent that is left out (a menu placed absolutely) is left out with it.
-- What is scrolled out of a box that scrolls (the comments beside the script) is left out too, the same way, so a
-  scrolled panel is pictured where it was scrolled to; the copy kept its top (issue #779). modern-screenshot's own
-  `restoreScrollPosition` showed the right place but still copied every pasted screenshot in the panel: not used.
+  what is wholly above or below the window at the pick is copied as an empty box of its own size, the copy is moved
+  up by the part above the window, and the picture is cut at the window's height (the user's pick, 2026-12-10).
+  Drawing all of the 240-row script took 7.4 s (17.5 s slowed 4×) and was taller than a canvas allows. Something drawn
+  outside a parent that is emptied (a menu placed absolutely) is left out with it.
+- What is scrolled out of a box that scrolls (the comments beside the script) is emptied too, and modern-screenshot's
+  `restoreScrollPosition` moves the box's insides to where it was scrolled to (issue #779). Never leave the unseen
+  out instead of emptying it: what was below moved up, so the copy was laid out unlike the page and the outline,
+  placed from the page, was drawn off the part (the timeline's drawer scrolled down: issues #846, #849, 2026-12-17).
+  `restoreScrollPosition` alone copied every pasted screenshot in the panel: emptying keeps the copy small.
 - Edge on Windows drew the comments panel blank (issue #779; not seen in Chromium here). A picture of a part with
   words that comes out one flat colour is drawn again once after 0.3 s, then fails ("couldn't be made") rather than
   attach a blank picture. Edge's own cause is unverified (docs/known-gaps.md).
