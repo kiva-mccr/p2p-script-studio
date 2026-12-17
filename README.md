@@ -1,39 +1,39 @@
 # Script Studio: steps, what shipped, and the numbers
 
-Written on every merge to main (newest: PR 878, 2026-12-17). The numbers are in [tally.csv](tally.csv) (the app's size) and [index.csv](index.csv) (the speed session).
+Written on every merge to main (newest: PR 879, 2026-12-17). The numbers are in [tally.csv](tally.csv) (the app's size) and [index.csv](index.csv) (the speed session).
 
 ## Steps
 
 **Working on now**
 
-- RL-5: the gesture table
+- Nothing listed.
 
 **Next**
 
-- KP-1: a check list for the work PC
-- HI-7: miniplayer in History
-- KP-1: Windows and Edge never seen
-- KP-2: trackpad, touch and pen
-- KP-3: the real network drive
-- KP-4: two computers at once
-- KP-5: Resolve and Premiere never opened
-- KP-6: real camera files
-- KP-7: a real voice and mic
-- KP-9: headphones unplugged while playing
-- KP-10: older unfixed bugs
-- KP-11: things that take weeks or a deploy
-- KP-12: speed on the work PC
-- RL-4: transformers.js 4
-- Asset browser, re-measured
-- Speech: Follow my voice, word times
-- Shared systems never built: settings list, one way to tell the user things
-- A helpers pass
+- KP-61: Use as on a fully covered collage row
+- KP-62: Pick from before keeps the first draft's list
+- KP-63: focus
+- KP-64: Full and Big preview can fold
+- KP-69: Print keeps making stills
+- KP-70: stitch loop check with one file used twice
+- KP-33, KP-34, KP-35, KP-39, KP-42, KP-57, KP-58: older, watching
+- KP-1 to KP-7, KP-11, KP-12, KP-31: need real hardware, people or time
+- HI-7: a miniplayer in History
+- IM-2: Find across every script, filter on the list
+- IM-3: Copy link to this row
+- AS-21: find a loop in a video
+- AS-23: drag and resize the inset box freely
+- SM-3, SM-5: simpler wiki drawing, shared comments code
+- TA-1: template shot sketches
+- DR-1 to DR-3: drawing plugin and markup on footage
+- PL-2: a first real plugin
 - Helpers, later pass
 
 A step drops off once a merged PR names its ID.
 
 ## Merged
 
+- 2026-12-17 · [PR 879](https://github.com/kiva-mccr/p2p-script-studio/pull/879): Code audit 2026-12-17 evening: the lock holds on an older save, archived replies hidden (KP-68)
 - 2026-12-17 · [PR 878](https://github.com/kiva-mccr/p2p-script-studio/pull/878): An Archived script status: little icon on the list, read-only until Unarchive (AP-80)
 - 2026-12-17 · [PR 877](https://github.com/kiva-mccr/p2p-script-studio/pull/877): The big example shows today's clip features (BX-13b)
 - 2026-12-17 · [PR 862](https://github.com/kiva-mccr/p2p-script-studio/pull/862): Wiki page tools as a pair of helpers: Add menu and ⋯ (WK-2)
@@ -73,7 +73,6 @@ A step drops off once a merged PR names its ID.
 - 2026-12-17 · [PR 833](https://github.com/kiva-mccr/p2p-script-studio/pull/833): Clips on top as a box at the end of the row's picture line, ↳ on wrapped lines (AS-31c)
 - 2026-12-17 · [PR 831](https://github.com/kiva-mccr/p2p-script-studio/pull/831): Find's jump keeps its row in place while rows above are drawn (KP-54)
 - 2026-12-16 · [PR 829](https://github.com/kiva-mccr/p2p-script-studio/pull/829): One picture line in the row panel, Use as for the picked picture (AS-31b)
-- 2026-12-16 · [PR 830](https://github.com/kiva-mccr/p2p-script-studio/pull/830): Print / PDF's scroll bar at the page's edge, not mid-page (KP-56, \#826)
 
 ## The app's size
 
