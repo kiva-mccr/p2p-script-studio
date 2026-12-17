@@ -12,6 +12,7 @@ chosen, your own (#217) included, or null while a Custom box isn't one.
 ## Rules and pitfalls
 
 - The inset tracks follow the script's `layers` (AS-29b, `readLayers(script.front)`), as the preview does.
+- A clip on top's edit is lib/stitched.ts `topEdit` (SW-1), as the preview's: a fitted stitch's pace comes from it.
 - A collage on its own tracks (`stacked`) puts each picture in its `collageBoxes` place (lib/collage.ts): Basic
   Motion's Scale fits it in its box and Center moves it there, a fraction of the frame from its middle (down and right
   positive, from a 2007 Final Cut list post; never seen in real Resolve or Premiere).

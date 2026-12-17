@@ -10,6 +10,8 @@ import { editOf, plain as unmarked, shown, shownFiles } from './shown';
 import { frontValue, setFrontValue, type Row, type Script } from './script';
 import { placedBoxes, type Box } from './collage';
 import { assignCuts, readPlace, topPart, turnsPart, type PlacePart } from './placewords';
+import { readStitch, writeStitch, type Held, type Stitch, type Top } from './stitch';
+import { endHeld, stitchTops } from './stitched';
 
 // The video's shape (SB-3), kept with the script in its front matter: `shape: upright` (9:16), else wide (16:9).
 export type Shape = 'wide' | 'upright';
@@ -66,7 +68,8 @@ export type InsetSize = 'small' | 'medium' | 'large';
 export type FreeBox = { x: number; y: number; w: number };
 // `stops` (unification step 1, Kiva's go 2026-12-16): any place chooses whether it runs on under the next rows. An
 // inset runs on by default (as since AS-22); ` stops` cuts it at its row's end, as `clip stops` does a row's clip.
-export type Inset = { path: string; from: number; for: number | null; corner: Corner; size: InsetSize; box?: FreeBox; over?: boolean; stops?: boolean };
+// `stitch` (SW-1, lib/stitch.ts): its ends held on to words, row edges, clips; `from`/`for` stay, used if it is lost.
+export type Inset = { path: string; from: number; for: number | null; corner: Corner; size: InsetSize; box?: FreeBox; over?: boolean; stops?: boolean; stitch?: Stitch };
 export const CORNERS: Corner[] = ['top left', 'top right', 'bottom left', 'bottom right'];
 const INSET = new RegExp(`^inset ("[^"]+"|.+?)(?: from ${SECONDS})?(?: for ${SECONDS})?(?: (top left|top right|bottom left|bottom right))?(?: (small|medium|large))?(?: at ${PCT} ${PCT} size ${PCT})?( over run-on)?( stops)?$`, 'i');
 // A box set by hand kept inside the frame: 5% to 100% wide, never off an edge.
@@ -83,7 +86,7 @@ const PLACED = new RegExp(`^"([^"]+)" at ${PCT} ${PCT} size ${PCT}$`, 'i');
 export function writeInset(i: Inset): string {
   // A path with a comma (common in Windows names) is quoted: the line's parts are split on commas outside quotes.
   const path = /[,"]/.test(i.path) ? `"${i.path.replace(/"/g, '”')}"` : i.path;
-  return [`inset ${path}`, i.from > 0.001 && `from ${round(i.from)} s`, i.for && `for ${round(i.for)} s`, !i.box && i.corner !== 'bottom right' && i.corner, !i.box && i.size !== 'medium' && i.size, i.box && placeKey(i), i.over && 'over run-on', i.stops && 'stops']
+  return [`inset ${path}`, i.from > 0.001 && `from ${round(i.from)} s`, i.for && `for ${round(i.for)} s`, writeStitch(i.stitch), !i.box && i.corner !== 'bottom right' && i.corner, !i.box && i.size !== 'medium' && i.size, i.box && placeKey(i), i.over && 'over run-on', i.stops && 'stops']
     .filter(Boolean).join(' ');
 }
 
@@ -106,7 +109,7 @@ export function readChoices(line: string): Choices {
     }
     else if ((m = part.match(/^clip (runs|waits|stops)$/i))) choices.clip = m[1].toLowerCase() as Clip;
     else if ((m = part.match(LASTS)) && Number(m[1]) > 0) choices.lasts = Number(m[1]);
-    else if ((m = part.match(INSET))) choices.insets.push({ path: m[1].trim().replace(/^"(.*)"$/, '$1'), from: Number(m[2] ?? 0), for: m[3] && Number(m[3]) > 0 ? Number(m[3]) : null,
+    else if (/^inset /i.test(part) && (m = readStitch(part).rest.match(INSET))) choices.insets.push({ ...stitchOf(part), path: m[1].trim().replace(/^"(.*)"$/, '$1'), from: Number(m[2] ?? 0), for: m[3] && Number(m[3]) > 0 ? Number(m[3]) : null,
       corner: (m[4]?.toLowerCase() ?? 'bottom right') as Corner, size: (m[5]?.toLowerCase() ?? 'medium') as InsetSize, ...(m[6] ? { box: freeBox(Number(m[6]), Number(m[7]), Number(m[8])) } : {}), ...(m[9] ? { over: true } : {}), ...(m[10] ? { stops: true } : {}) });
     else if ((m = part.match(HOLD))) choices.after = { kind: 'hold', seconds: Number(m[1]) };
     else if ((m = part.match(PLACEHOLDER))) choices.after = { kind: 'placeholder', seconds: Number(m[1]), label: m[2] ?? '' };
@@ -115,6 +118,7 @@ export function readChoices(line: string): Choices {
   return choices;
 }
 
+const stitchOf = (part: string) => { const st = readStitch(part).stitch; return st ? { stitch: st } : {}; };
 export function writeChoices(c: Choices): string {
   const parts: string[] = [];
   const boxes = Object.entries(c.boxes ?? {});
@@ -249,8 +253,9 @@ export type Shot = { path: string; start: number; seconds: number }; // one pict
 type Covered = { seconds: number; path: string; from: string };
 // `places` (AS-12): a collage's places in the frame, each with its pictures' turns (one for the whole row, or a few
 // one after another); empty when the row is not a collage. `boxes` (step 3): each place's box (`placedBoxes`), or none.
+// `said` (SW-1): when each word is said, heard or estimated, as its cuts on a word have them (for stitches).
 export type TimeBlock =
-  | { kind: 'row'; id: string; start: number; seconds: number; take: boolean; collage: boolean; shots: Shot[]; places: Shot[][]; picks: string[]; covered?: Covered; boxes?: Box[] }
+  | { kind: 'row'; id: string; start: number; seconds: number; take: boolean; collage: boolean; shots: Shot[]; places: Shot[][]; picks: string[]; covered?: Covered; boxes?: Box[]; said?: Words }
   | { kind: 'hold' | 'placeholder'; id: string; start: number; seconds: number; label: string; after: string; covered?: Covered; clip?: string };
 // A hold with `clip` (id "wait:<row id>") is SB-20's: the row's video playing on to its end, in silence.
 export type Lane = { title: string; start: number; seconds: number; first: string }; // a section's span, and its first row
@@ -341,7 +346,7 @@ const placed = perRow(
     const shown = long.seconds > 0 ? picks(row) : [];
     const places = rowPlaces(row, c, shown), collage = c.collage && places.length > 1;
     const said = long.seconds > 0 ? long.words ?? words(row, long.seconds) : null;
-    return { c, shown, collage, cut: long.seconds > 0 ? shots(shown, long.seconds, c, said, places) : [], places: collage ? placeShots(places, long.seconds, c, said) : [] };
+    return { c, shown, collage, said, cut: long.seconds > 0 ? shots(shown, long.seconds, c, said, places) : [], places: collage ? placeShots(places, long.seconds, c, said) : [] };
   },
   (row, long, words) => [row.timeline, row.files.join('\n'), row.dialogue, long.seconds, long.words, words],
 );
@@ -380,11 +385,11 @@ function layoutNow(
     }
     const long = length(block);
     const { seconds, take } = long;
-    const { c, shown, collage, cut, places } = placed(block, long, words);
+    const { c, shown, collage, cut, places, said } = placed(block, long, words);
     const boxes = collage ? placedBoxes(places.length, c.layout, places.map((p) => c.boxes?.[p[0].path]), upright) : undefined;
     if (seconds > 0) {
       // What is kept with the row is handed out as it is; the last shot is copied below before it is lengthened.
-      const row: TimeBlock = { kind: 'row', id: block.id, start: t, seconds, take, collage, shots: cut, places, picks: shown, ...(boxes ? { boxes } : {}) };
+      const row: TimeBlock = { kind: 'row', id: block.id, start: t, seconds, take, collage, shots: cut, places, picks: shown, ...(boxes ? { boxes } : {}), ...(said?.length ? { said } : {}) };
       const covered = cover(t, seconds);
       if (covered) row.covered = covered;
       blocks.push(row);
@@ -678,34 +683,35 @@ export function clipEnds(blocks: TimeBlock[], clip: (path: string, id: string, s
 // lib/onscreen.ts). `n`: its place in its row's line. `past`: how far its own length reaches past its row's end (0:
 // it ends inside its row), whether it runs on there or `stops` cuts it at the row's end (unification step 1); `cut`:
 // what `stops` took off, so a clip fitted to its slot keeps its pace (the cut drops its end, never speeds it up).
-export type InsetClip = Inset & { id: string; n: number; start: number; seconds: number; video: boolean; past: number; cut: number; turnEnd?: number; turnBy?: 'row' | 'next' | 'end' };
+export type InsetClip = Inset & { id: string; n: number; start: number; seconds: number; video: boolean; past: number; cut: number; turnEnd?: number; turnBy?: 'row' | 'next' | 'end'; held?: Held; beyond?: number };
 // How long an inset waits after its row starts: the run-on covering the row (unless `over`).
 export const waitFor = (b: TimeBlock, i: { over?: boolean }) => (i.over ? 0 : Math.min(b.covered?.seconds ?? 0, b.seconds));
 export function insetsOf(blocks: TimeBlock[], byId: Map<string, Row>, clip: (path: string) => number | undefined, total = Infinity): InsetClip[] {
-  const out: InsetClip[] = [];
+  const out: InsetClip[] = [], tops: Top[] = [], own = new Map<InsetClip, { long: number; end: number }>();
   for (const b of blocks) {
     const row = b.kind === 'row' ? byId.get(b.id) : undefined;
     if (!row) continue;
     readChoices(row.timeline).insets.forEach((i, n) => {
       const start = b.start + waitFor(b, i) + i.from, video = isVideo(i.path);
-      const own = i.for ?? (video ? editedClip(row, i.path, clip) ?? STILL : STILL);
-      const end = b.start + b.seconds, past = Math.max(0, start + own - end);
+      const length = video ? editedClip(row, i.path, clip) : undefined, long = i.for ?? length ?? STILL;
+      const end = b.start + b.seconds, past = Math.max(0, start + long - end);
       // A clip starting at or after its row's end (a long delay, a run-on covering the row) can't stop there: it runs on.
       const cut = i.stops && start < end - 0.001 ? past : 0;
-      const seconds = Math.min(own - cut, total - start);
-      if (seconds > 0.001) out.push({ ...i, id: row.id, n, start, seconds, video, past, cut, ...(i.for == null && insetEdit(row, i.path)?.fitTurn ? { turnEnd: end } : {}) });
+      const c: InsetClip = { ...i, id: row.id, n, start, seconds: Math.min(long - cut, total - start), video, past, cut, ...(i.for == null && insetEdit(row, i.path)?.fitTurn ? { turnEnd: end } : {}) };
+      out.push(c), own.set(c, { long, end }); // an end stitch measures a video by its own length (`for` is where it plays if lost)
+      tops.push({ key: `${row.id}:${n}`, path: i.path, row: row.id, start, natural: !i.stitch ? c.seconds : i.stitch.to && video ? length ?? long : long, video, stitch: i.stitch ?? null });
     });
   }
+  if (out.some((c) => c.stitch)) stitchTops(out, tops, own, blocks, total);
   out.sort((a, b) => a.start - b.start);
-  for (const c of out) if (c.turnEnd !== undefined) { // Fit its turn (own `for` wins): to its place's next clip, across rows unless `stops` (Kiva 18:42Z); none: row end
+  for (const c of out) if (c.turnEnd !== undefined && !endHeld(c)) { // Fit its turn (own `for` wins): to its place's next clip, across rows unless `stops` (Kiva 18:42Z); none: row end
     const next = out.find((x) => x !== c && x.start > c.start + 0.001 && placeKey(x) === placeKey(c))?.start;
     const ends = ([[next ?? Infinity, 'next'], [(c.stops || next === undefined) && c.turnEnd > c.start + 0.001 ? c.turnEnd : Infinity, 'row'], [total, 'end']] as const).reduce((a, b) => (b[0] < a[0] - 1e-6 ? b : a));
     const to = Number.isFinite(ends[0]) ? Math.max(ends[0], c.start + 0.1) : c.start + STILL; // no end known: a still's time
     Object.assign(c, { seconds: to - c.start, past: Math.max(0, to - c.turnEnd), cut: 0, for: null, turnBy: ends[1] });
   }
-  return out;
+  return out.filter((c) => c.seconds > 0.001);
 }
-
 // AS-25: the places the script's inset clips play in (`placeKey`), bottom to top: in the order each is first used.
 // The preview, the MP4 and Resolve / Premiere all stack them by this, so where two places overlap they agree.
 // AS-29b: with `layers` (front first, `readLayers`), the listed places go at the back in that order (the first on top

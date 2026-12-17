@@ -7,6 +7,7 @@ import type { Box } from './collage';
 import type { Row } from './script';
 import { editOf } from './shown';
 import { coveredAt, placeKey, placeOrder, turnOf, type InsetClip, type TimeBlock } from './timeline';
+import { topEdit } from './stitched';
 
 // The picture(s) on screen: a sequence's shot of the moment, a collage's all, a hold the last one before it; `from`,
 // the row whose Files hold them, for a video's edit (AS-5); `at`, how far into its shot the playhead is, so a video
@@ -77,6 +78,6 @@ export function insetsAt(insets: InsetClip[], byId: Map<string, Row>, t: number,
     const clip = on.get(key);
     if (!clip) return [];
     const row = byId.get(clip.id);
-    return [{ clip, at: Math.max(0, t - clip.start), edit: row ? inSlot(editOf(row, clip.path), clip.seconds + clip.cut) : null }];
+    return [{ clip, at: Math.max(0, t - clip.start), edit: row ? topEdit(row, clip) : null }];
   });
 }

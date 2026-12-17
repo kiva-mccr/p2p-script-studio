@@ -7,14 +7,13 @@ start or end, or another clip's start or end, and follows it when the script cha
 seconds, pace, hold, cut, and the flags lost, loop, back), `wouldLoop` (so a screen can refuse a loop before it is
 made), `wordTime` and `strained`.
 
-- **Used by:** nothing yet. Written ahead of Kiva's Go so the build starts fast: wiring it in is the build's first
-  step (`insetsOf` in lib/timeline.ts hands `solve` its clips as they play today and takes the times back; the
-  `Inset` type gains `stitch`; `readChoices` and lib/placewords.ts pass a clip's words through `readStitch` first).
-  **Tests:** `tests/unit/stitch.test.ts`.
+- **Used by:** `lib/stitched.ts` (`solve`, wired into `insetsOf`), `lib/timeline.ts` (`inset …` words) and
+  `lib/placewords.ts` (`place on top` words) read and write the words through `readStitch` / `writeStitch`.
+  **Tests:** `tests/unit/stitch.test.ts`, `tests/unit/integrity.test.ts`.
 
 ## Rules and pitfalls
 
-- It imports nothing (lib/timeline.ts will import it): `plain` is a copy of lib/timeline.ts's, keep the two the same.
+- It imports nothing (lib/timeline.ts and lib/placewords.ts import it): `plain` is a copy of lib/timeline.ts's, keep the two the same.
 - A stitch is an addition to today's words, never instead of them: `from 1.5 s for 6 s` stays written beside it and
   is where the clip plays when a stitch is lost (its word deleted, its row or clip gone), looped or backwards. Whoever
   writes a row refreshes those numbers from the solved times, so "lost" means "stays put".
