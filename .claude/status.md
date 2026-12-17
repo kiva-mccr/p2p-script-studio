@@ -7,8 +7,11 @@ history is in git (`git log -- .claude/status.md`).
 ## Now
 - TL-1 is done (Kiva's go 2026-12-17 01:11Z): the timeline's Drawer · Full · Big preview switch beside View, the `
   key and Esc; one timeline shown three ways, kept in step.
+- KP-59 is done (issues #846, #849): Feedback's picture of a scrolled box (the timeline's drawer scrolled down) is
+  laid out as the page is, so the orange outline is round the part clicked again, not 160 px above it.
 - IM-1 is done (Kiva's go 2026-12-16 23:15Z): the script screen and its rare windows are fetched when opened; the
-  start download is 214 kB brotlied (was 497). IM-4 (windows and the keyboard) and IM-5 (contrast floor test) are next.
+  start download is 214 kB brotlied (was 497). IM-4 is done: a window keeps the keyboard (lib/behind.ts). IM-5 is
+  done: tests/unit/contrast.test.ts holds the contrast floor.
 - CM-9 is done (issue #778): the same comment written twice shows as one card that resolves together; a write
   that failed after landing counts as written, and the same comment isn't sent again while open.
 - AU-16 is done (the user's go 2026-12-16 23:58Z): a mute button on the timeline preview's bar, kept in this browser.

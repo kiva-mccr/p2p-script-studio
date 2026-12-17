@@ -3422,6 +3422,20 @@ mutation testing (Stryker: too slow for every pull request), ESLint for import r
   Built (Kiva's go 2026-12-16 23:15Z): App fetches the Editor when a script opens, and the Editor fetches History,
   Export, Print, Storyboard, Teleprompter, Credits, Review, Tour, Wiki and Plugins when shown; the list's wiki window
   too. Start download 497 → 214 kB brotlied; `.size-limit.json`'s ceiling 510 → 260 kB. No library (Vite's `import()`).
+- [x] **IM-4** Windows and the keyboard: opening Settings, People and the like leaves Tab able to reach the page
+  behind, and closing one drops focus to the top. Window.svelte opens without `showModal()` on purpose (Feedback must
+  stay usable over a window), so: make the page behind inert except Feedback, focus the first field, and give focus
+  back to the button that opened it. Small.
+  Built (Kiva's go 2026-12-16 23:15Z): lib/behind.ts makes the page behind inert (Feedback and the ⋯ button stay
+  live), focuses the window (its box, not its first field, which took Edit clip's keys), and gives the focus back to
+  the opener or the menu's button. No library: the browser's own `inert`.
+- [x] **IM-5** Row tools too faint: the idle mic (#c4c4c4, 1.7:1 on white), the speaker dot (#b8b8b8, 2.0:1) and
+  Find's and Export's greyed parts (#9a9a9a, 2.8:1) are under the 3:1 asked for controls. A floor in the token
+  layer (UI-1) for anything clickable, with a rules test; can land before or inside UI-2. Small.
+  Colours done in UI-2 (2026-12-12): all three are `--faint` #8a8a8a, 3.5:1. Left: the rules test for the floor.
+  Built (Kiva's go 2026-12-16 23:15Z): tests/unit/contrast.test.ts holds text tokens to 4.5:1 on their grounds, marks
+  (--faint, the flag, places) to 3:1, and fails any screen colouring a part under 3:1 on a light ground. Library:
+  colord (already in the app through the colour picker) with its a11y plugin, now a dev dependency.
 
 ## Last (the user's order: these wait until everything above is done)
 
@@ -3456,6 +3470,11 @@ mutation testing (Stryker: too slow for every pull request), ESLint for import r
   "Looking at r1 · you are in Working line", Return became Back to where I am; an official version's "from …" that
   ran into a branch's name shows on hover. Top bar: your branch first, the working line named once there are
   branches, your own state, and "r1 is in review in Shorter cut" as a link into that branch.
+- [x] **KP-59** Done 2026-12-17 (issues #846, #849, the user's Feedback in Chrome on Windows at 1920 × 911: "the
+  feedback photo being off"): with the timeline's drawer scrolled down, Feedback's picture left out what was scrolled
+  away, so what was below moved up and the orange outline, placed from the page, sat about 160 px above the part.
+  lib/feedbackshot.ts now copies what can't be seen as empty boxes of their own size and keeps each box's scroll
+  (`restoreScrollPosition`), so the copy is laid out as the page is (`feedback.spec`).
 - [x] **HI-11** Comments carried on Split Off and a closing join (issue #780, the rest; Kiva's picks and Go
   2026-12-16 23:43Z): Split Off brings the open comments, suggestions and flags of the line it split from, marked
   "from …" (resolved ones stay behind); a join that closes a branch folds its other open comments under Open in the

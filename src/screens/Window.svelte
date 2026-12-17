@@ -6,6 +6,7 @@
   import { glide } from '../lib/glide';
   import { keys } from '../lib/keys';
   import { toBody } from '../lib/tobody';
+  import { behind } from '../lib/behind';
 
   // The one window (CR-8): a box over the dimmed page, on the browser's own <dialog>, with its title bar and ×.
   // It closes with ×, Esc, or a press on the dimmed page around it, each only when `canClose`. `top` is the title and
@@ -26,7 +27,7 @@
 <!-- At the page's top level wherever it was opened (lib/tobody.md, Kiva's pick 2026-12-14): opened inside the
      timeline's drawer it sat in the drawer's layer, under the big preview and the top bar. -->
 <div class="at-top">
-<dialog open {@attach toBody} {@attach glide} aria-modal="true" aria-labelledby={labelledby} style:padding="{gap}px 16px"
+<dialog open {@attach toBody} {@attach behind} {@attach glide} aria-modal="true" aria-labelledby={labelledby} style:padding="{gap}px 16px"
   onpointerdown={(e) => e.target === e.currentTarget && canClose && onClose()}>
   <div {...box} class="window {box.class ?? ''}" style:max-width="{width}px" tabindex="-1">
     <div class="top">

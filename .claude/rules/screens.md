@@ -84,3 +84,7 @@ look at the files can hold it (`tests/unit/rules.test.ts`).
 - Never read a size (offsetHeight, getBoundingClientRect, clientWidth) while a screen is being made: in an action or
   `$effect` it forces a layout of the half-built page (AR-10d: twice on opening the long script). Let a
   ResizeObserver's first call measure (it comes before the first frame is drawn), and take sizes from its entries.
+- The contrast floor (IM-5, `tests/unit/contrast.test.ts`, colord's a11y plugin): words reach 4.5:1 on their ground,
+  icons and marks 3:1, so nothing lighter than `--faint` colours a part on a light ground. A screen that draws light
+  colours on a dark ground of its own goes in the test's `ON_DARK` list; a new text or mark token goes in its
+  `WORDS` or `MARKS`.
