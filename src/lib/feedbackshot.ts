@@ -35,7 +35,7 @@ export function makePictures(el: Element): { covered: Promise<Blob>; plain: Prom
   const tall = whole.height > innerHeight;
   const at = tall ? onScreen(whole) : whole;
   const part = el.getBoundingClientRect();
-  const copy = copied(root, at, hidden(root));
+  const copy = copied(root, at, at.top - whole.top, hidden(root));
   const words = !!(root as HTMLElement).innerText?.trim();
   return { covered: draw(copy, ground, at, part, true, words), plain: draw(copy, ground, at, part, false, words) };
 }
@@ -56,9 +56,9 @@ function onScreen(r: DOMRect): DOMRect {
 }
 
 /** What can't be seen at the pick: wholly above or below the window, or scrolled out of a box that scrolls (the
- * comments beside the script, issue #779). Left out of the copy, so what shows moves up to the top: a long script
- * is cut at the window's height, and a scrolled panel is pictured where it was scrolled to, not at its top. Leaving it
- * out also keeps the copy small: a panel of comments with pasted screenshots copied every picture in it. */
+ * comments beside the script, issue #779). Copied as an empty box of its own size, so the copy stays small (a panel
+ * of comments with pasted screenshots copied every picture in it) and everything else keeps its place: leaving it out
+ * moved what was below it up, so the outline was drawn off the part (the timeline's drawer scrolled down, 2026-12-17). */
 function hidden(root: Element): Set<Element> {
   const off = new Set<Element>();
   const walk = (el: Element, top: number, bottom: number) => {
@@ -77,14 +77,19 @@ function hidden(root: Element): Set<Element> {
   return off;
 }
 
-/** The page's copy (modern-screenshot's SVG of `root`), made once for both pictures. */
-async function copied(root: Element, at: DOMRect, off: Set<Element>): Promise<SVGElement> {
+/** The page's copy (modern-screenshot's SVG of `root`), made once for both pictures. What can't be seen (`off`) is
+ * copied empty; boxes that scroll keep where they were scrolled to (`restoreScrollPosition`), and a root taller than
+ * the window is moved up by `above`, the part of it above the window, so the copy is laid out as the page is and the
+ * outline lands on the part. */
+async function copied(root: Element, at: DOMRect, above: number, off: Set<Element>): Promise<SVGElement> {
   const { domToForeignObjectSvg } = await lib();
   return domToForeignObjectSvg(root, {
     width: at.width,
     height: at.height,
     font: false,
-    filter: (n) => !(n instanceof Element && (off.has(n) || n.closest('[data-feedback-ui]'))),
+    features: { restoreScrollPosition: true },
+    style: above > 0 ? { translate: `0 ${-above}px` } : undefined,
+    filter: (n) => !(n.parentElement && off.has(n.parentElement)) && !(n instanceof Element && n.closest('[data-feedback-ui]')),
   });
 }
 

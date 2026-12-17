@@ -3429,3 +3429,8 @@ mutation testing (Stryker: too slow for every pull request), ESLint for import r
   "Looking at r1 · you are in Working line", Return became Back to where I am; an official version's "from …" that
   ran into a branch's name shows on hover. Top bar: your branch first, the working line named once there are
   branches, your own state, and "r1 is in review in Shorter cut" as a link into that branch.
+- [x] **KP-59** Done 2026-12-17 (issues #846, #849, the user's Feedback in Chrome on Windows at 1920 × 911: "the
+  feedback photo being off"): with the timeline's drawer scrolled down, Feedback's picture left out what was scrolled
+  away, so what was below moved up and the orange outline, placed from the page, sat about 160 px above the part.
+  lib/feedbackshot.ts now copies what can't be seen as empty boxes of their own size and keeps each box's scroll
+  (`restoreScrollPosition`), so the copy is laid out as the page is (`feedback.spec`).
