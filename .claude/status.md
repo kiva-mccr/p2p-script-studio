@@ -5,6 +5,9 @@ step is ticked in ROADMAP.md (search by its ID), not listed here. Rewritten shor
 history is in git (`git log -- .claude/status.md`).
 
 ## Now
+- BX-13a is done (Kiva's go 2026-12-17 21:43Z): the small example shows a named collage layout, two pictures taking turns
+  in one place, a crop, two clips on top as layers and a saved lesson; the storyboard hides cut words and switch lines
+  under Cover. BX-13b (the same in the big example) is next in the same thread.
 - KP-67 is done (Kiva's go 2026-12-17 21:47Z): the Resolve XML sizes insets and collage pictures as real Resolve
   reads them (against the picture fitted to the frame), and the zip has "How to open.txt". Kiva confirmed in Resolve.
 - KP-66 is done (Kiva's go 2026-12-17 20:20Z): clips on top cut in on their frame; the ones due within 1.5 s are

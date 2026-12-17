@@ -10,6 +10,8 @@ Print (EX-1); `onScreen` is the export screen's preview.
 
 ## Rules and pitfalls
 
+- Cover (Feedback) hides what names the script: a frame's cut word (`frameWord`, its own span in "Row 3 · on “chlorophyll”") and
+  its switch line (it names files). Found when the example got a place that takes turns (2026-12-17).
 - Kiva's picks (2026-12-16): reading order only, never a snake; no arrows between frames, only the one picture line's
   wrap mark (Lucide's corner-down-right, grey, 16 px) at the start of a line that carries on, and an equal blank
   before the first line so the columns line up. A collage cut where some places switch: the others grey, the switched

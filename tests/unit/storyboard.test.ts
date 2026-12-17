@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { parseScript, type Row } from '../../src/lib/script';
 import { layout } from '../../src/lib/timeline';
-import { frameTime, frameWhere, storyFrames } from '../../src/lib/storyboard';
+import { frameTime, frameWhere, frameWord, storyFrames } from '../../src/lib/storyboard';
 
 // Row 1: a sequence cut on "running", its video running on under row 2. Row 2: one picture, then a hold. Row 3: a
 // two-place collage whose right half switches on "chlorophyll". Row 4: no pictures, then a placeholder.
@@ -64,6 +64,8 @@ describe('storyFrames', () => {
       // row 2 starts under row 1's clip, then its own picture once the clip ends
       'Row 1', 'Row 1 · on “running”', 'Row 2', 'Row 2', 'Hold', 'Row 3', 'Row 3 · on “chlorophyll”', 'Row 4', 'Placeholder',
     ]);
+    // The word alone, for the screen to hide under Cover (2026-12-17).
+    expect(frames.map((f) => frameWord(f))).toEqual(['', 'running', '', '', '', '', 'chlorophyll', '', '']);
   });
 
   it('splits the words at the cuts, and names the section on its first frame', () => {

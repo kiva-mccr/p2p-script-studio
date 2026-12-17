@@ -159,5 +159,10 @@ export function frameWhere(f: StoryFrame): string {
   if (f.where === 'hold') return 'Hold';
   if (f.where === 'placeholder') return 'Placeholder';
   if (f.where === 'wait') return `Row ${f.row} · clip plays on`;
-  return `Row ${f.row}${f.word ? ` · on “${f.word.replace(/[^\p{L}\p{N}'’-]+/gu, '')}”` : ''}`;
+  const word = frameWord(f);
+  return `Row ${f.row}${word ? ` · on “${word}”` : ''}`;
+}
+// The script's word a frame cuts on, as frameWhere names it ('' for none): the screen hides it under Cover.
+export function frameWord(f: StoryFrame): string {
+  return ['hold', 'placeholder', 'wait'].includes(f.where) ? '' : (f.word ?? '').replace(/[^\p{L}\p{N}'’-]+/gu, '');
 }

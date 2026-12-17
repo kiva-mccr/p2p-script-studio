@@ -64,3 +64,10 @@ Start over and its Undo, and whether the offer on the first-time screen is folde
 - `fillScripts` (the plan, History, comments, visits, script and template) is also run by the big example's build
   (scripts/bigexample/build.test.ts, BX-12) in Node, on a folder on disk that already holds the episode's files: keep it
   free of fetch, `import.meta.glob` `?url` reads and anything only a browser has.
+- Since BX-13a (2026-12-17), Sam's version also shows the clip features: row 3 is a collage in the "big and small"
+  layout with the row 1 photo and `assets/chloroplast.svg` taking turns in one place (cut on "chlorophyll"), row 4's
+  picture is cropped and has two clips on top (the leaf clip, the icons) in two places, ordered by the front matter's
+  `layers`. The Timeline lines are written exactly as the app writes them (`tests/unit/example.test.ts` saves both
+  rows unchanged and compares). Row 3 now has "+3 for the timeline". Sam also saves the resolved zoom comment as a
+  lesson (`saveLesson`, loaded only when the example is made, to keep it out of the start download), so the wiki
+  has 4 pages. The big example gets all of this too through `fillScripts`.

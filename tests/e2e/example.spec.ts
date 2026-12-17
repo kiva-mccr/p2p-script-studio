@@ -131,7 +131,7 @@ test('the example shows off the recent features: timeline, a send back, a held c
   // Sam's version: holds and placeholders as bars, a picture only for the timeline, and the timeline itself.
   await expect(page.getByRole('button', { name: 'Hold after row 2, 2 seconds' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Placeholder after row 4, 3 seconds' })).toBeVisible();
-  await expect(page.getByText('+1 for the timeline')).toBeVisible();
+  await expect(page.getByText('+3 for the timeline')).toBeVisible();
   await expect(page.getByRole('region', { name: 'Timeline' })).toHaveCount(1);
   // Ana left three hours ago.
   await expect(page.getByRole('button', { name: 'Ana · 3 h ago' })).toBeVisible();
@@ -208,10 +208,12 @@ test('the example shows the wiki, citations on a picture and a page, a flag to s
   await page.getByText('How Photosynthesis Works').click();
   // Marks are numbered in order of use: row 3's picture credit, row 4's wiki page, row 5's source.
   await expect(page.getByRole('button', { name: 'Credit [1]' })).toBeVisible();
-  // The wiki: three pages (one in a folder, its title more than a file name can hold), two sources, a picture.
+  // The wiki: four pages (one in a folder, its title more than a file name can hold; one a lesson Sam saved from the
+  // resolved zoom comment), two sources, a picture.
   await page.getByRole('button', { name: 'Open the wiki' }).click();
   const wiki = page.getByRole('complementary', { name: 'Wiki' });
-  await expect(wiki.getByText('3 pages · 2 sources')).toBeVisible();
+  await expect(wiki.getByText('4 pages · 2 sources')).toBeVisible();
+  await expect(wiki.getByRole('button', { name: /Give a new idea a few seconds on screen/ })).toBeVisible();
   await wiki.getByRole('button', { name: /Recording: tips & checks/ }).click();
   await expect(wiki.getByRole('heading', { name: 'Recording: tips & checks', level: 2 })).toBeVisible();
   await expect(wiki.locator('img[alt="mic-setup.svg"], figure img').first()).toBeVisible();

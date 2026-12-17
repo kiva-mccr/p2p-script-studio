@@ -3503,6 +3503,12 @@ mutation testing (Stryker: too slow for every pull request), ESLint for import r
   across. `build.test.ts` copies docs/example's episode (files, takes), the two wiki sources it cites, its Guides page
   and template, and writes its History, comments and visits with `fillScripts` (lib/example.ts, shared with the small
   example). Opus.
+- [x] **BX-13a** The small example shows today's features (Kiva's ask 2026-12-17 03:33Z, go 21:43Z "Go, both
+  examples"): Sam's version makes row 3 a collage in the "big and small" layout, the row 1 photo and a new
+  chloroplast drawing taking turns in one place (cut on "chlorophyll"); row 4's picture is cropped, with the leaf clip
+  and the ingredients icons on top in two places, layered (`layers`); Sam saves the resolved zoom comment as a lesson.
+  The new rows showed the storyboard letting a cut word and a switch line's file names through Cover: both now
+  hidden. docs/example's script.md and the takes are unchanged. Opus.
 - [x] **HI-12** The History ring is you (Kiva's ask and picks 2026-12-17 18:49Z, mock-up
   https://claude.ai/artifact/2bg557ydwQABomdJaFmQLA): the yellow ring dragged onto an open line's newest save takes you
   into that line (on History; typing saved first), so Write, Review and Assets show it; onto an older save, they show
