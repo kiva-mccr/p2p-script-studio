@@ -3354,7 +3354,8 @@ mutation testing (Stryker: too slow for every pull request), ESLint for import r
   state changed last leads, so one Resolve clears it and ones resolved one by one stay resolved; Delete does all
   twins. Nothing is deleted from the folder (issue #778). Why they were written: a save whose write reported a failure
   after the file had landed (a far drive failing the close), then the person trying again. Now such a write counts as
-  written, and the same comment sent again while the first is open isn't written. lib/comments.ts `sameKey`.
+  written, and the same comment sent again while the first is open isn't written. Twins are written within 10 minutes
+  of each other and before any was resolved; files are told apart by name and size. lib/comments.ts `sameKey`.
 - [x] **RF-1** Write and Review take turns: the tab for the wrong step is locked, a click points at the step's
   button, and a Quick fix way in (issue #782). Mock-up https://claude.ai/artifact/Vns17jX9rXaM8H7kEFYwRG (pick A).
   - [x] **RF-1a** Done 2026-12-16: in review Write is locked, a draft has Review locked (approved and published lock

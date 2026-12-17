@@ -56,6 +56,20 @@ describe('Notes', () => {
     await notes.add({ kind: 'delete', about: notes.threads[0].comment.id });
     expect(notes.list.filter((n) => n.kind === 'delete').length).toBe(2);
     expect(notes.threads.length).toBe(0);
+    // On hold, then asked again: written, and the card is open.
+    vi.useFakeTimers({ toFake: ['Date'] });
+    try {
+      vi.setSystemTime(new Date('2026-12-17T09:00:00Z'));
+      const held = { ...same, text: 'Held one' };
+      await notes.add(held);
+      await notes.add({ kind: 'hold', about: notes.threads.find((t) => t.comment.text === 'Held one')!.comment.id });
+      vi.setSystemTime(new Date('2026-12-17T09:00:05Z'));
+      await notes.add(held);
+      expect(notes.open.map((t) => t.comment.text)).toEqual(['Held one']);
+    } finally {
+      vi.useRealTimers();
+    }
+    await notes.add({ kind: 'resolve', about: notes.open[0].comment.id });
     // Resolved, then asked again a moment later: written.
     vi.useFakeTimers({ toFake: ['Date'] });
     try {

@@ -50,8 +50,28 @@ describe('the same comment written twice (CM-9, #778)', () => {
       note('x', 'resolve', '01:00', { about: 'b' }), note('y', 'resolve', '01:01', { about: 'a' }),
     ];
     expect(threads(notes).map((t) => [t.comment.id, t.resolved])).toEqual([['a', true]]);
-    // Written again after it was resolved: asked again, so open.
-    expect(threads([...notes, note('c', 'comment', '02:00', same)]).map((t) => [t.comment.id, t.resolved])).toEqual([['c', false]]);
+    // Written again after it was resolved: asked again, its own open card.
+    expect(threads([...notes, note('c', 'comment', '02:00', same)]).map((t) => [t.comment.id, t.resolved])).toEqual([['c', false], ['a', true]]);
+  });
+
+  it('the same words much later are a new comment (a second typo), its own card', () => {
+    const later = { ...note('b', 'comment', '00:00', same), when: '2026-11-09T16:00:00Z' };
+    expect(threads([note('a', 'comment', '00:00', same), later]).map((t) => t.comment.id)).toEqual(['b', 'a']);
+  });
+
+  it('two pasted screenshots, both "image.png", are told apart by size', () => {
+    const shot = (size: number) => ({ ...same, text: '', files: [{ name: 'image.png', path: `.studio/files/x/image.png`, size }] });
+    expect(threads([note('a', 'comment', '00:00', shot(10)), note('b', 'comment', '00:01', shot(20))]).length).toBe(2);
+    expect(threads([note('a', 'comment', '00:00', shot(10)), note('b', 'comment', '00:01', shot(10))]).length).toBe(1);
+  });
+
+  it('Undo of a delete names only the twins deleted with it, not one deleted long before', () => {
+    const list = threads([
+      note('a', 'comment', '00:00', same), note('b', 'comment', '00:01', same), note('c', 'comment', '00:02', same),
+      note('da', 'delete', '01:00', { about: 'a' }),
+      note('db', 'delete', '30:00', { about: 'b' }), note('dc', 'delete', '30:00', { about: 'c' }),
+    ], true);
+    expect(list.map((t) => [t.comment.id, t.twins])).toEqual([['c', ['b']]]);
   });
 
   it('a twin deleted alone never hides the rest; an edit keeps them together', () => {

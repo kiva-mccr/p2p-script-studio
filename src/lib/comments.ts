@@ -176,7 +176,10 @@ export function threads(notes: Note[], withDeleted = false, ends: string[] = [])
     .filter((n) => (n.kind === 'comment' || n.kind === 'suggestion') && !seen.has(n.id) && !!seen.add(n.id))
     .map((comment) => ({ comment: { ...comment }, replies: [], resolved: false }));
   const byId = new Map(list.map((t) => [t.comment.id, t]));
-  const moved = new Map(list.map((t) => [t.comment.id, t.comment.when])); // when it last changed state (CM-9)
+  // CM-9: when each last changed state, was first resolved or decided, and was last deleted.
+  const moved = new Map(list.map((t) => [t.comment.id, t.comment.when]));
+  const firstDone = new Map<string, string>();
+  const deletedAt = new Map<string, string>();
   const own = new Map<string, Note>(list.map((t) => [t.comment.id, t.comment])); // comments, suggestions and replies
   for (const note of byTime(notes)) {
     if (note.kind === 'follow' || note.kind === 'unfollow') continue; // where it shows, not what happened to it
@@ -188,7 +191,7 @@ export function threads(notes: Note[], withDeleted = false, ends: string[] = [])
         if (note.replace !== undefined) target.replace = note.replace;
         if (note.files !== undefined) target.files = note.files;
         target.edited = note.when;
-      } else target.deleted = note.kind === 'delete';
+      } else (target.deleted = note.kind === 'delete'), target.deleted && deletedAt.set(target.id, note.when);
       continue;
     }
     const thread = note.about ? byId.get(note.about) : undefined;
@@ -201,6 +204,7 @@ export function threads(notes: Note[], withDeleted = false, ends: string[] = [])
     }
     thread.held = thread.back = thread.gone = undefined; // whatever happens to it next ends a hold
     moved.set(thread.comment.id, note.when);
+    if ((note.kind === 'resolve' || note.kind === 'accept' || note.kind === 'reject') && !firstDone.has(thread.comment.id)) firstDone.set(thread.comment.id, note.when);
     if (note.kind === 'hold') thread.held = { who: note.who, when: note.when };
     else if (note.kind === 'reopen') (thread.resolved = false), (thread.decision = undefined), (thread.by = thread.done = undefined);
     else if (note.kind === 'resolve') {
@@ -219,45 +223,55 @@ export function threads(notes: Note[], withDeleted = false, ends: string[] = [])
     t.deleted = !!t.comment.deleted;
     if (!withDeleted) t.replies = t.replies.filter((r) => !r.deleted);
   }
-  const shown = twinsTogether(list, moved, new Map(notes.map((n) => [n.id, n])));
+  const shown = twinsTogether(list, { moved, done: firstDone, gone: deletedAt }, new Map(notes.map((n) => [n.id, n])));
   return (withDeleted ? shown : shown.filter((t) => !t.deleted)).reverse();
 }
 
 /** What makes two comments the same one written twice (CM-9, #778): same kind, person, branch, cell, words, text,
- * new words and file names, as first written (`n` is the note from the file, before any edit). */
+ * new words and files (name and size: every pasted screenshot is "image.png"), as first written (`n` is the note
+ * from the file, before any edit). */
 export function sameKey(n: Pick<Note, 'kind' | 'who' | 'branch' | 'row' | 'field' | 'quote' | 'on' | 'text' | 'replace' | 'files'>): string {
   return JSON.stringify([n.kind, n.who, n.branch ?? '', n.row ?? '', n.field ?? 'dialogue', n.quote ?? '', n.on ?? '', (n.text ?? '').trim(),
-    n.replace ?? '', (n.files ?? []).map((f) => f.name)]);
+    n.replace ?? '', (n.files ?? []).map((f) => [f.name, f.size])]);
 }
 
-// The same comment written more than once (CM-9, #778: a retry, or a draft sent again) shows as one card: the twin
-// whose state changed last (a resolve, reopen, decision or hold, or else its writing) leads, so resolving it resolves
-// them all, and the ones resolved one by one before stay resolved. A deleted twin leads only if all are. Replies of
-// every twin are gathered under it, oldest first. Nothing is written: the files stay as they are.
-function twinsTogether(list: Thread[], moved: Map<string, string>, written: Map<string, Note>): Thread[] {
-  const groups = new Map<string, Thread[]>();
-  for (const t of list) {
+// A twin is written within this long of the one before it (a retry, a draft sent again): the same words much later
+// are a new comment on the same spot (a second typo), its own card.
+const TWIN_GAP = 10 * 60 * 1000;
+type Times = { moved: Map<string, string>; done: Map<string, string>; gone: Map<string, string> };
+
+// The same comment written more than once (CM-9, #778) shows as one card: a twin is the same `sameKey`, written
+// within TWIN_GAP of the one before it, before any of them was resolved or decided. The twin whose state changed
+// last (a resolve, reopen, decision or hold, or else its writing) leads, so resolving it resolves them all, and the
+// ones resolved one by one before stay resolved. A deleted twin leads only if all are. `twins` are the others still in
+// the lead's state (not deleted; or, for a deleted lead, deleted with it), for Delete and Undo. Replies of every twin
+// are gathered under it, oldest first. Nothing is written: the files stay as they are.
+function twinsTogether(list: Thread[], at: Times, written: Map<string, Note>): Thread[] {
+  const groups: Thread[][] = [];
+  const open = new Map<string, Thread[]>(); // by key: the group a new twin may still join
+  for (const t of [...list].sort((a, b) => (a.comment.when < b.comment.when ? -1 : a.comment.when > b.comment.when ? 1 : 0))) {
     const key = sameKey(written.get(t.comment.id) ?? t.comment);
-    groups.set(key, [...(groups.get(key) ?? []), t]);
+    const group = open.get(key);
+    const last = group?.[group.length - 1];
+    const when = t.comment.when;
+    const joins = group && Date.parse(when) - Date.parse(last!.comment.when) <= TWIN_GAP && group.every((g) => !at.done.has(g.comment.id) || at.done.get(g.comment.id)! > when);
+    if (joins) group.push(t);
+    else open.set(key, groups[groups.push([t]) - 1]);
   }
-  if (groups.size === list.length) return list;
-  const lead = new Map<Thread, Thread[]>();
-  for (const group of groups.values()) {
+  if (groups.length === list.length) return list;
+  const hidden = new Set<Thread>();
+  for (const group of groups) {
     if (group.length < 2) continue;
-    const at = (t: Thread) => moved.get(t.comment.id) ?? t.comment.when;
-    const best = group.reduce((a, b) => (a.deleted !== b.deleted ? (a.deleted ? b : a) : at(b) >= at(a) ? b : a));
-    lead.set(best, group);
+    const moved = (t: Thread) => at.moved.get(t.comment.id) ?? t.comment.when;
+    const lead = group.reduce((a, b) => (a.deleted !== b.deleted ? (a.deleted ? b : a) : moved(b) >= moved(a) ? b : a));
+    // A deleted lead's twins: the ones deleted with it (Delete writes theirs just before), not ones deleted long before.
+    const goneAt = Date.parse(at.gone.get(lead.comment.id) ?? '') - 60_000;
+    const withLead = (g: Thread) => g.deleted === lead.deleted && (!lead.deleted || Date.parse(at.gone.get(g.comment.id) ?? '') >= goneAt);
+    lead.twins = group.filter((g) => g !== lead && withLead(g)).map((g) => g.comment.id);
+    lead.replies = group.flatMap((g) => g.replies).sort((a, b) => (a.when < b.when ? -1 : a.when > b.when ? 1 : 0));
+    for (const g of group) if (g !== lead) hidden.add(g);
   }
-  const out: Thread[] = [];
-  for (const t of list) {
-    const group = lead.get(t);
-    if (group) {
-      t.twins = group.filter((g) => g !== t).map((g) => g.comment.id);
-      t.replies = group.flatMap((g) => g.replies).sort((a, b) => (a.when < b.when ? -1 : a.when > b.when ? 1 : 0));
-      out.push(t);
-    } else if (groups.get(sameKey(written.get(t.comment.id) ?? t.comment))!.length < 2) out.push(t);
-  }
-  return out;
+  return list.filter((t) => !hidden.has(t));
 }
 
 /** The notes a branch shows (HI-4d), oldest first as given: its own comments and suggestions (a note with no
