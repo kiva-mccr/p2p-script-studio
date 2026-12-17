@@ -15,6 +15,10 @@ bottom (`Toasts.svelte`).
 
 ## Rules and pitfalls
 
+- IM-1: History, Export, Print, Storyboard, Teleprompter, Credits, Review, Tour, Wiki and Plugins are fetched when
+  first shown (`{#await import()}`); import their types with `import type`, or the file comes back into this one.
+  Code that shows one and then looks for what it draws must wait for the file first, as Open in Review does
+  (`reviewScreen()`, then two ticks): one tick found Review not drawn yet.
 - The spell check's words (SP-1, lib/words.ts) are read here, for every tab of the open script (`spell.open`), not in
   Write: comments and Planning use them too.
 - HI-9 `deleteVersion`: saves what waits (`file.leave`), reads History and the branches fresh and refuses ("it stays")
