@@ -34,3 +34,4 @@ Files in a new order, which is how the panel reorders a collage. AS-12: a place 
   set by hand or saved as `frameCell` (the frame-shaped box a picture shows in), so nothing jumps.
 - Overlapping places (Full and corner, Overlapping, hand boxes): later places are in front everywhere; the preview's
   stage sorts its sprites by their place (lib/shotstage.ts), not the order they were decoded in.
+- `movePlace` (AS-36): a whole place moved to another's index, the rest shifting; `swapPlaces` trades two.

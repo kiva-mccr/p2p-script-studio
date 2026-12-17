@@ -39,3 +39,9 @@ mark), Clips on top (AS-31c, Kiva's pick "at the end", 21:39Z): the row's clips 
   presses to stand still first.
 - ← → move a focused chip one along the line; the focus goes with it.
 - The file names are the script's: `data-hide` (Feedback's Cover).
+- AS-36 (issue #849, Kiva's pick "Move between others", 2026-12-17; mock-up
+  https://claude.ai/artifact/Az3iLjWM1s8MByc5iBuZVZ): in a collage (`many`) a place's name carried onto another place
+  (its box or a picture in it) moves the whole place there (`onPlace`, lib/collage.ts `movePlace`); the places between
+  shift along. While it is carried, the place under it shows an accent line on the side it goes in at (`before`,
+  `after`: `moving` is the place carried, set from Lift's `onStart`). A spot on screen stays its number's (TimelinePanel's
+  `handOn`), so the moved place shows in its new number's spot.

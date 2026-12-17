@@ -645,6 +645,28 @@ test('the row’s picture line: Clips on top box takes a picture or a whole plac
   await expect(line.getByRole('group', { name: /^Place \d/ })).toHaveCount(2);
 });
 
+// AS-36 (issue #849, Kiva's pick "Move between others", 2026-12-17): a place carried by its name onto another place
+// moves there whole, the places between shifting along; a line marks the side it goes in at.
+test('the row’s picture line: a whole place carried by its name moves between the others', async ({ page, studio }) => {
+  const three = example.replace('- assets/icons-ingredients.svg\n- assets/music-bed.mp3\n', '- assets/icons-ingredients.svg\n- assets/sun.svg\n- assets/a.svg\n- assets/b.svg\n- assets/music-bed.mp3\n\nTimeline: collage, same place assets/a.svg\n');
+  await studio.open({ ...files, 'Episode 03/script.md': three, 'Episode 03/assets/a.svg': svg('#3f8f4a'), 'Episode 03/assets/b.svg': svg('#8f3f4a') });
+  const t = timeline(page);
+  await t.getByRole('button', { name: /^Row 2 · / }).click();
+  const line = t.getByRole('group', { name: 'The row’s pictures' });
+  await expect(line.getByRole('group', { name: /^Place \d/ })).toHaveCount(3);
+  await line.scrollIntoViewIfNeeded();
+  const what = line.getByText('Place 3', { exact: true }), to = line.getByRole('group', { name: /^Place 1/ });
+  const a = (await what.boundingBox())!, b = (await to.boundingBox())!;
+  await page.mouse.move(a.x + a.width / 2, a.y + a.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(a.x + a.width / 2 - 8, a.y + a.height / 2, { steps: 3 });
+  await page.mouse.move(b.x + 12, b.y + 8, { steps: 8 });
+  await expect(to).toHaveClass(/before/); // place 3 goes in before place 1
+  await page.mouse.up();
+  await saved(page).toMatch(/- assets\/b\.svg\n- assets\/icons-ingredients\.svg\n- assets\/sun\.svg\n- assets\/a\.svg\n/);
+  await expect(line.getByRole('group', { name: /^Place \d/ })).toHaveText([/b\.svg/, /icons-ingredients\.svg/, /sun\.svg[\s\S]*a\.svg/]);
+});
+
 test('the row’s picture line wraps place by place, with ↳ at the start of each line after the first, measured', async ({ page, studio }) => {
   const names = ['sun', 'a', 'b', 'c', 'd'];
   const six = example.replace('- assets/icons-ingredients.svg\n- assets/music-bed.mp3\n', `- assets/icons-ingredients.svg\n${names.map((n) => `- assets/${n}-a-rather-long-name.svg\n`).join('')}- assets/music-bed.mp3\n\nTimeline: collage, same place assets/sun-a-rather-long-name.svg\n`);

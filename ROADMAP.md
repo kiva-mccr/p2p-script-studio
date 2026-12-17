@@ -717,8 +717,6 @@ KP-47 to KP-51 in Known problems.
 
 ### From the GitHub issues of 2026-12-17 (unranked; mock-ups first)
 
-- [ ] **AS-36** Drag a whole place or sequence box in a row's picture line to reorder the places, not only the clips
-  inside them (issue #849). Waits on the user's pick of what the order means (see the Go card).
 - [ ] **UX-19** The app's own right-click menu everywhere it has one, never the browser's (issue #847); text boxes
   keep the browser's (spelling, paste).
 
