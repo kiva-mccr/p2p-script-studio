@@ -179,3 +179,4 @@ date,commit,pr,files,lines,functions,tokens_k,sensors,title
 2026-12-17,a5c3a80,857,475,43135,7890,1015,103,"Preview words step aside on hover and follow the preview's width (PB-28, #848)"
 2026-12-17,6501d06,858,475,43150,7895,1015,103,"Drag a whole place by its name to move it between the others (AS-36, #849)"
 2026-12-17,1096d33,859,475,43172,7902,1016,103,"Right-click: the app's own menu everywhere, with Cut, Copy, Paste in text boxes (UX-19, #847)"
+2026-12-17,beee099,860,476,43193,7923,1017,103,"A screen whose file can't be fetched closes and says so; code audit 2026-12-17 (KP-60 to KP-65)"
