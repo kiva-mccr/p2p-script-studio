@@ -120,8 +120,8 @@ describe('placeComments for the shown versions only (PF-4)', () => {
 describe('stateParts', () => {
   it('says where a comment or suggestion stands, and who decided, apart (Cover hides the name)', () => {
     const list = threads([
-      note('a', 'comment', '10:00:00'),
-      note('b', 'comment', '10:01:00'),
+      note('a', 'comment', '10:00:00', { text: 'a' }),
+      note('b', 'comment', '10:01:00', { text: 'b' }),
       note('s', 'suggestion', '10:02:00', { quote: 'x', replace: 'y' }),
       note('r', 'resolve', '10:03:00', { about: 'b', who: 'Sam' }),
       note('k', 'accept', '10:04:00', { about: 's', who: 'Sam' }),

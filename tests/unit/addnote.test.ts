@@ -6,7 +6,7 @@ import { addNote, listNotes, withNote, type Note } from '../../src/lib/comments'
 // from listings (as a far drive can for a moment), `reads` counts files opened.
 type Tree = { [name: string]: Tree | string };
 function folder(tree: Tree) {
-  const state = { lagging: false, reads: 0, held: null as Promise<void> | null };
+  const state = { lagging: false, reads: 0, held: null as Promise<void> | null, closing: '' as '' | 'lands' | 'lost' };
   const hidden = new Set<string>();
   const make = (node: Tree): FileSystemDirectoryHandle =>
     ({
@@ -34,7 +34,15 @@ function folder(tree: Tree) {
           },
           async createWritable() {
             let text = '';
-            return { write: async (data: string) => void (text += data), close: async () => void (node[name] = text), abort: async () => {} };
+            return {
+              write: async (data: string) => void (text += data),
+              // `closing`: the close fails after the file is there ('lands'), or before ('lost'), as a far drive can.
+              close: async () => {
+                if (state.closing !== 'lost') node[name] = text;
+                if (state.closing) throw new DOMException('Failed', 'InvalidStateError');
+              },
+              abort: async () => {},
+            };
           },
         };
       },
@@ -61,6 +69,15 @@ describe('withNote', () => {
 });
 
 describe('a saved comment', () => {
+  it('whose write says it failed but landed counts as written, so it is never sent twice (CM-9, #778)', async () => {
+    const { dir, state } = folder({});
+    state.closing = 'lands';
+    const added = await addNote(dir, { kind: 'comment', who: 'Sam', text: 'Once' }, at('00:00.000'));
+    expect((await listNotes(dir)).map((n) => n.id)).toEqual([added.id]);
+    state.closing = 'lost';
+    await expect(addNote(dir, { kind: 'comment', who: 'Sam', text: 'Lost' }, at('01:00.000'))).rejects.toThrow('Failed');
+  });
+
   it('stays in the list while the drive is slow to show it, and is never read back', async () => {
     const { dir, state, show } = folder({});
     const first = await addNote(dir, { kind: 'comment', who: 'Sam', text: 'First' }, at('00:00.000'));
