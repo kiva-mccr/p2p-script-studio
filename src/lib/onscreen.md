@@ -19,3 +19,6 @@ turns); `editsOf` gives each picture's edit as shown, a clip fitted to its row (
   it, not from their start: the preview's `at` counts from the shot's start.
 - AS-22: `insetAt` is the inset clip on show at a moment (the latest started, where two overlap) and how far into it; the export's plan cuts its inset track at every start and end so it shows the same, the earlier clip coming back after the later from where it was (`tests/unit/inset.test.ts`).
 - AS-25: `insetsAt` (once `insetAt`) gives every inset clip on show, one for each place in use, bottom to top by `placeOrder`; the export's plan has a track for each place in the same order, held together by inset.test.ts.
+- KP-66: `insetsSoon` lists the clips on top due within 1.5 s (each at its start) for the preview to make ready ahead;
+  `heldOver` keeps a clip on show in its place while the one after it there has no frame yet. `insetKey` is a clip's
+  player key, the same in both, so the player made ready is the one that plays.

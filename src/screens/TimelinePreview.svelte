@@ -15,7 +15,9 @@
   import type { Part, Shown } from '../lib/caption';
   import { texImage } from '../lib/texpicture';
   import type { ClipEdit } from '../lib/clipedit';
-  import type { InsetNow } from '../lib/onscreen';
+  import { heldOver, insetKey, type InsetNow } from '../lib/onscreen';
+  import { SvelteSet } from 'svelte/reactivity';
+  import { untrack } from 'svelte';
   import { insetBox, type Box as Place } from '../lib/collage';
   import { isVideo, placeKey, type FreeBox } from '../lib/timeline';
   import type { Grab } from '../lib/boxsnap';
@@ -28,10 +30,11 @@
   // of the tracks; above the folded drawer's right end; or big (⤢), floating over the script, moved by its bar and
   // resized by its corner, where it was left kept in this browser (one box for wide, one for upright).
   let {
-    insets = [], pointed = null, grabs = [], grabbed = '', onGrab, onPlace, onHover, paths, edits = {}, boxes, at, ats, next = null, urls, card, placeholder, tag, said = null, title = null, time, total, on, onPlay, upright, docked, drawer, end, big = $bindable(), onClose, filling = false,
+    insets = [], coming = [], pointed = null, grabs = [], grabbed = '', onGrab, onPlace, onHover, paths, edits = {}, boxes, at, ats, next = null, urls, card, placeholder, tag, said = null, title = null, time, total, on, onPlay, upright, docked, drawer, end, big = $bindable(), onClose, filling = false,
   }: {
     paths: string[]; urls: Record<string, string>;
     insets?: InsetNow[]; // AS-22, AS-25: the inset clips of the moment, bottom to top, each in its box over the picture, muted
+    coming?: InsetNow[]; // the inset clips due next, made ready hidden so each cuts in on time (lib/onscreen.ts `insetsSoon`)
     pointed?: Outline | null; // AS-29: the place pointed at or picked in the tracks: its box outlined, dashed if not on show now
     // Step 7 (AS-23): the boxes that can be grabbed here (clips on top on show, the picked collage row's places), the one
     // picked, and what a click, a drag and pointing do (PreviewBoxes.svelte).
@@ -101,6 +104,58 @@
   let dragged = $state<{ key: string; box: FreeBox } | null>(null);
   const shown = (key: string, b: Place): Place => (dragged?.key === key ? { x: dragged.box.x / 100, y: dragged.box.y / 100, w: dragged.box.w / 100, h: dragged.box.w / 100 } : b);
   const placed = $derived(boxes?.map((b, i) => shown(`place:${i}`, b)));
+
+  // Inset cuts (2026-12-17): one player per clip on top, kept from the moment it is due (`coming`, hidden, paused on
+  // its first frame) through its turn on show, so a cut needs no new player. A clip on show whose player has no frame
+  // yet (a seek, a slow file) leaves the clip it follows in its place, standing on its last frame (`standing`), for at
+  // most HOLD ms: never an empty, black box.
+  const HOLD = 600;
+  const ready = new SvelteSet<string>(); // `key\nurl` of each player with its frame: a new URL loads it again
+  const isReady = (i: InsetNow) => ready.has(`${insetKey(i.clip)}\n${urls[i.clip.path]}`);
+  const readyKeys = $derived(new Set(insets.filter(isReady).map((i) => insetKey(i.clip))));
+  const once = (list: InsetNow[]) => list.filter((p, i) => list.findIndex((q) => insetKey(q.clip) === insetKey(p.clip)) === i);
+  // Worked out before the page is drawn, from the clips on show the frame before (`last`, set after each draw), so the
+  // clip that stands never leaves the list of players across the cut (gone for a frame, its player was made again,
+  // with no frame: black).
+  let last: InsetNow[] = [];
+  let stood = $state<InsetNow[]>([]);
+  const timedOut = new SvelteSet<string>();
+  const standing = $derived(on ? heldOver(once([...last, ...stood]), insets, readyKeys).filter((i) => !timedOut.has(insetKey(i.clip))) : []);
+  const keys = (l: InsetNow[]) => l.map((i) => insetKey(i.clip)).join('\n');
+  $effect(() => {
+    const now = insets, hold = standing;
+    untrack(() => {
+      last = now;
+      if (keys(hold) !== keys(stood)) stood = hold; // set only when which clips stand changes: HOLD starts once
+    });
+  });
+  $effect(() => {
+    if (!stood.length) return;
+    const k = stood.map((i) => insetKey(i.clip));
+    const t = setTimeout(() => { for (const x of k) timedOut.add(x); }, HOLD);
+    return () => clearTimeout(t);
+  });
+  // A clip let go after HOLD may stand again later (a new cut after it played again), once it is off the list.
+  $effect(() => {
+    const held = new Set(stood.map((i) => insetKey(i.clip)));
+    untrack(() => { for (const x of [...timedOut]) if (!held.has(x) && !on) timedOut.delete(x); });
+  });
+  $effect(() => { if (!on) untrack(() => timedOut.clear()); });
+  // One player per clip, whatever lists it is in (KP-66 review: a clip held and coming at once was there twice).
+  const players = $derived.by(() => {
+    const seen = new Set<string>();
+    const list = [
+      ...insets.map((inset) => ({ inset, as: 'on' as const })),
+      ...standing.map((inset) => ({ inset, as: 'held' as const })),
+      ...coming.map((inset) => ({ inset, as: 'soon' as const })),
+    ].filter(({ inset }) => !seen.has(insetKey(inset.clip)) && !!seen.add(insetKey(inset.clip)));
+    return [...list.filter((p) => p.as === 'held'), ...list.filter((p) => p.as !== 'held')]; // held under the rest
+  });
+  // A player gone from the list (its clip over, or the script changed) is ready no longer.
+  $effect(() => {
+    const on = new Set(players.map((p) => `${insetKey(p.inset.clip)}\n${urls[p.inset.clip.path]}`));
+    untrack(() => { for (const k of [...ready]) if (!on.has(k)) ready.delete(k); });
+  });
 </script>
 
 <svelte:window bind:innerWidth={vw} bind:innerHeight={vh} />
@@ -128,14 +183,16 @@
     <PreviewShot {paths} {edits} boxes={placed} {urls} {upright} {at} {ats} {next} playing={on} />
     {#if card}<span class="pcard" class:ph={placeholder} data-hide>{card}</span>{/if}
     <!-- AS-22: after the card (a placeholder's or a row's words), so they show over it as in the video. AS-25: one box for each place in use, bottom to top. One player per clip (keyed by its row and place in the row's line), following the script's clock. -->
-    {#each insets as inset (`${inset.clip.id}/${inset.clip.n}/${inset.clip.path}`)}
+    {#each players as { inset, as } (insetKey(inset.clip))}
       {#if urls[inset.clip.path]}
         {@const b = shown(placeKey(inset.clip), insetBox(inset.clip.corner, inset.clip.size, inset.clip.box))}
-        <div class="inset" data-inset={inset.clip.path} style:left="{b.x * 100}%" style:top="{b.y * 100}%" style:width="{b.w * 100}%" style:height="{b.h * 100}%">
+        {@const k = insetKey(inset.clip)}
+        <div class="inset" class:soon={as === 'soon' || (as === 'on' && !isReady(inset) && standing.some((h) => placeKey(h.clip) === placeKey(inset.clip)))} data-inset={as === 'soon' ? undefined : inset.clip.path} data-coming={as === 'soon' ? inset.clip.path : undefined}
+          data-held={as === 'held' ? '' : undefined} style:left="{b.x * 100}%" style:top="{b.y * 100}%" style:width="{b.w * 100}%" style:height="{b.h * 100}%">
           {#if isVideo(inset.clip.path)}
-            <MediaPlayer url={urls[inset.clip.path]} edit={inset.edit} follow={!inset.edit} at={inset.at} start={inset.edit ? inset.at : undefined} playing={on} rate={playback.rate} muted />
+            <MediaPlayer url={urls[inset.clip.path]} edit={inset.edit} follow={!inset.edit} at={as === 'held' ? undefined : inset.at} start={inset.edit ? inset.at : undefined} playing={on && as === 'on'} rate={playback.rate} muted onReady={() => ready.add(`${k}\n${urls[inset.clip.path]}`)} />
           {:else}
-            <img src={urls[inset.clip.path]} alt="" />
+            <img src={urls[inset.clip.path]} alt="" onload={() => ready.add(`${k}\n${urls[inset.clip.path]}`)} onerror={() => ready.add(`${k}\n${urls[inset.clip.path]}`)} />
           {/if}
         </div>
       {/if}
@@ -180,6 +237,7 @@
   .pcard { position: relative; flex: 1; display: flex; align-items: center; justify-content: center; padding: 12px; color: var(--line-strong); font-size: var(--text-m); text-align: center; background: var(--ink); }
   .pcard.ph { background: repeating-linear-gradient(135deg, var(--ink-2) 0 10px, var(--ink-2) 10px 20px); }
   /* AS-22: the inset box, over the picture and under the tag and words; the picture fits inside it on black. */
+  .inset.soon { opacity: 0; }
   .inset { position: absolute; box-sizing: border-box; border: 2px solid var(--white); background: var(--black); overflow: hidden; display: flex; pointer-events: none; }
   /* AS-29: the pointed clip's box, over the pictures; dashed when it isn't on show at this moment. */
   .ring { position: absolute; box-sizing: border-box; border: 3px solid var(--accent); box-shadow: 0 0 0 2px var(--white); pointer-events: none; }

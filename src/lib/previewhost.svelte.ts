@@ -4,9 +4,10 @@ import { untrack } from 'svelte';
 import { dialogueShown, onScreenShown, type Caption } from './caption';
 import type { ClipEdit } from './clipedit';
 import type { Box } from './collage';
-import { editsOf, insetsAt, shotOf, type OnScreen } from './onscreen';
+import { editsOf, insetKey, insetsAt, insetsSoon, shotOf, type InsetNow, type OnScreen } from './onscreen';
 import type { Row } from './script';
 import { editOf } from './shown';
+import { topEdit } from './stitched';
 import { spokenTimes } from './spoken';
 import { coveredAt, isVideo, type InsetClip, type TimeBlock } from './timeline';
 import { want } from './videokeep.svelte';
@@ -34,6 +35,21 @@ export class PreviewHost {
   readonly insets = $derived.by(() => {
     const { now, into, insets, byId, layers } = this.#at;
     return now && insets.length ? insetsAt(insets, byId, now.start + into, layers) : [];
+  });
+  // Inset cuts (2026-12-17): the inset clips due within a second and a half, made ready under the preview (hidden,
+  // on their first frame) so each cuts in on time. As one key, so the list is new only when a clip comes or goes, and
+  // not while the playhead is dragged.
+  #comingKey = $derived.by(() => {
+    const { now, into, insets, byId, drag } = this.#at;
+    return now && drag === null && insets.length ? insetsSoon(insets, byId, now.start + into).map((i) => insetKey(i.clip)).join('\n') : '';
+  });
+  readonly coming = $derived.by((): InsetNow[] => {
+    const keys = this.#comingKey ? this.#comingKey.split('\n') : [];
+    const { insets, byId } = this.#at; // a new list only when the script changes, not every frame
+    return keys.flatMap((k) => {
+      const clip = insets.find((c) => insetKey(c) === k), row = clip && byId.get(clip.id);
+      return clip ? [{ clip, at: 0, edit: row ? topEdit(row, clip) : null }] : [];
+    });
   });
   // The inset videos on show and the next to start after the playhead, as one key: not a new list every frame.
   #insetSoon = $derived.by(() => {
@@ -91,7 +107,8 @@ export class PreviewHost {
     const next = blocks.slice(from).flatMap((b) => (b.kind === 'row' ? b.picks : []));
     // AS-22: the inset videos on show and next after the playhead are copied ahead too.
     const insets = this.#insetSoon ? this.#insetSoon.split('\n') : [];
-    return [...new Set([...this.showing.paths, ...insets, ...next].filter(isVideo))].slice(0, AHEAD).join('\n');
+    // The clips on top coming next go after the next shots: they must not push the next row's video out (KP-66 review).
+    return [...new Set([...this.showing.paths, ...insets, ...next, ...this.coming.map((i) => i.clip.path)].filter(isVideo))].slice(0, AHEAD).join('\n');
   });
   // The reversed clips coming next: the rest of this row's sequence and the next two rows' (the snowplough, 2026-12-11): opened early, so their
   // decoding starts a shot sooner than the next shot's own (lib/backwards.ts `early`). Each with where it starts:

@@ -3483,6 +3483,12 @@ mutation testing (Stryker: too slow for every pull request), ESLint for import r
   away, so what was below moved up and the orange outline, placed from the page, sat about 160 px above the part.
   lib/feedbackshot.ts now copies what can't be seen as empty boxes of their own size and keeps each box's scroll
   (`restoreScrollPosition`), so the copy is laid out as the page is (`feedback.spec`).
+- [x] **KP-66** Done 2026-12-17 (Kiva: "When playing the insets don't cut smoothly"; Go on the plan card): a clip on
+  top got its player only at its cut, so its box stood black 80 to 370 ms (four times slower computer), then the clip
+  ran late and jumped back. The clips on top due within 1.5 s are made ready hidden on their first frame
+  (lib/onscreen.ts `insetsSoon`), the same player carrying on when it shows; one with no frame yet leaves the clip
+  before it standing in its place (`heldOver`, at most 0.6 s). A paused player no longer asks again for the time it
+  is already seeking to (the seek started over every frame and never ended). `inset.spec` "on its frame".
 - [x] **HI-11** Comments carried on Split Off and a closing join (issue #780, the rest; Kiva's picks and Go
   2026-12-16 23:43Z): Split Off brings the open comments, suggestions and flags of the line it split from, marked
   "from …" (resolved ones stay behind); a join that closes a branch folds its other open comments under Open in the

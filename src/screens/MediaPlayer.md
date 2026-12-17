@@ -94,3 +94,5 @@ The one player (CR-8): every video or sound a screen plays from a file. Three wa
 - "video: waiting" (PB-24): from the element's `waiting` while playing until `playing`, `pause`, `emptied`, `ended` or `error`. `ahead`
   is the seconds of file it had loaded past where it stood (about none: the file came too slowly; plenty: the decoder
   or the graphics card held it), `seek` whether a seek brought it.
+- KP-66: following and paused, it is put at `at` only when it isn't there already. Set on every run of the effect, a
+  seek that hadn't ended started over and never ended, so a player made ready ahead had no frame till it played.
