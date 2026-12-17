@@ -162,3 +162,4 @@ date,commit,pr,files,lines,functions,tokens_k,sensors,title
 2026-12-17,816e469,833,463,42269,7705,989,101,"Clips on top as a box at the end of the row's picture line, ↳ on wrapped lines (AS-31c)"
 2026-12-17,b3826da,835,464,42318,7711,991,101,"A hand Resolve keeps how the comment's line changed (CM-3)"
 2026-12-17,0e5bac6,836,468,42707,7767,999,103,"Storyboard: one frame per cut, printed from Export / Share (BD-1)"
+2026-12-17,0f90972,839,469,42814,7785,1001,103,"A comment that may undo an earlier change warns, with the earlier wordings (#787)"
