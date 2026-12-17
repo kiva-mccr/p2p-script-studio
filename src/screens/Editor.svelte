@@ -72,7 +72,7 @@
   import { aside } from '../lib/aside';
   import { drawCard } from '../lib/cardwindow.svelte';
   import { Places } from '../lib/tabplace';
-  import { lock, LOCKED, OLDER } from '../lib/lock.svelte';
+  import { ARCHIVED_LOCK, lock, LOCKED, OLDER } from '../lib/lock.svelte';
   import { closedTab, QUICK, turnsOn } from '../lib/turns';
   import { publishedOn, readVideo, saveVideo, type Video } from '../lib/published';
   import { spell } from '../lib/spell.svelte';
@@ -188,7 +188,7 @@
   plugs.reader = rowWords;
   plugs.suggester = async (from, change) => {
     if (!script) return 'No script is open.';
-    if (frozen) return viewing ? 'An older save is shown, so it takes no suggestions.' : 'This script is published, so it takes no suggestions.';
+    if (frozen) return viewing ? 'An older save is shown, so it takes no suggestions.' : `This script is ${archived ? 'archived' : 'published'}, so it takes no suggestions.`;
     const s = checkSuggestion(change, rowWords());
     if (typeof s === 'string') return s;
     // Accept changes the words as written (`apply`): a quote that runs across formatting or a citation could never
@@ -396,7 +396,7 @@
 
   // Restore (History) with Undo (UX-11): Undo puts back the script as it was, as an ordinary save.
   async function restore(version: Version) {
-    if (locked) return void (notice = LOCKED);
+    if (held) return void (notice = heldWhy);
     viewing = null; // History's own steps work on the line worked in, wherever the ring is
     const before = await file.restore(version);
     if (before === null) return;
@@ -517,7 +517,7 @@
 
   // The join itself, in the branch open here; then the branches it closes. Undo puts the text back and opens them again.
   async function joinHere(text: string, from: string[], close: string[]) {
-    if (locked) return void (notice = LOCKED);
+    if (held) return void (notice = heldWhy);
     viewing = null; // History's own steps work on the line worked in, wherever the ring is
     const before = await file.join(text, from);
     if (before === null || !dir) return;
@@ -622,9 +622,13 @@
   // The lock (YT-1c, lib/lock.svelte.ts): the published branch stays as the video was made, everywhere but on the
   // Published video page. Comments, flags, Play, Find, History and the exports stay open.
   const locked = $derived(reviewStatus === 'published');
-  // Nothing changes the script while it is published or an older save is looked at; `why` says which.
-  const frozen = $derived(locked || !!viewing);
-  const why = $derived(viewing ? OLDER : LOCKED);
+  // Archived (Kiva, 2026-12-17): read-only until Unarchive, which puts back the status it had.
+  const archived = $derived(reviewStatus === 'archived');
+  // Nothing changes the script while it is published, archived or an older save is looked at; `why` says which.
+  const held = $derived(locked || archived); // the line's own lock, wherever the History ring is
+  const heldWhy = $derived(archived ? ARCHIVED_LOCK : LOCKED);
+  const frozen = $derived(held || !!viewing);
+  const why = $derived(viewing ? OLDER : heldWhy);
   // Write and Review take turns (RF-1, lib/turns.ts): the tab the step closes, nothing until the script is read (its
   // status is unknown till then) and nothing in the examples. Never left open on it: a send or a send back, yours or
   // another's, moves you to the other one.
@@ -673,6 +677,12 @@
     } catch (e) {
       notice = problem("It couldn't be unpublished. If the shared folder is busy, wait a moment and try again.", 'unpublishing the script', e);
     }
+  }
+  // Archive and Unarchive (⋯ menu, the archived bar): the status, with History's entry; a failed save says so itself.
+  async function archive(on: boolean) {
+    viewing = null;
+    if (on) await file.archive();
+    else await file.unarchive();
   }
   // Read from History when Review opens, and again after a status change: the note sent with it for review
   // (RV-8, only while it is in review), and the version from when the last review ended (RV-4). In Write, the send
@@ -944,7 +954,7 @@
   {/if}
 {/snippet}
 {#snippet older()}<OlderSave dir={dir!} version={viewing!} worked={file.branch} onSplit={splitHere} onBack={() => (viewing = null)} onGo={goInto} />{/snippet}
-<Header {closed} onQuick={quickFix} folder={folder.name} root={folder} title={title ?? ''} branch={branchNamed} branched={branched && !file.branch} reviewed={out} elsewhere={!!elsewhere} onElsewhere={reviewThere} ready={!!script} locked={frozen} outThere={outThere && outName ? { on: publishedOn(outThere.published), name: outName, named: !!outThere.branch } : null} {mode} writeCount={mode === 'write' ? 0 : fresh.write} reviewCount={mode === 'review' ? 0 : fresh.review} {loose} missingCount={lostFiles.size} {filesChecked} {going} voiceText={playing.length} voiceWpm={takesSpeed(voice.takes)} editors={file.editors} seen={file.seen} folding={file.folding} {reviewStatus} stateAge={fresh.age} heldCount={noted.held} {status} problem={file.problem}
+<Header {closed} onQuick={quickFix} folder={folder.name} root={folder} title={title ?? ''} branch={branchNamed} branched={branched && !file.branch} reviewed={out} elsewhere={!!elsewhere} onElsewhere={reviewThere} ready={!!script} locked={frozen} archive={viewing ? '' : archived ? 'unarchive' : 'archive'} onArchive={archive} outThere={outThere && outName ? { on: publishedOn(outThere.published), name: outName, named: !!outThere.branch } : null} {mode} writeCount={mode === 'write' ? 0 : fresh.write} reviewCount={mode === 'review' ? 0 : fresh.review} {loose} missingCount={lostFiles.size} {filesChecked} {going} voiceText={playing.length} voiceWpm={takesSpeed(voice.takes)} editors={file.editors} seen={file.seen} folding={file.folding} {reviewStatus} stateAge={fresh.age} heldCount={noted.held} {status} problem={file.problem}
   play={canPlay ? { time: player.started ? `${clock(player.time)} / ${clock(player.total)}` : '', on: player.on, only: player.only ? playing.number : 0 } : null} onPlay={() => play()}
   onMode={switchMode} under={viewing && dir && !missing && !clash && mode !== 'history' ? older : undefined}
   onAllow={() => file.allow()} onStatus={setStatus} onLoose={showLoose} onExport={openExport} onShare={shareNow} nextVersion={(series) => file.nextVersion(series)} {backMenu} onFind={() => (switchMode('write'), (finding = true))} onCredits={() => (crediting = true)} onPlugins={() => (plugs.managing = true)} onPrompt={() => (status === 'waiting' && save(), player.stop(), (promptFrom = whereAmI()), (prompting = true))} />
@@ -984,6 +994,12 @@
         </span>
       </div>
     {/if}
+    {#if archived}
+      <div class="archived" role="note">
+        <span>This script is archived, so it can be read but not changed.</span>
+        <button class="outline" onclick={() => archive(false)}>Unarchive</button>
+      </div>
+    {/if}
     {#if quick}
       <div class="quick" role="note">
         <span><b>{QUICK}.</b> What you change is saved as usual, and the reviewers see the rows marked as changed during review.</span>
@@ -1008,7 +1024,7 @@
     onDone={() => visits.done()} />
 {/snippet}
 {#if script && dir && !clash && (mode === 'write' || (mode === 'review' && !locked))}
-  <Planning {dir} {locked} looks={session.looks} docks={side} count={noted.read ? noted.open.length : null} comments={mode === 'write' ? comments : undefined} wiki={mode === 'write' ? wikiPanel : undefined} plugins={mode === 'write' && plugs.tabs.length ? pluginsPanel : undefined} />
+  <Planning {dir} locked={held} looks={session.looks} docks={side} count={noted.read ? noted.open.length : null} comments={mode === 'write' ? comments : undefined} wiki={mode === 'write' ? wikiPanel : undefined} plugins={mode === 'write' && plugs.tabs.length ? pluginsPanel : undefined} />
 {/if}
 {#if tour !== undefined && script && dir && !clash && !printing && !exporting}{#await tourScreen() then { default: Tour }}<Tour tab={mode} again={tour} onTab={switchMode} />{:catch}{/await}{/if}
 {#snippet wikiPanel()}{#await wikiScreen() then { default: Wiki }}<Wiki root={folder} me={name} />{:catch}{/await}{/snippet}
@@ -1029,7 +1045,10 @@
   .page { display: flex; }
   .locked { display: flex; align-items: center; gap: 12px 24px; flex-wrap: wrap; margin-bottom: 16px; padding: 10px 16px; border-radius: var(--radius-l);
     background: color-mix(in srgb, var(--accent) 8%, var(--ground)); color: var(--accent); font-size: var(--text-l); line-height: 1.5; }
-  .locked > span:first-child, .quick > span:first-child { flex: 1; min-width: 280px; }
+  .locked > span:first-child, .quick > span:first-child, .archived > span:first-child { flex: 1; min-width: 280px; }
+  /* Archived (the mock-up): grey, quiet, the one way out beside it. */
+  .archived { display: flex; align-items: center; gap: 12px 24px; flex-wrap: wrap; margin-bottom: 16px; padding: 8px 16px; border-radius: var(--radius-l);
+    border: 1px solid var(--line); background: var(--surface-sunken); color: var(--ink-2); font-size: var(--text-l); line-height: 1.5; }
   /* Quick fix during review (RF-1b): amber like a flag, as the mock-up. */
   .quick { display: flex; align-items: center; gap: 12px 24px; flex-wrap: wrap; margin-bottom: 16px; padding: 10px 16px; border-radius: var(--radius-l);
     border: 1px solid var(--flag-line); background: var(--flag-tint); color: var(--flag); font-size: var(--text-l); line-height: 1.5; }

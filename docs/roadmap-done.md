@@ -193,7 +193,14 @@ stay in ROADMAP.md; a step ticked there later moves here in the same way.
   section heading where it is, and a section a row, without reaching for "+ Add section" at the bottom of a long
   script. Mock-up 39 with the suggested choices, the buttons grey like the other tools (the user). Built: a § row tool
   under the flag and a ¶ beside a section's ↑ ↓ ×; the title is the dialogue as plain text, On screen and files stay
-  in a row under it; the row's take, flag and comments are put away as a delete would; each goes through the Undo bar.
+  in a row under it; the row's take, flag and comments are put away as a delete would; each goes through the Undo bar.- [x] **AP-80** An Archived status (Kiva, 2026-12-17: "Can we add an archive script status?"; mock-up
+  https://claude.ai/artifact/X3VjAvFqJW8LFgxxsf8q9e). Kiva's picks: the little archive icon ("just alil archived icon
+  to be out of the way") and read-only until Unarchive. ⋯ › Archive script sets `status: archived` with a History
+  entry "Archived" that keeps the status it had (`was`); ⋯ › Unarchive, or the grey bar's Unarchive, puts it back
+  ("Unarchived", no new version). The top bar reads "Archived · Dec 17". On the list archived scripts leave All, For
+  me and Published; a small round archive-box icon at the switch's right ("Archived scripts · 2" on hover), shown only
+  when there are some, lists them. Built 2026-12-17.
+
 ## Phase 3: review
 
 - [x] **RV-1** Comments on a row or a selection, reply, resolve.

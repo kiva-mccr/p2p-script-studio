@@ -8,7 +8,7 @@ import { branchFolder } from './branches';
 import { readScript, scriptAt, writeScriptFile } from './folder';
 import { frontValue, giveIds, keepSame, parseScript, setFrontValue, withAuthor, writeScript, type Script } from './script';
 import { fileName, isEditing, readEditing, othersEditing, whoWasHere, writeEditing, writerOf, type Editing, type Seen } from './editing';
-import { addVersion, heads, listVersions, nextName, officialName, OUTSIDE, PUBLISHED, recentVersions, sendVersion, sha256, UNPUBLISHED, type Series, type Version } from './history';
+import { addVersion, ARCHIVED, heads, listVersions, nextName, officialName, OUTSIDE, PUBLISHED, recentVersions, sendVersion, sha256, UNARCHIVED, UNPUBLISHED, type Series, type Version } from './history';
 import { merge, type Merged, type Side } from './merge';
 import { diff, fold } from './changes';
 import { tidyHistory } from './pack';
@@ -36,7 +36,7 @@ const STALE_AFTER = 60 * 1000; // a change this much older than script.md was su
 /** The top bar's copy icon (AP-41) copies what went wrong behind this. */
 export const SAVE_FAILED = "Couldn't save, trying again";
 // Where a script stands in review (RV-3), or Published (YT-1).
-export type Stand = 'draft' | 'in review' | 'approved' | 'published';
+export type Stand = 'draft' | 'in review' | 'approved' | 'published' | 'archived';
 export type Status = 'saved' | 'waiting' | 'saving' | 'failed' | 'conflict' | 'locked';
 
 // `name`: the other person's or the copy's name, wherever it shows, covered in Feedback's picture.
@@ -497,6 +497,20 @@ export class Saving {
     return this.status === 'saved';
   }
 
+  // Archived (Kiva, 2026-12-17, mock-up https://claude.ai/artifact/X3VjAvFqJW8LFgxxsf8q9e): put away by hand, with
+  // the status it had in History; Unarchive puts that status back (as Unpublish does), a draft when none is found.
+  async archive(): Promise<boolean> {
+    const was = this.script ? frontValue(this.script.front, 'status') || 'draft' : 'draft';
+    if (was !== 'archived') await this.setStatus('archived', ARCHIVED, '', [], { was });
+    return this.status === 'saved';
+  }
+  async unarchive(): Promise<boolean> {
+    if (!this.dir) return false;
+    const was = (await this.#mine(this.dir, await listVersions(this.dir))).findLast((v) => v.note === ARCHIVED)?.was;
+    await this.setStatus(was === 'in review' || was === 'approved' || was === 'published' ? was : 'draft', UNARCHIVED);
+    return this.status === 'saved';
+  }
+
   async #changeStatus(dir: FileSystemDirectoryHandle, script: Script, to: Stand, note: string, message: string, notes: SentNote[], video: { link?: string; was?: string }) {
     script.front = setFrontValue(script.front, 'status', to);
     this.steps.sync(this.#pageText(false)); // not a step: Ctrl+Z never changes the status
@@ -507,7 +521,8 @@ export class Saving {
       // A send for review is also the next official version (r), unless nothing changed since the newest one (RV-9).
       // An approval always is one (ap, #240), even when nothing changed since the send: it marks what was approved.
       // So is a published video (p, YT-1): it marks the script the video was made from.
-      const series: Series | undefined = to === 'approved' ? 'ap' : to === 'published' ? 'p'
+      // Unarchive only puts a status back: it makes no version.
+      const series: Series | undefined = note === UNARCHIVED ? undefined : to === 'approved' ? 'ap' : to === 'published' ? 'p'
         : to === 'in review' && !sendVersion(await listVersions(dir), this.shared).still ? 'r' : undefined;
       await this.#entry('review', note, { message, notes, ...video, ...(series ? { official: true, series } : {}) });
       untrack(this.onEntry); // the new entry: the review note, or the marks start again from here

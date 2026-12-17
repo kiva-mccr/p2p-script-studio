@@ -364,6 +364,9 @@ export const isSend = (v: Version) => v.kind === 'review' && v.note === 'Sent fo
 export const PUBLISHED = 'Published';
 export const UNPUBLISHED = 'Unpublished';
 export const isUnpublish = (v: Version) => v.kind === 'review' && v.note === UNPUBLISHED;
+// Archived (Kiva, 2026-12-17): put away by hand, read-only, with the status it had; Unarchive puts that status back.
+export const ARCHIVED = 'Archived';
+export const UNARCHIVED = 'Unarchived';
 
 // When comments on hold come back (RV-19): the times of every send for review and official version. An approval's
 // version (#240) is not one: holds come back when the script goes back for review, as before approvals made versions.

@@ -5,6 +5,8 @@ step is ticked in ROADMAP.md (search by its ID), not listed here. Rewritten shor
 history is in git (`git log -- .claude/status.md`).
 
 ## Now
+- AP-80 is done (Kiva's picks and Go 2026-12-17 22:28Z): an Archived status. ⋯ › Archive script, read-only with a
+  grey bar and Unarchive (puts back the status it had); the list's little archive icon lists archived scripts.
 - BX-13a is done (Kiva's go 2026-12-17 21:43Z): the small example shows a named collage layout, two pictures taking turns
   in one place, a crop, two clips on top as layers and a saved lesson; the storyboard hides cut words and switch lines
   under Cover. BX-13b (the same in the big example) is next in the same thread.

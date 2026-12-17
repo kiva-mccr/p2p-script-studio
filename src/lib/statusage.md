@@ -9,7 +9,8 @@ for review by Sam, Monday, Nov 16, 3:12 pm", from History's newest review entry.
 
 ## Rules and pitfalls
 
-- Only an entry that set the status counts: "Sent for review" for in review, "Approved…" for approved. A status
+- Only an entry that set the status counts: "Sent for review" for in review, "Approved…" for approved, "Published"
+  and "Archived" (AP-80) for those, which read their date ("Dec 17") instead of an age. A status
   changed by hand in script.md (Notepad) has no such entry, so the pill shows no age rather than a wrong one.
 - The versions are the Editor's recent ones (PF-11, back to the newest send for review), which always hold the
   newest review entry.

@@ -28,6 +28,12 @@ describe('statusAge', () => {
     const versions = [entry('edit', 'Saved', '2026-11-10T10:00:00Z'), entry('review', 'Sent for review', sent), entry('edit', 'Saved', '2026-11-17T10:00:00Z', 'Ana')];
     expect(statusAge(versions, 'in review', now)).toEqual({ age: '2 days', title: 'Sent for review by Sam, Monday, Nov 16, 3:12 pm' });
   });
+  it('reads an archived script’s date, like a published one (Kiva, 2026-12-17)', () => {
+    const versions = [entry('review', 'Archived', sent, 'Kiva')];
+    expect(statusAge(versions, 'archived', now)?.age).toBe('Nov 16');
+    expect(statusAge(versions, 'archived', now)?.title).toBe('Archived by Kiva, Monday, Nov 16, 3:12 pm');
+    expect(statusAge([entry('review', 'Unarchived', sent)], 'archived', now)).toBeNull();
+  });
   it('counts an approval, with or without things still open', () => {
     const versions = [entry('review', 'Sent for review', sent), entry('review', 'Approved, 2 still open', new Date(now - 3 * 60 * min).toISOString(), 'Ana')];
     expect(statusAge(versions, 'approved', now)?.age).toBe('3 h');

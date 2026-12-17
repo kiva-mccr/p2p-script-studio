@@ -50,3 +50,7 @@ first; New script; Change folder; Files, to browse every script's files (`Shared
 - For me shows `ListReplies.svelte` above the scripts (CM-5); with `list-replies` = 'tab' they move to a fourth
   switch, Replies (view 'replies', counted from the same `Replies`), and 'off' hides them. A kept 'replies' view
   with the tab gone shows For me.
+- Archived (AP-80, Kiva's "little icon"): a script with status `archived` is left out of All (and its count), For me
+  and Published (`isArchived`). The round archive-box button at the switch's right, shown only when there are some,
+  titled "Archived scripts · N", lists them (`shelf`, not kept in this browser); any switch button closes it.
+  **Tests:** `tests/e2e/archive.spec.ts`.

@@ -43,12 +43,14 @@
   import { outside } from '../lib/outside';
 
   type Mode = 'write' | 'review' | 'history' | 'assets';
-  let { folder, root, title, branch = '', branched = false, reviewed = null, elsewhere = false, onElsewhere = () => {}, ready, locked = false, outThere = null, mode, writeCount = 0, reviewCount = 0, loose, missingCount, filesChecked = true, going = '', voiceText, voiceWpm, play, editors, seen = [], folding = '', reviewStatus, stateAge = null, heldCount = 0, status, problem = '', onAllow, onLoose, onMode, onStatus, onFind, onPrompt, onCredits, onPlugins, onExport, onShare, onPlay, nextVersion, backMenu, closed = '', onQuick = () => {}, under }: {
+  let { folder, root, title, branch = '', branched = false, reviewed = null, elsewhere = false, onElsewhere = () => {}, ready, locked = false, archive = '', onArchive = () => {}, outThere = null, mode, writeCount = 0, reviewCount = 0, loose, missingCount, filesChecked = true, going = '', voiceText, voiceWpm, play, editors, seen = [], folding = '', reviewStatus, stateAge = null, heldCount = 0, status, problem = '', onAllow, onLoose, onMode, onStatus, onFind, onPrompt, onCredits, onPlugins, onExport, onShare, onPlay, nextVersion, backMenu, closed = '', onQuick = () => {}, under }: {
     folder: string; root?: FileSystemDirectoryHandle; title: string; branch?: string; reviewed?: Reviewed | null; elsewhere?: boolean;
     branched?: boolean; // the script has open named branches: the working line shows its name too (#780)
     ready: boolean; mode: Mode;
     onElsewhere?: () => void; // go into the branch out for review, on Review
     locked?: boolean; // this branch is the published one (YT-1c): no Send for review, no Credits
+    archive?: 'archive' | 'unarchive' | ''; // ⋯'s last item (Kiva, 2026-12-17): none while an older save is looked at
+    onArchive?: (on: boolean) => void;
     outThere?: { on: string; name: string; named: boolean } | null; // another branch is the published one: the pill names it
     writeCount?: number; reviewCount?: number; loose: Loose[]; missingCount: number; filesChecked?: boolean; going?: string; voiceText: string; voiceWpm: number; editors: string[]; reviewStatus: string;
     stateAge?: StatusAge | null; // how long it has been in that status, and who put it there (#230)
@@ -84,7 +86,7 @@
   const bad = $derived(status === 'failed' || status === 'conflict' || status === 'locked');
   // What was just copied, said in the menu for a moment before it closes.
   // This branch's own state, said first when another branch is in review (#780).
-  const OWN: Record<string, string> = { draft: 'Draft', approved: 'Approved', published: 'Published' };
+  const OWN: Record<string, string> = { draft: 'Draft', approved: 'Approved', published: 'Published', archived: 'Archived' };
   let copied = $state<'' | 'link' | 'teams' | 'failed'>('');
   // Two menus, to keep the bar short (asked by the user): Export / Share (the link and the Teams message with their Copy buttons, #234, then Print,
   // Fountain, Final Draft and later exports, each opening the export screen, EX-9) and ⋯ (Find and replace in Write, Teleprompter, Credits, Settings).
@@ -205,7 +207,8 @@
                the length (#780, Kiva's pick A). -->
           {#if elsewhere && reviewed}<span class="state" title={stateAge?.title}><span class="dot" class:approved={reviewStatus === 'approved'} class:published={reviewStatus === 'published'}></span><span>{OWN[reviewStatus] ?? 'Draft'}</span></span>
           {:else if reviewStatus === 'approved' || (reviewStatus === 'in review' && mode !== 'review')}<span class="state" title={stateAge?.title}><span class="dot" class:review={reviewStatus !== 'approved'} class:approved={reviewStatus === 'approved'}></span><span>{reviewStatus === 'approved' ? 'Approved' : 'In review'}</span>{#if stateAge}<span class="age">{stateAge.age}</span>{/if}</span>
-          {:else if reviewStatus === 'published'}<span class="state" title={stateAge?.title}><span class="dot published"></span><span>Published</span>{#if stateAge}<span class="age">{stateAge.age}</span>{/if}</span>{/if}
+          {:else if reviewStatus === 'published'}<span class="state" title={stateAge?.title}><span class="dot published"></span><span>Published</span>{#if stateAge}<span class="age">{stateAge.age}</span>{/if}</span>
+          {:else if reviewStatus === 'archived'}<span class="state" title={stateAge?.title}><span class="dot archived"></span><span>Archived</span>{#if stateAge}<span class="age">{stateAge.age}</span>{/if}</span>{/if}
           <!-- Right after this branch's state, so a narrow window clips the length first (fresh-eyes review). -->
           {#if elsewhere && reviewed}<button class="link elsewhere" title="One branch is reviewed at a time. This takes you to it, on Review." onclick={onElsewhere}><span>{reviewed.version || 'A version'} is in review in <span data-hide={reviewed.branch ? '' : undefined}>{reviewed.name}</span></span></button>{/if}
           <!-- Another branch is the published one (YT-1c): named here; that branch is locked, this one is not. -->
@@ -345,6 +348,7 @@
             {#if !locked}<button onclick={() => ((menu = ''), onCredits())}>Credits</button>{/if}
             <button onclick={() => ((menu = ''), onPlugins())}>Plugins</button>
             <button onclick={() => ((menu = ''), (settings = true))}>Settings</button>
+            {#if archive}<span class="sep" aria-hidden="true"></span><button onclick={() => ((menu = ''), onArchive(archive === 'archive'))}>{archive === 'archive' ? 'Archive script' : 'Unarchive'}</button>{/if}
           </div>
         {/if}
       </span>
@@ -410,6 +414,8 @@
   .dot.review { background: var(--status-review); }
   .dot.approved { background: var(--status-approved); }
   .dot.published { background: var(--accent); }
+  .dot.archived { border-radius: 0; background: var(--faint); } /* square, as on the list */
+  .sep { display: block; height: 1px; margin: 4px 0; background: var(--line); }
   /* How long (#230): "· 2 days", the "· " drawn here so the text is just the time. It goes first when the bar is narrow. */
   .outline:disabled { opacity: 0.4; cursor: default; border-color: var(--line-strong); }
   .age { font-weight: 400; }
