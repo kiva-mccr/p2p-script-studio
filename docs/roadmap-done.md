@@ -3498,6 +3498,8 @@ mutation testing (Stryker: too slow for every pull request), ESLint for import r
   Done 2026-12-18: an app bug. Typing while a slow folder opened saved beside the opening's own check, and one edit
   got two History entries (122 versions). The opening's check now runs in line with saves (lib/saving.svelte.ts);
   slowed 3×: 2 doubles in 37 before, 0 in 42 after; tests/unit/openline.test.ts fails without the fix.
+- [x] **IM-3** "Copy link to this row" in a row's menu: the link opens the script at that row (by its id, which
+  survives moves), for "look here" in Teams. lib/route.ts knows only the script and `?review` today. Small to medium. Done (Kiva's picks and Go 2026-12-18): in the row's right-click menu in Write and Review; the link (`?review&row=<id>`) opens Review with the row ringed until a click; a deleted row gives a notice.
 
 ## Last (the user's order: these wait until everything above is done)
 

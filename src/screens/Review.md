@@ -69,3 +69,5 @@ shared with Write's Comments tab (RV-13). Approve / Send back (RV-3) are in `Hea
 - Starting Play clears `active` (#186), so the picked card's row and the playing row are never lit together.
 - Citations (AP-8): drawn as in Write; a click on a mark shows its card (no buttons), closed by Esc, a scroll or a
   click elsewhere. Files' credits aren't drawn here (the files cell shows only names).
+- `ringed` (IM-3): the row a link to one row opened at. Editor brings it to the screen; Review turns Only changed
+  rows off so it shows, and calls `onUnring` at the next pointer press anywhere (Kiva's pick: until you click).

@@ -532,3 +532,4 @@ drive (SMB) rather than OneDrive: where a line says "real OneDrive", read "the r
 - Stitching on the timeline (SW-1b, 2026-12-17): clicks, drags onto a word or a row's edge, double-click and Ctrl+Z
   seen only in test Chromium on Linux at 1280 px; not in Edge on Windows, on a touch screen, or with a long script
   zoomed out (words then thin out to row edges and clip ends). A video's speed when fitted was not watched by eye.
+- IM-3 row links: a link pasted in Teams and opened from there (a new tab or the open one, in Edge) was not tried; tests open it in the same tab.

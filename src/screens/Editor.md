@@ -169,6 +169,9 @@ bottom (`Toasts.svelte`).
 - `keepFile` (RV-12's Use in script, and PL-1b's Save as a new file): a file made elsewhere goes through `addAsset`
   (never over one there) and, with a row, onto that row as any edit; with no row it stays in assets/ and a message
   says where. Refused on a published script.
+- `row` (IM-3): a link to one row. A fresh object per opening of a link (App), so the same link again still goes
+  there. A row not in the script: a notice. Otherwise `ringed`, Review, then the row brought to the middle once Review
+  has drawn it (`places.stop()` first, or the tab's remembered place scrolls back over it).
 - `comment` (CM-5): opened from a reply on the script list, Write opens Comments at that card once the comments are
   read, and brings its row into view.
 - Write and Review take turns (RF-1, lib/turns.md): `closed` (the tab the status closes) and the effect that keeps
