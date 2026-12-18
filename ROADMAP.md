@@ -648,6 +648,13 @@ and the big files (Editor.svelte 844 lines; splitting saves no lines).
   Looked at 2026-12-13 and left: the copied lines are the On hold and Resolved folds, styled differently in each
   (help text in two sizes, the button placed differently), so one shared part needs a new file, its note and a way
   to pass the styles in: about as many lines as it saves. Not worth it.
+- Second pass 2026-12-18 (overnight clean-up, Kiva: "review for opportunities to condense the codebase"): jscpd
+  0.17% at 6 lines, 0.28% at 4 lines and 45 tokens. Done with no visible change (pixel-identical): the printed page's
+  sheet shared by Print and the Storyboard (lib/pagesheet.ts), one start over for both examples, a take's JSON
+  rewritten in one place (voice), History's replies drawn once. Left as not worth a new file each (under 10 lines
+  saved, scoped styles to move): CollagePlaces/InsetPanel's Position inputs, ModelsOffer/SealedModels' add,
+  PreviewShot's two "ready once" timers. Next once FT-1 merges: lib/livemd.ts keeps its own copy of wikilines.ts's
+  EMBED pattern.
 
 ### Queued for the user's Go (2026-12-11 evening; plans in the project files, queue-work/plans-2026-12-11.md)
 
