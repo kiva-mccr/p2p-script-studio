@@ -197,3 +197,4 @@ date,commit,pr,files,lines,functions,tokens_k,sensors,title
 2026-12-17,f97dae8,877,485,44087,8109,1044,103,"The big example shows today's clip features (BX-13b)"
 2026-12-17,5a4938c,878,485,44143,8121,1046,103,"An Archived script status: little icon on the list, read-only until Unarchive (AP-80)"
 2026-12-17,e66db3a,879,485,44146,8121,1046,103,"Code audit 2026-12-17 evening: the lock holds on an older save, archived replies hidden (KP-68)"
+2026-12-18,d6c5d05,880,485,44158,8126,1047,103,"KP-69: Print frees pictures made after it closes; KP-70: the stitch loop check takes clips in line order; CodeQL upload-sarif 4.39.6 (Dependabot 868)"
