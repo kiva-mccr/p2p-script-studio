@@ -177,7 +177,7 @@ test('Cover hides the script and names on every screen, and none of the app\'s o
   await page.getByRole('button', { name: 'History', exact: true }).click();
   await expect(page.locator('button.entry').first()).toBeVisible(); // fetched when opened (IM-1)
   await check(page, 'History');
-  await page.locator('button.entry').nth(2).click();
+  await page.locator('button.entry').nth(1).click(); // r1: the saves between are folded under r2 (BX-15a)
   await check(page, 'History, an older version');
   await page.getByRole('region', { name: 'Timeline' }).locator('[data-dot]').last().click();
   await expect(page.getByRole('region', { name: 'Rows to join' })).toBeVisible();

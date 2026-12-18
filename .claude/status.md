@@ -5,6 +5,8 @@ step is ticked in ROADMAP.md (search by its ID), not listed here. Rewritten shor
 history is in git (`git log -- .claude/status.md`).
 
 ## Now
+- BX-15a is done (Kiva's picks and Go 2026-12-18 15:47Z): the small example's History is a real week of saves, each
+  changing rows, with the sends as r1 and r2. BX-15b (the big example, with a new release of its files) is next.
 - IM-2 is done (Kiva's picks and Go 2026-12-18 15:33Z): a search box on the script list finds words in every
   script's name and rows, one typo forgiven; rows under each script, a click opens Write there with Find holding the
   words (lib/searchall.svelte.ts, screens/ListFind.svelte).
