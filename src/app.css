@@ -31,12 +31,13 @@ button { font: inherit; cursor: pointer; }
 .outline:hover:not(:disabled) { border-color: var(--accent); }
 /* Looks unavailable when it is: the crawl (2026-12-18) found History's Back to my newest save looking clickable. */
 .outline:disabled { opacity: 0.4; cursor: default; }
-/* The round icon button at the right of a top bar: ⋯ and ? (Header, HelpMenu) and the list's Settings gear. */
-.round {
+/* The round icon button at the right of a top bar: ⋯ and ? (Header, HelpMenu) and the list's Settings gear. Buttons
+   only: Comments' round bar and ClipEnd's stitch marks are also called .round, and were drawn as 36px circles. */
+button.round {
   display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; padding: 0;
   border: 1px solid var(--line-strong); border-radius: var(--round); background: var(--ground); color: var(--ink-2);
 }
-.round:hover, .round[aria-expanded='true'] { color: var(--accent); border-color: var(--accent-line); }
+button.round:hover, button.round[aria-expanded='true'] { color: var(--accent); border-color: var(--accent-line); }
 /* The dark button: a window's Done, Save, Send (CR-8 part 3: one of each). */
 button.dark {
   min-height: 44px; padding: 0 18px; border: 0; border-radius: var(--radius-l); background: var(--ink); color: var(--white); font-size: var(--text-l);
