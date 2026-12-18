@@ -19,7 +19,8 @@ const quoted = (s: string) => `"${s.replace(/"/g, '”')}"`;
 const path = (p: string) => (/[\s,":]/.test(p) ? quoted(p) : p);
 // `0.3 s before "rises"`, `halfway through row a1`, `30% through row` (SW-4) beside SW-1's words.
 const GAP = '(?:(\\d+(?:\\.\\d+)?) s (before|after) )?';
-const PART = '(?:(halfway)|(\\d+(?:\\.\\d+)?)%) through row(?: (?!(?:to|from|fits|for)\\b)(\\S+))?(?= |$)';
+// Its own row is `its row`: a bare `row` could take the next word of the line (`top`, `stops`) for a row's id.
+const PART = '(?:(halfway)|(\\d+(?:\\.\\d+)?)%) through (?:its row|row (\\S+))(?= |$)';
 const ANCHOR = `(?:"([^"]+)"(?: #(\\d+))?(?: in row (\\S+))?|row (?:(?!start\\b|end\\b)(\\S+) )?(start|end)(?= |$)|(start|end) of (?:"([^"]+)"|(\\S+))|${PART})`;
 const FROM = new RegExp(`(^| )from ${GAP}${ANCHOR}`, 'i');
 const TO = new RegExp(`(^| )to ${GAP}${ANCHOR}`, 'i');
@@ -40,7 +41,7 @@ function writeAnchor(a: Anchor): string {
   const gap = a.by ? `${num(Math.abs(a.by))} s ${a.by < 0 ? 'before' : 'after'} ` : '';
   if (a.kind === 'word') return `${gap}${quoted(a.word)}${a.nth && a.nth > 1 ? ` #${a.nth}` : ''}${a.row ? ` in row ${a.row}` : ''}`;
   if (a.kind === 'row') return `${gap}row ${a.row ? `${a.row} ` : ''}${a.edge}`;
-  if (a.kind === 'part') return `${gap}${shareText(a.share)} through row${a.row ? ` ${a.row}` : ''}`;
+  if (a.kind === 'part') return `${gap}${shareText(a.share)} through ${a.row ? `row ${a.row}` : 'its row'}`;
   return `${gap}${a.edge} of ${path(a.path)}`;
 }
 
@@ -111,10 +112,10 @@ export function solve(tops: Top[], scene: Scene, runsOut: 'hold' | 'leave' = 'ho
   const busy = new Set<string>(), total = scene.total ?? Infinity;
   // The clip a stitch names: the first other clip on top with that file, in the line's order.
   const named = (p: string, self: Top) => tops.find((t) => t.path === p && t.key !== self.key);
-  // Where an anchor is, its gap (`by`) added.
+  // Where an anchor is, its gap (`by`) added, never before the video's start.
   const at = (a: Anchor, self: Top, flag: { loop: boolean }): number | undefined => {
     const t = spot(a, self, flag);
-    return t === undefined ? t : t + (a.by ?? 0);
+    return t === undefined ? t : Math.max(0, t + (a.by ?? 0));
   };
   const spot = (a: Anchor, self: Top, flag: { loop: boolean }): number | undefined => {
     if (a.kind === 'word') return wordTime(scene, a, self.row);

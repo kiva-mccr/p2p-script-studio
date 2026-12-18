@@ -107,7 +107,7 @@ describe('a share of a silent row and a gap (SW-4)', () => {
   it('writes a gap on a stitched end, and takes it off at 0', () => {
     const row = rows(script)[1], arrow = insets.find((c) => c.path === 'assets/arrow.png')!;
     const sewn = { ...arrow, stitch: { from: { kind: 'part', share: 0.5 } as const } };
-    expect(gapLine(row, sewn, 'start', -0.3)).toBe('place on top: assets/arrow.png from 1 s for 2 s from 0.3 s before halfway through row');
-    expect(gapLine(row, { ...sewn, stitch: { from: { kind: 'part', share: 0.5, by: -0.3 } } }, 'start', 0)).toBe('place on top: assets/arrow.png from 1 s for 2 s from halfway through row');
+    expect(gapLine(row, sewn, 'start', -0.3)).toBe('place on top: assets/arrow.png from 1 s for 2 s from 0.3 s before halfway through its row');
+    expect(gapLine(row, { ...sewn, stitch: { from: { kind: 'part', share: 0.5, by: -0.3 } } }, 'start', 0)).toBe('place on top: assets/arrow.png from 1 s for 2 s from halfway through its row');
   });
 });
