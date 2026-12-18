@@ -12,8 +12,8 @@ history is in git (`git log -- .claude/status.md`).
 - KP-85 is done (Kiva's Go 2026-12-18 15:28Z): sizing a box on the preview from its middle dot is smooth (unrounded
   while dragging, rounded on letting go with the middle kept still); moving and corners are smoother too.
 - KP-77 to KP-83 (Kiva's ranking and Go 2026-12-18 14:47Z, picks: welcome answered by opening the example, top bar
-  in words, Planning toolbar strip, tour step 7 split in two): four PRs. KP-82 + KP-83 first (⋯ a real menu, no
-  `autofocus` left); KP-84 dropped.
+  in words, Planning toolbar strip, tour step 7 split in two): done in four PRs (900, 903, 907 and the KP-78 + KP-79
+  one); KP-84 dropped. Not seen: a real screen reader on the ⋯ menu, Edge on Windows.
 - SW-4 is done (Kiva's Go "build both" 2026-12-18 14:46Z): a typed gap on any stitched end in the panel's stitch list
   (`from 0.3 s before "rises"`), and "Halfway through row N" as a stitch spot on rows with nothing said
   (`from halfway through row a1`).
