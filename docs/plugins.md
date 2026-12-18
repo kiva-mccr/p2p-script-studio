@@ -34,7 +34,25 @@ plugins/
 - `show` is `"tab"` (the side panel's Plugins tab, beside the script) or `"window"` (a wide window over the page).
 - `app` is the .html file in the same folder; left out, it is `index.html`.
 
-⋯ › Plugins in a script lists the folder, and can make this folder for you from an .html file you drop or choose.
+⋯ › Plugins in a script lists the folder, and can make this folder for you from an .html file or a .zip you drop or
+choose.
+
+## From one zip (PL-3)
+
+Drop a plugin's .zip on ⋯ › Plugins (Kiva's idea, 2026-12-13; mock-up https://claude.ai/artifact/7ERMHWEh7iuCcErn4FibWz).
+The site opens it in the browser (fflate; nothing in it runs) and works out:
+
+- the app: the one plugin.json names, else `index.html`, else the only .html at the top of the zip;
+- the name: plugin.json's, else the app's title, else the zip's name;
+- the licence: plugin.json's, else read from the first lines of LICENSE, LICENSE.txt, LICENSE.md, LICENCE or COPYING
+  (MIT, Apache 2.0, BSD, ISC, MPL, GPL, LGPL, AGPL, Unlicense, CC0, zlib, or an `SPDX-License-Identifier:` line).
+
+When it has a name and a licence it goes straight to the "Add …?" page, with the licence's own words folded under its
+name and "Change the details" for the form; nothing is written until Allow. Otherwise the form opens, filled in where
+it could be (and asks which app to run when there are several). Every file of the zip goes into the plugin's folder;
+one top folder holding everything (a GitHub "Download ZIP") is dropped, as are hidden files and `__MACOSX/`. A zip is
+refused, saying why, with no .html at its top, over 500 files or 50 MB unpacked, or a name that would land outside
+the folder (`../`) or that the shared folder can't keep.
 
 ## A file in, a file out
 
@@ -135,7 +153,7 @@ plugin, its source and its test are in the project's files, as `sketch/` (the ap
 ## Adding, and what is agreed
 
 Everyone who opens the folder sees the same plugins; each person adds the ones they want, once per browser. Adding
-shows the licence, the source, what the plugin asks for and what a plugin can't do, then Allow. The site keeps a
+shows the licence (and its LICENSE file's words, folded, when the folder has one), the source, what the plugin asks for and what a plugin can't do, then Allow. The site keeps a
 fingerprint (SHA-256) of plugin.json, the app and its adapter: if any of them changes, the plugin isn't run until it is agreed to again. Remove forgets the
 agreement in that browser; the folder stays for everyone else.
 

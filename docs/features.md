@@ -138,7 +138,8 @@ Status: a first working version. What it does today:
   to give the dialogue the whole width early on); › brings it back. The browser remembers which are folded.
 - **Plugins:** a tool someone else wrote (one self-contained .html file, open source) runs inside the site without
   being rebuilt. Put its folder in `plugins/` beside the scripts, or drop its .html file on ⋯ › Plugins, which asks its
-  name, licence and whether it wants a tab or a window. Each person adds the plugins they want: the licence and source
+  name, licence and whether it wants a tab or a window. A plugin's .zip works too: its name, app and licence are
+  read from it (plugin.json, the page's title, its LICENSE file), so you only check them and press Allow. Each person adds the plugins they want: the licence and source
   show first, then Allow, once per browser. It runs in a locked box (no folder, nothing loaded from the internet); if
   its files change, it isn't run until you agree again. A row's file opens in a plugin from its menu (Open in …), as if dropped on
   the app, and what the app downloads comes back as "Save as a new file" on that row, never over the original. Not in

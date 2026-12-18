@@ -2,7 +2,7 @@
 // beside the scripts, with a small plugin.json that says what it is. This file reads that folder, checks a manifest,
 // fingerprints a plugin and puts a new one in the folder. It runs in the locked box (public/sandbox.html); what was
 // agreed to in this browser is lib/plugged.svelte.ts.
-import { subdir } from './dirs';
+import { subdir, subpath } from './dirs';
 import { writeFile, writeText } from './files';
 import { exists, freeName, safeName } from './folder';
 import { sha256 } from './history';
@@ -10,9 +10,9 @@ import { listing, readFile, readText } from './read';
 import type { Field } from './comments';
 
 export const PLUGINS_DIR = 'plugins';
-const MANIFEST = 'plugin.json';
-const APP_LIMIT = 50 * 1024 * 1024; // the whole app is handed to the frame as one message
-const ADAPTER_LIMIT = 1024 * 1024;
+export const MANIFEST = 'plugin.json';
+export const APP_LIMIT = 50 * 1024 * 1024; // the whole app is handed to the frame as one message
+export const ADAPTER_LIMIT = 1024 * 1024;
 
 export type Show = 'tab' | 'window';
 /** What a plugin may ask the site for (PL-1c): the open script's words, and to suggest a change to them. */
@@ -24,8 +24,15 @@ export type About = { name: string; licence: string; source: string; show: Show;
 export type Plugin = About & { id: string };
 /** A folder of plugins/: a plugin, or what is wrong with it in plain words. */
 export type Found = { id: string; plugin: Plugin | null; problem: string };
-/** A plugin read to run: its app's HTML and the fingerprint of its manifest and app together. */
-export type Loaded = { plugin: Plugin; html: string; adapter: string; mark: string };
+/** A plugin read to run: its app's HTML and the fingerprint of its manifest and app together; `licence` is its
+ * LICENSE file's words to read before agreeing ('' for none: they are shown, never run, and not in the mark). */
+export type Loaded = { plugin: Plugin; html: string; adapter: string; mark: string; licence: string };
+
+/** The files a plugin's licence is found in (PL-3), in this order, any letter case. */
+export const LICENCE_FILES = ['license', 'license.txt', 'license.md', 'licence', 'licence.txt', 'licence.md', 'copying', 'copying.txt'];
+const LICENCE_SHOWN = 64 * 1024;
+/** A licence file's words as shown: the start of it, if it is long. */
+export const licenceWords = (text: string): string => text.slice(0, LICENCE_SHOWN).trim();
 
 const words = (v: unknown): string => (typeof v === 'string' ? v.trim() : '');
 // Nothing that hides what a text is (control and direction marks); a new line and a tab are words' own.
@@ -110,6 +117,17 @@ export async function markOf(manifest: string, html: string, adapter: string | n
   return adapter === null ? mark : sha256(`${mark}\n${adapter}`);
 }
 
+/** The words of the licence file in a plugin's folder, or '' (none, or it can't be read). */
+async function licenceIn(at: FileSystemDirectoryHandle): Promise<string> {
+  try {
+    const names = new Map((await listing(at)).filter((h) => h.kind === 'file').map((h) => [h.name.toLowerCase(), h.name]));
+    const name = LICENCE_FILES.map((n) => names.get(n)).find(Boolean);
+    return name ? licenceWords(await (await readFile(at, name)).slice(0, LICENCE_SHOWN).text()) : '';
+  } catch {
+    return '';
+  }
+}
+
 /** One plugin read to run, or what is wrong with it. */
 export async function loadPlugin(root: FileSystemDirectoryHandle, id: string): Promise<Loaded | string> {
   const dir = await pluginsDir(root);
@@ -135,7 +153,7 @@ export async function loadPlugin(root: FileSystemDirectoryHandle, id: string): P
         return `Can't find ${got.plugin.adapter} in plugins/${id}.`;
       }
     }
-    return { plugin: got.plugin, html, adapter: adapter ?? '', mark: await markOf(got.text, html, adapter) };
+    return { plugin: got.plugin, html, adapter: adapter ?? '', mark: await markOf(got.text, html, adapter), licence: await licenceIn(got.at) };
   } catch {
     return `Can't find ${got.plugin.app} in plugins/${id}.`;
   }
@@ -155,6 +173,11 @@ export function titleOf(html: string): string {
 export function refused(file: File, about: Fresh): string {
   if (!/\.html?$/i.test(file.name)) return 'A plugin is an .html file.';
   if (file.size > APP_LIMIT) return `${file.name} is over 50 MB, too big to run here.`;
+  return refusedAbout(about);
+}
+
+/** What stops the form's words being a plugin's (PL-3: also for one from a zip), or ''. */
+export function refusedAbout(about: Fresh): string {
   if (!about.name || !about.licence) return 'Give it a name and say its licence (such as MIT).';
   const read = readManifest(JSON.stringify({ ...about, app: 'index.html' }));
   return typeof read !== 'string' ? '' : /source/.test(read) ? 'Its source must be a web address (https://…), or left empty.' : read;
@@ -163,12 +186,24 @@ export function refused(file: File, about: Fresh): string {
 /** Puts a new plugin in plugins/: a folder named after it, holding the app as it came and its plugin.json (written
  * last, so a half-made folder never lists as a plugin). Never over a folder already there. Returns its id. */
 export async function addPlugin(root: FileSystemDirectoryHandle, file: File, about: Fresh): Promise<string> {
+  const app = isApp(file.name) ? file.name : 'index.html';
+  return putPlugin(root, about.name, [{ path: [app], data: file }], JSON.stringify({ ...about, app }, null, 2) + '\n');
+}
+
+/** A file of a new plugin: where it goes in the plugin's folder (each part a plain name), and its bytes. */
+export type PluginFile = { path: string[]; data: Blob };
+
+/** Puts a new plugin's files in a new folder of plugins/ named after it, plugin.json (`manifest`, as given) last.
+ * Never over a folder that is there; a plugin.json among `files` is never written. Returns the folder's name. */
+export async function putPlugin(root: FileSystemDirectoryHandle, name: string, files: PluginFile[], manifest: string): Promise<string> {
   const dir = await subdir(root, PLUGINS_DIR, true);
-  const id = await freeName(safeName(about.name.replace(/\./g, ' ')) || 'plugin', (name) => exists(dir, name));
+  const id = await freeName(safeName(name.replace(/\./g, ' ')) || 'plugin', (n) => exists(dir, n));
   const at = await subdir(dir, id, true);
-  const app = await freeName(isApp(file.name) ? file.name : 'index.html', () => false);
-  await writeFile(at, app, file);
-  await writeText(at, MANIFEST, JSON.stringify({ ...about, app }, null, 2) + '\n');
+  for (const { path, data } of files) {
+    if (path.length === 1 && path[0].toLowerCase() === MANIFEST) continue;
+    await writeFile(await subpath(at, path.slice(0, -1), true), path[path.length - 1], data);
+  }
+  await writeText(at, MANIFEST, manifest);
   return id;
 }
 
