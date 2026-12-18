@@ -547,6 +547,14 @@ drive (SMB) rather than OneDrive: where a line says "real OneDrive", read "the r
   captured splat (.spz from a phone app, World Labs, Polycam), a 20–300 MB file on the shared drive (it is read
   whole into memory), speed on a real graphics card, Edge on Windows, or .sog, .splat and .ksplat files (only .ply was
   tried; Spark reads them all). Many real captures are upside down in their own file; the window has no way to turn
-  one over yet (asked of the user 2026-12-18).
+  one over yet (GS-4, the user's yes 2026-12-18). GS-3: the saved video's moves were checked by their frames' sizes
+  in the file (moving frames ~4 kB, held ones ~60 B), never watched; the Export page's still preview and the
+  storyboard still show the start view at 16:9, and a splat in a collage stays still in the video.
+- Search every script (IM-2) on the real network drive with a full folder: the first word typed reads every script.md
+  (four at a time); only made-up folders of three scripts were tried. How long that first look takes there is unknown.
+- Word pages (EX-32): drawn only from made-up Word files and the example's glucose-notes.docx in test Chromium on
+  Linux, where Word's fonts aren't installed (a stand-in font draws them). Real Word files from the team (pictures,
+  tables, headers, many pages), Edge on Windows with Office's fonts, and the speed of a first preview on the work PC
+  are unseen.
 - Repeat (AS-21) in real DaVinci Resolve and Premiere: only the XML (the clip placed again per round) was checked.
   Find a loop was timed only on made-up test clips: how long a long 4K video takes on the work PC is not known.

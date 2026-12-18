@@ -97,7 +97,7 @@ Status: a first working version. What it does today:
   "Reuse a file…" lists this script's own files first, then the files and links of every other script in the folder:
   tick one or several (Shift+click ticks a run) and they are added in that order (copied in from another script). A
   file's grip dragged up or down in its row changes the order. It opens at once with this script's files, the other
-  scripts fill in as they are read, and a picture's thumbnail is made only when it comes into view. A video shows its first frame and length; move the pointer across it to skim through it. Chips above the tiles show only Pictures, Videos, Sound, Documents, Links or files Not in any row, and Find looks in a file's name and the words of the rows using it, forgiving a typo ("thnder" finds thunder.wav). Voice-over takes recorded in the site are never listed. The arrow keys move across the tiles, Enter ticks one, Ctrl+A ticks all shown, and a double-click (or Space, or the small arrows icon on a tile) shows the file big over the page: the whole picture, a video or sound playing, a PDF's first page; ← and → or the arrows at its sides go through the files, and ×, Esc or a click beside it closes it. The big view only shows: ticking and adding stay in the window. The two icons beside the chips switch to a list with each file's kind, length, pixels and file size; click a heading to sort by it, again to reverse. Right-click a file to see it big, tick it or open it. A sound shows its waveform and length; rest the pointer on it to hear it from that point, move along to jump, and move off to stop. Files can also be dragged from Explorer onto a row's
+  scripts fill in as they are read, and a picture's thumbnail is made only when it comes into view. A video shows its first frame and length; move the pointer across it to skim through it. Chips above the tiles show only Pictures, Videos, Sound, Documents, Links or files Not in any row, and Find looks in a file's name and the words of the rows using it, forgiving a typo ("thnder" finds thunder.wav). Voice-over takes recorded in the site are never listed. The arrow keys move across the tiles, Enter ticks one, Ctrl+A ticks all shown, and a double-click (or Space, or the small arrows icon on a tile) shows the file big over the page: the whole picture, a video or sound playing, a PDF's first page, a Word file's pages (page 1 at once, the next ones as you scroll down); ← and → or the arrows at its sides go through the files, and ×, Esc or a click beside it closes it. The big view only shows: ticking and adding stay in the window. The two icons beside the chips switch to a list with each file's kind, length, pixels and file size; click a heading to sort by it, again to reverse. Right-click a file to see it big, tick it or open it. A sound shows its waveform and length; rest the pointer on it to hear it from that point, move along to jump, and move off to stop. Files can also be dragged from Explorer onto a row's
   Images & files: every row shows a dashed outline and "Drop here" while you drag, and the one under the pointer turns solid
   (Settings › Help and helpers switches the outlines and "Drop here" off; a drop works the same).
   A file in Images & files can be carried onto another row, which then uses the same file (no copy); carried out of
@@ -105,8 +105,8 @@ Status: a first working version. What it does today:
   A screen grab can be pasted straight in: click a row's Images & files and press Ctrl+V (saved as "pasted
   date time.png"). A file being added shows at once as a tile with its first frame and a bar while it copies; × stops it.
   The script list's Files button shows the files of every script, to browse; a click on one shows it big.
-  Files show a small preview: a picture (also .tif, and a PDF's first page with its page count), a video that plays
-  in place, a slim player for sound, or the first lines of a Word, text, Markdown or CSV file. Other kinds
+  Files show a small preview: a picture (also .tif, and a PDF's or Word file's first page as it looks, with its page count), a video that plays
+  in place, a slim player for sound, or the first lines of a text, Markdown or CSV file (or of a Word file that can't be drawn, such as an old .doc). Other kinds
   (PowerPoint, zip…) show their kind and size. A file with a preview has no name below it: hovering the preview
   fades its name and × in over its bottom, so the row keeps its height. Click a preview or a name to open the file. Review
   shows the same previews, each with its name over it on hover as in Write (a name can still be selected to comment
@@ -412,6 +412,9 @@ Status: a first working version. What it does today:
   replies" (open comments you wrote in where someone else has the last word), "Sent back to you" and "2 to find"
   (missing shots given to you in Assets). The All · For
   me switch above the list shows only those scripts (remembered on your computer). There, "Replies to you" lists the newest replies first: who, which script and row, their first words; a click opens the script at that comment. Settings › Script list moves them to a tab of their own, Replies, or turns them off; the first time they show, a small card asks which (a helper, asked once).
+  **Search every script:** the box beside the switch finds words in every script's name and its rows (Dialogue, On
+  screen, Images & files), forgiving one typo per word. The list narrows to the scripts that say them, with the first
+  three rows under each, the words marked; a row opens the script on Write at that row, with Find holding the words.
   **What's changed:** once a script has been sent back or approved, Review marks the rows changed since then (a blue
   bar and "Changed" or "New"; a removed row stays as one struck-through grey line), so a reviewer rereads only those.
   The bar above the script says how many; "Show the edits" puts the old text struck through above the new, and "Only
@@ -514,7 +517,8 @@ Status: a first working version. What it does today:
   shows it from the front with a 3D tag; click it (or ✎ Edit) to look around (drag, the arrow keys, − / + or the
   wheel) and press Start: use this view: the tile, the timeline, the preview and the exports then show the row from
   there. Press End: use this view from another place (or pick Turn around it, Push in or Rise over it) and the camera
-  glides from the start to the end over the row's time, played in the window (▶ and a scrubber) and the preview.
+  glides from the start to the end over the row's time, played in the window (▶ and a scrubber), the preview and the
+  saved video (drawn frame by frame, at the video's own shape).
   The view is saved on its line; the file itself is never changed. Drawn by Spark, fetched only when a script has one.
 - **Turn and crop a picture:** hover a photo in a row and click ✎ Edit: ↺ Left and ↻ Right turn a photo saved on its
   side, and Crop keeps a rectangle of it or flattens a board or screen photographed at an angle, with the same

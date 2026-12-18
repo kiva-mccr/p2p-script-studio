@@ -5,7 +5,7 @@
 
 import { readFile } from './read';
 
-import { isVideo } from './filekinds';
+import { isSplat, isVideo } from './filekinds';
 import type { Fps, Plan, Source, Item } from './editxml';
 import { OWN, frameRate, readFps, readSide, type Own } from './framing';
 import { assetFile } from './folder';
@@ -13,6 +13,7 @@ import { card, collage, fit, free, picture, type Drawable } from './editmedia';
 import { cleaned, decoder, readTake } from './voiceexport';
 import { subdir } from './dirs';
 import { looped, sourceTime, speedOf, type ClipEdit } from './clipedit';
+import { viewBetween } from './splatview';
 import { stretch } from './stretch';
 import { cropped } from './warp';
 import type { Shape } from './timeline';
@@ -124,6 +125,10 @@ async function ready(dir: FileSystemDirectoryHandle, source: Source, item: Item,
       return pic ? { kind: 'pics', pics: [pic], collage: false } : lost(source.path);
     }
     case 'png': {
+      if (playing && isSplat(source.path)) {
+        const shot = await playSplat(dir, source.path, item, item.edit ?? source.edit, most).catch(() => null);
+        if (shot) return shot;
+      }
       const pic = await one(source.path, false, source.edit);
       return pic ? { kind: 'pics', pics: [pic], collage: false } : lost(source.path);
     }
@@ -204,6 +209,53 @@ async function playVideo(file: File, item: Item, fps: number, most: { width: num
       void frames.return(undefined);
       input.dispose();
     },
+  };
+}
+
+// GS-3: a Gaussian splat drawn live a frame at a time, at the size it fills (its place's box, else the frame: a still
+// picture was 16:9, cut or barred in any other shape), from its view, gliding to its end view over its turn (`slot`,
+// as the preview: a hold after it holds the end view), from where it is when the item starts (`into`). Spark sorts the
+// splats again for each view (`settled`), so each frame is whole. A frame it can't draw (an error, the graphics card
+// taking the canvas back) is its still picture from then on (review).
+async function playSplat(dir: FileSystemDirectoryHandle, path: string, item: Item, edit: ClipEdit | undefined, most: { width: number; height: number }): Promise<Playing> {
+  const file = await assetFile(dir, path);
+  if (!file) throw new Error('missing');
+  const { SplatStage } = await import('./splat');
+  const url = URL.createObjectURL(file);
+  const canvas = document.createElement('canvas');
+  const stage = new SplatStage(canvas, true, undefined, false);
+  const done = () => (stage.destroy(), URL.revokeObjectURL(url));
+  try {
+    await stage.load(url, path);
+  } catch (e) {
+    done();
+    throw e;
+  }
+  const b = item.box;
+  const width = Math.max(2, Math.round(b ? b.w * most.width : most.width)), height = Math.max(2, Math.round(b ? b.h * most.height : most.height));
+  stage.size(width, height);
+  const from = edit?.view ?? stage.first, to = edit?.end;
+  const long = edit?.slot ?? item.seconds, into = item.into?.[0] ?? 0;
+  let drawn: number | null = null; // how far through the move the canvas shows
+  let still: CanvasImageSource | null | undefined; // the still picture, once a frame couldn't be drawn
+  return {
+    kind: 'video',
+    async next(local) {
+      if (still !== undefined) return still;
+      const k = to && from && long > 0 ? Math.min(1, Math.max(0, (into + local) / long)) : 0;
+      if (k === drawn) return canvas; // a still view, or held at the end: drawn once
+      try {
+        stage.look(to && from ? viewBetween(from, to, k) : from);
+        await stage.settled();
+        if (stage.lost) throw new Error('The graphics card took the picture back');
+      } catch {
+        still = await picture(file, path, false, edit, { width, height }).catch(() => null);
+        return still;
+      }
+      drawn = k;
+      return canvas;
+    },
+    done,
   };
 }
 

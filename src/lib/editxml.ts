@@ -130,8 +130,11 @@ export function plan(script: Script, laid: { blocks: TimeBlock[]; lanes: Lane[];
   const picture = (path: string, isVideo: boolean, edit?: ClipEdit | null): string =>
     !isVideo && (isSplat(path) || (edit && (edit.turn || edit.crop))) ? file(base(path).replace(/(\.[^.]+)?$/, '-edited.png'), { kind: 'png', path, edit: edit ?? undefined })
       : SVG.test(path) ? file(base(path).replace(SVG, '.png'), { kind: 'png', path }) : file(base(path), { kind: 'copy', path, video: isVideo });
-  // A video's edit, fitted to its turn (AS-20) as the timeline's preview has it (lib/onscreen.ts `editsOf`).
-  const clipEdit = (row: Row, b: TimeBlock, path: string) => (isVideo(path) ? inSlot(editOf(row, path), turnOf(b, path)) : null);
+  // A video's edit, fitted to its turn (AS-20) as the timeline's preview has it (lib/onscreen.ts `editsOf`); a splat's
+  // camera move's too (GS-3), played on from where it was (`goesOn`) as a video is.
+  const moves = (row: Row, path: string) => isSplat(path) && !!editOf(row, path)?.end;
+  const goesOn = (row: Row, path: string) => isVideo(path) || moves(row, path);
+  const clipEdit = (row: Row, b: TimeBlock, path: string) => (goesOn(row, path) ? inSlot(editOf(row, path), turnOf(b, path)) : null);
   // A picture's own turn and crop (AS-6); a video's edit is the clip's (`item.edit`).
   const pictureEdit = (row: Row, path: string) => (isVideo(path) ? null : editOf(row, path));
   const cardOf = (text: string, row: Row | undefined): Source => {
@@ -178,7 +181,7 @@ export function plan(script: Script, laid: { blocks: TimeBlock[]; lanes: Lane[];
           const edit = clipEdit(row, b, s.path);
           if (edit) item.edit = edit;
           if (edit?.crop?.kind === 'flat') markers.push({ start: item.start, name: `Row ${n} · flatten ${base(s.path)}`, comment: flatNote(edit) });
-          if (isVideo(s.path) && at - s.start > 0.001) item.into = [at - s.start];
+          if (goesOn(row, s.path) && at - s.start > 0.001) item.into = [at - s.start];
           return [put(i, item)];
         }).slice(-1));
       } else {
@@ -189,7 +192,7 @@ export function plan(script: Script, laid: { blocks: TimeBlock[]; lanes: Lane[];
           const item: Item = { name: picture(s.path, isVideo(s.path), pictureEdit(row, s.path)), start: b.start + at, seconds: end - at };
           if (edit) item.edit = edit;
           // Its start covered by an earlier row's clip (SB-20): it shows from the moment the timeline's preview does.
-          if (isVideo(s.path) && at - s.start > 0.001) item.into = [at - s.start];
+          if (goesOn(row, s.path) && at - s.start > 0.001) item.into = [at - s.start];
           if (edit?.crop?.kind === 'flat') markers.push({ start: item.start, name: `Row ${n} · flatten ${base(s.path)}`, comment: flatNote(edit) });
           return [put(0, item)];
         });
@@ -216,7 +219,7 @@ export function plan(script: Script, laid: { blocks: TimeBlock[]; lanes: Lane[];
       if (!last.length) last = [put(0, { name: file('card-hold.png', { kind: 'card', text: 'Hold' }), start, seconds: 0 })];
       last = last.map(({ track, item }) => {
         const source = media.get(item.name)!;
-        if (item.start + item.seconds < start - 0.001) return put(track, { ...item, start, seconds });
+        if (item.start + item.seconds < start - 0.001) return put(track, { ...item, start, seconds, ...(item.edit?.end ? { into: [(item.into?.[0] ?? 0) + start - item.start] } : {}) });
         if (source.kind === 'copy' && source.video) {
           const last: Source = item.edit ? { kind: 'last', path: source.path, edit: item.edit } : { kind: 'last', path: source.path };
           const held: Item = { name: file(base(source.path).replace(/\.[^.]+$/, '-last-frame.png'), last), start, seconds };
@@ -251,9 +254,9 @@ export function plan(script: Script, laid: { blocks: TimeBlock[]; lanes: Lane[];
       if (prev?.c === c) return void (prev.item.seconds = to - prev.item.start);
       const row = rowsById.get(c.id)!;
       const item: Item = { name: picture(c.path, c.video, pictureEdit(row, c.path)), start: from, seconds: to - from, box: insetBox(c.corner, c.size, c.box) };
-      const edit = c.video ? topEdit(row, c) : null;
+      const edit = goesOn(row, c.path) ? topEdit(row, c) : null;
       if (edit) item.edit = edit;
-      if (c.video && from - c.start > 0.001) item.into = [from - c.start];
+      if (goesOn(row, c.path) && from - c.start > 0.001) item.into = [from - c.start];
       track.push(item);
       prev = { c, item };
     });

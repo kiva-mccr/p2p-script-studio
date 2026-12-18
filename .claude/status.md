@@ -9,6 +9,12 @@ history is in git (`git log -- .claude/status.md`).
   strip, lib/findloop.ts, pixelmatch) and Repeat (`repeats` in the edit; Edit window or the timeline's "ends early"
   box), repeated in Play, the MP4 and the Resolve / Premiere export. Not seen: Resolve or Premiere opening the
   repeated clips, a long 4K video's search time on the work PC.
+- IM-2 is done (Kiva's picks and Go 2026-12-18 15:33Z): a search box on the script list finds words in every
+  script's name and rows, one typo forgiven; rows under each script, a click opens Write there with Find holding the
+  words (lib/searchall.svelte.ts, screens/ListFind.svelte).
+- EX-32 is done (Kiva's picks and Go 2026-12-18 15:34-15:40Z): a Word file shows its page 1 as it looks (row,
+  Review, History, print, Assets, Reuse a file), drawn by docx-preview in the locked box (lib/wordpage.md); the big
+  view draws later pages as they scroll near (screens/WordPages.md). Side idea EX-33 (PDF tiles in Reuse a file).
 - SW-2 is done (Kiva's Go 2026-12-18 15:05Z): ready-made stitches. A clip on top's Timing is one list (Its start, Its
   end: today's switches by today's names beside Stitch to…; lib/readymade.ts, screens/ClipTiming.svelte); a row's own
   clip's end line is the same chips; Stop, Waits and Fit its turn draw as stitch threads. No new words. SW-3 (beats)
@@ -21,11 +27,11 @@ history is in git (`git log -- .claude/status.md`).
 - SW-4 is done (Kiva's Go "build both" 2026-12-18 14:46Z): a typed gap on any stitched end in the panel's stitch list
   (`from 0.3 s before "rises"`), and "Halfway through row N" as a stitch spot on rows with nothing said
   (`from halfway through row a1`).
-- GS-1 and GS-2 are done (Kiva's picks and Go 2026-12-18 12:30Z: a camera move, Spark): a Gaussian splat in a row
+- GS-1, GS-2 and GS-3 are done (Kiva's picks and Go 2026-12-18 12:30Z: a camera move, Spark): a Gaussian splat in a row
   shows a kept view on its tile, the timeline and the exports, and glides from a start view to an end view over the
-  row's time in the Edit window and the playing preview (`moving to …` on its line; ready-made moves). Edit window:
-  screens/EditSplat.svelte; drawing: lib/splat.ts (Spark + three.js, their own chunk). Next: GS-3 (the MP4 draws the
-  move), then GS-4 (turn it over about any axis, Kiva 14:38Z).
+  row's time in the Edit window, the playing preview and the saved video (`moving to …` on its line; ready-made moves). Edit window:
+  screens/EditSplat.svelte; drawing: lib/splat.ts (Spark + three.js, their own chunk). Next: GS-4 (turn it over
+  about any axis, Kiva 14:38Z).
 - Site crawl 2026-12-18 (Kiva's overnight ask): every button of the example clicked at 1024, 1280 and 1920 wide and
   the first visit walked. KP-72 to KP-76 fixed (menus under the Undo toast, link chips past the page at 1024, disabled
   outline buttons looking live, a WebGL warning, typing lost after New script and two windows). KP-77 to KP-84

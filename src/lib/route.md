@@ -16,3 +16,6 @@ Copy link, Copy for Teams) come from `shareLink` and end in `?review`, which `op
   page. Such a part is read as written.
 - `?comment=<id>` (CM-5, `commentLink`, `opensComment`): from the script list's Replies to you, opens Write at that
   comment. App drops the mark from the address once read, like `?review`.
+- `?find=<words>&row=<id>` (IM-2, `findLink`, `opensFind`): a row found by the script list's search. Write opens at
+  that row with Find holding the words, in script.md (the list searched it). App drops the mark once read.
+  `opensRow` reads only `?review&row=`, so the two never mix.
