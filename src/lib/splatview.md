@@ -20,3 +20,9 @@ writes the part). Its maths: where the camera stands (`eye`), the view a splat o
 - GS-2: `viewBetween` is where a move is part way (eased in and out as the mock-up, the turn the short way round,
   the distance by ratio so a push in slows as it nears); `MOVES` are the mock-up's ready-made moves, each an end
   view made from the start view (Turn around it: a quarter turn; Push in: 0.55 of the way; Rise over it: 40° up).
+- GS-4: `upright` is the views' frame in quarter turns (x, then y, then z), kept as exact whole-number matrices and
+  written in the fewest turns (`turnedOver`); `eye` and `upOf` turn the camera's place and up by it. One frame for the
+  start and end views: written once as its own edit part (lib/clipedit.ts), never in `viewText`, so a copy from before
+  GS-4 still reads the views (review: inside a view's words, an old copy dropped the view and the move). The buttons
+  turn about the file axis nearest the screen's line (`overOnScreen`): about the file's fixed axes, Tip forward
+  rolled the splat once the camera had turned (review).

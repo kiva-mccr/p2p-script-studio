@@ -25,3 +25,5 @@ the view the row shows, Reset the view to go back to the first view (and keep no
   with none; each plays at once), and a play button and scrubber under the stage over the row's length (4 s while
   it isn't known). Dragging, a key or − / + stops the play. Reset the view takes both views off.
 - Start / End stop a playing move first: its next frame glided from the new start, a view never seen (review).
+- GS-4: Turn it over turns the frame of the look, the start and the end views together, and keeps a view if none was
+  kept (else the turn would be lost on Done).

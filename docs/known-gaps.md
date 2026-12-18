@@ -546,8 +546,8 @@ drive (SMB) rather than OneDrive: where a line says "real OneDrive", read "the r
   Chromium on Linux with no graphics card (drawn by the processor, a few pictures a second). Never seen: a real
   captured splat (.spz from a phone app, World Labs, Polycam), a 20–300 MB file on the shared drive (it is read
   whole into memory), speed on a real graphics card, Edge on Windows, or .sog, .splat and .ksplat files (only .ply was
-  tried; Spark reads them all). Many real captures are upside down in their own file; the window has no way to turn
-  one over yet (GS-4, the user's yes 2026-12-18). GS-3: the saved video's moves were checked by their frames' sizes
+  tried; Spark reads them all). Many real captures are upside down in their own file; GS-4's Turn it over was tried
+  only on the made-up splat turned half a turn (never on a real capture). GS-3: the saved video's moves were checked by their frames' sizes
   in the file (moving frames ~4 kB, held ones ~60 B), never watched; the Export page's still preview and the
   storyboard still show the start view at 16:9, and a splat in a collage stays still in the video.
 - Search every script (IM-2) on the real network drive with a full folder: the first word typed reads every script.md

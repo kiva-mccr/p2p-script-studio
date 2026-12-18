@@ -215,3 +215,25 @@ test('the video draws a camera move frame by frame, and a kept view still (GS-3)
   expect(median(0.2, 1.3)).toBeGreaterThan(1000);
   expect(median(1.9, 2.6)).toBeLessThan(200);
 });
+
+test('a splat on its side or upside down is turned over a quarter at a time, kept with its view (GS-4)', async ({ page }) => {
+  await setUp(page, '#/Splat', { 'Splat/script.md': SCRIPT.replace('balls.ply', 'balls.ply (edit: view turn 0° tilt 0° away 4 at 0 0 0)'), 'Splat/assets/balls.ply': splat() });
+  const cell = page.getByRole('group', { name: 'Images and files, row 1' });
+  await expect(cell.locator('.splat[data-splat="drawn"]')).toBeVisible({ timeout: 30000 });
+  await cell.locator('.splat').click();
+  const window = page.getByRole('dialog', { name: /Edit balls\.ply/ });
+  await expect(window.getByText('Drag to look around')).toBeVisible({ timeout: 30000 });
+  const stage = window.locator('canvas');
+  await expect.poll(() => sides(page, stage), { timeout: 15000 }).toBe('red,blue');
+  // Rolled over twice (half a turn about its front-to-back axis): upside down, so the balls swap sides.
+  const roll = window.getByRole('button', { name: 'Roll sideways' });
+  await roll.click();
+  await roll.click();
+  await expect.poll(() => sides(page, stage), { timeout: 15000 }).toBe('blue,red');
+  // Reset the view goes back to the front, still turned over.
+  await window.getByRole('button', { name: 'Reset the view' }).click();
+  await expect.poll(() => sides(page, stage), { timeout: 15000 }).toBe('blue,red');
+  await window.getByRole('button', { name: 'Done' }).click();
+  await saved(page).toMatch(/- assets\/balls\.ply \(edit: view turn 0° tilt 15° away [\d.]+ at [-\d. ]+, upright z 180°\)\n/);
+  await expect.poll(() => sides(page, cell.locator('.splat[data-splat="drawn"]')), { timeout: 15000 }).toBe('blue,red');
+});

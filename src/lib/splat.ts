@@ -4,7 +4,7 @@
 
 import { PerspectiveCamera, Scene, WebGLRenderer } from 'three';
 import { PackedSplats, SparkRenderer, SplatMesh } from '@sparkjsdev/spark';
-import { eye, firstView, FOV, type SplatView, type Vec3 } from './splatview';
+import { eye, firstView, FOV, upOf, type SplatView, type Vec3 } from './splatview';
 
 // A splat file read and unpacked once and kept while it's shown (a big one takes seconds), by its blob URL. Never
 // drawn itself: each stage draws a copy (`load`).
@@ -117,7 +117,7 @@ export class SplatStage {
     const v = view ?? this.first;
     if (!v) return;
     this.camera.position.set(...eye(v));
-    this.camera.up.set(0, 1, 0);
+    this.camera.up.set(...upOf(v));
     this.camera.lookAt(...v.at);
     // Near and far follow the distance, so a tiny splat seen close and a whole room seen from afar are both drawn.
     this.camera.near = v.away / 1000;

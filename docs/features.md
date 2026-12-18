@@ -515,7 +515,8 @@ Status: a first working version. What it does today:
   wheel) and press Start: use this view: the tile, the timeline, the preview and the exports then show the row from
   there. Press End: use this view from another place (or pick Turn around it, Push in or Rise over it) and the camera
   glides from the start to the end over the row's time, played in the window (▶ and a scrubber), the preview and the
-  saved video (drawn frame by frame, at the video's own shape).
+  saved video (drawn frame by frame, at the video's own shape). Captured on its side or upside down? Turn it over
+  (Tip forward, Roll sideways, Spin round: a quarter turn each) until it stands up.
   The view is saved on its line; the file itself is never changed. Drawn by Spark, fetched only when a script has one.
 - **Turn and crop a picture:** hover a photo in a row and click ✎ Edit: ↺ Left and ↻ Right turn a photo saved on its
   side, and Crop keeps a rectangle of it or flattens a board or screen photographed at an angle, with the same

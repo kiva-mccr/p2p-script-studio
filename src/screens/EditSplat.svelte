@@ -8,7 +8,7 @@
   import { onDestroy, onMount, untrack } from 'svelte';
   import { opens } from '../lib/opening.svelte';
   import { NO_EDIT, type ClipEdit } from '../lib/clipedit';
-  import { dragged, MOVES, sameView, viewBetween, zoomed, type SplatView } from '../lib/splatview';
+  import { dragged, MOVES, overOnScreen, sameView, viewBetween, zoomed, type SplatView } from '../lib/splatview';
   import { clock } from '../lib/time';
   import type { SplatStage } from '../lib/splat';
 
@@ -103,6 +103,27 @@
     look = next;
   }
 
+  // GS-4 (Kiva 2026-12-18: "rotated along any of the axes"): a capture lying on its side or upside down in its file is
+  // turned a quarter at a time, as the screen shows it (lib/splatview.ts `overOnScreen`). The turn is the views' frame,
+  // so the start and end views turn with it, and a view is kept (the turn is written with it).
+  const OVER: [string, 'tip' | 'roll' | 'spin', string][] = [
+    ['Tip forward', 'tip', 'A quarter turn: its top comes toward you'],
+    ['Roll sideways', 'roll', 'A quarter turn about the line into the screen'],
+    ['Spin round', 'spin', 'A quarter turn about the screen’s up'],
+  ];
+  const framed = (v: SplatView, upright: SplatView['upright']): SplatView => {
+    const { upright: _, ...rest } = $state.snapshot(v);
+    return upright ? { ...rest, upright } : rest;
+  };
+  function turnOver(how: 'tip' | 'roll' | 'spin') {
+    stopPlay();
+    if (!look) return;
+    const upright = overOnScreen($state.snapshot(look), how);
+    look = framed(look, upright);
+    edit.view = edit.view ? framed(edit.view, upright) : look;
+    if (edit.end) edit.end = framed(edit.end, upright);
+  }
+
   // Start: use this view keeps the view the row starts from (alone: the row shows it like a photo); End: use this
   // view, or a ready-made move from the start, keeps where the camera glides to.
   // Both stop a playing move first: its next frame would glide from the new start or to the new end (review).
@@ -125,11 +146,13 @@
     edit.end = made(from);
     play(0);
   }
+  // The turned-over frame stays (review: it fell back on its side): the first view in it, kept so the turn is written.
   function reset() {
     stopPlay();
-    edit.view = undefined;
+    const upright = look?.upright;
+    look = stage?.first ? framed(stage.first, upright) : null;
+    edit.view = upright && look ? look : undefined;
     edit.end = undefined;
-    look = stage?.first ?? null;
   }
 
   // Playing the move in place: the stage glides from the start view to the end view, once, then stays at the end.
@@ -207,6 +230,15 @@
             <button class="use" disabled={phase !== 'ready'} onclick={() => ready(made)}>{label}</button>
           {/each}
         </span>
+      </div>
+      <div class="group" role="group" aria-labelledby="splat-over">
+        <span class="cap" id="splat-over">Turn it over</span>
+        <span class="pair">
+          {#each OVER as [label, axis, title] (label)}
+            <button class="use" disabled={phase !== 'ready'} {title} onclick={() => turnOver(axis)}>{label}</button>
+          {/each}
+        </span>
+        <span class="help">On its side or upside down? Turn it a quarter at a time until it stands up.</span>
       </div>
       <p class="sum" role="status">
         {moving ? 'The camera glides from the start view to the end view.' : kept ? 'The row shows the start view, like a photo.' : 'The row shows the splat from the front until you keep a view.'}

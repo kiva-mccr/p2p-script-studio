@@ -124,7 +124,11 @@ Each row has three fields, each starting with its label at the start of a line, 
   away. Without it the row shows the splat from the front, far enough to see all of it. A camera move (GS-2) adds
   where it glides to over the splat's time in the row, after the view: `(edit: view turn -34° tilt 18° away 5.2 at
   0 1 0, moving to turn 40° tilt 11° away 4.4 at 0 1 0)`. Copies of the app from before GS-1 read the line as a file
-  with no preview; copies from before GS-2 show the start view and drop the move when the view is next saved.
+  with no preview; copies from before GS-2 show the start view and drop the move when the view is next saved. A
+  capture lying on its side or upside down in its file (GS-4) is turned over in quarter turns about its own x, y and
+  z, written once after the views (both turn with it): `(edit: view turn 0° tilt 15° away 3 at 0 0 0, upright x 180°
+  z 90°)` (none: the file's own way up). Copies from before GS-4 show it the file's way up and drop the turn when the
+  view is next saved.
 - A line of text that itself starts with a label (a narrator saying "Dialogue: …") is written with a backslash in
   front, `\Dialogue:`, and shown without it.
 

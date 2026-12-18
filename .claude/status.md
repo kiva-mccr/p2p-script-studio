@@ -23,11 +23,11 @@ history is in git (`git log -- .claude/status.md`).
 - SW-4 is done (Kiva's Go "build both" 2026-12-18 14:46Z): a typed gap on any stitched end in the panel's stitch list
   (`from 0.3 s before "rises"`), and "Halfway through row N" as a stitch spot on rows with nothing said
   (`from halfway through row a1`).
-- GS-1, GS-2 and GS-3 are done (Kiva's picks and Go 2026-12-18 12:30Z: a camera move, Spark): a Gaussian splat in a row
+- GS-1 to GS-4 are done (Kiva's picks and Go 2026-12-18 12:30Z: a camera move, Spark): a Gaussian splat in a row
   shows a kept view on its tile, the timeline and the exports, and glides from a start view to an end view over the
   row's time in the Edit window, the playing preview and the saved video (`moving to …` on its line; ready-made moves). Edit window:
-  screens/EditSplat.svelte; drawing: lib/splat.ts (Spark + three.js, their own chunk). Next: GS-4 (turn it over
-  about any axis, Kiva 14:38Z).
+  screens/EditSplat.svelte; drawing: lib/splat.ts (Spark + three.js, their own chunk). GS-4: Turn it over (quarter
+  turns about any axis, Kiva 14:38Z), `upright x 180°` on a view.
 - Site crawl 2026-12-18 (Kiva's overnight ask): every button of the example clicked at 1024, 1280 and 1920 wide and
   the first visit walked. KP-72 to KP-76 fixed (menus under the Undo toast, link chips past the page at 1024, disabled
   outline buttons looking live, a WebGL warning, typing lost after New script and two windows). KP-77 to KP-84
