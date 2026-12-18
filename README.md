@@ -1,6 +1,6 @@
 # Script Studio: steps, what shipped, and the numbers
 
-Written on every merge to main (newest: PR 891, 2026-12-18). The numbers are in [tally.csv](tally.csv) (the app's size) and [index.csv](index.csv) (the speed session).
+Written on every merge to main (newest: PR 892, 2026-12-18). The numbers are in [tally.csv](tally.csv) (the app's size) and [index.csv](index.csv) (the speed session).
 
 ## Steps
 
@@ -17,7 +17,6 @@ Written on every merge to main (newest: PR 891, 2026-12-18). The numbers are in 
 - IM-2: Find across every script, filter on the list
 - AS-21: find a loop in a video
 - AS-23: drag and resize the inset box freely
-- SM-3, SM-5: simpler wiki drawing, shared comments code
 - TA-1: template shot sketches
 - PL-2: a first real plugin
 - Helpers, later pass
@@ -26,6 +25,7 @@ A step drops off once a merged PR names its ID.
 
 ## Merged
 
+- 2026-12-18 · [PR 892](https://github.com/kiva-mccr/p2p-script-studio/pull/892): SM-3: wiki pages read by marked, drawn by our own code
 - 2026-12-18 · [PR 891](https://github.com/kiva-mccr/p2p-script-studio/pull/891): KP-71: review.spec's Reopen waits for the comments to stop moving
 - 2026-12-18 · [PR 890](https://github.com/kiva-mccr/p2p-script-studio/pull/890): RL-1: words pasted from a row into a comment are a link to it; hover shows the row, a click goes
 - 2026-12-18 · [PR 889](https://github.com/kiva-mccr/p2p-script-studio/pull/889): PL-3: add a plugin from one zip
@@ -65,7 +65,6 @@ A step drops off once a merged PR names its ID.
 - 2026-12-17 · [PR 852](https://github.com/kiva-mccr/p2p-script-studio/pull/852): A test holds the contrast floor: words 4.5:1, icons and marks 3:1 (IM-5)
 - 2026-12-17 · [PR 851](https://github.com/kiva-mccr/p2p-script-studio/pull/851): A window keeps the keyboard: the page behind is inert, focus goes in and comes back (IM-4)
 - 2026-12-17 · [PR 850](https://github.com/kiva-mccr/p2p-script-studio/pull/850): Open comments come along on Split Off; a closing join folds the rest under Open (HI-11, \#780)
-- 2026-12-17 · [PR 844](https://github.com/kiva-mccr/p2p-script-studio/pull/844): Video Left out keeps silent rows; timeline arrows fixed (KP-38, KP-40)
 
 ## The app's size
 

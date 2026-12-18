@@ -208,3 +208,4 @@ date,commit,pr,files,lines,functions,tokens_k,sensors,title
 2026-12-18,85100c5,889,488,44534,8199,1056,103,"PL-3: add a plugin from one zip"
 2026-12-18,bbd5057,890,489,44606,8212,1059,103,"RL-1: words pasted from a row into a comment are a link to it; hover shows the row, a click goes"
 2026-12-18,0207bc3,891,489,44606,8212,1059,103,"KP-71: review.spec's Reopen waits for the comments to stop moving"
+2026-12-18,153a123,892,490,44620,8229,1060,103,"SM-3: wiki pages read by marked, drawn by our own code"
