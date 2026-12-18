@@ -34,7 +34,7 @@ const CEILINGS: Record<string, number> = {
   'src/screens/HistoryTree.svelte': 405, // the ring is you (2026-12-17): only the ring is carried off the base
   'src/screens/Header.svelte': 480, // AP-80: ⋯'s Archive script / Unarchive and the Archived pill
   'src/screens/Assets.svelte': 450,
-  'src/screens/Timeline.svelte': 432, // GS-1: a splat's small picture (lib/splatsmall). Before: swapping a clip between the row and on top: the one place that knows the blocks, the picks and the preview's boxes
+  'src/screens/Timeline.svelte': 444, // BD-2: the Storyboard layout (its board, zoom and View off the bar; the board is TimelineBoard). Before, 432 for GS-1: a splat's small picture (lib/splatsmall). Before: swapping a clip between the row and on top: the one place that knows the blocks, the picks and the preview's boxes
   'src/screens/ReviewComments.svelte': 450,
 };
 

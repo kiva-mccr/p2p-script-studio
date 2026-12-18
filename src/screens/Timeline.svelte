@@ -2,7 +2,7 @@
   import { tourStep } from '../lib/tour';
   // This part's own cards in the guided tour (TR-1, lib/tour.md); Write's is two since KP-80 (one was three times the rest).
   tourStep('write', 70, { target: 'timeline', title: 'The storyboard timeline', text: 'The video in rough: every row\'s pictures in order, timed by its take. It folds away at the bottom of the screen: click its bar, or scroll past the bottom, to open it. Click a block to pick its pictures or cut on a word; a video longer than its row runs on under the next.', unfold: true });
-  tourStep('write', 75, { target: 'timeline', title: 'Watching it play', text: 'While the script plays, a small preview shows beside the tracks; ⤢ makes it big, to move and resize. View sets the playback speed and puts the words over the preview. Full and Big preview fill the window; the ` key steps through them and Esc comes back.', unfold: true });
+  tourStep('write', 75, { target: 'timeline', title: 'Watching it play', text: 'While the script plays, a small preview shows beside the tracks; ⤢ makes it big, to move and resize. View sets the playback speed and puts the words over the preview. Full, Big preview and Storyboard fill the window; the ` key steps through them and Esc comes back.', unfold: true });
   tourStep('review', 60, { target: 'review-timeline', title: 'The timeline, to look at', text: 'The same timeline as Write, read only. Comment on a block and it lands on its row, "on the timeline".', unfold: true });
   tourStep('helpers', 80, { helper: 'wheel-zoom', sign: '.wheel-words', unfold: true, demo: 'wheel', title: 'The wheel zooms the timeline', text: 'Turn the wheel on the timeline to zoom. Hold Shift to scroll along it.' });
 </script>
@@ -50,6 +50,8 @@
   import { TracksScroll } from '../lib/timelinescroll.svelte';
   import TimelineView from './TimelineView.svelte';
   import TimelineLayout from './TimelineLayout.svelte';
+  import TimelineBoard from './TimelineBoard.svelte';
+  import type { Board } from './Export.svelte';
   import { ShownAs } from '../lib/shownas.svelte';
   import { near } from '../lib/near';
   import { pinDown } from '../lib/pindown';
@@ -68,10 +70,11 @@
   // onStill sets the script's length for every silent row (SB-30, `silent rows` in its front matter).
   // root and here: the shared folder and this script's folder, for Reuse a file on the inset track (Write only).
   let { script, dir, root, here = '', voice, player, canPlay, selected = $bindable(), readOnly = false, onTimeline = () => {}, onFiles = () => {},
-    onRemoveAfter = () => {}, onShow, onComment, onShape = () => {}, onCaption = () => {}, onLayers = () => {}, onPlace = () => {}, onStill = () => {}, onPlayFrom, onNotice, onUndo }: {
+    onRemoveAfter = () => {}, onShow, onComment, onShape = () => {}, onCaption = () => {}, onLayers = () => {}, onPlace = () => {}, onStill = () => {}, onPlayFrom, onNotice, onUndo, onPrintBoard }: {
     script: Script; dir: FileSystemDirectoryHandle; root?: FileSystemDirectoryHandle; here?: string; voice: VoiceOver; player: Player; canPlay: boolean; selected: string; readOnly?: boolean;
     onTimeline?: (id: string, line: string) => void; onFiles?: (id: string, files: string[], line?: string) => void; onRemoveAfter?: (id: string) => void;
     onShow?: (id: string) => void; onComment?: (row: string) => void; onShape?: (shape: Shape) => void; onLayers?: (keys: string[]) => void; onPlace?: (lines: [string, string][], keys: string[]) => void; onCaption?: (caption: Caption) => void; onStill?: (seconds: number) => void; onPlayFrom: (id: string) => void; onNotice: (message: string) => void; onUndo?: (offer: Offer) => void;
+    onPrintBoard?: (board: Board) => void;
   } = $props();
   opens('panel: Timeline');
 
@@ -334,7 +337,7 @@
 </script>
 
 <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
-<section class="timeline" class:folded={hidden} class:full={shownAs.filling} class:big={shownAs.is === 'big'} onkeydown={space} aria-label="Timeline" data-videos-kept={kept.inMemory.length} data-tour={readOnly ? 'review-timeline' : 'timeline'} bind:this={section} use:near={() => (shown = true)} use:room use:pinDown use:fullWidth={!readOnly}>
+<section class="timeline" class:folded={hidden} class:full={shownAs.filling} class:big={shownAs.is === 'big'} class:board={shownAs.is === 'board'} onkeydown={space} aria-label="Timeline" data-videos-kept={kept.inMemory.length} data-tour={readOnly ? 'review-timeline' : 'timeline'} bind:this={section} use:near={() => (shown = true)} use:room use:pinDown use:fullWidth={!readOnly}>
   {#if head.now && previewOn && !shownAs.filling && (big || (hidden && (player.started || head.scrub)))}{@render preview(false)}{/if}
   <div class="top">
     <!-- The whole bar folds and unfolds the drawer; folded, a thin strip of the blocks (and the playhead) shows. -->
@@ -357,13 +360,15 @@
       <button class="show" onclick={() => showPreview(true)}><Icon of={IcImage} size={14} />Show preview</button>
     {/if}
     {#if !hidden && total}
+      {#if shownAs.is !== 'board'}
       {#if helpers.on('wheel-zoom')}<span class="wheel-words help">Wheel zooms · Shift+wheel scrolls</span>{/if}
       <span class="zoom" role="group" aria-label="Zoom">
         <button aria-label="Zoom out" title="Zoom out" disabled={zoom <= 1} onclick={() => zoomBy(1 / 2)}><Icon of={IcMinus} /></button>
         <button aria-label="Zoom in" title="Zoom in" disabled={zoom >= ZOOM_MAX} onclick={() => zoomBy(2)}><Icon of={IcPlus} /></button>
       </span>
+      {/if}
       <TimelineLayout value={shownAs.is} onPick={shownAs.set} />
-      <TimelineView {canPlay} {caption} {onCaption} shape={readOnly ? undefined : upright ? 'upright' : 'wide'} {onShape} {onNotice} />
+      {#if shownAs.is !== 'board'}<TimelineView {canPlay} {caption} {onCaption} shape={readOnly ? undefined : upright ? 'upright' : 'wide'} {onShape} {onNotice} />{/if}
     {/if}
     <!-- Said to a screen reader from here: inside the bar's button a status isn't read out. Only there while loading,
          as before: the page's other status (Saved) is looked for alone. -->
@@ -378,9 +383,13 @@
       <p class="empty help">The timeline fills in as rows get dialogue or a take.</p>
     {:else}
       <TimelineTracks {onUndo} {insets} {laid} {byId} {numbers} {span} {widen} {zoom} {zoomBy} {fit} small={{ ...small, ...splats.small }} {waves} {dir} {root} {here} {voice} {player} {canPlay} {upright} {head} {scroll}
-        docked={dockedPreview} bind:lift bind:selected bind:pacing bind:pointed bind:pickedLine bind:insetPicked bind:place bind:lit {layers} {onLayers} {readOnly} {onTimeline} {onFiles} {onRemoveAfter} {onShow} {onComment} {onStill} {onPlayFrom} {onNotice} {swapsFor} onSwap={swapClip} layout={shownAs.is} />
+        docked={dockedPreview} bind:lift bind:selected bind:pacing bind:pointed bind:pickedLine bind:insetPicked bind:place bind:lit {layers} {onLayers} {readOnly} {onTimeline} {onFiles} {onRemoveAfter} {onShow} {onComment} {onStill} {onPlayFrom} {onNotice} {swapsFor} onSwap={swapClip} layout={shownAs.is === 'board' ? 'full' : shownAs.is} />
     {/if}
   </div>
+  {#if shownAs.is === 'board' && total}
+    <!-- BD-2: a double click on a frame goes there: back to the drawer (which shows the playhead's row), its row picked. -->
+    <TimelineBoard {script} {dir} {laid} {lengths} {player} {canPlay} time={head.headTime} onGo={(id) => (shownAs.set('drawer'), id && !readOnly && (selected = id))} onPrint={onPrintBoard} />
+  {/if}
   {/if}
 </section>
 
@@ -407,6 +416,9 @@
   .body.steady { height: calc(50vh - 68px + var(--lift, 0px)); } /* at most half the screen, with the bar */
   /* TL-1: filling the window (--z-full); !important beats use:fullWidth's and use:pinDown's inline margins. */
   .timeline.full { position: fixed; inset: 0; z-index: var(--z-full); display: flex; flex-direction: column; margin: 0 !important; border: 0; border-radius: 0; box-shadow: none; } .timeline.full .body { flex: 1; height: auto; max-height: none; min-height: 0; overscroll-behavior: contain; }
+  /* BD-2: the storyboard takes the window; the tracks stay laid out under it, unseen, so every layout keeps one timeline. */
+  .timeline.board .body { position: absolute; inset: 0; visibility: hidden; pointer-events: none; }
+  .timeline.board { padding-bottom: 16px; }
   .foldbar { flex: 1 1 320px; display: flex; align-items: center; gap: 12px; min-width: 0; min-height: 44px; padding: 0; border: 0; background: none; font: inherit; color: inherit; text-align: left; cursor: pointer; }
   /* Open, its controls (Speed, Wide / Upright, Text, zoom) need the room for Fold to stay on the line at 1280 px (SB-23). */
   .foldbar :global(.chev) { color: var(--accent); transform: rotate(180deg); }

@@ -3504,6 +3504,12 @@ mutation testing (Stryker: too slow for every pull request), ESLint for import r
   (Time and row, File and length, Words, On screen), remembered; frame size S/M/L; only from Export / Share, as a
   print or PDF; a collage cut where one place switches greys the rest, tags the switched place New and says the switch
   in words. Done: Export > Storyboard (lib/storyboard.ts, screens/Storyboard.svelte), read from the video's own plan.
+- [x] **BD-2** The storyboard as a full page from the timeline (the user, 2026-12-16: "I would be open to a timeline
+  button later"). Kiva's picks (2026-12-18, mock-up https://claude.ai/artifact/7hEfv6aX7sdz2h6e2cUJDn): a fourth
+  choice in the layout switch (Drawer · Full · Big preview · Storyboard), not a button of its own; a click on a frame
+  selects it and moves the playhead there, a double click goes to it (back to the drawer, its row picked in Write).
+  Done: screens/TimelineBoard.svelte; the frame under the playhead outlined; the ticks, S/M/L and Print… shared with
+  Export / Share's (lib/storyhow.svelte.ts); the ` key steps through all four, Esc comes back.
 - [x] **EX-31** Printed exports without file names, with video stills (Kiva, 2026-12-17, mock-up
   https://claude.ai/artifact/XD2TxB16aJMoE5td2k87gF): a File names tick, off at first, on Print / PDF and the
   storyboard (whose "File and length" became File names and Length); the three-column sheet prints a video's first

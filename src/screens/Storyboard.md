@@ -4,8 +4,9 @@ The storyboard (BD-1, mock-up https://claude.ai/artifact/NUsHEVtRh9bqeNUT1Vd5T5)
 in reading order, `per` to a line (S/M/L = 5/4/3), the details ticked (`show`) under each. Printed landscape like
 Print (EX-1); `onScreen` is the export screen's preview.
 
-- **Used by:** `screens/ExportStoryboard.svelte` (the preview) and `screens/Editor.svelte` (to print).
-  **Tests:** `tests/e2e/storyboard.spec.ts`.
+- **Used by:** `screens/ExportStoryboard.svelte` (the preview), `screens/TimelineBoard.svelte` (the timeline's
+  Storyboard layout, BD-2) and `screens/Editor.svelte` (to print). **Tests:** `tests/e2e/storyboard.spec.ts`,
+  `tests/e2e/timelineboard.spec.ts`.
 - **Tour:** none.
 
 ## Rules and pitfalls
@@ -26,3 +27,8 @@ Print (EX-1); `onScreen` is the export screen's preview.
 - Lines and frames have `break-inside: avoid`, so a frame is never cut across two pages.
 - Closed while its pictures are still being made (one at a time): a picture made after closing is freed at once and
   onReady isn't called (KP-65, as Print's KP-69: the `gone` check comes after each wait, not only before it).
+- BD-2: `now` outlines the frame under the playhead (the playhead's colour, a Playhead tag); with `onPick` a button
+  covers each frame: a click picks it, a double click goes there (`onGo`), and Enter or Space (a click with no count,
+  `detail` 0) goes there too, so the keyboard needs no double press.
+- A picture's alt and the name shown in place of a missing picture are file names: `data-hide` (Cover found them shown
+  once the timeline's board showed the example without its files, 2026-12-18).

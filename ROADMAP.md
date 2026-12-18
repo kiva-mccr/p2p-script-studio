@@ -726,9 +726,6 @@ KP-47 to KP-51 in Known problems.
   (issue #778, after finding why they were written).
 - [ ] **TA-1** Template shot sketches (SVG) that come with the app, for quick previs (issue #246). The user,
   2026-12-16: "Not now", save the idea.
-- [?] **BD-2** A Storyboard button in the timeline's header (the user, 2026-12-16: "I would be open to a timeline
-  button later, save that idea"): opens the storyboard as a clickable full page; a click on a frame moves the playhead
-  and scrolls Write to that row. Not planned; BD-1 opens only from Export / Share.
 - [ ] **DR-2** Drawing on footage as review markup on a frame or clip (the user, 2026-12-16).
 - [ ] **DR-3** Drawings on footage added to the video as keyframed animation (the user, 2026-12-16).
 

@@ -2,7 +2,8 @@
 
 How the timeline is shown (TL-1, Kiva's picks 2026-12-17, clickable mock-up
 https://claude.ai/artifact/LaafX1oyu6isKRwTodusBd): `is` is the drawer, `full` (the whole window, a bigger preview
-beside the tracks) or `big` (the whole window, a big preview above them). A class made in `Timeline.svelte`, given
+beside the tracks), `big` (the whole window, a big preview above them) or `board` (BD-2, Kiva's pick 2026-12-18: the
+storyboard filling the window, screens/TimelineBoard.md). A class made in `Timeline.svelte`, given
 its values as getters (screens.md: a job is a class in its own file).
 
 - **Used by:** `screens/Timeline.svelte` (the switch is `screens/TimelineLayout.svelte`). **Tests:**
@@ -17,7 +18,7 @@ its values as getters (screens.md: a job is a class in its own file).
   `after`), a frame later, once the drawer is back at the foot of the page.
 - Not remembered: a script opens in the drawer.
 - Keys (lib/keys.md): ` (`Backquote`, read by its place, under Esc; Premiere's "fill the screen" key) steps Drawer →
-  Full → Big preview, never while typing in a box or with Ctrl, ⌘ or Alt. Esc is a layer only while filling, so a menu
+  Full → Big preview → Storyboard, never while typing in a box or with Ctrl, ⌘ or Alt. Esc is a layer only while filling, so a menu
   or window opened since (a newer layer) hears it first. Both are heard only while the Timeline's section is on
   screen (`within`), so Write kept alive behind Review doesn't hear them.
 - Filling the window, not the browser's full screen (Kiva's pick): Esc stays the app's, and Chrome's "Press Esc to

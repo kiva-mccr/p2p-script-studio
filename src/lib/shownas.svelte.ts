@@ -1,11 +1,12 @@
 // How the timeline is shown (TL-1, Kiva's picks 2026-12-17): the drawer, the whole window with the preview beside the
-// tracks (`full`), or the whole window with a big preview above them (`big`). See shownas.svelte.md.
+// tracks (`full`), or the whole window with a big preview above them (`big`); BD-2 (Kiva's pick 2026-12-18): or the
+// storyboard filling the window (`board`). See shownas.svelte.md.
 import { keys } from './keys';
 import type { TimeBlock } from './timeline';
 
-// The three ways the timeline is shown, in the switch's order (screens/TimelineLayout.svelte) and the ` key's.
-export type Layout = 'drawer' | 'full' | 'big';
-export const LAYOUTS: [Layout, string][] = [['drawer', 'Drawer'], ['full', 'Full'], ['big', 'Big preview']];
+// The four ways the timeline is shown, in the switch's order (screens/TimelineLayout.svelte) and the ` key's.
+export type Layout = 'drawer' | 'full' | 'big' | 'board';
+export const LAYOUTS: [Layout, string][] = [['drawer', 'Drawer'], ['full', 'Full'], ['big', 'Big preview'], ['board', 'Storyboard']];
 const nextLayout = (now: Layout): Layout => LAYOUTS[(LAYOUTS.findIndex(([l]) => l === now) + 1) % LAYOUTS.length][0];
 
 // What it reads of the Timeline, as getters: the section (keys are heard only while it is on screen), whether there is
@@ -30,7 +31,7 @@ export class ShownAs {
     const now = this.#at.now, id = now?.kind === 'row' ? now.id : now?.after;
     if (id) requestAnimationFrame(() => this.#at.onShow?.(id));
   };
-  /** The keys, from the Timeline's `$effect`s: ` steps through the three when not typing; Esc, only while filling (a
+  /** The keys, from the Timeline's `$effect`s: ` steps through the four when not typing; Esc, only while filling (a
    *  menu's or window's newer layer hears it first), goes back to the drawer. */
   stepKey = () => keys.on({
     Backquote: (e) => !typing(e.target) && !e.ctrlKey && !e.metaKey && !e.altKey && !!this.#at.total && (this.set(nextLayout(this.is)), e.preventDefault(), true),

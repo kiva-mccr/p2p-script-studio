@@ -16,9 +16,11 @@
   // line; a line that carries on starts with the one picture line's wrap mark, no arrows between frames). Under each
   // frame the details ticked (`show`). `per`: frames to a line (S/M/L = 5/4/3). Printed like Print (EX-1): only while
   // printing, a direct child of #app; `onScreen` is the export screen's preview, never printed.
-  let { frames, dir, title, version, show, per, onScreen = false, onReady = () => {} }: {
+  // BD-2 (the timeline's Storyboard layout): `now` is the frame under the playhead, outlined; with `onPick` each frame
+  // is a button: a click picks it (the playhead goes there), a double click or Enter goes to it (`onGo`).
+  let { frames, dir, title, version, show, per, onScreen = false, onReady = () => {}, now = 0, onPick, onGo }: {
     frames: StoryFrame[]; dir: FileSystemDirectoryHandle; title: string; version: string; show: Show; per: number;
-    onScreen?: boolean; onReady?: () => void;
+    onScreen?: boolean; onReady?: () => void; now?: number; onPick?: (f: StoryFrame) => void; onGo?: (f: StoryFrame) => void;
   } = $props();
   let drawn = $state(false);
   opens(untrack(() => onScreen) ? 'export: Storyboard preview' : 'window: Storyboard', () => drawn);
@@ -59,7 +61,8 @@
 
 {#snippet picture(pic: Pic, alt: string)}
   {@const url = stills[key(pic)]}
-  {#if url}<img src={url} {alt} />{:else}<span class="none">{alt}</span>{/if}
+  <!-- A file's name (the picture's alt, or the name in its place) is the script's: Cover hides it. -->
+  {#if url}<img src={url} {alt} data-hide />{:else}<span class="none" data-hide>{alt}</span>{/if}
 {/snippet}
 
 <div class="board" class:print-view={!onScreen} style:--per={per} data-testid="storyboard">
@@ -75,7 +78,13 @@
         </span>
       {:else}<span class="wrap" aria-hidden="true"></span>{/if}
       {#each line as f (f.n)}
-        <figure class="frame" aria-label="Frame {f.n}">
+        <figure class="frame" class:now={f.n === now} aria-label="Frame {f.n}">
+          {#if onPick}
+            <!-- Over the whole frame, so a click anywhere on it picks it; from the keyboard (no click count) it goes there. -->
+            <button class="pick" aria-label="Frame {f.n} at {frameTime(f.start)}: double-click to go there" aria-current={f.n === now ? 'true' : undefined}
+              onclick={(e) => (e.detail === 0 ? onGo?.(f) : onPick(f))} ondblclick={() => onGo?.(f)}></button>
+          {/if}
+          {#if f.n === now}<span class="here">Playhead</span>{/if}
           {#if show.time}
             <div class="when"><span class="n">{f.n}</span> <b>{frameTime(f.start)}</b> <span class="where">{#if frameWord(f)}Row {f.row} · on “<span data-hide>{frameWord(f)}</span>”{:else}{frameWhere(f)}{/if}</span></div>
           {/if}
@@ -134,6 +143,13 @@
   .wrap { flex: 0 0 16px; display: flex; align-items: center; justify-content: center; align-self: center; color: var(--faint); }
   .frame { flex: 0 0 calc((100% - 26px - (var(--per) - 1) * 10px) / var(--per)); box-sizing: border-box; min-width: 0; margin: 0;
     display: flex; flex-direction: column; gap: 4px; padding: 6px; border: 1px solid var(--line); border-radius: var(--radius-l); break-inside: avoid; }
+  /* BD-2: the frame under the playhead (the playhead's own colour) and the button over each frame. */
+  .frame { position: relative; }
+  .frame.now { outline: 3px solid var(--flag-mark); outline-offset: 2px; }
+  .here { position: absolute; right: 8px; top: -10px; z-index: 1; padding: 0 6px; border-radius: var(--radius-s); background: var(--flag-mark); color: var(--white); font-size: 0.75em; font-weight: 600; }
+  .pick { position: absolute; inset: 0; z-index: 2; padding: 0; border: 0; border-radius: inherit; background: none; cursor: pointer; }
+  .pick:hover { background: color-mix(in srgb, var(--accent) 8%, transparent); }
+  .pick:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   .when { display: flex; align-items: center; gap: 6px; font-size: 0.85em; font-variant-numeric: tabular-nums; min-width: 0; }
   .n { display: inline-flex; align-items: center; justify-content: center; min-width: 18px; height: 18px; padding: 0 4px; box-sizing: border-box;
     border-radius: var(--pill); background: var(--ink); color: var(--white); font-size: 0.85em; font-weight: 600; }

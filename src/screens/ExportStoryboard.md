@@ -9,7 +9,7 @@ Editor, which prints them as Print does.
 
 ## Rules and pitfalls
 
-- The choices are kept as `export-storyboard` (lib/exportkept.svelte.md); Kiva's defaults: the first three ticked,
+- The choices are kept as `export-storyboard` through lib/storyhow.svelte.ts, one set with the timeline's Storyboard layout (BD-2); Kiva's defaults: the first three ticked,
   On screen not, M.
 - The only way in is Export / Share (Kiva's pick); a button on the timeline is a later idea (BD-2).
 - Frames come from the session's layout (`session.laid`, `session.length`), so the takes are read first.
