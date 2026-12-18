@@ -5,6 +5,8 @@ step is ticked in ROADMAP.md (search by its ID), not listed here. Rewritten shor
 history is in git (`git log -- .claude/status.md`).
 
 ## Now
+- Timeline bar back to the drawer is done (Kiva's ask 2026-12-18 22:56Z): in Full, Big preview and Storyboard, a
+  click on the bar or its blue arrow goes back to the drawer (it did nothing there).
 - KP-86 is done (Kiva's pick A and Go 2026-12-18 22:34Z): the wiki window from the list is one full height, so a page
   opening no longer makes it jump; the title shows its real name from the first frame.
 - BD-2 is done (Kiva's picks and Go 2026-12-18 18:06Z): Storyboard is the timeline's fourth layout (Drawer · Full ·
