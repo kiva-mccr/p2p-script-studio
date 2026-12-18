@@ -4,7 +4,7 @@
   import { setFolderName } from './lib/problems';
   import { onMount } from 'svelte';
   import { setLucideProps } from '@lucide/svelte/context';
-  import { opensComment, opensReview, opensRow, parseRoute, routeHash } from './lib/route';
+  import { opensComment, opensFind, opensReview, opensRow, parseRoute, routeHash, type Seek } from './lib/route';
   import { hasAccess, loadFolder, loadName, saveFolder, saveName } from './lib/remember';
   import List from './screens/List.svelte';
   import Setup from './screens/Setup.svelte';
@@ -43,10 +43,11 @@
   let review = $state(false); // a shared link: the script opens on Review (RV-10)
   let comment = $state(''); // a reply picked on the script list: the script opens at that comment (CM-5)
   let row = $state<{ id: string; branch: string } | null>(null); // a link to one row (IM-3); a fresh object, so the same link again goes too
+  let found = $state<Seek | null>(null); // a row found by the list's search (IM-2): Write, Find holding the words
   let branchAt = $state(0); // counts each change of branch (HI-4c): the script opens again in the one picked
   // A link's row and comment are used once: opened again in another branch, the script doesn't go to them again, unless
   // it is the row link itself that asks for its branch (`keep`).
-  const rebranch = (keep = false) => (keep || ((row = null), (comment = '')), branchAt++);
+  const rebranch = (keep = false) => (keep || ((row = null), (comment = ''), (found = null)), branchAt++);
   let downloading = $state(false); // the Download sealed page (SE-10), from the ? menu on the website
   const DOWNLOAD = '#download-sealed';
   let forUpdate = $state(false); // reached from the sealed app's Update… (SE-13): the download is named with its version
@@ -63,8 +64,9 @@
     review = opensReview(location.hash);
     comment = opensComment(location.hash);
     row = opensRow(location.hash);
+    found = opensFind(location.hash);
     // The mark is dropped from the address once read, so a reload after moving to Write stays there.
-    if (review || comment) history.replaceState(null, '', location.pathname + location.search + routeHash(route));
+    if (review || comment || found) history.replaceState(null, '', location.pathname + location.search + routeHash(route));
   }
   onHash();
 
@@ -334,7 +336,7 @@
       <List folder={example.folder} name={example.name} onChangeFolder={leaveExample} />
     {:else}
       {#key route.join('/') + branchAt}
-        {#await import('./screens/Editor.svelte')}<Loading text="Opening the script…" big />{:then { default: Editor }}<Editor folder={example.folder} path={route} name={example.name} {review} {row} tour={tourAgain} onBranch={rebranch} />{:catch}{@render unfetched()}{/await}
+        {#await import('./screens/Editor.svelte')}<Loading text="Opening the script…" big />{:then { default: Editor }}<Editor folder={example.folder} path={route} name={example.name} {review} {row} searched={found} tour={tourAgain} onBranch={rebranch} />{:catch}{@render unfetched()}{/await}
       {/key}
     {/if}
   {/key}
@@ -353,7 +355,7 @@
     <List {folder} {name} onChangeFolder={() => (screen = 'setup')} />
   {:else}
     {#key route.join('/') + branchAt}
-      {#await import('./screens/Editor.svelte')}<Loading text="Opening the script…" big />{:then { default: Editor }}<Editor {folder} path={route} {name} {review} {comment} {row} onBranch={rebranch} />{:catch}{@render unfetched()}{/await}
+      {#await import('./screens/Editor.svelte')}<Loading text="Opening the script…" big />{:then { default: Editor }}<Editor {folder} path={route} {name} {review} {comment} {row} searched={found} onBranch={rebranch} />{:catch}{@render unfetched()}{/await}
     {/key}
   {/if}
 {/if}

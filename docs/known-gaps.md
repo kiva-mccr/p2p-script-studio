@@ -548,3 +548,5 @@ drive (SMB) rather than OneDrive: where a line says "real OneDrive", read "the r
   whole into memory), speed on a real graphics card, Edge on Windows, or .sog, .splat and .ksplat files (only .ply was
   tried; Spark reads them all). Many real captures are upside down in their own file; the window has no way to turn
   one over yet (asked of the user 2026-12-18).
+- Search every script (IM-2) on the real network drive with a full folder: the first word typed reads every script.md
+  (four at a time); only made-up folders of three scripts were tried. How long that first look takes there is unknown.

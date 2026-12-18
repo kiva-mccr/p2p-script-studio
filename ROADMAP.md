@@ -640,9 +640,6 @@ were left out.
   19, every switch, speed edits, preview on and off, 1850 px). Lead: that bar is glide's (lib/glide.ts) on `.body`,
   redrawn only when the box or its direct children resize, so a deeper width change can leave it stale. The user
   chose to watch, not fix. If it comes back, note what was done just before. Small once seen.
-- [ ] **IM-2** Find across every script, and a filter box on the list: type a word on the list to see which scripts
-  and rows say it, or narrow the list by name. RV-12 left "every script at once" out; the list's per-script cache
-  (lib/scriptlist.svelte.ts) could feed it. Medium. Mock-up first.
 - [ ] **LM-4** (side idea from SM-3, 2026-12-18) Tables in the wiki page you edit: since SM-3 an old version and a
   source's notes draw `|` tables, but the live box (CodeMirror, LM-1) still shows them as written. CodeMirror's
   Markdown already reads tables (GFM); drawing them as a grid while the caret is elsewhere is the work. Medium.

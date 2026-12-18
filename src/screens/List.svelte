@@ -32,6 +32,10 @@
   import { length, ScriptList, type Entry } from '../lib/scriptlist.svelte';
   import { readAhead, resting } from '../lib/readahead';
   import { routeHash } from '../lib/route';
+  import type { Found } from '../lib/searchall.svelte';
+  import FoundRows from './FoundRows.svelte';
+  import ListFind from './ListFind.svelte';
+  import Marked from './Marked.svelte';
   import ListReplies from './ListReplies.svelte';
   import { Replies } from '../lib/replies.svelte';
   import { ago } from '../lib/when';
@@ -81,6 +85,14 @@
   const replies = new Replies(folder.name);
   const waitingReplies = $derived(repliesAt === 'off' ? [] : replies.waiting(kept));
   let shown = $derived(shelf ? archivedList : view === '1' ? (scripts ?? []).filter(forMe) : kept);
+
+  // Search across every script (IM-2): the box narrows this table to the scripts whose name or rows say the words,
+  // with the rows under each (ListFind.svelte). Not in Published or Replies, which aren't this table.
+  let query = $state('');
+  let found = $state<Map<Entry, Found> | null>(null);
+  let said = $state('');
+  let looking = $state(false);
+  const listed = $derived(found ? shown.filter((s) => found!.has(s)) : shown);
 
 
   // Published videos (YT-1): each published script's video.md, read once the list shows and again with each look.
@@ -248,13 +260,22 @@
       {#if repliesAt === 'tab'}<button type="button" aria-pressed={!shelf && view === 'replies'} onclick={() => show('replies')}>Replies{#if waitingReplies.length}<span class="badge">{waitingReplies.length}</span>{/if}</button>{/if}
       <button type="button" aria-pressed={!shelf && view === 'published'} onclick={() => show('published')}>Published{#if out.length}{' '}<span class="count">{out.length}</span>{/if}</button>
     </div>
+    {#if view !== 'published' && view !== 'replies'}
+      <ListFind root={folder} scripts={shown} bind:query bind:found bind:said bind:looking />
+    {/if}
     {#if archivedList.length}
       {@const many = `Archived scripts · ${archivedList.length}`}
       <button type="button" class="round archived-shelf" aria-pressed={shelf} aria-label={many} title={many} onclick={() => (shelf = !shelf)}><Icon of={IcArchive} size={16} /></button>
     {/if}
     </div>
+    {#if found && (listed.length || looking)}<p class="searched" role="status">{said}</p>{/if}
     {#if shelf}<p class="shelf-head">Archived scripts. Open one and Unarchive it, in ⋯, to change it.</p>{/if}
-    {#if !shelf && view === '1' && shown.length === 0}
+    {#if found && !listed.length && !looking}
+      <div class="empty nothing">
+        <h1>No script says “<span data-hide>{query.trim()}</span>”</h1>
+        <p>Names, Dialogue, On screen and Images &amp; files were searched. <button type="button" class="link" onclick={() => (query = '')}>Clear the search</button></p>
+      </div>
+    {:else if !shelf && view === '1' && shown.length === 0}
       <div class="empty nothing">
         <h1>Nothing waiting for you</h1>
         <p>No scripts to review, no unanswered replies and nothing to find. <button type="button" class="link" onclick={() => show('')}>Show all {kept.length}</button></p>
@@ -287,15 +308,16 @@
     <div {@attach glide} class="scroll">
       <div class="table" aria-busy={list.busy}>
         <div class="head"><span>Script</span><span>Status</span><span>Length</span><span>Last edited</span></div>
-        {#each shown as script (script.path.join('/'))}
+        {#each listed as script (script.path.join('/'))}
           {@const long = lengthOf(script)}
           {@const me = script.counts?.mine}
           {@const at = videoOf(script)}
           {@const link = webLink(at?.video.link ?? '')}
+          {@const hits = found?.get(script)?.hits ?? []}
           <!-- A published row (YT-1) is taller: the thumbnail, and the video's title and date under the script's name. -->
-          <div class="line" class:out={isOut(script)}>
+          <div class="line" class:out={isOut(script)} class:found={hits.length}>
           <a class="row" href={routeHash(script.path)} data-name={script.path[0]} use:watch onclick={() => open(script)} {@attach resting(() => readAhead(folder, script.path))}>
-            <span class="title-cell">{#if isOut(script)}<span class="thumb">{#if at?.video.thumbnail}<Thumbnail dir={at.dir} path={at.video.thumbnail} small />{/if}</span>{/if}<span class="names"><span class="title" data-hide>{script.title}</span>{#if at && (at.video.title || at.video.published)}<span class="video">{#if at.video.title}<span class="video-title" data-hide>{at.video.title}</span>{/if}{#if publishedOn(at.video.published)}<span class="video-date">{at.video.title ? ' · ' : ''}{publishedOn(at.video.published)}</span>{/if}</span>{/if}</span>{#if script.counts?.flagged}<span class="flagged"><FlagIcon size={12} />{script.counts.flagged} flagged</span>{/if}{#if script.counts?.missing}<span class="missing">{script.counts.missing} missing</span>{/if}{#if me?.review}<span class="mine"><Icon of={IcEye} size={12} />Your review</span>{/if}{#if me?.branch}<span class="mine"><Icon of={IcEye} size={12} />Your review{' · '}<span data-hide>{me.branch.name}</span></span>{/if}{#if me?.replies}<span class="mine"><Icon of={IcMessageCircle} size={12} />{me.replies === 1 ? '1 reply' : `${me.replies} replies`}</span>{/if}{#if me?.back}<span class="mine"><Icon of={IcUndo2} size={12} />Sent back to you</span>{/if}{#if me?.finds}<span class="mine"><Icon of={IcSearch} size={12} />{me.finds} to find</span>{/if}</span>
+            <span class="title-cell">{#if isOut(script)}<span class="thumb">{#if at?.video.thumbnail}<Thumbnail dir={at.dir} path={at.video.thumbnail} small />{/if}</span>{/if}<span class="names"><span class="title" data-hide>{#if found?.get(script)}<Marked pieces={found.get(script)!.name} />{:else}{script.title}{/if}</span>{#if at && (at.video.title || at.video.published)}<span class="video">{#if at.video.title}<span class="video-title" data-hide>{at.video.title}</span>{/if}{#if publishedOn(at.video.published)}<span class="video-date">{at.video.title ? ' · ' : ''}{publishedOn(at.video.published)}</span>{/if}</span>{/if}</span>{#if hits.length}<span class="mine">{hits.length === 1 ? '1 row' : `${hits.length} rows`}</span>{/if}{#if script.counts?.flagged}<span class="flagged"><FlagIcon size={12} />{script.counts.flagged} flagged</span>{/if}{#if script.counts?.missing}<span class="missing">{script.counts.missing} missing</span>{/if}{#if me?.review}<span class="mine"><Icon of={IcEye} size={12} />Your review</span>{/if}{#if me?.branch}<span class="mine"><Icon of={IcEye} size={12} />Your review{' · '}<span data-hide>{me.branch.name}</span></span>{/if}{#if me?.replies}<span class="mine"><Icon of={IcMessageCircle} size={12} />{me.replies === 1 ? '1 reply' : `${me.replies} replies`}</span>{/if}{#if me?.back}<span class="mine"><Icon of={IcUndo2} size={12} />Sent back to you</span>{/if}{#if me?.finds}<span class="mine"><Icon of={IcSearch} size={12} />{me.finds} to find</span>{/if}</span>
             {#if script.template}
               <span class="status"><span class="dot template" aria-hidden="true"></span>Template</span>
             {:else if isOut(script)}
@@ -310,6 +332,7 @@
           </a>
           {#if link}<WatchVideo {link} />{/if}
           </div>
+          {#if hits.length}<FoundRows path={script.path} {hits} />{/if}
         {/each}
       </div>
     </div>
@@ -352,6 +375,8 @@
   .row:hover .title { color: var(--accent); }
   .title-cell { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; min-width: 0; padding: 8px 0; }
   .mine { flex: none; display: inline-flex; align-items: center; gap: 5px; padding: 2px 8px; border-radius: var(--pill); background: var(--accent-tint); color: var(--accent-dark); font-size: var(--text-s); font-weight: 500; }
+  .searched { margin: -8px 0 12px; text-align: right; font-size: var(--text-m); color: var(--muted); }
+  .line.found .row { border-bottom-color: transparent; }
   .bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
   .archived-shelf { color: var(--muted); }
   .archived-shelf[aria-pressed='true'] { border-color: var(--accent); color: var(--accent); }

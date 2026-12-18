@@ -26,6 +26,7 @@
   import { SpokenMark } from '../lib/spoken';
   import type { Marks } from '../lib/visit';
   import type { Words } from '../lib/started';
+  import type { Seek } from '../lib/route';
   import type { Flag, Thread } from '../lib/comments';
   import type { Player } from '../lib/play.svelte';
   import { Folds } from '../lib/folds.svelte';
@@ -63,12 +64,13 @@
   // talk: the open comments and suggestions (RV-13): a bubble on their rows, their quotes marked; talking is the one
   // read in the Comments tab; onTalk opens the tab at one (from a bubble), or at the next of those whose quote was
   // clicked, all of them lit (RV-29).
-  // finding: the find and replace bar is open (AP-32; Ctrl+F, or ⋯ in the top bar).
+  // finding: the find and replace bar is open (AP-32; Ctrl+F, or ⋯ in the top bar). seek: words to find, from the script
+  // list's search (IM-2), started at a row.
   // visit: rows others changed since this person last looked (RV-15), marked; the rows stay editable as ever.
   // came: a file just added to a row from a comment (RV-12), named under its chip.
   // started: each row's words when the script was opened (AP-38), shown under a cell you changed; Put it back.
-  let { script = $bindable(), finding = $bindable(), shown = true, room = null, dir, root, folderName, voice, player, canPlay, name, flagged, talk, talking, visit, came = null, started, onChange, onDeleted, onUndo, onStep, onAct, onNotice, onPlayFrom, onFlag, onTalk }: {
-    script: Script; finding: boolean; shown?: boolean; room?: number | null; dir: FileSystemDirectoryHandle; root: FileSystemDirectoryHandle; folderName: string; voice: VoiceOver; player: Player; canPlay: boolean; name: string;
+  let { script = $bindable(), finding = $bindable(), seek = null, shown = true, room = null, dir, root, folderName, voice, player, canPlay, name, flagged, talk, talking, visit, came = null, started, onChange, onDeleted, onUndo, onStep, onAct, onNotice, onPlayFrom, onFlag, onTalk }: {
+    script: Script; finding: boolean; seek?: Seek | null; shown?: boolean; room?: number | null; dir: FileSystemDirectoryHandle; root: FileSystemDirectoryHandle; folderName: string; voice: VoiceOver; player: Player; canPlay: boolean; name: string;
     flagged: Map<string, Flag>; onFlag: (row: string, note: string | null) => Promise<boolean>;
     talk: Thread[]; talking: string; onTalk: (id: string | string[]) => void; visit: Marks | null; started: ReadonlyMap<string, Words>;
     came?: { row: string; line: string; from: string } | null;
@@ -610,7 +612,7 @@
 
 {#if finding}
   <div class="find-wrap" bind:offsetHeight={findHeight}>
-    <Find bind:this={finder} {script} {table} bind:titles onUnfold={unfold} {onChange} {onDeleted} findOnly={lock.on} onClose={() => (finding = false)} />
+    <Find bind:this={finder} {script} {table} {seek} bind:titles onUnfold={unfold} {onChange} {onDeleted} findOnly={lock.on} onClose={() => (finding = false)} />
   </div>
 {/if}
 {#if script.intro}<p class="note" data-hide>{script.intro}</p>{/if}

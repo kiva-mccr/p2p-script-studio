@@ -5,6 +5,9 @@ step is ticked in ROADMAP.md (search by its ID), not listed here. Rewritten shor
 history is in git (`git log -- .claude/status.md`).
 
 ## Now
+- IM-2 is done (Kiva's picks and Go 2026-12-18 15:33Z): a search box on the script list finds words in every
+  script's name and rows, one typo forgiven; rows under each script, a click opens Write there with Find holding the
+  words (lib/searchall.svelte.ts, screens/ListFind.svelte).
 - KP-85 is done (Kiva's Go 2026-12-18 15:28Z): sizing a box on the preview from its middle dot is smooth (unrounded
   while dragging, rounded on letting go with the middle kept still); moving and corners are smoother too.
 - KP-77 to KP-83 (Kiva's ranking and Go 2026-12-18 14:47Z, picks: welcome answered by opening the example, top bar

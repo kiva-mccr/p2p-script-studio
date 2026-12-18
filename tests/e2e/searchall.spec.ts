@@ -1,0 +1,81 @@
+import { expect, test } from './base';
+import { readFileSync } from 'node:fs';
+import { setUp } from './folder';
+
+// IM-2: the script list's search box finds words in every script; a found row opens Write there, Find holding them.
+const water = `---
+title: The Water Cycle
+status: in review
+---
+
+# Up
+
+## 1 <!-- id: aa111 -->
+Dialogue:
+The sun warms the sea, and water rises as vapour. This is evaporation.
+
+On screen:
+Heat shimmer over the ocean.
+
+# Down
+
+## 2 <!-- id: bb222 -->
+Dialogue:
+Rain falls on the hills.
+
+On screen:
+Rain over a valley.
+
+## 3 <!-- id: cc333 -->
+Dialogue:
+Rivers carry the water back to the sea, ready for evaporation again.
+
+On screen:
+Drone shot of a river.
+`;
+const files = {
+  'Water/script.md': water,
+  'Episode 03/script.md': readFileSync('docs/example/Episode 03 - How Photosynthesis Works/script.md', 'utf8'),
+  'Trailer/script.md': '---\ntitle: Trailer · Season 1\n---\n',
+};
+
+test('a word typed on the list shows the scripts and rows that say it; a row opens Write there, the word found', async ({ page }) => {
+  await setUp(page, '', files);
+  await expect(page.locator('a.row')).toHaveCount(3);
+  const box = page.getByRole('searchbox', { name: 'Search every script' });
+  await box.fill('evaportion'); // one letter left out: still found
+  await expect(page.locator('a.row')).toHaveCount(1);
+  await expect(page.getByRole('status').filter({ hasText: 'script' })).toHaveText('1 script · 2 rows');
+  const hits = page.locator('a.hit');
+  await expect(hits).toHaveText([/^Row 1 · Up · Dialogue.*This is evaporation\.$/, /^Row 3 · Down · Dialogue.*for evaporation again\.$/]);
+  await expect(hits.nth(1).locator('mark')).toHaveText('evaporation');
+
+  await hits.nth(1).click();
+  await expect(page.getByRole('button', { name: 'Write', exact: true })).toHaveAttribute('aria-current', 'page');
+  const find = page.getByRole('search', { name: 'Find and replace' });
+  await expect(find.getByRole('textbox', { name: 'Find' })).toHaveValue('evaporation');
+  await expect(find.getByRole('status')).toHaveText('2 of 2'); // on row 3's match, not the first in the script
+  await expect(page.getByLabel('Dialogue, row 3')).toBeInViewport();
+  await expect(page).not.toHaveURL(/find=/); // the mark is dropped once read, as ?review is
+});
+
+test('the box narrows by name too, and says plainly when nothing is found', async ({ page }) => {
+  await setUp(page, '', files);
+  const box = page.getByRole('searchbox', { name: 'Search every script' });
+  await box.fill('trailer');
+  await expect(page.locator('a.row')).toHaveCount(1);
+  await expect(page.locator('a.row mark')).toHaveText('Trailer');
+  await expect(page.locator('a.hit')).toHaveCount(0);
+
+  await box.fill('chloroplast sunlit');
+  await expect(page.getByRole('heading', { name: 'No script says “chloroplast sunlit”' })).toBeVisible();
+  await page.getByRole('button', { name: 'Clear the search' }).click();
+  await expect(page.locator('a.row')).toHaveCount(3);
+
+  await box.fill('leaf');
+  await expect(page.locator('a.row')).toHaveCount(1);
+  await expect(page.locator('a.hit')).toHaveCount(2); // rows 1 and 3; row 1's file names say it too, still one row
+  await box.press('Escape');
+  await expect(box).toHaveValue('');
+  await expect(page.locator('a.row')).toHaveCount(3);
+});

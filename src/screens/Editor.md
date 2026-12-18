@@ -180,3 +180,5 @@ bottom (`Toasts.svelte`).
 - The lock (`locked`, `archived`, `held`) comes from the line's own status (`file.script`), never from the older save
   the History ring is on: read from `script` it let Restore overwrite a published or archived script (KP-68).
   `deleteVersion` checks `held` itself, since History's Delete shows while an older save is looked at.
+- `searched` (IM-2): a row found by the script list's search. The script opens in script.md (the list searched it),
+  on Write, with Find open holding the words (`seek`, handed to Write's Find); used once, like a row link.
