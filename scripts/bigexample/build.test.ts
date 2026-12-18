@@ -1,5 +1,5 @@
 // The big example's folder (BX-1): the episode's text, wiki and plan from scripts/bigexample/episode/, and everything
-// the app keeps in .studio/ (people, a History of 14 versions with two branches and a join, comments of every kind,
+// the app keeps in .studio/ (people, a History of about 30 saves over a fortnight with two branches and a join, comments of every kind,
 // flags, back notes, visits, a wiki version), written through the app's own functions so it stays in the real format.
 // The footage (media.ts), documents (made.py) and takes (takes.py) are made first, into the same folder. Run by hand:
 //   BIG_EXAMPLE=<folder> npx vitest run -c scripts/bigexample/vitest.config.ts
@@ -17,7 +17,7 @@ import { creditData, savePerson, type Credit } from '../../src/lib/people';
 import { writePlan } from '../../src/lib/planning';
 import { branchFolder, closeBranch, splitOff } from '../../src/lib/branches';
 import { saveVersion } from '../../src/lib/wiki';
-import { fillScripts, SCRIPT as SMALL } from '../../src/lib/example';
+import { edited, fillScripts, savesBefore, SCRIPT as SMALL } from '../../src/lib/example';
 import { writeFile } from '../../src/lib/files';
 import { diskFolder } from './diskfolder';
 import { parseScript, readFileRef, rows, type Script } from '../../src/lib/script';
@@ -40,11 +40,6 @@ const PEOPLE = [
 const SPEAKS_AS: Record<string, string> = { Ana: 'Ana', 'Rhea Vance': 'Rhea', 'Owen Tate': 'Owen' };
 const at = (when: string) => new Date(when);
 const draft = (text: string) => text.replace('status: in review', 'status: draft');
-// The script's text with only its first n rows (the History's early versions).
-const firstRows = (text: string, n: number) => {
-  const cut = text.split(/^(?=## )/m);
-  return cut.slice(0, n + 1).join('').trimEnd().replace(/\n# [^\n]*$/, '') + '\n';
-};
 const swap = (text: string, from: string, to: string) => {
   if (!text.includes(from)) throw new Error(`The big example's script no longer has "${from}"`);
   return text.replace(from, to);
@@ -72,18 +67,40 @@ it('makes the big example', async () => {
     people.push(await savePerson(folder, { ...person, linkedin: '' }, 'Kiva', new Date(Date.parse('2026-11-24T14:00:00Z') + i * 1000)));
   }
   const raw = readFileSync(join(HERE, 'episode', 'script.md'), 'utf8');
-  const sent = raw.replace(/^(authors: .*\n)/m, `$1credits: ${JSON.stringify(people.map((p) => creditData(SPEAKS_AS[p.name] ? { ...p, as: SPEAKS_AS[p.name] } : p)))}\n`);
+  const credited = raw.replace(/^(authors: .*\n)/m, `$1credits: ${JSON.stringify(people.map((p) => creditData(SPEAKS_AS[p.name] ? { ...p, as: SPEAKS_AS[p.name] } : p)))}\n`);
   await writePlan(dir, readFileSync(join(HERE, 'episode', 'plan.md'), 'utf8'));
   await saveVersion(folder, 'Glossary', readFileSync(join(top, 'wiki', 'Glossary.md'), 'utf8').replace(/- \*\*Collection[^\n]*\n/, ''), 'Ana', at('2026-11-26T10:00:00Z'));
 
-  // The History: Kiva's first rows, Sam finishing it, a send, a send back, two branches (one joined back and closed),
-  // and a second send. The texts differ where people changed them, so every step shows a change.
-  const early = swap(sent, 'more than a thousand cubic kilometres', 'about a thousand cubic kilometres');
-  const v1 = await addVersion(dir, { parents: [], who: 'Kiva', kind: 'edit', text: draft(firstRows(early, 6)) }, at('2026-11-25T09:00:00Z'));
-  const v2 = await addVersion(dir, { parents: [v1.id], who: 'Kiva', kind: 'edit', text: draft(firstRows(early, 12)) }, at('2026-11-26T09:30:00Z'));
-  const v3 = await addVersion(dir, { parents: [v2.id], who: 'Sam', kind: 'edit', text: draft(early) }, at('2026-11-27T11:00:00Z'));
-  const v4 = await addVersion(dir, { parents: [v3.id], who: 'Sam', kind: 'edit', text: draft(sent) }, at('2026-11-28T15:00:00Z'));
-  const send1 = await addVersion(dir, { parents: [v4.id], who: 'Sam', kind: 'review', text: sent, note: 'Sent for review',
+  // The History (BX-15b, Kiva 2026-12-18: "how they would during a real script building process. Like a lot of these
+  // dots don't actually differ"): a real fortnight. Kiva writes the first half over two days and Sam the rest; Sam
+  // sends it (r1), Ana sends it back, two branches each do real work (Maya's simpler words, Sam's shorter cut), and the
+  // working line slows row 9, fixes row 12, joins Maya's row 4 and closes her branch, rewords row 23 and sends r2.
+  // Every save changes rows; saves on the rows the dot before changed fold into it, as real ones do.
+  // `sent` (r1) still has the older words in rows 12 and 23, which Sam changes after the send back.
+  const sent = edited(credited, [['more water than a whole country uses in a year', 'more water than some countries use in a year'],
+    ['So the next time it rains', 'Next time it rains']]);
+  const before = savesBefore(draft(sent), [
+    { when: '2026-11-28T15:00:00Z', undo: [['more than a thousand cubic kilometres', 'about a thousand cubic kilometres']] },
+    // A tick: only how the video looks (row 9's storm sped up, which Ana finds too fast).
+    { when: '2026-11-28T11:20:00Z', undo: [['harvey-swirl.webm (edit: to 0:10.85, 2×)', 'harvey-swirl.webm (edit: to 0:10.85)']] },
+    { when: '2026-11-27T16:40:00Z', cut: '# Wrap-up' },
+    { when: '2026-11-27T15:10:00Z', cut: '# Collection' },
+    { when: '2026-11-27T11:00:00Z', cut: '# Ask an expert' },
+    { when: '2026-11-26T16:00:00Z', undo: [['a journey older than the dinosaurs', 'a journey millions of years long']] },
+    { when: '2026-11-26T10:15:00Z', cut: '## 13 <!-- id: wc13n -->' },
+    { when: '2026-11-26T09:30:00Z', cut: '# Precipitation' },
+    { when: '2026-11-25T16:30:00Z', undo: [['so it turns back into tiny droplets, and the droplets crowd together into clouds.', 'so it turns back into clouds.']] },
+    { when: '2026-11-25T16:20:00Z', cut: '# Condensation' },
+    { when: '2026-11-25T11:00:00Z', cut: '## 5 <!-- id: wc5ee -->' },
+    { when: '2026-11-25T10:38:00Z', undo: [['It starts with the sun. Sunlight warms', 'Sunlight warms']] },
+    { when: '2026-11-25T10:30:00Z', cut: '## 3 <!-- id: wc3cc -->' },
+    { when: '2026-11-25T09:00:00Z' },
+  ], 'big example');
+  let last: Version | null = null;
+  for (const save of before) {
+    last = await addVersion(dir, { parents: last ? [last.id] : [], who: save.when < '2026-11-27' ? 'Kiva' : 'Sam', kind: 'edit', text: save.text }, at(save.when));
+  }
+  const send1 = await addVersion(dir, { parents: [last!.id], who: 'Sam', kind: 'review', text: sent, note: 'Sent for review',
     message: 'First full cut with the NASA footage. Is row 9 too fast at 2×?', official: true, series: 'r' }, at('2026-11-29T10:00:00Z'));
   const fast = await addNote(dir, { kind: 'comment', who: 'Ana', row: 'wc9ii', field: 'on_screen', quote: 'swirling',
     text: 'At 2× this is hard to follow.' }, at('2026-11-29T13:00:00Z'));
@@ -92,37 +109,56 @@ it('makes the big example', async () => {
   const leos = await writeBackNote(dir, { id: newId(), by: 'Leo', who: 'Leo', made: '2026-11-30T08:00:00.000Z',
     text: 'Rows 11 and 22 are a lot to take in at once, but **students liked them**.' }, at('2026-11-30T08:00:00Z'));
   const back = await addVersion(dir, { parents: [send1.id], who: 'Ana', kind: 'review', text: draft(sent), note: 'Sent back to writer',
-    message: 'Row 9 is too fast, and please check the figure in row 5.', notes: [{ id: leos.id, by: leos.by, made: leos.made, text: leos.text }] },
+    message: 'Row 9 is too fast, and please check the figures in rows 5 and 12.', notes: [{ id: leos.id, by: leos.by, made: leos.made, text: leos.text }] },
   at('2026-11-30T09:00:00Z'));
 
-  // Two branches from the send back: Maya's simpler words for younger viewers, and Sam's shorter cut.
+  // Two branches from the send back: Maya's simpler words for younger viewers (row 4, then rows 2 and 6), and Sam's
+  // shorter cut (row 13 out, then row 21).
   const kids = await splitOff(dir, "Kids' version", 'Maya', back, at('2026-12-01T10:00:00Z'));
-  const kidsText = swap(draft(sent), 'turns into an invisible gas called water vapour', 'floats up as water vapour, which you can\'t see');
+  const kidsWords: [string, string][] = [['turns into an invisible gas called water vapour', 'floats up as water vapour, which you can\'t see']];
   const kidsDir = (await branchFolder(dir, kids.id))!;
+  let kidsEdit = await splitVersion(dir, kids.id);
+  let kidsText = draft(sent);
+  for (const [when, words] of [['2026-12-02T11:00:00Z', kidsWords], ['2026-12-02T14:30:00Z', [['and it never really runs out', 'and it never runs out'],
+    ["It's as if the rain were falling upwards", "It's like rain falling upwards"]]]] as [string, [string, string][]][]) {
+    kidsText = edited(kidsText, words);
+    kidsEdit = await addVersion(dir, { parents: [kidsEdit.id], who: 'Maya', kind: 'edit', text: kidsText, branch: kids.id }, at(when));
+  }
   await writeFile(kidsDir, 'script.md', kidsText);
-  const kidsEdit = await addVersion(dir, { parents: [(await splitVersion(dir, kids.id)).id], who: 'Maya', kind: 'edit', text: kidsText, branch: kids.id },
-    at('2026-12-02T11:00:00Z'));
   const short = await splitOff(dir, 'Shorter cut', 'Sam', back, at('2026-12-02T15:00:00Z'));
-  const shortText = draft(sent).replace(/## \d+ <!-- id: wc13n -->[^]*?(?=## \d+ <!-- id: wc14p)/, '').replace(/## \d+ <!-- id: wc17s -->[^]*?(?=# Wrap-up)/, '');
+  const noRow13 = draft(sent).replace(/## \d+ <!-- id: wc13n -->[^]*?(?=## \d+ <!-- id: wc14p)/, '');
+  const shortText = noRow13.replace(/## \d+ <!-- id: wc17s -->[^]*?(?=# Wrap-up)/, '');
+  let shortEdit = await splitVersion(dir, short.id);
+  for (const [when, text] of [['2026-12-03T09:00:00Z', noRow13], ['2026-12-03T09:25:00Z', shortText]]) {
+    shortEdit = await addVersion(dir, { parents: [shortEdit.id], who: 'Sam', kind: 'edit', text, branch: short.id }, at(when));
+  }
   await writeFile((await branchFolder(dir, short.id))!, 'script.md', shortText);
-  await addVersion(dir, { parents: [(await splitVersion(dir, short.id)).id], who: 'Sam', kind: 'edit', text: shortText, branch: short.id },
-    at('2026-12-03T09:00:00Z'));
 
-  // Back on the working line: row 9 slowed, then Maya's row 4 joined in and her branch closed.
+  // Back on the working line: row 9 slowed (a tick), row 12's figure fixed, Maya's row 4 joined in (only that row) and
+  // her branch closed, row 23 reworded, then the second send.
   const slowed = swap(draft(sent), 'harvey-swirl.webm (edit: to 0:10.85, 2×)', 'harvey-swirl.webm (edit: to 0:10.85, 1.5×)');
   const v9 = await addVersion(dir, { parents: [back.id], who: 'Sam', kind: 'edit', text: slowed }, at('2026-12-04T10:00:00Z'));
   await addNote(dir, { kind: 'reply', who: 'Sam', about: fast.id, text: 'Slowed to 1.5×.' }, at('2026-12-04T10:05:00Z'));
   await addNote(dir, { kind: 'resolve', who: 'Sam', about: fast.id }, at('2026-12-04T10:06:00Z'));
-  const joinedText = swap(slowed, 'turns into an invisible gas called water vapour', 'floats up as water vapour, which you can\'t see');
-  const joined = await addVersion(dir, { parents: [v9.id, kidsEdit.id], who: 'Sam', kind: 'merge', note: 'Joined lines', text: joinedText },
+  const checked = swap(slowed, 'more water than some countries use in a year', 'more water than a whole country uses in a year');
+  const v10 = await addVersion(dir, { parents: [v9.id], who: 'Sam', kind: 'edit', text: checked }, at('2026-12-04T15:00:00Z'));
+  const joinedText = edited(checked, kidsWords);
+  const joined = await addVersion(dir, { parents: [v10.id, kidsEdit.id], who: 'Sam', kind: 'merge', note: 'Joined lines', text: joinedText },
     at('2026-12-05T10:00:00Z'));
   await closeBranch(dir, kids, true, at('2026-12-05T10:00:01Z'));
   // Row 4's take was read before the join, so it shows as Outdated, like row 17's.
-  const final = joinedText.replace('status: draft', 'status: in review');
-  const v11 = await addVersion(dir, { parents: [joined.id], who: 'Sam', kind: 'edit', text: draft(final) }, at('2026-12-06T16:00:00Z'));
-  await addVersion(dir, { parents: [v11.id], who: 'Sam', kind: 'review', text: final, note: 'Sent for review',
+  const reworded = swap(joinedText, 'Next time it rains', 'So the next time it rains');
+  const v12 = await addVersion(dir, { parents: [joined.id], who: 'Sam', kind: 'edit', text: reworded }, at('2026-12-06T16:00:00Z'));
+  const final = reworded.replace('status: draft', 'status: in review');
+  await addVersion(dir, { parents: [v12.id], who: 'Sam', kind: 'review', text: final, note: 'Sent for review',
     message: 'Row 9 slowed, the kids\' wording joined into row 4. The well shot is still to film.', official: true, series: 'r' },
   at('2026-12-07T09:00:00Z'));
+  // Every save changes something: no dot in History repeats the one before.
+  const saved = await listVersions(dir);
+  for (const v of saved) {
+    const from = saved.find((p) => p.id === v.parents[0]);
+    if (from && v.kind !== 'split' && from.text === v.text) throw new Error(`${v.who}'s save of ${v.when} changes nothing`);
+  }
 
   // This round's comments: one of each kind, on several rows.
   await addNote(dir, { kind: 'suggestion', who: 'Ana', row: 'wc5ee', field: 'dialogue', quote: 'more than a thousand', replace: 'about 1,400',

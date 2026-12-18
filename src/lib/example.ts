@@ -123,7 +123,7 @@ const SAMS: { when: string; edits: [string, string][] }[] = [
 ];
 
 // Edits `text` by each [from, to]; throws when one no longer finds its text.
-function edited(text: string, edits: [string, string][], what = 'script'): string {
+export function edited(text: string, edits: [string, string][], what = 'script'): string {
   for (const [from, to] of edits) {
     if (!text.includes(from)) throw new Error(`The example's ${what} no longer has "${from.trim()}"`);
     text = text.replace(from, to);
@@ -145,7 +145,7 @@ export function samsSaves(text: string): { when: string; text: string }[] {
 // building process"), newest save first: each takes out what that save put in (`undo`, or `cut` all from a heading on),
 // so every save before is the text as sent less what wasn't written yet. Each dot in History changes rows of its own;
 // a save on the rows the dot before changed folds into it ("2 saves"), as real ones do.
-const KIVAS: { when: string; undo?: [string, string][]; cut?: string }[] = [
+const KIVAS: Save[] = [
   // The Monday after: the park shot to film and row 5's source, then the send.
   { when: '2026-11-09T14:20:00Z', undo: [['- Park b-roll of a deep breath (to film: Jordan, Leo)\n', ''], [' [@how-leaves-make-food]', '']] },
   // Saturday: the clip for row 1 and the micrograph for row 3, after a better word in row 2.
@@ -162,18 +162,25 @@ const KIVAS: { when: string; undo?: [string, string][]; cut?: string }[] = [
 ];
 
 // Kiva's saves, oldest first: when each was made and its text, from `last`, the text of the newest.
-export function kivasSaves(last: string): { when: string; text: string }[] {
-  const saves: { when: string; text: string }[] = [];
+export const kivasSaves = (last: string) => savesBefore(last, KIVAS, 'first draft');
+
+// A save that put something in (BX-15): `undo` takes it out again, or `cut` takes out everything from a heading on.
+export type Save = { when: string; undo?: [string, string][]; cut?: string };
+
+// The saves that led to `last`, oldest first, from `saves`, newest first: each one's text is the one after it with
+// what that one put in taken out. Also used by the big example's History (scripts/bigexample/build.test.ts).
+export function savesBefore(last: string, saves: Save[], what = 'script'): { when: string; text: string }[] {
+  const out: { when: string; text: string }[] = [];
   let text = last;
-  for (const save of KIVAS) {
-    saves.unshift({ when: save.when, text });
-    if (save.undo) text = edited(text, save.undo, 'first draft');
+  for (const save of saves) {
+    out.unshift({ when: save.when, text });
+    if (save.undo) text = edited(text, save.undo, what);
     if (save.cut) {
-      if (!text.includes(save.cut)) throw new Error(`The example's first draft no longer has "${save.cut}"`);
+      if (!text.includes(save.cut)) throw new Error(`The example's ${what} no longer has "${save.cut}"`);
       text = text.slice(0, text.indexOf(save.cut)).trimEnd() + '\n';
     }
   }
-  return saves;
+  return out;
 }
 
 // The script, its files, takes and plan, the folder's people with their contacts and the script's credits, a History
