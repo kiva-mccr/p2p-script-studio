@@ -50,8 +50,9 @@ test('an end clicked, then a word, is stitched there; a double-click lets go, Ct
   await expect(t.getByRole('button', { name: 'Stitch to the word seven', exact: true })).toHaveCount(0);
   await expect(end(page, 'end')).toHaveClass(/sewn/);
   // The panel says it, and its timing is the stitch's.
-  await expect(t.getByRole('group', { name: 'Stitches' }).getByRole('button', { name: '“seven”' })).toBeVisible();
-  await expect(t.getByRole('group', { name: 'Timing' }).getByRole('button', { name: 'Length' })).toBeDisabled();
+  const ends = t.getByRole('group', { name: 'Its end' });
+  await expect(ends.getByRole('button', { name: 'On “seven”' })).toBeVisible();
+  await expect(ends.getByRole('button', { name: 'Exactly…' })).toHaveAttribute('aria-pressed', 'false');
   await end(page, 'end').dblclick();
   await script(page).toMatch(/place on top left small: assets\/face\.svg from 1 s\n/);
   await page.keyboard.press('Control+z');
@@ -90,15 +91,15 @@ test('the panel picks a start, Esc stops picking, Let go frees it (SW-1b)', asyn
   await setUp(page, '#/Stitch', files);
   const t = timeline(page);
   await open(page); // it opens with the clip picked: its panel shows
-  const stitches = t.getByRole('group', { name: 'Stitches' });
-  await stitches.getByRole('button', { name: 'its own time' }).click();
+  const stitches = t.getByRole('group', { name: 'Its start' });
+  await stitches.getByRole('button', { name: 'Stitch to…' }).click();
   await expect(t.getByRole('button', { name: 'Stitch to the word three', exact: true })).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(t.getByRole('button', { name: 'Stitch to the word three', exact: true })).toHaveCount(0);
-  await stitches.getByRole('button', { name: 'its own time' }).click();
+  await stitches.getByRole('button', { name: 'Stitch to…' }).click();
   await t.getByRole('button', { name: 'Stitch to the word three', exact: true }).click();
   await script(page).toContain('assets/face.svg from 1 s for 2 s from "three"');
-  await expect(t.getByLabel('Delay in seconds')).toBeDisabled();
+  await expect(t.getByLabel('Delay in seconds')).toHaveCount(0);
   await stitches.getByRole('button', { name: 'Let go' }).click();
   await script(page).toMatch(/place on top left small: assets\/face\.svg from [\d.]+ s for 2 s\n/);
 });
@@ -109,13 +110,13 @@ test('a start stitched halfway through a silent row, then given a gap typed in t
   await setUp(page, '#/Stitch', { ...files, 'Stitch/script.md': silent });
   const t = timeline(page);
   await open(page);
-  const stitches = t.getByRole('group', { name: 'Stitches' });
-  await stitches.getByRole('button', { name: 'its own time' }).click();
+  const stitches = t.getByRole('group', { name: 'Its start' });
+  await stitches.getByRole('button', { name: 'Stitch to…' }).click();
   await expect(t.getByRole('button', { name: 'Stitch to: Halfway through row 1' })).toHaveCount(0); // row 1 has words
   await t.getByRole('button', { name: 'Stitch to: Halfway through row 2' }).click();
   await script(page).toMatch(/assets\/face\.svg from [\d.]+ s for 2 s from halfway through row r2\n/);
-  await expect(stitches.getByRole('button', { name: 'halfway through row 2' })).toBeVisible();
-  const gap = stitches.getByLabel('Its start on: gap in seconds');
+  await expect(stitches.getByRole('button', { name: 'On halfway through row 2' })).toBeVisible();
+  const gap = stitches.getByLabel('Its start: gap in seconds');
   await gap.fill('0.5');
   await gap.press('Enter');
   await script(page).toContain('from 0.5 s before halfway through row r2');

@@ -8,7 +8,7 @@ starts, the words said in a row from its block's `said`); `roomy` keeps the word
 or its fit switched.
 
 - **Used by:** `screens/TimelineTracks.svelte` (spots, writes), `screens/InsetStack.svelte` (`roomy`),
-  `screens/ClipStitches.svelte` (`anchorText`). **Tests:** `tests/unit/stitchspots.test.ts`, `tests/e2e/stitch.spec.ts`.
+  `screens/ClipTiming.svelte` (`anchorText`). **Tests:** `tests/unit/stitchspots.test.ts`, `tests/e2e/stitch.spec.ts`.
 
 ## Rules and pitfalls
 
