@@ -294,6 +294,9 @@
   .shown :global(h4) { font-size: var(--text-l); }
   .shown :global(p) { margin: 0 0 10px; }
   .shown :global(ul), .shown :global(ol) { margin: 0 0 10px; padding-left: 22px; }
+  .shown :global(li > ul), .shown :global(li > ol) { margin: 0; }
+  .shown :global(table) { margin: 0 0 10px; border-collapse: collapse; }
+  .shown :global(th), .shown :global(td) { padding: 4px 8px; border: 1px solid var(--line); vertical-align: top; }
   .shown :global(li.tick) { list-style: none; margin-left: -20px; }
   .shown :global(blockquote) { margin: 0 0 10px; padding: 6px 12px; border-left: 3px solid var(--line-strong); color: var(--ink-2); }
   .shown :global(pre) { margin: 0 0 10px; padding: 10px; background: var(--surface-sunken); border-radius: var(--radius-m); overflow-x: auto; font-size: var(--text-s); }

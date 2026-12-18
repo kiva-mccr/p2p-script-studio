@@ -7,7 +7,7 @@ import { DEFAULT_SETTINGS, keyFor, markFor, readSource, writeSource, type CiteKi
 import { subdir } from './dirs';
 import { writeFile } from './files';
 import { inTurn } from './inturn';
-import { titleOf } from './wikitext';
+import { titleOf } from './wikilines';
 import { usable } from './usable';
 
 const WIKI = 'wiki';

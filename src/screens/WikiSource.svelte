@@ -103,6 +103,9 @@
   img { max-width: 100%; max-height: 240px; object-fit: contain; border-radius: var(--radius-m); border: 1px solid var(--line); }
   .shown :global(p) { margin: 0 0 10px; }
   .shown :global(a) { color: var(--accent); }
+  .shown :global(li > ul), .shown :global(li > ol) { margin: 0; }
+  .shown :global(table) { margin: 0 0 10px; border-collapse: collapse; }
+  .shown :global(th), .shown :global(td) { padding: 4px 8px; border: 1px solid var(--line); vertical-align: top; }
   footer { margin-top: 8px; padding-top: 10px; border-top: 1px solid var(--line); font-size: var(--text-m); color: var(--muted); }
   footer p { margin: 0; }
   footer a { color: var(--accent); }

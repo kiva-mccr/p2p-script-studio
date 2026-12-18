@@ -14,7 +14,7 @@ citations.json are `lib/sources.svelte.ts` (AP-8).
   write-once files (`wiki/.versions/<page path>/<when> <who>.md`), only when someone presses "Save as a major
   version" (the user: no History for every save). Bring back keeps the page as it was first, so nothing is lost.
 - A page's path is its file's names (`wiki/style-guide.md` is "style-guide", a page in a folder "Guides/recording"),
-  and its title is its first `# heading` (`titleOf` in lib/wikitext.ts), else the file's name. A title may have any
+  and its title is its first `# heading` (`titleOf` in lib/wikilines.ts), else the file's name. A title may have any
   character (AP-73): a new page's file is `newPageName`, a slug like a source's key, never one already there. Show a
   page through `shownPath` (folders + title), and match a typed link or key against its title as well as its path. `sources/`, `assets/` and anything starting with a dot are not pages.
 - `wikiFile` takes a plain name only (no `/`, `\`, leading dot): `wiki/assets/<name>`, else `wiki/<name>`.

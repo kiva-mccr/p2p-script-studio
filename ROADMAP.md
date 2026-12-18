@@ -627,6 +627,10 @@ were left out.
 - [ ] **IM-2** Find across every script, and a filter box on the list: type a word on the list to see which scripts
   and rows say it, or narrow the list by name. RV-12 left "every script at once" out; the list's per-script cache
   (lib/scriptlist.svelte.ts) could feed it. Medium. Mock-up first.
+- [ ] **LM-4** (side idea from SM-3, 2026-12-18) Tables in the wiki page you edit: since SM-3 an old version and a
+  source's notes draw `|` tables, but the live box (CodeMirror, LM-1) still shows them as written. CodeMirror's
+  Markdown already reads tables (GFM); drawing them as a grid while the caret is elsewhere is the work. Medium.
+  Mock-up first.
 - [ ] **IM-6** Delete a branch on GitHub once its PR merges (a repository setting the user switches on, "Automatically
   delete head branches"): 366 merged branches were left on 2026-12-12, and threads can't delete them. Small, the
   user's click.
@@ -639,11 +643,6 @@ they are: KaTeX beside MathLive (MathLive drawing every equation would load far 
 (nothing does the glide), the row window (CSS `content-visibility` would still make every row, only not draw it),
 and the big files (Editor.svelte 844 lines; splitting saves no lines).
 
-- [ ] **SM-3** Wiki pages drawn by a Markdown library: lib/wikitext.ts `pageChunks` is a hand-made Markdown reader
-  (about 70 lines, its own HTML escape) with no nested lists or tables. `marked` (MIT, updated 2026-12) with raw HTML
-  off and two small extensions (`[[Page]]` links, file embeds). Gains nested lists and tables for free. Medium.
-  About 60 lines less. Risk: medium, strangers' text becomes HTML; untrusted.spec.ts and wikitext.test.ts must
-  pass unchanged. Opus.
 - [ ] **SM-5** Write's Comments tab and Review's comments share about 35 copied lines (jscpd): one shared part.
   Small. About 30 lines less. Risk: low; proved with pixel-exact screenshots before and after. Opus.
   Looked at 2026-12-13 and left: the copied lines are the On hold and Resolved folds, styled differently in each
