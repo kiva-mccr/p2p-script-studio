@@ -42,6 +42,24 @@ test('the switch moves between the drawer, full and big preview; Fold only in th
   await expect(t.getByRole('button', { name: 'Fold', exact: true })).toBeVisible();
 });
 
+// Kiva 2026-12-18: the bar's blue arrow did nothing while filling the window; now it goes back to the drawer.
+for (const name of ['Full', 'Big preview', 'Storyboard']) {
+  test(`in ${name}, the bar's arrow goes back to the drawer`, async ({ page, studio }) => {
+    await studio.openExample();
+    const t = timeline(page);
+    await expect(t.getByRole('button', { name: /^Row 1 · / })).toBeVisible();
+    await layoutButton(page, name).click();
+    await expect.poll(() => fills(page)).toBe(true);
+    await t.locator('.foldbar .chev').click();
+    await expect(layoutButton(page, 'Drawer')).toHaveAttribute('aria-pressed', 'true');
+    await expect.poll(() => fills(page)).toBe(false);
+    // Still open, not folded: the drawer's own click folds it, as before.
+    await expect(t.locator('.foldbar')).toHaveAttribute('aria-expanded', 'true');
+    await t.locator('.foldbar .chev').click();
+    await expect(t.locator('.foldbar')).toHaveAttribute('aria-expanded', 'false');
+  });
+}
+
 test('the ` key steps through the layouts, never while typing; Esc goes back, after a menu on top', async ({ page, studio }) => {
   await studio.openExample();
   const t = timeline(page);

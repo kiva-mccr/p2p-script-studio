@@ -8,6 +8,8 @@ history is in git (`git log -- .claude/status.md`).
 - Collage frames dragged on the preview no longer lag or flicker (Kiva's Go 2026-12-18 22:51Z): the picture's layer
   is kept while a place moves and on the drop (the drag comes to PreviewShot as `moving`, out of its layer key), and a collage on its first layout follows
   the drag too. Kiva's stuck inset border and handles after a drag: not reproduced, details asked.
+- Timeline bar back to the drawer is done (Kiva's ask 2026-12-18 22:56Z): in Full, Big preview and Storyboard, a
+  click on the bar or its blue arrow goes back to the drawer (it did nothing there).
 - KP-86 is done (Kiva's pick A and Go 2026-12-18 22:34Z): the wiki window from the list is one full height, so a page
   opening no longer makes it jump; the title shows its real name from the first frame.
 - BD-2 is done (Kiva's picks and Go 2026-12-18 18:06Z): Storyboard is the timeline's fourth layout (Drawer · Full ·
