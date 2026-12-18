@@ -7,7 +7,7 @@ import { diffArrays } from 'diff';
 import { isPicture, isSplat, isVideo } from './filekinds';
 import { sensed } from './sense';
 import { perRow } from './rowmemo';
-import { editedLength, inSlot, readEdit, type ClipEdit } from './clipedit';
+import { editedLength, inSlot, MIN_LOOP, readEdit, type ClipEdit } from './clipedit';
 import { editOf, plain as unmarked, shown, shownFiles } from './shown';
 import { frontValue, setFrontValue, type Row, type Script } from './script';
 import { placedBoxes, type Box } from './collage';
@@ -656,11 +656,11 @@ export function clipBars(blocks: TimeBlock[], timeline: (id: string) => string, 
 }
 
 // A video in a row that ends before its turn does (Kiva, 2026-12-10): Play and the video export hold its last frame
-// for the rest of the turn. `from` is where it starts, `at` where it ends, `end` where its turn ends (both from the script's start), `early`
-// the seconds between. Never in a collage (one tile for all its pictures), never for a length not known, never under
+// for the rest of the turn, or (AS-21) play it round again if its edit `repeats` (`once`: a round's seconds). `from` is
+// where it starts, `at` where it ends, `end` where its turn ends (both from the script's start), `early` the seconds between. Never in a collage (one tile for all its pictures), never for a length not known, never under
 // an earlier row's clip running on (its own picture doesn't show there).
-export type ClipEnd = { id: string; path: string; from: number; at: number; end: number; early: number };
-export function clipEnds(blocks: TimeBlock[], clip: (path: string, id: string, slot: number) => number | undefined): ClipEnd[] {
+export type ClipEnd = { id: string; path: string; from: number; at: number; end: number; early: number; repeats: boolean; once: number };
+export function clipEnds(blocks: TimeBlock[], clip: (path: string, id: string, slot: number) => number | undefined, repeats: (path: string, id: string) => boolean = () => false): ClipEnd[] {
   const ends: ClipEnd[] = [];
   for (const b of blocks) {
     if (b.kind !== 'row' || b.collage) continue;
@@ -670,7 +670,7 @@ export function clipEnds(blocks: TimeBlock[], clip: (path: string, id: string, s
       if (!length || !Number.isFinite(length)) continue;
       const early = s.seconds - length;
       if (early <= 0.05 || s.start + length <= (b.covered?.seconds ?? 0)) continue;
-      ends.push({ id: b.id, path: s.path, from: b.start + s.start, at: b.start + s.start + length, end: b.start + s.start + s.seconds, early });
+      ends.push({ id: b.id, path: s.path, from: b.start + s.start, at: b.start + s.start + length, end: b.start + s.start + s.seconds, early, repeats: length > MIN_LOOP && repeats(s.path, b.id), once: length });
     }
   }
   return ends;

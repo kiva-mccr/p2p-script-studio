@@ -5,6 +5,12 @@ step is ticked in ROADMAP.md (search by its ID), not listed here. Rewritten shor
 history is in git (`git log -- .claude/status.md`).
 
 ## Now
+- AS-21 is done (Kiva's picks and Go 2026-12-18 15:45Z): Find a loop in a video's Edit window (green marks under the
+  strip, lib/findloop.ts, pixelmatch) and Repeat (`repeats` in the edit; Edit window or the timeline's "ends early"
+  box), repeated in Play, the MP4 and the Resolve / Premiere export. Not seen: Resolve or Premiere opening the
+  repeated clips, a long 4K video's search time on the work PC.
+- BX-15a is done (Kiva's picks and Go 2026-12-18 15:47Z): the small example's History is a real week of saves, each
+  changing rows, with the sends as r1 and r2. BX-15b (the big example, with a new release of its files) is next.
 - BX-15a and BX-15b are done (Kiva's picks and Go 2026-12-18 15:47Z): both examples' History is real work, every
   save changing rows, the sends as r1 and r2, the big example's two branches each doing work; the big example's files
   are a new release.

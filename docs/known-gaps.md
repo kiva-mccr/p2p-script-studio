@@ -556,3 +556,5 @@ drive (SMB) rather than OneDrive: where a line says "real OneDrive", read "the r
   Linux, where Word's fonts aren't installed (a stand-in font draws them). Real Word files from the team (pictures,
   tables, headers, many pages), Edge on Windows with Office's fonts, and the speed of a first preview on the work PC
   are unseen.
+- Repeat (AS-21) in real DaVinci Resolve and Premiere: only the XML (the clip placed again per round) was checked.
+  Find a loop was timed only on made-up test clips: how long a long 4K video takes on the work PC is not known.

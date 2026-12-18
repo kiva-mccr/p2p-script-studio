@@ -1860,6 +1860,14 @@ stay in ROADMAP.md; a step ticked there later moves here in the same way.
   Mock-up https://claude.ai/artifact/5rG8fCFePFDyyfmAPPJmAK, Kiva picked A: a round gear beside ? on the list's bar opens
   the same Settings window, every section included (Citations too: the list knows the team's folder). Only "Use N"
   under Read time needs an open script's takes, so it doesn't show there. ? and the gear share `.round` (app.css).
+  - [x] **AS-21** Find a loop, and Repeat (Kiva, 2026-12-14: "add a find a loop feature"; picks and Go 2026-12-18,
+    mock-up https://claude.ai/artifact/P8vgf3eKoiop4ciR5rKFrz): Find a loop in a video's Edit window reads the file
+    small and marks its three best loops in green under the filmstrip (best on top); a click sets the cut there.
+    Repeat (`repeats` in the edit) plays a short cut round and round till its row ends, in place of holding the last
+    frame: switched in the Edit window ("When the row is longer") or the timeline's "ends early" box. Plain cuts at
+    each join (no blend). Play, the MP4 (picture and sound) and the Resolve / Premiere export (the clip placed again
+    per round) all repeat it. Library: pixelmatch (ISC) counts the pixels that differ (lib/findloop.md).
+
 ### Security (asked by the user, 2026-11-18, issue #267)
 
 - [x] **SE-1** A Content Security Policy (no mock-up: nothing visible). Done 2026-11-18: a `<meta>` policy in the

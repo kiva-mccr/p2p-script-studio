@@ -3,7 +3,7 @@
   import { mediaLength, mediaRate, playable } from '../lib/media';
   import { claimMedia } from '../lib/onesound';
   import { opening, sample, sense } from '../lib/sense';
-  import { croppedSize, cropTransform, editedLength, sourceTime, speedOf, type ClipEdit } from '../lib/clipedit';
+  import { croppedSize, cropTransform, editedLength, looped, MIN_LOOP, sourceTime, speedOf, type ClipEdit } from '../lib/clipedit';
   import { backwards, paint, taken, type Backwards } from '../lib/backwards';
 
   // The one player (CR-8): every video or sound a screen plays from a file goes through here. Three ways to use it:
@@ -82,7 +82,8 @@
     raw = seconds && Number.isFinite(seconds) ? seconds : await mediaLength(v);
     // `start` (AS-12): this far into the cut, when the clip is already running as its player is made (a collage's
     // video over a cut in another place). Short of its end, or playing would take it as run out and start it again.
-    const from = start !== undefined && Number.isFinite(start) ? Math.max(0, Math.min(start, editedLength(edit, raw) - 0.1)) : 0;
+    // One that repeats (AS-21) is taken round its cut instead.
+    const from = start !== undefined && Number.isFinite(start) ? Math.max(0, Math.min(looped(edit, raw, start), editedLength(edit, raw) - 0.1)) : 0;
     if (edit?.reversed) at0 = from;
     v.currentTime = sourceTime(edit, raw, from);
     onMedia(v);
@@ -218,9 +219,10 @@
   // may wait again). Past the cut's end: its last frame, and the end check pauses it.
   let caught = -Infinity;
   function catchUp(v: HTMLVideoElement, whole: number, total: number, e: ClipEdit | null, now: number) {
-    const due = at;
+    const due = at === undefined ? at : looped(e, whole, at); // AS-21: a repeating clip's row clock, taken round its cut
     if (due === undefined || !Number.isFinite(due) || v.paused || v.error || v.seeking || v.readyState < 3 || performance.now() - caught < 1000) return;
-    const off = now - Math.min(due, total);
+    let off = now - Math.min(due, total);
+    if (e?.repeats && off < -total / 2) off += total; // just round again while the row's clock is at the cut's end: ahead, not behind
     if (off >= -DRIFT) return;
     caught = Infinity; // until the seek is over
     v.addEventListener('seeked', () => (caught = performance.now()), { once: true });
@@ -255,6 +257,7 @@
   function run(v: HTMLVideoElement, whole: number, go: boolean, e: ClipEdit | null, r: number) {
     stop();
     const total = editedLength(e, whole);
+    const loops = !!e?.repeats && total > MIN_LOOP; // AS-21: round its cut again at the end, never ended
     const into = () => (e?.reversed ? at0 + ((performance.now() - began) / 1000) * r : (v.currentTime - sourceTime(e, whole, 0)) / speedOf(e, whole));
     if (!go) return v.pause();
     if (e?.reversed) {
@@ -264,16 +267,19 @@
       if (at0 >= total - 0.01) at0 = 0;
       began = performance.now();
       backRate = r;
+      let warmed = -1;
       if (canvas) canvas.dataset.running = '1'; // the picture sensors: its frames should be coming (lib/pictures.ts)
       const tick = () => {
         const t = into();
-        if (t >= total) return ((backRate = 0), (at0 = total), delete canvas?.dataset.running, onEnded());
-        const c = opened?.frame(sourceTime(e, whole, t));
+        if (t >= total && !loops) return ((backRate = 0), (at0 = total), delete canvas?.dataset.running, onEnded());
+        // Repeating (AS-21): the cut's end, where the next round starts, is decoded again a second before it's due.
+        if (loops && t % total > total - 1 && Math.floor(t / total) !== warmed) (warmed = Math.floor(t / total)), opened?.warm(sourceTime(e, whole, 0));
+        const c = opened?.frame(sourceTime(e, whole, looped(e, whole, t)));
         if (c) draw(c);
         // Until its first frame is decoded (a long stretch on a busy computer: the snowplough stood still for its
         // whole row, 2026-12-11), or where it can't be, the element is stepped back instead.
         // While decoding, at most every quarter second (each seek decodes from the key frame, beside the worker).
-        else if ((opened === null || (!drawn && performance.now() - stepped >= STEP)) && !v.seeking) (v.currentTime = sourceTime(e, whole, t)), (stepped = performance.now());
+        else if ((opened === null || (!drawn && performance.now() - stepped >= STEP)) && !v.seeking) (v.currentTime = sourceTime(e, whole, looped(e, whole, t))), (stepped = performance.now());
         frame = requestAnimationFrame(tick);
       };
       frame = requestAnimationFrame(tick);
@@ -291,8 +297,8 @@
       const tick = () => {
         const due = at !== undefined && Number.isFinite(at) ? at : 0;
         const t = Math.max(from + ((performance.now() - t0) / 1000) * r, due);
-        if (t >= total) return ((v.currentTime = sourceTime(e, whole, total)), onEnded());
-        const want = sourceTime(e, whole, t);
+        if (t >= total && !loops) return ((v.currentTime = sourceTime(e, whole, total)), onEnded());
+        const want = sourceTime(e, whole, looped(e, whole, t));
         if (!v.seeking && Math.abs(want - asked) >= SEEK_STEP) v.currentTime = asked = want;
         frame = requestAnimationFrame(tick);
       };
@@ -302,7 +308,11 @@
     v.playbackRate = mediaRate(speedOf(e, whole) * r);
     void untrack(() => sense('video: start', () => v.play())).catch(() => {});
     const tick = () => {
-      if (into() >= total - 0.01) return (v.pause(), onEnded());
+      // AS-21: one that repeats goes back to its cut's start (the stage keeps the frame it has while it seeks).
+      if (into() >= total - 0.01 && loops && !v.seeking) {
+        v.currentTime = sourceTime(e, whole, 0);
+        if (v.paused) void v.play().catch(() => {}); // a cut to the file's end has ended the element
+      } else if (into() >= total - 0.01 && !loops) return (v.pause(), onEnded());
       catchUp(v, whole, total, e, into());
       frame = requestAnimationFrame(tick);
     };

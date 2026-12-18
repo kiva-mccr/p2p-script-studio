@@ -17,7 +17,9 @@ export type Turn = 1 | 2 | 3;
 // seconds, handed in by whoever knows it (`inSlot`), never written. `speedOf` gives the speed it plays at.
 // `fitTurn` (unification step 4, Kiva's pick 2026-12-16): a clip on top fitted to its turn in its place, to the next
 // clip there or its row's end (`fit turn`; the length is lib/timeline.ts `insetsOf`'s). `fit` is set with it.
-export type ClipEdit = { from?: number; to?: number; speed: number; fit?: boolean; fitTurn?: boolean; slot?: number; muted: boolean; reversed: boolean; crop?: Crop; turn?: Turn; view?: SplatView; end?: SplatView };
+// `repeats` (AS-21): a video shorter than its turn plays its cut again and again till the turn ends (`looped`), in
+// place of holding its last frame; the turn's length is the timeline's, as ever, never this.
+export type ClipEdit = { from?: number; to?: number; speed: number; fit?: boolean; fitTurn?: boolean; slot?: number; repeats?: boolean; muted: boolean; reversed: boolean; crop?: Crop; turn?: Turn; view?: SplatView; end?: SplatView };
 const TURNS: Record<Turn, string> = { 1: 'turned right', 2: 'turned upside down', 3: 'turned left' };
 
 export const NO_EDIT: ClipEdit = { speed: 1, muted: false, reversed: false };
@@ -26,10 +28,10 @@ export const NO_EDIT: ClipEdit = { speed: 1, muted: false, reversed: false };
 export const SPEEDS = { min: 0.05, max: 1000 };
 // A speed as written: two places, or two figures under 0.1× (0.05×, 0.067×), so a slow one isn't rounded far off.
 export const roundSpeed = (s: number): number => (s < 0.1 ? Number(s.toPrecision(2)) : Math.round(s * 100) / 100);
-const FIT = 'fit row', FIT_TURN = 'fit turn';
+const FIT = 'fit row', FIT_TURN = 'fit turn', REPEATS = 'repeats';
 
 export const isPlain = (e: ClipEdit): boolean =>
-  e.from === undefined && e.to === undefined && e.speed === 1 && !e.fit && !e.muted && !e.reversed && !e.crop && !e.turn && !e.view && !e.end;
+  e.from === undefined && e.to === undefined && e.speed === 1 && !e.fit && !e.repeats && !e.muted && !e.reversed && !e.crop && !e.turn && !e.view && !e.end;
 
 // The cut's length in the file (`raw` seconds long).
 export function cutLength(e: ClipEdit | null, raw: number): number {
@@ -90,6 +92,7 @@ export function editText(e: ClipEdit): string {
   else if (e.to !== undefined) parts.push(`to ${timeText(e.to)}`);
   if (e.fit) parts.push(e.fitTurn ? FIT_TURN : FIT);
   else if (e.speed !== 1) parts.push(`${roundSpeed(e.speed)}×`);
+  if (e.repeats) parts.push(REPEATS);
   if (e.muted) parts.push('muted');
   if (e.reversed) parts.push('reversed');
   if (e.turn) parts.push(TURNS[e.turn]);
@@ -116,6 +119,7 @@ export function readEdit(line: string): ClipEdit | null {
     else if ((g = part.match(/^(\d+(?:\.\d+)?)\s*[×x]$/i))) e.speed = Math.min(SPEEDS.max, Math.max(SPEEDS.min, Number(g[1]) || 1));
     else if (part === FIT) e.fit = true;
     else if (part === FIT_TURN) [e.fit, e.fitTurn] = [true, true];
+    else if (part === REPEATS) e.repeats = true;
     else if (part === 'muted') e.muted = true;
     else if (part === 'reversed') e.reversed = true;
     else if ((g = part.match(/^view (.+)$/))) e.view = readView(g[1]) ?? undefined;
@@ -146,6 +150,14 @@ export function editedLength(e: ClipEdit | null, raw: number): number {
   return e ? cutLength(e, raw) / speedOf(e, raw) : raw;
 }
 
+export const MIN_LOOP = 0.04; // a cut shorter than this (about a frame) never repeats: it would only flicker
+// AS-21: `t` seconds into a clip's turn, how far into its cut it is: the same for a clip that plays once (past its
+// end it holds the last frame); taken round the cut again and again for one that `repeats`.
+export function looped(e: ClipEdit | null | undefined, raw: number, t: number): number {
+  const once = e?.repeats ? editedLength(e, raw) : 0;
+  return once > MIN_LOOP && t >= once ? t % once : t;
+}
+
 // The time in the file shown `t` seconds into the edited clip (at 1×): forwards from the cut's start, or
 // backwards from its end.
 export function sourceTime(e: ClipEdit | null, raw: number, t: number): number {
@@ -169,6 +181,7 @@ export function badges(e: ClipEdit | null): string[] {
   if (e.from !== undefined || e.to !== undefined) out.push(`✂ ${timeText(e.from ?? 0)}–${e.to === undefined ? 'end' : timeText(e.to)}`);
   if (e.fit) out.push(e.fitTurn ? 'fits its turn' : 'fits row');
   else if (e.speed !== 1) out.push(`${roundSpeed(e.speed)}×`);
+  if (e.repeats) out.push(REPEATS);
   if (e.muted) out.push('muted');
   if (e.reversed) out.push('reversed');
   if (e.turn) out.push(TURNS[e.turn]);
