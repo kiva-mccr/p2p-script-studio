@@ -22,7 +22,8 @@
   import { changeInset, dropInset, placeInset, withInsetEdit, type InsetChange } from '../lib/insetedit';
   import { addAsset, assetFile } from '../lib/folder';
   import EditClip from './EditClip.svelte';
-  import { NO_EDIT, type ClipEdit } from '../lib/clipedit';
+  import type { ClipEdit } from '../lib/clipedit';
+  import { readyEnd, type EndWay } from '../lib/readymade';
   import { problem } from '../lib/problems';
   import { usable } from '../lib/usable';
   import { markTimelineOnly } from '../lib/script';
@@ -123,18 +124,14 @@
     const row = insetRow(c);
     if (row) onTimeline(c.id, changeInset(row, c.n, { ...c, ...change }));
   }
-  // Step 4: Speed (its own length at a speed), Length (exactly this long: a video fitted to it, `fit row`) or Fit its
-  // turn (`fit turn`), written on its Files line and its Timeline part together, one Undo step.
-  function timeInset(c: InsetClip, t: { by: 'speed'; speed: number } | { by: 'length'; seconds: number } | { by: 'fit' }) {
+  // SW-2: a ready-made end (lib/readymade.ts: today's words, an end stitch let go), and its speed or length, written
+  // on its Files line and its Timeline part together, one Undo step.
+  function endInset(c: InsetClip, way: Exclude<EndWay, 'stitch'>, o: { seconds?: number; speed?: number } = {}) {
     const row = insetRow(c);
     if (!row) return;
-    const edit: ClipEdit = { ...(insetEdit(row, c.path) ?? NO_EDIT) };
-    delete edit.fit;
-    delete edit.fitTurn;
-    if (t.by === 'speed') edit.speed = t.speed;
-    else if (c.video || t.by === 'fit') { edit.fit = true; if (t.by === 'fit') edit.fitTurn = true; }
-    const line = changeInset(row, c.n, { ...c, for: t.by === 'length' ? t.seconds : null });
-    onFiles(c.id, withInsetEdit(row, c.path, edit), line);
+    const { inset, edit } = readyEnd(c, insetEdit(row, c.path), way, o.seconds);
+    if (o.speed) edit.speed = o.speed;
+    onFiles(c.id, withInsetEdit(row, c.path, edit), changeInset(row, c.n, inset));
   }
   // Stitches (SW-1b, lib/stitchspots.ts): an end stitched, let go (`keep`: by a drag, at that length) or a fit switched.
   let stitchPick = $state<{ key: string; side: Side } | null>(null);
@@ -387,8 +384,8 @@
       <div class="panelroom" style:min-height="{tallest}px"><div class="panelbox" bind:clientHeight={slotH}>
       {#if pickedInset}
         <div data-stack-keeps><InsetPanel clip={pickedInset} number={numbers.get(pickedInset.id) ?? 0} edit={insetRow(pickedInset) ? insetEdit(insetRow(pickedInset)!, pickedInset.path) : null}
-          raw={pickedInset.video ? clipSeconds(pickedInset.path) : undefined} onTiming={(t) => timeInset(pickedInset, t)} onPlace={(place) => setInset(pickedInset, place)}
-          onFree={() => setInset(pickedInset, { for: null })} onEdit={() => editInset(pickedInset)}
+          raw={pickedInset.video ? clipSeconds(pickedInset.path) : undefined} runOn={!!laid.blocks.find((x) => x.kind === 'row' && x.id === pickedInset.id)?.covered?.seconds} onEnd={(way, o) => endInset(pickedInset, way, o)} onPlace={(place) => setInset(pickedInset, place)}
+          onEdit={() => editInset(pickedInset)}
           onDelay={(from) => setInset(pickedInset, { from })} onOver={(over) => setInset(pickedInset, { over })} onStops={(stops) => setInset(pickedInset, { stops })} onShow={() => onShow?.(pickedInset.id)} onDrop={() => dropIt(pickedInset)}
           ways={swapsFor(pickedInset.id, { top: pickedInset.n })} onSwap={(to) => onSwap(pickedInset.id, { top: pickedInset.n }, to)}
           {numbers} bind:picking={stitchPick} onLetGo={(side) => stitchInset(pickedInset, side, null)} onFits={(fits) => insetRow(pickedInset) && onTimeline(pickedInset.id, fitsLine(insetRow(pickedInset)!, pickedInset, fits))}
