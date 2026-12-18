@@ -4,7 +4,7 @@ What stitches draw over the open stack of clips on top (SW-1b, drawn inside Inse
 from the Pictures track's top and negative above it): a dashed thread from each stitched end down its cut to what it
 holds on to with a dot there (faint; bold for the picked clip; a red dot where a stitch found nothing), a red note
 where a stitch carries a clip past the script's end (Kiva 18:21Z), the spots an end can hold on to while one is
-picked or dragged (a diamond on each row's edge, the words said on a band along the tiles' foot), the dotted thread
+picked or dragged (a diamond on each row's edge, a circle halfway through a row where nothing is said (SW-4), the words said on a band along the tiles' foot), the dotted thread
 and ring from a dragged end to the pointer once it is off its line (Kiva 17:48Z), and the hint while picking.
 
 - **Used by:** `screens/InsetStack.svelte`. **Tests:** `tests/e2e/stitch.spec.ts`.

@@ -123,3 +123,39 @@ describe('fitting with its end free', () => {
     expect(solve([{ ...t, stitch: { from: { kind: 'word', word: 'rises' } } }], scene()).get('a1:0')).toMatchObject({ seconds: 6, pace: 1 });
   });
 });
+
+// SW-4 (Kiva's go 2026-12-18 14:46Z): a gap on a stitch, and a share of a row for rows with nothing said.
+describe('a gap on a stitch and a share of a row (SW-4)', () => {
+  it('reads and writes a gap before or after any anchor, and a share of a row', () => {
+    for (const text of ['from 0.3 s before "rises" to 1 s after "clouds" fits', 'from 0.5 s after row start to 2 s before row a2 end', 'from halfway through its row', 'to 25% through row a2', 'from 1.25 s after halfway through row a2 to 0.2 s before end of sun.mp4']) {
+      const { stitch, rest } = readStitch(text);
+      expect(rest).toBe('');
+      expect(writeStitch(stitch)).toBe(text);
+    }
+    expect(readStitch('from 0.3 s before "rises"').stitch).toEqual({ from: { kind: 'word', word: 'rises', by: -0.3 } });
+    expect(readStitch('from halfway through its row to "x"').stitch).toEqual({ from: { kind: 'part', share: 0.5 }, to: { kind: 'word', word: 'x' } });
+    expect(readStitch('to 30% through row a2 fits').stitch).toEqual({ to: { kind: 'part', share: 0.3, row: 'a2' }, fits: true });
+  });
+  it('leaves stitches without a gap and today’s times exactly as they were', () => {
+    expect(readStitch('from 1.5 s for 6 s from "rises"')).toEqual({ stitch: { from: { kind: 'word', word: 'rises' } }, rest: 'from 1.5 s for 6 s' });
+    expect(readStitch('from 0 s before "rises"').stitch).toEqual({ from: { kind: 'word', word: 'rises' } });
+    expect(writeStitch({ from: { kind: 'word', word: 'rises', by: 0 } })).toBe('from "rises"');
+  });
+  it('times a gap and a share, and follows the row when it changes length', () => {
+    const rises = { kind: 'word', word: 'rises' } as const;
+    const at = (len: number, stitch: Top['stitch']) => solve([sun(stitch)], scene(len)).get('a1:0')!;
+    expect(at(6, { from: { ...rises, by: -0.3 } }).start).toBeCloseTo(0.2);
+    expect(at(6, { from: { ...rises, by: 0.5 } }).start).toBeCloseTo(1);
+    expect(at(6, { from: { kind: 'part', share: 0.5 } }).start).toBeCloseTo(3);
+    expect(at(10, { from: { kind: 'part', share: 0.5 } }).start).toBeCloseTo(5);
+    expect(at(6, { from: { kind: 'part', share: 0.5, row: 'a2' } }).start).toBeCloseTo(8);
+    expect(at(6, { from: { kind: 'row', edge: 'start' }, to: { kind: 'part', share: 0.5, by: 1 }, fits: true })).toMatchObject({ start: 0, seconds: 4, pace: 0.75 });
+    expect(at(6, { from: { kind: 'part', share: 0.5, row: 'zz' } }).lost).toEqual(['start']);
+  });
+});
+describe('SW-4 review fixes', () => {
+  it('reads a share of its own row back with the clip’s other words after it, and never starts before 0 s', () => {
+    expect(readStitch('from halfway through its row top left small stops')).toEqual({ stitch: { from: { kind: 'part', share: 0.5 } }, rest: 'top left small stops' });
+    expect(solve([sun({ from: { kind: 'row', edge: 'start', by: -2 } })], scene()).get('a1:0')!.start).toBe(0);
+  });
+});

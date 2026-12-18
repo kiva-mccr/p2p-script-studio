@@ -102,3 +102,26 @@ test('the panel picks a start, Esc stops picking, Let go frees it (SW-1b)', asyn
   await stitches.getByRole('button', { name: 'Let go' }).click();
   await script(page).toMatch(/place on top left small: assets\/face\.svg from [\d.]+ s for 2 s\n/);
 });
+
+// SW-4 (Kiva's go 2026-12-18 14:46Z): halfway through a row where nothing is said, and a gap typed in the panel.
+test('a start stitched halfway through a silent row, then given a gap typed in the panel (SW-4)', async ({ page }) => {
+  const silent = text.replace('Dialogue:\nThirteen fourteen fifteen sixteen seventeen eighteen nineteen twenty twenty-one.\n\n', '');
+  await setUp(page, '#/Stitch', { ...files, 'Stitch/script.md': silent });
+  const t = timeline(page);
+  await open(page);
+  const stitches = t.getByRole('group', { name: 'Stitches' });
+  await stitches.getByRole('button', { name: 'its own time' }).click();
+  await expect(t.getByRole('button', { name: 'Stitch to: Halfway through row 1' })).toHaveCount(0); // row 1 has words
+  await t.getByRole('button', { name: 'Stitch to: Halfway through row 2' }).click();
+  await script(page).toMatch(/assets\/face\.svg from [\d.]+ s for 2 s from halfway through row r2\n/);
+  await expect(stitches.getByRole('button', { name: 'halfway through row 2' })).toBeVisible();
+  const gap = stitches.getByLabel('Its start on: gap in seconds');
+  await gap.fill('0.5');
+  await gap.press('Enter');
+  await script(page).toContain('from 0.5 s before halfway through row r2');
+  await stitches.getByRole('button', { name: /gap before, click to switch/ }).click();
+  await script(page).toContain('from 0.5 s after halfway through row r2');
+  await gap.fill('0');
+  await gap.press('Enter');
+  await script(page).toMatch(/from halfway through row r2\n/);
+});
