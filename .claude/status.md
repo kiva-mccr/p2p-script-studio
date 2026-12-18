@@ -5,6 +5,9 @@ step is ticked in ROADMAP.md (search by its ID), not listed here. Rewritten shor
 history is in git (`git log -- .claude/status.md`).
 
 ## Now
+- KP-60, KP-62 and KP-33 are done (Kiva's go 2026-12-18 00:58Z): a comment with the same words as an open card is
+  only skipped within 10 minutes and against the card's words now; Pick from before is fresh per draft; History's list
+  draws send and reviewer notes with their formatting. Next in Known problems: bundle 2 (KP-61, 63, 64, 65), then 3.
 - KP-69 and KP-70 are done (Kiva's go 2026-12-18 00:32Z): Print frees pictures made after it closes; the stitch loop
   check takes the clips in line order. Dependabot's CodeQL 4.39.6 (PR 868) went in the same PR.
 - Code audit 2026-12-17 evening over PRs 861 to 878: KP-68 fixed (the lock read from the older save the History ring

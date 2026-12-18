@@ -3171,6 +3171,16 @@ since 2024). Write's cells keep their own field (they already show marks only wh
 - [x] **KP-40** Done 2026-12-17: the strip measures the tracks' own width, never the box's scrollWidth, so hover text
   hanging past the end no longer turns ◀ ▶ on (lib/timelinescroll.svelte.ts). Test: timeline.spec KP-40 (the overhang
   is faked; the real moment was seen only in a test).
+- [x] **KP-60** Done 2026-12-18 (Kiva's Go on the plan card, known-problems/plans-2026-12-18.md): a new comment no longer
+  vanishes. CM-9's "same comment again" check (lib/notes.svelte.ts `add`) now compares with the open card's words
+  now (an edited card isn't the same) and only within TWIN_GAP (10 minutes) of the card's newest twin; the same words
+  later are a new card. Test: notes.test.ts (KP-60).
+- [x] **KP-62** Done 2026-12-18 (same Go): "Pick from before" is made fresh for each draft (`{#key}` on the draft's id
+  in ReviewComments.svelte), so switching straight from one suggestion draft to another (Continue on a folded draft)
+  never offers the first draft's wordings. Test: review.spec.ts (KP-62).
+- [x] **KP-33** Done 2026-12-18 (same Go): History's list draws a send's note and the reviewers' notes with their
+  formatting (`toHtml`, lists as Write shows them); anything else stays text. Test: history.spec.ts (KP-33).
+
 ### Simpler code (survey, 2026-12-13; the user: "any opportunities to simplify the existing codebase without sacrificing functionality?"; ranked, nothing built)
 
 - [x] **SM-1** Two stale libraries swapped for kept ones. The .mp3 encoder (wasm-media-encoders, last release May

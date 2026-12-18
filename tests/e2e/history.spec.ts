@@ -838,3 +838,19 @@ test('with the join helper off, the base still drags onto another dot, with no s
   await page.mouse.up();
   await expect(first).toHaveAttribute('aria-current', 'true');
 });
+
+test('a version’s notes show their formatting, and anything else stays text (KP-33)', async ({ page, studio }) => {
+  const sent = example.replace('Slow push-in on a sunlit leaf.', 'Wide shot of a forest.');
+  await studio.open(historyFiles([
+    { id: 'aaaaaaa0', parents: [], text: example },
+    { id: 'aaaaaaa1', parents: ['aaaaaaa0'], text: sent, more: { kind: 'review', note: 'Sent for review', message: 'Look at **row 3** <b>please</b>',
+      notes: [{ id: 'n1', by: 'Ana', made: '2026-11-01T00:01:00Z', text: '*Fine* by me' }] } },
+  ]));
+  await page.getByRole('button', { name: 'History', exact: true }).click();
+  await expect(page.getByRole('button', { name: 'History', exact: true })).toHaveAttribute('aria-current', 'page');
+  const entry = versions(page).first();
+  await expect(entry.locator('.message strong')).toHaveText('row 3');
+  await expect(entry.locator('.message em')).toHaveText('Fine');
+  await expect(entry).toContainText('Look at row 3 <b>please</b>'); // the marks drawn, a tag typed shown as typed
+  await expect(entry).not.toContainText('**');
+});

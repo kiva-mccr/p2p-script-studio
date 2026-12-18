@@ -252,6 +252,29 @@ test('a suggestion that puts back words an accepted one changed says so; Pick fr
   await expect(page.getByRole('article', { name: 'Suggestion by Sam' }).filter({ hasText: 'with “chloroplasts catch”' })).toBeVisible();
 });
 
+test('Pick from before lists the open draft’s own wordings after switching to another suggestion (KP-62)', async ({ page }) => {
+  const text = example.replace('running a tiny factory', 'running a small factory').replace('chloroplasts catch', 'chloroplasts grab');
+  const base = JSON.stringify({ v: 1, id: 'base0000', parents: [], who: 'Kiva', when: '2026-11-09T10:00:00Z', kind: 'edit', note: '', sha256: createHash('sha256').update(text).digest('hex'), text });
+  await openReview(page, { 'Episode 03/.studio/versions/20261109T100000Z_base0000.json': base });
+  const form = newComment(page);
+  // A suggestion started on row 3, then one on row 1 with its earlier wordings open.
+  await commentOn(page, 'Dialogue, row 3', 'chloroplasts catch');
+  await form.getByRole('button', { name: 'Suggest a change' }).click();
+  await form.getByLabel('Replace with').fill('chloroplasts take');
+  await commentOn(page, 'Dialogue, row 1', 'tiny factory');
+  await form.getByRole('button', { name: 'Suggest a change' }).click();
+  await form.getByRole('button', { name: 'Pick from before' }).click();
+  const picks = form.getByRole('list', { name: 'Earlier wordings' }).getByRole('button');
+  await expect(picks.nth(0)).toContainText('small factory');
+  // Back to row 3's draft: the list is row 3's, never row 1's.
+  await page.getByRole('group', { name: 'Your draft, row 3' }).getByRole('button', { name: 'Continue' }).click();
+  await expect(form.getByLabel('Replace with')).toHaveValue('chloroplasts take');
+  await expect(form.getByRole('button', { name: 'Pick from before' })).toHaveAttribute('aria-expanded', 'false');
+  await form.getByRole('button', { name: 'Pick from before' }).click();
+  await expect(picks.nth(0)).toContainText('chloroplasts grab');
+  await expect(form.getByText('small factory')).toHaveCount(0);
+});
+
 test('a suggestion can carry a reason, folded to one line on its card (#242)', async ({ page }) => {
   await openReview(page);
   await commentOn(page, 'Dialogue, row 3', 'catch');

@@ -205,3 +205,22 @@ test('A hostile word stays text in the spell check\'s underlines and its card (S
   expect(await page.locator('.squiggles img, [role="menu"] img').count()).toBe(0);
   expect(await planted(page)).toEqual([]);
 });
+
+test('A hostile version note shows as text in History\'s list, and a broken one doesn\'t stop the list (KP-33)', async ({ page }) => {
+  const { createHash } = await import('node:crypto');
+  const version = (id: string, when: string, text: string, more: object) => JSON.stringify({ v: 1, id, parents: id === 'bbbbbbb0' ? [] : ['bbbbbbb0'], who: 'Eve', when,
+    kind: id === 'bbbbbbb0' ? 'restart' : 'review', note: id === 'bbbbbbb0' ? '' : 'Sent for review', sha256: createHash('sha256').update(text).digest('hex'), text, ...more });
+  const plain = SCRIPT.replace(/\n## 1 [\s\S]*?(?=\n## 2)/, '');
+  await setUp(page, '#/Sneaky', {
+    'Sneaky/script.md': SCRIPT,
+    'Sneaky/.studio/versions/20261101T000000Z_bbbbbbb0.json': version('bbbbbbb0', '2026-11-01T00:00:00Z', plain, { message: 5, notes: [{ id: 'n0', by: 'Eve' }] }),
+    'Sneaky/.studio/versions/20261101T000100Z_bbbbbbb1.json': version('bbbbbbb1', '2026-11-01T00:01:00Z', SCRIPT,
+      { message: BAD, notes: [{ id: 'n1', by: 'Eve', made: '2026-11-01T00:01:00Z', text: BAD }] }),
+  });
+  await expect(page.getByLabel('Dialogue, row 2')).toBeVisible();
+  await page.getByRole('button', { name: /^History/ }).click();
+  const list = page.getByRole('navigation', { name: 'Versions' }).getByRole('button');
+  await expect(list).toHaveCount(2);
+  await expect(list.first().getByText(IMG).first()).toBeVisible();
+  expect(await planted(page), 'History notes').toEqual([]);
+});

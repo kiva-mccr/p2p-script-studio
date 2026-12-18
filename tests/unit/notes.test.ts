@@ -85,6 +85,34 @@ describe('Notes', () => {
     }
   });
 
+  it('the same words much later, or after the card was edited, are a new comment (KP-60)', async () => {
+    const { notes } = await open();
+    const same = { kind: 'comment' as const, row: 'r1', field: 'dialogue' as const, quote: 'leaf', text: 'Too long' };
+    vi.useFakeTimers({ toFake: ['Date'] });
+    try {
+      vi.setSystemTime(new Date('2026-12-17T09:00:00Z'));
+      await notes.add(same);
+      vi.setSystemTime(new Date('2026-12-17T09:09:00Z'));
+      await notes.add(same); // within 10 minutes: a twin, not written
+      expect(notes.list.length).toBe(1);
+      vi.setSystemTime(new Date('2026-12-17T11:00:00Z'));
+      await notes.add(same); // hours later: its own card
+      expect(notes.open.length).toBe(2);
+      // Edited, then the first words written again a moment later: written (the card no longer says them).
+      await notes.add({ kind: 'comment', row: 'r2', field: 'dialogue', quote: 'stem', text: 'Too short' });
+      const card = notes.open.find((t) => t.comment.row === 'r2')!;
+      await notes.add({ kind: 'edit', about: card.comment.id, text: 'A bit short' });
+      vi.setSystemTime(new Date('2026-12-17T11:00:05Z'));
+      await notes.add({ kind: 'comment', row: 'r2', field: 'dialogue', quote: 'stem', text: 'A bit short' }); // the card's words now
+      expect(notes.list.filter((n) => n.kind === 'comment' && n.row === 'r2').length).toBe(1);
+      // Its first words again: a new card beside the edited one, never its twin (which would hide the edit).
+      await notes.add({ kind: 'comment', row: 'r2', field: 'dialogue', quote: 'stem', text: 'Too short' });
+      expect(notes.open.filter((t) => t.comment.row === 'r2').map((t) => t.comment.text).sort()).toEqual(['A bit short', 'Too short']);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it('a check that finds nothing new keeps the same list, so nothing is redrawn', async () => {
     const { dir, notes } = await open();
     await notes.add({ kind: 'comment', row: 'r1', field: 'dialogue', quote: '', text: 'Hello' });
