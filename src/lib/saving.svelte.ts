@@ -223,7 +223,15 @@ export class Saving {
   // the page with this person's own unsaved changes kept; a place both changed is shown to pick (`clash`). Then the
   // keeper's work. The 5 s check, and on opening; in line with saves, which change `shared` too.
   sync(): Promise<void> {
-    return (this.#saving = this.#saving.then(() => sense('sync', () => this.#sync())));
+    return this.#inLine(() => sense('sync', () => this.#sync()));
+  }
+
+  // After the one before it; one that throws is the caller's to hear, and the line goes on (a sync failing on opening,
+  // now in line, would otherwise have stopped every save after it).
+  #inLine(run: () => Promise<void>): Promise<void> {
+    const done = this.#saving.then(run);
+    this.#saving = done.catch(() => {});
+    return done;
   }
 
   async #sync() {
@@ -582,7 +590,7 @@ export class Saving {
 
   // One save at a time: a second one started mid-write would write the same change twice.
   save(): Promise<void> {
-    return (this.#saving = this.#saving.then(() => sense('save', () => this.#write())));
+    return this.#inLine(() => sense('save', () => this.#write()));
   }
 
   // What is typed, saved: a save already being written is waited for (without that, History opened mid-save got

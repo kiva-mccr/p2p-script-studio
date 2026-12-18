@@ -48,7 +48,8 @@ back, `onEntry` says a status change's entry was written. `script`, `dir`, `stat
   save is `diff(shared, page)`; a change from someone else is folded into `shared` as it is and into the page with
   this person's unsaved typing kept. Saves and `sync` run one at a time (`#saving`), since both change `shared`;
   the opening's sync too (KP-34: a save typed while a slow folder opened ran beside it, and History got two entries
-  for one edit; tests/unit/openline.test.ts).
+  for one edit; tests/unit/openline.test.ts). One that throws rejects for its caller only (`#inLine`): the line goes
+  on, or a failed sync would stop every save after it.
 - A stale change (from well before script.md was written, `STALE_AFTER`) that clashes keeps script.md's side. Its
   `text` is worked out from the fold before `merged` is replaced: a `text` calling `merged.text` after the swap called
   itself for ever, and opening never ended (AR-9a; handoff.spec's "a keeper closed after writing script.md").

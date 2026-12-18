@@ -6,6 +6,7 @@ import { Saving } from '../../src/lib/saving.svelte';
 // save ran beside it, both reached History at once, and one edit got two entries (1 run in 20 with the CPU slowed).
 let held: Promise<void> | null = null;
 let reached = false;
+let broken = false; // the next change file read throws, as a malformed one could
 vi.mock('../../src/lib/changefiles', async (original) => {
   const real = await original<typeof import('../../src/lib/changefiles')>();
   return {
@@ -15,7 +16,11 @@ vi.mock('../../src/lib/changefiles', async (original) => {
       const wait = held;
       held = null;
       if (wait) (reached = true), await wait;
-      return real.listChanges(dir);
+      return broken ? ['20260101T000000000Z_bad.json'] : real.listChanges(dir);
+    },
+    readChange: async (dir: FileSystemDirectoryHandle, name: string) => {
+      if (broken) throw ((broken = false), new Error('unreadable'));
+      return real.readChange(dir, name);
     },
   };
 });
@@ -43,5 +48,22 @@ describe('opening and saving (KP-34)', () => {
     expect(await listChanges(dir)).toHaveLength(1);
     expect(file.status).toBe('saved');
     expect(file.shared).toContain('Typed while the script still opened.');
+  });
+
+  it('a sync that throws is not the end of saving: the saves after it still run', async () => {
+    const root = await memFolder('Shared');
+    const dir = await root.getDirectoryHandle('Episode', { create: true });
+    const w = await (await dir.getFileHandle('script.md', { create: true })).createWritable();
+    await w.write('---\ntitle: T\n---\n');
+    await w.close();
+    const file = new Saving(root, () => 'Sam', () => {}, () => {});
+    await file.open(['Episode']);
+    broken = true;
+    await expect(file.sync()).rejects.toThrow('unreadable');
+    file.script!.intro = 'Typed after the failed sync.';
+    file.edited();
+    await file.save();
+    expect(await listChanges(dir)).toHaveLength(1);
+    expect(file.status).toBe('saved');
   });
 });
