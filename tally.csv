@@ -204,3 +204,4 @@ date,commit,pr,files,lines,functions,tokens_k,sensors,title
 2026-12-18,a598af8,885,485,44181,8132,1048,103,"Flaky tests: KP-34 double History entry, KP-57, KP-58, KP-39; KP-69 test sturdier"
 2026-12-18,b4d9186,887,485,44207,8140,1049,103,"DR-1: Sketch (Excalidraw) drawing plugin docs; full screen button on plugin windows"
 2026-12-18,faed209,888,487,44289,8162,1051,103,"IM-3: Copy link to this row, opening Review at that row by its id"
+2026-12-18,a01be22,884,487,44289,8162,1051,103,"BX-14: the big example interviews two experts (Ask an expert)"
