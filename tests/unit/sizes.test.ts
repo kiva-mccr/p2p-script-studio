@@ -8,7 +8,9 @@ import { expect, it } from 'vitest';
 // says why (or splits the file, as RL-3 did the timeline). The start-up download has its ceiling in .size-limit.json.
 const ROOM = 400;
 const CEILINGS: Record<string, number> = {
-  'src/screens/Editor.svelte': 1092, // row links open in their branch (PR 893); 1090 for IM-3's row link, 1070 for AP-80
+  'src/screens/Editor.svelte': 1110, // IM-2: a row found on the list opens Write with Find; 1092 for PR 893, 1090 for IM-3, 1070 for AP-80
+  'src/screens/List.svelte': 425, // IM-2: the search box's state, its line and its empty state (its logic is ListFind.svelte)
+  'src/App.svelte': 405, // IM-2: a link from the list's search, read like IM-3's row link
   'src/screens/EditClip.svelte': 950,
   'src/screens/Write.svelte': 800,
   'src/screens/History.svelte': 780,

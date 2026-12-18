@@ -50,6 +50,19 @@ export function opensComment(hash: string): string {
   return at < 0 ? '' : decode(hash.slice(at + COMMENT.length));
 }
 
+// A row found by the script list's search (IM-2) ends in "?find=<words>&row=<id>": Write opens at that row with Find
+// holding the words. null when there is none. `?review&row=` (IM-3) is a different mark: opensRow never reads this one.
+const FIND = '?find=';
+export const findLink = (parts: string[], words: string, id: string) =>
+  routeHash(parts) + FIND + encodeURIComponent(words) + ROW + encodeURIComponent(id);
+export type Seek = { words: string; row: string };
+export function opensFind(hash: string): Seek | null {
+  const at = hash.indexOf(FIND);
+  if (at < 0) return null;
+  const [words, row = ''] = hash.slice(at + FIND.length).split(ROW);
+  return words ? { words: decode(words), row: decode(row) } : null;
+}
+
 // The link Copy link and Copy for Teams share: this page's address, opening on Review.
 export function shareLink(href: string): string {
   const url = new URL(href);

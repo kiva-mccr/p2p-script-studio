@@ -412,6 +412,9 @@ Status: a first working version. What it does today:
   replies" (open comments you wrote in where someone else has the last word), "Sent back to you" and "2 to find"
   (missing shots given to you in Assets). The All · For
   me switch above the list shows only those scripts (remembered on your computer). There, "Replies to you" lists the newest replies first: who, which script and row, their first words; a click opens the script at that comment. Settings › Script list moves them to a tab of their own, Replies, or turns them off; the first time they show, a small card asks which (a helper, asked once).
+  **Search every script:** the box beside the switch finds words in every script's name and its rows (Dialogue, On
+  screen, Images & files), forgiving one typo per word. The list narrows to the scripts that say them, with the first
+  three rows under each, the words marked; a row opens the script on Write at that row, with Find holding the words.
   **What's changed:** once a script has been sent back or approved, Review marks the rows changed since then (a blue
   bar and "Changed" or "New"; a removed row stays as one struck-through grey line), so a reviewer rereads only those.
   The bar above the script says how many; "Show the edits" puts the old text struck through above the new, and "Only

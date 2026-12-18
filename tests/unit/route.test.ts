@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { commentLink, opensComment, opensReview, opensRow, parseRoute, routeHash, rowLink, shareLink } from '../../src/lib/route';
+import { commentLink, findLink, opensComment, opensFind, opensReview, opensRow, parseRoute, routeHash, rowLink, shareLink } from '../../src/lib/route';
 
 describe('parseRoute', () => {
   it('reads an empty hash as the list', () => {
@@ -72,5 +72,18 @@ describe('a link at a comment (CM-5)', () => {
   it('a link cut short is read as written, not a blank page', () => {
     expect(opensComment('#/Ep?comment=ab%E')).toBe('ab%E');
     expect(opensRow('#/Ep?review&row=wc1%E')).toEqual({ id: 'wc1%E', branch: '' });
+  });
+});
+
+describe('a row found by the list\'s search (IM-2)', () => {
+  it('opens the script on Write, with the words and the row', () => {
+    const link = findLink(['Ep 03'], 'sun & rain?', 'k3f9a');
+    expect(link).toBe('#/Ep%2003?find=sun%20%26%20rain%3F&row=k3f9a');
+    expect(parseRoute(link)).toEqual(['Ep 03']);
+    expect(opensFind(link)).toEqual({ words: 'sun & rain?', row: 'k3f9a' });
+    expect(opensReview(link)).toBe(false);
+    expect(opensRow(link)).toBeNull();
+    expect(opensFind('#/Ep%2003')).toBeNull();
+    expect(opensFind('#/Ep?review&row=a1')).toBeNull();
   });
 });

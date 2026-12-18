@@ -58,3 +58,7 @@ first; New script; Change folder; Files, to browse every script's files (`Shared
   **Tests:** `tests/e2e/archive.spec.ts`.
 - Archived scripts are out of everything but the shelf: For me, the replies (`replies.waiting(kept)`) and the
   "Show all N" count use `kept`, not `scripts` (KP-68).
+- Search (IM-2, Kiva's picks 2026-12-18): the box in the bar (`ListFind.svelte`) narrows the table to the scripts
+  whose name or rows say the words, the name marked, "N rows" beside it and the first three rows under it
+  (`FoundRows.svelte`); the line under the bar says what was found. Nothing found: "No script says …" with Clear the
+  search. Not in Published or Replies. **Tests:** `tests/e2e/searchall.spec.ts`.
