@@ -1,4 +1,5 @@
 import { expect, test, type Locator, type Page } from './base';
+import { readFileSync } from 'node:fs';
 import { colourAt, readFile, setUp } from './folder';
 
 // GS-1 (Kiva's Go 2026-12-18, mock-up https://claude.ai/artifact/J1CLN6igcuvS3jYEQEF6tb): a Gaussian splat in a
@@ -189,4 +190,28 @@ test('a splat on top with a camera move glides in the playing preview too (GS-2)
   await expect.poll(() => sides(page, inset), { timeout: 15000 }).toBe('red,blue');
   await timeline.getByRole('button', { name: 'Play from here' }).click();
   await expect.poll(() => sides(page, inset), { timeout: 15000, intervals: [100] }).toBe('blue,red');
+});
+
+test('the video draws a camera move frame by frame, and a kept view still (GS-3)', async ({ page }) => {
+  test.setTimeout(240_000);
+  const own = '# Splat\n\n## 1 <!-- id: a -->\nDialogue:\nTwo balls, round them.\n\nFiles:\n- assets/balls.ply (edit: view turn 0° tilt 0° away 4 at 0 0 0, moving to turn 180° tilt 0° away 4 at 0 0 0)\n\n'
+    + '## 2 <!-- id: b -->\nDialogue:\nTwo balls, held.\n\nFiles:\n- assets/balls.ply (edit: view turn 0° tilt 0° away 4 at 0 0 0)\n';
+  await setUp(page, '#/Splat', { 'Splat/script.md': own, 'Splat/assets/balls.ply': splat() });
+  await expect(page.getByLabel('Dialogue, row 1', { exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'Export / Share' }).click();
+  await page.getByRole('button', { name: 'Video (.mp4)' }).click();
+  await page.getByLabel('720p').check();
+  const [download] = await Promise.all([page.waitForEvent('download', { timeout: 200_000 }), page.getByRole('button', { name: 'Save video' }).click()]);
+  // A frame like the one before encodes to a few bytes; one of the moving camera carries the change.
+  const { ALL_FORMATS, BufferSource, Input, EncodedPacketSink } = await import('mediabunny');
+  const input = new Input({ source: new BufferSource(readFileSync(await download.path())), formats: ALL_FORMATS });
+  const sizes: [number, number][] = [];
+  for await (const packet of new EncodedPacketSink((await input.getPrimaryVideoTrack())!).packets()) if (packet.type === 'delta') sizes.push([packet.timestamp, packet.byteLength]);
+  // Row 1 (about 1.6 s) moves all through; row 2 holds its view.
+  const median = (from: number, to: number) => {
+    const xs = sizes.filter(([t]) => t > from && t < to).map(([, b]) => b).sort((a, b) => a - b);
+    return xs[Math.floor(xs.length / 2)];
+  };
+  expect(median(0.2, 1.3)).toBeGreaterThan(1000);
+  expect(median(1.9, 2.6)).toBeLessThan(200);
 });

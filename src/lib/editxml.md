@@ -59,3 +59,6 @@ chosen, your own (#217) included, or null while a Custom box isn't one.
 - AS-22: the inset track is the top track of `video` (and `insets`, for the MP4), each item with its corner's `box` (`insetBox`), so the XML scales and moves it as a stacked collage's picture. Its stretches are cut where the preview's clip of the moment changes; a clip that comes back carries `into`. `plan` needs `clip` (the videos' lengths) for an inset that lasts its own length: both export screens pass `clipSeconds`.
 - AS-25: `insets` is a list of tracks, one for each place in use (`placeOrder`, bottom to top), each cut as the one track was; they are the top tracks of `video` in that order.
 - A splat (GS-1) is always a drawn PNG (`png`, `name-edited.png`): an editor can't open a splat file.
+- GS-3: a splat with a camera move (`end`) is timed like a video: its edit carries its turn (`slot`, via `inSlot`) and
+  `into` when its start is covered or its place comes back, so the MP4's move matches the preview's; a hold after it
+  lengthens the item, never the move, and a held copy goes on from where the move was (fresh-eyes review).
