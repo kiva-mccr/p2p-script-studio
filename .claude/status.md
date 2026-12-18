@@ -5,6 +5,8 @@ step is ticked in ROADMAP.md (search by its ID), not listed here. Rewritten shor
 history is in git (`git log -- .claude/status.md`).
 
 ## Now
+- KP-69 and KP-70 are done (Kiva's go 2026-12-18 00:32Z): Print frees pictures made after it closes; the stitch loop
+  check takes the clips in line order. Dependabot's CodeQL 4.39.6 (PR 868) went in the same PR.
 - Code audit 2026-12-17 evening over PRs 861 to 878: KP-68 fixed (the lock read from the older save the History ring
   is on, archived scripts' replies, "Show all N", a typed ⚠); KP-69 and KP-70 logged for Kiva to rank.
 - AP-80 is done (Kiva's picks and Go 2026-12-17 22:28Z): an Archived status. ⋯ › Archive script, read-only with a

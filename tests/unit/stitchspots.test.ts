@@ -64,6 +64,16 @@ describe('a clip’s line with a stitch made or let go (SW-1b)', () => {
     const a2 = tied.insets.find((c) => c.path === 'assets/arrow.png')!;
     expect(stitchLine(rows(tied.script)[1], tied.laid.blocks[1], tied.insets, a2, 'start', { kind: 'clip', edge: 'end', path: 'assets/sun.mp4' })).toBeNull();
   });
+  it('names the same use of a file used twice as the timing does: line order, not start order (KP-70)', () => {
+    // sun.mp4 twice: row 1's starts late (5 s, after row 2's at 4 s) but comes first in line order, so "end of
+    // sun.mp4" means row 1's, which already follows the arrow: stitching the arrow to it would loop.
+    const two = at(raw.replace('Timeline: inset assets/sun.mp4 from 1 s', 'Timeline: inset assets/sun.mp4 from 5 s from end of assets/arrow.png')
+      .replace('Timeline: inset assets/arrow.png from 1 s for 2 s', 'Timeline: inset assets/sun.mp4 from 0 s for 1 s, inset assets/arrow.png from 1 s for 2 s'));
+    const arrow2 = two.insets.find((c) => c.path === 'assets/arrow.png')!;
+    expect(two.insets.filter((c) => c.path === 'assets/sun.mp4').map((c) => c.id)).toEqual(['bbbbb', 'aaaaa']); // by start
+    const order = two.laid.blocks.map((x) => x.id);
+    expect(stitchLine(rows(two.script)[1], two.laid.blocks[1], two.insets, arrow2, 'start', { kind: 'clip', edge: 'end', path: 'assets/sun.mp4' }, undefined, order)).toBeNull();
+  });
   it('lets go: a start stays where it plays, an end plays its own length, a dragged end keeps its length', () => {
     const sewn = at(raw.replace('inset assets/arrow.png from 1 s for 2 s', 'inset assets/arrow.png from 1 s for 2 s from "gather" to "falls" fits'));
     const c = sewn.insets.find((x) => x.path === 'assets/arrow.png')!, r = rows(sewn.script)[1], blk = sewn.laid.blocks[1];

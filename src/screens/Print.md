@@ -45,3 +45,5 @@ printing (the browser's print window makes the PDF, "Save as PDF"), and with `on
 - Citations (AP-8): marks and a Sources page after the rows, each an option (`citeMarks`, `citeSources`, on by
   default, remembered). Only sources print: a plain wiki page's mark is left out and the rest are numbered without
   it. With author and year the list is alphabetical (by first author's surname, else publisher or title; sorted from the fields, never by stripping tags from the HTML, which CodeQL flags).
+- Pictures are made after the screen opens and one at a time (EX-31): a `gone` flag set by the cleanup stops the
+  loop and frees any picture made after closing, and onReady isn't called (KP-69; the storyboard's KP-65 is alike).
