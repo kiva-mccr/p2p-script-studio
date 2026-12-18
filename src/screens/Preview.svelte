@@ -6,6 +6,7 @@
   import { clock } from '../lib/time';
   import { badges, croppedSize, cropTransform, editedLength, sourceCrop, type ClipEdit } from '../lib/clipedit';
   import MediaPlayer from './MediaPlayer.svelte';
+  import SplatStill from './SplatStill.svelte';
 
   // One file's preview (AP-19, mock-up 41): a picture (also a TIFF, or a PDF's page 1 with its page count), a small
   // video that plays in place, a slim sound player, or the first lines of a text or Word file. onOpen opens the file;
@@ -13,6 +14,7 @@
   // that won't draw just hides.
   // edit: a video's edit (AS-5), played as it says, with its badges and its edited length; or a picture's turn and
   // crop (AS-6), its small copy drawn through them.
+  // A splat (GS-1) is drawn from `edit.view`.
   // onWidth: a picture's width as shown, once drawn (FilesCell leaves ✎ Edit off a small one).
   let { preview, name, onOpen, onFail, edit = null, onWidth }: {
     preview: Preview; name: string; onOpen: () => void; onFail: () => void; edit?: ClipEdit | null; onWidth?: (px: number) => void;
@@ -59,6 +61,11 @@
 {:else if preview.kind === 'image' || preview.kind === 'tif'}
   <button type="button" class="picture" aria-label="Open {name}" onclick={onOpen}>
     <img src={preview.url} alt="" onload={(e) => onWidth?.(e.currentTarget.clientWidth)} onerror={(e) => ((e.currentTarget as HTMLElement).parentElement!.hidden = true)} />
+  </button>
+{:else if preview.kind === 'splat'}
+  <!-- GS-1: a Gaussian splat shows its kept view (or its first), with a 3D tag. -->
+  <button type="button" class="picture" aria-label="Open {name}" onclick={onOpen}>
+    <SplatStill url={preview.url} {name} view={edit?.view ?? null} width={213} height={120} {onFail} />
   </button>
 {:else if preview.kind === 'pdf'}
   <button type="button" class="pdf" aria-label="Open {name}" onclick={onOpen}>

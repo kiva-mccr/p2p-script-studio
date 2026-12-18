@@ -29,6 +29,7 @@
   import Preview from './Preview.svelte';
   import SharedFiles from './SharedFiles.svelte';
   import EditClip from './EditClip.svelte';
+  import EditSplat from './EditSplat.svelte';
   import { inSlot, readEdit, withEdit, type ClipEdit } from '../lib/clipedit';
   import { addAsset, assetFile } from '../lib/folder';
   import { usable } from '../lib/usable';
@@ -99,7 +100,7 @@
   // back is written on the file's line. A GIF (it moves), a TIFF and a PDF have none; nor has a file whose name says no
   // kind (FT-1: previewed from inside it, but the timeline goes by the name).
   let editing = $state<number | null>(null);
-  const editable = (p: Made, path: string) => !unnamed(path) && (p.kind === 'video' || (p.kind === 'image' && !/\.gif$/i.test(path)));
+  const editable = (p: Made, path: string) => !unnamed(path) && (p.kind === 'video' || p.kind === 'splat' || (p.kind === 'image' && !/\.gif$/i.test(path)));
   // A picture's tile under SMALL px wide has no ✎ Edit over it (it would cover the picture, and a carry can't start on
   // a button): its right-click menu still has Edit picture.
   const SMALL = 110;
@@ -258,7 +259,7 @@
     return [
       ref.kind === 'path' && { name: 'Open', run: () => void openAsset(ref.target) },
       ref.kind === 'link' && { name: 'Open the link', run: () => void window.open(ref.target, '_blank', 'noopener,noreferrer') },
-      ref.kind === 'path' && previews[ref.target] && editable(previews[ref.target]!, ref.target) && !locked && { name: previews[ref.target]!.kind === 'video' ? 'Edit clip' : 'Edit picture', run: () => (editing = i) },
+      ref.kind === 'path' && previews[ref.target] && editable(previews[ref.target]!, ref.target) && !locked && { name: { video: 'Edit clip', splat: 'Edit view' }[previews[ref.target]!.kind as string] ?? 'Edit picture', run: () => (editing = i) },
       ...(ref.kind === 'path' ? (plugging.at?.all ?? []).map((p) => ({ name: `Open in ${p.name}`, run: () => void handTo(p.id, ref.target) })) : []),
       ref.kind === 'link' && !locked && { name: 'Rename', run: () => rename(i) },
       ref.kind === 'words' && !locked && { name: 'Edit', run: () => rename(i) },
@@ -502,10 +503,10 @@
       {#if slotShown === i}<span class="slot" aria-hidden="true"></span>{/if}
       <span class="shot" data-file-i={i} {@attach carry(line, i)} {@attach acts(fileActs(i))}>
         {@render grip()}
-        <Preview {preview} name={ref.label} edit={editable(preview, ref.target) ? inSlot(readEdit(line), fitTo(ref.target)?.seconds) : null} onWidth={(px) => (wide[ref.target] = px)} onOpen={() => openAsset(ref.target)} onFail={() => failed(ref.target)} />
+        <Preview {preview} name={ref.label} edit={editable(preview, ref.target) ? inSlot(readEdit(line), fitTo(ref.target)?.seconds) : null} onWidth={(px) => (wide[ref.target] = px)} onOpen={() => (preview.kind === 'splat' ? !locked && (editing = i) : openAsset(ref.target))} onFail={() => failed(ref.target)} />
         <span class="over">
-          {#if editable(preview, ref.target) && !locked && (preview.kind === 'video' || (wide[ref.target] ?? 0) >= SMALL)}
-            <button class="edit" aria-label="Edit {ref.label}" title={preview.kind === 'video' ? 'Cut, speed, sound, direction and crop' : 'Turn and crop'} onclick={() => (editing = i)}>
+          {#if editable(preview, ref.target) && !locked && (preview.kind === 'video' || preview.kind === 'splat' || (wide[ref.target] ?? 0) >= SMALL)}
+            <button class="edit" aria-label="Edit {ref.label}" title={{ video: 'Cut, speed, sound, direction and crop', splat: 'Choose where the camera looks from' }[preview.kind as string] ?? 'Turn and crop'} onclick={() => (editing = i)}>
               <Icon of={IcPencil} size={12} />Edit</button>
           {/if}
           {@render credit(ref.label, i)}
@@ -514,6 +515,8 @@
         </span>
         {#if editing === i && preview.kind === 'video'}
           <EditClip name={ref.label} path={ref.target} url={preview.url} {row} start={readEdit(line)} fit={fitTo(ref.target)} onDone={(edit) => edited(i, edit)} {onNotice} />
+        {:else if editing === i && preview.kind === 'splat'}
+          <EditSplat name={ref.label} url={preview.url} {row} start={readEdit(line)} seconds={fitTo(ref.target)?.seconds ?? null} onDone={(edit) => edited(i, edit)} />
         {:else if editing === i && editable(preview, ref.target)}
           <EditClip name={ref.label} path={ref.target} url="" picture={() => assetFile(dir, ref.target)} {row} start={readEdit(line)} onDone={(edit) => edited(i, edit)} {onNotice}
             onReplace={whole ? (way, edit) => replaceFrom(i, way, edit) : undefined} replaced={replace.note(i)} />

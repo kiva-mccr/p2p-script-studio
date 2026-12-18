@@ -127,3 +127,4 @@ a waveform (a dashed "no take" bar for read time). A click picks a block: its ro
 - Use as (AS-31a, Kiva 2026-12-16, lib/swap.ts): `swapClip` is the one place that writes a swap (`swapIn`, then `onFiles` once: one Undo step) and picks the clip where it went: its strip on top, or the row's panel; `swapsFor` gives every menu its ways (none in Review).
 - Picking Full or Big preview clears "opened by scrolling" (`auto`), or ArrowUp, PageUp or Home folded it while Full
   hides Fold, and only Esc or ` got out (KP-64, `unfold` in `ShownAs`'s hooks).
+- A splat's block shows its view (GS-1, `SplatSmalls`, lib/splatsmall.svelte.md), merged into `small`.

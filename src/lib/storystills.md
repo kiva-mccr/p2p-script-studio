@@ -13,3 +13,4 @@ The storyboard's pictures (BD-1): `storyStill` gives a frame's picture as a blob
   (rules/media.md); a turn or crop (AS-6) is drawn from that copy.
 - `onLength` hears a video's edited length (Print's play mark, EX-31), from the decode or the kept still's length.
 - The caller revokes the URLs.
+- A splat (GS-1) is drawn from its row's view by `splatStill` (lib/splat.ts), 16:9: never its file as a picture.

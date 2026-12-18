@@ -37,3 +37,5 @@ crop 15% 9% 72% 82%)` (or `flatten x y x y x y x y`, corners from the top left, 
   flattened crop), so anything that already draws a crop draws a turn with it; `turnCrop` keeps a crop on the same part
   of the picture when the window turns it. A turned crop's top left is another of the file's corners: compare as a set.
 - Step 4: `fit turn` (`fitTurn`) fits a clip on top to its turn in its place; `insetsOf` gives that turn's length.
+- A Gaussian splat's edit (GS-1) is its camera's `view` (lib/splatview.md): `view turn 34° tilt 18° away 5.2 at 0 1 0`,
+  one part with no commas. Nothing else in an edit applies to a splat; `badges` shows none for it (its tile says 3D).

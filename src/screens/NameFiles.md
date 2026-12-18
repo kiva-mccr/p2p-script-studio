@@ -16,3 +16,4 @@ Skip, and Rename and next (Enter); Esc or × closes. After the last file the win
 - File names and the row's words are in `data-hide` (Feedback's Cover). The example has no camera names, so
   `cover.spec.ts` doesn't reach this window.
 - The picture is a photo, a PDF's page 1 or a video's still (lib/preview.ts), revoked when the file changes.
+- A splat's preview URL is its file (GS-1): it gets the name fallback, never an `<img>` of it.

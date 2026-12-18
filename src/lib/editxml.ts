@@ -4,7 +4,7 @@
 
 import { editOf, shown } from './shown';
 
-import { isVideo } from './filekinds';
+import { isSplat, isVideo } from './filekinds';
 import { numberedById } from './exported';
 import type { Row, Script } from './script';
 import { corners, editedLength, inSlot, speedOf, type ClipEdit } from './clipedit';
@@ -128,7 +128,7 @@ export function plan(script: Script, laid: { blocks: TimeBlock[]; lanes: Lane[];
   }
   // A picture turned or cropped (AS-6) goes in drawn so, as "name-edited.png": both apps then show it as the script does.
   const picture = (path: string, isVideo: boolean, edit?: ClipEdit | null): string =>
-    !isVideo && edit && (edit.turn || edit.crop) ? file(base(path).replace(/(\.[^.]+)?$/, '-edited.png'), { kind: 'png', path, edit })
+    !isVideo && (isSplat(path) || (edit && (edit.turn || edit.crop))) ? file(base(path).replace(/(\.[^.]+)?$/, '-edited.png'), { kind: 'png', path, edit: edit ?? undefined })
       : SVG.test(path) ? file(base(path).replace(SVG, '.png'), { kind: 'png', path }) : file(base(path), { kind: 'copy', path, video: isVideo });
   // A video's edit, fitted to its turn (AS-20) as the timeline's preview has it (lib/onscreen.ts `editsOf`).
   const clipEdit = (row: Row, b: TimeBlock, path: string) => (isVideo(path) ? inSlot(editOf(row, path), turnOf(b, path)) : null);

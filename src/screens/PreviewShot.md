@@ -63,3 +63,5 @@ moment, a collage's all, or a hold's last picture. Its own file so Timeline.svel
   place's pictures take turns): a layer's videos are not all at the same moment of their own film.
 - AS-6: a picture's turn and crop (its `edits` entry; previewhost.svelte.ts now keys every file's edit, not only a
   video's) go to `rasterFor` and the stage's `photo`. The no-WebGL `<img>` and a GIF show the picture as it is.
+- A splat (GS-1) is a `SplatShot` in a `.cut`, its canvas handed to the stage as a reversed clip's is (`seen`),
+  ready once its first whole picture is drawn.

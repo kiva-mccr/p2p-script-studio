@@ -24,3 +24,5 @@ moves. `inside` is also what lib/usable.ts asks to find a HEIC.
 - `opens` is a security rule (SE-3, lib/openfile.md): SVG, TIFF and anything that can run as a page never open in a
   tab. Text opens as plain text whatever its own type.
 - file-type is fetched only when a file is first looked inside, never on the app's first load (`npm run size`).
+- Gaussian splats (GS-1: .spz, .sog, .ply, .splat, .ksplat) are kind `splat` (`isSplat`): never opened in a tab; the
+  timeline shows one as its kept view draws it (lib/splat.md). A .ply that is a mesh, not a splat, can't be drawn: its chip.

@@ -542,3 +542,9 @@ drive (SMB) rather than OneDrive: where a line says "real OneDrive", read "the r
   zoomed out (words then thin out to row edges and clip ends). A video's speed when fitted was not watched by eye.
 - IM-3 row links: a link pasted in Teams and opened from there (a new tab or the open one, in Edge) was not tried; tests open it in the same tab.
 - KP-82 menus (2026-12-18): the top bar's ⋯ and ? as `role="menu"` with ↑ ↓, and Export / Share as a dialog, were heard by no real screen reader (NVDA, Narrator); only their roles and keys are tested in test Chromium.
+- Gaussian splats (GS-1, 2026-12-18): seen only with a made-up splat of 3,000 points (two coloured balls) in test
+  Chromium on Linux with no graphics card (drawn by the processor, a few pictures a second). Never seen: a real
+  captured splat (.spz from a phone app, World Labs, Polycam), a 20–300 MB file on the shared drive (it is read
+  whole into memory), speed on a real graphics card, Edge on Windows, or .sog, .splat and .ksplat files (only .ply was
+  tried; Spark reads them all). Many real captures are upside down in their own file; the window has no way to turn
+  one over yet (asked of the user 2026-12-18).

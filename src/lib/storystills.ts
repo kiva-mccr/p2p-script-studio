@@ -5,6 +5,7 @@
 
 import { editedLength, sourceTime } from './clipedit';
 import { framesAt } from './frames';
+import { isSplat } from './filekinds';
 import { assetFile } from './folder';
 import { makePreview, revokePreview } from './preview';
 import type { Pic } from './storyboard';
@@ -18,6 +19,7 @@ const MOST = { width: WIDE, height: WIDE };
 export async function storyStill(dir: FileSystemDirectoryHandle, pic: Pic, onLength?: (seconds: number) => void): Promise<string | null> {
   const file = await assetFile(dir, pic.path).catch(() => null);
   if (!file) return null;
+  if (isSplat(pic.path)) return splatFrame(file, pic); // GS-1: its row's view
   if (pic.video) {
     const got = await framesAt(file, (length) => {
       onLength?.(editedLength(pic.edit, length));
@@ -47,6 +49,18 @@ export async function storyStill(dir: FileSystemDirectoryHandle, pic: Pic, onLen
   } catch {
     revokePreview(preview);
     return null;
+  }
+}
+
+async function splatFrame(file: File, pic: Pic): Promise<string | null> {
+  const url = URL.createObjectURL(file);
+  try {
+    const { splatStill } = await import('./splat');
+    return URL.createObjectURL(await splatStill(url, pic.path, pic.edit?.view ?? null, WIDE, Math.round((WIDE * 9) / 16)));
+  } catch {
+    return null;
+  } finally {
+    URL.revokeObjectURL(url);
   }
 }
 
