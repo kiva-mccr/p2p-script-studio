@@ -1,6 +1,7 @@
 import { expect, test, type Page } from './base';
 import { listFiles, readFile, writeFile } from './folder';
 import { readFileSync } from 'node:fs';
+import { strToU8, zipSync } from 'fflate';
 
 // HTML plugins (PL-1a, lib/plugins.md): someone else's app, unchanged, in its own folder of plugins/ beside the
 // scripts with a plugin.json; added by agreeing once in this browser, run in the locked box as a tab or a window.
@@ -99,7 +100,20 @@ test('a plugin that says "window" opens in a window over the page', async ({ pag
   await expect(page.frameLocator('iframe[title="Photo editor"]').locator('#parent')).toHaveText('parent locked');
   await expect.poll(async () => (await box.locator('iframe').boundingBox())?.height ?? 0).toBeGreaterThan(300);
   await expect(page.getByRole('complementary', { name: 'Plugins' })).toHaveCount(0);
+  // Full screen (DR-1): the site's button takes the whole window full screen, title bar and all; the box never may.
+  const isFull = () => page.evaluate(() => !!document.fullscreenElement?.matches('[data-plugin-window]'));
+  await box.getByRole('button', { name: 'Full screen' }).click();
+  await expect.poll(isFull).toBe(true);
+  const screen = page.viewportSize()!;
+  await expect.poll(async () => (await box.locator('iframe').boundingBox())?.height ?? 0).toBeGreaterThan(screen.height - 140);
+  await expect(box.locator('iframe')).not.toHaveAttribute('allow', /fullscreen/);
+  await box.getByRole('button', { name: 'Leave full screen' }).click();
+  await expect.poll(isFull).toBe(false);
+  await box.getByRole('button', { name: 'Full screen' }).click();
+  await expect.poll(isFull).toBe(true);
+  // Closing it leaves full screen too.
   await box.getByRole('button', { name: 'Close' }).click();
+  await expect.poll(() => page.evaluate(() => !!document.fullscreenElement)).toBe(false);
   await expect(page.locator('iframe')).toHaveCount(0);
   // Open, from the list, brings it back without asking.
   await (await openPlugins(page)).getByRole('button', { name: 'Open Photo editor' }).click();
@@ -110,9 +124,9 @@ test('an .html file is put in plugins/ with its manifest, then asked about like 
   await studio.openExample();
   const win = await openPlugins(page);
   await expect(win.getByText('No plugins in this folder yet.')).toBeVisible();
-  await win.getByLabel("A plugin's .html file").setInputFiles({ name: 'notes.txt', mimeType: 'text/plain', buffer: Buffer.from('x') });
+  await win.getByLabel("A plugin's .zip or .html file").setInputFiles({ name: 'notes.txt', mimeType: 'text/plain', buffer: Buffer.from('x') });
   await expect(win.getByRole('alert')).toHaveText('A plugin is an .html file.');
-  await win.getByLabel("A plugin's .html file").setInputFiles({ name: 'counter v2.html', mimeType: 'text/html', buffer: Buffer.from(APP) });
+  await win.getByLabel("A plugin's .zip or .html file").setInputFiles({ name: 'counter v2.html', mimeType: 'text/html', buffer: Buffer.from(APP) });
   await expect(win.getByLabel('Name')).toHaveValue('Word counter'); // the app's own title
   await win.getByRole('button', { name: 'Put it in plugins/' }).click();
   await expect(win.getByRole('alert')).toContainText('say its licence');
@@ -461,4 +475,82 @@ test('an adapter that is missing or too big is said, and the plugin is not offer
   await win.getByRole('button', { name: 'Add Big' }).click();
   await expect(win.getByText('big.js is over 1 MB, too big for an adapter.')).toBeVisible();
   await expect(win.getByRole('button', { name: 'Allow' })).toHaveCount(0);
+});
+
+// PL-3 (lib/pluginzip.md): a plugin from one zip. Kiva's picks: a zip that names itself and its licence goes straight
+// to the "Add?" page (nothing written until Allow), and the licence's own words can be read there.
+const MIT = 'MIT License\n\nCopyright (c) 2025 Someone\n\nPermission is hereby granted, free of charge, to any person obtaining a copy of this software';
+const zipOf = (name: string, files: Record<string, string>) => ({
+  name, mimeType: 'application/zip', buffer: Buffer.from(zipSync(Object.fromEntries(Object.entries(files).map(([k, v]) => [k, strToU8(v)])))),
+});
+
+test('a zip with its app and LICENSE goes straight to Allow, is written only then, every file kept', async ({ page, studio }) => {
+  await studio.openExample();
+  const win = await openPlugins(page);
+  await win.getByLabel("A plugin's .zip or .html file").setInputFiles(zipOf('counter.zip', { 'counter.html': APP, 'LICENSE.txt': MIT, 'data/words.json': '[]', '.DS_Store': 'x' }));
+  await expect(win.getByRole('heading', { name: 'Add “Word counter”?' })).toBeVisible();
+  await expect(win.getByText('Licence: MIT')).toBeVisible();
+  await expect(win.getByText(/From counter\.zip: 3 files go in plugins\/ when you allow it, and it runs counter\.html/)).toBeVisible();
+  await win.getByText('Read the licence').click();
+  await expect(win.getByText(/Permission is hereby granted/)).toBeVisible();
+  expect(await listFiles(page, 'plugins')).toEqual([]); // nothing written before Allow
+  await win.getByRole('button', { name: 'Allow' }).click();
+
+  await expect(page.frameLocator('iframe[title="Word counter"]').locator('#loaded')).toHaveText('loaded');
+  expect(await listFiles(page, 'plugins/Word counter')).toEqual(['LICENSE.txt', 'counter.html', 'data', 'plugin.json']);
+  expect(await readFile(page, 'plugins/Word counter/data/words.json')).toBe('[]');
+  expect(JSON.parse(await readFile(page, 'plugins/Word counter/plugin.json'))).toEqual({ name: 'Word counter', licence: 'MIT', source: '', show: 'tab', app: 'counter.html' });
+  // Its licence reads the same from the folder.
+  await page.getByRole('complementary', { name: 'Plugins' }).getByRole('button', { name: 'Remove' }).click();
+  const again = await openPlugins(page);
+  await again.getByRole('button', { name: 'Add Word counter' }).click();
+  await again.getByText('Read the licence').click();
+  await expect(again.getByText(/Permission is hereby granted/)).toBeVisible();
+});
+
+test('a GitHub zip with two apps and no licence gets the form, filled in where it could be', async ({ page, studio }) => {
+  await studio.openExample();
+  const win = await openPlugins(page);
+  await win.getByLabel("A plugin's .zip or .html file").setInputFiles(zipOf('counter-main.zip', { 'counter-main/index.html': APP, 'counter-main/demo.html': '<p>demo</p>' }));
+  await expect(win.getByRole('heading', { name: 'New plugin' })).toBeVisible();
+  await expect(win.getByLabel('Name')).toHaveValue('Word counter');
+  await expect(win.getByText('not in the zip: type it from where you got it')).toBeVisible();
+  await expect(win.getByLabel('The app to run')).toHaveValue('index.html');
+  await win.getByLabel(/^Licence/).fill('Apache-2.0');
+  await win.getByRole('button', { name: 'Put it in plugins/' }).click();
+  await expect(win.getByRole('heading', { name: 'Add “Word counter”?' })).toBeVisible();
+  expect(await listFiles(page, 'plugins/Word counter')).toEqual(['demo.html', 'index.html', 'plugin.json']); // its top folder dropped
+  await win.getByRole('button', { name: 'Allow' }).click();
+  await expect(page.frameLocator('iframe[title="Word counter"]').locator('#loaded')).toHaveText('loaded');
+});
+
+test('a zip’s details can be changed before it is written, and Not now writes nothing', async ({ page, studio }) => {
+  await studio.openExample();
+  const win = await openPlugins(page);
+  const picker = win.getByLabel("A plugin's .zip or .html file");
+  await picker.setInputFiles(zipOf('counter.zip', { 'plugin.json': about({ app: 'counter.html' }), 'counter.html': APP, 'LICENSE': MIT }));
+  await expect(win.getByRole('heading', { name: 'Add “Word counter”?' })).toBeVisible();
+  await win.getByRole('button', { name: 'Not now' }).click();
+  expect(await listFiles(page, 'plugins')).toEqual([]);
+
+  await picker.setInputFiles(zipOf('counter.zip', { 'plugin.json': about({ app: 'counter.html' }), 'counter.html': APP, 'LICENSE': MIT }));
+  await win.getByRole('button', { name: 'Change the details' }).click();
+  await expect(win.getByLabel('Name')).toHaveValue('Word counter');
+  await win.getByRole('radio', { name: 'A window over the page' }).check();
+  await win.getByRole('button', { name: 'Put it in plugins/' }).click();
+  await expect(win.getByRole('heading', { name: 'Add “Word counter”?' })).toBeVisible();
+  expect(JSON.parse(await readFile(page, 'plugins/Word counter/plugin.json'))).toMatchObject({ show: 'window' });
+});
+
+test('a zip that is no plugin, or would write outside its folder, is refused in plain words', async ({ page, studio }) => {
+  await studio.openExample();
+  const win = await openPlugins(page);
+  const picker = win.getByLabel("A plugin's .zip or .html file");
+  await picker.setInputFiles(zipOf('notes.zip', { 'README.md': 'x' }));
+  await expect(win.getByRole('alert')).toHaveText('notes.zip has no .html file at its top, so there is no app to run.');
+  await picker.setInputFiles(zipOf('bad.zip', { 'index.html': APP, '../evil.js': 'x' }));
+  await expect(win.getByRole('alert')).toContainText("would land outside the plugin's folder");
+  await picker.setInputFiles({ name: 'broken.zip', mimeType: 'application/zip', buffer: Buffer.from('not a zip') });
+  await expect(win.getByRole('alert')).toHaveText("broken.zip can't be opened as a zip.");
+  expect(await listFiles(page, 'plugins')).toEqual([]);
 });

@@ -28,10 +28,13 @@
   import FlagIcon from './FlagIcon.svelte';
   import PlayIcon from './PlayIcon.svelte';
   import Take from './Take.svelte';
+  import RowCopied from './RowCopied.svelte';
+  import { acts } from '../lib/acts';
+  import { copyRowLink } from '../lib/rowlink.svelte';
 
   // One row of Review (mock-up 4): its number (▶ while the script can play), RV-4's and RV-15's marks, Comment, the
   // three columns to read (or a dot for a folded one), the take to listen to, and the flag's note.
-  let { fixed = false, dir, block, n, named = null, grid, shut, kit, was, by, quoted = [], stepped, edits, active, flag, voice, player, canPlay, growing, onPick, onPlay, onPlayFrom, onSeen, onComment, onSelect, onQuote, onHover, onShown }: {
+  let { fixed = false, dir, block, n, named = null, grid, shut, kit, was, by, quoted = [], stepped, edits, active, ringed = false, flag, voice, player, canPlay, growing, onPick, onPlay, onPlayFrom, onSeen, onComment, onSelect, onQuote, onHover, onShown }: {
     dir: FileSystemDirectoryHandle; // the script's folder: the files' previews are read from it
     block: Row;
     n: number;
@@ -46,6 +49,7 @@
     stepped: boolean; // the changed row the bar's ‹ › stepped to
     edits: boolean; // Show the edits
     active: boolean; // the card being read is on this row
+    ringed?: boolean; // a link to this row opened the script (IM-3): ringed until the next click
     flag?: Flag;
     voice: VoiceOver;
     player: Player;
@@ -67,6 +71,13 @@
   const take = $derived(voice.takes[block.id]);
   const fitTo = $derived(fitTurns(voice.takes, speaking.wpm, block)); // a clip fitted to its row (AS-20)
   const here = $derived(player.row === block.id);
+  // What the row can do (AR-7b, lib/acts.md): its right-click menu, each the same call as its button.
+  const rowActs = () => [
+    canPlay && (here && player.on ? { name: 'Pause', run: () => player.toggle() } : { name: here ? 'Carry on' : 'Play from here', run: () => onPlayFrom(block.id) }),
+    { name: 'Comment on this row', run: onComment },
+    '-' as const,
+    { name: 'Copy link to this row', run: () => copyRowLink(block.id) },
+  ];
   const sounding = $derived(here && player.on);
 
   // The files shown as pictures, the one under the mouse, and the CSS anchor that lays a name over its picture.
@@ -82,9 +93,10 @@
 </script>
 
 <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
-<div class="row grid" bind:this={row} onclick={onPick} class:active style:grid-template-columns={grid} class:changed={was !== undefined} class:visit-on={stepped} class:here
-  {@attach near} data-row={block.id} data-play={block.id} data-visit={by ? block.id : undefined} data-tour="review-row" in:grow={{ duration: growing() ? 180 : 0 }}>
+<div class="row grid" bind:this={row} onclick={onPick} class:active class:ringed style:grid-template-columns={grid} class:changed={was !== undefined} class:visit-on={stepped} class:here
+  {@attach near} {@attach acts(rowActs)} data-row={block.id} data-play={block.id} data-visit={by ? block.id : undefined} data-tour="review-row" in:grow={{ duration: growing() ? 180 : 0 }}>
   <div class="num">
+    <RowCopied id={block.id} />
     {#if canPlay && here && player.on}
       <button class="playfrom" aria-label="Pause at row {n}" title="Pause" onclick={() => player.toggle()}><PlayIcon pause /></button>
     {:else if canPlay}
@@ -174,6 +186,8 @@
   .dot { text-align: center; color: var(--faint); }
   .row { align-items: start; padding-top: 20px; padding-bottom: 20px; border-bottom: 1px solid var(--tray); }
   .row.active { background: var(--accent-tint); }
+  /* Opened from a link to this row (IM-3): the ring of the comment being read (CommentCard), until the next click. */
+  .row.ringed { border-radius: var(--radius-l); box-shadow: 0 0 0 2px var(--accent), 0 0 0 6px var(--accent-tint-strong); }
   /* Play the script (AU-9, as in Write): the row being played is tinted; its number turns into ▶ under the mouse. */
   .row.here { border-radius: var(--radius-l); background: var(--accent-tint); }
   .playfrom { margin: -4px -8px; padding: 4px 8px; border: 0; border-radius: var(--radius-m); background: none; color: inherit; font: inherit; }
@@ -201,7 +215,7 @@
   .flag-note { grid-column: 2 / -1; display: flex; align-items: center; gap: 8px; margin: 0; padding: 6px 12px; border-radius: var(--radius-l);
     background: var(--flag-tint); color: var(--flag); font-size: var(--text-m); }
   .flag-note .by { margin-left: auto; font-size: var(--text-s); }
-  .num { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; font-size: var(--text-m); color: var(--muted); padding-top: 3px; }
+  .num { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 6px; font-size: var(--text-m); color: var(--muted); padding-top: 3px; }
   .add { padding: 2px 6px; margin-left: -6px; border: 0; border-radius: var(--radius-m); background: none; color: var(--muted); font-size: var(--text-s); opacity: 0; }
   .row:hover .add, .add:focus { opacity: 1; }
   .add:hover { background: var(--tray); color: var(--ink); }

@@ -29,6 +29,7 @@ flag's note.
   focused a first letter picks (`byLetter`), and the key goes no further (Write's row keys). Until the list has
   loaded a click steps to the next speaker. The ▾ after the name is the `speaker-list` helper (HP-5, starts off);
   the folded dot has none.
+- Copy link to this row (IM-3) is in the menu only, no button (Kiva's pick): `lib/rowlink.svelte.md`.
 - The row's right-click menu is `rowActs` (AR-7b, lib/acts.md): the same calls as the tools, the flag and §; a
   new tool goes in both. Inside Dialogue and On screen the browser's menu stays.
 - The row tools' hover text names their key (`shortcuts.title`, AP-44), so a changed key shows there too.

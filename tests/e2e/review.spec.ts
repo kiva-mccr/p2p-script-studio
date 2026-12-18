@@ -149,6 +149,25 @@ test('comment on a whole row, reply, resolve and reopen', async ({ page }) => {
   expect(await listFiles(page, COMMENTS)).toHaveLength(4); // comment, reply, resolve, reopen: never edited
 });
 
+test('words pasted from a row into a new comment are a link to that row, shown on hover (RL-1)', async ({ page }) => {
+  await openReview(page);
+  await page.getByRole('button', { name: 'Comment on row 3' }).click();
+  const box = page.getByLabel('Comment', { exact: true });
+  await box.click();
+  await page.keyboard.type('Match ');
+  await box.evaluate((el) => {
+    const data = new DataTransfer();
+    data.setData('text/plain', 'running a tiny factory');
+    el.dispatchEvent(new ClipboardEvent('paste', { clipboardData: data, bubbles: true, cancelable: true }));
+  });
+  await page.getByRole('form', { name: 'New comment' }).getByRole('button', { name: 'Add comment' }).click();
+  const card = page.getByRole('article', { name: 'Comment by Sam' });
+  await card.getByRole('button', { name: /^running a tiny factory\s· row 1$/ }).hover();
+  await expect(page.locator('.row-peek')).toContainText('Slow push-in on a sunlit leaf.');
+  const [saved] = await readJsonFiles(page, COMMENTS);
+  expect(saved.text).toMatch(/^Match \[running a tiny factory\]\(#row\/k3f9a\)$/);
+});
+
 test('someone else’s comment appears, and one on changed text says so', async ({ page }) => {
   const ana = { v: 1, id: 'ana00000', kind: 'comment', who: 'Ana', when: '2026-11-09T10:00:00Z', row: '', field: 'on_screen', quote: 'a plastic tree', text: 'Real leaf?' };
   const rowId = example.match(/## 1 <!-- id: (\w+) -->/)![1];

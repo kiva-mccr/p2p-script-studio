@@ -4,7 +4,7 @@ HTML plugins (PL-1a, docs/plugins.md; mock-up https://claude.ai/artifact/1nPUZVi
 wrote, kept as it was published in its own folder of `plugins/` beside the scripts, with a small `plugin.json` (name,
 licence, source, tab or window, the app's file). This file lists that folder (`listPlugins`), checks a manifest
 (`readManifest`), reads one plugin to run with its fingerprint (`loadPlugin`, `markOf`) and puts a new one in the
-folder (`addPlugin`). What this browser agreed to is `lib/plugged.svelte.ts`; a plugin runs in `PluginBox.svelte`.
+folder (`addPlugin`, or `putPlugin` for many files: PL-3, a plugin from one zip, is `lib/pluginzip.ts`). What this browser agreed to is `lib/plugged.svelte.ts`; a plugin runs in `PluginBox.svelte`.
 
 - **Used by:** `screens/Plugins.svelte`, `screens/PluginBox.svelte`, `lib/plugged.svelte.ts`.
   **Tests:** `tests/unit/plugins.test.ts`, `tests/e2e/plugins.spec.ts`.
@@ -20,8 +20,12 @@ folder (`addPlugin`). What this browser agreed to is `lib/plugged.svelte.ts`; a 
   one byte of the app) is a different plugin, asked about again. The app is run from the same read the mark was
   made from (`Loaded`), never read a second time.
 - Listing reads only the manifests; an app is read when it is asked about or run. Opening a script reads nothing here.
+- `loadPlugin` also reads the folder's LICENSE (`LICENCE_FILES`, up to 64 KB) for the "Add …?" page to show (PL-3).
+  It is shown as text and is not in the mark: plugin.json's licence is.
 - `addPlugin` writes the app first and plugin.json last, into a folder that wasn't there (`freeName`): nothing in
-  plugins/ is ever written over or deleted by the site. Remove only forgets this browser's agreement.
+  plugins/ is ever written over or deleted by the site. `addPlugin` names the app through `freeName`, so a name
+  the shared folder can't keep is made one it can. `putPlugin` does the same for a zip's files (each in its
+  sub-folder), and never writes a plugin.json that came among them: only the one it is given, last. Remove only forgets this browser's agreement.
 - PL-1b (2026-12-12): a row's file is handed in as if dropped, and the app's own Download comes back as an offer to
   save a new file (lib/plugged.svelte.md, screens/PluginBox.md, lib/sandbox.md). PL-1c (an adapter and Penpal
   messages: read the words, suggest) came the same day:

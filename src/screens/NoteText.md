@@ -16,3 +16,6 @@ notes, and the notes for the writer (Send back, and Write's Comments tab).
   measured words `.words`, so the plan can place the caret.
 - A quote of the script (CM-7, lib/replyquote.ts): `> ` lines show as a quote; its last line `> — [Row 3 · Dialogue](#row/id)`
   is a button to the row with `onrow` (Write's Comments, Review), plain words without.
+- Words pasted from a row (RL-1, lib/replyquote.ts) are a link in the sentence: with `peek` and `onrow` they are a
+  `RowLink` (hover shows the row, a click goes there); without, plain words. Formatting that spans a link
+  (`**bold [words](#row/a) bold**`) is not drawn across it: each piece is formatted on its own.

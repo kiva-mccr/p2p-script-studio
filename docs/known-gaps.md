@@ -69,6 +69,8 @@ drive (SMB) rather than OneDrive: where a line says "real OneDrive", read "the r
   getUserMedia checked the id asked for and the fallback notice; a real second mic, echo cancellation and auto gain on
   it, are unseen.
 - The planning panel (AP-24) with two real computers: saves at once are only simulated by writing plan.md in tests.
+- Row links in comments (RL-1): the paste was tested with a made-up clipboard event; a real Ctrl+C from a row and
+  Ctrl+V in Edge on Windows is untested.
 - Files on comments (RV-11) dropped from real Explorer or pasted from a real screenshot tool, and big files over
   real OneDrive: tests pass files through the file input and a made-up paste.
 - Files from other scripts (AS-1) over real OneDrive: a file that is only a placeholder ("online only") is unseen.
@@ -274,6 +276,8 @@ drive (SMB) rather than OneDrive: where a line says "real OneDrive", read "the r
 - PB-17d (readings on a budget): the work PC's reading (Erissi, 2026-12-14) puts a reading at 9 to 40 ms on heavy
   shots (0.4 to 3 ms on light ones), so there the budget reads only about 8 drawings a second on heavy rows: the
   sensor can't tell a heavy row's pace above that (KP-41). The test browser's readings cost 0.7 ms.
+- The big example's interview (BX-14, 2026-12-18) was seen only in the test browser from a local build (rows 15 to 18,
+  both clips on top over row 17's forest); not on Windows, not played through in Chrome or Edge, not exported.
 - The big example (BX-1, 2026-12-09) was checked only by the app's own parser (19 rows, every named file there) and
   by looking at frames: it was never opened in a browser here, and its zip from the workflow was not seen before it
   merged. Its takes' words are left for the app to hear.
@@ -407,6 +411,13 @@ drive (SMB) rather than OneDrive: where a line says "real OneDrive", read "the r
   candidate inside the box); no real leak was attempted.
   In the box pop-ups and `alert`/`confirm` do nothing (its Download is caught since PL-1b); an app that
   relies on them looks broken until then. A folder that can't be read lists as "no plugins" rather than saying why.
+- A plugin from one zip (PL-3, 2026-12-18): seen only in test Chromium with made-up zips built by fflate. Not seen: a
+  real GitHub "Download ZIP" or a zip made by Windows' "Send to › Compressed folder" (other zip makers, Unicode
+  names), a big zip near 50 MB, Edge on Windows, the network drive.
+- Sketch, the drawing plugin, and full screen for plugin windows (DR-1, 2026-12-18): seen only in test Chromium,
+  locally and on the live site, with a pen made up through Chromium's own input (pressure rising along a line). Not
+  seen: a real stylus or tablet (Wacom, Surface pen), touch, Edge on Windows, the network drive, a big photo handed
+  in, Esc leaving full screen (only the button was tested; the browser handles Esc itself).
 - UI-2's Inter (2026-12-12): seen only in test Chromium on Linux. Unseen in Edge on Windows (where Segoe UI showed
   before), in print, and in the sealed file opened from disk (it carries every subset, about 0.3 MB more).
 - A file in and out of a plugin (PL-1b, 2026-12-12): seen only in test Chromium with made-up tools (a drop zone, a
@@ -528,3 +539,4 @@ drive (SMB) rather than OneDrive: where a line says "real OneDrive", read "the r
 - Stitching on the timeline (SW-1b, 2026-12-17): clicks, drags onto a word or a row's edge, double-click and Ctrl+Z
   seen only in test Chromium on Linux at 1280 px; not in Edge on Windows, on a touch screen, or with a long script
   zoomed out (words then thin out to row edges and clip ends). A video's speed when fitted was not watched by eye.
+- IM-3 row links: a link pasted in Teams and opened from there (a new tab or the open one, in Edge) was not tried; tests open it in the same tab.

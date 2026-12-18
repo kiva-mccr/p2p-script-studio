@@ -627,8 +627,6 @@ were left out.
 - [ ] **IM-2** Find across every script, and a filter box on the list: type a word on the list to see which scripts
   and rows say it, or narrow the list by name. RV-12 left "every script at once" out; the list's per-script cache
   (lib/scriptlist.svelte.ts) could feed it. Medium. Mock-up first.
-- [ ] **IM-3** "Copy link to this row" in a row's menu: the link opens the script at that row (by its id, which
-  survives moves), for "look here" in Teams. lib/route.ts knows only the script and `?review` today. Small to medium.
 - [ ] **IM-6** Delete a branch on GitHub once its PR merges (a repository setting the user switches on, "Automatically
   delete head branches"): 366 merged branches were left on 2026-12-12, and threads can't delete them. Small, the
   user's click.
@@ -735,8 +733,6 @@ KP-47 to KP-51 in Known problems.
 - [?] **BD-2** A Storyboard button in the timeline's header (the user, 2026-12-16: "I would be open to a timeline
   button later, save that idea"): opens the storyboard as a clickable full page; a click on a frame moves the playhead
   and scrolls Write to that row. Not planned; BD-1 opens only from Export / Share.
-- [ ] **DR-1** A plugin for a free, open-source, HTML-based drawing tool (the user, 2026-12-16), e.g. to sketch
-  storyboard panes; through the plugin system (PL-1).
 - [ ] **DR-2** Drawing on footage as review markup on a frame or clip (the user, 2026-12-16).
 - [ ] **DR-3** Drawings on footage added to the video as keyframed animation (the user, 2026-12-16).
 

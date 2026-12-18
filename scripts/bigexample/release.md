@@ -1,4 +1,4 @@
-The big example: one long episode ("How the Water Cycle Works", 19 rows) that uses every feature at once, with real
+The big example: one long episode ("How the Water Cycle Works", 23 rows) that uses every feature at once, with real
 NASA footage, for checking playback and the export.
 
 **To open it:** download `big-example.zip`, unzip it anywhere, and open the unzipped **Water Cycle** folder in the app

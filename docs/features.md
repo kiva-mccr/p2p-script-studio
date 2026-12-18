@@ -73,7 +73,7 @@ Status: a first working version. What it does today:
   to another row, the wheel zooming the timeline), never changing the script, and ↻ Again on the card plays it once more; with
   your computer set to reduce motion, the gesture's end is shown still instead. The strip stays at the top of the window as you scroll.
 - **The big example:** a long episode with real NASA footage that uses every feature at once, for finding bugs in
-  playback and the export, with the small photosynthesis example beside it as a second script: Settings › Big example gets it into the browser (about 150 MB), with its progress, then Open
+  playback and the export, including an interview where Ana asks two experts (several speakers, each with their own voice, name tag and clips on top), with the small photosynthesis example beside it as a second script: Settings › Big example gets it into the browser (about 150 MB), with its progress, then Open
   glows until clicked; Start over (with Undo) and Remove. In the sealed download, download `big-example.zip` from the repo's Releases ("Big example"), unzip it and
   open the **Water Cycle** folder (scripts/bigexample/build.md).
 - **The list:** every script in the folder, its status, and who last edited it and when. The gear beside ? opens Settings, as ⋯ > Settings does in a script. Settings lists every choice the site remembers, including the ones made on other screens (Print, the teleprompter, Review, the side panels, this list, Assets: the same switches, kept in step), and Find a setting at its top finds one by a word. New script starts one; the arrow beside it starts one from a template, or makes a new template (templates sit at the bottom of the list).
@@ -88,7 +88,7 @@ Status: a first working version. What it does today:
   Alt+Up and Alt+Down move the row, Ctrl+Shift+Backspace deletes it (Undo at the bottom puts it back; it stays 5 seconds, or until you carry on typing or clicking; delete several and each Undo brings back the one before). Ctrl+Z undoes
   any change to the script, in order (typing, Replace all, moves, deletes, pastes, the timeline, takes, flags), and Ctrl+Y or
   Ctrl+Shift+Z does it again; someone else's saves since stay. In Review and
-  Write's Comments tab, Alt+N and Alt+P go to the next and previous open comment (replying and deciding stay clicks). Once the script has been sent for review, a bar at the top of Write's Comments says how many of this round's comments are resolved ("4 of 6 from this round resolved"; held ones and older ones don't count). While you type in a cell, a comment's quoted words stay marked there, faint, and the mark follows them as you type. A comment whose words you type over waits, faded, showing the old and new words, and is resolved when you leave the cell.
+  Write's Comments tab, Alt+N and Alt+P go to the next and previous open comment (replying and deciding stay clicks). Once the script has been sent for review, a bar at the top of Write's Comments says how many of this round's comments are resolved ("4 of 6 from this round resolved"; held ones and older ones don't count). While you type in a cell, a comment's quoted words stay marked there, faint, and the mark follows them as you type. A comment whose words you type over waits, faded, showing the old and new words, and is resolved when you leave the cell. Words copied from a row and pasted into a comment or reply become a link in the sentence: rest the pointer on them to see the row, click them to go there.
   ⋯ > Settings lists every key; click one to change it (kept in this browser), Reset puts it back. No key switches
   between Write, Review and History. Add section puts a new section right after the box you are typing in (or at the end); a section
   left with no title is removed once you click out of it. A row's § (hover it) turns it into a section heading right
@@ -138,12 +138,14 @@ Status: a first working version. What it does today:
   to give the dialogue the whole width early on); › brings it back. The browser remembers which are folded.
 - **Plugins:** a tool someone else wrote (one self-contained .html file, open source) runs inside the site without
   being rebuilt. Put its folder in `plugins/` beside the scripts, or drop its .html file on ⋯ › Plugins, which asks its
-  name, licence and whether it wants a tab or a window. Each person adds the plugins they want: the licence and source
+  name, licence and whether it wants a tab or a window. A plugin's .zip works too: its name, app and licence are
+  read from it (plugin.json, the page's title, its LICENSE file), so you only check them and press Allow. Each person adds the plugins they want: the licence and source
   show first, then Allow, once per browser. It runs in a locked box (no folder, nothing loaded from the internet); if
   its files change, it isn't run until you agree again. A row's file opens in a plugin from its menu (Open in …), as if dropped on
   the app, and what the app downloads comes back as "Save as a new file" on that row, never over the original. Not in
   the downloaded file. A plugin that asks for it reads the open script's words and adds suggestions to Comments in
-  its own name, to accept or reject. Details: docs/plugins.md.
+  its own name, to accept or reject. A plugin in a window goes full screen from the button beside its ✕ (Esc comes
+  back). Details: docs/plugins.md.
 - **Side panels on both sides:** Planning, Comments and the Wiki are tabs. Drag one out and drop it on the left half
   of the window (or right-click it: Move to the left side) and it docks there (folded if that side is folded, open if it is open), so two show at once with the script
   between them; with little room the script folds Images & files, then On screen, until a side is closed. ⤢ grows a
@@ -372,7 +374,7 @@ Status: a first working version. What it does today:
   downloads about 100 MB, and no sound leaves the computer). It moves smoothly at your pace and doesn't skip ahead on look-alike
   sentences, and never scrolls faster than the words a minute set for Start, so a misheard word can't race the text away. Its scroll bar moves through the script. Words
   grey out once said.
-- **Links:** Export / Share shows the link and the Teams message as it will look, each with its Copy. Copy link gives a link straight to the script, for anyone with the same folder; it opens on Review. Copy for Teams copies a
+- **Links:** Export / Share shows the link and the Teams message as it will look, each with its Copy. Copy link gives a link straight to the script, for anyone with the same folder; it opens on Review. Copy link to this row, in a row's right-click menu (Write or Review), gives a link to that row: it opens Review with the row ringed until you click, and still finds the row after it moves. Copy for Teams copies a
   short message to paste into a Teams chat: the title as a link (which also opens on Review), status, version, rows, read-aloud time, who edited
   last, open comments and voice-over progress. It is a snapshot of when you copied it, and doesn't update.
 - **Review:** Write · Review · History. Select any text, or double-click a word, and the comment box opens on it at once to

@@ -34,7 +34,25 @@ plugins/
 - `show` is `"tab"` (the side panel's Plugins tab, beside the script) or `"window"` (a wide window over the page).
 - `app` is the .html file in the same folder; left out, it is `index.html`.
 
-⋯ › Plugins in a script lists the folder, and can make this folder for you from an .html file you drop or choose.
+⋯ › Plugins in a script lists the folder, and can make this folder for you from an .html file or a .zip you drop or
+choose.
+
+## From one zip (PL-3)
+
+Drop a plugin's .zip on ⋯ › Plugins (Kiva's idea, 2026-12-13; mock-up https://claude.ai/artifact/7ERMHWEh7iuCcErn4FibWz).
+The site opens it in the browser (fflate; nothing in it runs) and works out:
+
+- the app: the one plugin.json names, else `index.html`, else the only .html at the top of the zip;
+- the name: plugin.json's, else the app's title, else the zip's name;
+- the licence: plugin.json's, else read from the first lines of LICENSE, LICENSE.txt, LICENSE.md, LICENCE or COPYING
+  (MIT, Apache 2.0, BSD, ISC, MPL, GPL, LGPL, AGPL, Unlicense, CC0, zlib, or an `SPDX-License-Identifier:` line).
+
+When it has a name and a licence it goes straight to the "Add …?" page, with the licence's own words folded under its
+name and "Change the details" for the form; nothing is written until Allow. Otherwise the form opens, filled in where
+it could be (and asks which app to run when there are several). Every file of the zip goes into the plugin's folder;
+one top folder holding everything (a GitHub "Download ZIP") is dropped, as are hidden files and `__MACOSX/`. A zip is
+refused, saying why, with no .html at its top, over 500 files or 50 MB unpacked, or a name that would land outside
+the folder (`../`) or that the shared folder can't keep.
 
 ## A file in, a file out
 
@@ -107,10 +125,35 @@ stand-in whose `save({ filename, data })` makes an ordinary download, which the 
 Where the app keeps its "downloads" is the app's own: the first one tried (a photo editor, PL-2, 2026-12-13) exposed
 it as `window.__app.S.downloads`, so its adapter is a dozen lines and sends nothing else.
 
+## Full screen
+
+A plugin in a window has a full screen button beside its ✕. The whole window fills the screen, title bar and all, so ✕
+and "It made… Save as a new file" stay in reach; Esc or the button brings it back, and closing leaves full screen too.
+The site does this, never the plugin: the locked box isn't allowed to take the screen itself (DR-1, 2026-12-18).
+
+## Sketch: a drawing plugin (DR-1)
+
+Sketch is [Excalidraw](https://github.com/excalidraw/excalidraw) 0.18 (MIT), picked by the user on 2026-12-18 over
+Klecks and miniPaint (tldraw's licence needs a watermark). Boxes, arrows, text and a pen in a hand-drawn look, for
+sketching storyboard panes. It is not in this repo (scripts and their tools live in the shared folder): the built
+plugin, its source and its test are in the project's files, as `sketch/` (the app and plugin.json) to put in
+`plugins/`.
+
+- A row's picture opened in Sketch fills a 16:9 pane; draw on top. Its own Save makes `<picture> sketch.png`, the pane
+  only, which the site offers as a new file on the row. The PNG carries the drawing inside it: opened in Sketch again,
+  every part can still be moved or retyped (saving again makes a new file, as for any plugin).
+- A pen with pressure draws lines that thicken as you press, and Excalidraw's pen mode (pen draws, finger pans)
+  shows once a pen touches the screen.
+- To fit the box it is built into one 3.9 MB file: its fonts inlined, English only, no Mermaid import, and no Chinese,
+  Japanese or Korean hand-drawn font (the system's is used; the box refuses the font fetches, which is expected).
+- Pitfall for any bundled app: the site hands a file in as soon as the box loads, before a React app has drawn
+  itself, so Sketch keeps an early drop and gives it to Excalidraw once ready. An app that doesn't loses that first file
+  (Hand it over again works).
+
 ## Adding, and what is agreed
 
 Everyone who opens the folder sees the same plugins; each person adds the ones they want, once per browser. Adding
-shows the licence, the source, what the plugin asks for and what a plugin can't do, then Allow. The site keeps a
+shows the licence (and its LICENSE file's words, folded, when the folder has one), the source, what the plugin asks for and what a plugin can't do, then Allow. The site keeps a
 fingerprint (SHA-256) of plugin.json, the app and its adapter: if any of them changes, the plugin isn't run until it is agreed to again. Remove forgets the
 agreement in that browser; the folder stays for everyone else.
 

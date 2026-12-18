@@ -3312,6 +3312,15 @@ mutation testing (Stryker: too slow for every pull request), ESLint for import r
   demo. Not seen: real Windows with "Animation effects" off (docs/known-gaps.md).
 ### Plugins (the user, 2026-12-11: "an external tool addon at some point… a way to take advantage of others' code and tools without rebuilding from scratch or otherwise complicating the codebase, basically HTML based plugins")
 
+- [x] **PL-3** Add a plugin from one zip (the user's idea, 2026-12-13; mock-up agreed 2026-12-18:
+  https://claude.ai/artifact/7ERMHWEh7iuCcErn4FibWz; docs/plugins.md "From one zip"). Drop a .zip on ⋯ › Plugins:
+  fflate (already in the app) opens it in the browser; the app is plugin.json's, else index.html, else the only .html;
+  the name is plugin.json's or the page title; the licence is plugin.json's or read from LICENSE / LICENSE.txt
+  (lib/pluginzip.ts `licenceOf`, our own: no maintained library reads licence text in the browser). The user's picks:
+  a zip that names itself and its licence goes straight to the "Add …?" page (with "Change the details" for the form),
+  and the licence's own words are readable there, folded under its name (also for plugins already in the folder).
+  Nothing is written before Allow; every file goes into plugins/<name>/, plugin.json last. Refused with a reason: no
+  .html at the top, over 500 files or 50 MB unpacked, a name that climbs out (`../`) or the shared folder can't keep.
 - [x] **WK-1** A calculator's picture into the files (Kiva, 2026-12-13, mock-up agreed:
   https://claude.ai/artifact/SbXgfTJD5xCQRXzMFpLeDZ; docs/wiki.md). It came out of asking whether the wiki could run
   Python and whole LaTeX documents: Kiva dropped Python (Pyodide is 15 to 25 MB, needs a security review of the box
@@ -3436,6 +3445,13 @@ mutation testing (Stryker: too slow for every pull request), ESLint for import r
   from "tiny" to "food" for it. See it", with the line's earlier wordings inside the warning box; a click on one turns
   the comment into a suggestion of those words, the comment becoming its Why. Never blocks. Playable mock-up
   https://claude.ai/artifact/5g9Kt9tRGk2oPRi5XhfJ8n. lib/undoes.ts `mayUndo`, screens/UndoWarn.svelte.
+- [x] **RL-1** Done 2026-12-18 (Kiva's ask "if you ctrl-c ctrl-v a set of words from a row into a comment it should
+  show the words … if you click it it works as a link to goto or preview in a popup that row"; picks: words in the
+  sentence, hover previews and a click goes; mock-up https://claude.ai/artifact/P2guGKsxkuo6y2n9DkjwUG): words from
+  one line of a row pasted into a new comment, a reply or an edit go in as `[the words](#row/<id>)`, shown in the
+  sentence dotted-underlined with "· row 3"; resting on them shows the row's three columns with the words marked
+  (Bits UI's LinkPreview), a click takes Write or Review to the row; one Ctrl+Z gives the plain words. Several lines
+  keep CM-7's quote; a deleted row leaves the words grey. lib/replyquote.ts `linkFor`, screens/RowLink.svelte.
 - [x] **RF-1** Write and Review take turns: the tab for the wrong step is locked, a click points at the step's
   button, and a Quick fix way in (issue #782). Mock-up https://claude.ai/artifact/Vns17jX9rXaM8H7kEFYwRG (pick A).
   - [x] **RF-1a** Done 2026-12-16: in review Write is locked, a draft has Review locked (approved and published lock
@@ -3462,6 +3478,12 @@ mutation testing (Stryker: too slow for every pull request), ESLint for import r
   storyboard (whose "File and length" became File names and Length); the three-column sheet prints a video's first
   frame as it plays (cut, speed, crop), a TIFF's and a PDF's first page as pictures; a video's still carries a play mark
   and its length on both. A Word file prints nothing while names are off (its page as shown is EX-32).
+- [x] **DR-1** A plugin for a free, open-source, HTML-based drawing tool (the user, 2026-12-16), e.g. to sketch
+  storyboard panes; through the plugin system (PL-1). Done 2026-12-18: the user picked Excalidraw 0.18 (MIT) over
+  Klecks and miniPaint (tldraw out: watermark licence) and asked for full screen and stylus support. "Sketch" is built
+  into one file and kept in the project's files, not this repo (docs/plugins.md); a row's picture fills a 16:9 pane,
+  Save puts a PNG with the drawing inside back on the row, and it opens again editable; pen pressure works as it is.
+  The app gained one thing: a full screen button on plugin windows (the site's, never the box's).
 
 ### Improvement ideas (overnight survey, 2026-12-12; the user: "check for any opportunities to better the UX/UI, functionality, speed"; unranked, nothing built)
 
@@ -3492,6 +3514,8 @@ mutation testing (Stryker: too slow for every pull request), ESLint for import r
   Done 2026-12-18: an app bug. Typing while a slow folder opened saved beside the opening's own check, and one edit
   got two History entries (122 versions). The opening's check now runs in line with saves (lib/saving.svelte.ts);
   slowed 3×: 2 doubles in 37 before, 0 in 42 after; tests/unit/openline.test.ts fails without the fix.
+- [x] **IM-3** "Copy link to this row" in a row's menu: the link opens the script at that row (by its id, which
+  survives moves), for "look here" in Teams. lib/route.ts knows only the script and `?review` today. Small to medium. Done (Kiva's picks and Go 2026-12-18): in the row's right-click menu in Write and Review; the link (`?review&row=<id>`) opens Review with the row ringed until a click; a deleted row gives a notice.
 
 ## Last (the user's order: these wait until everything above is done)
 
@@ -3572,6 +3596,15 @@ mutation testing (Stryker: too slow for every pull request), ESLint for import r
   from "sugar" to "grow" (SW-1), and the big example's sunrise from "sun" to "ocean"; docs/features.md gains the
   Resolve zip's "How to open.txt" (KP-67) and History's formatted notes (KP-33). README unchanged (feature lines go in
   docs/features.md since PR 689). Opus.
+- [x] **BX-14** An interview inside the big example (Kiva 2026-12-18 02:07Z: "an interview within the piece with an
+  expert"; picks and go 02:12Z on mock-up https://claude.ai/artifact/Jh8wgMmPPMLvBG63E6cmKi; then "whenever we show
+  one of something that can have multiple we should have more"): a new section, "Ask an expert" (rows 15 to 18), where
+  the narrator hands over, Ana asks two made-up experts, Rhea Vance (hydrologist) and Owen Tate (soil scientist), and
+  each answers in their own voice (Kokoro af_bella and am_michael), with their own credit and short name. Row 16
+  shows both drawn cards as a collage; rows 17 and 18 each have two clips on top at once: the expert's name tag in one
+  corner and a clip in the other. New NASA footage: the opening globe of "A Week in the Life of Rain", the forest
+  from the OLYMPEX hill, and the Mississippi from the space station. The cards are drawn by `made.py` (Pillow).
+  `build.test.ts` checks the three speakers and the two clips on top stay. No app change. Opus.
 - [x] **HI-12** The History ring is you (Kiva's ask and picks 2026-12-17 18:49Z, mock-up
   https://claude.ai/artifact/2bg557ydwQABomdJaFmQLA): the yellow ring dragged onto an open line's newest save takes you
   into that line (on History; typing saved first), so Write, Review and Assets show it; onto an older save, they show
