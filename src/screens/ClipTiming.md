@@ -5,7 +5,7 @@ https://claude.ai/artifact/FPe3m7qF8nQ27iANwCNP7L), under InsetPanel's Where and
 After the clip running on (only while a clip runs on under its row), a delay, or Stitch to…. **Its end**: the
 ready-mades by today's names (Its own length, Stop at the row's end, Fit its turn, Exactly…; lib/readymade.ts) and
 Stitch to… (SW-1). Under the end line, the picked way's own line: its speed (0.5 1 1.5 2, the rest in a list) for Its
-own length and Stop, the seconds for Exactly…, where Fit its turn ends (and the run-on choice for it), or for a
+own length and Stop, the seconds for Exactly…, where Fit its turn ends (and the run-on choice for it, when it reaches past its row or stops), or for a
 stitched video Keeps its speed | Fits and the speed it plays at (blue slower, amber faster, red outside half to double).
 
 - **Used by:** `screens/InsetPanel.svelte`.

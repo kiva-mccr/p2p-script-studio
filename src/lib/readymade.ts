@@ -21,7 +21,7 @@ export function endWay(c: InsetClip): EndWay {
 }
 
 // The clip's words and its Files line's edit for a ready-made end: its speed kept (Its own length, Stop), `seconds`
-// for Exactly…; an end stitch let go (`fits` with it when no start stitch is left). Stop keeps a length typed (it caps
+// for Exactly… (or a typed length kept under Stop); an end stitch let go (`fits` with it when no start stitch is left). Stop keeps a length typed (it caps
 // whatever length it has); Fit its turn keeps ` stops` (whether the fill stops at its row's end); Its own length and
 // Exactly… run on.
 export function readyEnd(c: InsetClip, edit: ClipEdit | null, way: Ready, seconds?: number): { inset: Inset; edit: ClipEdit } {
@@ -34,7 +34,7 @@ export function readyEnd(c: InsetClip, edit: ClipEdit | null, way: Ready, second
   if (s) delete s.to;
   if (s && !s.from) delete s.fits;
   const inset: Inset = {
-    path: c.path, from: c.from, for: way === 'exact' ? Math.max(0.1, Math.round((seconds ?? c.seconds) * 10) / 10) : typed ? c.for : null, corner: c.corner, size: c.size,
+    path: c.path, from: c.from, for: way === 'exact' || (typed && seconds) ? Math.max(0.1, Math.round((seconds ?? c.seconds) * 10) / 10) : typed ? c.for : null, corner: c.corner, size: c.size,
     ...(c.box ? { box: c.box } : {}), ...(c.over ? { over: true } : {}), ...(s?.from ? { stitch: s } : {}),
     ...(way === 'stops' || (way === 'fit' && c.stops) ? { stops: true } : {}),
   };

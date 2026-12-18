@@ -77,6 +77,9 @@ describe('ready-made ends (SW-2)', () => {
     const { row, sun } = at(script('inset assets/sun.mp4 from 1 s for 5 s', ' (edit: fit row)'));
     const m = readyEnd(sun, insetEdit(row, sun.path), 'stops');
     expect([writeInset(m.inset), editText(m.edit)]).toEqual(['inset assets/sun.mp4 from 1 s for 5 s stops', 'fit row']);
+    // A new length typed under Stop keeps the cap (fresh-eyes review).
+    const capped = at(script('inset assets/sun.mp4 from 1 s for 5 s stops', ' (edit: fit row)'));
+    expect(writeInset(readyEnd(capped.sun, insetEdit(capped.row, capped.sun.path), 'stops', 4).inset)).toBe('inset assets/sun.mp4 from 1 s for 4 s stops');
   });
   it('lets go of an end stitch, keeping a start stitch and its fit', () => {
     const { row, sun } = at(script('inset assets/sun.mp4 from 1 s for 2 s from "rises" to "again" fits'));

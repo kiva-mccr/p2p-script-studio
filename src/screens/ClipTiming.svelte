@@ -54,7 +54,7 @@
   const toggle = (side: Side) => (picking = isPicking(side) ? null : { key, side });
   const typed = (e: Event) => Number((e.currentTarget as HTMLInputElement).value);
   // A ready-made picked: Exactly… starts from the length it plays now.
-  const choose = (w: Exclude<EndWay, 'stitch'>) => { picking = null; if (w !== way) onEnd(w, w === 'exact' ? { seconds: clip.for ?? clip.seconds + clip.cut } : {}); };
+  const choose = (w: Exclude<EndWay, 'stitch'>) => { picking = null; if (w !== way) onEnd(w, w === 'exact' ? { seconds: way === 'stitch' ? clip.seconds + clip.cut : clip.for ?? clip.seconds + clip.cut } : {}); };
   const startOn = (over: boolean) => { picking = null; if (startSewn) onLetGo('start'); else if (runOn && over !== !!clip.over) onOver(over); };
 </script>
 
@@ -107,13 +107,13 @@
   {:else if way === 'exact' || way === 'stops'}
     <div class="sub">
       <input class="num" type="number" min="0.1" step="0.1" value={Math.round((clip.for ?? clip.seconds) * 10) / 10} aria-label="Length in seconds"
-        onchange={(e) => typed(e) > 0 && onEnd('exact', { seconds: typed(e) })} />
+        onchange={(e) => typed(e) > 0 && onEnd(way === 'stops' ? 'stops' : 'exact', { seconds: typed(e) })} />
       <span class="note">{way === 'stops' ? `s, ${note}` : note}</span>
     </div>
   {:else if way === 'fit'}
     <div class="sub">
       <span class="note">{note}</span>
-      {#if clip.turnBy === 'row' || clip.stops}<RunOn value={clip.stops ? 'stops' : 'runs'} ways={['runs', 'stops']} onChoose={(w) => onStops(w === 'stops')} />{/if}
+      {#if clip.past > 0.05 || clip.stops}<RunOn value={clip.stops ? 'stops' : 'runs'} ways={['runs', 'stops']} onChoose={(w) => onStops(w === 'stops')} />{/if}
     </div>
   {:else if clip.video}
     <div class="sub">
@@ -138,7 +138,7 @@
   .label { flex: none; width: 70px; color: var(--muted); }
   .muted { color: var(--muted); }
   /* Chips as the mock-up: purple when on, and the purple outline for Stitch to…. */
-  .chip { flex: none; height: 28px; padding: 0 11px; border: 1px solid var(--line-strong); border-radius: var(--round); background: var(--white); font-size: var(--text-s); }
+  .chip { flex: none; height: 28px; padding: 0 11px; border: 1px solid var(--line-strong); border-radius: var(--pill); background: var(--white); font-size: var(--text-s); }
   .chip.on { border-color: var(--stitch); background: var(--stitch); color: var(--on-dark); font-weight: 600; }
   .chip.stitch:not(.on) { border-color: var(--stitch); color: var(--stitch-dark); }
   .num { width: 56px; height: 26px; padding: 0 4px; border: 1px solid var(--line-strong); border-radius: var(--radius-m); font: inherit; }
