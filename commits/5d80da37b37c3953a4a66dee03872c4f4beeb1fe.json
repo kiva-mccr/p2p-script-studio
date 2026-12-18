@@ -1,0 +1,1141 @@
+{
+  "rates": {
+    "1": {
+      "build: fountain": {
+        "median": 1.4,
+        "p95": 1.5,
+        "count": 1,
+        "runs": [
+          1.3,
+          1.5,
+          1.4
+        ]
+      },
+      "diff": {
+        "median": 4.4,
+        "p95": 6.1,
+        "count": 2,
+        "runs": [
+          4.4,
+          6.1,
+          4.6
+        ]
+      },
+      "edited": {
+        "median": 0.6,
+        "p95": 1,
+        "count": 44,
+        "runs": [
+          0.6,
+          0.6,
+          0.7
+        ]
+      },
+      "editor: fileLines": {
+        "median": 0.2,
+        "p95": 0.2,
+        "count": 2,
+        "runs": [
+          0.2,
+          0.2,
+          0.2
+        ]
+      },
+      "editor: flagged": {
+        "median": 0.2,
+        "p95": 0.4,
+        "count": 2,
+        "runs": [
+          0.2,
+          0.2,
+          0.4
+        ]
+      },
+      "editor: planned": {
+        "median": 0.7,
+        "p95": 1,
+        "count": 49,
+        "runs": [
+          0.8,
+          0.7,
+          0.7
+        ]
+      },
+      "editor: videos": {
+        "median": 0.1,
+        "p95": 0.3,
+        "count": 46,
+        "runs": [
+          0.1,
+          0.1,
+          0.2
+        ]
+      },
+      "export: fdx": {
+        "median": 214.7,
+        "p95": 371.4,
+        "count": 1,
+        "runs": [
+          214.7,
+          194.5,
+          371.4
+        ]
+      },
+      "export: fountain": {
+        "median": 34.9,
+        "p95": 38.1,
+        "count": 1,
+        "runs": [
+          34.8,
+          38.1,
+          34.9
+        ]
+      },
+      "export: Subtitles": {
+        "median": 15.4,
+        "p95": 15.8,
+        "count": 1,
+        "runs": [
+          15.4,
+          15.8,
+          15.4
+        ]
+      },
+      "find": {
+        "median": 2.2,
+        "p95": 2.6,
+        "count": 2,
+        "runs": [
+          2.6,
+          2.2,
+          2.2
+        ]
+      },
+      "freeze": {
+        "median": 72.8,
+        "p95": 160.3,
+        "count": 8.7,
+        "runs": [
+          76.1,
+          58.7,
+          81.4
+        ]
+      },
+      "giveIds": {
+        "median": 0.1,
+        "p95": 0.2,
+        "count": 15,
+        "runs": [
+          0,
+          0.1,
+          0.1
+        ]
+      },
+      "input to frame": {
+        "median": 13.2,
+        "p95": 48.4,
+        "count": 70,
+        "runs": [
+          13.8,
+          12.9,
+          14.2
+        ]
+      },
+      "layout": {
+        "median": 0.5,
+        "p95": 0.9,
+        "count": 122.7,
+        "runs": [
+          0.5,
+          0.5,
+          0.5
+        ]
+      },
+      "listFolder": {
+        "median": 0.4,
+        "p95": 27.9,
+        "count": 34,
+        "runs": [
+          0.5,
+          0.4,
+          0.4
+        ]
+      },
+      "open script": {
+        "median": 272.8,
+        "p95": 348.1,
+        "count": 1,
+        "runs": [
+          348.1,
+          241,
+          272.8
+        ]
+      },
+      "open: freezes": {
+        "median": 0,
+        "p95": 224,
+        "count": 1,
+        "runs": [
+          224,
+          0,
+          0
+        ]
+      },
+      "panel: Find": {
+        "median": 33.7,
+        "p95": 37.5,
+        "count": 1,
+        "runs": [
+          37.5,
+          31.4,
+          33.7
+        ]
+      },
+      "panel: Planning": {
+        "median": 86,
+        "p95": 334.4,
+        "count": 3,
+        "runs": [
+          86,
+          81.2,
+          88.3
+        ]
+      },
+      "panel: Timeline": {
+        "median": 151,
+        "p95": 295.6,
+        "count": 4,
+        "runs": [
+          257.9,
+          220.6,
+          151
+        ]
+      },
+      "parseScript": {
+        "median": 1,
+        "p95": 2.3,
+        "count": 17,
+        "runs": [
+          1,
+          1.1,
+          1.1
+        ]
+      },
+      "play: drift": {
+        "median": 1,
+        "p95": 5,
+        "count": 2,
+        "runs": [
+          1,
+          1,
+          5
+        ]
+      },
+      "play: row gap": {
+        "median": 10.6,
+        "p95": 35.1,
+        "count": 1,
+        "runs": [
+          7.6,
+          10.6,
+          35.1
+        ]
+      },
+      "play: take": {
+        "median": 126.6,
+        "p95": 220,
+        "count": 2,
+        "runs": [
+          126.6,
+          220,
+          204.3
+        ]
+      },
+      "preview: cut": {
+        "median": 0,
+        "p95": 0,
+        "count": 1,
+        "runs": [
+          0,
+          0,
+          0
+        ]
+      },
+      "preview: draw": {
+        "median": 7,
+        "p95": 20,
+        "count": 1,
+        "runs": [
+          20,
+          7,
+          7
+        ]
+      },
+      "preview: start": {
+        "median": 154,
+        "p95": 170,
+        "count": 1,
+        "runs": [
+          170,
+          154,
+          134
+        ]
+      },
+      "readFile": {
+        "median": 1.4,
+        "p95": 47.5,
+        "count": 24.7,
+        "runs": [
+          3.6,
+          0.9,
+          1.4
+        ]
+      },
+      "readTakes": {
+        "median": 17.4,
+        "p95": 17.6,
+        "count": 2,
+        "runs": [
+          17.5,
+          17.6,
+          17.4
+        ]
+      },
+      "save": {
+        "median": 40.1,
+        "p95": 45.7,
+        "count": 2,
+        "runs": [
+          40.1,
+          45.7,
+          42.4
+        ]
+      },
+      "screen: script": {
+        "median": 234.8,
+        "p95": 295.6,
+        "count": 1,
+        "runs": [
+          295.6,
+          227.1,
+          234.8
+        ]
+      },
+      "screen: setup": {
+        "median": 21.7,
+        "p95": 27.3,
+        "count": 1,
+        "runs": [
+          27.3,
+          13.6,
+          21.7
+        ]
+      },
+      "scroll frame": {
+        "median": 5.6,
+        "p95": 22.2,
+        "count": 315,
+        "runs": [
+          5.6,
+          5.5,
+          5.6
+        ]
+      },
+      "speech: take": {
+        "median": 92.7,
+        "p95": 102.2,
+        "count": 1,
+        "runs": [
+          102.2,
+          92.7,
+          89.1
+        ]
+      },
+      "speech: word times": {
+        "median": 88.2,
+        "p95": 91.6,
+        "count": 1,
+        "runs": [
+          91.6,
+          88.2,
+          83.5
+        ]
+      },
+      "startup": {
+        "median": 135.7,
+        "p95": 148.9,
+        "count": 1,
+        "runs": [
+          134.8,
+          148.9,
+          135.7
+        ]
+      },
+      "sync": {
+        "median": 32.8,
+        "p95": 97.8,
+        "count": 1,
+        "runs": [
+          97.8,
+          5.7,
+          32.8
+        ]
+      },
+      "tab: Assets": {
+        "median": 26.6,
+        "p95": 27.9,
+        "count": 1,
+        "runs": [
+          27.9,
+          26,
+          26.6
+        ]
+      },
+      "tab: History": {
+        "median": 62.1,
+        "p95": 62.8,
+        "count": 1,
+        "runs": [
+          62.8,
+          59.1,
+          62.1
+        ]
+      },
+      "tab: Review": {
+        "median": 220.7,
+        "p95": 257.9,
+        "count": 1,
+        "runs": [
+          257.9,
+          220.7,
+          151
+        ]
+      },
+      "tab: Write": {
+        "median": 77.2,
+        "p95": 295.6,
+        "count": 3,
+        "runs": [
+          77.2,
+          80,
+          74.4
+        ]
+      },
+      "timeline: byId": {
+        "median": 0.1,
+        "p95": 0.2,
+        "count": 4,
+        "runs": [
+          0.1,
+          0.1,
+          0.1
+        ]
+      },
+      "timeline: insets": {
+        "median": 0.1,
+        "p95": 0.3,
+        "count": 71.7,
+        "runs": [
+          0.1,
+          0.1,
+          0.1
+        ]
+      },
+      "timeline: paths": {
+        "median": 0.2,
+        "p95": 0.3,
+        "count": 48,
+        "runs": [
+          0.1,
+          0.2,
+          0.2
+        ]
+      },
+      "window: Export": {
+        "median": 214.8,
+        "p95": 371.4,
+        "count": 1,
+        "runs": [
+          214.8,
+          194.6,
+          371.4
+        ]
+      },
+      "window: Settings": {
+        "median": 108.8,
+        "p95": 155.9,
+        "count": 1,
+        "runs": [
+          108.8,
+          99.2,
+          155.9
+        ]
+      },
+      "write: citing": {
+        "median": 0.2,
+        "p95": 0.3,
+        "count": 46,
+        "runs": [
+          0.2,
+          0.2,
+          0.2
+        ]
+      },
+      "write: rowsById": {
+        "median": 0.2,
+        "p95": 0.2,
+        "count": 2,
+        "runs": [
+          0.2,
+          0.2,
+          0.2
+        ]
+      },
+      "write: wordCount": {
+        "median": 0.1,
+        "p95": 0.2,
+        "count": 46,
+        "runs": [
+          0.1,
+          0.1,
+          0.1
+        ]
+      },
+      "write: words": {
+        "median": 0.1,
+        "p95": 0.2,
+        "count": 46,
+        "runs": [
+          0.1,
+          0.1,
+          0.1
+        ]
+      },
+      "writeFile": {
+        "median": 1.6,
+        "p95": 36.6,
+        "count": 26,
+        "runs": [
+          1.8,
+          1.6,
+          1.5
+        ]
+      },
+      "writeScript": {
+        "median": 0.6,
+        "p95": 1.1,
+        "count": 52,
+        "runs": [
+          0.6,
+          0.6,
+          0.6
+        ]
+      }
+    },
+    "4": {
+      "build: fountain": {
+        "median": 6.3,
+        "p95": 6.6,
+        "count": 1,
+        "runs": [
+          6.3,
+          5.9,
+          6.6
+        ]
+      },
+      "diff": {
+        "median": 13.3,
+        "p95": 20,
+        "count": 2.3,
+        "runs": [
+          20,
+          18.1,
+          13.3
+        ]
+      },
+      "edited": {
+        "median": 2.8,
+        "p95": 4.3,
+        "count": 44,
+        "runs": [
+          2.8,
+          2.8,
+          2.7
+        ]
+      },
+      "editor: fileLines": {
+        "median": 0.8,
+        "p95": 1.2,
+        "count": 2,
+        "runs": [
+          1.2,
+          0.7,
+          0.9
+        ]
+      },
+      "editor: flagged": {
+        "median": 0.8,
+        "p95": 1.9,
+        "count": 2,
+        "runs": [
+          0.6,
+          1.9,
+          1.5
+        ]
+      },
+      "editor: planned": {
+        "median": 3.3,
+        "p95": 4.5,
+        "count": 49.3,
+        "runs": [
+          3.1,
+          3.2,
+          3.4
+        ]
+      },
+      "editor: videos": {
+        "median": 0.7,
+        "p95": 1.3,
+        "count": 46,
+        "runs": [
+          0.7,
+          0.8,
+          0.7
+        ]
+      },
+      "export: fdx": {
+        "median": 440.6,
+        "p95": 456,
+        "count": 1,
+        "runs": [
+          375.9,
+          440.6,
+          456
+        ]
+      },
+      "export: fountain": {
+        "median": 166.8,
+        "p95": 169.5,
+        "count": 1,
+        "runs": [
+          166.8,
+          145.5,
+          169.5
+        ]
+      },
+      "export: Subtitles": {
+        "median": 31.5,
+        "p95": 34,
+        "count": 1,
+        "runs": [
+          30.9,
+          31.5,
+          34
+        ]
+      },
+      "find": {
+        "median": 8.1,
+        "p95": 8.9,
+        "count": 2,
+        "runs": [
+          8.9,
+          8.1,
+          8.1
+        ]
+      },
+      "freeze": {
+        "median": 59,
+        "p95": 161.1,
+        "count": 152,
+        "runs": [
+          61.1,
+          59.3,
+          57.7
+        ]
+      },
+      "giveIds": {
+        "median": 0.2,
+        "p95": 1,
+        "count": 16.3,
+        "runs": [
+          0.1,
+          0.3,
+          0.2
+        ]
+      },
+      "input to frame": {
+        "median": 33.3,
+        "p95": 195.8,
+        "count": 70,
+        "runs": [
+          33,
+          32.9,
+          37.2
+        ]
+      },
+      "layout": {
+        "median": 2.2,
+        "p95": 4.4,
+        "count": 138.7,
+        "runs": [
+          2.2,
+          2.1,
+          2.4
+        ]
+      },
+      "listFolder": {
+        "median": 6.3,
+        "p95": 80.9,
+        "count": 44.3,
+        "runs": [
+          5.4,
+          10.7,
+          5.7
+        ]
+      },
+      "memory": {
+        "median": 0,
+        "p95": 0,
+        "count": 1,
+        "runs": [
+          0,
+          0,
+          0
+        ]
+      },
+      "open script": {
+        "median": 1809,
+        "p95": 1939.9,
+        "count": 1,
+        "runs": [
+          1939.9,
+          1606,
+          1809
+        ]
+      },
+      "open: freezes": {
+        "median": 1475,
+        "p95": 1582,
+        "count": 1,
+        "runs": [
+          1582,
+          1461,
+          1475
+        ]
+      },
+      "panel: Find": {
+        "median": 108.7,
+        "p95": 115,
+        "count": 1,
+        "runs": [
+          107.1,
+          108.7,
+          115
+        ]
+      },
+      "panel: Planning": {
+        "median": 377.1,
+        "p95": 1166.3,
+        "count": 3,
+        "runs": [
+          367.6,
+          377.1,
+          456.9
+        ]
+      },
+      "panel: Timeline": {
+        "median": 454.4,
+        "p95": 951.6,
+        "count": 4,
+        "runs": [
+          541.1,
+          454.4,
+          473.1
+        ]
+      },
+      "parseScript": {
+        "median": 3.3,
+        "p95": 9,
+        "count": 18.7,
+        "runs": [
+          3.5,
+          3.1,
+          3.2
+        ]
+      },
+      "play: drift": {
+        "median": 2,
+        "p95": 2,
+        "count": 2.3,
+        "runs": [
+          2,
+          1,
+          2
+        ]
+      },
+      "play: row gap": {
+        "median": 59.2,
+        "p95": 101.2,
+        "count": 1,
+        "runs": [
+          37.5,
+          101.2,
+          59.2
+        ]
+      },
+      "play: take": {
+        "median": 541.2,
+        "p95": 562.4,
+        "count": 2,
+        "runs": [
+          541.2,
+          555.7,
+          562.4
+        ]
+      },
+      "preview: cut": {
+        "median": 0,
+        "p95": 0,
+        "count": 1,
+        "runs": [
+          0,
+          0,
+          0
+        ]
+      },
+      "preview: draw": {
+        "median": 30,
+        "p95": 31,
+        "count": 1,
+        "runs": [
+          31,
+          28,
+          30
+        ]
+      },
+      "preview: start": {
+        "median": 333,
+        "p95": 341,
+        "count": 1,
+        "runs": [
+          323,
+          333,
+          341
+        ]
+      },
+      "readFile": {
+        "median": 26.8,
+        "p95": 185,
+        "count": 30.3,
+        "runs": [
+          21.9,
+          34.4,
+          34.8
+        ]
+      },
+      "readTakes": {
+        "median": 70.1,
+        "p95": 131.1,
+        "count": 2,
+        "runs": [
+          70.1,
+          104,
+          131.1
+        ]
+      },
+      "save": {
+        "median": 137.6,
+        "p95": 250,
+        "count": 2.3,
+        "runs": [
+          184.6,
+          163,
+          137.6
+        ]
+      },
+      "screen: script": {
+        "median": 874.7,
+        "p95": 952,
+        "count": 1,
+        "runs": [
+          952,
+          840.9,
+          874.7
+        ]
+      },
+      "screen: setup": {
+        "median": 65.8,
+        "p95": 66.9,
+        "count": 1,
+        "runs": [
+          66.9,
+          65.8,
+          63.4
+        ]
+      },
+      "scroll frame": {
+        "median": 51.3,
+        "p95": 76.2,
+        "count": 309.3,
+        "runs": [
+          49.9,
+          52.8,
+          52
+        ]
+      },
+      "speech: take": {
+        "median": 272.4,
+        "p95": 274.2,
+        "count": 1,
+        "runs": [
+          274.2,
+          253,
+          272.4
+        ]
+      },
+      "speech: word times": {
+        "median": 228.6,
+        "p95": 231.2,
+        "count": 1,
+        "runs": [
+          231.2,
+          184.5,
+          228.6
+        ]
+      },
+      "startup": {
+        "median": 425.4,
+        "p95": 466.5,
+        "count": 1,
+        "runs": [
+          466.5,
+          423.8,
+          425.4
+        ]
+      },
+      "sync": {
+        "median": 332.6,
+        "p95": 374.4,
+        "count": 1,
+        "runs": [
+          316.1,
+          332.6,
+          374.4
+        ]
+      },
+      "tab: Assets": {
+        "median": 139.3,
+        "p95": 153.3,
+        "count": 1,
+        "runs": [
+          131.8,
+          153.3,
+          139.3
+        ]
+      },
+      "tab: History": {
+        "median": 186.5,
+        "p95": 205,
+        "count": 1,
+        "runs": [
+          186.5,
+          177.8,
+          205
+        ]
+      },
+      "tab: Review": {
+        "median": 473.2,
+        "p95": 541.1,
+        "count": 1,
+        "runs": [
+          541.1,
+          454.4,
+          473.2
+        ]
+      },
+      "tab: Write": {
+        "median": 371.8,
+        "p95": 951.7,
+        "count": 3,
+        "runs": [
+          363,
+          371.8,
+          451.6
+        ]
+      },
+      "timeline: byId": {
+        "median": 0.5,
+        "p95": 0.9,
+        "count": 4,
+        "runs": [
+          0.4,
+          0.6,
+          0.6
+        ]
+      },
+      "timeline: insets": {
+        "median": 0.6,
+        "p95": 1.2,
+        "count": 87.3,
+        "runs": [
+          0.5,
+          0.6,
+          0.6
+        ]
+      },
+      "timeline: paths": {
+        "median": 0.7,
+        "p95": 1.4,
+        "count": 48,
+        "runs": [
+          0.7,
+          0.7,
+          0.7
+        ]
+      },
+      "window: Export": {
+        "median": 440.6,
+        "p95": 456,
+        "count": 1,
+        "runs": [
+          375.9,
+          440.6,
+          456
+        ]
+      },
+      "window: Settings": {
+        "median": 517.4,
+        "p95": 549,
+        "count": 1,
+        "runs": [
+          497.7,
+          549,
+          517.4
+        ]
+      },
+      "write: citing": {
+        "median": 0.8,
+        "p95": 1.3,
+        "count": 46,
+        "runs": [
+          0.8,
+          0.8,
+          0.8
+        ]
+      },
+      "write: rowsById": {
+        "median": 0.6,
+        "p95": 1,
+        "count": 2,
+        "runs": [
+          0.9,
+          0.2,
+          1
+        ]
+      },
+      "write: wordCount": {
+        "median": 0.6,
+        "p95": 1.1,
+        "count": 46,
+        "runs": [
+          0.6,
+          0.5,
+          0.6
+        ]
+      },
+      "write: words": {
+        "median": 0.5,
+        "p95": 1,
+        "count": 46,
+        "runs": [
+          0.3,
+          0.5,
+          0.6
+        ]
+      },
+      "writeFile": {
+        "median": 4.9,
+        "p95": 181.8,
+        "count": 28,
+        "runs": [
+          4.4,
+          4.1,
+          6
+        ]
+      },
+      "writeScript": {
+        "median": 2.5,
+        "p95": 4.2,
+        "count": 53,
+        "runs": [
+          2.6,
+          2.5,
+          2.5
+        ]
+      }
+    }
+  },
+  "unread": [
+    "backwards: decode",
+    "build: fdx",
+    "build: read takes",
+    "build: video",
+    "build: zip",
+    "drag frame",
+    "editor: rowWords",
+    "export: Print",
+    "export: Published video",
+    "export: Resolve / Premiere",
+    "export: Storyboard",
+    "export: Video",
+    "export: Voice-over",
+    "feedback: picture",
+    "find: replace all",
+    "fold",
+    "local copies: measure",
+    "local copy",
+    "makePreview",
+    "merge",
+    "panel: Comments",
+    "panel: Feedback",
+    "panel: Wiki",
+    "panel: side",
+    "play: seek",
+    "play: stall",
+    "play: stopped",
+    "preview: decode",
+    "screen: download sealed",
+    "screen: for IT",
+    "screen: licences",
+    "screen: script list",
+    "settle",
+    "speech: hear video",
+    "speech: start listening",
+    "timeline: Storyboard",
+    "timeline: bars",
+    "timeline: waveform",
+    "tour: step",
+    "video: drift",
+    "video: resync",
+    "video: start",
+    "video: waiting",
+    "wiki: calculator",
+    "wiki: page",
+    "window: Build a calculator",
+    "window: Choose the thumbnail",
+    "window: Credits",
+    "window: Edit splat",
+    "window: Is that you?",
+    "window: Name the files",
+    "window: People",
+    "window: Plugin",
+    "window: Plugins",
+    "window: Save as a lesson",
+    "window: Shared files",
+    "window: Teleprompter",
+    "window: Update sealed",
+    "window: Wiki",
+    "write: edited",
+    "write: setStill"
+  ]
+}
