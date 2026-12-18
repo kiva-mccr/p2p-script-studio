@@ -91,3 +91,25 @@ test('file names only when ticked, and a video frame is marked as a video', asyn
   await page.getByLabel('Length').uncheck();
   await expect(two.locator('.file')).toHaveText('leaf-push-in.mp4');
 });
+
+test('the storyboard closed while its pictures are still being made keeps none of them (KP-65)', async ({ page }) => {
+  // Every blob URL made and freed from here on (as print.spec's KP-69 test).
+  await page.waitForTimeout(1000); // Write's own pictures made first
+  await page.evaluate(() => {
+    const w = window as unknown as { made: string[]; freed: string[]; watching: boolean };
+    [w.made, w.freed, w.watching] = [[], [], true];
+    const [make, free] = [URL.createObjectURL.bind(URL), URL.revokeObjectURL.bind(URL)];
+    URL.createObjectURL = (o: Blob | MediaSource) => { const u = make(o); if (w.watching) w.made.push(u); return u; };
+    URL.revokeObjectURL = (u: string) => { w.freed.push(u); free(u); };
+  });
+  await page.getByRole('button', { name: 'Export' }).click();
+  await page.getByRole('button', { name: 'Storyboard…' }).click();
+  await page.getByRole('button', { name: 'Back to the script' }).click();
+  await page.evaluate(() => void ((window as unknown as { watching: boolean }).watching = false));
+  await page.waitForTimeout(4000); // the closed board's loop would have made every picture by now; none may stay
+  const kept = await page.evaluate(() => {
+    const w = window as unknown as { made: string[]; freed: string[] };
+    return w.made.filter((u) => !w.freed.includes(u)).length;
+  });
+  expect(kept).toBe(0);
+});

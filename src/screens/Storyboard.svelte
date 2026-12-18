@@ -37,11 +37,13 @@
         if (gone) return;
         if (k in stills) continue;
         const url = await storyStill(dir, pic).catch(() => null);
+        // Closed while it was being made: freed, never kept (KP-65, as Print's KP-69).
+        if (gone) return void (url && URL.revokeObjectURL(url));
         if (url) made.push(url);
         stills[k] = url;
       }
       drawn = true;
-      if (!gone) onReady();
+      onReady();
     })();
     return () => {
       gone = true;

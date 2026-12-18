@@ -3180,6 +3180,18 @@ since 2024). Write's cells keep their own field (they already show marks only wh
   never offers the first draft's wordings. Test: review.spec.ts (KP-62).
 - [x] **KP-33** Done 2026-12-18 (same Go): History's list draws a send's note and the reviewers' notes with their
   formatting (`toHtml`, lists as Write shows them); anything else stays text. Test: history.spec.ts (KP-33).
+- [x] **KP-61** Done 2026-12-18 (Kiva's Go on bundle 2, known-problems/plans-2026-12-18.md): Use as › A clip on top
+  takes out of the row only the pictures that went on top. A turn wholly under a clip running on from an earlier row
+  stays in its place, and if nothing went the swap is refused with a notice (lib/swap.ts `refused`). Test: swap.test.ts
+  (KP-61).
+- [x] **KP-63** Done 2026-12-18 (same Go): a window opened from a menu gives the focus back only to that menu's own
+  button (lib/behind.ts `buttonOf`, read at the press and the click), never to another open thing such as the
+  timeline's bar; from the right-click menu it goes nowhere, so Enter no longer folds the drawer. Test: windowkeys.spec
+  (KP-63).
+- [x] **KP-64** Done 2026-12-18 (same Go): picking Full or Big preview clears "opened by scrolling", so ArrowUp, PageUp
+  and Home no longer fold it. Test: timeline.spec (KP-64, both layouts).
+- [x] **KP-65** Done 2026-12-18 (same Go): the storyboard frees a picture finished after it closed and doesn't call
+  onReady, as Print's KP-69. Test: storyboard.spec (KP-65).
 
 ### Simpler code (survey, 2026-12-13; the user: "any opportunities to simplify the existing codebase without sacrificing functionality?"; ranked, nothing built)
 

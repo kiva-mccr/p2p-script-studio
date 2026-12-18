@@ -8,9 +8,22 @@ import type { Attachment } from 'svelte/attachments';
 const LIVE = '[data-feedback-ui], [data-over-windows]';
 
 // A window opened from a menu item: the item is gone when the window closes, so the focus goes back to the menu's
-// button (the open one, `aria-expanded="true"`, as the click landed).
+// button (the open one, `aria-expanded="true"`, as the click landed). Only the menu's own: the nearest one beside the
+// menu the click was in. A click outside a menu, or in the right-click menu (it has no button, and sits at the page's
+// top), takes none: any open thing on the page took it before, often the timeline's bar, and Enter then folded the
+// drawer (KP-63).
 let menuButton: HTMLElement | null = null;
-addEventListener('click', () => (menuButton = document.querySelector<HTMLElement>('[aria-expanded="true"]')), true);
+function buttonOf(target: EventTarget | null): HTMLElement | null {
+  const menu = target instanceof Element ? target.closest('[role="menu"], .menu') : null;
+  for (let el = menu?.parentElement; menu && el && el !== document.body && el.id !== 'app'; el = el.parentElement) {
+    const button = [...el.querySelectorAll<HTMLElement>('[aria-expanded="true"]')].find((b) => !menu.contains(b));
+    if (button) return button;
+  }
+  return null;
+}
+// Read at the press too: the right-click menu's items act on the press's end, with no click, so the last click's
+// button would stay.
+for (const type of ['pointerdown', 'click']) addEventListener(type, (e) => (menuButton = buttonOf(e.target)), true);
 
 export const behind: Attachment<HTMLElement> = (dialog) => {
   const opener = document.activeElement instanceof HTMLElement && document.activeElement !== document.body ? document.activeElement : null;

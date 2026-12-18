@@ -24,3 +24,5 @@ Print (EX-1); `onScreen` is the export screen's preview.
   at first. A video's picture has a play mark top right (a single video with the frame's length), clear of the
   section name (bottom left) and the runs on / Hold badge (bottom right).
 - Lines and frames have `break-inside: avoid`, so a frame is never cut across two pages.
+- Closed while its pictures are still being made (one at a time): a picture made after closing is freed at once and
+  onReady isn't called (KP-65, as Print's KP-69: the `gone` check comes after each wait, not only before it).

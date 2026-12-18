@@ -84,7 +84,7 @@
   // Neither is remembered.
   let byTour = false;
   // TL-1: the drawer, or filling the window with the preview beside or above the tracks (lib/shownas.svelte.md).
-  const shownAs = new ShownAs({ get section() { return section; }, get total() { return total; }, get now() { return head.now; }, unfold: () => hidden && ((hidden = false), (auto = false), (byTour = false)), get onShow() { return onShow; } });
+  const shownAs = new ShownAs({ get section() { return section; }, get total() { return total; }, get now() { return head.now; }, unfold: () => ((auto = false), hidden && ((hidden = false), (byTour = false))), get onShow() { return onShow; } });
   $effect(shownAs.stepKey); $effect(shownAs.backKey);
   $effect(() => {
     const tour = (e: Event) => {
@@ -272,7 +272,7 @@
   // stay (AS-31c, a drag in the row panel's line): the row stays picked, so its line stays in view.
   function swapClip(id: string, who: Swapping, to: SwapTo, stay = false) {
     const out = swapIn(laid.blocks, byId, id, who, to, upright);
-    if (!out) return;
+    if (!out || 'refused' in out) return out && onNotice(out.refused);
     onFiles(id, out.files, out.line);
     if (out.said) onNotice(out.said);
     if (to.kind === 'top' && !stay) insetPicked = `${id}/${readChoices(out.line).insets.length - 1}`;

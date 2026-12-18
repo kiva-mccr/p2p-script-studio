@@ -17,4 +17,6 @@ focus; closing gives the focus back to what opened it.
 - The focus goes to the window's box, not its first field: a field holding the focus took Edit clip's keys (I, O, the
   arrows; clipedit.spec). A window that focuses a part itself (Settings' Done, a name box) keeps it.
 - Opened from a menu item, the item is gone at close: the focus goes back to the menu's button, the one that was
-  `aria-expanded="true"` at the click.
+  `aria-expanded="true"` at the click. Only the menu's own (`buttonOf`: the nearest one beside the clicked
+  `[role="menu"]` or `.menu`, never past `#app`): any open thing on the page took it before, often the timeline's bar,
+  and Enter then folded the drawer (KP-63). The right-click menu has no button: the focus goes nowhere.
