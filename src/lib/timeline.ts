@@ -74,10 +74,12 @@ export type FreeBox = { x: number; y: number; w: number };
 export type Inset = { path: string; from: number; for: number | null; corner: Corner; size: InsetSize; box?: FreeBox; over?: boolean; stops?: boolean; stitch?: Stitch };
 export const CORNERS: Corner[] = ['top left', 'top right', 'bottom left', 'bottom right'];
 const INSET = new RegExp(`^inset ("[^"]+"|.+?)(?: from ${SECONDS})?(?: for ${SECONDS})?(?: (top left|top right|bottom left|bottom right))?(?: (small|medium|large))?(?: at ${PCT} ${PCT} size ${PCT})?( over run-on)?( stops)?$`, 'i');
-// A box set by hand kept inside the frame: 5% to 100% wide, never off an edge.
-export function freeBox(x: number, y: number, w: number): FreeBox {
-  const width = Math.min(100, Math.max(5, Math.round(w)));
-  const within = (n: number) => Math.min(100 - width, Math.max(0, Math.round(n)));
+// A box set by hand kept inside the frame: 5% to 100% wide, never off an edge, in whole percents. `exact` leaves the
+// fractions (a box mid-drag follows the pointer smoothly; it is rounded on letting go, PreviewBoxes.svelte).
+export function freeBox(x: number, y: number, w: number, exact = false): FreeBox {
+  const r = exact ? (n: number) => n : Math.round;
+  const width = Math.min(100, Math.max(5, r(w)));
+  const within = (n: number) => Math.min(100 - width, Math.max(0, r(n)));
   return { x: within(x), y: within(y), w: width };
 }
 // The place an inset plays in, as a word for it: clips with the same place take turns there (the later one shows),

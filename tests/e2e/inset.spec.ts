@@ -238,6 +238,37 @@ test('a clip on top clicked on the preview opens its panel; a click away lets it
   await expect(grab.locator('[data-handle]')).toHaveCount(0);
 });
 
+test('sizing a clip on top from its middle dot follows the pointer smoothly, its middle kept still (Kiva 2026-12-18)', async ({ page }) => {
+  await setUp(page, '#/Inset', files);
+  const t = timeline(page);
+  const ruler = await t.locator('.ruler').boundingBox();
+  await page.mouse.click(ruler!.x + (2 / (21 * 60 / 160)) * ruler!.width, ruler!.y + ruler!.height / 2);
+  const grab = page.locator('.screen [data-grab="top left small"]');
+  await grab.click();
+  const dot = await box(grab.locator('[data-handle="mid"]'));
+  const s = await box(page.locator('.screen:has([data-grab])'));
+  const before = await box(grab), mid = before.x + before.width / 2;
+  // Alt: no snapping, so each pixel the pointer moves must show (it used to step by whole percents, edges in turn).
+  await page.keyboard.down('Alt');
+  await page.mouse.move(dot.x + dot.width / 2, dot.y + dot.height / 2);
+  await page.mouse.down();
+  const widths: number[] = [];
+  for (let i = 1; i <= 7; i++) { // (it sits near the frame's left edge: further, the frame would push it right)
+    await page.mouse.move(dot.x + dot.width / 2 + i * 2, dot.y + dot.height / 2);
+    const b = await grab.evaluate((e) => e.getBoundingClientRect().toJSON() as DOMRect);
+    expect(Math.abs(b.x + b.width / 2 - mid)).toBeLessThan(0.75);
+    widths.push(b.width);
+  }
+  for (let i = 1; i < widths.length; i++) expect(widths[i]).toBeGreaterThan(widths[i - 1]);
+  await page.mouse.up();
+  await page.keyboard.up('Alt');
+  // Let go: written in whole percents, its middle where it was.
+  await script(page).toMatch(/top at \d+% \d+% size \d+%: assets\/face\.svg/);
+  const [, x, y, w] = (await page.locator('.screen [data-grab^="at "]').getAttribute('data-grab'))!.match(/at (\d+)% (\d+)% size (\d+)%/)!.map(Number);
+  expect(Math.abs(((x + w / 2) / 100) * s.width - (mid - s.x))).toBeLessThan(s.width * 0.006);
+  expect(y).toBeGreaterThanOrEqual(0);
+});
+
 // AS-26 (Kiva's drawing, 2026-12-16): three places, two clips one after another in one of them.
 const many = text
   .replace('- assets/face.svg (timeline)', '- assets/face.svg (timeline)\n- assets/moon.svg (timeline)\n- assets/star.svg (timeline)\n- assets/map.svg (timeline)')

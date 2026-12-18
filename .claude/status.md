@@ -5,6 +5,8 @@ step is ticked in ROADMAP.md (search by its ID), not listed here. Rewritten shor
 history is in git (`git log -- .claude/status.md`).
 
 ## Now
+- KP-85 is done (Kiva's Go 2026-12-18 15:28Z): sizing a box on the preview from its middle dot is smooth (unrounded
+  while dragging, rounded on letting go with the middle kept still); moving and corners are smoother too.
 - SW-4 is done (Kiva's Go "build both" 2026-12-18 14:46Z): a typed gap on any stitched end in the panel's stitch list
   (`from 0.3 s before "rises"`), and "Halfway through row N" as a stitch spot on rows with nothing said
   (`from halfway through row a1`). SW-2 (ready-made stitches) is next on lib/stitch.ts, mock-up only so far.
