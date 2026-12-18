@@ -13,10 +13,9 @@ import { continueList, equationSpans, renumber, toggle, unlist, type Mark } from
 import { plain } from './shown';
 import { drawTex, loadKatex } from './equations';
 import { spellChecked, type OnMiss } from './spellbox';
+import { fileOf } from './wikilines'; // a file on a line of its own: the same reading as the drawn page's
 
 const LINK = /\[\[([^\]\n|#]+)(?:#([^\]\n|]+))?(?:\|([^\]\n]+))?\]\]/g;
-const EMBED = /^\s*!\[\[([^\]\n/\\]+)\]\]\s*$/; // as lib/wikilines.ts: a file name only, never a path
-const PICTURE = /^\s*!\[([^\]\n]*)\]\((?:assets\/)?([^)\s/\\]+)\)\s*$/;
 const UNDERLINE = /<u>(.+?)<\/u>/g;
 
 /** A file the wiki shows on a line of its own (a picture, a calculator), drawn by the page. */
@@ -205,11 +204,11 @@ function build(view: EditorView, o: LiveOptions): DecorationSet {
       const l = doc.line(n);
       const on = active.has(n);
       const inCode = code.some(([x, y]) => l.from < y && l.to > x);
-      const file = o.file && !inCode && (EMBED.exec(l.text) ?? PICTURE.exec(l.text));
+      const file = o.file && !inCode && fileOf(l.text);
       if (file) {
         taken.push([l.from, l.to]);
         if (!on) {
-          out.push(Decoration.replace({ widget: new FileWidget(EMBED.test(l.text) ? file[1].trim() : file[2], PICTURE.test(l.text) ? file[1] : '', o.file!) }).range(l.from, l.to));
+          out.push(Decoration.replace({ widget: new FileWidget(file.file, file.alt, o.file!) }).range(l.from, l.to));
           continue;
         }
       }

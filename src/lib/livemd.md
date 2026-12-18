@@ -14,6 +14,8 @@ list buttons, Ctrl+B).
 
 ## Rules and pitfalls
 
+- A file on a line of its own (`![[name]]`, `![words](assets/name)`) is read by `lib/wikilines.ts`'s `fileOf`, as the
+  drawn page reads it: never a copy of its patterns here.
 - The text is untrusted (SE-3): it reaches the page only as text nodes and CodeMirror's own spans. Widgets set
   `textContent`, never HTML; a web link gets an `href` only for http(s).
 - The marks are the app's (lib/format.ts, lib/wikitext.ts): the tree reads headings, emphasis, strikethrough, code,

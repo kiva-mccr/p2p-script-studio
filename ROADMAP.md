@@ -653,8 +653,8 @@ and the big files (Editor.svelte 844 lines; splitting saves no lines).
   sheet shared by Print and the Storyboard (lib/pagesheet.ts), one start over for both examples, a take's JSON
   rewritten in one place (voice), History's replies drawn once. Left as not worth a new file each (under 10 lines
   saved, scoped styles to move): CollagePlaces/InsetPanel's Position inputs, ModelsOffer/SealedModels' add,
-  PreviewShot's two "ready once" timers. Next once FT-1 merges: lib/livemd.ts keeps its own copy of wikilines.ts's
-  EMBED pattern.
+  PreviewShot's two "ready once" timers. After FT-1: lib/livemd.ts reads a file line with wikilines.ts's `fileOf`
+  in place of its own copies of the two patterns.
 
 ### Queued for the user's Go (2026-12-11 evening; plans in the project files, queue-work/plans-2026-12-11.md)
 

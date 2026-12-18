@@ -5,6 +5,9 @@ step is ticked in ROADMAP.md (search by its ID), not listed here. Rewritten shor
 history is in git (`git log -- .claude/status.md`).
 
 ## Now
+- Overnight clean-up 2026-12-18 (Kiva: condense the code, general clean-up): five review bugs fixed in PR 893 (row
+  links cut short, spent or in a branch; wiki [[Page]] links in sources and older versions; plugin full screen Esc and
+  a failed Save). Condensing with nothing visible changed: ROADMAP "Simpler code", second pass.
 - FT-1 is done (Kiva's Go 2026-12-18 02:52Z): one list of file kinds (lib/filekinds.ts) in place of seven; a .jfif
   is a JPEG, and a file whose name says nothing known (none, `.dat`) is looked at inside with file-type.
 - SM-3 is done (Kiva's Go 2026-12-18 02:52Z): wiki pages are read by marked (nested lists, tables, rules) and drawn by
