@@ -723,7 +723,12 @@ test("in the timeline's drawer scrolled down, the outline is round the part that
   const white = await page.evaluate(() => { const c = document.createElement('canvas'); c.width = c.height = 8; const g = c.getContext('2d')!; g.fillStyle = '#fff'; g.fillRect(0, 0, 8, 8); return c.toDataURL(); });
   let real = '';
   await add.hover(); // the picture is taken with the pointer on it: the Add dropdown is tinted on hover (#846)
-  await expect.poll(async () => gap(page, (real = 'data:image/png;base64,' + (await add.screenshot()).toString('base64')), white)).toBeGreaterThan(3);
+  // Taken by the page at the button's own box, fractions kept: the button's own screenshot rounds its box out, 32 or 33
+  // px tall as the drawer's scroll lands, and that one row's stretch alone read 7 to 13 against the picture's crop.
+  await expect.poll(async () => {
+    const clip = (await add.boundingBox())!;
+    return gap(page, (real = 'data:image/png;base64,' + (await page.screenshot({ clip })).toString('base64')), white);
+  }).toBeGreaterThan(3);
   await startFeedback(page);
   await add.click();
   const panel = page.getByRole('region', { name: 'Feedback' });
