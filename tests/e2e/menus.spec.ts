@@ -20,7 +20,7 @@ test('a row\'s right-click menu lists its actions with their keys, and does what
   const row = rows.nth(1);
   await row.locator('.num').click({ button: 'right' });
   await expect(menu(page).getByRole('menuitem')).toHaveText(
-    ['Play from here', 'Add a row belowCtrl+Enter', 'Move upAlt+↑', 'Move downAlt+↓', 'Flag this row', 'Turn into a section', 'Delete rowCtrl+Shift+Backspace']);
+    ['Play from here', 'Add a row belowCtrl+Enter', 'Move upAlt+↑', 'Move downAlt+↓', 'Copy link to this row', 'Flag this row', 'Turn into a section', 'Delete rowCtrl+Shift+Backspace']);
 
   // Esc closes it and nothing happened; the arrow keys and Enter choose.
   await page.keyboard.press('Escape');

@@ -31,3 +31,5 @@ columns to read (or a dot for a folded one), the take to listen to, and the flag
 - Who says the row (UI-4): `named` is the speaker's dot colour where the row names its speaker (Review's
   `whoShown`, the same rows Write names), else null; the narrator is never named, nor anyone in a script with one voice.
 - `fixed` (RF-1b): changed since this round's send while the tabs take turns, tagged "Changed during review".
+- Its right-click menu (IM-3): Play from here, Comment on this row, Copy link to this row (`lib/rowlink.svelte.md`).
+  `ringed`: a link to this row opened the script; the ring is Review's to take away.

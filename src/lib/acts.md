@@ -5,7 +5,7 @@ does, `danger` for red), with `{@attach acts(() => [...])}` on its element. A ri
 nearest thing under the pointer that has one (`actsAt`, drawn by `screens/ActMenu.svelte`). `thingAt` gives that
 thing and its list wherever the pointer is on it, text boxes included: the ⋯ helper (HP-1) is put on it.
 
-- **Used by:** `screens/ActMenu.svelte`; lists in `WriteRow.svelte` (a row), `FilesCell.svelte` (a file),
+- **Used by:** `screens/ActMenu.svelte`; lists in `WriteRow.svelte` and `ReviewRow.svelte` (a row), `FilesCell.svelte` (a file),
   `TimelineTracks.svelte` (a block), `CommentCard.svelte` (a comment), `SharedFiles.svelte` / `FileList.svelte` (a file in
   Reuse a file), `Assets.svelte` (a file in the Assets tab). **Tests:** `tests/unit/acts.test.ts`,
   `tests/e2e/menus.spec.ts`.
