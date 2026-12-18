@@ -30,8 +30,8 @@
   // One wiki page (AP-69, board B): shown with its pictures and calculators, its links to other pages, and where it is
   // cited and linked from. The page is its own box of live Markdown (LM-1, MarkdownBox): formatted, the marks showing
   // only on the caret's lines; saved 1.5 s after typing (someone else's save meanwhile is combined, as the plan's is). No History for every save: "Save as a major version" keeps one, and Versions lists them.
-  let { root, path, heading = '', me, edited = 0, citing = [], linkedFrom = [], onPage, onSaved }: {
-    root: FileSystemDirectoryHandle; path: string; heading?: string; me: string; edited?: number;
+  let { root, path, heading = '', me, named = '', edited = 0, citing = [], linkedFrom = [], onPage, onSaved }: {
+    root: FileSystemDirectoryHandle; path: string; heading?: string; me: string; named?: string; edited?: number;
     citing?: Citing[]; linkedFrom?: { path: string; name: string }[]; onPage: (path: string, heading?: string) => void; onSaved: () => void;
   } = $props();
 
@@ -65,7 +65,8 @@
   });
   onDestroy(() => (clearTimeout(timer), status === 'waiting' && save()));
 
-  const title = $derived(titleOf(text ?? '', path.split('/').at(-1) ?? path));
+  // Until the page is read, the title the wiki's list read (`named`), so the file's name doesn't flash first.
+  const title = $derived(text === null ? named || (path.split('/').at(-1) ?? path) : titleOf(text, path.split('/').at(-1) ?? path));
 
   // The heading a link asked for: found in the text, as the box draws only the lines near the view. The box is made a
   // moment after the text is read (CodeMirror is fetched then), so it waits for the box.
