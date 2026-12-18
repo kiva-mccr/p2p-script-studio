@@ -15,7 +15,7 @@ describe('wiki pages read by marked (SM-3)', () => {
 
   it('keeps HTML, link definitions and table cells as text (SE-3)', () => {
     const html = pageHtml('<script>alert(1)</script>\n\n<div onclick="x()">\n\n[x]: javascript:alert(1)\n\n[y][x]\n\n| <img src=x onerror=alert(1)> | [z](javascript:alert(1)) |\n|---|---|\n| <u>ok</u> | `<b>` |');
-    expect(html).not.toMatch(/<script|<div|<img|href="javascript|<b>/);
+    expect(html).not.toMatch(/<script|<div|<img|href="javascript|<b>/i);
     expect(html).toContain('<p>[x]: javascript:alert(1)</p>');
     expect(html).toContain('<u>ok</u>'); // the field mark, as in a script's cell
   });
