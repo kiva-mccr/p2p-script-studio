@@ -54,6 +54,11 @@ look at the files can hold it (`tests/unit/rules.test.ts`).
   between: code that tells a hand scroll from its own by the wheel must not undo a scroll it didn't make at once
   (lib/timelinescroll.svelte.md, `SETTLE`). Test it with `el.scrollLeft = …`, a short wait, then a dispatched `WheelEvent`.
 
+- A press is a down and an up: if the button moves between them (a list growing open, a card sliding away), the up
+  lands elsewhere and there is no click, though Playwright found the button still (KP-71: Reopen, 1 run in 60).
+  Before pressing in a list that is still moving, wait for its animations: `el.getAnimations({ subtree: true })`,
+  each `finished` with a `catch` (a cancelled one rejects). To catch such a race, slow the drive at random in an
+  init script and log the presses' targets.
 - No fixed wait for something the page can say is done (AR-9): `readsDone` (opening, the list, a copy's read),
   `checkRounds` (a whole round of the 5 s check ran, in place of "a 5 s check"), `still` (after a scroll, before a
   place is measured), `studio.settled()` (takes and comments read), `keptCount` (IndexedDB). A `waitForTimeout` left

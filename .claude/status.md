@@ -5,6 +5,8 @@ step is ticked in ROADMAP.md (search by its ID), not listed here. Rewritten shor
 history is in git (`git log -- .claude/status.md`).
 
 ## Now
+- KP-71 is done (Kiva's go 2026-12-18 02:50Z): review.spec's Reopen pressed while the Resolved card was still moving
+  (the list grows open as the resolved card slides away); the test waits for the movement to end. Test-only change.
 - RL-1 is done (Kiva's picks and Go 2026-12-18 03:08Z): words pasted from a row into a comment (new, reply or edit)
   are a link in the sentence; hover shows the row (Bits UI LinkPreview), a click goes there (screens/RowLink.svelte).
 - PL-3 is done (Kiva's picks and Go 2026-12-18 03:12Z): a plugin's .zip dropped on ⋯ › Plugins is opened in the
