@@ -107,6 +107,31 @@ stand-in whose `save({ filename, data })` makes an ordinary download, which the 
 Where the app keeps its "downloads" is the app's own: the first one tried (a photo editor, PL-2, 2026-12-13) exposed
 it as `window.__app.S.downloads`, so its adapter is a dozen lines and sends nothing else.
 
+## Full screen
+
+A plugin in a window has a full screen button beside its ✕. The whole window fills the screen, title bar and all, so ✕
+and "It made… Save as a new file" stay in reach; Esc or the button brings it back, and closing leaves full screen too.
+The site does this, never the plugin: the locked box isn't allowed to take the screen itself (DR-1, 2026-12-18).
+
+## Sketch: a drawing plugin (DR-1)
+
+Sketch is [Excalidraw](https://github.com/excalidraw/excalidraw) 0.18 (MIT), picked by the user on 2026-12-18 over
+Klecks and miniPaint (tldraw's licence needs a watermark). Boxes, arrows, text and a pen in a hand-drawn look, for
+sketching storyboard panes. It is not in this repo (scripts and their tools live in the shared folder): the built
+plugin, its source and its test are in the project's files, as `sketch/` (the app and plugin.json) to put in
+`plugins/`.
+
+- A row's picture opened in Sketch fills a 16:9 pane; draw on top. Its own Save makes `<picture> sketch.png`, the pane
+  only, which the site offers as a new file on the row. The PNG carries the drawing inside it: opened in Sketch again,
+  every part can still be moved or retyped (saving again makes a new file, as for any plugin).
+- A pen with pressure draws lines that thicken as you press, and Excalidraw's pen mode (pen draws, finger pans)
+  shows once a pen touches the screen.
+- To fit the box it is built into one 3.9 MB file: its fonts inlined, English only, no Mermaid import, and no Chinese,
+  Japanese or Korean hand-drawn font (the system's is used; the box refuses the font fetches, which is expected).
+- Pitfall for any bundled app: the site hands a file in as soon as the box loads, before a React app has drawn
+  itself, so Sketch keeps an early drop and gives it to Excalidraw once ready. An app that doesn't loses that first file
+  (Hand it over again works).
+
 ## Adding, and what is agreed
 
 Everyone who opens the folder sees the same plugins; each person adds the ones they want, once per browser. Adding

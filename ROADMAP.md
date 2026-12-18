@@ -736,8 +736,6 @@ KP-47 to KP-51 in Known problems.
 - [?] **BD-2** A Storyboard button in the timeline's header (the user, 2026-12-16: "I would be open to a timeline
   button later, save that idea"): opens the storyboard as a clickable full page; a click on a frame moves the playhead
   and scrolls Write to that row. Not planned; BD-1 opens only from Export / Share.
-- [ ] **DR-1** A plugin for a free, open-source, HTML-based drawing tool (the user, 2026-12-16), e.g. to sketch
-  storyboard panes; through the plugin system (PL-1).
 - [ ] **DR-2** Drawing on footage as review markup on a frame or clip (the user, 2026-12-16).
 - [ ] **DR-3** Drawings on footage added to the video as keyframed animation (the user, 2026-12-16).
 
