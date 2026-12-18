@@ -2,7 +2,7 @@ import { expect, test, type Page } from './base';
 import { MEET } from '../toursteps';
 
 // HP-9: Meet the helpers, the tour's optional last part (screens/Tour.md): one card per helper that is on, each sign
-// ringed, ending on Settings › Helpers; from a tour's last card, the welcome and the example's bar.
+// ringed, ending on Settings › Helpers; from a tour's last card and the welcome.
 const knobs = (...more: { name: string; value: string }[]) => ({ storageState: { cookies: [], origins: [{ origin: 'http://localhost:4173', localStorage: [{ name: 'tour-skipped', value: 'yes' }, { name: 'welcome-seen', value: 'yes' }, ...more] }] } });
 test.use(knobs());
 
@@ -16,21 +16,29 @@ async function openExample(page: Page) {
 const card = (page: Page) => page.getByRole('dialog', { name: 'Tour' });
 const settings = (page: Page) => page.getByRole('dialog', { name: 'Settings' });
 const bar = (page: Page) => page.locator('.example');
+// Meet the helpers from a tour's last card: History's tour is the shortest (the example's bar lost its link, KP-77).
+async function meetHelpers(page: Page) {
+  await page.getByRole('button', { name: 'History', exact: true }).click();
+  await expect(page.getByRole('button', { name: 'History', exact: true })).toHaveAttribute('aria-current', 'page');
+  await bar(page).getByRole('button', { name: 'Take the tour' }).click();
+  await expect(card(page)).toContainText('History · 1 of 3');
+  for (let i = 0; i < 3; i++) await page.keyboard.press('ArrowRight');
+  await card(page).getByRole('button', { name: 'Meet the helpers' }).click();
+}
 const met = (page: Page) => page.evaluate(() => (localStorage.getItem('helpers-met') ?? '').split(' ').filter(Boolean));
 const section = (page: Page, name: string) => settings(page).getByRole('navigation', { name: 'Sections' }).getByRole('button', { name });
 // The helpers that start on: every one but the speaker list.
 const ON = MEET.filter((step) => step.helper !== 'speaker-list');
 
-test('Meet the helpers in the example\'s bar: a card for every helper that is on, its sign ringed, then Settings › Helpers', async ({ page }) => {
+test('Meet the helpers from a tour\'s end (Back returns to it): a card for every helper that is on, its sign ringed, then Settings › Helpers', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
   await openExample(page);
-  await expect(bar(page).getByRole('button')).toHaveText(['Take the tour', 'Meet the helpers', 'Turn helpers off', 'Start over', 'Open your scripts folder']);
-  await bar(page).getByRole('button', { name: 'Meet the helpers' }).click();
+  await meetHelpers(page);
   for (const [i, step] of ON.entries()) {
     await expect(card(page)).toContainText(`Helpers · ${i + 1} of ${ON.length}`);
     await expect(card(page).getByRole('heading', { name: step.title })).toBeVisible();
     await expect(card(page)).toContainText(step.text);
-    await expect(card(page).getByRole('button')).toHaveText([...(step.demo ? ['Again'] : []), 'Turn this helper off…', ...(i ? ['Back'] : []), i === ON.length - 1 ? 'Finish' : 'Next']);
+    await expect(card(page).getByRole('button')).toHaveText([...(step.demo ? ['Again'] : []), 'Turn this helper off…', 'Back', i === ON.length - 1 ? 'Finish' : 'Next']);
     // The sign itself is on screen, clear of the top bar and the column heads, and the ring is round it.
     const sign = page.locator(step.sign ?? `[data-tour="${step.target}"]`).first();
     await expect(sign).toHaveClass(/tour-on/);
@@ -101,7 +109,7 @@ test('a tour\'s last card offers it; Back on the first helper returns to that ca
 
 test('Turn this helper off… opens Settings at that helper; closed, the same card is back, or the next once it is off', async ({ page }) => {
   await openExample(page);
-  await bar(page).getByRole('button', { name: 'Meet the helpers' }).click();
+  await meetHelpers(page);
   await page.keyboard.press('ArrowRight');
   await expect(card(page).getByRole('heading', { name: '⋯ means there is a menu' })).toBeVisible();
   await card(page).getByRole('button', { name: 'Turn this helper off…' }).click();
@@ -133,7 +141,7 @@ test.describe('with other switches', () => {
   test.use(knobs({ name: 'helpers-off', value: 'pencils wheel-zoom' }, { name: 'helpers-on', value: 'speaker-list' }));
   test('a helper switched off has no card, and the speaker list, switched on, has one', async ({ page }) => {
     await openExample(page);
-    await bar(page).getByRole('button', { name: 'Meet the helpers' }).click();
+    await meetHelpers(page);
     const titles: string[] = [];
     for (let i = 0; i < MEET.length - 2; i++) {
       await expect(card(page)).toContainText(`Helpers · ${i + 1} of ${MEET.length - 2}`);
@@ -150,7 +158,7 @@ test.describe('with every helper off', () => {
   test.use(knobs({ name: 'helpers-all-off', value: 'yes' }));
   test('there is no card: it goes straight to Settings › Helpers', async ({ page }) => {
     await openExample(page);
-    await bar(page).getByRole('button', { name: 'Meet the helpers' }).click();
+    await meetHelpers(page);
     await expect(section(page, 'Helpers')).toHaveAttribute('aria-current', 'true');
     await expect(card(page)).toHaveCount(0);
   });

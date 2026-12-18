@@ -92,7 +92,7 @@ const AREAS: Record<string, (page: Page) => Promise<void>> = {
   async find(page) {
     await open(page);
     await page.getByRole('button', { name: 'More' }).click();
-    await page.getByRole('button', { name: 'Find and replace' }).click();
+    await page.getByRole('menuitem', { name: 'Find and replace' }).click();
     const box = page.getByLabel('Find', { exact: true });
     await box.pressSequentially('sugar', { delay: 60 });
     await expect(page.getByRole('search').getByRole('status')).toContainText(/\d/);

@@ -1532,11 +1532,12 @@ test('a clip longer than its row stops at its end, or runs on under the next row
   await setUp(page, '#/Clip', { 'Clip/script.md': two, 'Clip/assets/clip.webm': clip, 'Clip/assets/leaf.svg': svg('#2f7d32') });
   const t = timeline(page);
   const file = () => expect.poll(() => readFile(page, 'Clip/script.md'), { timeout: 15000 });
-  // SB-29 (Kiva, 2026-12-14): by default it stops at the row's end, a red cut, with no tail.
+  // SB-29 (Kiva, 2026-12-14): by default it stops at the row's end, a cut (SW-2: drawn as a stitch's thread), no tail.
   const bar = t.getByRole('button', { name: /^Row 1’s clip: / });
   await expect(bar).toHaveAccessibleName(/^Row 1’s clip: cut, [\d.]+ s past the row$/);
   await expect(bar).toContainText(/cut · [\d.]+ s/);
   await expect(t.locator('.blocks .cut')).toHaveCount(1);
+  await expect(t.locator('.blocks [data-ready="stops"]')).toHaveCount(1);
   await expect(t.locator('.tail')).toHaveCount(0);
   await t.getByRole('button', { name: /^Row 1 · / }).click();
   const choice = t.getByRole('group', { name: 'The clip is longer than the row' });
@@ -1571,7 +1572,10 @@ test('a clip longer than its row stops at its end, or runs on under the next row
   await expect(bar).toHaveAccessibleName(/^Row 1’s clip: waits, /);
   await expect(t.getByRole('button', { name: /^Row 1 waits · its clip plays on/ })).toBeVisible();
   await expect(t.locator('.tail')).toHaveCount(0);
+  await expect(t.locator('.blocks [data-ready="waits"]')).toHaveCount(1); // SW-2: a thread where the row now ends
   await expect(choice.getByRole('button', { name: 'The row waits for it' })).toHaveAttribute('aria-pressed', 'true');
+  // SW-2: the row's clip's end line, the ready-mades in the mock-up's order.
+  await expect(choice.getByRole('button')).toHaveText(['Stop at the row’s end', 'Run on under the next row', 'The row waits for it']);
   // Clicking the waiting part picks row 1, whose choice it is.
   await t.getByRole('button', { name: /^Row 2 · / }).click();
   await expect(t.locator('.panel strong')).toHaveText(/^Row 2 · /);

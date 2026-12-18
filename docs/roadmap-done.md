@@ -3540,6 +3540,26 @@ mutation testing (Stryker: too slow for every pull request), ESLint for import r
   forgiven (uFuzzy, already in the app); matching rows under each script, a click opens Write at that row with Find
   holding the words (`?find=…&row=`). script.md is read once per tab, again only when it changed; loaded on first use.
 
+### Stitches (the user, 2026-12-17: "the whole idea is to make retiming automatic"; mock-ups and picks in the project files, stitch/)
+
+- [x] **SW-1** Step 1 (the user's go 2026-12-17 18:26Z): both ends of a clip on top stitched, keeping its speed or
+  fitting between them (`fits`), written beside today's `from` / `for` (lib/stitch.ts, lib/stitched.ts).
+  - [x] **SW-1a** The words read and written, the clips timed by them in the preview, the MP4 and the XML alike.
+  - [x] **SW-1b** The timeline's end handles (click, then click what it holds on to; drop an end on a spot; a drag lets
+    go; double-click unstitches; Ctrl+Z), the threads, and the panel's stitch list with lost and strained flags.
+- [x] **SW-2** The panel's menus and the old switches as ready-made stitches (the user's go 2026-12-18 15:05Z; picks:
+  today's names, Speed and Length folded into the end line, ready-mades only for a row's own clip; mock-up
+  https://claude.ai/artifact/FPe3m7qF8nQ27iANwCNP7L). Built: a clip on top's Timing is one list, Its start (With its
+  row, After the clip running on, a delay, Stitch to…) and Its end (Its own length, Stop at the row's end, Fit its
+  turn, Exactly…, Stitch to…), with its speed, length or fit on a line under it (lib/readymade.ts, ClipTiming); a
+  row's own clip's end line is Stop at the row's end, Run on under the next row, The row waits for it. Stop, Waits and
+  Fit its turn are drawn on the timeline as stitch threads. No new words: each writes today's, so old scripts play the same.
+- [x] **SW-4** A small gap on a stitch ("0.3 s before the word"), the user's side idea 2026-12-17; and "a share of the
+  row" as a stitch spot for silent rows (the user's go "build both" 2026-12-18 14:46Z). Built: any stitched end takes
+  a typed gap in the panel's stitch list (seconds, before or after: `from 0.3 s before "rises"`); a row with nothing
+  said offers "Halfway through row N" as a spot while an end is picked or dragged (`from halfway through row a1`; the
+  file also reads `30% through row`). Stitches without a gap read and write as before.
+
 ## Last (the user's order: these wait until everything above is done)
 
 - [x] **AS-1** A shared asset browser between scripts (asked by the user): browse and reuse the files of every
@@ -3578,6 +3598,12 @@ mutation testing (Stryker: too slow for every pull request), ESLint for import r
   away, so what was below moved up and the orange outline, placed from the page, sat about 160 px above the part.
   lib/feedbackshot.ts now copies what can't be seen as empty boxes of their own size and keeps each box's scroll
   (`restoreScrollPosition`), so the copy is laid out as the page is (`feedback.spec`).
+- [x] **KP-77** Done 2026-12-18 (site crawl, Kiva's "Fix next", pick A and Go; mock-up
+  https://claude.ai/artifact/GZuVzymEDvwf4fxJrPrM6f). The first visit asked the same thing three times. Now the
+  welcome shows on the folder page only: opening the example answers it, and the Write tour plays as before. The
+  example's bar keeps only Take the tour, Start over and Open your scripts folder: Meet the helpers is at a tour's end
+  and the helpers' switch is in Settings. Turn helpers off on the welcome also stops tours playing by themselves (Take
+  the tour still plays them). welcome.spec, meet.spec, tour.spec, layers.spec.
 - [x] **KP-80, KP-81** Done 2026-12-18 (site crawl, Kiva's "Fix next", picks and Go). KP-80: Write's tour card on the
   storyboard timeline (95 words, three times the others) is two cards, "The storyboard timeline" and "Watching it play"
   (Kiva's pick: split, as nothing else teaches the preview, View and Full); tour.test now refuses a card over 60 words.

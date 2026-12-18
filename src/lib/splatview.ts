@@ -72,3 +72,23 @@ export function dragged(v: SplatView, dx: number, dy: number, height: number): S
 export function zoomed(v: SplatView, steps: number): SplatView {
   return tidyView({ ...v, away: v.away * 0.9 ** steps });
 }
+
+/** GS-2: where a camera move is `t` of the way (0 to 1) from `start` to `end`: eased in and out (as the mock-up), the
+ * turn the short way round. */
+export function viewBetween(start: SplatView, end: SplatView, t: number): SplatView {
+  const k = Math.min(1, Math.max(0, t)), e = k * k * (3 - 2 * k);
+  const mix = (a: number, b: number) => a + (b - a) * e;
+  return {
+    turn: start.turn + wrap(end.turn - start.turn) * e,
+    tilt: mix(start.tilt, end.tilt),
+    away: start.away * (end.away / start.away) ** e, // a push in slows as it nears, as a dolly does
+    at: [mix(start.at[0], end.at[0]), mix(start.at[1], end.at[1]), mix(start.at[2], end.at[2])],
+  };
+}
+
+/** GS-2: the mock-up's ready-made moves, each an end view from `start`. */
+export const MOVES = {
+  'Turn around it': (v: SplatView) => tidyView({ ...v, turn: v.turn + 90 }),
+  'Push in': (v: SplatView) => tidyView({ ...v, away: v.away * 0.55 }),
+  'Rise over it': (v: SplatView) => tidyView({ ...v, tilt: Math.min(TILT, v.tilt + 40), away: v.away * 1.1 }),
+} as const;

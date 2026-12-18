@@ -44,7 +44,8 @@
   let acting = $state.raw<{ demo: Demo; part: Element } | null>(null);
   let demoEl = $state<TourDemo>();
 
-  // A tab's tour plays by itself the first time it opens; Take the tour plays the open tab's tour again.
+  // A tab's tour plays by itself the first time it opens, unless every helper is off (KP-77: Turn helpers off on the
+  // welcome says no to being shown round); Take the tour plays the open tab's tour again.
   $effect(() => {
     const now = tab;
     if (meet.asked) {
@@ -56,7 +57,7 @@
     } else if (again !== seenAgain) {
       seenAgain = again;
       start(now);
-    } else if (playing !== now && tourDue(now)) start(now);
+    } else if (playing !== now && tourDue(now) && helpers.all) start(now);
   });
 
   // Waits for the tab's first part to be drawn (a script takes a moment to open), checked every frame, then shows the

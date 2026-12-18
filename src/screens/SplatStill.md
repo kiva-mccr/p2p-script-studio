@@ -14,3 +14,4 @@ A Gaussian splat as a picture of one view (GS-1), with a "3D" tag: the tile in a
 - `fill` (a clip on top in the preview, LookBig): its box's size, no tag. `onDrawn` once drawn or failed.
 - Its picture is asked for with an abort signal: one scrolled past before its turn on the still stage is never drawn,
   so many tiles going by don't hold up the ones on show (fresh-eyes review).
+- `tag`: the tile's words, "3D", or "3D · moves" for a splat with a camera move (GS-2, from Preview).

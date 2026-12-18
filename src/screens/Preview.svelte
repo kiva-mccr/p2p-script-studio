@@ -65,7 +65,7 @@
 {:else if preview.kind === 'splat'}
   <!-- GS-1: a Gaussian splat shows its kept view (or its first), with a 3D tag. -->
   <button type="button" class="picture" aria-label="Open {name}" onclick={onOpen}>
-    <SplatStill url={preview.url} {name} view={edit?.view ?? null} width={213} height={120} {onFail} />
+    <SplatStill url={preview.url} {name} view={edit?.view ?? null} width={213} height={120} tag={edit?.end ? '3D · moves' : '3D'} {onFail} />
   </button>
 {:else if preview.kind === 'pdf'}
   <button type="button" class="pdf" aria-label="Open {name}" onclick={onOpen}>

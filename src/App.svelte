@@ -215,6 +215,7 @@
     if (keep && typed !== 'Guest') saveName((name = typed));
     example = { folder: await openExample(), name: typed, fresh: 0 };
     session(typed);
+    if (helpers.welcome) helpers.welcomed(); // opening the example answers the welcome: it asks once (KP-77)
   }
 
   // Opened from Settings, the big example starts at its list, as the small one does from the ? menu.
@@ -260,7 +261,7 @@
     await atExampleScript();
   }
 
-  // Meet the helpers (HP-9), from the welcome or the example's bar: the tour's last part by itself, on the example's
+  // Meet the helpers (HP-9), from the welcome: the tour's last part by itself, on the example's
   // script, which opens as for Take the tour. The tour's own screen takes the ask once it is there (Tour.svelte).
   async function meetHelpers() {
     if ((example && route.length) || (await atExampleScript())) meet.asked = true;
@@ -323,9 +324,8 @@
 {:else if example}
   <div class="example" bind:offsetHeight={exampleBar.height}>
     <p><b>{example.big ? 'Big example.' : 'Example script.'}</b> Try anything: your changes stay in this browser and are never shared.</p>
-    {#if route.length}<button class="link start" onclick={() => tourAgain++}>Take the tour</button>
-      <button class="link start" onclick={meetHelpers}>Meet the helpers</button>{/if}
-    <button class="link start" onclick={() => helpers.setAll(!helpers.all, true)}>{helpers.all ? 'Turn helpers off' : 'Turn helpers on'}</button>
+    <!-- One way back to the tour (KP-77, Kiva's pick A): Meet the helpers is at its end, the helpers' switch in Settings. -->
+    {#if route.length}<button class="link start" onclick={() => tourAgain++}>Take the tour</button>{/if}
     <button class="link start" onclick={restart}>Start over</button>
     <button class="outline" onclick={leaveExample}>Open your scripts folder</button>
   </div>

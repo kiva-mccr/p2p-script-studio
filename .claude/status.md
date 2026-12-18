@@ -8,6 +8,10 @@ history is in git (`git log -- .claude/status.md`).
 - IM-2 is done (Kiva's picks and Go 2026-12-18 15:33Z): a search box on the script list finds words in every
   script's name and rows, one typo forgiven; rows under each script, a click opens Write there with Find holding the
   words (lib/searchall.svelte.ts, screens/ListFind.svelte).
+- SW-2 is done (Kiva's Go 2026-12-18 15:05Z): ready-made stitches. A clip on top's Timing is one list (Its start, Its
+  end: today's switches by today's names beside Stitch to…; lib/readymade.ts, screens/ClipTiming.svelte); a row's own
+  clip's end line is the same chips; Stop, Waits and Fit its turn draw as stitch threads. No new words. SW-3 (beats)
+  is the one stitch step left, waiting on Kiva's ranking.
 - KP-85 is done (Kiva's Go 2026-12-18 15:28Z): sizing a box on the preview from its middle dot is smooth (unrounded
   while dragging, rounded on letting go with the middle kept still); moving and corners are smoother too.
 - KP-77 to KP-83 (Kiva's ranking and Go 2026-12-18 14:47Z, picks: welcome answered by opening the example, top bar
@@ -15,10 +19,12 @@ history is in git (`git log -- .claude/status.md`).
   `autofocus` left); KP-84 dropped.
 - SW-4 is done (Kiva's Go "build both" 2026-12-18 14:46Z): a typed gap on any stitched end in the panel's stitch list
   (`from 0.3 s before "rises"`), and "Halfway through row N" as a stitch spot on rows with nothing said
-  (`from halfway through row a1`). SW-2 (ready-made stitches) is next on lib/stitch.ts, mock-up only so far.
-- GS-1 is done (Kiva's picks and Go 2026-12-18 12:30Z: a camera move, Spark): a Gaussian splat in a row shows one
-  kept view on its tile, the timeline and the exports; its Edit window is screens/EditSplat.svelte, the drawing
-  lib/splat.ts (Spark + three.js, their own chunk). Next: GS-2 (the camera move), then GS-3 (the MP4 draws it).
+  (`from halfway through row a1`).
+- GS-1 and GS-2 are done (Kiva's picks and Go 2026-12-18 12:30Z: a camera move, Spark): a Gaussian splat in a row
+  shows a kept view on its tile, the timeline and the exports, and glides from a start view to an end view over the
+  row's time in the Edit window and the playing preview (`moving to …` on its line; ready-made moves). Edit window:
+  screens/EditSplat.svelte; drawing: lib/splat.ts (Spark + three.js, their own chunk). Next: GS-3 (the MP4 draws the
+  move), then GS-4 (turn it over about any axis, Kiva 14:38Z).
 - Site crawl 2026-12-18 (Kiva's overnight ask): every button of the example clicked at 1024, 1280 and 1920 wide and
   the first visit walked. KP-72 to KP-76 fixed (menus under the Undo toast, link chips past the page at 1024, disabled
   outline buttons looking live, a WebGL warning, typing lost after New script and two windows). KP-77 to KP-84
@@ -72,7 +78,7 @@ history is in git (`git log -- .claude/status.md`).
   save you work there; on an older save Write, Review and Assets show it read-only (amber bar, `OlderSave.svelte`).
 - SW-1 stitches step 1 is done (Kiva's go 2026-12-17 18:26Z): SW-1a the words and timing (PR 869, lib/stitched.ts),
   SW-1b the timeline's end handles, threads, spots and the panel's stitch list (lib/stitchspots.ts,
-  screens/StitchLayer.svelte, ClipStitches.svelte). Next steps SW-2 to SW-4 wait for Kiva's ranking.
+  screens/StitchLayer.svelte; the panel's list is ClipTiming.svelte since SW-2).
 - The open stack's "+ Line placed by hand" button is gone (Kiva's ask 2026-12-17 16:01Z), and AS-29d (Kiva's go
   21:48Z): the open lines' names stay at the timeline's left as it scrolls, a tag in front of the clips.
 - CM-5b is done (Kiva's go 2026-12-17 01:43Z): where Replies to you show is a choice (Settings › Script list: In For

@@ -22,6 +22,7 @@
   import { placeKey, type FreeBox } from '../lib/timeline';
   import { isSplat, isVideo } from '../lib/filekinds';
   import SplatStill from './SplatStill.svelte';
+  import SplatShot from './SplatShot.svelte';
   import type { Grab } from '../lib/boxsnap';
   import PreviewBoxes from './PreviewBoxes.svelte';
   import type { Outline } from '../lib/insetstack';
@@ -193,6 +194,10 @@
           data-held={as === 'held' ? '' : undefined} style:left="{b.x * 100}%" style:top="{b.y * 100}%" style:width="{b.w * 100}%" style:height="{b.h * 100}%">
           {#if isVideo(inset.clip.path)}
             <MediaPlayer url={urls[inset.clip.path]} edit={inset.edit} follow={!inset.edit} at={as === 'held' ? undefined : inset.at} start={inset.edit ? inset.at : undefined} playing={on && as === 'on'} rate={playback.rate} muted onReady={() => ready.add(`${k}\n${urls[inset.clip.path]}`)} />
+          {:else if isSplat(inset.clip.path) && inset.edit?.end}
+            <!-- GS-2: a splat on top with a camera move glides over its turn, as a row's own splat does. -->
+            <SplatShot url={urls[inset.clip.path]} name={inset.clip.path} view={inset.edit.view ?? null} end={inset.edit.end} seconds={inset.edit.slot ?? 0} at={as === 'held' ? undefined : inset.at}
+              playing={on && as === 'on'} rate={playback.rate} onCanvas={() => {}} onReady={() => ready.add(`${k}\n${urls[inset.clip.path]}`)} />
           {:else if isSplat(inset.clip.path)}
             <SplatStill fill url={urls[inset.clip.path]} name={inset.clip.path} view={inset.edit?.view ?? null} width={320} height={180} onDrawn={() => ready.add(`${k}\n${urls[inset.clip.path]}`)} />
           {:else}

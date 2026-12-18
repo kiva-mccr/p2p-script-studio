@@ -53,7 +53,8 @@ test('a clip on top fits its turn: to the next clip in its place, else its rowâ€
   await script(page).toContain('Timeline: place on top left small: assets/face.svg from 1 s then assets/moon.svg');
   // Until moon starts, 2 s later.
   await expect(t.getByRole('button', { name: /^Inset face\.svg, 1 s in, for 2 s/ })).toBeVisible();
-  await expect(t.getByText('where the next clip in its place starts')).toBeVisible();
+  await expect(t.getByText(/where the next clip in its place starts/)).toBeVisible();
+  await expect(t.locator('[data-ready="fit"]')).toHaveCount(1); // SW-2: drawn as a stitch to the next clip
   // Length: exactly what is typed; the fit goes.
   await timing.getByRole('button', { name: 'Exactlyâ€¦' }).click();
   await t.getByLabel('Length in seconds').fill('1.5');

@@ -39,3 +39,5 @@ crop 15% 9% 72% 82%)` (or `flatten x y x y x y x y`, corners from the top left, 
 - Step 4: `fit turn` (`fitTurn`) fits a clip on top to its turn in its place; `insetsOf` gives that turn's length.
 - A Gaussian splat's edit (GS-1) is its camera's `view` (lib/splatview.md): `view turn 34° tilt 18° away 5.2 at 0 1 0`,
   one part with no commas. Nothing else in an edit applies to a splat; `badges` shows none for it (its tile says 3D).
+- GS-2: a splat's move is `end`, written `moving to turn …` after `view` and only with it. `inSlot` hands a splat
+  with a move its turn's seconds too (`slot`): the preview glides over them.

@@ -7,7 +7,7 @@
   import { secs, type InsetClip } from '../lib/timeline';
 
   // The stitches drawn over the open stack (SW-1b, InsetStack.svelte; mock-up 4XF5PS6JqYzjVucGLGH5ek): a thread from
-  // each stitched end down its cut to what it holds on to (faint, bold for the picked clip), the spots an end can hold
+  // each stitched end down its cut to what it holds on to (faint, bold for the picked clip; SW-2: a ready-made end too), the spots an end can hold
   // on to while one is being picked or dragged (each row's edges, the words said), a red note where a stitch carries a
   // clip past the script's end, and the ring at the pointer while an end is dragged off its line. See StitchLayer.md.
   let { insets, spots, lit, picked, pct, topOf, lane, room, ring, hint, onSpot }: {
@@ -24,11 +24,19 @@
     const o = insets.find((x) => x.path === a.path && x !== c);
     return o ? topOf(o) + MID : lane / 2;
   }
-  type Thread = { key: string; x: number; y1: number; y2: number; bold: boolean; lost: boolean };
+  type Thread = { key: string; x: number; y1: number; y2: number; bold: boolean; lost: boolean; ready?: string };
+  // SW-2: a ready-made end drawn as a stitch: Stop (when it cuts the clip) down to its row's end, Fit its turn to its
+  // row's end or, on its own line, the next clip in its place.
+  function ready(c: InsetClip, y1: number, bold: boolean): Thread[] {
+    if (c.stitch?.to) return []; // a stitched end draws its own thread (red where it found nothing)
+    const x = c.start + c.seconds, key = `${keyOf(c)} ready`;
+    if (c.turnEnd !== undefined && (c.turnBy === 'row' || c.turnBy === 'next')) return [{ key, x, y1, y2: c.turnBy === 'row' ? 0 : y1, bold, lost: false, ready: 'fit' }];
+    return c.stops && c.cut > 0.05 ? [{ key, x, y1, y2: 0, bold, lost: false, ready: 'stops' }] : [];
+  }
   const threads = $derived(insets.flatMap((c): Thread[] => {
-    const h = c.held;
-    if (!h || !c.stitch) return [];
-    const out: Thread[] = [], y1 = topOf(c) + MID, bold = picked === keyOf(c);
+    const h = c.held, y1 = topOf(c) + MID, bold = picked === keyOf(c);
+    if (!h || !c.stitch) return ready(c, y1, bold);
+    const out: Thread[] = ready(c, y1, bold);
     for (const [side, a] of [['start', c.stitch.from], ['end', c.stitch.to]] as [Side, Anchor | undefined][]) {
       if (!a) continue;
       const lost = h.lost.includes(side) || h.looped.includes(side) || (side === 'end' && h.back);
@@ -42,7 +50,7 @@
 
 {#each threads as t (t.key)}
   <span class="thread" class:bold={t.bold} style:left="{pct(t.x)}%" style:top="{Math.min(t.y1, t.y2)}px" style:height="{Math.abs(t.y2 - t.y1)}px"></span>
-  <span class="knot" class:lost={t.lost} class:bold={t.bold} style:left="{pct(t.x)}%" style:top="{t.y2}px" title={t.lost ? 'This stitch found nothing to hold on to: the clip stays where it was' : undefined}></span>
+  <span class="knot" class:lost={t.lost} class:bold={t.bold} data-ready={t.ready} style:left="{pct(t.x)}%" style:top="{t.y2}px" title={t.lost ? 'This stitch found nothing to hold on to: the clip stays where it was' : undefined}></span>
 {/each}
 {#each insets.filter((c) => (c.beyond ?? 0) > 0.05) as c (keyOf(c))}
   <span class="beyond" style:right="0" style:top="{topOf(c) + 25}px"><Icon of={IcTriangleAlert} size={12} /> <span data-hide>{c.path.split('/').at(-1)}</span> runs {secs(c.beyond!)} past the end</span>

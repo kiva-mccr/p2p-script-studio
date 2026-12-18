@@ -80,12 +80,12 @@ async function session(page: Page) {
   await page.getByRole('button', { name: 'Pause the script' }).click();
   // Find a word near the end, and the Settings window.
   await page.getByRole('button', { name: 'More' }).click();
-  await page.getByRole('button', { name: 'Find and replace' }).click();
+  await page.getByRole('menuitem', { name: 'Find and replace' }).click();
   await page.getByLabel('Find', { exact: true }).fill('chlorophyll');
   await expect(page.getByRole('search').getByRole('status')).toContainText('1');
   await page.keyboard.press('Escape');
   await page.getByRole('button', { name: 'More' }).click();
-  await page.getByRole('button', { name: 'Settings' }).click();
+  await page.getByRole('menuitem', { name: 'Settings' }).click();
   await page.getByRole('button', { name: 'Done' }).click();
   // Export: three formats, then back.
   await page.getByRole('button', { name: 'Export / Share' }).click();
