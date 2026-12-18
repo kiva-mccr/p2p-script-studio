@@ -12,4 +12,5 @@ AS-22) and stops (` stops` on its `inset` part); since SW-2 a clip on top shows 
 ## Rules and pitfalls
 
 - Only the words and the buttons: each caller says what the choice means for it (its help line) and writes it.
+- SW-2: drawn as ready-made stitch chips (pills, purple when on), as a clip on top's end line; the row's panel lists them Stop, Run on, Waits (the mock-up's order).
 - Its group's name is the same everywhere ("When it is longer than its row"), so tests find it in either panel.

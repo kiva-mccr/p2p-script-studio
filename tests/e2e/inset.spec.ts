@@ -372,7 +372,9 @@ test('a clip on top lasting past its row runs on, or stops at the row’s end, w
   await choice.getByRole('button', { name: 'Stop at the row’s end' }).click();
   await script(page).toContain('place on top left small: assets/face.svg from 1 s for 12 s stops');
   await expect.poll(async () => (await clip.boundingBox())!.width).toBeLessThan(long - 20);
+  await expect(t.locator('[data-ready="stops"]')).toHaveCount(1); // SW-2: drawn as a stitch to its row's end
   await choice.getByRole('button', { name: 'Exactly…' }).click();
+  await expect(t.locator('[data-ready="stops"]')).toHaveCount(0);
   await script(page).toContain('place on top left small: assets/face.svg from 1 s for 12 s\n');
   // A trim sets its length by hand: it no longer stops at the row's end (fresh-eyes review).
   await choice.getByRole('button', { name: 'Stop at the row’s end' }).click();
@@ -380,6 +382,10 @@ test('a clip on top lasting past its row runs on, or stops at the row’s end, w
   await clip.focus();
   await page.keyboard.press('Shift+ArrowLeft');
   await script(page).toMatch(/place on top left small: assets\/face\.svg from 1 s for [\d.]+ s\n/);
+  // Fit its turn with no clip after it in its place: drawn as a stitch to its row's end (SW-2).
+  await choice.getByRole('button', { name: 'Fit its turn' }).click();
+  await script(page).toContain('- assets/face.svg (edit: fit turn) (timeline)');
+  await expect(t.locator('[data-ready="fit"]')).toHaveCount(1);
 });
 
 // AS-29 (Kiva's picks, 2026-12-16): editing the stack.

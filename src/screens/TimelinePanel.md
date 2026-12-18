@@ -39,7 +39,7 @@ placeholder, its seconds and words (`AfterEditor.svelte`) and ✕ Remove. Split 
   line stays one line: nothing new takes room in the panel (Kiva: the timeline is tall enough).
 - AS-22: a row's inset clips are the inset track's, so the panel's picture list leaves them out; since AS-31c they
   show in the line's Clips on top box (`topWays`, `onSwapTop`, `onPickTop`).
-- AS-27: the clip-longer-than-the-row choice is `RunOn.svelte`, shared with a clip on top's panel (InsetPanel).
+- AS-27: the clip-longer-than-the-row choice is `RunOn.svelte`. SW-2: it is the row's clip's end line ("Its end"), Stop, Run on, Waits; the clip always starts with its row, so it has no start line (Kiva's card 3: ready-mades only, a sequence stitches to words).
 - AS-28: under Cut on a word, Cut at a time (`TimeCuts.svelte`) for the same pictures: the sequence's `block.shots`, or in a collage the place with turns (`block.places`).
 - Step 3: a place set by hand is written with its layout's name (`collage side by side` when it was the app's own),
   or past three places with every place's box, so the other places never move. A box belongs to its place, not its

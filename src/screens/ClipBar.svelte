@@ -12,7 +12,7 @@
   // A row's clip longer than the row, drawn on the video's own tile (SB-21, the user's mock-up): its ▶ grows into a
   // see-through dark bar to where the clip ends, finished by a white box with an icon and a word for what it does.
   // Running on, a faded, hatched tail of the video lies over the start of what follows, joined to the tile in one
-  // outline (SB-29); stopping, a red dashed cut at the row's end. A click on the bar opens the three choices there (also in the row's panel). Read only: no menu.
+  // outline (SB-29); stopping, a stitch's thread at the row's end (SW-2; waiting, at the clip's end). A click on the bar opens the three choices there (also in the row's panel). Read only: no menu.
   let { bar, pct, still, on, number, readOnly, onChoose }: {
     bar: ClipBar; pct: (seconds: number) => number; still: string | undefined; on: boolean; number: number | undefined;
     readOnly: boolean; onChoose: (clip: Clip) => void;
@@ -53,7 +53,13 @@
   <span class="tail" style:left="max(calc({pct(bar.from)}% + 1px), calc({pct(bar.row)}% - 6px))" style:right="{100 - pct(bar.row + bar.under)}%" aria-hidden="true">{#if still}<img src={still} alt="" />{/if}</span>
   <span class="whole" class:on style:left="calc({pct(bar.from)}% + 1px)" style:width="calc({pct(bar.end - bar.from)}% - 2px)" aria-hidden="true"></span>
 {/if}
-{#if bar.how === 'stops'}<span class="cut" style:left="{pct(bar.row)}%" aria-hidden="true"></span>{/if}
+<!-- SW-2: Stop and Waits are ready-made stitches, drawn as a stitch's thread: down the cut to the row's edge (Stop),
+     or at the clip's end, where the row now ends (Waits). -->
+{#if bar.how === 'stops' || (bar.how === 'waits' && bar.choice === 'waits')}
+  {@const x = bar.how === 'stops' ? bar.row : bar.end}
+  <span class="cut" data-ready={bar.how === 'stops' ? 'stops' : 'waits'} style:left="{pct(x)}%" aria-hidden="true"></span>
+  <span class="knot" style:left="{pct(x)}%" aria-hidden="true"></span>
+{/if}
 {#if readOnly}
   <span class="clipbar" role="img" aria-label={label} style:left="calc({pct(bar.from)}% + 4px)" style:width="calc({pct(bar.end - bar.from)}% - 8px)">
     <span class="play"><Icon of={IcPlay} on /></span><span class="end">{@render icon(bar.how)}<span class="words">{word} · {secs(bar.over)}</span></span>
@@ -90,7 +96,8 @@
   .tail::after { content: ''; position: absolute; inset: 0; background: var(--clip-hatch); }
   .whole { position: absolute; top: 1px; bottom: 1px; box-sizing: border-box; border: 2px solid var(--ink-2); border-radius: var(--radius-m); z-index: 3; pointer-events: none; }
   .whole.on { border-color: var(--accent); }
-  .cut { position: absolute; top: -3px; bottom: -3px; width: 0; margin-left: -1px; border-left: 2px dashed var(--danger); z-index: 3; pointer-events: none; }
+  .cut { position: absolute; top: -3px; bottom: -3px; width: 0; margin-left: -1px; border-left: 2px dashed var(--stitch); z-index: 3; pointer-events: none; }
+  .knot { position: absolute; top: -4px; width: 8px; height: 8px; margin-left: -4px; box-sizing: border-box; border-radius: var(--round); border: 1.5px solid var(--white); background: var(--stitch); z-index: 4; pointer-events: none; }
   .menu { position: fixed; z-index: var(--z-menu); width: 260px; box-sizing: border-box; padding: 6px; border: 1px solid var(--line, var(--line-strong)); border-radius: var(--radius-l); background: var(--white); box-shadow: var(--pop-shadow); font-size: var(--text-m); }
   .menu p { margin: 2px 8px 4px; color: var(--muted); font-size: var(--text-s); }
   .menu button { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 34px; padding: 6px 8px; border: 0; border-radius: var(--radius-m); background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
