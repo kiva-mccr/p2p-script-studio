@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { parseScript, rows } from '../../src/lib/script';
 import { insetsOf, layout, readChoices } from '../../src/lib/timeline';
 import { isVideo } from '../../src/lib/filekinds';
-import { anchorText, fitsLine, roomy, spotsOf, stitchLine } from '../../src/lib/stitchspots';
+import { anchorText, fitsLine, gapLine, roomy, spotsOf, stitchLine } from '../../src/lib/stitchspots';
 import { placeInset } from '../../src/lib/insetedit';
 
 const raw = `## 1 <!-- id: aaaaa -->
@@ -88,5 +88,26 @@ describe('a clip’s line with a stitch made or let go (SW-1b)', () => {
     const c = sewn.insets.find((x) => x.path === 'assets/arrow.png')!;
     const moved = placeInset(sewn.laid.blocks, sewn.byId, c, 1);
     expect(readChoices(moved.at(-1)!.line).insets.at(-1)!.stitch).toEqual({ from: { kind: 'word', word: 'gather', row: 'bbbbb' } });
+  });
+});
+
+// SW-4: halfway through a row where nothing is said, and a gap typed in the panel.
+describe('a share of a silent row and a gap (SW-4)', () => {
+  const silent = raw.replace('Dialogue:\nClouds gather and rain falls.\n', '');
+  const { script, laid, insets, numbers } = at(silent);
+  it('offers halfway through a row only where nothing is said', () => {
+    expect(spotsOf(laid.blocks, numbers).filter((s) => s.kind === 'part').map((s) => [s.text, s.t])).toEqual([['Halfway through row 2', 4 + laid.blocks[1].seconds / 2]]);
+    const half = spotsOf(laid.blocks, numbers).find((s) => s.kind === 'part')!;
+    expect(half.anchor('bbbbb')).toEqual({ kind: 'part', share: 0.5 });
+    expect(half.anchor('aaaaa')).toEqual({ kind: 'part', share: 0.5, row: 'bbbbb' });
+    expect(spotsOf(at(raw).laid.blocks, numbers).some((s) => s.kind === 'part')).toBe(false);
+    expect(anchorText({ kind: 'part', share: 0.5 }, numbers)).toBe('halfway through its row');
+    expect(anchorText({ kind: 'part', share: 0.25, row: 'bbbbb', by: -1 }, numbers)).toBe('25% through row 2');
+  });
+  it('writes a gap on a stitched end, and takes it off at 0', () => {
+    const row = rows(script)[1], arrow = insets.find((c) => c.path === 'assets/arrow.png')!;
+    const sewn = { ...arrow, stitch: { from: { kind: 'part', share: 0.5 } as const } };
+    expect(gapLine(row, sewn, 'start', -0.3)).toBe('place on top: assets/arrow.png from 1 s for 2 s from 0.3 s before halfway through row');
+    expect(gapLine(row, { ...sewn, stitch: { from: { kind: 'part', share: 0.5, by: -0.3 } } }, 'start', 0)).toBe('place on top: assets/arrow.png from 1 s for 2 s from halfway through row');
   });
 });
