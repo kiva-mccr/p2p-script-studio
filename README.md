@@ -1,6 +1,6 @@
 # Script Studio: steps, what shipped, and the numbers
 
-Written on every merge to main (newest: PR 890, 2026-12-18). The numbers are in [tally.csv](tally.csv) (the app's size) and [index.csv](index.csv) (the speed session).
+Written on every merge to main (newest: PR 891, 2026-12-18). The numbers are in [tally.csv](tally.csv) (the app's size) and [index.csv](index.csv) (the speed session).
 
 ## Steps
 
@@ -26,6 +26,7 @@ A step drops off once a merged PR names its ID.
 
 ## Merged
 
+- 2026-12-18 · [PR 891](https://github.com/kiva-mccr/p2p-script-studio/pull/891): KP-71: review.spec's Reopen waits for the comments to stop moving
 - 2026-12-18 · [PR 890](https://github.com/kiva-mccr/p2p-script-studio/pull/890): RL-1: words pasted from a row into a comment are a link to it; hover shows the row, a click goes
 - 2026-12-18 · [PR 889](https://github.com/kiva-mccr/p2p-script-studio/pull/889): PL-3: add a plugin from one zip
 - 2026-12-18 · [PR 884](https://github.com/kiva-mccr/p2p-script-studio/pull/884): BX-14: the big example interviews two experts (Ask an expert)
@@ -65,7 +66,6 @@ A step drops off once a merged PR names its ID.
 - 2026-12-17 · [PR 851](https://github.com/kiva-mccr/p2p-script-studio/pull/851): A window keeps the keyboard: the page behind is inert, focus goes in and comes back (IM-4)
 - 2026-12-17 · [PR 850](https://github.com/kiva-mccr/p2p-script-studio/pull/850): Open comments come along on Split Off; a closing join folds the rest under Open (HI-11, \#780)
 - 2026-12-17 · [PR 844](https://github.com/kiva-mccr/p2p-script-studio/pull/844): Video Left out keeps silent rows; timeline arrows fixed (KP-38, KP-40)
-- 2026-12-17 · [PR 838](https://github.com/kiva-mccr/p2p-script-studio/pull/838): History says where you are; your branch first in the top bar (HI-10, \#780)
 
 ## The app's size
 

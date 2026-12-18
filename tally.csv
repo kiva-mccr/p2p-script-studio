@@ -207,3 +207,4 @@ date,commit,pr,files,lines,functions,tokens_k,sensors,title
 2026-12-18,a01be22,884,487,44289,8162,1051,103,"BX-14: the big example interviews two experts (Ask an expert)"
 2026-12-18,85100c5,889,488,44534,8199,1056,103,"PL-3: add a plugin from one zip"
 2026-12-18,bbd5057,890,489,44606,8212,1059,103,"RL-1: words pasted from a row into a comment are a link to it; hover shows the row, a click goes"
+2026-12-18,0207bc3,891,489,44606,8212,1059,103,"KP-71: review.spec's Reopen waits for the comments to stop moving"
