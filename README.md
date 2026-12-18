@@ -1,6 +1,6 @@
 # Script Studio: steps, what shipped, and the numbers
 
-Written on every merge to main (newest: PR 892, 2026-12-18). The numbers are in [tally.csv](tally.csv) (the app's size) and [index.csv](index.csv) (the speed session).
+Written on every merge to main (newest: PR 894, 2026-12-18). The numbers are in [tally.csv](tally.csv) (the app's size) and [index.csv](index.csv) (the speed session).
 
 ## Steps
 
@@ -25,6 +25,7 @@ A step drops off once a merged PR names its ID.
 
 ## Merged
 
+- 2026-12-18 · [PR 894](https://github.com/kiva-mccr/p2p-script-studio/pull/894): Flaky tests: playguard's Play-start ceilings from 120 CI runs, not six
 - 2026-12-18 · [PR 892](https://github.com/kiva-mccr/p2p-script-studio/pull/892): SM-3: wiki pages read by marked, drawn by our own code
 - 2026-12-18 · [PR 891](https://github.com/kiva-mccr/p2p-script-studio/pull/891): KP-71: review.spec's Reopen waits for the comments to stop moving
 - 2026-12-18 · [PR 890](https://github.com/kiva-mccr/p2p-script-studio/pull/890): RL-1: words pasted from a row into a comment are a link to it; hover shows the row, a click goes
@@ -64,7 +65,6 @@ A step drops off once a merged PR names its ID.
 - 2026-12-17 · [PR 853](https://github.com/kiva-mccr/p2p-script-studio/pull/853): Feedback's outline is round the part in a scrolled box again (KP-59, \#846, \#849)
 - 2026-12-17 · [PR 852](https://github.com/kiva-mccr/p2p-script-studio/pull/852): A test holds the contrast floor: words 4.5:1, icons and marks 3:1 (IM-5)
 - 2026-12-17 · [PR 851](https://github.com/kiva-mccr/p2p-script-studio/pull/851): A window keeps the keyboard: the page behind is inert, focus goes in and comes back (IM-4)
-- 2026-12-17 · [PR 850](https://github.com/kiva-mccr/p2p-script-studio/pull/850): Open comments come along on Split Off; a closing join folds the rest under Open (HI-11, \#780)
 
 ## The app's size
 
