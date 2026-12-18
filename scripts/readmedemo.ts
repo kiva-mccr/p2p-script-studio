@@ -62,7 +62,7 @@ await page.getByRole('textbox').first().fill('Leo');
 await page.getByRole('button', { name: 'Open the example' }).click();
 await page.getByText('How Photosynthesis Works').first().click();
 await page.getByRole('button', { name: 'More' }).click();
-await page.getByRole('button', { name: 'Settings' }).click();
+await page.getByRole('menuitem', { name: 'Settings' }).click();
 await page.getByRole('dialog', { name: 'Settings' }).getByRole('button', { name: 'Big example', exact: true }).click();
 await page.getByRole('button', { name: 'Get the big example' }).click();
 const open = page.locator('#settings-big').getByRole('button', { name: 'Open', exact: true });
