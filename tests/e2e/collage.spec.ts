@@ -109,6 +109,9 @@ test('a collage’s places dragged, picked and sized on the big preview (step 7)
   expect((await pic.boundingBox())!.x).toBeGreaterThan(left + s.width * 0.2);
   await page.mouse.up();
   await saved(page).toContain('place shares at 30% 25% size 50%: assets/icons-ingredients.svg');
+  // Dropped: still the same layer, its place-holder where it was let go.
+  await expect(shot).toHaveAttribute('data-kept', '1');
+  expect((await pic.boundingBox())!.x).toBeGreaterThan(left + s.width * 0.2);
   // Place 2's top left corner pulled in: sized from its bottom right, snapping to a quarter of the frame.
   await two.click();
   const corner = (await two.locator('[data-handle="nw"]').boundingBox())!;
