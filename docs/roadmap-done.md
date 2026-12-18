@@ -3312,6 +3312,15 @@ mutation testing (Stryker: too slow for every pull request), ESLint for import r
   demo. Not seen: real Windows with "Animation effects" off (docs/known-gaps.md).
 ### Plugins (the user, 2026-12-11: "an external tool addon at some point… a way to take advantage of others' code and tools without rebuilding from scratch or otherwise complicating the codebase, basically HTML based plugins")
 
+- [x] **PL-3** Add a plugin from one zip (the user's idea, 2026-12-13; mock-up agreed 2026-12-18:
+  https://claude.ai/artifact/7ERMHWEh7iuCcErn4FibWz; docs/plugins.md "From one zip"). Drop a .zip on ⋯ › Plugins:
+  fflate (already in the app) opens it in the browser; the app is plugin.json's, else index.html, else the only .html;
+  the name is plugin.json's or the page title; the licence is plugin.json's or read from LICENSE / LICENSE.txt
+  (lib/pluginzip.ts `licenceOf`, our own: no maintained library reads licence text in the browser). The user's picks:
+  a zip that names itself and its licence goes straight to the "Add …?" page (with "Change the details" for the form),
+  and the licence's own words are readable there, folded under its name (also for plugins already in the folder).
+  Nothing is written before Allow; every file goes into plugins/<name>/, plugin.json last. Refused with a reason: no
+  .html at the top, over 500 files or 50 MB unpacked, a name that climbs out (`../`) or the shared folder can't keep.
 - [x] **WK-1** A calculator's picture into the files (Kiva, 2026-12-13, mock-up agreed:
   https://claude.ai/artifact/SbXgfTJD5xCQRXzMFpLeDZ; docs/wiki.md). It came out of asking whether the wiki could run
   Python and whole LaTeX documents: Kiva dropped Python (Pyodide is 15 to 25 MB, needs a security review of the box
