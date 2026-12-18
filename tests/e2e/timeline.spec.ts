@@ -866,6 +866,29 @@ test('folded, a push past the bottom unfolds it and scrolling up folds it; opene
   await expect(bar).toHaveAttribute('aria-expanded', 'true');
 });
 
+// KP-64: opened by a push past the bottom, then Full or Big preview picked: ArrowUp, PageUp or Home folded it while
+// Full hides Fold, and only Esc or ` got out.
+for (const layout of ['Full', 'Big preview']) test(`opened by scrolling, ${layout} doesn't fold with the up keys (KP-64)`, async ({ page }) => {
+  await page.addInitScript(() => localStorage.removeItem('timeline-open'));
+  await setUp(page, '#/Episode%2003', files);
+  const bar = timeline(page).getByRole('button', { name: /^Timeline/ });
+  await expect(bar).toHaveAttribute('aria-expanded', 'false');
+  await expect(page.locator('main')).toHaveAttribute('aria-busy', 'false');
+  await page.mouse.move(640, 300);
+  await expect.poll(() => page.evaluate(() => (scrollTo(0, document.documentElement.scrollHeight), innerHeight + scrollY >= document.documentElement.scrollHeight - 2))).toBe(true);
+  await page.waitForTimeout(400); // a new push, not the same one going on
+  await page.mouse.wheel(0, 200);
+  await expect(bar).toHaveAttribute('aria-expanded', 'true');
+  const pick = timeline(page).getByRole('group', { name: 'Timeline layout' }).getByRole('button', { name: layout, exact: true });
+  await pick.click();
+  await expect(pick).toHaveAttribute('aria-pressed', 'true');
+  await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur?.());
+  for (const key of ['ArrowUp', 'PageUp', 'Home']) await page.keyboard.press(key);
+  await page.waitForTimeout(300); // a window: the keys' fold would have come by now
+  await expect(pick).toHaveAttribute('aria-pressed', 'true');
+  await expect(timeline(page)).not.toHaveClass(/folded/);
+});
+
 test('cut on a word: a click on a word starts the next picture there', async ({ page }) => {
   await setUp(page, '#/Episode%2003', files);
   const t = timeline(page);

@@ -55,7 +55,8 @@ export function swapWays(row: Row, who: Swapping): Way[] {
 
 // The row with the clip swapped: its Files (the pictures' order, which says who shares a place) and its Timeline line,
 // and a line saying what couldn't be kept, if anything. `block`: the row's block on the timeline (each picture's turn).
-export function swapped(row: Row, block: TimeBlock & { kind: 'row' }, who: Swapping, to: SwapTo, upright = false): { files: string[]; line: string; said?: string } | null {
+// `refused`: nothing changes, and why.
+export function swapped(row: Row, block: TimeBlock & { kind: 'row' }, who: Swapping, to: SwapTo, upright = false): { files: string[]; line: string; said?: string } | { refused: string } | null {
   const c = readChoices(row.timeline), places = placesNow(row, c), cells = cellsNow(c, places, upright);
   let next: string[][], given: Record<string, FreeBox> = {}, pin = false, said: string | undefined;
   const turns = block.collage ? block.places : [block.shots];
@@ -79,7 +80,7 @@ export function swapped(row: Row, block: TimeBlock & { kind: 'row' }, who: Swapp
     const k = places.findIndex((p) => p.includes(who.path));
     if (k < 0) return null;
     if (to.kind === 'top') {
-      const moving = to.whole ? places[k] : [who.path];
+      const moving = to.whole ? places[k] : [who.path], went: string[] = [];
       for (const path of moving) {
         const t = turnOf(path);
         if (!t) continue;
@@ -92,8 +93,12 @@ export function swapped(row: Row, block: TimeBlock & { kind: 'row' }, who: Swapp
         const free = freeSpot(insets, one);
         if (!free) said = `${name(path)} is on top where another clip on top already plays at that time: move one of them.`;
         insets.push({ ...one, ...free });
+        went.push(path);
       }
-      next = places.map((p) => p.filter((x) => !moving.includes(x))).filter((p) => p.length);
+      // Only what went on top leaves the row: a turn wholly under a clip running on from before shows nothing, so it
+      // has nothing to take on top and stays (KP-61: the collage turned into a sequence with no word).
+      if (!went.length) return { refused: `${name(who.path)} is wholly under a clip running on from an earlier row: nothing of it shows to put on top.` };
+      next = places.map((p) => p.filter((x) => !went.includes(x))).filter((p) => p.length);
       pin = next.length !== places.length;
     } else if (to.kind === 'own') next = [...places.map((p) => p.filter((x) => x !== who.path)), [who.path]];
     else {
@@ -167,7 +172,7 @@ function cutsAfter(c: Choices, was: string[][], next: string[][], moved: string,
 export function swapIn(blocks: TimeBlock[], byId: Map<string, Row>, id: string, who: Swapping, to: SwapTo, upright: boolean) {
   const row = byId.get(id), b = blocks.find((x): x is TimeBlock & { kind: 'row' } => x.kind === 'row' && x.id === id);
   const out = row && b ? swapped(row, b, who, to, upright) : null;
-  return out && { id, ...out };
+  return out && ('refused' in out ? out : { id, ...out });
 }
 // The ways as a right-click list (lib/acts.ts), each the same call as its Use as menu's.
 export const swapActs = (ways: Way[], run: (to: SwapTo) => void) => ways.map((w) => ({ name: `Use as: ${w.name}`, run: () => run(w.to) }));

@@ -31,5 +31,8 @@ a clip can become; `swapped`: the row's Files and Timeline line after one swap; 
   keeps only what showed; cuts no place used are dropped when a place starts to turn; `clip runs`/`waits` goes back
   to `stops` when another picture becomes the last; a clip going on top takes its box, else the first free small
   corner where no clip on top of its row plays then; a clip on top with no Files line has no ways.
+- Only what went on top leaves the row (KP-61): a turn wholly under a clip running on from an earlier row shows
+  nothing, so it isn't put on top and stays in its place. If nothing went, the swap is `refused` with a line saying
+  why: the collage had turned into a sequence with no word.
 - The menus name places by number, never a file: a file's name is in Feedback's pictures only inside `data-hide`
   (AddMenu's `of`).
