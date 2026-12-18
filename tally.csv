@@ -200,3 +200,4 @@ date,commit,pr,files,lines,functions,tokens_k,sensors,title
 2026-12-18,d6c5d05,880,485,44158,8126,1047,103,"KP-69: Print frees pictures made after it closes; KP-70: the stitch loop check takes clips in line order; CodeQL upload-sarif 4.39.6 (Dependabot 868)"
 2026-12-18,b0d36a6,881,485,44165,8128,1047,103,"KP-60, KP-62, KP-33: comments that vanished, Pick from before per draft, History notes formatted"
 2026-12-18,c21fa34,882,485,44165,8128,1047,103,"The examples show a stitch; features.md catches up to PR 881 (BX-13c)"
+2026-12-18,ae62d43,883,485,44176,8130,1048,103,"KP-61, 63, 64, 65: swap, menu focus, Full/Big folding, storyboard memory"
