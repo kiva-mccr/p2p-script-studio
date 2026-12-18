@@ -194,7 +194,7 @@
           {#if isVideo(inset.clip.path)}
             <MediaPlayer url={urls[inset.clip.path]} edit={inset.edit} follow={!inset.edit} at={as === 'held' ? undefined : inset.at} start={inset.edit ? inset.at : undefined} playing={on && as === 'on'} rate={playback.rate} muted onReady={() => ready.add(`${k}\n${urls[inset.clip.path]}`)} />
           {:else if isSplat(inset.clip.path)}
-            <SplatStill fill url={urls[inset.clip.path]} name={inset.clip.path} view={inset.edit?.view ?? null} width={640} height={360} onDrawn={() => ready.add(`${k}\n${urls[inset.clip.path]}`)} />
+            <SplatStill fill url={urls[inset.clip.path]} name={inset.clip.path} view={inset.edit?.view ?? null} width={320} height={180} onDrawn={() => ready.add(`${k}\n${urls[inset.clip.path]}`)} />
           {:else}
             <img src={urls[inset.clip.path]} alt="" onload={() => ready.add(`${k}\n${urls[inset.clip.path]}`)} onerror={() => ready.add(`${k}\n${urls[inset.clip.path]}`)} />
           {/if}

@@ -71,9 +71,9 @@ export class SplatStage {
   /** The graphics card took the canvas's context back (a reset, too many canvases): it draws nothing more. */
   lost = false;
 
-  /** Stops drawing every frame (a still's stage between pictures) or starts again. */
-  running(on: boolean) {
-    if (!this.gone) this.renderer.setAnimationLoop(on ? () => this.draw() : null);
+  /** Stops drawing every frame: the picture on the canvas is final (a still's, before it is read). */
+  hold() {
+    if (!this.gone) this.renderer.setAnimationLoop(null);
   }
 
   /** Loads the splat at `url` (a blob URL of the file, named `name` for its kind). Throws if it can't be read. */
@@ -141,7 +141,9 @@ export class SplatStage {
     this.look(this.view);
     const until = performance.now() + 15000;
     for (let round = 0; ; round++) {
-      await this.spark.update({ scene: this.scene, camera: this.camera });
+      let timer = 0; // an update that never ends is cut off at the same time, so it can't hold up the pictures queued
+      await Promise.race([this.spark.update({ scene: this.scene, camera: this.camera }), new Promise((go) => (timer = window.setTimeout(go, until - performance.now())))]);
+      clearTimeout(timer);
       this.draw();
       const s = this.spark;
       // In and sorted: some splats drawn (Spark may draw fewer than the file holds), none being sorted, twice over.
@@ -149,11 +151,6 @@ export class SplatStage {
       await new Promise((go) => requestAnimationFrame(go));
     }
     this.renderer.render(this.scene, this.camera);
-  }
-
-  /** Lets go of the splat shown (a still's stage between pictures). */
-  unload() {
-    this.drop();
   }
 
   private drop() {
@@ -175,33 +172,28 @@ export class SplatStage {
   }
 }
 
-// Pictures are made one at a time, on one canvas kept for them: a WebGL context each would soon run out.
-let stillStage: { stage: SplatStage; canvas: HTMLCanvasElement } | null = null;
+// Pictures are made one at a time, each on a stage of its own that is thrown away after: a stage drawing a second
+// splat after the first was let go sometimes never sorted it (Spark's update stalled, and every picture queued
+// behind it waited for ever), and a WebGL context each, kept, would soon run out.
 let line: Promise<unknown> = Promise.resolve();
 
 /** A picture (PNG) of the splat at `url` from `view` (none: its first view), `width` × `height` pixels. One not
- * begun when `stop` aborts is never drawn (a tile scrolled past). The stage draws only while making one, and keeps
- * no splat between them. */
+ * begun when `stop` aborts is never drawn (a tile scrolled past). */
 export function splatStill(url: string, name: string, view: SplatView | null, width: number, height: number, stop?: AbortSignal): Promise<Blob> {
   const run = line.then(async () => {
     stop?.throwIfAborted();
-    if (!stillStage || stillStage.stage.lost) {
-      stillStage?.stage.destroy();
-      const canvas = document.createElement('canvas');
-      stillStage = { stage: new SplatStage(canvas, true), canvas };
-    }
-    const { stage, canvas } = stillStage;
-    stage.running(true);
+    const canvas = document.createElement('canvas');
+    const stage = new SplatStage(canvas, true);
     try {
       await stage.load(url, name);
       stage.size(width, height);
       stage.look(view);
       await stage.settled();
       if (stage.lost) throw new Error('The graphics card took the picture back');
+      stage.hold();
       return await new Promise<Blob>((done, fail) => canvas.toBlob((b) => (b ? done(b) : fail(new Error('No picture'))), 'image/png'));
     } finally {
-      stage.unload();
-      stage.running(false);
+      stage.destroy();
     }
   });
   line = run.catch(() => {});
