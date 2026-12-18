@@ -350,14 +350,17 @@ export async function putVersionBack(dir: FileSystemDirectoryHandle, taken: Take
 }
 
 // The newest version's author, without reading every version (for the list).
-export async function lastEditor(dir: FileSystemDirectoryHandle): Promise<string> {
+// Who made the newest History entry, and when (from its file's name, without reading it); null with no History.
+export async function lastSave(dir: FileSystemDirectoryHandle): Promise<{ who: string; when: number } | null> {
   const names = await versions.names(dir);
   const newest = names.at(-1);
-  if (!newest) return '';
+  if (!newest) return null;
+  const stamp = newest.match(/^(\d{4})(\d\d)(\d\d)T(\d\d)(\d\d)(\d\d)Z/);
+  const when = stamp ? Date.UTC(+stamp[1], +stamp[2] - 1, +stamp[3], +stamp[4], +stamp[5], +stamp[6]) : NaN;
   // Two made in the same second: only the full list knows which came last.
-  if (names.at(-2)?.slice(0, 16) === newest.slice(0, 16)) return (await sinceSend(dir)).at(-1)?.who ?? '';
+  if (names.at(-2)?.slice(0, 16) === newest.slice(0, 16)) return { who: (await sinceSend(dir)).at(-1)?.who ?? '', when };
   const last = await versions.read(dir, newest);
-  return last ? shown(last).who : '';
+  return { who: last ? shown(last).who : '', when };
 }
 
 export async function sha256(text: string): Promise<string> {

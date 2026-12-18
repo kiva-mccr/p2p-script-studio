@@ -3,7 +3,7 @@
 
 import { listing, readFile, readText } from './read';
 import { findSame } from './samefile';
-import { addVersion, lastEditor } from './history';
+import { addVersion, lastSave } from './history';
 import { patiently, writeFile, writeText } from './files';
 import { blankRow, frontOf, frontValue, parseScript, rows, writeScript, type Block } from './script';
 import { shown } from './shown';
@@ -12,7 +12,8 @@ import { known, subdir, subpath } from './dirs';
 import { eachAtOnce } from './atonce';
 
 // `template`: a script to start others from (AP-15), `template: true` in its front matter.
-export type ScriptInfo = { path: string[]; title: string; status: string; edited: number; who: string; template?: boolean };
+// saved: when the newest History entry was made, which the example's list shows (its made-up dates, KP-81).
+export type ScriptInfo = { path: string[]; title: string; status: string; edited: number; who: string; saved?: number; template?: boolean };
 
 const SCRIPT = 'script.md';
 // Characters Windows and OneDrive refuse in a file or folder name.
@@ -63,12 +64,14 @@ export async function scriptHead(dir: FileSystemDirectoryHandle): Promise<Script
   const file = await fileIn(dir, SCRIPT);
   if (!file) return null;
   const front = parseScript(await file.text()).front;
+  const last = await lastSave(dir);
   return {
     path: [dir.name],
     title: frontValue(front, 'title') || dir.name,
     status: frontValue(front, 'status') || 'draft',
     edited: file.lastModified,
-    who: await lastEditor(dir),
+    who: last?.who ?? '',
+    ...(last && Number.isFinite(last.when) ? { saved: last.when } : {}),
     template: frontValue(front, 'template') === 'true',
   };
 }
