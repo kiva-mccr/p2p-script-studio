@@ -31,3 +31,6 @@ Replace with, Replace, Replace all, ×. The logic is `lib/find.ts`.
 - A match in a folded column opens that column when stepped to (`onUnfold`).
 - Enter in Find steps, in Replace with replaces; Esc in either closes. The focus stays in the bar while stepping.
 - `findOnly` (YT-1c, a published script): Replace with, Replace and Replace all are not drawn.
+- `seek` (IM-2): words from the script list's search, taken once (`onSought` clears them in the Editor, or every
+  Ctrl+F after brought them back). The bar takes them and goes to their first match in that row
+  ("2 of 2"); when Find can't see them there (a file's name, which Find never searches), it brings the row into view.

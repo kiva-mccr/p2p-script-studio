@@ -5,6 +5,9 @@ step is ticked in ROADMAP.md (search by its ID), not listed here. Rewritten shor
 history is in git (`git log -- .claude/status.md`).
 
 ## Now
+- IM-2 is done (Kiva's picks and Go 2026-12-18 15:33Z): a search box on the script list finds words in every
+  script's name and rows, one typo forgiven; rows under each script, a click opens Write there with Find holding the
+  words (lib/searchall.svelte.ts, screens/ListFind.svelte).
 - EX-32 is done (Kiva's picks and Go 2026-12-18 15:34-15:40Z): a Word file shows its page 1 as it looks (row,
   Review, History, print, Assets, Reuse a file), drawn by docx-preview in the locked box (lib/wordpage.md); the big
   view draws later pages as they scroll near (screens/WordPages.md). Side idea EX-33 (PDF tiles in Reuse a file).
