@@ -296,7 +296,6 @@
     untrack(() => early(list.flatMap((x) => (u[x.path] ? [{ name: x.path, url: u[x.path], at: x.at }] : []))));
   });
   $effect(() => () => early([]));
-  // Kiva 2026-12-18: filling the window (Full, Big preview, Storyboard), the bar and its arrow go back to the drawer.
   const barClick = () => (head.swallowed() || (shownAs.filling ? shownAs.set('drawer') : fold(!hidden)));
   // SB-25: Space plays and pauses in the timeline too, even on its buttons (the Editor's Space leaves buttons alone,
   // and a block clicked keeps the focus). Not on its menus and fields (View's panel, the block's panel).
