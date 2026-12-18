@@ -27,3 +27,18 @@ export const tabGrid: Attachment<HTMLElement> = (node) => {
     gone = true;
   };
 };
+
+/** `{@attach tabMenu(true)}` on a `role="menu"` box: ↑ and ↓ go from item to item, round from the last to the first
+ * (KP-82, the menu pattern a screen reader announces). `focus`: the first item takes the focus as the box opens (not
+ * when the tour opens it to show it). */
+export const tabMenu = (focus: boolean): Attachment<HTMLElement> => (node) => {
+  let gone = false;
+  if (focus) node.querySelector<HTMLElement>('[role="menuitem"]')?.focus({ preventScroll: true });
+  tabster().then((lib) => {
+    if (gone) return;
+    node.setAttribute(lib.TABSTER_ATTRIBUTE_NAME, lib.getTabsterAttribute({ root: {}, mover: { direction: lib.MoverDirections.Vertical, cyclic: true } }, true));
+  }, () => {}); // not fetched: the items still go by Tab
+  return () => {
+    gone = true;
+  };
+};

@@ -541,3 +541,4 @@ drive (SMB) rather than OneDrive: where a line says "real OneDrive", read "the r
   seen only in test Chromium on Linux at 1280 px; not in Edge on Windows, on a touch screen, or with a long script
   zoomed out (words then thin out to row edges and clip ends). A video's speed when fitted was not watched by eye.
 - IM-3 row links: a link pasted in Teams and opened from there (a new tab or the open one, in Edge) was not tried; tests open it in the same tab.
+- KP-82 menus (2026-12-18): the top bar's ⋯ and ? as `role="menu"` with ↑ ↓, and Export / Share as a dialog, were heard by no real screen reader (NVDA, Narrator); only their roles and keys are tested in test Chromium.

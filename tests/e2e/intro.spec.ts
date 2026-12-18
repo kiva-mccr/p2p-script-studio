@@ -110,7 +110,7 @@ test('Turn this helper off… opens Settings at that helper, lit with Learning m
   // Opened again from ⋯, Settings is as ever: at the top, nothing lit.
   await settings.getByRole('button', { name: 'Done' }).click();
   await page.getByRole('button', { name: 'More' }).click();
-  await page.getByRole('button', { name: 'Settings' }).click();
+  await page.getByRole('menuitem', { name: 'Settings' }).click();
   await expect(settings.locator('.check.lit')).toHaveCount(0);
   await expect(settings.getByRole('navigation', { name: 'Sections' }).getByRole('button', { name: 'You' })).toHaveAttribute('aria-current', 'true'); // the first section (ME-1)
 });

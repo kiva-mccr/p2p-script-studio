@@ -7,7 +7,7 @@ const example = readFileSync('docs/example/Episode 03 - How Photosynthesis Works
 async function openPrompter(page: Page) {
   await setUp(page, '#/Episode%2003', { 'Episode 03/script.md': example });
   await page.getByRole('button', { name: 'More' }).click();
-  await page.getByRole('button', { name: 'Teleprompter' }).click();
+  await page.getByRole('menuitem', { name: 'Teleprompter' }).click();
   const prompter = page.getByRole('dialog', { name: 'Teleprompter' });
   await expect(prompter).toBeVisible();
   return prompter;
@@ -48,7 +48,7 @@ test('Start scrolls at the speed, Space pauses, keys change the speed, Esc leave
   await expect(prompter).toHaveCount(0);
   // The speed is remembered.
   await page.getByRole('button', { name: 'More' }).click();
-  await page.getByRole('button', { name: 'Teleprompter' }).click();
+  await page.getByRole('menuitem', { name: 'Teleprompter' }).click();
   await expect(page.getByRole('dialog', { name: 'Teleprompter' })).toContainText('400 words a minute');
 });
 
@@ -173,7 +173,7 @@ test('opens at the row the cursor is in; From the top goes back (AU-7)', async (
   await setUp(page, '#/Episode%2003', { 'Episode 03/script.md': example });
   await page.getByLabel('Dialogue, row 3').click();
   await page.getByRole('button', { name: 'More' }).click();
-  await page.getByRole('button', { name: 'Teleprompter' }).click();
+  await page.getByRole('menuitem', { name: 'Teleprompter' }).click();
   const prompter = page.getByRole('dialog', { name: 'Teleprompter' });
   // Rows 1 and 2 count as read, and row 3 sits at the marker.
   await expect(prompter.locator('.past')).toHaveCount(2);
@@ -197,7 +197,7 @@ test('the row the cursor was in still counts after scrolling back up to ⋯ (AU-
   await page.evaluate(() => (document.activeElement as HTMLElement).blur()); // clicking away keeps the place
   await page.evaluate(() => window.scrollTo(0, 0));
   await page.getByRole('button', { name: 'More' }).click();
-  await page.getByRole('button', { name: 'Teleprompter' }).click();
+  await page.getByRole('menuitem', { name: 'Teleprompter' }).click();
   const prompter = page.getByRole('dialog', { name: 'Teleprompter' });
   await expect(prompter.locator('.past')).toHaveCount(3); // rows 1 to 3 come before row 4
   await expect(prompter.locator('.line').nth(3)).not.toHaveClass(/past/);

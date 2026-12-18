@@ -98,7 +98,7 @@ test('off, the picture is not watched; Settings turns it on with the speed senso
   await page.evaluate(() => (window as unknown as { sensors: { off(): void } }).sensors.off());
 
   await page.getByRole('button', { name: 'More' }).click();
-  await page.getByRole('button', { name: 'Settings' }).click();
+  await page.getByRole('menuitem', { name: 'Settings' }).click();
   const speed = page.getByRole('checkbox', { name: /Record how long things take/ });
   const picture = page.getByRole('checkbox', { name: /Watch the picture while it plays/ });
   await expect(picture).not.toBeChecked();

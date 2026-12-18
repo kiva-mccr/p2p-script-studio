@@ -90,7 +90,7 @@ test('Replace changes one and moves on, keeping capitals and bold; Replace all h
   await open(page);
   // From ⋯ in the top bar too.
   await page.getByRole('button', { name: 'More' }).click();
-  await page.getByRole('button', { name: 'Find and replace' }).click();
+  await page.getByRole('menuitem', { name: 'Find and replace' }).click();
   await page.getByLabel('Find', { exact: true }).fill('glucose');
   await page.getByLabel('Replace with').fill('sugar');
   const count = page.getByRole('search').getByRole('status');

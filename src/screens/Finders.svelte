@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { focusNow } from '../lib/focusnow';
   import Icon from './Icon.svelte';
   import IcX from '@lucide/svelte/icons/x';
   import { glide } from '../lib/glide';
@@ -53,8 +54,7 @@
   <!-- svelte-ignore a11y_no_static_element_interactions -->
   <div class="picker" onkeydown={(e) => e.key === 'Escape' && (e.stopPropagation(), (open = false))}>
     <form onsubmit={addTyped}>
-      <!-- svelte-ignore a11y_autofocus -->
-      <label>Who finds or films it <input bind:value={query} placeholder="Find or type a name" maxlength="80" autofocus /></label>
+      <label>Who finds or films it <input bind:value={query} placeholder="Find or type a name" maxlength="80" {@attach focusNow} /></label>
       {#if typed && !known}<button class="primary" type="submit"><span>Add "<span data-hide>{typed}</span>"</span></button>{/if}
       <button class="outline" type="button" onclick={() => (open = false)}>Cancel</button>
     </form>

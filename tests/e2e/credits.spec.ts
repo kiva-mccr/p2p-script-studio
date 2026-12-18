@@ -15,7 +15,7 @@ const front = async (page: Page, path: string) => (await readFile(page, path)).s
 
 async function openCredits(page: Page) {
   await page.getByRole('button', { name: 'More' }).click();
-  await page.getByRole('button', { name: 'Credits' }).click();
+  await page.getByRole('menuitem', { name: 'Credits' }).click();
   return page.getByRole('dialog', { name: 'Credits' });
 }
 

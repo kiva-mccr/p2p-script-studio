@@ -9,6 +9,7 @@
 </script>
 
 <script lang="ts">
+  import { focusNow } from '../lib/focusnow';
   import IcPencil from '@lucide/svelte/icons/pencil';
   import Icon from './Icon.svelte';
   import IcGripVertical from '@lucide/svelte/icons/grip-vertical';
@@ -529,8 +530,7 @@
       <form class="add-form" bind:this={renameForm} onsubmit={renamed}
         onkeydown={(e) => e.key === 'Escape' && (e.stopPropagation(), (renaming = null))}>
         <span class="name-line">
-          <!-- svelte-ignore a11y_autofocus -->
-          <input bind:value={renaming.name} aria-label="Placeholder" autofocus />
+          <input bind:value={renaming.name} aria-label="Placeholder" {@attach focusNow} />
           <button class="put">Save</button>
         </span>
         <span class="help drop-hint">Describe it, then Enter</span>
@@ -541,8 +541,7 @@
         onkeydown={(e) => e.key === 'Escape' && (e.stopPropagation(), (renaming = null))}>
         <input bind:value={renaming.link} aria-label="Link" />
         <span class="name-line">
-          <!-- svelte-ignore a11y_autofocus -->
-          <input bind:value={renaming.name} placeholder="Name" aria-label="Name for the link" autofocus />
+          <input bind:value={renaming.name} placeholder="Name" aria-label="Name for the link" {@attach focusNow} />
           <button class="put">Save</button>
         </span>
         <span class="help drop-hint">Name it (optional), then Enter</span>
@@ -628,8 +627,7 @@
           <button type="button" class="choose" onclick={() => (browsing = true)}>Reuse a file…</button>
         </span>
       {/if}
-      <!-- svelte-ignore a11y_autofocus -->
-      <input bind:value={typed} placeholder={adding === 'all' ? 'or paste a link, or describe it' : adding === 'link' ? 'Paste a link' : 'Describe what to find'} aria-label="Link or description" autofocus onpaste={linkPasted} />
+      <input bind:value={typed} placeholder={adding === 'all' ? 'or paste a link, or describe it' : adding === 'link' ? 'Paste a link' : 'Describe what to find'} aria-label="Link or description" {@attach focusNow} onpaste={linkPasted} />
       {#if isLink(typed)}
         <span class="name-line">
           <input bind:this={nameBox} bind:value={naming} placeholder="Name" aria-label="Name for the link" />

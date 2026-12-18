@@ -84,7 +84,7 @@ test('Turn helpers off switches every sign off with Undo; the example\'s bar and
 
   // Settings › Helpers starts with it: off, each helper goes grey and keeps its tick; on again, each is as it was.
   await page.getByRole('button', { name: 'More' }).click();
-  await page.getByRole('button', { name: 'Settings' }).click();
+  await page.getByRole('menuitem', { name: 'Settings' }).click();
   await page.getByRole('navigation', { name: 'Sections' }).getByRole('button', { name: 'Helpers' }).click();
   const settings = page.getByRole('dialog', { name: 'Settings' });
   const all = settings.getByRole('checkbox', { name: /^Helpers on/ });

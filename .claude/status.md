@@ -5,6 +5,9 @@ step is ticked in ROADMAP.md (search by its ID), not listed here. Rewritten shor
 history is in git (`git log -- .claude/status.md`).
 
 ## Now
+- KP-77 to KP-83 (Kiva's ranking and Go 2026-12-18 14:47Z, picks: welcome answered by opening the example, top bar
+  in words, Planning toolbar strip, tour step 7 split in two): four PRs. KP-82 + KP-83 first (⋯ a real menu, no
+  `autofocus` left); KP-84 dropped.
 - Site crawl 2026-12-18 (Kiva's overnight ask): every button of the example clicked at 1024, 1280 and 1920 wide and
   the first visit walked. KP-72 to KP-76 fixed (menus under the Undo toast, link chips past the page at 1024, disabled
   outline buttons looking live, a WebGL warning, typing lost after New script and two windows). KP-77 to KP-84
