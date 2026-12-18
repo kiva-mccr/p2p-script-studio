@@ -22,13 +22,13 @@
   // stops (`onStops`). Step 7 (Kiva's go 2026-12-16, panel arrangement B): three fixed columns, Where (a spot of nine,
   // or Custom, and H, V), Size (PlaceSize) and Timing (step 4's ClipTiming); its box is dragged on the big preview.
   // See InsetPanel.md.
-  let { clip, number, edit = null, raw, onTiming, onPlace, onFree, onEdit, onDelay, onOver, onStops, onShow, onDrop, ways = [], onSwap = () => {}, numbers, picking = $bindable(null), onLetGo, onFits }: {
+  let { clip, number, edit = null, raw, onTiming, onPlace, onFree, onEdit, onDelay, onOver, onStops, onShow, onDrop, ways = [], onSwap = () => {}, numbers, picking = $bindable(null), onLetGo, onFits, onGap }: {
     clip: InsetClip; number: number; edit?: ClipEdit | null; raw?: number; onTiming: ComponentProps<typeof ClipTiming>['onTiming'];
     onPlace: (place: Pick<Inset, 'corner' | 'size' | 'box'>) => void; onFree: () => void; onEdit: () => void;
     onDelay: (from: number) => void; onOver: (over: boolean) => void; onStops: (stops: boolean) => void; onShow: () => void; onDrop: () => void;
     ways?: Way[]; onSwap?: (to: SwapTo) => void; // Use as (lib/swap.ts): into its row's pictures
     // Stitches (SW-1b, ClipStitches.svelte): a stitched start greys the delay, a stitched end the timing and run-on.
-    numbers: Map<string, number>; picking?: { key: string; side: Side } | null; onLetGo: (side: Side) => void; onFits: (fits: boolean) => void;
+    numbers: Map<string, number>; picking?: { key: string; side: Side } | null; onLetGo: (side: Side) => void; onFits: (fits: boolean) => void; onGap: (side: Side, by: number) => void;
   } = $props();
   const startHeld = $derived(!!clip.stitch?.from && !!clip.held && !clip.held.lost.includes('start') && !clip.held.looped.includes('start'));
 
@@ -92,7 +92,7 @@
       <ClipTiming {clip} {edit} {raw} {number} {onTiming} held={endHeld(clip)} />
     </div>
   </div>
-  <ClipStitches {clip} {numbers} bind:picking {onLetGo} {onFits} />
+  <ClipStitches {clip} {numbers} bind:picking {onLetGo} {onFits} {onGap} />
   {#if !endHeld(clip) && (clip.past > 0.05 || (clip.turnBy === 'row' && clip.stops))}
     <div class="line">
       <span class="muted">{clip.turnEnd !== undefined ? `Fitting its turn, past row ${number}’s end it:` : `It lasts ${secs(clip.past)} past row ${number}’s end:`}</span>

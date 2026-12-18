@@ -540,7 +540,8 @@ Status: a first working version. What it does today:
   each end holds on to, with Let go, and Keeps its speed or Fits (a video plays faster or slower to fill the time).
   Dragging a stitched end, or double-clicking it, lets go; Ctrl+Z brings it back. A thread runs from each stitched
   end to what it holds on to; a stitch that loses its word stays where it was, flagged red, as does a clip a stitch
-  carries past the script's end.
+  carries past the script's end. Any stitched end can be given a gap in the panel ("0.5 s before" or after what it
+  holds on to), and a row where nothing is said offers its middle ("halfway through row 3") to stitch to (SW-4).
 - **Insets together, anywhere:** inset clips in different places show at the same time (one top left, one bottom
   right), and clips one after another in the same place take turns there. Drag a clip on top's box, or a collage
   place (numbered and coloured, "1 · river.mp4"), on the preview to put it anywhere; click one to pick it (its panel
