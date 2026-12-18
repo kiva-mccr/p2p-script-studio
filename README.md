@@ -1,6 +1,6 @@
 # Script Studio: steps, what shipped, and the numbers
 
-Written on every merge to main (newest: PR 887, 2026-12-18). The numbers are in [tally.csv](tally.csv) (the app's size) and [index.csv](index.csv) (the speed session).
+Written on every merge to main (newest: PR 888, 2026-12-18). The numbers are in [tally.csv](tally.csv) (the app's size) and [index.csv](index.csv) (the speed session).
 
 ## Steps
 
@@ -15,7 +15,6 @@ Written on every merge to main (newest: PR 887, 2026-12-18). The numbers are in 
 - KP-1 to KP-7, KP-11, KP-12, KP-31: need real hardware, people or time
 - HI-7: a miniplayer in History
 - IM-2: Find across every script, filter on the list
-- IM-3: Copy link to this row
 - AS-21: find a loop in a video
 - AS-23: drag and resize the inset box freely
 - SM-3, SM-5: simpler wiki drawing, shared comments code
@@ -27,6 +26,7 @@ A step drops off once a merged PR names its ID.
 
 ## Merged
 
+- 2026-12-18 · [PR 888](https://github.com/kiva-mccr/p2p-script-studio/pull/888): IM-3: Copy link to this row, opening Review at that row by its id
 - 2026-12-18 · [PR 887](https://github.com/kiva-mccr/p2p-script-studio/pull/887): DR-1: Sketch (Excalidraw) drawing plugin docs; full screen button on plugin windows
 - 2026-12-18 · [PR 885](https://github.com/kiva-mccr/p2p-script-studio/pull/885): Flaky tests: KP-34 double History entry, KP-57, KP-58, KP-39; KP-69 test sturdier
 - 2026-12-18 · [PR 883](https://github.com/kiva-mccr/p2p-script-studio/pull/883): KP-61, 63, 64, 65: swap, menu focus, Full/Big folding, storyboard memory
@@ -66,7 +66,6 @@ A step drops off once a merged PR names its ID.
 - 2026-12-17 · [PR 840](https://github.com/kiva-mccr/p2p-script-studio/pull/840): Same comment written twice shows as one card that resolves together (CM-9, \#778)
 - 2026-12-17 · [PR 842](https://github.com/kiva-mccr/p2p-script-studio/pull/842): Stop stops the mic first; Undo of quick takes keeps each one (KP-45, KP-46)
 - 2026-12-17 · [PR 837](https://github.com/kiva-mccr/p2p-script-studio/pull/837): Mute button on the timeline preview's bar (AU-16)
-- 2026-12-17 · [PR 841](https://github.com/kiva-mccr/p2p-script-studio/pull/841): screens.spec: wait for the storyboard's frames before waiting for its pictures (BD-1)
 
 ## The app's size
 
