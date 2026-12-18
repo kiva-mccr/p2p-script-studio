@@ -223,12 +223,17 @@ test('a Word file shows its page 1 as a picture, and the big view draws its othe
   const first = big.getByRole('img', { name: 'Page 1' });
   await expect(first).toBeVisible();
   expect(await first.evaluate((img: HTMLImageElement) => img.naturalHeight)).toBeGreaterThan(1000);
-  await expect(page.locator('iframe[title="Word page"]')).toHaveCount(0); // nothing drawn until page 2 comes near
+  // Nothing is drawn for the big view until page 2 comes near. Other Word files' previews draw in boxes of their own
+  // (expert-notes.docx is tried, in row 5 and in the Assets list, and gives up), and under load they can still be
+  // open here: the count is waited for, and a box the big view opened too early would never close, so still fails.
+  const boxes = page.locator('iframe[title="Word page"]');
+  await expect(boxes).toHaveCount(0, { timeout: 30000 });
+  await expect(big.getByText('Page 2…')).toBeVisible();
   await big.getByText('Page 2…').scrollIntoViewIfNeeded();
   await expect(big.getByRole('img', { name: 'Page 2' })).toBeVisible({ timeout: 20000 });
   // The box draws in the page's own hidden frame; it goes when the view closes.
   await page.keyboard.press('Escape');
-  await expect(page.locator('iframe[title="Word page"]')).toHaveCount(0);
+  await expect(boxes).toHaveCount(0);
 });
 
 test('the Assets tab shows thumbnails of TIFFs, PDFs, Word files and videos too', async ({ page }) => {
