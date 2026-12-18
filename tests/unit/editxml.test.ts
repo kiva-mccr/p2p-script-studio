@@ -348,3 +348,18 @@ describe('howToOpen', () => {
     expect(howToOpen('Leaves', false)).not.toContain('.srt');
   });
 });
+
+// GS-3: a splat's camera move glides over its turn in the video, as in the preview: a hold after it holds the end
+// view (the item is longer, its `slot` is not), and a held copy picks up where the move was.
+describe('a splat with a camera move', () => {
+  const s = parseScript('# S\n\n## 1 <!-- id: aaaaa -->\nDialogue:\nWords.\n\nFiles:\n- assets/balls.ply (edit: view turn 0° tilt 0° away 4 at 0 0 0, moving to turn 90° tilt 0° away 4 at 0 0 0)\n\nTimeline: then hold 2 s\n\n'
+    + '## 2 <!-- id: bbbbb -->\nDialogue:\nMore.\n\nFiles:\n- assets/balls.ply (edit: view turn 0° tilt 0° away 4 at 0 0 0)\n');
+  const p = plan(s, layout(s, (row: Row) => lengths[row.id]), EDIT);
+  it('keeps its turn as the move\'s time, and the hold after it holds the end view', () => {
+    const [one, two] = p.video[0];
+    expect(one.seconds).toBe(6); // 4 s read, 2 s held
+    expect(one.edit?.slot).toBe(4);
+    expect(one.edit?.end?.turn).toBe(90);
+    expect(two.edit).toBeUndefined(); // a kept view alone has nothing to glide over
+  });
+});

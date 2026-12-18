@@ -16,6 +16,7 @@ const CEILINGS: Record<string, number> = {
   'src/lib/saving.svelte.ts': 770,
   'src/lib/timeline.ts': 740, // AS-30a: a collage's layout and places set by hand (the `place` words of step 6 go in a file of their own)
   'src/lib/video.ts': 680,
+  'src/lib/editxml.ts': 405, // GS-3: a splat's camera move is timed by its turn and goes on from where it was, as a video's
   'src/lib/voice.svelte.ts': 620,
   'src/lib/history.ts': 620,
   'src/lib/shotstage.ts': 570,

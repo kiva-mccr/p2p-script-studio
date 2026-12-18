@@ -3,7 +3,7 @@
 Drawing a Gaussian splat (GS-1) with Spark 2.4 (MIT, World Labs, https://sparkjs.dev) on three.js 0.187 (MIT).
 `SplatStage` draws one splat on one canvas from one view; `splatStill` makes a PNG of a view, one at a time.
 
-- **Used by:** `screens/EditSplat.svelte` (live, dragged), `SplatShot.svelte` (the playing preview), `SplatStill.svelte`
+- **Used by:** `lib/video.ts` (the video's frames, GS-3), `screens/EditSplat.svelte` (live, dragged), `SplatShot.svelte` (the playing preview), `SplatStill.svelte`
   (the tile) and `lib/splatsmall.svelte.ts` (the timeline's blocks), each through `import()`.
   **Tests:** `tests/e2e/splat.spec.ts`.
 
@@ -22,9 +22,11 @@ Drawing a Gaussian splat (GS-1) with Spark 2.4 (MIT, World Labs, https://sparkjs
   each, kept, would run out (Chrome keeps 16). A stage reused for a second picture (after letting the first splat
   go) sometimes never sorted it: Spark's `update` stalled, and every picture queued behind waited for ever (CI on
   PR 899, then 4 in 8 locally at 8 workers). A picture whose `stop` aborted before its turn is skipped.
-- Reading the picture back waits for every frame the graphics card still has to draw: the stage stops drawing
-  (`hold`) before `toBlob`, and pictures are asked at the size shown. A 1280 × 720 clip on top took ~30 s to read
-  back in software rendering under load (CI), holding every picture behind it; 640 × 360 took at most ~10 s.
+- Every canvas of the page shares the graphics card, and anything read back (a picture's `toBlob`, Spark's sort of
+  the splats for a new view) waits behind every frame already asked of it. So a picture's stage (a still, the
+  video's) is not `live`: it draws only in `settled`, never every frame. Drawn every frame, a 1280 × 720 clip on top
+  took ~30 s to read back in software rendering under load (CI), and the video's frames waited up to 20 s each for
+  their sort (GS-3). Pictures are also asked at the size shown.
 - An unpacked file lingers 30 s after its last stage lets go (`LINGER`): the tile, the block and an export each draw
   it in turn. The cache is by blob URL, so two screens with their own URLs of one file unpack it twice.
 - The camera's near and far follow the view's distance: fixed, a whole room seen from afar or a tiny splat close up

@@ -34,6 +34,10 @@ with the same code. Small helpers: `frameSize`, `videoFrame`, `videoFps`, `video
   as a plain edit's start), never from its start again. A video it can't decode shows its first frame (via a `<video>`; a grey card if not
   even that) and is listed in `stills`, which the page names; a file that can't be read is a grey card with its name,
   listed in `missing`.
+- GS-3: a Gaussian splat plays like a video (`playSplat`): drawn live a frame at a time by lib/splat.ts at the size
+  it fills (its place's box, else the frame), gliding from its view to its end view over the item's time. Each frame
+  waits for Spark to sort the splats for its view (`settled`), so it is whole; a held view is drawn once. The page's
+  still preview (`frame`) shows the splat's 16:9 still. A splat in a collage is still drawn as a still.
 - Sound is given to the encoder a second at a time, about a second ahead of the picture, so the file interleaves.
 - The whole mix is one Float32Array (48 kHz mono: about 11 MB a minute), and the file is kept in memory until saved
   (`BufferTarget`, about 20 MB a minute at 1080p). A very long script at 1080p is the memory peak.

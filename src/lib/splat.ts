@@ -56,25 +56,24 @@ export class SplatStage {
   first: SplatView | null = null;
 
   private dirty = true;
+  private updating: Promise<unknown> | null = null; // Spark's update under way
   private reach: number | null = null; // the splats' spread
 
   // `kept`: the picture stays on the canvas after it's shown, to be copied (a still, the preview's stage).
   // `onDrawn`: called after a frame that changed what's on the canvas (the preview's stage copies it then).
-  constructor(canvas: HTMLCanvasElement, kept = false, private onDrawn?: () => void) {
+  // `live`: drawn every frame (a stage on screen). A picture's stage (a still, the video's) draws only in `settled`:
+  // drawn every frame besides, its pictures queued up on the graphics card (all of a page's canvases share it), and
+  // Spark's sort, which reads back from it, waited behind them: up to 20 s a frame in software rendering (GS-3).
+  constructor(canvas: HTMLCanvasElement, kept = false, private onDrawn?: () => void, private live = true) {
     this.renderer = new WebGLRenderer({ canvas, antialias: false, preserveDrawingBuffer: kept, alpha: false });
     this.renderer.setClearColor(0x000000, 1);
     this.spark = new SparkRenderer({ renderer: this.renderer, onDirty: () => (this.dirty = true) });
     this.scene.add(this.spark);
-    this.renderer.setAnimationLoop(() => this.draw());
+    if (live) this.renderer.setAnimationLoop(() => this.draw());
     canvas.addEventListener('webglcontextlost', () => (this.lost = true));
   }
   /** The graphics card took the canvas's context back (a reset, too many canvases): it draws nothing more. */
   lost = false;
-
-  /** Stops drawing every frame: the picture on the canvas is final (a still's, before it is read). */
-  hold() {
-    if (!this.gone) this.renderer.setAnimationLoop(null);
-  }
 
   /** Loads the splat at `url` (a blob URL of the file, named `name` for its kind). Throws if it can't be read. */
   async load(url: string, name: string): Promise<void> {
@@ -141,14 +140,19 @@ export class SplatStage {
     this.look(this.view);
     const until = performance.now() + 15000;
     for (let round = 0; ; round++) {
-      let timer = 0; // an update that never ends is cut off at the same time, so it can't hold up the pictures queued
-      await Promise.race([this.spark.update({ scene: this.scene, camera: this.camera }), new Promise((go) => (timer = window.setTimeout(go, until - performance.now())))]);
+      // An update that never ends is cut off at the same time, so it can't hold up the pictures queued; the next
+      // round waits for it rather than start a second beside it (Spark's pool of buffers ran dry: review, GS-3).
+      this.updating ??= this.spark.update({ scene: this.scene, camera: this.camera }).catch(() => {}).finally(() => (this.updating = null));
+      let timer = 0;
+      await Promise.race([this.updating, new Promise((go) => (timer = window.setTimeout(go, until - performance.now())))]);
       clearTimeout(timer);
-      this.draw();
+      if (this.live) this.draw();
       const s = this.spark;
       // In and sorted: some splats drawn (Spark may draw fewer than the file holds), none being sorted, twice over.
       if ((round > 0 && s.activeSplats > 0 && !s.sorting && !s.sortDirty) || performance.now() > until || this.gone || this.lost) break;
-      await new Promise((go) => requestAnimationFrame(go));
+      // A stage on screen waits a frame; a picture's stage a moment by the clock: a hidden tab has no frames, and the
+      // video must go on being made there (review, GS-3).
+      await new Promise((go) => (this.live ? requestAnimationFrame(go) : setTimeout(go, 8)));
     }
     this.renderer.render(this.scene, this.camera);
   }
@@ -183,14 +187,13 @@ export function splatStill(url: string, name: string, view: SplatView | null, wi
   const run = line.then(async () => {
     stop?.throwIfAborted();
     const canvas = document.createElement('canvas');
-    const stage = new SplatStage(canvas, true);
+    const stage = new SplatStage(canvas, true, undefined, false);
     try {
       await stage.load(url, name);
       stage.size(width, height);
       stage.look(view);
       await stage.settled();
       if (stage.lost) throw new Error('The graphics card took the picture back');
-      stage.hold();
       return await new Promise<Blob>((done, fail) => canvas.toBlob((b) => (b ? done(b) : fail(new Error('No picture'))), 'image/png'));
     } finally {
       stage.destroy();
