@@ -19,6 +19,7 @@
   import { clock } from '../lib/time';
   import { emptyRow, rows, type Block, type Script } from '../lib/script';
   import type { Offer } from '../lib/undo.svelte';
+  import type { Board } from './Export.svelte';
   import type { Act, Place } from '../lib/steps';
   import { bring } from '../lib/followrow';
   import { plain } from '../lib/format';
@@ -69,7 +70,7 @@
   // visit: rows others changed since this person last looked (RV-15), marked; the rows stay editable as ever.
   // came: a file just added to a row from a comment (RV-12), named under its chip.
   // started: each row's words when the script was opened (AP-38), shown under a cell you changed; Put it back.
-  let { script = $bindable(), finding = $bindable(), seek = null, onSought, shown = true, room = null, dir, root, folderName, voice, player, canPlay, name, flagged, talk, talking, visit, came = null, started, onChange, onDeleted, onUndo, onStep, onAct, onNotice, onPlayFrom, onFlag, onTalk }: {
+  let { script = $bindable(), finding = $bindable(), seek = null, onSought, shown = true, room = null, dir, root, folderName, voice, player, canPlay, name, flagged, talk, talking, visit, came = null, started, onChange, onDeleted, onUndo, onStep, onAct, onNotice, onPlayFrom, onFlag, onTalk, onPrintBoard }: {
     script: Script; finding: boolean; seek?: Seek | null; onSought?: () => void; shown?: boolean; room?: number | null; dir: FileSystemDirectoryHandle; root: FileSystemDirectoryHandle; folderName: string; voice: VoiceOver; player: Player; canPlay: boolean; name: string;
     flagged: Map<string, Flag>; onFlag: (row: string, note: string | null) => Promise<boolean>;
     talk: Thread[]; talking: string; onTalk: (id: string | string[]) => void; visit: Marks | null; started: ReadonlyMap<string, Words>;
@@ -77,6 +78,7 @@
     onChange: (apart?: boolean) => void; onPlayFrom: (id: string) => void;
     onDeleted: (what: string) => void; onUndo: (offer: Offer) => void; onNotice: (message: string) => void;
     onStep: (back: boolean) => Promise<Place | { row: string } | null>; onAct: (act: Act) => void;
+    onPrintBoard?: (board: Board) => void; // the timeline's Storyboard layout's Print… (BD-2)
   } = $props();
   shows('tab: Write', () => shown); // kept while aside (TS-1): each time it is shown again
 
@@ -690,7 +692,7 @@
 <!-- Put aside (TS-1), Write has no timeline: Review draws its own, and two would both follow the player. -->
 {#if shown}
   <Timeline {script} {dir} {root} {onUndo} here={folderName} {voice} {player} {canPlay} readOnly={lock.on} bind:selected={chosen} onTimeline={setTimeline} onFiles={setFiles} onRemoveAfter={removeAfter} onShape={setShape} onLayers={setLayers} onPlace={setPlace} onCaption={setCaption} onStill={setStill}
-    onShow={showRow} {onPlayFrom} {onNotice} />
+    onShow={showRow} {onPlayFrom} {onNotice} {onPrintBoard} />
 {/if}
 
 {#snippet removedRows(after: string)}

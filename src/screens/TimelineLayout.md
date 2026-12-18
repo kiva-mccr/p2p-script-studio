@@ -1,7 +1,7 @@
 # `src/screens/TimelineLayout.svelte`
 
 The switch in the timeline's bar, left of View (TL-1, Kiva's picks 2026-12-17, clickable mock-up
-https://claude.ai/artifact/LaafX1oyu6isKRwTodusBd): Drawer · Full · Big preview, one click to any, the one in use
+https://claude.ai/artifact/LaafX1oyu6isKRwTodusBd): Drawer · Full · Big preview · Storyboard (BD-2, Kiva's pick 2026-12-18: a fourth choice, not a button of its own), one click to any, the one in use
 pressed. `Layout` and `LAYOUTS` (the switch's and the ` key's order) live in lib/shownas.svelte.ts (a lib never imports a screen); the layouts themselves are styled in
 `Timeline.svelte` (the section filling the window; the state and keys are lib/shownas.svelte.ts) and `TimelineTracks.svelte` (where the docked preview sits).
 

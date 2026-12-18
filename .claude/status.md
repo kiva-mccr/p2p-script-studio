@@ -5,6 +5,9 @@ step is ticked in ROADMAP.md (search by its ID), not listed here. Rewritten shor
 history is in git (`git log -- .claude/status.md`).
 
 ## Now
+- BD-2 is done (Kiva's picks and Go 2026-12-18 18:06Z): Storyboard is the timeline's fourth layout (Drawer · Full ·
+  Big preview · Storyboard), the storyboard filling the window; a click on a frame moves the playhead, a double click
+  goes to its row (screens/TimelineBoard.svelte). Its ticks and size are Export's (lib/storyhow.svelte.ts).
 - AP-36 is done (Kiva's Go 2026-12-18 17:08Z): no window opens down the whole page any more (all are the one fixed
   Window); popupplace.spec holds it. Whether short windows sit in the middle instead of near the top is on a card.
 - AS-21 is done (Kiva's picks and Go 2026-12-18 15:45Z): Find a loop in a video's Edit window (green marks under the

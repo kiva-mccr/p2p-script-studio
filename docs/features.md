@@ -291,7 +291,7 @@ Status: a first working version. What it does today:
 - **Print:** Print makes the three-column version for paper or a PDF ("Save as PDF" in the print window; if words can't be selected in the PDF, choose "Microsoft Print to PDF" instead of "Adobe PDF"). Add a
   blank Notes column on each row or Notes lines at the foot of every page (2 to 8 lines), and set the text size. Untick any of the three
   columns (for example to print the dialogue only); the others widen to fill the page, Dialogue first, then Notes.
-- **Storyboard:** Export / Share > Storyboard… prints (or saves as a PDF, landscape) one frame for every cut, numbered
+- **Storyboard:** Export / Share > Storyboard… (or the timeline's Storyboard layout) prints (or saves as a PDF, landscape) one frame for every cut, numbered
   in time order and read left to right, line by line: the picture as the video shows it, and under it the ticked
   details (time and row, file names, length, the words said during it, On screen; file names are off at first). A video's
   frame carries a play mark and its length. S, M or L puts 5, 4 or 3 frames on a line. A collage where one place switches shows the others grey, the new one tagged New, and the switch in words.
@@ -632,9 +632,12 @@ Status: a first working version. What it does today:
   other, here and in the exports. A collage of four is a 2×2 grid, wide or upright.
   Review shows the same timeline, read only: click a block to comment on its row ("row 2, on the timeline"). Kept in the row's `Timeline:` line in script.md.
   **Full and Big preview:** the switch beside View (Drawer · Full · Big preview) makes the timeline fill the window,
-  with a bigger preview beside the tracks or a big one above them; the ` key (under Esc) steps through the three
+  with a bigger preview beside the tracks or a big one above them; the ` key (under Esc) steps through them
   when you're not typing, and Esc goes back to the drawer. All three are the same timeline: the playhead, playing,
   zoom and the picked block carry over, and back in the drawer the script shows the playhead's row.
+  **Storyboard:** the switch's fourth choice shows the storyboard (as Export / Share's, with the same ticks, S/M/L and
+  Print…) filling the window, the frame under the playhead outlined. A click on a frame moves the playhead there; a
+  double click (or Enter) goes to it: back to the drawer, its row picked in the script. The ` key steps through all four.
 - **Assets:** the Assets tab lists every file, link and "still to find" note in the script once, with the rows that
   use it, with a thumbnail for pictures, PDFs and videos: what is missing from the folder first, then what is still to find or film, then the rest (or by row). The same Find and kind chips as Reuse a file narrow the list. A click on a file's name or picture shows it big, as in Reuse a file, with ← and → through the files; an icon there opens it in a new tab. F2 on a file's name, or Rename on its right-click menu, renames it in the folder and in every row that uses it (Ctrl+Z takes it back).
   Each shot still to find or film can be given to one or more people: + Who picks from the folder's people (Credits)

@@ -55,12 +55,14 @@ test('the ` key steps through the layouts, never while typing; Esc goes back, af
   await expect(dialogue).toHaveValue(/`$/);
   await expect(layoutButton(page, 'Drawer')).toHaveAttribute('aria-pressed', 'true');
 
-  // Not typing: Drawer → Full → Big preview → Drawer.
+  // Not typing: Drawer → Full → Big preview → Storyboard → Drawer.
   await t.getByRole('button', { name: /^Row 2 · / }).click();
   await page.keyboard.press('Backquote');
   await expect(layoutButton(page, 'Full')).toHaveAttribute('aria-pressed', 'true');
   await page.keyboard.press('Backquote');
   await expect(layoutButton(page, 'Big preview')).toHaveAttribute('aria-pressed', 'true');
+  await page.keyboard.press('Backquote');
+  await expect(layoutButton(page, 'Storyboard')).toHaveAttribute('aria-pressed', 'true'); // BD-2
   await page.keyboard.press('Backquote');
   await expect(layoutButton(page, 'Drawer')).toHaveAttribute('aria-pressed', 'true');
 

@@ -128,3 +128,6 @@ a waveform (a dashed "no take" bar for read time). A click picks a block: its ro
 - Picking Full or Big preview clears "opened by scrolling" (`auto`), or ArrowUp, PageUp or Home folded it while Full
   hides Fold, and only Esc or ` got out (KP-64, `unfold` in `ShownAs`'s hooks).
 - A splat's block shows its view (GS-1, `SplatSmalls`, lib/splatsmall.svelte.md), merged into `small`.
+- Open, the bar's title part (`.foldbar`) takes its width from its words (`flex-basis: auto`), not the folded strip's
+  320 px: a flex line wraps by the parts' starting widths, so 320 px wrapped View and Fold onto a second line in
+  Review's narrower timeline once the switch had four layouts (BD-2), and View's panel opened off the page's left.

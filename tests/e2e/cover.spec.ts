@@ -106,6 +106,11 @@ test('Cover hides the script and names on every screen, and none of the app\'s o
   await check(page, 'Write, timeline open');
   await page.getByRole('button', { name: /^Row 3 · / }).click();
   await check(page, 'Write, a row picked on the timeline');
+  // BD-2: the timeline's Storyboard layout, its frames drawn.
+  await page.getByRole('group', { name: 'Timeline layout' }).getByRole('button', { name: 'Storyboard', exact: true }).click();
+  await expect.poll(() => page.getByTestId('storyboard').getByRole('figure').count()).toBeGreaterThan(3);
+  await check(page, 'Write, timeline as a storyboard', false); // it covers Help, so no Feedback from here
+  await page.keyboard.press('Escape');
   await page.getByRole('button', { name: 'Open planning' }).click();
   await check(page, 'Write, planning');
   await page.getByRole('button', { name: /^Comments · / }).click();
