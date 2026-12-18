@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import sent from '../../docs/example/Episode 03 - How Photosynthesis Works/script.md?raw';
-import { samsVersion } from '../../src/lib/example';
+import { kivasSaves, samsSaves, samsVersion } from '../../src/lib/example';
+import { touched } from '../../src/lib/history';
 import { parseScript, writeScript, type Row } from '../../src/lib/script';
 import { changeChoices, readChoices } from '../../src/lib/timeline';
 import { readLayers } from '../../src/lib/layers';
@@ -38,5 +39,28 @@ describe('samsVersion', () => {
     expect(readLayers(script.front)).toEqual(['top right small', 'at 50% 8% size 40%']);
     // Written as the app writes them: saving either row unchanged leaves its Timeline line as it is.
     for (const row of [three, four]) expect(changeChoices(row, () => {})).toBe(row.timeline);
+  });
+});
+
+// BX-15a (the user, 2026-12-18: "a lot of these dots don't actually differ"): the example's History is written as a real
+// week of work, each save changing rows, the ones on the same rows as the save before folding into its dot.
+describe("the example's History", () => {
+  // As fillScripts sends it: the park shot given to two people (#213).
+  const draft = sent.replace('status: in review', 'status: draft').replace('(to film)\n', '(to film: Jordan, Leo)\n');
+  it('has Kiva write it over several saves, each changing rows, ending on the text as sent', () => {
+    const saves = kivasSaves(draft);
+    expect(saves.at(-1)!.text).toBe(draft);
+    expect(saves.map((s) => s.when)).toEqual([...saves.map((s) => s.when)].sort());
+    for (const s of saves) expect(writeScript(parseScript(s.text))).toBe(s.text);
+    const rows = saves.slice(1).map((s, i) => touched(saves[i].text, s.text).numbers);
+    expect(rows).toEqual([[3], [3], [4], [4], [4], [5], [2], [1, 3], [5]]);
+  });
+
+  it('has Sam answer the review in saves of their own, the last only changing how the video looks', () => {
+    const saves = samsSaves(draft);
+    expect(saves.at(-1)!.text).toBe(samsVersion(draft));
+    const changes = saves.map((s, i) => touched(i ? saves[i - 1].text : draft, s.text));
+    expect(changes.map((c) => c.numbers)).toEqual([[3], [4], [1], [2, 3, 4]]);
+    expect(changes.map((c) => c.style)).toEqual([false, false, false, true]);
   });
 });

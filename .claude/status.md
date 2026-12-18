@@ -9,6 +9,8 @@ history is in git (`git log -- .claude/status.md`).
   strip, lib/findloop.ts, pixelmatch) and Repeat (`repeats` in the edit; Edit window or the timeline's "ends early"
   box), repeated in Play, the MP4 and the Resolve / Premiere export. Not seen: Resolve or Premiere opening the
   repeated clips, a long 4K video's search time on the work PC.
+- BX-15a is done (Kiva's picks and Go 2026-12-18 15:47Z): the small example's History is a real week of saves, each
+  changing rows, with the sends as r1 and r2. BX-15b (the big example, with a new release of its files) is next.
 - IM-2 is done (Kiva's picks and Go 2026-12-18 15:33Z): a search box on the script list finds words in every
   script's name and rows, one typo forgiven; rows under each script, a click opens Write there with Find holding the
   words (lib/searchall.svelte.ts, screens/ListFind.svelte).

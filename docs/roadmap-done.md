@@ -3702,6 +3702,13 @@ mutation testing (Stryker: too slow for every pull request), ESLint for import r
   corner and a clip in the other. New NASA footage: the opening globe of "A Week in the Life of Rain", the forest
   from the OLYMPEX hill, and the Mississippi from the space station. The cards are drawn by `made.py` (Pillow).
   `build.test.ts` checks the three speakers and the two clips on top stay. No app change. Opus.
+- [x] **BX-15a** The small example's History looks like real work (Kiva 2026-12-18 15:29Z: "make an example timelines
+  actually look how they would during a real script building process. Like a lot of these dots don't actually
+  differ"; picks and go 15:47Z on mock-up https://claude.ai/artifact/BjF73VGeTA3bFLaHKzUpsa: sends as pills, "a real
+  week"): Kiva writes it over ten saves on three days (rows 1 and 2, row 3 in two saves, row 4 in three, row 5, a word
+  in row 2, the pictures for rows 1 and 3, row 5's source), sends it as r1, Ana sends it back, Sam answers in four
+  saves (row 3, row 4, row 1, then the timeline's lines as a tick) and sends r2. No save repeats the one before.
+  Opus.
 - [x] **HI-12** The History ring is you (Kiva's ask and picks 2026-12-17 18:49Z, mock-up
   https://claude.ai/artifact/2bg557ydwQABomdJaFmQLA): the yellow ring dragged onto an open line's newest save takes you
   into that line (on History; typing saved first), so Write, Review and Assets show it; onto an older save, they show
