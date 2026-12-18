@@ -5,6 +5,7 @@ step is ticked in ROADMAP.md (search by its ID), not listed here. Rewritten shor
 history is in git (`git log -- .claude/status.md`).
 
 ## Now
+- BX-13c is done (Kiva 2026-12-18): both examples show a stitch (SW-1); docs/features.md caught up to PR 881.
 - KP-60, KP-62 and KP-33 are done (Kiva's go 2026-12-18 00:58Z): a comment with the same words as an open card is
   only skipped within 10 minutes and against the card's words now; Pick from before is fresh per draft; History's list
   draws send and reviewer notes with their formatting. Next in Known problems: bundle 2 (KP-61, 63, 64, 65), then 3.
