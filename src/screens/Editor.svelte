@@ -68,6 +68,7 @@
   import type { Place } from '../lib/steps';
   import { bring } from '../lib/followrow';
   import { reveal } from '../lib/reveal';
+  import { drawnRow } from '../lib/rowlink.svelte';
   import { draw } from '../lib/rowwindow.svelte';
   import { aside } from '../lib/aside';
   import { drawCard } from '../lib/cardwindow.svelte';
@@ -81,7 +82,8 @@
   // review: opened from a shared link, so it starts on the Review tab (RV-10). tour: in the example only, the guided
   // tour (AP-34), a count that goes up when Take the tour is clicked.
   // comment: a reply picked on the script list (CM-5): Write opens with that comment open in Comments.
-  let { folder, path, name, review = false, comment = '', tour, onBranch = () => {} }: { folder: FileSystemDirectoryHandle; path: string[]; name: string; review?: boolean; comment?: string; tour?: number; onBranch?: () => void } =
+  // row: a link to one row (IM-3): Review, at that row.
+  let { folder, path, name, review = false, comment = '', row = null, tour, onBranch = () => {} }: { folder: FileSystemDirectoryHandle; path: string[]; name: string; review?: boolean; comment?: string; row?: { id: string } | null; tour?: number; onBranch?: () => void } =
     $props();
   opens('screen: script', () => !!script && !!dir);
 
@@ -235,6 +237,22 @@
     const row = untrack(() => noted.threads.find((t) => t.comment.id === id)?.comment.row);
     untrack(() => showComment(id));
     if (row) tick().then(() => showRow(row));
+  });
+  // A link to one row (IM-3): Review rings that row, found by its id wherever it is now; a row gone gets a notice.
+  let ringed = $state('');
+  let linked: { id: string } | null = null;
+  $effect(() => {
+    if (!row || row === linked || !script) return;
+    linked = row;
+    const id = row.id;
+    untrack(async () => {
+      if (!rows(script!).some((r) => r.id === id)) return void (notice = 'That row is no longer in this script.');
+      ringed = id;
+      const [got] = await Promise.allSettled([reviewScreen(), mode === 'review' ? undefined : showReview()]);
+      if (got.status === 'rejected') return;
+      const el = await drawnRow(id, () => ringed === id && mode === 'review');
+      if (el) places.stop(), void reveal(el, 'center', false);
+    });
   });
   // A card in the panel: Write scrolls to its row.
   // Only when the row isn't already in view (UX-6): picking a card for a row on screen left the page moving.
@@ -982,7 +1000,7 @@
   {:else if script && dir && mode === 'review'}
     {#if elsewhere}<ReviewElsewhere out={elsewhere} here={branchNamed} onGo={reviewThere} />{/if}
     {#if showVisit && marks}{@render visitBar(marks)}{/if}
-    {#await reviewScreen() then { default: Review }}<Review {dir} root={folder} title={title ?? ''} {script} {notes} notesRead={noted.read} ends={noted.ends} {flagged} me={name} {sent} {sentAt} {reviewedAt} visit={reviewedAt ? null : marks} {voice} {player} {canPlay} onPlayFrom={play} onNotice={(m) => (notice = m)} onAdd={noteHere} onApply={apply} onCaption={setCaption} past={() => listVersions(dir!).then((v) => ofBranch(v, file.branch))} />{:catch}{/await}
+    {#await reviewScreen() then { default: Review }}<Review {dir} root={folder} {ringed} onUnring={() => (ringed = '')} title={title ?? ''} {script} {notes} notesRead={noted.read} ends={noted.ends} {flagged} me={name} {sent} {sentAt} {reviewedAt} visit={reviewedAt ? null : marks} {voice} {player} {canPlay} onPlayFrom={play} onNotice={(m) => (notice = m)} onAdd={noteHere} onApply={apply} onCaption={setCaption} past={() => listVersions(dir!).then((v) => ofBranch(v, file.branch))} />{:catch}{/await}
   {:else if script && dir && mode === 'assets'}
     <Assets bind:script={() => script!, keepScript} {dir} root={folder} folderName={path[0]} missing={lostFiles} onFiles={checkFiles} checked={filesChecked} onJump={jump} onNotice={(m) => (notice = m)} onChange={changed} onApart={() => file.apart()} onUndo={offer} />
   {:else if script && dir && mode === 'history'}

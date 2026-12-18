@@ -55,6 +55,8 @@
   import { lock } from '../lib/lock.svelte';
   import { helpers } from '../lib/helpers.svelte';
   import { acts } from '../lib/acts';
+  import { copyRowLink } from '../lib/rowlink.svelte';
+  import RowCopied from './RowCopied.svelte';
   import { byLetter, speakerList } from '../lib/speakerlist.svelte';
   import { tintOf } from '../lib/whoshown';
 
@@ -94,6 +96,7 @@
     !lock.on && { name: 'Move up', key: shortcuts.key('moveUp'), run: () => onMove(-1) },
     !lock.on && { name: 'Move down', key: shortcuts.key('moveDown'), run: () => onMove(1) },
     '-' as const,
+    !!block.id && { name: 'Copy link to this row', run: () => copyRowLink(block.id) },
     !!block.id && { name: flag ? 'Clear the flag' : 'Flag this row', run: onToggleFlag },
     !lock.on && { name: 'Turn into a section', run: onToSection },
     '-' as const,
@@ -219,6 +222,7 @@
   class:visited={by} class:visit-on={by && visit?.on === block.id} style:--down="{(said.length ? 34 : 0) + (by ? 58 : 0)}px" style:--notes-from={3}
   {@attach near} {@attach acts(rowActs)} {@attach place} data-row={block.id} data-block={i} data-visit={by ? block.id : undefined} data-tour="row">
   <div class="num">
+    <RowCopied id={block.id} />
     <!-- AR-7c (the user's pick 3B): it drags the row at once; a held press elsewhere on the row lifts it too. Faint on every row and
       full on hover (the `row-hold` helper, HP-4); with the helper off, seen on hover only. -->
     {#if !lock.on}<span class="grip" title="Drag to move the row"><Icon of={IcGripVertical} /></span>{/if}
