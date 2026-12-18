@@ -24,6 +24,10 @@ function splat(): string {
   return 'base64:' + Buffer.concat([Buffer.from(head), body]).toString('base64');
 }
 
+// Spark draws on the processor in test Chromium (no graphics card), a few pictures a second on CI: each test reads,
+// unpacks and draws the splat several times over (tile, window, timeline), past the 30 s a test has by default.
+test.describe.configure({ timeout: 120_000 });
+
 const SCRIPT = '# Splat\n\n## 1 <!-- id: a -->\nDialogue:\nTwo balls, from every side.\n\nFiles:\n- assets/balls.ply\n';
 const saved = (page: Page) => expect.poll(() => readFile(page, 'Splat/script.md'), { timeout: 15000 });
 // Which ball is on which side of a picture: "red,blue" from the front.
