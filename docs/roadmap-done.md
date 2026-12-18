@@ -3544,6 +3544,15 @@ mutation testing (Stryker: too slow for every pull request), ESLint for import r
   from "sugar" to "grow" (SW-1), and the big example's sunrise from "sun" to "ocean"; docs/features.md gains the
   Resolve zip's "How to open.txt" (KP-67) and History's formatted notes (KP-33). README unchanged (feature lines go in
   docs/features.md since PR 689). Opus.
+- [x] **BX-14** An interview inside the big example (Kiva 2026-12-18 02:07Z: "an interview within the piece with an
+  expert"; picks and go 02:12Z on mock-up https://claude.ai/artifact/Jh8wgMmPPMLvBG63E6cmKi; then "whenever we show
+  one of something that can have multiple we should have more"): a new section, "Ask an expert" (rows 15 to 18), where
+  the narrator hands over, Ana asks two made-up experts, Rhea Vance (hydrologist) and Owen Tate (soil scientist), and
+  each answers in their own voice (Kokoro af_bella and am_michael), with their own credit and short name. Row 16
+  shows both drawn cards as a collage; rows 17 and 18 each have two clips on top at once: the expert's name tag in one
+  corner and a clip in the other. New NASA footage: the opening globe of "A Week in the Life of Rain", the forest
+  from the OLYMPEX hill, and the Mississippi from the space station. The cards are drawn by `made.py` (Pillow).
+  `build.test.ts` checks the three speakers and the two clips on top stay. No app change. Opus.
 - [x] **HI-12** The History ring is you (Kiva's ask and picks 2026-12-17 18:49Z, mock-up
   https://claude.ai/artifact/2bg557ydwQABomdJaFmQLA): the yellow ring dragged onto an open line's newest save takes you
   into that line (on History; typing saved first), so Write, Review and Assets show it; onto an older save, they show

@@ -5,6 +5,9 @@ step is ticked in ROADMAP.md (search by its ID), not listed here. Rewritten shor
 history is in git (`git log -- .claude/status.md`).
 
 ## Now
+- BX-14 is done (Kiva's picks and go 2026-12-18 02:12Z): the big example has "Ask an expert", Ana asking two made-up
+  experts (Rhea, Owen), each with a voice, credit, drawn card and name tag; two clips on top at once on rows 17 and 18.
+  Kiva's rule for the examples: whenever one of something that can be several is shown, show more than one.
 - BX-13c is done (Kiva 2026-12-18): both examples show a stitch (SW-1); docs/features.md caught up to PR 881.
 - KP-60, KP-62 and KP-33 are done (Kiva's go 2026-12-18 00:58Z): a comment with the same words as an open card is
   only skipped within 10 minutes and against the card's words now; Pick from before is fresh per draft; History's list

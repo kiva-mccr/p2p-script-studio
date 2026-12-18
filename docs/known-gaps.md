@@ -274,6 +274,8 @@ drive (SMB) rather than OneDrive: where a line says "real OneDrive", read "the r
 - PB-17d (readings on a budget): the work PC's reading (Erissi, 2026-12-14) puts a reading at 9 to 40 ms on heavy
   shots (0.4 to 3 ms on light ones), so there the budget reads only about 8 drawings a second on heavy rows: the
   sensor can't tell a heavy row's pace above that (KP-41). The test browser's readings cost 0.7 ms.
+- The big example's interview (BX-14, 2026-12-18) was seen only in the test browser from a local build (rows 15 to 18,
+  both clips on top over row 17's forest); not on Windows, not played through in Chrome or Edge, not exported.
 - The big example (BX-1, 2026-12-09) was checked only by the app's own parser (19 rows, every named file there) and
   by looking at frames: it was never opened in a browser here, and its zip from the workflow was not seen before it
   merged. Its takes' words are left for the app to hear.
