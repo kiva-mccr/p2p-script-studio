@@ -111,6 +111,9 @@ test('a plugin that says "window" opens in a window over the page', async ({ pag
   await expect.poll(isFull).toBe(false);
   await box.getByRole('button', { name: 'Full screen' }).click();
   await expect.poll(isFull).toBe(true);
+  // Esc in full screen never closes the window (a drawing not saved would go with it): it only leaves full screen.
+  await page.keyboard.press('Escape');
+  await expect(box).toBeVisible();
   // Closing it leaves full screen too.
   await box.getByRole('button', { name: 'Close' }).click();
   await expect.poll(() => page.evaluate(() => !!document.fullscreenElement)).toBe(false);
@@ -298,7 +301,12 @@ test('a published script takes no file from a plugin, and the same bytes still m
   await page.getByRole('button', { name: 'Choose folder' }).or(page.getByText('Every leaf you have ever seen').first()).first().waitFor();
   await (await openPlugins(page)).getByRole('button', { name: 'Open Shouter' }).click();
   await page.frameLocator('iframe[title="Shouter"]').getByRole('button', { name: 'Download' }).click();
+  // In full screen the page's notice would be hidden: a Save that isn't kept leaves full screen to show why.
+  await box.getByRole('button', { name: 'Full screen' }).click();
+  await expect.poll(() => page.evaluate(() => !!document.fullscreenElement)).toBe(true);
   await box.getByRole('button', { name: 'Save as a new file', exact: true }).click();
+  await expect.poll(() => page.evaluate(() => !!document.fullscreenElement)).toBe(false);
+  await expect(page.getByText('Published, so the script is locked. Unpublish to change it.').first()).toBeVisible();
   await expect(box.getByText('It made notes.txt.')).toBeVisible(); // still only an offer
   await expect(box.getByText('Saved as a new file')).toHaveCount(0);
   expect((await listFiles(page, 'Episode 03/assets')).sort()).toEqual(['notes 2.txt', 'notes.txt']);

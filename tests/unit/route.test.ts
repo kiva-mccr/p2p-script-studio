@@ -12,6 +12,9 @@ describe('parseRoute', () => {
   it('never climbs out of the folder', () => {
     expect(parseRoute('#/../secret/./x')).toEqual(['secret', 'x']);
   });
+  it('reads a part that is cut short ("%E") as written, never failing', () => {
+    expect(parseRoute('#/Ep%E')).toEqual(['Ep%E']);
+  });
   it('round-trips with routeHash', () => {
     const parts = ['Episode 03 - How Photosynthesis Works'];
     expect(parseRoute(routeHash(parts))).toEqual(parts);
@@ -40,7 +43,7 @@ describe('a link to one row (IM-3)', () => {
     expect(link).toBe('https://example.com/app/#/Season%201/Episode%2003?review&row=t1q7c');
     const hash = new URL(link).hash;
     expect(opensReview(hash)).toBe(true);
-    expect(opensRow(hash)).toBe('t1q7c');
+    expect(opensRow(hash)).toEqual({ id: 't1q7c', branch: '' });
     expect(parseRoute(hash)).toEqual(['Season 1', 'Episode 03']);
   });
   it('is made the same from Review, or from another row\'s link', () => {
@@ -48,8 +51,14 @@ describe('a link to one row (IM-3)', () => {
     expect(rowLink('https://example.com/#/Leaves?review&row=a1', 'b2')).toBe('https://example.com/#/Leaves?review&row=b2');
   });
   it('old links name no row', () => {
-    expect(opensRow('#/Leaves?review')).toBe('');
-    expect(opensRow('#/Leaves')).toBe('');
+    expect(opensRow('#/Leaves?review')).toBe(null);
+    expect(opensRow('#/Leaves')).toBe(null);
+  });
+  it('names the branch it was copied in, so it opens there (none: script.md)', () => {
+    const link = rowLink('https://example.com/#/Leaves', 'a1', 'b-7 x');
+    expect(link).toBe('https://example.com/#/Leaves?review&row=a1&branch=b-7%20x');
+    expect(opensRow(new URL(link).hash)).toEqual({ id: 'a1', branch: 'b-7 x' });
+    expect(rowLink('https://example.com/#/Leaves?review&row=a1&branch=b1', 'c3')).toBe('https://example.com/#/Leaves?review&row=c3');
   });
 });
 
@@ -59,5 +68,9 @@ describe('a link at a comment (CM-5)', () => {
     expect(parseRoute(link)).toEqual(['Ep 03']);
     expect(opensComment(link)).toBe('abc12345');
     expect(opensComment('#/Ep%2003')).toBe('');
+  });
+  it('a link cut short is read as written, not a blank page', () => {
+    expect(opensComment('#/Ep?comment=ab%E')).toBe('ab%E');
+    expect(opensRow('#/Ep?review&row=wc1%E')).toEqual({ id: 'wc1%E', branch: '' });
   });
 });

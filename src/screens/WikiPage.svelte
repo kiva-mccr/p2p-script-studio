@@ -4,6 +4,7 @@
   import type { EditorView } from '@codemirror/view';
   import { combinePlans } from '../lib/planning';
   import { pageChunks, swapFile, titleOf, withoutTitle } from '../lib/wikitext';
+  import { followPages } from '../lib/followpages';
   import { addWikiFile, listVersions, readPage, readVersion, saveVersion, writePage, type Citing, type Version } from '../lib/wiki';
   import { usable } from '../lib/usable';
   import { math } from '../lib/format';
@@ -239,7 +240,7 @@
       {#if old}
         <div class="old">
           <p class="meta">As it was {at(+old.v.when)}. <button class="link" onclick={bringBack}>Bring this version back</button></p>
-          <div class="shown" {@attach glideInside('pre')} use:math={old.text}>
+          <div class="shown" {@attach glideInside('pre')} {@attach followPages(onPage)} use:math={old.text}>
             {#each pageChunks(withoutTitle(old.text, title)) as c, i (i)}{#if 'html' in c}<div data-hide>{@html c.html}</div>{:else}<WikiFile {root} name={c.file} alt={c.alt} />{/if}{/each}
           </div>
         </div>

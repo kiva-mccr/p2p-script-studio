@@ -8,6 +8,7 @@ One plugin running (PL-1a, lib/plugins.md): a line with its name and Remove, the
 
 ## Rules and pitfalls
 
+- A Save that isn't kept leaves full screen (DR-1): why is a notice on the page, which full screen hides.
 - The frame is `sandbox="allow-scripts"` only; never `allow-same-origin`, `allow-downloads`, `allow-popups` or
   `allow-forms` (`rules.test.ts` holds the first).
 - It runs only what was agreed to: the files are read again, and a fingerprint other than the agreed one shows "changed

@@ -390,3 +390,22 @@ test('with both wiki helpers off, the ways to add are a row of buttons above the
   await expect(page.getByRole('dialog', { name: 'Reuse a file' })).toBeVisible();
   await expect(wiki.locator('.meta').getByRole('button', { name: 'Versions · 0' })).toBeVisible();
 });
+
+test("a [[Page]] link in a source's notes goes to that page", async ({ page }) => {
+  const wiki = await openWiki(page, { 'wiki/sources/how-leaves.md': SOURCE + '\nSee the [[Glossary]] for the words.\n' });
+  await wiki.getByRole('button', { name: /How Leaves Make Food/ }).click();
+  await wiki.getByRole('link', { name: 'Glossary' }).click();
+  await expect(wiki.getByRole('heading', { name: 'Glossary', level: 2 })).toBeVisible();
+  await expect(page.getByLabel('Dialogue, row 1')).toBeVisible(); // still in the script, not sent to the list
+});
+
+test("a [[Page]] link in an older version goes to that page", async ({ page }) => {
+  const wiki = await openWiki(page, { 'wiki/.versions/Style guide/2026-11-01T10-00-00Z Sam.md': '# Style guide\n\nOlder: see [[Glossary]].\n' });
+  await wiki.getByRole('button', { name: /^Style guide/ }).click();
+  await wiki.getByRole('button', { name: 'More for this page' }).click();
+  await page.getByRole('menuitem', { name: 'Versions · 1' }).click();
+  await wiki.getByRole('button', { name: /Sam$/ }).click();
+  await wiki.locator('.old').getByRole('link', { name: 'Glossary' }).click();
+  await expect(wiki.getByRole('heading', { name: 'Glossary', level: 2 })).toBeVisible();
+  await expect(page.getByLabel('Dialogue, row 1')).toBeVisible();
+});
