@@ -39,3 +39,8 @@ TIFF (UTIF) or of a PDF's page 1 (pdf.js) with its page count; the first 3 lines
 - At most two previews are made at a time (`turn`): many rows coming near at once held up the page for a second.
 - `UTIF` has no types: the few used are declared in `src/globals.d.ts`.
 - In the sealed app pdf.js's worker is made from a blob: URL (`workerPort`): its file is a data: URL there, which the sealed policy won't run as a script (seen 2026-11-19).
+- A splat (GS-1) is `{ kind: 'splat', url }`, the file's own URL: its picture depends on the row's view, so
+  screens/SplatStill.svelte draws it; nothing is kept in thumbs for it.
+- A `.ply` is a splat only if its header names a splat's parts (`scale_0`, `f_dc_0`, `packed_position`): a 3D model's
+  or a point cloud's keeps its chip (`splatPly`, fresh-eyes review). The timeline still lists it (by its name) and
+  shows nothing for it.

@@ -29,3 +29,5 @@ hold, turns takes into WAV, measures them for the XML, and zips the .xml (and .s
   after `seeked` a busy page could draw a blank. Tested by editexport.spec with `slowFrames`.
 - `picture` draws an image's turn and crop too (AS-6, `picturePart`): the video export, a collage, and an edited
   picture's PNG for the zip (on black, as the timeline shows it; an .svg's PNG stays on white).
+- A splat (GS-1) is drawn by `picture` from its view (`splatPicture`, lib/splat.ts), 16:9 within `most`; in the
+  Resolve zip it goes in as a PNG of that view (editxml's `-edited.png`), never the .spz itself.

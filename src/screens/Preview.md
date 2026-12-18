@@ -20,3 +20,4 @@ One file's preview (AP-19, mock-up 41), made by `lib/preview.ts`: a picture (als
 - A picture's turn and crop (AS-6, `edit` for a picture) are drawn by CSS: its small copy placed through
   `cropTransform(sourceCrop(edit))` in a box of the part's shape, at most 120 px tall and 213 px wide (an edited video's tile), with its badges.
   The small copy is at most 240 px tall, so a small part of a large photo is soft on the tile (the timeline is sharp).
+- A splat (GS-1) is drawn from `edit.view` by `SplatStill` at 213 × 120, with a 3D tag.

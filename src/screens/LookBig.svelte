@@ -13,6 +13,7 @@
   import { kindName } from '../lib/filekinds';
   import IconButton from './IconButton.svelte';
   import MediaPlayer from './MediaPlayer.svelte';
+  import SplatStill from './SplatStill.svelte';
 
   // `read`: the file itself, or null for a link or one that can't be read. `about`: the words after its name.
   // `canStep`: whether there is a file before (-1) or after (1).
@@ -67,6 +68,8 @@
       <img class="page" src={preview.url} alt="" />
     {:else if preview.kind === 'video'}
       <MediaPlayer url={preview.url} poster={preview.still} controls autoplay label={name} />
+    {:else if preview.kind === 'splat'}
+      <span class="splat"><SplatStill fill url={preview.url} {name} width={960} height={540} /></span>
     {:else if preview.kind === 'audio'}
       <MediaPlayer url={preview.url} kind="audio" controls autoplay label={name} />
     {:else if preview.kind === 'text' || preview.kind === 'word'}
@@ -81,6 +84,7 @@
   .look { position: fixed; inset: 0; z-index: var(--z-look); display: flex; align-items: center; justify-content: center;
     padding: 64px 68px 28px; background: var(--ink-a90); color: var(--ground); outline: none; }
   .big { display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; min-height: 0; }
+  .splat { width: min(100%, 960px); aspect-ratio: 16 / 9; border-radius: var(--radius-l); overflow: hidden; }
   .big img, .big :global(video) { max-width: 100%; max-height: 100%; border-radius: var(--radius-l); object-fit: contain; background: var(--ink); }
   .big .page { background: var(--white); }
   .big :global(audio) { width: min(520px, 100%); }

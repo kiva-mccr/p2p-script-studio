@@ -4,7 +4,7 @@
 
 import { diffArrays } from 'diff';
 
-import { isPicture, isVideo } from './filekinds';
+import { isPicture, isSplat, isVideo } from './filekinds';
 import { sensed } from './sense';
 import { perRow } from './rowmemo';
 import { editedLength, inSlot, readEdit, type ClipEdit } from './clipedit';
@@ -181,10 +181,10 @@ function writeRow(row: Row, c: Choices): string {
 }
 
 
-// The pictures a row can show: its Files paths that are images or videos, in order.
+// The pictures a row can show: its Files paths that are images, videos or splats (GS-1, drawn from their view), in order.
 export function pictureFiles(row: Row): { path: string; timelineOnly: boolean; video: boolean }[] {
   return shown(row)
-    .files.filter(({ ref }) => ref.kind === 'path' && (isPicture(ref.target) || isVideo(ref.target)))
+    .files.filter(({ ref }) => ref.kind === 'path' && (isPicture(ref.target) || isVideo(ref.target) || isSplat(ref.target)))
     .map(({ ref, timeline }) => ({ path: ref.target, timelineOnly: timeline, video: isVideo(ref.target) }));
 }
 

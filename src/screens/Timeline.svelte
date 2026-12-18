@@ -22,6 +22,7 @@
   import { untrack } from 'svelte';
   import { slide } from 'svelte/transition';
   import { readPictures } from '../lib/timelinepics';
+  import { SplatSmalls } from '../lib/splatsmall.svelte';
   import { quiet } from '../lib/quiet';
   import { kept } from '../lib/videokeep.svelte';
   import Spin from './Spin.svelte';
@@ -203,6 +204,7 @@
   // video's still from its start (#205: a dark chip with its name looked unloaded).
   let urls = $state<Record<string, string>>({});
   let small = $state<Record<string, string>>({});
+  const splats = new SplatSmalls(() => rows(script), () => urls); // GS-1: a splat's block shows its view
   const paths = $derived(sense('timeline: paths', () => [...new Set(rows(script).flatMap((r) => pictureFiles(r).map((p) => p.path)))].join('\n')));
   // Read once the drawer is first open (or a preview on show), then kept while the script is open (PB-9): folding and
   // opening again read every file and made every video's still again.
@@ -375,7 +377,7 @@
     {#if !total}
       <p class="empty help">The timeline fills in as rows get dialogue or a take.</p>
     {:else}
-      <TimelineTracks {onUndo} {insets} {laid} {byId} {numbers} {span} {widen} {zoom} {zoomBy} {fit} {small} {waves} {dir} {root} {here} {voice} {player} {canPlay} {upright} {head} {scroll}
+      <TimelineTracks {onUndo} {insets} {laid} {byId} {numbers} {span} {widen} {zoom} {zoomBy} {fit} small={{ ...small, ...splats.small }} {waves} {dir} {root} {here} {voice} {player} {canPlay} {upright} {head} {scroll}
         docked={dockedPreview} bind:lift bind:selected bind:pacing bind:pointed bind:pickedLine bind:insetPicked bind:place bind:lit {layers} {onLayers} {readOnly} {onTimeline} {onFiles} {onRemoveAfter} {onShow} {onComment} {onStill} {onPlayFrom} {onNotice} {swapsFor} onSwap={swapClip} layout={shownAs.is} />
     {/if}
   </div>

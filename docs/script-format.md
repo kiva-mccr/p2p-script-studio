@@ -118,6 +118,11 @@ Each row has three fields, each starting with its label at the start of a line, 
 - A picture may carry an edit too (AS-6): a turn (`turned right`, `turned upside down` or `turned left`, before the
   crop) and a crop as above, placed on the picture as turned: `- assets/board.jpg (edit: turned right, crop 10% 5%
   80% 60%)`. Copies of the app from before AS-6 drop a turn they don't know when the edit is next saved.
+- A Gaussian splat (GS-1: `.spz`, `.sog`, `.ply`, `.splat`, `.ksplat`, a 3D capture) carries where the camera looks
+  at it from as its edit, set with ✎ Edit on its tile: `- assets/volcano.spz (edit: view turn -34° tilt 18° away 5.2
+  at 0 1 0)`: turned round the point it looks at (`at x y z`, in the splat's own units), tilted over it, and so far
+  away. Without it the row shows the splat from the front, far enough to see all of it. Copies of the app from before
+  GS-1 read the line as a file with no preview.
 - A line of text that itself starts with a label (a narrator saying "Dialogue: …") is written with a backslash in
   front, `\Dialogue:`, and shown without it.
 

@@ -12,6 +12,7 @@ export type Preview =
   | { kind: 'image' | 'tif'; url: string }
   | { kind: 'video'; url: string; still: string; duration: number }
   | { kind: 'audio'; url: string }
+  | { kind: 'splat'; url: string } // the file itself: drawn from the row's view (GS-1, screens/SplatStill.svelte)
   | { kind: 'pdf'; url: string; pages: number }
   | { kind: 'text' | 'word'; label: string; lines: string[]; more: boolean };
 
@@ -84,7 +85,8 @@ async function make(file: File, name: string, key?: string): Promise<Preview | n
       if (key) keepThumb(key, file, still, duration);
       return { kind, url: URL.createObjectURL(file), still: URL.createObjectURL(still), duration };
     }
-    if (kind === 'audio') return { kind, url: URL.createObjectURL(file) };
+    if (kind === 'splat' && !(await splatPly(file, name))) return null;
+    if (kind === 'audio' || kind === 'splat') return { kind, url: URL.createObjectURL(file) };
     if (kind === 'text') return { kind, label: kindName(name), ...takeLines(await readStart(file)) };
     if (kind === 'word') return { kind, label: 'Word', ...takeLines(await wordText(new Uint8Array(await file.arrayBuffer()))) };
     if (kind === 'pdf') return { kind, ...(await pdfFirstPage(file)) };
@@ -97,6 +99,14 @@ async function make(file: File, name: string, key?: string): Promise<Preview | n
 export function revokePreview(preview: Preview | null | undefined) {
   if (preview && 'url' in preview) URL.revokeObjectURL(preview.url);
   if (preview?.kind === 'video') URL.revokeObjectURL(preview.still);
+}
+
+// GS-1: a .ply is a splat only if its header names a splat's parts (a 3D model's or a point cloud's has none): one
+// that isn't keeps its chip. Other splat kinds are only splats.
+async function splatPly(file: File, name: string): Promise<boolean> {
+  if (!/\.ply$/i.test(name)) return true;
+  const head = new TextDecoder().decode(await file.slice(0, 4096).arrayBuffer());
+  return /\bproperty \w+ (scale_0|f_dc_0|packed_position)\b/.test(head);
 }
 
 // The first lines with something on them, and whether there are more.

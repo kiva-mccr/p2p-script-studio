@@ -65,3 +65,5 @@ that can be grabbed are `PreviewBoxes.svelte` (`grabs`, `grabbed`, `onGrab`, `on
   before), so the standing clip never leaves `players` (gone for one frame, its player was made again: black). One
   player per key across the three lists; `ready` is per key and URL (a copy into memory loads it again); a standing
   clip gets no `at` (put at its stale time, it sought and lost its frame).
+- A splat on top (GS-1) is a `SplatStill` (`fill`) from its edit's view, ready once drawn (or not). Asked at 320 × 180
+  (drawn twice that): at 640 × 360, reading it back took ~30 s in CI and held up every splat picture behind it.
