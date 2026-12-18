@@ -79,3 +79,39 @@ test('the box narrows by name too, and says plainly when nothing is found', asyn
   await expect(box).toHaveValue('');
   await expect(page.locator('a.row')).toHaveCount(3);
 });
+
+test('a search stays in its views and is used once: Published, Ctrl+F after, rows with no id', async ({ page }) => {
+  await setUp(page, '', { ...files, 'Loose/script.md': '---\ntitle: Loose\n---\n\n## 1\nDialogue:\nA heron waits.\n\n## 2\nDialogue:\nThe heron eats.\n' });
+  const box = page.getByRole('searchbox', { name: 'Search every script' });
+  await box.fill('zzzq');
+  await expect(page.getByRole('heading', { name: 'No script says “zzzq”' })).toBeVisible();
+  await page.getByRole('button', { name: /^Published/ }).click();
+  await expect(page.getByRole('heading', { name: 'No published videos yet' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: /No script says/ })).toHaveCount(0);
+  await page.getByRole('button', { name: /^All/ }).click();
+
+  await page.getByRole('searchbox', { name: 'Search every script' }).fill('heron'); // rows with no ids (KP-23)
+  await expect(page.locator('a.hit')).toHaveCount(2);
+
+  await page.getByRole('searchbox', { name: 'Search every script' }).fill('evaporation');
+  await page.locator('a.hit').first().click();
+  const find = page.getByRole('search', { name: 'Find and replace' });
+  await expect(find.getByRole('textbox', { name: 'Find' })).toHaveValue('evaporation');
+  await find.getByRole('button', { name: 'Close find' }).click();
+  await page.getByLabel('Dialogue, row 2').click();
+  await page.keyboard.press('Control+f');
+  await expect(find.getByRole('textbox', { name: 'Find' })).toHaveValue(''); // the list's words were used once
+});
+
+test('the search\'s code failing to fetch says so, and the next word tries again', async ({ page }) => {
+  let refuse = true;
+  await page.route(/searchall[^/]*\.js/, (route) => (refuse ? route.abort() : route.continue()));
+  await setUp(page, '', files);
+  const box = page.getByRole('searchbox', { name: 'Search every script' });
+  await box.fill('water');
+  await expect(page.getByRole('status').filter({ hasText: 'search' })).toHaveText("The search couldn't be fetched. Check the connection, then type again.");
+  await expect(page.locator('a.row')).toHaveCount(3);
+  refuse = false;
+  await box.fill('waters');
+  await expect(page.locator('a.hit').first()).toBeVisible();
+});

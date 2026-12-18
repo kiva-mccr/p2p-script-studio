@@ -15,17 +15,36 @@
   let search = $state<typeof import('../lib/searchall.svelte') | null>(null);
   let words = $state<ScriptWords | null>(null);
   const on = $derived(!!query.trim());
+  let unfetched = $state(false); // the search's code couldn't be fetched (a deploy since the tab opened): the next word tries again
   $effect(() => {
     if (!on) return;
+    if (!search) void query; // its code not fetched yet (or it failed): each new word tries
     const paths = scripts.map((s) => s.path);
     untrack(async () => {
-      search ??= await import('../lib/searchall.svelte');
+      try {
+        search ??= await import('../lib/searchall.svelte');
+      } catch {
+        return void (unfetched = true);
+      }
+      unfetched = false;
       words ??= search.wordsIn(root);
       await words.look(paths);
     });
   });
+  $effect(() => {
+    void query; // a new word, a new try
+    unfetched = false;
+  });
+  // Leaving (the list, or for Published or Replies): its reading stops and what it found goes with it.
+  $effect(() => () => {
+    words?.stop();
+    found = null;
+    said = '';
+    looking = false;
+  });
   const plural = (n: number, one: string) => `${n} ${one}${n === 1 ? '' : 's'}`;
   $effect(() => {
+    if (unfetched) return void ((found = null), (said = "The search couldn't be fetched. Check the connection, then type again."), (looking = false));
     if (!on || !search) return void ((found = null), (said = ''), (looking = false));
     const got = new Map<Entry, Found>();
     for (const s of scripts) {

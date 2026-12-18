@@ -10,7 +10,7 @@
 </script>
 
 <div class="hits"><div class="said-in">
-  {#each hits.slice(0, 3) as hit (hit.row.id)}
+  {#each hits.slice(0, 3) as hit (hit.row.n)}
     <a class="hit" href={findLink(path, hit.word, hit.row.id)}><span class="where">Row {hit.row.n}{#if hit.row.section}{' · '}<span data-hide>{hit.row.section}</span>{/if} · {COLUMN_NAME[hit.column]}</span><span class="said" data-hide><Marked pieces={hit.pieces} /></span></a>
   {/each}
   {#if hits.length > 3}<a class="hit more" href={findLink(path, hits[3].word, hits[3].row.id)}>{hits.length - 3} more in this script</a>{/if}

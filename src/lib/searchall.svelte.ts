@@ -109,26 +109,38 @@ export class ScriptWords {
   left = $state(0); // scripts still to look at in this look
   private kept = new Map<string, Kept>();
   private looking: Promise<void> | null = null;
+  private paths: string[][] = [];
   private again = false;
+  private stopped = false;
 
   constructor(private root: FileSystemDirectoryHandle) {}
 
-  /** Reads the scripts not read yet, and those whose script.md changed since. One look at a time; a call while one
-   * runs looks again after it. */
+  /** Reads the scripts not read yet, and those whose script.md changed since. One look at a time: a call while one
+   * runs looks again after it, at the scripts of the newest call. */
   look(paths: string[][]): Promise<void> {
+    this.paths = paths;
+    this.stopped = false;
     if (this.looking) return (this.again = true), this.looking;
     this.looking = (async () => {
       do {
         this.again = false;
-        this.left = paths.length;
-        await eachAtOnce(paths, async (path) => {
+        const now = this.paths;
+        this.left = now.length;
+        await eachAtOnce(now, async (path) => {
+          if (this.stopped || this.again) return; // left the list, or a newer look waits: no more reading for this one
           await this.read(path).catch(() => {}); // mid-sync or gone: kept as it was, looked at next time
-          this.left--;
+          if (now === this.paths) this.left--;
         }, WORKERS);
-      } while (this.again);
+      } while (this.again && !this.stopped);
+      this.left = 0;
       this.looking = null;
     })();
     return this.looking;
+  }
+
+  /** Leaving the list stops the reading, so it doesn't slow the script being opened (as ScriptList.stop). */
+  stop() {
+    this.stopped = true;
   }
 
   private async read(path: string[]) {

@@ -16,10 +16,10 @@
   // section titles are boxes, which highlights can't reach, so their matches go back to Write (`titles`), by block.
   // onUnfold: a match is in a folded column. onDeleted: Replace all, for the Undo bar.
   // findOnly: a published script (YT-1c), so Replace is left out. seek: words found by the script list's search (IM-2):
-  // the bar takes them and goes to their first match in that row, or to the row itself when Find can't see them there
-  // (a file's name).
-  let { script, table, seek = null, titles = $bindable(), findOnly = false, onUnfold, onChange, onDeleted, onClose }: {
-    script: Script; table: HTMLElement | undefined; seek?: Seek | null; findOnly?: boolean;
+  // the bar takes them (once: onSought) and goes to their first match in that row, or to the row itself when Find
+  // can't see them there (a file's name).
+  let { script, table, seek = null, onSought = () => {}, titles = $bindable(), findOnly = false, onUnfold, onChange, onDeleted, onClose }: {
+    script: Script; table: HTMLElement | undefined; seek?: Seek | null; onSought?: () => void; findOnly?: boolean;
     titles: Map<number, TitleMark[]>;
     onUnfold: (field: Exclude<Field, 'title'>) => void; onChange: () => void; onDeleted: (what: string) => void; onClose: () => void;
   } = $props();
@@ -37,11 +37,11 @@
   const at = $derived(spots.length ? Math.min(cur, spots.length - 1) : -1);
   const count = $derived(!query ? '' : spots.length ? `${at + 1} of ${spots.length}` : 'No matches');
 
-  let sought: Seek | null = null;
   $effect(() => {
-    if (!seek || seek === sought) return;
-    const to = (sought = seek);
+    if (!seek) return;
+    const to = seek;
     untrack(async () => {
+      onSought(); // taken once: the next Ctrl+F opens the bar as usual
       query = to.words;
       const block = script.blocks.findIndex((b) => b.type === 'row' && b.id === to.row);
       const first = spots.findIndex((s) => s.block === block);

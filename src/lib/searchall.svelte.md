@@ -23,3 +23,5 @@ scripts for the tab.
   `parseVersion` (text from the folder). A script is read again only when script.md's size or date changed; nothing
   is written, nothing kept past the tab. A script that can't be read is skipped and looked at next time.
 - A long text is cut to start a little before its first match ("…"); FoundRows shows two lines at most.
+- A look asked for while one runs reads the newest call's scripts after it (the shelf opened while For me was being
+  read), and `left` counts that look's scripts only. `stop()` starts no more reads.

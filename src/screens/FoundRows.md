@@ -11,3 +11,5 @@ the words; after three, "N more in this script" opens at the fourth.
 
 - Imports only types from lib/searchall.svelte.ts (the column names are here), so the list's start-up stays small.
 - A script's words are text, never HTML (`Marked`).
+- Rows are keyed by their number, never their id: a hand-written script.md can have rows with no id (KP-23), and
+  two empty keys stopped the list (as KP-22 in Write).

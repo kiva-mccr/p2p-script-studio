@@ -69,8 +69,8 @@
   // visit: rows others changed since this person last looked (RV-15), marked; the rows stay editable as ever.
   // came: a file just added to a row from a comment (RV-12), named under its chip.
   // started: each row's words when the script was opened (AP-38), shown under a cell you changed; Put it back.
-  let { script = $bindable(), finding = $bindable(), seek = null, shown = true, room = null, dir, root, folderName, voice, player, canPlay, name, flagged, talk, talking, visit, came = null, started, onChange, onDeleted, onUndo, onStep, onAct, onNotice, onPlayFrom, onFlag, onTalk }: {
-    script: Script; finding: boolean; seek?: Seek | null; shown?: boolean; room?: number | null; dir: FileSystemDirectoryHandle; root: FileSystemDirectoryHandle; folderName: string; voice: VoiceOver; player: Player; canPlay: boolean; name: string;
+  let { script = $bindable(), finding = $bindable(), seek = null, onSought, shown = true, room = null, dir, root, folderName, voice, player, canPlay, name, flagged, talk, talking, visit, came = null, started, onChange, onDeleted, onUndo, onStep, onAct, onNotice, onPlayFrom, onFlag, onTalk }: {
+    script: Script; finding: boolean; seek?: Seek | null; onSought?: () => void; shown?: boolean; room?: number | null; dir: FileSystemDirectoryHandle; root: FileSystemDirectoryHandle; folderName: string; voice: VoiceOver; player: Player; canPlay: boolean; name: string;
     flagged: Map<string, Flag>; onFlag: (row: string, note: string | null) => Promise<boolean>;
     talk: Thread[]; talking: string; onTalk: (id: string | string[]) => void; visit: Marks | null; started: ReadonlyMap<string, Words>;
     came?: { row: string; line: string; from: string } | null;
@@ -612,7 +612,7 @@
 
 {#if finding}
   <div class="find-wrap" bind:offsetHeight={findHeight}>
-    <Find bind:this={finder} {script} {table} {seek} bind:titles onUnfold={unfold} {onChange} {onDeleted} findOnly={lock.on} onClose={() => (finding = false)} />
+    <Find bind:this={finder} {script} {table} {seek} {onSought} bind:titles onUnfold={unfold} {onChange} {onDeleted} findOnly={lock.on} onClose={() => (finding = false)} />
   </div>
 {/if}
 {#if script.intro}<p class="note" data-hide>{script.intro}</p>{/if}

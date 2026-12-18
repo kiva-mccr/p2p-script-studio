@@ -92,6 +92,7 @@
   let found = $state<Map<Entry, Found> | null>(null);
   let said = $state('');
   let looking = $state(false);
+  const table = $derived(view !== 'published' && view !== 'replies');
   const listed = $derived(found ? shown.filter((s) => found!.has(s)) : shown);
 
 
@@ -260,7 +261,7 @@
       {#if repliesAt === 'tab'}<button type="button" aria-pressed={!shelf && view === 'replies'} onclick={() => show('replies')}>Replies{#if waitingReplies.length}<span class="badge">{waitingReplies.length}</span>{/if}</button>{/if}
       <button type="button" aria-pressed={!shelf && view === 'published'} onclick={() => show('published')}>Published{#if out.length}{' '}<span class="count">{out.length}</span>{/if}</button>
     </div>
-    {#if view !== 'published' && view !== 'replies'}
+    {#if table}
       <ListFind root={folder} scripts={shown} bind:query bind:found bind:said bind:looking />
     {/if}
     {#if archivedList.length}
@@ -268,9 +269,9 @@
       <button type="button" class="round archived-shelf" aria-pressed={shelf} aria-label={many} title={many} onclick={() => (shelf = !shelf)}><Icon of={IcArchive} size={16} /></button>
     {/if}
     </div>
-    {#if found && (listed.length || looking)}<p class="searched" role="status">{said}</p>{/if}
+    {#if table && said && (!found || listed.length || looking)}<p class="searched" role="status">{said}</p>{/if}
     {#if shelf}<p class="shelf-head">Archived scripts. Open one and Unarchive it, in ⋯, to change it.</p>{/if}
-    {#if found && !listed.length && !looking}
+    {#if table && found && !listed.length && !looking}
       <div class="empty nothing">
         <h1>No script says “<span data-hide>{query.trim()}</span>”</h1>
         <p>Names, Dialogue, On screen and Images &amp; files were searched. <button type="button" class="link" onclick={() => (query = '')}>Clear the search</button></p>

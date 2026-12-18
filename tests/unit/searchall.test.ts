@@ -80,3 +80,37 @@ describe('search across every script (IM-2)', () => {
     expect(nameMatch('The Water Cycle', '  ')).toBeNull();
   });
 });
+
+describe('reading every script for the search (IM-2)', () => {
+  it('a look asked for while one runs reads the newest scripts; stop ends the reading', async () => {
+    const { vi } = await import('vitest');
+    const read: string[] = [];
+    let release = () => {};
+    const gate = new Promise<void>((r) => (release = r));
+    vi.doMock('../../src/lib/folder', () => ({
+      scriptAt: async (_root: unknown, path: string[]) => {
+        read.push(path[0]);
+        if (path[0] === 'a') await gate;
+        return { dir: {}, file: { size: 1, lastModified: 1, text: async () => `## 1 <!-- id: x${path[0]}111 -->\nDialogue:\nHello ${path[0]}.\n` } };
+      },
+    }));
+    vi.resetModules();
+    const { ScriptWords } = await import('../../src/lib/searchall.svelte');
+    const words = new ScriptWords({} as FileSystemDirectoryHandle);
+    const first = words.look([['a']]);
+    const second = words.look([['b'], ['c']]); // the shelf opened while For me was being read
+    release();
+    await Promise.all([first, second]);
+    expect(Object.keys(words.rows).sort()).toEqual(['a', 'b', 'c']);
+    expect(words.left).toBe(0);
+
+    read.length = 0;
+    words.stop();
+    const late = new ScriptWords({} as FileSystemDirectoryHandle);
+    const going = late.look([['d'], ['e'], ['f'], ['g'], ['h'], ['i']]);
+    late.stop(); // left the list at once: nothing more is started
+    await going;
+    expect(read.length).toBeLessThanOrEqual(4);
+    vi.doUnmock('../../src/lib/folder');
+  });
+});

@@ -14,3 +14,8 @@ words ("2 scripts · 3 rows · looking through 4 of 12…", `said`) and whether 
 - Esc in the box empties it. The words are not kept: a reload starts with an empty box.
 - The scripts are looked at again whenever the list's own look changes them (coming back to the window), cheaply:
   only a script.md with a new size or date is read.
+- Leaving (the list, or for Published or Replies) stops the reading (`ScriptWords.stop`, as the list's own) and
+  empties `found`, `said` and `looking`; List also shows them only in its table views (a search left on Published
+  showed "No script says …" over the grid, review of PR IM-2).
+- The search's code failing to fetch (a tab left open across a deploy) says so in the status line; the next word
+  typed tries again.

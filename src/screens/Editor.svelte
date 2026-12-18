@@ -261,12 +261,14 @@
   });
   // A row found by the script list's search (IM-2): Write opens Find holding the words, on that row's first match. The
   // list searched script.md, so the script opens there (onMount).
-  let seek = $state<Seek | null>(null);
+  let seek = $state<Seek | null>(null); // until Find takes it (onSought): once, not again at the next Ctrl+F
+  let sought: Seek | null = null;
   $effect(() => {
     if (!searched || !script) return;
     const to = searched;
     untrack(() => {
-      if (seek === to) return;
+      if (sought === to) return;
+      sought = to;
       places.stop();
       seek = to;
       finding = true;
@@ -1058,7 +1060,7 @@
        instant and lands where you were, with no rows drawn again. -->
   {#if script && dir && !missing && (writeKept || writeShown)}
     <div class="write" {@attach aside(writeShown)}>
-      <Write {room} bind:script={() => script!, keepScript} bind:finding {seek} shown={writeShown} {dir} root={folder} folderName={path[0]} {voice} {player} canPlay={canPlay} onPlayFrom={play} {name} {flagged} onFlag={flag} onChange={changed} onDeleted={deleted} onUndo={offer} onStep={step} onAct={(a) => file.steps.act(a)} onNotice={(m) => (notice = m)}
+      <Write {room} bind:script={() => script!, keepScript} bind:finding {seek} onSought={() => (seek = null)} shown={writeShown} {dir} root={folder} folderName={path[0]} {voice} {player} canPlay={canPlay} onPlayFrom={play} {name} {flagged} onFlag={flag} onChange={changed} onDeleted={deleted} onUndo={offer} onStep={step} onAct={(a) => file.steps.act(a)} onNotice={(m) => (notice = m)}
         talk={noted.open} {talking} onTalk={showComment} visit={marks} {came} started={file.started.rows} />
     </div>
   {/if}
