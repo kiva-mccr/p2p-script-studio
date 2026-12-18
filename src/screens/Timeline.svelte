@@ -296,7 +296,8 @@
     untrack(() => early(list.flatMap((x) => (u[x.path] ? [{ name: x.path, url: u[x.path], at: x.at }] : []))));
   });
   $effect(() => () => early([]));
-  const barClick = () => (head.swallowed() || shownAs.filling || fold(!hidden));
+  // Kiva 2026-12-18: filling the window (Full, Big preview, Storyboard), the bar and its arrow go back to the drawer.
+  const barClick = () => (head.swallowed() || (shownAs.filling ? shownAs.set('drawer') : fold(!hidden)));
   // SB-25: Space plays and pauses in the timeline too, even on its buttons (the Editor's Space leaves buttons alone,
   // and a block clicked keeps the focus). Not on its menus and fields (View's panel, the block's panel).
   function space(e: KeyboardEvent) {
@@ -341,7 +342,7 @@
   {#if head.now && previewOn && !shownAs.filling && (big || (hidden && (player.started || head.scrub)))}{@render preview(false)}{/if}
   <div class="top">
     <!-- The whole bar folds and unfolds the drawer; folded, a thin strip of the blocks (and the playhead) shows. -->
-    <button class="foldbar" aria-expanded={!hidden} onclick={barClick} onkeydown={head.barKey}>
+    <button class="foldbar" aria-expanded={!hidden} title={shownAs.filling ? 'Back to the drawer' : undefined} onclick={barClick} onkeydown={head.barKey}>
       <Icon of={IcChevronUp} size={16} class="chev" />
       <span class="title">Timeline</span>
       {#if total}<span class="sum" title={readOnly ? 'Click a block to comment on its row' : 'From the takes, read time where there is none'}>{clock(total)}</span>{/if}
