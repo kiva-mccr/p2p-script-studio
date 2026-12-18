@@ -109,7 +109,7 @@ export function cool(): void {
   void ahead?.then((r) => {
     const lose = r?.gl?.getExtension('WEBGL_lose_context');
     r?.destroy(true);
-    lose?.loseContext();
+    if (!r?.gl?.isContextLost()) lose?.loseContext(); // destroy may have given it back already ("context already lost")
   });
 }
 
@@ -510,7 +510,7 @@ export async function makeStage(host: HTMLElement): Promise<Stage | null> {
       for (const el of [...pics.keys()]) take(el);
       const lose = renderer.gl?.getExtension('WEBGL_lose_context'); // the context is given back now, not at some later clean-up
       renderer.destroy(true);
-      lose?.loseContext();
+      if (!renderer.gl?.isContextLost()) lose?.loseContext(); // destroy may have given it back already ("context already lost")
     },
   };
 }

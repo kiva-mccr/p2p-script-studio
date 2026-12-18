@@ -178,3 +178,11 @@ test('the replies ask once where they show; Own tab moves them to a Replies tab,
   await expect(page.locator('a.row')).toHaveCount(1);
   await expect(page.getByRole('region', { name: 'Replies to you' })).toHaveCount(0);
 });
+
+test('after New script, typing goes straight into the name box (site crawl, 2026-12-18)', async ({ page }) => {
+  await page.goto('./');
+  await page.getByRole('button', { name: 'Open the example' }).click();
+  await page.getByRole('button', { name: 'New script' }).first().click();
+  await page.keyboard.type('Why the sky is blue');
+  await expect(page.getByLabel('Name of the new script')).toHaveValue('Why the sky is blue');
+});

@@ -708,9 +708,9 @@
   .open { border: 0; background: none; font-size: var(--text-m); text-align: left; }
   .open:hover, .chip > a:hover { color: var(--accent); }
   .kind, .site { color: var(--muted); }
-  /* In a narrow column the site gives way before the name (the whole address is on hover). */
-  .chip > a.named { flex-shrink: 0.01; }
-  .site { flex: 0 100 auto; min-width: 0; padding-right: 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  /* In a narrow column the site gives way before the name (the whole address is on hover). The name's shrink stays 1:
+     under 1, flexbox hands out only that share of the overflow, and the chip's buttons spilled out of it (site crawl). */
+  .site { flex: 0 10000 auto; min-width: 0; margin-right: 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .rename { display: inline-flex; padding: 4px 3px 4px 6px; }
   .name-line { display: flex; gap: 6px; }
   .name-line input { flex: 1; min-width: 0; }

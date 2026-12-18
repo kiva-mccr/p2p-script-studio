@@ -28,7 +28,9 @@ button { font: inherit; cursor: pointer; }
   min-height: 44px; padding: 0 16px; border: 1px solid var(--line-strong); border-radius: var(--radius-l); background: var(--white); color: var(--ink);
   font-size: var(--text-l); font-weight: 500;
 }
-.outline:hover { border-color: var(--accent); }
+.outline:hover:not(:disabled) { border-color: var(--accent); }
+/* Looks unavailable when it is: the crawl (2026-12-18) found History's Back to my newest save looking clickable. */
+.outline:disabled { opacity: 0.4; cursor: default; }
 /* The round icon button at the right of a top bar: ⋯ and ? (Header, HelpMenu) and the list's Settings gear. */
 .round {
   display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; padding: 0;

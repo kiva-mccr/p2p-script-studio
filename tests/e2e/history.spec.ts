@@ -854,3 +854,30 @@ test('a version’s notes show their formatting, and anything else stays text (K
   await expect(entry).toContainText('Look at row 3 <b>please</b>'); // the marks drawn, a tag typed shown as typed
   await expect(entry).not.toContainText('**');
 });
+
+test('a button that can\'t be pressed looks it: Back to my newest save at the newest save (site crawl, 2026-12-18)', async ({ page }) => {
+  await page.goto('./');
+  await page.getByRole('button', { name: 'Open the example' }).click();
+  await page.getByText('How Photosynthesis Works').first().click();
+  await page.getByRole('button', { name: 'History', exact: true }).click();
+  const back = page.getByRole('button', { name: 'Back to my newest save' });
+  await expect(back).toBeDisabled();
+  await expect(back).toHaveCSS('opacity', '0.4');
+  await expect(back).toHaveCSS('cursor', 'default');
+  await expect(page.getByRole('button', { name: 'Split Off' })).toHaveCSS('opacity', '1');
+});
+
+test('leaving Write gives the preview\'s drawing context back once, with no WebGL warning (site crawl, 2026-12-18)', async ({ page }) => {
+  const warned: string[] = [];
+  page.on('console', (m) => /context already lost/i.test(m.text()) && warned.push(m.text()));
+  await page.goto('./');
+  await page.getByRole('button', { name: 'Open the example' }).click();
+  await page.getByText('How Photosynthesis Works').first().click();
+  await expect(page.getByRole('button', { name: 'Play leaf-push-in.mp4 here' })).toBeVisible();
+  await page.getByRole('button', { name: 'History', exact: true }).click();
+  await expect(page.getByRole('button', { name: 'Split Off' })).toBeVisible();
+  await page.getByRole('button', { name: 'Write', exact: true }).click();
+  await page.getByRole('button', { name: 'History', exact: true }).click();
+  await expect(page.getByRole('button', { name: 'Split Off' })).toBeVisible();
+  expect(warned).toEqual([]);
+});

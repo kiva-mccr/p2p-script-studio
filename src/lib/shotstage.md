@@ -81,3 +81,5 @@ preview and gives a `Stage`: `arrange` (the layers now: which is on show, which 
   1280 × 720 frame and its mipmaps 30 times: about 300 ms of work slowed 4×, after the click was on screen. A
   picture whose layer has gone (its shot cut away, its place-holder not yet taken) isn't copied at all.
   clipedit.spec.ts counts the copies with `requestVideoFrameCallback` never answering (14 at most for a load and a seek).
+- Pixi's `destroy(true)` can give the WebGL context back itself: `loseContext()` runs only if it isn't lost yet, or
+  Chrome warns "context already lost" (site crawl 2026-12-18; history.spec.ts).

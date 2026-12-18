@@ -3572,6 +3572,16 @@ mutation testing (Stryker: too slow for every pull request), ESLint for import r
   away, so what was below moved up and the orange outline, placed from the page, sat about 160 px above the part.
   lib/feedbackshot.ts now copies what can't be seen as empty boxes of their own size and keeps each box's scroll
   (`restoreScrollPosition`), so the copy is laid out as the page is (`feedback.spec`).
+- [x] **KP-72..76** Done 2026-12-18 (a site crawl in test Chromium at 1024, 1280 and 1920 wide, Kiva's ask "run a
+  web crawler that just looks for unexpected behavior"; seen only there). KP-72: the top bar's menus (Export / Share,
+  ⋯) sat under the Undo toast and helper cards, being inside the bar's layer; an open menu now lifts the bar
+  (layers.spec). KP-73: at 1024 wide a named link's chip spilled its buttons past the column and the page scrolled
+  sideways, and the squeezed site left a lone "·" (a flex shrink under 1 hands out only that share of the overflow;
+  editor.spec). KP-74: a disabled outline button (History's Back to my newest save, Change name, Clear…) looked
+  pressable; it is faded with a plain cursor now (history.spec). KP-75: leaving Write warned "WebGL: context already
+  lost" (Pixi's destroy gives it back itself; history.spec). KP-76: after New script, a lesson's Save as a lesson, or
+  Credits' + Add a person, typing went nowhere: Svelte's `autofocus` doesn't move the focus off the button that
+  opened the box (lib/focusnow.ts; list, lessons, credits specs).
 - [x] **KP-68** Done 2026-12-17 (code audit of PRs 861 to 878): with the History ring on an older save the lock was read
   from that save, so Restore could overwrite a published or archived script and drop its status (Editor.svelte now
   reads the line's own status; Delete checks it too); replies on archived scripts still showed and counted; For me's

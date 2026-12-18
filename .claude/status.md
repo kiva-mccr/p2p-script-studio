@@ -5,6 +5,10 @@ step is ticked in ROADMAP.md (search by its ID), not listed here. Rewritten shor
 history is in git (`git log -- .claude/status.md`).
 
 ## Now
+- Site crawl 2026-12-18 (Kiva's overnight ask): every button of the example clicked at 1024, 1280 and 1920 wide and
+  the first visit walked. KP-72 to KP-76 fixed (menus under the Undo toast, link chips past the page at 1024, disabled
+  outline buttons looking live, a WebGL warning, typing lost after New script and two windows). KP-77 to KP-84
+  (intuition and small looks) wait in Known problems for Kiva to rank.
 - Overnight clean-up 2026-12-18 (Kiva: condense the code, general clean-up): five review bugs fixed in PR 893 (row
   links cut short, spent or in a branch; wiki [[Page]] links in sources and older versions; plugin full screen Esc and
   a failed Save). Condensing with nothing visible changed: ROADMAP "Simpler code", second pass.

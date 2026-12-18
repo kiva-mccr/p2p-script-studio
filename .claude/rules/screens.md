@@ -88,3 +88,5 @@ look at the files can hold it (`tests/unit/rules.test.ts`).
   icons and marks 3:1, so nothing lighter than `--faint` colours a part on a light ground. A screen that draws light
   colours on a dark ground of its own goes in the test's `ON_DARK` list; a new text or mark token goes in its
   `WORDS` or `MARKS`.
+- A box that should take the cursor when it appears uses `{@attach focusNow}` (lib/focusnow.ts), not `autofocus`:
+  Svelte only honours `autofocus` when nothing has the focus, and the button that opened the box still has it.

@@ -20,6 +20,7 @@ test('the bookmark saves a comment as a lesson page in the wiki, and then opens 
   await card.getByRole('button', { name: 'Save as a lesson' }).click();
   const box = page.getByRole('dialog', { name: 'Save as a lesson' });
   await expect(box).toContainText('Row 4 as it is now');
+  await expect(box.getByLabel('The lesson, in one line')).toBeFocused(); // typing goes straight in (site crawl, 2026-12-18)
   await expect(box).toContainText("Ben's comment");
   await expect(box).toContainText('How it ended: still open');
   // The lesson is needed before Save.
