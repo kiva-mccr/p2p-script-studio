@@ -597,8 +597,7 @@ Found by a code audit (2026-12-12, PRs 666 to 697 read against their notes; noth
 
 Found by a code audit (2026-12-17, PRs 792 to 859 read against their notes; nothing here was run in a browser; none
 loses or corrupts a script. A seventh, screens fetched when opened leaving the app stuck if the fetch failed, was
-fixed in the audit's PR):
-
+fixed in the audit's PR): all done, in docs/roadmap-done.md.
 
 Found by a code audit (2026-12-17 evening, PRs 861 to 878 read against their notes; nothing here was run in a browser.
 KP-68's four slips were fixed in the audit's PR):
