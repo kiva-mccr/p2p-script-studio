@@ -28,6 +28,7 @@ test('credits pick from the folder, someone new joins it, and contact details ar
 
   // Someone new: added to the folder and here, and their contact details open.
   await box.getByRole('button', { name: '+ Add a person' }).click();
+  await expect(box.getByPlaceholder('name or role')).toBeFocused(); // typing goes straight in (site crawl, 2026-12-18)
   await expect(box.getByRole('list', { name: 'People in the folder' }).getByRole('button')).toHaveText([/Jo\s*Editor\s*On 0 scripts/]);
   await box.getByLabel('Someone new').fill('Priya');
   await box.getByRole('button', { name: 'Add to the folder and here' }).click();

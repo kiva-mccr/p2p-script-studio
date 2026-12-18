@@ -781,3 +781,19 @@ test('Tab goes from box to box, Ctrl+Enter adds a row below, Alt+Up and Alt+Down
   expect(text.indexOf('Every leaf you have ever seen')).toBeLessThan(text.indexOf('A new line. More.'));
   expect(text.indexOf('A new line. More.')).toBeLessThan(text.indexOf("It needs three simple ingredients"));
 });
+
+test('a named link\'s chip keeps its buttons inside a narrow column, the site giving way first (site crawl, 2026-12-18)', async ({ page }) => {
+  await page.setViewportSize({ width: 1024, height: 800 });
+  await page.goto('./');
+  await page.getByRole('button', { name: 'Open the example' }).click();
+  await page.getByText('How Photosynthesis Works').first().click();
+  const remove = page.getByRole('button', { name: 'Remove Chloroplast zoom animation' });
+  const chip = page.locator('.chip', { has: remove });
+  const c = (await chip.boundingBox())!;
+  const r = (await remove.boundingBox())!;
+  expect(r.x + r.width).toBeLessThanOrEqual(c.x + c.width + 1);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(1024);
+  // The site is gone whole, not left as a lone "·".
+  expect((await chip.locator('.site').boundingBox())!.width).toBeLessThan(1);
+  // With room, the site shows beside the name (as 'a link gets a name' checks at 1280).
+});

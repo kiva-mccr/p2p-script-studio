@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { focusNow } from '../lib/focusnow';
   import Icon from './Icon.svelte';
   import IcX from '@lucide/svelte/icons/x';
   import Notice from './Notice.svelte';
@@ -191,8 +192,7 @@
       {#if adding}
         <div class="picker">
           <div class="find">
-            <!-- svelte-ignore a11y_autofocus -->
-            <label>Find <input bind:value={query} placeholder="name or role" autofocus /></label>
+            <label>Find <input bind:value={query} placeholder="name or role" {@attach focusNow} /></label>
             <button class="outline small" onclick={() => ((adding = false), (query = ''), (newName = ''))}>Cancel</button>
           </div>
           <ul {@attach glide} aria-label="People in the folder">

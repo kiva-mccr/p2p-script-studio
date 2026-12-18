@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { focusNow } from '../lib/focusnow';
   import Notice from './Notice.svelte';
   import { opens } from '../lib/opening.svelte';
   import type { LessonKit } from '../lib/lessons.svelte';
@@ -28,8 +29,7 @@
   {#snippet top()}<h2 id="lesson-title">Save as a lesson</h2>{/snippet}
   <form class="body" onsubmit={save}>
     <label for="lesson-line">The lesson, in one line</label>
-    <!-- svelte-ignore a11y_autofocus -->
-    <input id="lesson-line" bind:value={lesson} maxlength="200" autocomplete="off" autofocus oninput={() => (failed = false)} />
+    <input id="lesson-line" bind:value={lesson} maxlength="200" autocomplete="off" {@attach focusNow} oninput={() => (failed = false)} />
     <div class="carries">
       Saved with it, as a page in the wiki's Lessons:
       <ul>{#each kit.carries as [before, who, after], i (i)}<li>{before}{#if who}<span data-hide>{who}</span>{/if}{after}</li>{/each}</ul>

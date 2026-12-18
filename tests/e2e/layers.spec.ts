@@ -87,3 +87,24 @@ test('the big preview keeps clear of an open side panel, narrow or wide, and of 
   const tabs = (await page.getByRole('button', { name: /^Open comments/ }).boundingBox())!;
   await expect.poll(right).toBeLessThanOrEqual(tabs.x - 12);
 });
+
+test('a menu of the top bar is over a toast it opens across (seen by the site crawl, 2026-12-18)', async ({ page }) => {
+  await page.goto('./');
+  await page.getByRole('button', { name: 'Open the example' }).click();
+  await page.getByText('How Photosynthesis Works').first().click();
+  await page.getByRole('button', { name: 'Turn helpers off' }).click();
+  const toast = page.locator('.undo').filter({ hasText: 'Helpers are off' });
+  await expect(toast).toBeVisible();
+  for (const [name, menu] of [['Export / Share', '.share-menu'], ['More', 'header .menu']] as const) {
+    await page.getByRole('button', { name, exact: true }).click();
+    const m = (await page.locator(menu).boundingBox())!;
+    const t = (await toast.boundingBox())!;
+    const box = { x: Math.max(m.x, t.x), y: Math.max(m.y, t.y), width: Math.min(m.x + m.width, t.x + t.width) - Math.max(m.x, t.x), height: Math.min(m.y + m.height, t.y + t.height) - Math.max(m.y, t.y) };
+    if (box.width > 0 && box.height > 0) expect(await onTop(page, box, menu), `${name}'s menu over the toast`).toBe(true);
+    await page.keyboard.press('Escape');
+  }
+  // At 1280 x 800 the Export menu reaches the toast, so the check above ran at least once.
+  await page.getByRole('button', { name: 'Export / Share', exact: true }).click();
+  const m = (await page.locator('.share-menu').boundingBox())!;
+  expect(m.y + m.height).toBeGreaterThan((await toast.boundingBox())!.y);
+});

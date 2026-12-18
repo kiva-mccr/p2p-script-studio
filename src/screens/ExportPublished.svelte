@@ -250,7 +250,6 @@
   .what { flex: none; width: 74px; font-size: var(--text-m); color: var(--muted); }
   .how { flex: 1; min-width: 0; font-size: var(--text-m); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .files .kept { padding-top: 6px; border-top: 1px solid var(--line); }
-  .outline:disabled { opacity: 0.5; cursor: default; }
   .star { color: var(--danger); }
   .needed { font-weight: 400; font-size: var(--text-s); color: var(--muted); }
   .done.there { flex-direction: column; align-items: flex-start; }

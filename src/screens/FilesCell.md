@@ -61,7 +61,8 @@ preview's bottom on hover or focus (#209, AP-58).
   a name box under it (a paste moves the focus there); the pencil (a helper, lib/helpers.svelte.md) or a double-click on the link (AR-7) opens the same two boxes in place
   of the chip (a plain click opens the link after the wait for a second click, lib/clicks.md), and
   Enter writes the line with `namedLink` (options kept; an empty name goes back to the bare link). In a narrow column
-  the site gives way before the name.
+  the site gives way before the name (its shrink is huge; the name's stays 1, since a shrink under 1 left the chip's
+  buttons spilling out of a narrow column, past the page's edge at 1024 px wide: site crawl, 2026-12-18).
   Cover's `data-hide` wraps the site alone, never the "· " in front (the app's own word: the cover test fails on it).
 - AS-13: a placeholder (plain words) is edited like a link's name: the pencil (`Edit <words>`), a double-click or F2
   on the words (they have `tabindex` for F2), or Edit on the right-click menu open one box ("Placeholder") in place of

@@ -365,6 +365,8 @@
   /* The bar stays at the top of the window (UX-4, board 75); its height is --bar-h, for what sticks under it. */
   .under { flex-basis: 100%; }
   header { position: sticky; top: 0; z-index: var(--z-bar); background: var(--ground); } /* over the timeline drawer (z 4) and its preview */
+  /* An open menu is over the toasts and helper cards (z 10, 11): it can't leave the bar's layer, so the bar rises with it. */
+  header:has(.menu) { z-index: var(--z-pop); }
   /* html's scroll-padding-top counts the bar's own place as hidden, so focusing a button in it (Tab, a click)
      scrolled the page to "show" it. Each thing in the bar counts as drawn one bar lower: always in view. */
   header :global(*) { scroll-margin: calc(-1 * var(--bar-h, 0px)) 0 var(--bar-h, 0px); }
@@ -417,7 +419,6 @@
   .dot.archived { border-radius: 0; background: var(--faint); } /* square, as on the list */
   .sep { display: block; height: 1px; margin: 4px 0; background: var(--line); }
   /* How long (#230): "· 2 days", the "· " drawn here so the text is just the time. It goes first when the bar is narrow. */
-  .outline:disabled { opacity: 0.4; cursor: default; border-color: var(--line-strong); }
   .age { font-weight: 400; }
   .age::before { content: ' · '; white-space: pre; }
   @media (max-width: 1180px) { .age { display: none; } }

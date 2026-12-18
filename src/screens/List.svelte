@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { focusNow } from '../lib/focusnow';
   import Icon from './Icon.svelte';
   import IcArchive from '@lucide/svelte/icons/archive';
   import IcChevronDown from '@lucide/svelte/icons/chevron-down';
@@ -216,8 +217,7 @@
     <form class="new" onsubmit={create}>
       <label for="new-name">{makingTemplate ? 'Name of the new template' : 'Name of the new script'}</label>
       <div class="new-row">
-        <!-- svelte-ignore a11y_autofocus -->
-        <input id="new-name" bind:value={newName} placeholder={makingTemplate ? 'Lesson' : 'Episode 05 - Food Chains'} autofocus maxlength="120" />
+        <input id="new-name" bind:value={newName} placeholder={makingTemplate ? 'Lesson' : 'Episode 05 - Food Chains'} {@attach focusNow} maxlength="120" />
         <button class="primary small" type="submit">Create</button>
         <button class="link" type="button" onclick={() => { adding = false; addError = ''; }}>Cancel</button>
       </div>

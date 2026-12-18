@@ -595,6 +595,29 @@ Found by a code audit (2026-12-12, PRs 666 to 697 read against their notes; noth
   main and on the branch; never seen in CI yet. Not looked into.
 
 
+Found by a site crawl (2026-12-18: every button on Write, Review, History and Assets clicked in the example at 1024,
+1280 and 1920 wide, the first visit and tour walked; test Chromium only). KP-72 to KP-76 were fixed in its PR
+(docs/roadmap-done.md). Screenshots: the project files' site-crawl-1218/. Not built, for Kiva to rank:
+
+- [ ] **KP-77** (intuition) The first visit asks the same thing three times: the welcome card (Take the tour, Meet
+  the helpers, Turn helpers off) on the folder page, again on the example's list, and the same three links in the
+  example's bar; opening the example then starts the Write tour whatever the card was left at. One ask, once.
+- [ ] **KP-78** (intuition) The top bar's line under the title, "In review · 5 weeks · Saved · 0:23/0:28", says how
+  long it has been in review and how much is recorded only on hover; on Review the "In review" part goes. Words like
+  "in review 5 weeks" and "0:23 of 0:28 recorded", or fewer parts.
+- [ ] **KP-79** (intuition) Planning's list buttons (• 1. ☐ over the box) look like a line of the plan, not buttons:
+  no edge, no hover until the pointer is on them.
+- [ ] **KP-80** (intuition) Tour step 7 of 11 (the storyboard timeline) is about 95 words, three times the others; it
+  could keep the first two sentences and leave the rest to the timeline's own helper.
+- [ ] **KP-81** (low) The example's list says "Sam · just now" (it was made in this browser a moment ago) while its
+  History says the last save was Nov 11; the made-up dates could carry through to the list.
+- [ ] **KP-82** (low, a11y) Export / Share and ⋯ open plain boxes of buttons, while ? opens a `role="menu"`: a screen
+  reader hears no menu for the first two (not checked with a real screen reader).
+- [ ] **KP-83** (low, not checked) Other boxes still use `autofocus` (a collage layout's name, editing a comment,
+  a subtitle line): where the button that opens them stays on the page, the cursor won't go in (KP-76's cause).
+- [ ] **KP-84** (low) At 1024 wide the example's bar wraps "Open your scripts folder" to a second line, and a PDF's
+  "Page 1 of 1" wraps beside its page.
+
 Found by a code audit (2026-12-17, PRs 792 to 859 read against their notes; nothing here was run in a browser; none
 loses or corrupts a script. A seventh, screens fetched when opened leaving the app stuck if the fetch failed, was
 fixed in the audit's PR): all done, in docs/roadmap-done.md.

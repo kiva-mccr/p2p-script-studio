@@ -120,3 +120,5 @@ Copy for Teams, EX-10) above Export (Print…, Fountain, Final Draft, Voice-over
 - ⋯ › Plugins (PL-1a, `onPlugins`) opens the Plugins window, which the Editor mounts; in every tab, published or not.
 - ⋯ ends with Archive script, or Unarchive on an archived script (AP-80, `archive`), under a line; none while an older
   save is looked at. The pill reads "Archived" with a square grey dot and the date (`statusAge`).
+- An open menu lifts the whole bar to `--z-pop` (`header:has(.menu)`): the menus are inside the bar's layer, so
+  at `--z-bar` the Undo toast and helper cards covered them (site crawl 2026-12-18; layers.spec.ts).

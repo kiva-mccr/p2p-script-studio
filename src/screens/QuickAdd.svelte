@@ -4,6 +4,7 @@
   // every row that has the note, in its place, named after the note; on a missing file, Find it… (Choose a file…,
   // Reuse a file…) copies a file in under the missing name. One Undo and Ctrl+Z step. Files dropped on the item
   // come through `add`, as Choose a file… does (Assets.svelte takes the drop).
+  import { focusNow } from '../lib/focusnow';
   import FileUp from '@lucide/svelte/icons/upload';
   import FolderOpen from '@lucide/svelte/icons/folder-open';
   import Link from '@lucide/svelte/icons/link';
@@ -120,7 +121,6 @@
     if (e.key === 'Enter') (e.preventDefault(), linked());
     else if (e.key === 'Escape') (e.preventDefault(), e.stopPropagation(), (linking = false));
   }
-  const focusIt = (box: HTMLInputElement) => box.focus();
 
   const ways = $derived([
     { name: 'Choose a file…', icon: FileUp, run: choose },
@@ -132,7 +132,7 @@
 {#if copying !== null}
   <span class="copying">Copying… {copying}%</span>
 {:else if linking}
-  <input class="link" aria-label="Link for {what}" placeholder="Paste a link, then Enter" bind:value={typed} {@attach focusIt} onkeydown={linkKey} onblur={linked} data-hide />
+  <input class="link" aria-label="Link for {what}" placeholder="Paste a link, then Enter" bind:value={typed} {@attach focusNow} onkeydown={linkKey} onblur={linked} data-hide />
 {:else if note}
   <AddMenu label="Add" icon={Plus} {what} head="Put a file in {where}" {ways} />
 {:else}
