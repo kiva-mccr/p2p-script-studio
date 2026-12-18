@@ -1,6 +1,6 @@
 # `scripts/bigexample/` (BX-1)
 
-The big example: one long episode, "How the Water Cycle Works" (19 rows), that uses every feature at once with real
+The big example: one long episode, "How the Water Cycle Works" (23 rows), that uses every feature at once with real
 NASA footage, for finding bugs in playback and the export. It is never in the repo or the app: `build.sh` makes
 `big-example.zip`, and the "Big example" workflow publishes it as a release (tag `big-example-<tree hash>`) when
 anything here changes on main. People download it, unzip it and open the **Water Cycle** folder.
@@ -21,6 +21,12 @@ from `docs/example/`, and its History, comments and visits are written by the ap
   rows 4 and 9 (row 9's two overlap, ordered by the front matter's `layers`), and row 14's second photo cropped to the
   eye. `build.test.ts` throws if one of these goes. Their Timeline lines are the words the app itself writes: a
   hand-typed `layout x` without `place shares` is a sequence, not a collage.
+- "Ask an expert" (BX-14, 2026-12-18), rows 15 to 18: Ana asks two made-up experts, Rhea and Owen, each with a
+  credit, a short name (`as`), a voice of their own in `takes.py`'s VOICES (their takes are "by" Jordan, who recorded
+  the interview), a drawn card and name tag from `made.py`. Rows 17 and 18 have two clips on top at once (Kiva:
+  "whenever we show one of something that can have multiple we should have more"); `build.test.ts` throws if a
+  speaker or the second clip on top goes. The name tags' `for` is a little under each row's take: a longer take moves
+  nothing, a much shorter one leaves the tag running into the next row.
 - The photosynthesis episode (BX-12) is the small example's, not a copy: a change in `docs/example/` or
   `lib/example.ts` reaches it only with the next big-example release, which needs a change under scripts/bigexample/
   (the release's tag is that folder's tree hash). Its wiki pages share the folder's wiki: the big Style guide must keep
@@ -30,8 +36,8 @@ from `docs/example/`, and its History, comments and visits are written by the ap
   project's files.
 - Wikimedia Commons answers this container with 429 (its rule wants a contact in the User-Agent), so everything is
   NASA's; any new source needs its licence checked by hand and a line in `media.ts`'s SOURCES.
-- Row 4's and row 17's takes are Outdated on purpose (the join changed row 4; row 17 was read from an older line).
-- `build.test.ts` throws if a row names a file that isn't in the folder, or a wiki page shows one (`![[…]]`) that isn't, or if the script stops reading as 19 rows:
+- Row 4's and row 21's takes are Outdated on purpose (the join changed row 4; row 21 was read from an older line).
+- `build.test.ts` throws if a row names a file that isn't in the folder, or a wiki page shows one (`![[…]]`) that isn't, or if the script stops reading as 23 rows:
   change `episode/script.md` and the History's `swap`s together.
 - Every row shows its own pictures (BX-3): a clip is trimmed (`edit: to …`) to its row's take plus a few hundredths
   (under the 0.05 s a clip may outlast its row without running on). The takes play whole: they carry no measure, so

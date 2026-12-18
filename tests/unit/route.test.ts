@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { commentLink, opensComment, opensReview, parseRoute, routeHash, shareLink } from '../../src/lib/route';
+import { commentLink, opensComment, opensReview, opensRow, parseRoute, routeHash, rowLink, shareLink } from '../../src/lib/route';
 
 describe('parseRoute', () => {
   it('reads an empty hash as the list', () => {
@@ -31,6 +31,25 @@ describe('shared links (RV-10)', () => {
   });
   it('a plain link opens Write', () => {
     expect(opensReview('#/Leaves')).toBe(false);
+  });
+});
+
+describe('a link to one row (IM-3)', () => {
+  it('opens Review at the row by its id; the path is unchanged', () => {
+    const link = rowLink('https://example.com/app/#/Season%201/Episode%2003', 't1q7c');
+    expect(link).toBe('https://example.com/app/#/Season%201/Episode%2003?review&row=t1q7c');
+    const hash = new URL(link).hash;
+    expect(opensReview(hash)).toBe(true);
+    expect(opensRow(hash)).toBe('t1q7c');
+    expect(parseRoute(hash)).toEqual(['Season 1', 'Episode 03']);
+  });
+  it('is made the same from Review, or from another row\'s link', () => {
+    expect(rowLink('https://example.com/#/Leaves?review', 'a1')).toBe('https://example.com/#/Leaves?review&row=a1');
+    expect(rowLink('https://example.com/#/Leaves?review&row=a1', 'b2')).toBe('https://example.com/#/Leaves?review&row=b2');
+  });
+  it('old links name no row', () => {
+    expect(opensRow('#/Leaves?review')).toBe('');
+    expect(opensRow('#/Leaves')).toBe('');
   });
 });
 

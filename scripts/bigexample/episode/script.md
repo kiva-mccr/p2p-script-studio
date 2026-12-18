@@ -186,9 +186,68 @@ Files:
 
 Timeline: cuts at "eye" "Milton"
 
+# Ask an expert
+
+## 15 <!-- id: wcx1a -->
+Dialogue:
+To find out where all that rain ends up, we asked two people who study it for a living.
+
+On screen:
+A week of rain and snow around the world, seen by satellites. Title: Ask an expert.
+
+Files:
+- assets/rain-around-the-world.mp4 (edit: to 0:04.44)
+
+## 16 <!-- id: wcx2b -->
+Speaker: Ana
+
+Dialogue:
+Rhea, Owen: when rain lands, where does it actually go first?
+
+On screen:
+Both experts' cards side by side, each with their name along the bottom.
+
+Files:
+- assets/rhea-card.png
+- assets/owen-card.png
+
+Timeline: collage
+
+## 17 <!-- id: wcx3c -->
+Speaker: Rhea
+
+Dialogue:
+Most of it never reaches a river straight away. It soaks into the soil, and the plants drink a good share of it back up.
+
+On screen:
+The forest from the hill, Rhea's name tag in one corner and mist rising off the trees in the other.
+
+Files:
+- assets/forest-canopy.mp4 (edit: to 0:06.76)
+- assets/rhea-name-tag.png (timeline)
+- assets/misty-forest.webm (edit: to 0:03, muted) (timeline)
+
+Timeline: place on top right small: assets/rhea-name-tag.png for 6.6 s, place on top left small: assets/misty-forest.webm from 3.5 s for 3 s
+
+## 18 <!-- id: wcx4d -->
+Speaker: Owen
+
+Dialogue:
+What's left trickles down slowly. It can come out of a spring years later, or join a river like this one.
+
+On screen:
+The Mississippi winding through its floodplain, from the space station, Owen's name tag in one corner and a raindrop in the other.
+
+Files:
+- assets/mississippi-from-orbit.jpg
+- assets/owen-name-tag.png (timeline)
+- assets/raindrop.mp4 (edit: 0:05 to 0:08, muted) (timeline)
+
+Timeline: place on top right small: assets/owen-name-tag.png for 6.5 s, place on top left small: assets/raindrop.mp4 from 0.5 s for 3 s
+
 # Collection
 
-## 15 <!-- id: wc15q -->
+## 19 <!-- id: wc15q -->
 Dialogue:
 Some of the snow stays for centuries, packed into glaciers that slowly flow towards the sea.
 
@@ -200,7 +259,7 @@ Files:
 - assets/field-notes.docx
 - assets/lesson-slides.pptx
 
-## 16 <!-- id: wc16r -->
+## 20 <!-- id: wc16r -->
 Dialogue:
 The rest runs downhill, through forests and streams, and back into rivers. Listen to the wind.
 
@@ -213,7 +272,7 @@ Files:
 
 Timeline: clip waits
 
-## 17 <!-- id: wc17s -->
+## 21 <!-- id: wc17s -->
 Speaker: Ana
 
 Dialogue:
@@ -230,7 +289,7 @@ Timeline: then placeholder 3 s "Drone shot of a well"
 
 # Wrap-up
 
-## 18 <!-- id: wc18t -->
+## 22 <!-- id: wc18t -->
 Dialogue:
 Evaporation, condensation, precipitation, collection: four steps, all happening right now, all at once.
 
@@ -245,7 +304,7 @@ Files:
 
 Timeline: collage
 
-## 19 <!-- id: wc19u -->
+## 23 <!-- id: wc19u -->
 Dialogue:
 So the next time it rains, remember: that water has been everywhere.
 

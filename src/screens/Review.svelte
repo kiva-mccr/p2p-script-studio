@@ -68,6 +68,8 @@
     onPlayFrom,
     onNotice,
     past,
+    ringed = '',
+    onUnring = () => {},
   }: {
     dir: FileSystemDirectoryHandle; // the script's folder: files on comments (RV-11) are read from it
     root: FileSystemDirectoryHandle; // the picked folder: the wiki's sources (AP-8) and lessons (WL-1)
@@ -95,6 +97,8 @@
     onPlayFrom: (id: string) => void;
     onNotice: (message: string) => void;
     past: () => Promise<Version[]>; // this line's versions, read when a suggestion picks from before (CM-8)
+    ringed?: string; // the row a link to one row opened at (IM-3, Editor brings it): ringed until the next click
+    onUnring?: () => void;
   } = $props();
   opens('tab: Review');
 
@@ -207,6 +211,15 @@
   const marking = $derived(choices.get('review-changes') !== 'off');
   const showEdits = $derived(!!choices.get('review-edits'));
   let onlyChanged = $state(false);
+  // A link to one row (IM-3): shown even among Only changed rows; the ring goes at the next click anywhere, so a tab
+  // that opened behind Teams still shows it when you come to it.
+  $effect(() => {
+    if (!ringed) return;
+    untrack(() => (onlyChanged = false));
+    const off = () => onUnring();
+    addEventListener('pointerdown', off, { once: true, capture: true });
+    return () => removeEventListener('pointerdown', off, { capture: true });
+  });
   // Rows shown again (Only changed rows off) grow in; rows drawn as they come near the screen don't.
   let growing = false;
   $effect.pre(() => {
@@ -372,7 +385,7 @@
           <div class="far-row" data-row={block.id} data-play={block.id} data-visit={by ? block.id : undefined} style:height="{heightOf(block.id)}px" {@attach near}></div>
         {:else}
           <ReviewRow fixed={!!fixed?.has(block.id)} {dir} {block} n={numbers.get(block.id) ?? 0} named={named.has(block) ? tintOf(block.speaker, cast) : null} {grid} {shut} {kit} {was} {by} quoted={filesQuoted(block.id)} stepped={!!by && visit?.on === block.id} {edits} flag={flagged.get(block.id)} {voice} {player} {canPlay}
-            active={activeRow === block.id} growing={() => growing} onPick={(e) => pickLine(e, block.id)} onPlay={() => play(block.id)} {onPlayFrom} onSeen={() => visit?.onSeen(block.id)}
+            active={activeRow === block.id} ringed={ringed === block.id} growing={() => growing} onPick={(e) => pickLine(e, block.id)} onPlay={() => play(block.id)} {onPlayFrom} onSeen={() => visit?.onSeen(block.id)}
             onComment={() => start({ row: block.id, field: 'dialogue', quote: '' })} onSelect={(field, cell) => selecting(block.id, field, cell)} onQuote={goToQuote} onHover={hover} onShown={shown} />
         {/if}
         {@render removedRows(block.id)}

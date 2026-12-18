@@ -1,6 +1,7 @@
 # The big example's voice-over takes (BX-1): one per row, read by a made-up voice (Kokoro 1.0 int8, Apache 2.0, as for
-# the small example): af_heart is the narrator (Kiva), bf_emma is Ana. Row 17's take was read from an older line, so
-# the app shows it as Outdated.
+# the small example): af_heart is the narrator (Kiva), bf_emma is Ana, af_bella and am_michael are Rhea and Owen,
+# the made-up hydrologist and soil scientist the "Ask an expert" rows interview (Jordan recorded them). Row 21's take was read from an older line, so the app shows it
+# as Outdated.
 #   python3 scripts/bigexample/takes.py <folder> <kokoro.onnx> <voices.bin>     (needs kokoro-onnx and soundfile)
 import sys, os, re, json, subprocess, tempfile
 import soundfile as sf
@@ -10,15 +11,18 @@ folder, model, voices = sys.argv[1:4]
 text = open(os.path.join(os.path.dirname(__file__), 'episode', 'script.md'), encoding='utf-8').read()
 kokoro = Kokoro(model, voices)
 os.makedirs(os.path.join(folder, 'voice'), exist_ok=True)
+# Each speaker's voice, and who recorded their takes. No Speaker line: the narrator.
+VOICES = {None: ('af_heart', 'Kiva'), 'Ana': ('bf_emma', 'Ana'), 'Rhea': ('af_bella', 'Jordan'), 'Owen': ('am_michael', 'Jordan')}
 OLDER = {'wc17s': 'And some soaks into the ground as groundwater.'}
 at = 1796000000000  # 2026-11-29, a fixed time so the takes come out the same each run
 for n, row in enumerate(re.findall(r'^## \d+ <!-- id: (\w+) -->\n(.*?)(?=^## |\Z)', text, re.S | re.M)):
     rid, body = row
     said = re.search(r'Dialogue:\n(.*?)\n\n', body, re.S).group(1).strip()
     said = re.sub(r'\s*\[@[^\]]+\]', '', said)
-    ana = 'Speaker: Ana' in body
+    speaker = (re.search(r'^Speaker: (\w+)', body, re.M) or [None, None])[1]
+    voice, by = VOICES[speaker]
     read = OLDER.get(rid, said)
-    samples, rate = kokoro.create(read.replace('**', ''), voice='bf_emma' if ana else 'af_heart', speed=1.0, lang='en-us')
+    samples, rate = kokoro.create(read.replace('**', ''), voice=voice, speed=1.0, lang='en-us')
     wav = tempfile.mktemp(suffix='.wav')
     sf.write(wav, samples, rate)
     webm = os.path.join(folder, 'voice', f'row-{rid}.webm')
@@ -27,5 +31,5 @@ for n, row in enumerate(re.findall(r'^## \d+ <!-- id: (\w+) -->\n(.*?)(?=^## |\Z
     os.remove(wav)
     seconds = float(subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', webm], capture_output=True, text=True).stdout)
     with open(os.path.join(folder, 'voice', f'row-{rid}.json'), 'w', encoding='utf-8') as f:
-        json.dump({'by': 'Ana' if ana else 'Kiva', 'at': at + n * 60000, 'seconds': round(seconds, 2), 'text': read}, f, ensure_ascii=False)
+        json.dump({'by': by, 'at': at + n * 60000, 'seconds': round(seconds, 2), 'text': read}, f, ensure_ascii=False)
     print(rid, round(seconds, 2))

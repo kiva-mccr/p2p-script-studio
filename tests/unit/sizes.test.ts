@@ -8,7 +8,7 @@ import { expect, it } from 'vitest';
 // says why (or splits the file, as RL-3 did the timeline). The start-up download has its ceiling in .size-limit.json.
 const ROOM = 400;
 const CEILINGS: Record<string, number> = {
-  'src/screens/Editor.svelte': 1070, // AP-80: the archived lock and its bar, beside the published one
+  'src/screens/Editor.svelte': 1090, // IM-3: opening a row link (finds the row or says it's gone, then Review); was 1070 for AP-80
   'src/screens/EditClip.svelte': 950,
   'src/screens/Write.svelte': 800,
   'src/screens/History.svelte': 780,

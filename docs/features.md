@@ -73,7 +73,7 @@ Status: a first working version. What it does today:
   to another row, the wheel zooming the timeline), never changing the script, and ↻ Again on the card plays it once more; with
   your computer set to reduce motion, the gesture's end is shown still instead. The strip stays at the top of the window as you scroll.
 - **The big example:** a long episode with real NASA footage that uses every feature at once, for finding bugs in
-  playback and the export, with the small photosynthesis example beside it as a second script: Settings › Big example gets it into the browser (about 150 MB), with its progress, then Open
+  playback and the export, including an interview where Ana asks two experts (several speakers, each with their own voice, name tag and clips on top), with the small photosynthesis example beside it as a second script: Settings › Big example gets it into the browser (about 150 MB), with its progress, then Open
   glows until clicked; Start over (with Undo) and Remove. In the sealed download, download `big-example.zip` from the repo's Releases ("Big example"), unzip it and
   open the **Water Cycle** folder (scripts/bigexample/build.md).
 - **The list:** every script in the folder, its status, and who last edited it and when. The gear beside ? opens Settings, as ⋯ > Settings does in a script. Settings lists every choice the site remembers, including the ones made on other screens (Print, the teleprompter, Review, the side panels, this list, Assets: the same switches, kept in step), and Find a setting at its top finds one by a word. New script starts one; the arrow beside it starts one from a template, or makes a new template (templates sit at the bottom of the list).
@@ -374,7 +374,7 @@ Status: a first working version. What it does today:
   downloads about 100 MB, and no sound leaves the computer). It moves smoothly at your pace and doesn't skip ahead on look-alike
   sentences, and never scrolls faster than the words a minute set for Start, so a misheard word can't race the text away. Its scroll bar moves through the script. Words
   grey out once said.
-- **Links:** Export / Share shows the link and the Teams message as it will look, each with its Copy. Copy link gives a link straight to the script, for anyone with the same folder; it opens on Review. Copy for Teams copies a
+- **Links:** Export / Share shows the link and the Teams message as it will look, each with its Copy. Copy link gives a link straight to the script, for anyone with the same folder; it opens on Review. Copy link to this row, in a row's right-click menu (Write or Review), gives a link to that row: it opens Review with the row ringed until you click, and still finds the row after it moves. Copy for Teams copies a
   short message to paste into a Teams chat: the title as a link (which also opens on Review), status, version, rows, read-aloud time, who edited
   last, open comments and voice-over progress. It is a snapshot of when you copied it, and doesn't update.
 - **Review:** Write · Review · History. Select any text, or double-click a word, and the comment box opens on it at once to
