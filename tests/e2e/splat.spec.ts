@@ -85,3 +85,30 @@ test('the timeline draws a splat from its row\'s view, on its block and in the p
   await expect(timeline.locator('.preview .layer[data-ready] canvas.splat')).toHaveCount(1, { timeout: 30000 });
   await expect.poll(() => sides(page, timeline.locator('.preview .screen')), { timeout: 15000 }).toBe('blue,red');
 });
+
+test('the storyboard draws a splat from its row\'s view, and a .ply that is a 3D model keeps its chip', async ({ page }) => {
+  const model = 'ply\nformat ascii 1.0\nelement vertex 3\nproperty float x\nproperty float y\nproperty float z\nelement face 1\nproperty list uchar int vertex_indices\nend_header\n0 0 0\n1 0 0\n0 1 0\n3 0 1 2\n';
+  await setUp(page, '#/Splat', {
+    'Splat/script.md': SCRIPT.replace('balls.ply', 'balls.ply (edit: view turn 180° tilt 0° away 4 at 0 0 0)\n- assets/model.ply'),
+    'Splat/assets/balls.ply': splat(), 'Splat/assets/model.ply': model,
+  });
+  const cell = page.getByRole('group', { name: 'Images and files, row 1' });
+  await expect(cell.locator('.splat[data-splat="drawn"]')).toBeVisible({ timeout: 30000 });
+  await expect(cell.locator('.chip').filter({ hasText: 'model.ply' })).toContainText('3D splat');
+  await page.getByRole('button', { name: 'Export' }).click();
+  await page.getByRole('button', { name: 'Storyboard…' }).click();
+  const frame = page.getByRole('figure').first().locator('img').first();
+  await expect(frame).toBeVisible({ timeout: 30000 });
+  await expect.poll(() => sides(page, frame), { timeout: 15000 }).toBe('blue,red');
+});
+
+test('a splat on top of a row is drawn in the timeline\'s preview from its view', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('timeline-open', '1'));
+  await setUp(page, '#/Splat', { 'Splat/script.md': SCRIPT.replace('- assets/balls.ply\n', '- assets/balls.ply (edit: view turn 180° tilt 0° away 4 at 0 0 0) (timeline)\n\nTimeline: inset assets/balls.ply from 0 s for 2 s bottom right small\n'),
+    'Splat/assets/balls.ply': splat() });
+  const timeline = page.getByRole('region', { name: 'Timeline' });
+  await timeline.getByRole('button', { name: /^Row 1 · / }).click();
+  const inset = timeline.locator('.preview [data-inset="assets/balls.ply"] .splat[data-splat="drawn"] img');
+  await expect(inset).toBeVisible({ timeout: 30000 });
+  await expect.poll(() => sides(page, inset), { timeout: 15000 }).toBe('blue,red');
+});

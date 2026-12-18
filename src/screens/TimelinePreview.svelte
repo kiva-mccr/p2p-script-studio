@@ -20,7 +20,8 @@
   import { untrack } from 'svelte';
   import { insetBox, type Box as Place } from '../lib/collage';
   import { placeKey, type FreeBox } from '../lib/timeline';
-  import { isVideo } from '../lib/filekinds';
+  import { isSplat, isVideo } from '../lib/filekinds';
+  import SplatStill from './SplatStill.svelte';
   import type { Grab } from '../lib/boxsnap';
   import PreviewBoxes from './PreviewBoxes.svelte';
   import type { Outline } from '../lib/insetstack';
@@ -192,6 +193,8 @@
           data-held={as === 'held' ? '' : undefined} style:left="{b.x * 100}%" style:top="{b.y * 100}%" style:width="{b.w * 100}%" style:height="{b.h * 100}%">
           {#if isVideo(inset.clip.path)}
             <MediaPlayer url={urls[inset.clip.path]} edit={inset.edit} follow={!inset.edit} at={as === 'held' ? undefined : inset.at} start={inset.edit ? inset.at : undefined} playing={on && as === 'on'} rate={playback.rate} muted onReady={() => ready.add(`${k}\n${urls[inset.clip.path]}`)} />
+          {:else if isSplat(inset.clip.path)}
+            <SplatStill fill url={urls[inset.clip.path]} name={inset.clip.path} view={inset.edit?.view ?? null} width={640} height={360} onDrawn={() => ready.add(`${k}\n${urls[inset.clip.path]}`)} />
           {:else}
             <img src={urls[inset.clip.path]} alt="" onload={() => ready.add(`${k}\n${urls[inset.clip.path]}`)} onerror={() => ready.add(`${k}\n${urls[inset.clip.path]}`)} />
           {/if}

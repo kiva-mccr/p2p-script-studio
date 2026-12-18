@@ -53,7 +53,7 @@
 
   function picture(p: Preview | null): string | null {
     if (p?.kind === 'video') return p.still;
-    return p && 'url' in p && p.kind !== 'audio' ? p.url : null;
+    return p && 'url' in p && p.kind !== 'audio' && p.kind !== 'splat' ? p.url : null; // a splat's url is the file: its name instead
   }
 
   function go(to: number) {

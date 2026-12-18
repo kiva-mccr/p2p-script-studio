@@ -29,3 +29,4 @@ it; the ↗ icon opens the file itself in a new tab.
   holds few files. It is drawn at the page's top level (`{@attach toBody}`, lib/tobody.md, LY-1) in `--z-look`, one
   over the windows, so it is not inside its window in the page: tests find it on the page.
 - The name and the file's words are the person's: `data-hide`.
+- A splat (GS-1) shows its first view, 16:9 (`SplatStill`, `fill`): its file is no picture.
