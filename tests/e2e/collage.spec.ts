@@ -96,8 +96,17 @@ test('a collage’s places dragged, picked and sized on the big preview (step 7)
   // Place 1 dragged right by 30% of the frame: set by hand, the others staying put.
   const a = (await one.boundingBox())!;
   await page.mouse.move(a.x + 20, a.y + a.height - 20);
+  // The picture is never made again mid-drag (Kiva 2026-12-18: a new layer each move lagged and flickered): the same
+  // layer stays, its place-holder following the box.
+  const shot = screen.locator('.shots > .layer');
+  await expect(shot).toHaveCount(1);
+  await shot.evaluate((el) => (el.dataset.kept = '1'));
+  const pic = shot.locator(':scope > *').first(), left = (await pic.boundingBox())!.x;
   await page.mouse.down();
   await page.mouse.move(a.x + 20 + s.width * 0.3, a.y + a.height - 20, { steps: 5 });
+  await expect(shot).toHaveCount(1);
+  await expect(shot).toHaveAttribute('data-kept', '1');
+  expect((await pic.boundingBox())!.x).toBeGreaterThan(left + s.width * 0.2);
   await page.mouse.up();
   await saved(page).toContain('place shares at 30% 25% size 50%: assets/icons-ingredients.svg');
   // Place 2's top left corner pulled in: sized from its bottom right, snapping to a quarter of the frame.

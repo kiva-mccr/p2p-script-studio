@@ -18,7 +18,7 @@
   import { heldOver, insetKey, type InsetNow } from '../lib/onscreen';
   import { SvelteSet } from 'svelte/reactivity';
   import { untrack } from 'svelte';
-  import { insetBox, type Box as Place } from '../lib/collage';
+  import { collageBoxes, insetBox, type Box as Place } from '../lib/collage';
   import { placeKey, type FreeBox } from '../lib/timeline';
   import { isSplat, isVideo } from '../lib/filekinds';
   import SplatStill from './SplatStill.svelte';
@@ -106,7 +106,9 @@
   // Step 7: the box being dragged, so the picture in it goes with it (PreviewBoxes.svelte).
   let dragged = $state<{ key: string; box: FreeBox } | null>(null);
   const shown = (key: string, b: Place): Place => (dragged?.key === key ? { x: dragged.box.x / 100, y: dragged.box.y / 100, w: dragged.box.w / 100, h: dragged.box.w / 100 } : b);
-  const placed = $derived(boxes?.map((b, i) => shown(`place:${i}`, b)));
+  // A collage in its first layout has no `boxes` yet: one of its places dragged starts from that layout's boxes, or the
+  // picture stood still until letting go (found 2026-12-18).
+  const placed = $derived((boxes ?? (dragged?.key.startsWith('place:') ? collageBoxes(paths.length, upright) : undefined))?.map((b, i) => shown(`place:${i}`, b)));
 
   // Inset cuts (2026-12-17): one player per clip on top, kept from the moment it is due (`coming`, hidden, paused on
   // its first frame) through its turn on show, so a cut needs no new player. A clip on show whose player has no frame

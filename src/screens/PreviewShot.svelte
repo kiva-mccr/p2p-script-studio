@@ -59,17 +59,21 @@
   }
   $effect(() => {
     const list = layers.map((l) => ({ id: l.id, z: l.z, on: l.ready, ahead: l.ahead, due: l.due }));
+    void boxes; // a place moved (dragged): the stage draws again, as a still photo's box moved with nothing else asking
     if (stage) stage.arrange(list);
   });
   let count = 0;
   // A picture's URL counts only as there or not (PF-22): a video's URL changing to its copy in memory mid-shot doesn't
   // start it again. Each layer keeps the URLs it was made with.
-  const keyOf = (list: string[], cuts: Record<string, ClipEdit | null>, places?: Box[]) =>
-    list.map((p) => `${p}\n${urls[p] ? 1 : 0}\n${JSON.stringify(isSplat(p) && cuts[p] ? { ...cuts[p], slot: undefined } : cuts[p] ?? null)}`).join('\n') + (places ? `\n${JSON.stringify(places)}` : '');
-  const key = $derived(keyOf(paths, edits, boxes));
+  // The collage's places are not in the key: a place dragged on the preview (PreviewBoxes) changes `boxes` on every
+  // move, and a new layer each time loaded every video and decoded every photo again (Kiva 2026-12-18: lag, flicker).
+  // The shot of the moment takes the live `boxes`; a layer made ready ahead keeps its own.
+  const keyOf = (list: string[], cuts: Record<string, ClipEdit | null>) =>
+    list.map((p) => `${p}\n${urls[p] ? 1 : 0}\n${JSON.stringify(isSplat(p) && cuts[p] ? { ...cuts[p], slot: undefined } : cuts[p] ?? null)}`).join('\n');
+  const key = $derived(keyOf(paths, edits));
   // PB-14: only the shot of the moment (its layer's key is `key`) follows the playhead's `at`. The one going out was
   // handed the new shot's time (`at` changes with `key`, before the layers do) and sought for nothing as it went.
-  const nextKey = $derived(next ? keyOf(next.paths, next.edits, next.boxes) : '');
+  const nextKey = $derived(next ? keyOf(next.paths, next.edits) : '');
 
   function make(k: string, list: string[], cuts: Record<string, ClipEdit | null>, places: Box[] | undefined, ahead: boolean, from?: number, each?: number[]): Layer {
     const id = ++count;
@@ -188,7 +192,7 @@
 {#each layers as layer (layer.id)}
   <div class="layer" class:waiting={!layer.ready && !layer.ahead} style:z-index={layer.z} class:placed={layer.paths.length > 1} class:upright class:in={layer.ready} data-ready={layer.ready || undefined}>
     {#each layer.paths as path, i (path)}
-      {@const b = layer.paths.length > 1 ? (layer.boxes ?? collageBoxes(layer.paths.length, upright))[i] : undefined}
+      {@const b = layer.paths.length > 1 ? ((layer.key === key && !layer.ahead ? boxes : layer.boxes) ?? collageBoxes(layer.paths.length, upright))[i] : undefined}
       {@const spot = b ? `left:${b.x * 100}%;top:${b.y * 100}%;width:${b.w * 100}%;height:${b.h * 100}%` : undefined}
       {#if isSplat(path) && layer.urls[path]}
         <!-- GS-1: a splat drawn live from the row's view, copied by the stage as a clip's frames are. -->
