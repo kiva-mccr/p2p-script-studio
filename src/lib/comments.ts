@@ -250,7 +250,7 @@ export function sameKey(n: Pick<Note, 'kind' | 'who' | 'branch' | 'row' | 'field
 
 // A twin is written within this long of the one before it (a retry, a draft sent again): the same words much later
 // are a new comment on the same spot (a second typo), its own card.
-const TWIN_GAP = 10 * 60 * 1000;
+export const TWIN_GAP = 10 * 60 * 1000;
 type Times = { moved: Map<string, string>; done: Map<string, string>; gone: Map<string, string> };
 
 // The same comment written more than once (CM-9, #778) shows as one card: a twin is the same `sameKey`, written

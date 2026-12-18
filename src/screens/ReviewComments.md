@@ -39,6 +39,8 @@ or Suggest a change, files through `AttachBox.svelte`), "Open · n" with the sor
   remembered choice. By Type, an `h3.kind` heading starts each kind in the open list.
 - A suggestion's new words carry `SuggestPast` under them (CM-8): a note when they undo an accepted suggestion, with
   See it (`see`: Resolved opened, the card picked and flashed), and Pick from before, from `past` (the line's versions).
+  It sits in `{#key}` on the draft's id (KP-62): Continue on a folded suggestion draft switches drafts without closing
+  the box, and a kept SuggestPast would offer the first draft's wordings.
 - A comment on words carries `UndoWarn` under its box (#787): a warning when the words are ones an earlier comment's
   or suggestion's change put in, with the line's earlier wordings inside it; a pick (`pickWording`) switches to
   Suggest a change with those words, the comment as typed becoming the Why. While suggesting, the same warning

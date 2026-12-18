@@ -32,7 +32,9 @@ ones (`add`, `flag`). Reading and writing the files is `lib/comments.ts`.
 - Words typed over in the cell still being typed in (CM-2, lib/typingcell.md) aren't resolved by a save: `left`
   resolves them when the cell is left, comparing its text then with its text when typing started. Words typed back
   before leaving resolve nothing.
-- CM-9 (#778): `add` writes no comment or suggestion that is the same (`sameKey`, as first written) as one of an
-  open card (a draft sent twice, a retry); on hold, or with attached files, it writes. A delete or undelete is
+- CM-9 (#778): `add` writes no comment or suggestion that is the same (`sameKey`) as an open card's words now, when
+  the card or one of its twins was written within TWIN_GAP (10 minutes): a draft sent twice, a retry. The same words
+  later, or after the card was edited, are a new comment (KP-60: compared as first written and with no time limit, a
+  new comment cleared the box and was never written). On hold, or with attached files, it writes. A delete or undelete is
   written for the card's `twins` too, theirs first and the card's last, so a failure part way leaves the card as it
   was and a deleted card doesn't bring a twin back.

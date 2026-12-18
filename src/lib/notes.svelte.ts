@@ -1,7 +1,7 @@
 // An open script's comments and flags (CR-6, out of Editor.svelte): the notes read from `.studio/comments/`, their
 // threads and counts, and writing a new one. See notes.svelte.md.
 import { autoResolve, replaced, type Entry as Resolve } from './autoresolve';
-import { addNote, fieldText, flags, isOpen, listNotes, notesIn, sameKey, threads, withNote, type Field, type Note } from './comments';
+import { addNote, fieldText, flags, isOpen, listNotes, notesIn, sameKey, threads, TWIN_GAP, withNote, type Field, type Note, type Thread } from './comments';
 import { plain } from './format';
 import { typing, type Cell } from './typingcell.svelte';
 import { problem } from './problems';
@@ -56,13 +56,16 @@ export class Notes {
       const branch = flag || (this.#at.branch && (entry.kind === 'comment' || entry.kind === 'suggestion')) ? { branch: this.#at.branch } : {};
       const full = { ...entry, ...this.#line(entry), ...branch, who: as || this.#at.name };
       // CM-9 (#778): the same comment again, while the first is still open (a retry after a write that did land, or
-      // a draft sent twice), isn't written again: compared as first written, as threads() groups them. One on hold is
-      // written (it is asked again). Deleting or undeleting a card does the same to its twins, theirs first, so a
-      // failure part way leaves the card as it was.
+      // a draft sent twice), isn't written again. Same as the card's words now (an edited card is not the same), and
+      // only within TWIN_GAP of its newest twin, as threads() groups them: the same words later are a new card (KP-60).
+      // One on hold is written (it is asked again). Deleting or undeleting a card does the same to its twins, theirs
+      // first, so a failure part way leaves the card as it was.
       if (!files.length && (full.kind === 'comment' || full.kind === 'suggestion')) {
         const key = sameKey(full);
-        const open = new Set(this.threads.filter((t) => !t.resolved && !t.held).flatMap((t) => [t.comment.id, ...(t.twins ?? [])]));
-        if (this.list.some((n) => open.has(n.id) && (n.kind === 'comment' || n.kind === 'suggestion') && sameKey(n) === key)) return true;
+        const now = Date.now();
+        const when = new Map(this.list.map((n) => [n.id, Date.parse(n.when)]));
+        const recent = (t: Thread) => [t.comment.id, ...(t.twins ?? [])].some((id) => now - (when.get(id) ?? -Infinity) <= TWIN_GAP);
+        if (this.threads.some((t) => !t.resolved && !t.held && sameKey(t.comment) === key && recent(t))) return true;
       }
       const twins = full.kind === 'delete' || full.kind === 'undelete' ? threads(this.list, true, this.ends).find((t) => t.comment.id === full.about)?.twins ?? [] : [];
       for (const about of [...twins, full.about]) {

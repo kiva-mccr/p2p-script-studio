@@ -321,7 +321,10 @@
         {#if cur!.suggesting}
           <!-- The new words are the script's own, not a comment: a plain box (LM-3). -->
           <textarea {@attach glide} bind:this={area} bind:value={cur!.text} oninput={() => (draftMissing = '')} aria-label="Replace with" rows="3"></textarea>
-          <SuggestPast list={all} cell={cellOf(cur!)} row={cur!.row} field={cur!.field} quote={cur!.quote} bind:text={cur!.text} {past} onSee={see} />
+          <!-- KP-62: a fresh one per draft, so Pick from before never offers another draft's wordings. -->
+          {#key cur!.id}
+            <SuggestPast list={all} cell={cellOf(cur!)} row={cur!.row} field={cur!.field} quote={cur!.quote} bind:text={cur!.text} {past} onSee={see} />
+          {/key}
           <!-- #787: a change made for a comment says so too, unless CM-8's note above already does. -->
           {#if !undoes(all, cellOf(cur!), cur!.row, cur!.field, cur!.quote, cur!.text)}{@render warn(false)}{/if}
         {:else}

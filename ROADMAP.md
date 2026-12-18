@@ -599,16 +599,9 @@ Found by a code audit (2026-12-17, PRs 792 to 859 read against their notes; noth
 loses or corrupts a script. A seventh, screens fetched when opened leaving the app stuck if the fetch failed, was
 fixed in the audit's PR):
 
-- [ ] **KP-60** (medium) A new comment can vanish: CM-9's "same comment again" check (lib/notes.svelte.ts ~63)
-  compares with an open card's words as first written and with no time limit, so writing "Too long" again on the
-  same words, hours later or after the first card was edited, clears the box as if saved but adds no card. Fix:
-  compare within TWIN_GAP (10 minutes, as threads() does) and with the card's words now.
 - [ ] **KP-61** (medium, edge case) Use as → "A clip on top" on a collage row wholly covered by a run-on clip
   (lib/swap.ts ~84-93): nothing goes on top but the picture still leaves the collage's places, so the collage turns
   into a sequence with no message. Fix: take out only what was moved, or refuse with a message.
-- [ ] **KP-62** (medium) "Pick from before" under a suggestion (SuggestPast.svelte ~36) reads History once and keeps
-  it: if the suggestion box switches to another draft without closing, the list offers the first draft's wordings.
-  Fix: `{#key}` on the draft's id in ReviewComments.svelte. How a user reaches the switch is unchecked.
 - [ ] **KP-63** (medium) After a window opened from the right-click menu closes, the focus goes to the first open
   thing on the page (lib/behind.ts ~13, `[aria-expanded="true"]`), often the timeline's bar, so Enter then folds
   the drawer. Fix: only take the menu's own button.
@@ -634,8 +627,6 @@ KP-68's four slips were fixed in the audit's PR):
 Read in the code only, nothing run in a browser. Already rejected ideas (AP-44's Duplicate row, keys to switch screens)
 were left out.
 
-- [ ] **KP-33** (found 2026-12-13 while making History's mock-ups): a note under a version in History's list shows
-  its formatting marks as typed (`**row 3**`) instead of bold; Write and the detail draw them (`toHtml`). Small.
 - [ ] **KP-34** (found 2026-12-13 in UI-6's load run): history.spec's PF-11 test once didn't see "Showing the newest 50
   of 121 versions." within 5 s (1 run in 174, 8 workers on 2 cores; 12 of 12 alone under load passed). Not looked
   into; UI-6 doesn't touch the listing.

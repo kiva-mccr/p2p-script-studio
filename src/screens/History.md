@@ -47,7 +47,9 @@ Otherwise it says why in a dark line beside it and shakes; it is never `disabled
 - AR-2: `versions` is `$state.raw` (a deep proxy of 2,000 slowed every lookup): replace the list, never change a
   version in place. Lookups by id go through `placeOf` and `officialAt`, never `find` or `indexOf` on the list: each
   shown entry asks, and walking 2,000 for each made listing every older version take four minutes.
-- A send for review with a note shows the note under its entry (`message`, RV-8), lines kept.
+- A send for review with a note shows the note under its entry (`message`, RV-8), lines kept. It and the reviewers'
+  `notes` are drawn with `toHtml(showLists(…))` (KP-33), as Write's Comments tab shows them: marks drawn, the rest
+  escaped. Not NoteText: the entry is a button, which can't hold its tick boxes and paragraphs.
 - YT-1: a published video is "p1 · Published", shown as an approval is, with its link under the entry and as a
   link (only through `webLink`) in the detail. "Unpublished" is no version but keeps its own line (`isUnpublish`),
   never folded into the small saves.

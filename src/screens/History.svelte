@@ -23,7 +23,7 @@
   import { webLink } from '../lib/published';
   import { changes, holdEnds, isOfficial, isSend, isUnpublish, listVersions, nextName, officialName, outForReview, OUTSIDE, seriesOf, summary, unchanged, versionNames, type Version } from '../lib/history';
   import { isOpen, threads, type Note, type Thread } from '../lib/comments';
-  import { math, toHtml } from '../lib/format';
+  import { math, showLists, toHtml } from '../lib/format';
   import { wordChanges } from '../lib/wordchanges';
   import { cellKey, placeComments, stateParts } from '../lib/historycomments';
   import { parseVersion, rows, writeScript } from '../lib/script';
@@ -436,9 +436,10 @@
       onclick={() => light([i])}>
       <span class="note">{#if n}<span class="tag version-tag {seriesOf(n)}">{n}</span>{@render note(version)}{:else}{title(i)}{/if}</span>
       <span class="meta">{version.kind === 'official' ? 'Published by ' : ''}{#if !version.who.includes(' and ') && version.who !== OUTSIDE}<PersonDot name={version.who} size="s" />{' '}{/if}<span data-hide>{version.who}</span>{` · `}{at(Date.parse(version.when))}{c ? ` · ${c === 1 ? '1 comment' : `${c} comments`}` : ''}</span>
-      {#if version.message}<span class="message" data-hide>{version.message}</span>{/if}
+      <!-- KP-33: notes drawn with their formatting, as Write's Comments tab draws them (escaped, marks shown). -->
+      {#if version.message}<span class="message" data-hide use:math={version.message}>{@html toHtml(showLists(version.message))}</span>{/if}
       {#if version.link}<span class="message" data-hide>{version.link}</span>{/if}
-      {#each version.notes ?? [] as n (n.id)}<span class="message"><b><span data-hide>{n.by}</span>:</b> <span data-hide>{n.text}</span></span>{/each}
+      {#each version.notes ?? [] as n (n.id)}<span class="message"><b><span data-hide>{n.by}</span>:</b> <span data-hide use:math={n.text}>{@html toHtml(showLists(n.text))}</span></span>{/each}
     </button>
   {/snippet}
   {#snippet bar()}
