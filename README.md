@@ -1,6 +1,6 @@
 # Script Studio: steps, what shipped, and the numbers
 
-Written on every merge to main (newest: PR 880, 2026-12-18). The numbers are in [tally.csv](tally.csv) (the app's size) and [index.csv](index.csv) (the speed session).
+Written on every merge to main (newest: PR 881, 2026-12-18). The numbers are in [tally.csv](tally.csv) (the app's size) and [index.csv](index.csv) (the speed session).
 
 ## Steps
 
@@ -11,10 +11,8 @@ Written on every merge to main (newest: PR 880, 2026-12-18). The numbers are in 
 **Next**
 
 - KP-61: Use as on a fully covered collage row
-- KP-62: Pick from before keeps the first draft's list
 - KP-63: focus
 - KP-64: Full and Big preview can fold
-- KP-33, KP-34, KP-35, KP-39, KP-42, KP-57, KP-58: older, watching
 - KP-1 to KP-7, KP-11, KP-12, KP-31: need real hardware, people or time
 - HI-7: a miniplayer in History
 - IM-2: Find across every script, filter on the list
@@ -31,6 +29,7 @@ A step drops off once a merged PR names its ID.
 
 ## Merged
 
+- 2026-12-18 · [PR 881](https://github.com/kiva-mccr/p2p-script-studio/pull/881): KP-60, KP-62, KP-33: comments that vanished, Pick from before per draft, History notes formatted
 - 2026-12-18 · [PR 880](https://github.com/kiva-mccr/p2p-script-studio/pull/880): KP-69: Print frees pictures made after it closes; KP-70: the stitch loop check takes clips in line order; CodeQL upload-sarif 4.39.6 (Dependabot 868)
 - 2026-12-17 · [PR 879](https://github.com/kiva-mccr/p2p-script-studio/pull/879): Code audit 2026-12-17 evening: the lock holds on an older save, archived replies hidden (KP-68)
 - 2026-12-17 · [PR 878](https://github.com/kiva-mccr/p2p-script-studio/pull/878): An Archived script status: little icon on the list, read-only until Unarchive (AP-80)
@@ -70,7 +69,6 @@ A step drops off once a merged PR names its ID.
 - 2026-12-17 · [PR 836](https://github.com/kiva-mccr/p2p-script-studio/pull/836): Storyboard: one frame per cut, printed from Export / Share (BD-1)
 - 2026-12-17 · [PR 835](https://github.com/kiva-mccr/p2p-script-studio/pull/835): A hand Resolve keeps how the comment's line changed (CM-3)
 - 2026-12-17 · [PR 833](https://github.com/kiva-mccr/p2p-script-studio/pull/833): Clips on top as a box at the end of the row's picture line, ↳ on wrapped lines (AS-31c)
-- 2026-12-17 · [PR 831](https://github.com/kiva-mccr/p2p-script-studio/pull/831): Find's jump keeps its row in place while rows above are drawn (KP-54)
 
 ## The app's size
 
