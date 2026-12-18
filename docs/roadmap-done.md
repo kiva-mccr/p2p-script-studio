@@ -3445,6 +3445,13 @@ mutation testing (Stryker: too slow for every pull request), ESLint for import r
   from "tiny" to "food" for it. See it", with the line's earlier wordings inside the warning box; a click on one turns
   the comment into a suggestion of those words, the comment becoming its Why. Never blocks. Playable mock-up
   https://claude.ai/artifact/5g9Kt9tRGk2oPRi5XhfJ8n. lib/undoes.ts `mayUndo`, screens/UndoWarn.svelte.
+- [x] **RL-1** Done 2026-12-18 (Kiva's ask "if you ctrl-c ctrl-v a set of words from a row into a comment it should
+  show the words … if you click it it works as a link to goto or preview in a popup that row"; picks: words in the
+  sentence, hover previews and a click goes; mock-up https://claude.ai/artifact/P2guGKsxkuo6y2n9DkjwUG): words from
+  one line of a row pasted into a new comment, a reply or an edit go in as `[the words](#row/<id>)`, shown in the
+  sentence dotted-underlined with "· row 3"; resting on them shows the row's three columns with the words marked
+  (Bits UI's LinkPreview), a click takes Write or Review to the row; one Ctrl+Z gives the plain words. Several lines
+  keep CM-7's quote; a deleted row leaves the words grey. lib/replyquote.ts `linkFor`, screens/RowLink.svelte.
 - [x] **RF-1** Write and Review take turns: the tab for the wrong step is locked, a click points at the step's
   button, and a Quick fix way in (issue #782). Mock-up https://claude.ai/artifact/Vns17jX9rXaM8H7kEFYwRG (pick A).
   - [x] **RF-1a** Done 2026-12-16: in review Write is locked, a draft has Review locked (approved and published lock

@@ -1,6 +1,7 @@
 <script lang="ts">
   import PersonDot from './PersonDot.svelte';
   import { commentLink } from '../lib/route';
+  import { linkWords } from '../lib/replyquote';
   import { ago } from '../lib/when';
   import type { Said } from '../lib/forme';
   import type { Replies, Waiting } from '../lib/replies.svelte';
@@ -23,7 +24,7 @@
         <PersonDot name={said.who} />
         <span class="reply-words">
           <span><b data-hide>{said.who}</b> replied on <b data-hide>{script.title}</b> · {placeOf(said)}</span>
-          {#if said.text}<span class="reply-text" data-hide>“{said.text}”</span>{/if}
+          {#if said.text}<span class="reply-text" data-hide>“{linkWords(said.text)}”</span>{/if}
         </span>
         <span class="reply-when">{ago(new Date(said.when).getTime())}</span>
       </a>
