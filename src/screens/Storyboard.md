@@ -17,7 +17,7 @@ Print (EX-1); `onScreen` is the export screen's preview.
   before the first line so the columns line up. A collage cut where some places switch: the others grey, the switched
   one outlined with a New tag, and the switch in words under the picture. The section's name on its first frame.
 - Printing works as Print's (screens/Print.md): mounted only while printing, a direct child of `#app`, class
-  `print-view`; Print's global rule hides the rest of the page. `@page` is an adopted stylesheet (SE-1).
+  `print-view`; Print's global rule hides the rest of the page. `@page` is an adopted stylesheet (SE-1, `lib/pagesheet.ts`).
 - Pictures are made one after another (a long script would decode dozens of videos at once); `onReady` once all are
   in, so the print window shows them. A missing picture shows its name instead.
 - Kiva 2026-12-17: File names and Length are two ticks (were "File and length"; a kept `file` is ignored), names off

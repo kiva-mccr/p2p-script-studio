@@ -10,6 +10,7 @@
   import { onMount, untrack } from 'svelte';
   import { frameLength, frameNames, frameTime, frameWhere, frameWord, type Pic, type StoryFrame } from '../lib/storyboard';
   import { storyStill } from '../lib/storystills';
+  import { pageSheet } from '../lib/pagesheet';
 
   // The storyboard (BD-1, Kiva's picks 2026-12-16): one frame per cut, in reading order (left to right, then the next
   // line; a line that carries on starts with the one picture line's wrap mark, no arrows between frames). Under each
@@ -51,17 +52,8 @@
     };
   });
 
-  const footer = $derived(`${title} · ${version || 'Draft'} · Storyboard`.replace(/[\\"]/g, '\\$&').replace(/</g, '\\3C '));
-  // Landscape, with a footer: a stylesheet made in code, as Print's (the Content Security Policy refuses <style> tags).
-  $effect(() => {
-    if (onScreen) return;
-    const sheet = new CSSStyleSheet();
-    sheet.replaceSync(`@page { size: landscape; margin: 10mm 10mm 14mm;
-      @bottom-left { content: "${footer}"; font: 8pt 'Inter Variable', Inter, system-ui, sans-serif; color: var(--faint); }
-      @bottom-right { content: "Page " counter(page) " of " counter(pages); font: 8pt 'Inter Variable', Inter, system-ui, sans-serif; color: var(--faint); } }`);
-    document.adoptedStyleSheets = [...document.adoptedStyleSheets, sheet];
-    return () => (document.adoptedStyleSheets = document.adoptedStyleSheets.filter((s) => s !== sheet));
-  });
+  // Landscape, with a footer, as Print's (lib/pagesheet.ts).
+  $effect(() => (onScreen ? undefined : pageSheet('landscape', '10mm 10mm 14mm', `${title} · ${version || 'Draft'} · Storyboard`)));
   const pct = (n: number) => `${n * 100}%`;
 </script>
 

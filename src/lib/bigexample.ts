@@ -5,7 +5,7 @@
 import { BIG_FILES, type BigFiles } from './bigfiles';
 import { FILES_SITE } from './filesite';
 import { subpath } from './dirs';
-import { copy, removeWhenFree } from './example';
+import { removeWhenFree, startOverIn, type Restarted } from './example';
 import { writeFile } from './files';
 import { readFile } from './read';
 import { keep, recall } from './remember';
@@ -63,19 +63,6 @@ export async function removeBig(): Promise<void> {
 
 /** Puts the big example back as new: the old copy is kept until the next start over, so `undo` can bring it back.
  * Its files come again from the website (usually from the browser's own cache). */
-export async function startOverBig(onProgress: (done: number, total: number) => void = () => {}) {
-  const root = await navigator.storage.getDirectory();
-  await root.removeEntry(BEFORE, { recursive: true }).catch(() => {});
-  await copy(await root.getDirectoryHandle(NAME), await root.getDirectoryHandle(BEFORE, { create: true }));
-  await removeWhenFree(root, NAME);
-  const folder = await getBig(onProgress);
-  return {
-    folder,
-    async undo() {
-      await removeWhenFree(root, NAME);
-      const back = await root.getDirectoryHandle(NAME, { create: true });
-      await copy(await root.getDirectoryHandle(BEFORE), back);
-      return back;
-    },
-  };
+export async function startOverBig(onProgress: (done: number, total: number) => void = () => {}): Promise<Restarted> {
+  return startOverIn(await navigator.storage.getDirectory(), NAME, BEFORE, () => getBig(onProgress));
 }

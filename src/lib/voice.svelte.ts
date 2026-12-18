@@ -291,9 +291,7 @@ export class VoiceOver {
         if (!found || !now || now.at !== take.at) continue;
         if (now.ride && now.wave) continue;
         const next = { ...now, ...(now.ride ? {} : found.measured), wave: found.wave };
-        await writeFile(await subdir(dir, FOLDER), `row-${id}.json`, JSON.stringify(next));
-        await announce(dir, 'take');
-        this.takes = { ...this.takes, [id]: next };
+        await this.#rewrite(dir, id, next);
       }
     } catch {
       // The folder can't be written (read-only, or access lost): left for the next visit.
@@ -496,9 +494,7 @@ export class VoiceOver {
     const take = this.takes[id];
     if (!take) return;
     const next = { ...take, text };
-    await writeFile(await subdir(dir, FOLDER), `row-${id}.json`, JSON.stringify(next));
-    await announce(dir, 'take');
-    this.takes = { ...this.takes, [id]: next };
+    await this.#rewrite(dir, id, next);
   }
 
   // Cuts timed from the take (SB-8): the speech model hears these rows' takes, one at a time, and each take's words
@@ -531,9 +527,7 @@ export class VoiceOver {
       const now = this.takes[id];
       if (now && now.at === take.at) {
         const next = { ...now, words };
-        await writeFile(await subdir(dir, FOLDER), `row-${id}.json`, JSON.stringify(next));
-        await announce(dir, 'take');
-        this.takes = { ...this.takes, [id]: next };
+        await this.#rewrite(dir, id, next);
       }
     } catch {
       this.failed = true;
@@ -560,6 +554,13 @@ export class VoiceOver {
     } catch {
       return null;
     }
+  }
+
+  // A take's JSON written again (its new numbers, words or text): in the folder, then here.
+  async #rewrite(dir: FileSystemDirectoryHandle, id: string, next: Take) {
+    await writeFile(await subdir(dir, FOLDER), `row-${id}.json`, JSON.stringify(next));
+    await announce(dir, 'take');
+    this.takes = { ...this.takes, [id]: next };
   }
 
   // Writes a held take back as it was (Undo).

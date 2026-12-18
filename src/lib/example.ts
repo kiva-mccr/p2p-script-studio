@@ -69,18 +69,24 @@ export async function openExample(): Promise<FileSystemDirectoryHandle> {
 }
 
 // Puts the example back as new. The old copy is kept until the next start over, so `undo` can bring it back.
-export async function startOver(): Promise<{ folder: FileSystemDirectoryHandle; undo: () => Promise<FileSystemDirectoryHandle> }> {
-  const root = await home();
-  await root.removeEntry(BEFORE, { recursive: true }).catch(() => {});
-  await copy(await root.getDirectoryHandle(NAME), await root.getDirectoryHandle(BEFORE, { create: true }));
-  await removeWhenFree(root, NAME);
-  const folder = await fill(await root.getDirectoryHandle(NAME, { create: true }));
+export async function startOver(): Promise<Restarted> {
+  return startOverIn(await home(), NAME, BEFORE, async (root) => fill(await root.getDirectoryHandle(NAME, { create: true })));
+}
+
+export type Restarted = { folder: FileSystemDirectoryHandle; undo: () => Promise<FileSystemDirectoryHandle> };
+
+// Start over, for either example: `name` is copied to `before` (the copy Undo brings back), then made again by `make`.
+export async function startOverIn(root: FileSystemDirectoryHandle, name: string, before: string, make: (root: FileSystemDirectoryHandle) => Promise<FileSystemDirectoryHandle>): Promise<Restarted> {
+  await root.removeEntry(before, { recursive: true }).catch(() => {});
+  await copy(await root.getDirectoryHandle(name), await root.getDirectoryHandle(before, { create: true }));
+  await removeWhenFree(root, name);
+  const folder = await make(root);
   return {
     folder,
     async undo() {
-      await removeWhenFree(root, NAME);
-      const back = await root.getDirectoryHandle(NAME, { create: true });
-      await copy(await root.getDirectoryHandle(BEFORE), back);
+      await removeWhenFree(root, name);
+      const back = await root.getDirectoryHandle(name, { create: true });
+      await copy(await root.getDirectoryHandle(before), back);
       return back;
     },
   };
@@ -224,7 +230,7 @@ export async function removeWhenFree(root: FileSystemDirectoryHandle, name: stri
 }
 
 
-export async function copy(from: FileSystemDirectoryHandle, to: FileSystemDirectoryHandle) {
+async function copy(from: FileSystemDirectoryHandle, to: FileSystemDirectoryHandle) {
   for (const handle of await listing(from)) {
     const { name } = handle;
     if (handle.kind === 'directory') await copy(handle as FileSystemDirectoryHandle, await to.getDirectoryHandle(name, { create: true }));
