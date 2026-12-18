@@ -3540,6 +3540,12 @@ mutation testing (Stryker: too slow for every pull request), ESLint for import r
   slowed 3×: 2 doubles in 37 before, 0 in 42 after; tests/unit/openline.test.ts fails without the fix.
 - [x] **IM-3** "Copy link to this row" in a row's menu: the link opens the script at that row (by its id, which
   survives moves), for "look here" in Teams. lib/route.ts knows only the script and `?review` today. Small to medium. Done (Kiva's picks and Go 2026-12-18): in the row's right-click menu in Write and Review; the link (`?review&row=<id>`) opens Review with the row ringed until a click; a deleted row gives a notice.
+- [x] **IM-2** Find across every script, and a filter box on the list: type a word on the list to see which scripts
+  and rows say it, or narrow the list by name. RV-12 left "every script at once" out; the list's per-script cache
+  (lib/scriptlist.svelte.ts) could feed it. Medium. Mock-up first. Done (Kiva's picks and Go 2026-12-18): a box on the list
+  (All, For me, archived) finds words in names and rows (Dialogue, On screen, Images & files; not comments), one typo
+  forgiven (uFuzzy, already in the app); matching rows under each script, a click opens Write at that row with Find
+  holding the words (`?find=…&row=`). script.md is read once per tab, again only when it changed; loaded on first use.
 
 ### Stitches (the user, 2026-12-17: "the whole idea is to make retiming automatic"; mock-ups and picks in the project files, stitch/)
 

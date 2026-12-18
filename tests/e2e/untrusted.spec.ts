@@ -224,3 +224,10 @@ test('A hostile version note shows as text in History\'s list, and a broken one 
   await expect(list.first().getByText(IMG).first()).toBeVisible();
   expect(await planted(page), 'History notes').toEqual([]);
 });
+
+test('A hostile script.md shows as text in the script list\'s search (IM-2)', async ({ page }) => {
+  await setUp(page, '', { 'Sneaky/script.md': SCRIPT });
+  await page.getByRole('searchbox', { name: 'Search every script' }).fill('window pwned');
+  await expect(page.locator('a.hit').first()).toContainText('window.pwned=1');
+  expect(await planted(page), 'Search results on the list').toEqual([]);
+});

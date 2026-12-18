@@ -26,7 +26,7 @@
   import { addAsset, assetFile, newestAsset } from '../lib/folder';
   import { warmThumbs } from '../lib/preview';
   import { share } from '../lib/share';
-  import { shareLink } from '../lib/route';
+  import { shareLink, type Seek } from '../lib/route';
   import { frontValue, parseVersion, rows, withLine, type Script } from '../lib/script';
   import { renameInRows } from '../lib/naming';
   import { carryOnSplit, comeAlong } from '../lib/comealong';
@@ -82,8 +82,9 @@
   // review: opened from a shared link, so it starts on the Review tab (RV-10). tour: in the example only, the guided
   // tour (AP-34), a count that goes up when Take the tour is clicked.
   // comment: a reply picked on the script list (CM-5): Write opens with that comment open in Comments.
-  // row: a link to one row (IM-3): Review, at that row.
-  let { folder, path, name, review = false, comment = '', row = null, tour, onBranch = () => {} }: { folder: FileSystemDirectoryHandle; path: string[]; name: string; review?: boolean; comment?: string; row?: { id: string; branch: string } | null; tour?: number; onBranch?: (keep?: boolean) => void } =
+  // row: a link to one row (IM-3): Review, at that row. searched: a row found by the list's search (IM-2): Write at that
+  // row, with Find holding the words.
+  let { folder, path, name, review = false, comment = '', row = null, searched = null, tour, onBranch = () => {} }: { folder: FileSystemDirectoryHandle; path: string[]; name: string; review?: boolean; comment?: string; row?: { id: string; branch: string } | null; searched?: Seek | null; tour?: number; onBranch?: (keep?: boolean) => void } =
     $props();
   opens('screen: script', () => !!script && !!dir);
 
@@ -258,6 +259,22 @@
       if (el) places.stop(), void reveal(el, 'center', false);
     });
   });
+  // A row found by the script list's search (IM-2): Write opens Find holding the words, on that row's first match. The
+  // list searched script.md, so the script opens there (onMount).
+  let seek = $state<Seek | null>(null); // until Find takes it (onSought): once, not again at the next Ctrl+F
+  let sought: Seek | null = null;
+  $effect(() => {
+    if (!searched || !script) return;
+    const to = searched;
+    untrack(() => {
+      if (sought === to) return;
+      sought = to;
+      places.stop();
+      seek = to;
+      finding = true;
+      if (mode !== 'write') switchMode('write');
+    });
+  });
   // A card in the panel: Write scrolls to its row.
   // Only when the row isn't already in view (UX-6): picking a card for a row on screen left the page moving.
   function showRow(id: string) {
@@ -307,6 +324,7 @@
     try {
       const parts = { takes: voice, notes: noted, files: checkFiles, counts: readCounts, busy: () => playing.sounding || prompting };
       if (row) chooseBranch(folder.name, path, row.branch); // a row link opens in the branch it was copied in
+      else if (searched) chooseBranch(folder.name, path, ''); // the list's search read script.md (IM-2)
       const wanted = chosenBranch(folder.name, path);
       const found = await session.open(path, parts, wanted);
       if (gone) return; // left while it opened (KP-32): its props may be gone too
@@ -1042,7 +1060,7 @@
        instant and lands where you were, with no rows drawn again. -->
   {#if script && dir && !missing && (writeKept || writeShown)}
     <div class="write" {@attach aside(writeShown)}>
-      <Write {room} bind:script={() => script!, keepScript} bind:finding shown={writeShown} {dir} root={folder} folderName={path[0]} {voice} {player} canPlay={canPlay} onPlayFrom={play} {name} {flagged} onFlag={flag} onChange={changed} onDeleted={deleted} onUndo={offer} onStep={step} onAct={(a) => file.steps.act(a)} onNotice={(m) => (notice = m)}
+      <Write {room} bind:script={() => script!, keepScript} bind:finding {seek} onSought={() => (seek = null)} shown={writeShown} {dir} root={folder} folderName={path[0]} {voice} {player} canPlay={canPlay} onPlayFrom={play} {name} {flagged} onFlag={flag} onChange={changed} onDeleted={deleted} onUndo={offer} onStep={step} onAct={(a) => file.steps.act(a)} onNotice={(m) => (notice = m)}
         talk={noted.open} {talking} onTalk={showComment} visit={marks} {came} started={file.started.rows} />
     </div>
   {/if}
