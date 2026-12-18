@@ -46,3 +46,5 @@ crop 15% 9% 72% 82%)` (or `flatten x y x y x y x y`, corners from the top left, 
   one part with no commas. Nothing else in an edit applies to a splat; `badges` shows none for it (its tile says 3D).
 - GS-2: a splat's move is `end`, written `moving to turn …` after `view` and only with it. `inSlot` hands a splat
   with a move its turn's seconds too (`slot`): the preview glides over them.
+- GS-4: `upright x 180°` is its own part, after the views; read into both views (`readEdit`), written from the start's.
+  A bad one (not quarter turns) is left out.

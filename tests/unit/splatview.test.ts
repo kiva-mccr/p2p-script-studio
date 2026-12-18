@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { dragged, eye, firstView, MOVES, readView, viewBetween, viewText, wrap, zoomed } from '../../src/lib/splatview';
+import { dragged, eye, firstView, MOVES, overOnScreen, readView, turnedOver, upOf, viewBetween, viewText, wrap, zoomed, type Vec3 } from '../../src/lib/splatview';
 import { inSlot, readEdit, withEdit } from '../../src/lib/clipedit';
 import { fileKind, isSplat } from '../../src/lib/filekinds';
 
@@ -93,5 +93,44 @@ describe('a camera move (GS-2)', () => {
     expect(MOVES['Turn around it'](start).turn).toBe(-100);
     expect(MOVES['Push in'](start).away).toBe(4.4);
     expect(MOVES['Rise over it'](start).tilt).toBe(40);
+  });
+});
+
+// GS-4: a capture on its side or upside down is turned over a quarter at a time about any of its axes.
+describe('turned over (GS-4)', () => {
+  it('four quarter turns about one axis come back to the file\'s own frame; two make half a turn', () => {
+    let u = turnedOver(undefined, 0);
+    expect(u).toEqual([90, 0, 0]);
+    u = turnedOver(u, 0);
+    expect(u).toEqual([180, 0, 0]);
+    expect(turnedOver(turnedOver(u, 0), 0)).toBeUndefined();
+  });
+  it('turns about different axes are kept in their fewest words', () => {
+    expect(turnedOver(turnedOver(undefined, 2), 2)).toEqual([0, 0, 180]);
+    const u = turnedOver(turnedOver(undefined, 0), 2)!;
+    expect(u.filter(Boolean).length).toBeLessThanOrEqual(2);
+  });
+  it('is written once on the line, after the views, and read back into both', () => {
+    const line = '- a.spz (edit: view turn 10° tilt 5° away 3 at 0 0 0, moving to turn 40° tilt 5° away 3 at 0 0 0, upright x 180° z 90°)';
+    const e = readEdit(line)!;
+    expect(e.view?.upright).toEqual([180, 0, 90]);
+    expect(e.end?.upright).toEqual([180, 0, 90]);
+    expect(withEdit('- a.spz', e)).toBe(line);
+    expect(readEdit('- a.spz (edit: view turn 10° tilt 5° away 3 at 0 0 0, upright x 45°)')!.view?.upright).toBeUndefined();
+    expect(viewText(e.view!)).toBe('turn 10° tilt 5° away 3 at 0 0 0'); // never in a view's own words
+  });
+  it('turns as the screen shows it, however the camera stands', () => {
+    const front = { turn: 0, tilt: 0, away: 3, at: [0, 0, 0] as Vec3 };
+    expect(overOnScreen(front, 'roll')!.filter(Boolean)).toHaveLength(1);
+    expect(overOnScreen(front, 'roll')![2]).not.toBe(0); // looking along z: a roll turns about z
+    expect(overOnScreen(front, 'tip')![0]).not.toBe(0); // its side-to-side line is x
+    expect(overOnScreen({ ...front, turn: 90 }, 'tip')![2]).not.toBe(0); // from the side, that line is z
+    expect(overOnScreen(front, 'spin')![1]).not.toBe(0);
+  });
+  it('upside down, the camera stands below and its up points down', () => {
+    const v = { turn: 0, tilt: 30, away: 2, at: [0, 0, 0] as Vec3, upright: [180, 0, 0] as Vec3 };
+    expect(eye(v)[1]).toBeCloseTo(-1);
+    expect(upOf(v)).toEqual([0, -1, 0]);
+    expect(viewBetween(v, { ...v, turn: 90 }, 0.5).upright).toEqual([180, 0, 0]);
   });
 });

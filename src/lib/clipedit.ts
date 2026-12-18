@@ -3,7 +3,7 @@
 // changed: everything that shows or exports the file follows the edit. Plain TypeScript (e2e specs import it).
 
 import { fileOption, readFileRef, setFileOption } from './fileline';
-import { readView, viewText, type SplatView } from './splatview';
+import { readUpright, readView, uprightText, viewText, type SplatView, type Vec3 } from './splatview';
 
 export type Point = [number, number]; // a place in the picture, as fractions of its width and height
 export type Crop =
@@ -100,6 +100,7 @@ export function editText(e: ClipEdit): string {
   if (e.crop?.kind === 'flat') parts.push(`flatten ${e.crop.corners.flat().map(pct).join(' ')}`);
   if (e.view) parts.push(`view ${viewText(e.view)}`);
   if (e.view && e.end) parts.push(`moving to ${viewText(e.end)}`);
+  if (e.view?.upright) parts.push(`upright ${uprightText(e.view.upright)}`);
   return parts.join(', ');
 }
 
@@ -108,6 +109,7 @@ export function readEdit(line: string): ClipEdit | null {
   const text = fileOption(line, 'edit');
   if (text === null) return null;
   const e: ClipEdit = { ...NO_EDIT };
+  let up: Vec3 | null = null; // GS-4: one frame for the start and end views
   for (const raw of text.split(',')) {
     const part = raw.trim();
     let g: RegExpMatchArray | null;
@@ -124,6 +126,7 @@ export function readEdit(line: string): ClipEdit | null {
     else if (part === 'reversed') e.reversed = true;
     else if ((g = part.match(/^view (.+)$/))) e.view = readView(g[1]) ?? undefined;
     else if ((g = part.match(/^moving to (.+)$/))) e.end = readView(g[1]) ?? undefined;
+    else if ((g = part.match(/^upright (.+)$/))) up = readUpright(g[1]);
     else if (Object.values(TURNS).includes(part)) e.turn = Number(Object.entries(TURNS).find(([, t]) => t === part)![0]) as Turn;
     else if ((g = part.match(/^crop (.+)$/))) {
       const n = g[1].split(/\s+/).map(unpct);
@@ -135,6 +138,10 @@ export function readEdit(line: string): ClipEdit | null {
         e.crop = { kind: 'flat', corners: [p(0), p(1), p(2), p(3)] };
       }
     }
+  }
+  if (up && e.view) {
+    e.view.upright = up;
+    if (e.end) e.end.upright = up;
   }
   return e;
 }
