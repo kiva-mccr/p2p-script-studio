@@ -1,6 +1,6 @@
 # Script Studio: steps, what shipped, and the numbers
 
-Written on every merge to main (newest: PR 893, 2026-12-18). The numbers are in [tally.csv](tally.csv) (the app's size) and [index.csv](index.csv) (the speed session).
+Written on every merge to main (newest: PR 896, 2026-12-18). The numbers are in [tally.csv](tally.csv) (the app's size) and [index.csv](index.csv) (the speed session).
 
 ## Steps
 
@@ -25,6 +25,7 @@ A step drops off once a merged PR names its ID.
 
 ## Merged
 
+- 2026-12-18 · [PR 896](https://github.com/kiva-mccr/p2p-script-studio/pull/896): Condense: printed page, start over, takes, History replies, wiki file lines in one place each
 - 2026-12-18 · [PR 893](https://github.com/kiva-mccr/p2p-script-studio/pull/893): Fix row links (cut short, spent, branch), wiki page links in sources, plugin full screen Esc
 - 2026-12-18 · [PR 895](https://github.com/kiva-mccr/p2p-script-studio/pull/895): FT-1: one shared list of file kinds; .jfif and nameless pictures get previews
 - 2026-12-18 · [PR 894](https://github.com/kiva-mccr/p2p-script-studio/pull/894): Flaky tests: playguard's Play-start ceilings from 120 CI runs, not six
@@ -64,7 +65,6 @@ A step drops off once a merged PR names its ID.
 - 2026-12-17 · [PR 855](https://github.com/kiva-mccr/p2p-script-studio/pull/855): Timeline: the Inset line goes; the picture line's Add can reuse a file (\#845, \#846)
 - 2026-12-17 · [PR 854](https://github.com/kiva-mccr/p2p-script-studio/pull/854): The timeline fills the window: Drawer · Full · Big preview (TL-1)
 - 2026-12-17 · [PR 856](https://github.com/kiva-mccr/p2p-script-studio/pull/856): Big example: the photosynthesis episode as a second script (BX-12)
-- 2026-12-17 · [PR 853](https://github.com/kiva-mccr/p2p-script-studio/pull/853): Feedback's outline is round the part in a scrolled box again (KP-59, \#846, \#849)
 
 ## The app's size
 
