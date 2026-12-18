@@ -223,3 +223,4 @@ date,commit,pr,files,lines,functions,tokens_k,sensors,title
 2026-12-18,faed5c2,911,506,45987,8479,1093,104,"GS-3: the saved video draws a splat's camera move frame by frame, at the video's shape"
 2026-12-18,cefab45,912,506,46031,8484,1094,104,"The small example's History looks like real work (BX-15a)"
 2026-12-18,8de9d8c,914,506,46033,8485,1094,104,"The big example's History looks like real work (BX-15b)"
+2026-12-18,b89a9e2,913,507,46283,8535,1100,104,"AS-21: Find a loop in a video, and Repeat to fill its row"
