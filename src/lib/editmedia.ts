@@ -3,7 +3,7 @@
 
 import { readFile } from './read';
 
-import { isVideo } from './filekinds';
+import { isSplat, isVideo } from './filekinds';
 import { assetFile } from './folder';
 import { collageBoxes, type Box } from './collage';
 import { editedLength, sourceTime, type ClipEdit } from './clipedit';
@@ -66,8 +66,8 @@ async function make(dir: FileSystemDirectoryHandle, source: Source, width: numbe
     case 'png': {
       const file = await assetFile(dir, source.path);
       if (!file) return null;
-      // A turned or cropped picture (AS-6) on black, as the timeline shows it; an .svg on white.
-      if (source.edit) return { data: await draw(width, height, '#000000', async (g) => fit(g, await picture(file, source.path, false, source.edit, frame), 0, 0, width, height)), info: frame };
+      // A turned or cropped picture (AS-6) or a splat's view (GS-1) on black, as the timeline shows it; an .svg on white.
+      if (source.edit || isSplat(source.path)) return { data: await draw(width, height, '#000000', async (g) => fit(g, await picture(file, source.path, false, source.edit, frame), 0, 0, width, height)), info: frame };
       return { data: await draw(width, height, '#ffffff', async (g) => fit(g, await loadImage(file), 0, 0, width, height)), info: frame };
     }
     case 'card':
@@ -109,6 +109,7 @@ const sizeOf = (d: Drawable) => (d instanceof HTMLVideoElement ? { w: d.videoWid
 // A picture to draw: an image, or a video's first (or last) frame, as its edit says (AS-5: the cut, the direction,
 // the crop; a cropped frame comes back as a canvas, at most `most` in size). An image's turn and crop (AS-6) likewise.
 export async function picture(file: File, path: string, lastFrame: boolean, edit?: ClipEdit | null, most = { width: 1920, height: 1920 }): Promise<Drawable> {
+  if (isSplat(path)) return splatPicture(file, path, edit, most);
   if (!isVideo(path)) {
     const img = await loadImage(file);
     return picturePart(img, img.naturalWidth || 300, img.naturalHeight || 150, edit, most) ?? img;
@@ -128,6 +129,18 @@ export async function picture(file: File, path: string, lastFrame: boolean, edit
   const canvas = cropped(v, v.videoWidth, v.videoHeight, edit.crop, most);
   free(v);
   return canvas;
+}
+
+// GS-1: a Gaussian splat drawn from its row's view (its first view without one), 16:9 as large as `most` allows.
+async function splatPicture(file: File, path: string, edit: ClipEdit | null | undefined, most: { width: number; height: number }): Promise<ImageBitmap> {
+  const width = Math.min(most.width, Math.round((most.height * 16) / 9)), height = Math.round((width * 9) / 16);
+  const url = URL.createObjectURL(file);
+  try {
+    const { splatStill } = await import('./splat');
+    return await createImageBitmap(await splatStill(url, path, edit?.view ?? null, width, height));
+  } finally {
+    URL.revokeObjectURL(url);
+  }
 }
 
 // The moment of a video's first (or last) frame as its edit says; the file's own start (or end) when unedited.

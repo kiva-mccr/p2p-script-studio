@@ -1,6 +1,7 @@
 <script lang="ts">
   import { untrack } from 'svelte';
-  import { isVideo } from '../lib/filekinds';
+  import { isSplat, isVideo } from '../lib/filekinds';
+  import SplatShot from './SplatShot.svelte';
   import { playback } from '../lib/speed.svelte';
   import { speedOf, type ClipEdit } from '../lib/clipedit';
   import MediaPlayer from './MediaPlayer.svelte';
@@ -189,7 +190,11 @@
     {#each layer.paths as path, i (path)}
       {@const b = layer.paths.length > 1 ? (layer.boxes ?? collageBoxes(layer.paths.length, upright))[i] : undefined}
       {@const spot = b ? `left:${b.x * 100}%;top:${b.y * 100}%;width:${b.w * 100}%;height:${b.h * 100}%` : undefined}
-      {#if isVideo(path) && layer.urls[path]}
+      {#if isSplat(path) && layer.urls[path]}
+        <!-- GS-1: a splat drawn live from the row's view, copied by the stage as a clip's frames are. -->
+        <span class="cut" style={spot} use:late={[layer.id, path]}><SplatShot url={layer.urls[path]} name={path} view={layer.edits[path]?.view ?? null}
+          onCanvas={(c) => seen(layer.id, path, c)} onReady={() => readyFor(layer.id, path)} /></span>
+      {:else if isVideo(path) && layer.urls[path]}
         <span class="cut" style={spot} use:late={[layer.id, path]}><MediaPlayer url={layer.urls[path]} edit={layer.edits[path] ?? null} follow={!layer.edits[path]} at={layer.ahead ? layer.ats?.[i] ?? layer.at : layer.key === key ? ats?.[i] ?? at : undefined} start={layer.edits[path] ? (layer.ahead ? layer.ats?.[i] : ats?.[i]) : undefined} playing={!layer.ahead && playing} rate={playback.rate} muted warm name={path} onReady={() => readyFor(layer.id, path)} onMedia={(v) => seen(layer.id, path, v)} onFrames={(c) => seen(layer.id, path, c)} /></span>
       {:else if layer.urls[path] && stage !== false && !/\.gif$/i.test(path)}
         <span class="pic" style={spot} use:photo={[layer.id, path, layer.urls[path]]}></span>

@@ -776,6 +776,19 @@ re-times itself when the script changes. Mock-up of step 1: https://claude.ai/ar
 - [ ] **SW-4** A small gap on a stitch ("0.3 s before the word"), the user's side idea 2026-12-17; and "a share of the
   row" as a stitch spot for silent rows (offered, not answered).
 
+### Gaussian splats (the user, 2026-12-18: "rendering a gaussian splat"; picks and Go 2026-12-18 12:30Z: a camera move, Spark)
+
+A 3D capture (.spz, .sog, .ply, .splat, .ksplat) in a row's Images and files, drawn by Spark (MIT, World Labs) on
+three.js, loaded only when a script has one. Mock-up: https://claude.ai/artifact/J1CLN6igcuvS3jYEQEF6tb; plan in the
+project files, gaussian-splat/plan.md.
+
+- [x] **GS-1** One kept view: the Edit window (drag to look around, − / +, Use this view, Reset the view), the view on
+  the Files line (`view turn … tilt … away … at …`), the tile, the timeline's block and its playing preview; the
+  exports draw the view as a picture (lib/splat.ts, screens/EditSplat.svelte).
+- [ ] **GS-2** A camera move: a start view and an end view, glided between over the row's time (with the mock-up's
+  ready-made moves: turn around it, push in, rise over it), in the Edit window and the playing preview.
+- [ ] **GS-3** The MP4 export draws the move frame by frame.
+
 ## Last (the user's order: these wait until everything above is done)
 
 - [-] **CC-2** Update the script to match the video (CC-1's choice C; the user: "maybe", 2026-12-02): offer the

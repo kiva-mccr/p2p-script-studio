@@ -1,0 +1,13 @@
+# `src/screens/SplatStill.svelte`
+
+A Gaussian splat as a picture of one view (GS-1), with a "3D" tag: the tile in a row's Images and files
+(`Preview.svelte`, 213 × 120, as an edited video's). Drawn at twice its size by `splatStill` (lib/splat.ts).
+
+- **Used by:** `screens/Preview.svelte`. **Tests:** `tests/e2e/splat.spec.ts`.
+- **Tour:** none.
+
+## Rules and pitfalls
+
+- `data-splat` says `drawing` or `drawn`: tests wait for `drawn` before reading its colours.
+- Drawn again when the URL, the view or the size changes; the old picture is freed when the new one is there.
+- A file that can't be drawn calls `onFail` (FilesCell then shows its chip with kind and size).

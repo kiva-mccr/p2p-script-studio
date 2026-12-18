@@ -12,6 +12,7 @@ export type Preview =
   | { kind: 'image' | 'tif'; url: string }
   | { kind: 'video'; url: string; still: string; duration: number }
   | { kind: 'audio'; url: string }
+  | { kind: 'splat'; url: string } // the file itself: drawn from the row's view (GS-1, screens/SplatStill.svelte)
   | { kind: 'pdf'; url: string; pages: number }
   | { kind: 'text' | 'word'; label: string; lines: string[]; more: boolean };
 
@@ -84,7 +85,7 @@ async function make(file: File, name: string, key?: string): Promise<Preview | n
       if (key) keepThumb(key, file, still, duration);
       return { kind, url: URL.createObjectURL(file), still: URL.createObjectURL(still), duration };
     }
-    if (kind === 'audio') return { kind, url: URL.createObjectURL(file) };
+    if (kind === 'audio' || kind === 'splat') return { kind, url: URL.createObjectURL(file) };
     if (kind === 'text') return { kind, label: kindName(name), ...takeLines(await readStart(file)) };
     if (kind === 'word') return { kind, label: 'Word', ...takeLines(await wordText(new Uint8Array(await file.arrayBuffer()))) };
     if (kind === 'pdf') return { kind, ...(await pdfFirstPage(file)) };

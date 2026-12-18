@@ -110,3 +110,5 @@ preview's bottom on hover or focus (#209, AP-58).
 - Replace on a picture's Edit window (AS-33): `Replacer` (lib/replace.svelte.ts) does the swap; the cell gives it the
   new file's preview first (`shown`), since the tile, and the window in it, is keyed by its line. Its own hidden picker
   (`data-replace-picker`, pictures only) and its own Reuse a file (`one`). Only with `whole` (in Write).
+- A splat (GS-1) gets ✎ Edit (whatever its width), a click on its tile opens the same window (`EditSplat`; a
+  download of a 300 MB file was no use), and its menu says Edit view. `locked`: the click does nothing.

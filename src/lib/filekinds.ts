@@ -1,7 +1,7 @@
 // What kind of file a name is (FT-1): the one list every screen asks, in place of the seven it had. A file whose name
 // says nothing this list knows (no extension, or one not here) is looked at inside by file-type (`inside`).
 
-export type FileKind = 'image' | 'tif' | 'video' | 'audio' | 'pdf' | 'text' | 'word';
+export type FileKind = 'image' | 'tif' | 'video' | 'audio' | 'pdf' | 'text' | 'word' | 'splat';
 
 type Entry = {
   kind?: FileKind; // the preview it gets; none: only a chip
@@ -53,6 +53,12 @@ const LIST: Record<string, Entry> = {
   psd: { name: 'Photoshop' },
   ai: { name: 'Illustrator' },
   heic: { name: 'HEIC photo' },
+  // Gaussian splats (GS-1): drawn by Spark from a view kept on the row (lib/splat.ts). Never opened in a tab.
+  spz: { kind: 'splat', name: '3D splat' },
+  sog: { kind: 'splat', name: '3D splat' },
+  ply: { kind: 'splat', name: '3D splat' },
+  splat: { kind: 'splat', name: '3D splat' },
+  ksplat: { kind: 'splat', name: '3D splat' },
 };
 
 const extOf = (name: string) => /\.([a-z0-9]+)$/i.exec(name)?.[1].toLowerCase() ?? '';
@@ -64,6 +70,8 @@ export const fileKind = (name: string): FileKind | null => entry(name)?.kind ?? 
 export const isPicture = (name: string) => fileKind(name) === 'image';
 /** A picture its Edit window can turn and crop. */
 export const turns = (name: string) => !!entry(name)?.turns;
+/** A Gaussian splat (GS-1): the timeline shows it as its kept view draws it. */
+export const isSplat = (name: string) => fileKind(name) === 'splat';
 /** A video the timeline plays (an .ogv only previews). */
 export const isVideo = (name: string) => !!entry(name)?.clip;
 /** Its type when it opens in a tab (text as plain text, so it is never run), or null when it downloads. */
