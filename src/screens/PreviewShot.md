@@ -67,3 +67,10 @@ moment, a collage's all, or a hold's last picture. Its own file so Timeline.svel
   ready once its first whole picture is drawn.
 - A splat's layer key leaves out its `slot` (GS-2): a row's length changing must not load and unpack the whole
   file again; the shot of the moment reads `slot` from the live `edits` instead of its layer's copy (review).
+- Dragging a collage place (Kiva 2026-12-18, "lags and flickers"): the places while one is dragged come as `moving`,
+  never in the key, and only the shot of the moment draws them; with the places in the key, every move made a new
+  layer, loading every video and decoding every photo again, then fading it in. When only the places change and no
+  layer was made ready for it (a drop, a layout picked), the shot on show takes the new key and places and keeps its
+  pictures (`pictures`, the key before `\n§`). Two collage rows one after the other with the same pictures in other
+  layouts still differ by key, so the second is made ready ahead and cued at its cut (fresh-eyes review). The stage
+  is asked to draw again when the places change: a still photo's place-holder moving asks nothing else.

@@ -22,8 +22,10 @@
   // ats (AS-12): each picture's own seconds, in a collage where one place's pictures take turns, in place of `at`.
   // boxes (step 3): a collage's places once a layout is picked or one is set by hand (lib/collage.ts `placedBoxes`),
   // each picture fitted in its box; without them a collage is laid out as before.
-  let { paths, urls, edits = {}, boxes, upright = false, playing = true, at, ats, next = null }: {
-    paths: string[]; urls: Record<string, string>; edits?: Record<string, ClipEdit | null>; boxes?: Box[]; upright?: boolean; playing?: boolean; at?: number; ats?: number[];
+  // moving: the places while one is dragged on the preview (PreviewBoxes), drawn by the shot of the moment. Not in the
+  // key: a new layer each move loaded every video and decoded every photo again (Kiva 2026-12-18: lag, flicker).
+  let { paths, urls, edits = {}, boxes, moving, upright = false, playing = true, at, ats, next = null }: {
+    paths: string[]; urls: Record<string, string>; edits?: Record<string, ClipEdit | null>; boxes?: Box[]; moving?: Box[]; upright?: boolean; playing?: boolean; at?: number; ats?: number[];
     next?: { paths: string[]; edits: Record<string, ClipEdit | null>; boxes?: Box[]; at?: number; ats?: number[] } | null;
   } = $props();
 
@@ -59,13 +61,15 @@
   }
   $effect(() => {
     const list = layers.map((l) => ({ id: l.id, z: l.z, on: l.ready, ahead: l.ahead, due: l.due }));
+    void [moving, layers.map((l) => l.boxes)]; // a place moved: the stage draws again (a still photo's box moving asks nothing else)
     if (stage) stage.arrange(list);
   });
   let count = 0;
   // A picture's URL counts only as there or not (PF-22): a video's URL changing to its copy in memory mid-shot doesn't
   // start it again. Each layer keeps the URLs it was made with.
   const keyOf = (list: string[], cuts: Record<string, ClipEdit | null>, places?: Box[]) =>
-    list.map((p) => `${p}\n${urls[p] ? 1 : 0}\n${JSON.stringify(isSplat(p) && cuts[p] ? { ...cuts[p], slot: undefined } : cuts[p] ?? null)}`).join('\n') + (places ? `\n${JSON.stringify(places)}` : '');
+    list.map((p) => `${p}\n${urls[p] ? 1 : 0}\n${JSON.stringify(isSplat(p) && cuts[p] ? { ...cuts[p], slot: undefined } : cuts[p] ?? null)}`).join('\n') + (places ? `\n§${JSON.stringify(places)}` : '');
+  const pictures = (k: string) => k.split('\n§')[0]; // a key without its places
   const key = $derived(keyOf(paths, edits, boxes));
   // PB-14: only the shot of the moment (its layer's key is `key`) follows the playhead's `at`. The one going out was
   // handed the new shot's time (`at` changes with `key`, before the layers do) and sought for nothing as it went.
@@ -85,6 +89,13 @@
       const top = layers.reduce<Layer | null>((t, l) => (!l.ahead && (!t || l.z > t.z) ? l : t), null);
       if (top?.key === k) return;
       const made = layers.find((l) => l.ahead && l.key === k);
+      // Only the places changed (one dropped after a drag, or a layout picked), with no layer made ready for it: the
+      // shot on show keeps its pictures and moves them, never made again (Kiva 2026-12-18: lag, flicker).
+      if (!made && top && pictures(top.key) === pictures(k)) {
+        top.key = k;
+        top.boxes = boxes;
+        return;
+      }
       if (made) {
         // Made ready ahead: it comes to the top now.
         made.ahead = false;
@@ -188,7 +199,7 @@
 {#each layers as layer (layer.id)}
   <div class="layer" class:waiting={!layer.ready && !layer.ahead} style:z-index={layer.z} class:placed={layer.paths.length > 1} class:upright class:in={layer.ready} data-ready={layer.ready || undefined} data-frame-skip={layer.ahead || undefined}>
     {#each layer.paths as path, i (path)}
-      {@const b = layer.paths.length > 1 ? (layer.boxes ?? collageBoxes(layer.paths.length, upright))[i] : undefined}
+      {@const b = layer.paths.length > 1 ? ((moving && layer.key === key && !layer.ahead ? moving : layer.boxes) ?? collageBoxes(layer.paths.length, upright))[i] : undefined}
       {@const spot = b ? `left:${b.x * 100}%;top:${b.y * 100}%;width:${b.w * 100}%;height:${b.h * 100}%` : undefined}
       {#if isSplat(path) && layer.urls[path]}
         <!-- GS-1: a splat drawn live from the row's view, copied by the stage as a clip's frames are. -->
