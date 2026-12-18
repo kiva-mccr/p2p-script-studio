@@ -759,18 +759,7 @@ KP-47 to KP-51 in Known problems.
 A clip on top's start or end held on to a spoken word, a row's start or end, or another clip's start or end, so it
 re-times itself when the script changes. Mock-up of step 1: https://claude.ai/artifact/4XF5PS6JqYzjVucGLGH5ek.
 
-- [x] **SW-1** Step 1 (the user's go 2026-12-17 18:26Z): both ends of a clip on top stitched, keeping its speed or
-  fitting between them (`fits`), written beside today's `from` / `for` (lib/stitch.ts, lib/stitched.ts).
-  - [x] **SW-1a** The words read and written, the clips timed by them in the preview, the MP4 and the XML alike.
-  - [x] **SW-1b** The timeline's end handles (click, then click what it holds on to; drop an end on a spot; a drag lets
-    go; double-click unstitches; Ctrl+Z), the threads, and the panel's stitch list with lost and strained flags.
-- [ ] **SW-2** The panel's menus and the old switches (Run on, Waits, Fit its turn) as ready-made stitches.
 - [ ] **SW-3** Beats: a moment inside a clip stitched to a word (marked moments in a clip).
-- [x] **SW-4** A small gap on a stitch ("0.3 s before the word"), the user's side idea 2026-12-17; and "a share of the
-  row" as a stitch spot for silent rows (the user's go "build both" 2026-12-18 14:46Z). Built: any stitched end takes
-  a typed gap in the panel's stitch list (seconds, before or after: `from 0.3 s before "rises"`); a row with nothing
-  said offers "Halfway through row N" as a spot while an end is picked or dragged (`from halfway through row a1`; the
-  file also reads `30% through row`). Stitches without a gap read and write as before.
 
 ### Gaussian splats (the user, 2026-12-18: "rendering a gaussian splat"; picks and Go 2026-12-18 12:30Z: a camera move, Spark)
 

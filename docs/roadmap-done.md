@@ -3534,6 +3534,26 @@ mutation testing (Stryker: too slow for every pull request), ESLint for import r
 - [x] **IM-3** "Copy link to this row" in a row's menu: the link opens the script at that row (by its id, which
   survives moves), for "look here" in Teams. lib/route.ts knows only the script and `?review` today. Small to medium. Done (Kiva's picks and Go 2026-12-18): in the row's right-click menu in Write and Review; the link (`?review&row=<id>`) opens Review with the row ringed until a click; a deleted row gives a notice.
 
+### Stitches (the user, 2026-12-17: "the whole idea is to make retiming automatic"; mock-ups and picks in the project files, stitch/)
+
+- [x] **SW-1** Step 1 (the user's go 2026-12-17 18:26Z): both ends of a clip on top stitched, keeping its speed or
+  fitting between them (`fits`), written beside today's `from` / `for` (lib/stitch.ts, lib/stitched.ts).
+  - [x] **SW-1a** The words read and written, the clips timed by them in the preview, the MP4 and the XML alike.
+  - [x] **SW-1b** The timeline's end handles (click, then click what it holds on to; drop an end on a spot; a drag lets
+    go; double-click unstitches; Ctrl+Z), the threads, and the panel's stitch list with lost and strained flags.
+- [x] **SW-2** The panel's menus and the old switches as ready-made stitches (the user's go 2026-12-18 15:05Z; picks:
+  today's names, Speed and Length folded into the end line, ready-mades only for a row's own clip; mock-up
+  https://claude.ai/artifact/FPe3m7qF8nQ27iANwCNP7L). Built: a clip on top's Timing is one list, Its start (With its
+  row, After the clip running on, a delay, Stitch to…) and Its end (Its own length, Stop at the row's end, Fit its
+  turn, Exactly…, Stitch to…), with its speed, length or fit on a line under it (lib/readymade.ts, ClipTiming); a
+  row's own clip's end line is Stop at the row's end, Run on under the next row, The row waits for it. Stop, Waits and
+  Fit its turn are drawn on the timeline as stitch threads. No new words: each writes today's, so old scripts play the same.
+- [x] **SW-4** A small gap on a stitch ("0.3 s before the word"), the user's side idea 2026-12-17; and "a share of the
+  row" as a stitch spot for silent rows (the user's go "build both" 2026-12-18 14:46Z). Built: any stitched end takes
+  a typed gap in the panel's stitch list (seconds, before or after: `from 0.3 s before "rises"`); a row with nothing
+  said offers "Halfway through row N" as a spot while an end is picked or dragged (`from halfway through row a1`; the
+  file also reads `30% through row`). Stitches without a gap read and write as before.
+
 ## Last (the user's order: these wait until everything above is done)
 
 - [x] **AS-1** A shared asset browser between scripts (asked by the user): browse and reuse the files of every

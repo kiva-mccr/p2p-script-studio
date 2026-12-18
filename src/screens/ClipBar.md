@@ -4,7 +4,7 @@ A row's clip that is longer than the row, drawn on the video's own tile in the t
 https://claude.ai/artifact/VC9NDzfzvKSZQX4MQrtGUj): the video's ▶ grows into a see-through dark bar to where the clip
 ends, finished by a white box with an icon and a word for what it does ("under next", "waits", "cut", or "plays on" for
 a clip still running at the script's end). Running on, a faded, hatched tail of the video lies over the start of what
-follows; stopping, a red dashed cut at the row's end. A click on the bar opens the three choices (a menu); the row's
+follows; stopping, a stitch's thread (purple, dashed, a dot on the row's edge) at the row's end; waiting, the same at the clip's end, where the row now ends (SW-2, `data-ready`). A click on the bar opens the three choices (a menu); the row's
 panel (`TimelinePanel.svelte`) keeps them too.
 
 - **Used by:** `screens/TimelineTracks.svelte`, one per `clipBars` entry (lib/timeline.ts). **Tests:**
