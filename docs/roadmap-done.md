@@ -3462,6 +3462,12 @@ mutation testing (Stryker: too slow for every pull request), ESLint for import r
   storyboard (whose "File and length" became File names and Length); the three-column sheet prints a video's first
   frame as it plays (cut, speed, crop), a TIFF's and a PDF's first page as pictures; a video's still carries a play mark
   and its length on both. A Word file prints nothing while names are off (its page as shown is EX-32).
+- [x] **DR-1** A plugin for a free, open-source, HTML-based drawing tool (the user, 2026-12-16), e.g. to sketch
+  storyboard panes; through the plugin system (PL-1). Done 2026-12-18: the user picked Excalidraw 0.18 (MIT) over
+  Klecks and miniPaint (tldraw out: watermark licence) and asked for full screen and stylus support. "Sketch" is built
+  into one file and kept in the project's files, not this repo (docs/plugins.md); a row's picture fills a 16:9 pane,
+  Save puts a PNG with the drawing inside back on the row, and it opens again editable; pen pressure works as it is.
+  The app gained one thing: a full screen button on plugin windows (the site's, never the box's).
 
 ### Improvement ideas (overnight survey, 2026-12-12; the user: "check for any opportunities to better the UX/UI, functionality, speed"; unranked, nothing built)
 

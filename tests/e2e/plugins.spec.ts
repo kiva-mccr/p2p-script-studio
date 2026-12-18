@@ -99,7 +99,20 @@ test('a plugin that says "window" opens in a window over the page', async ({ pag
   await expect(page.frameLocator('iframe[title="Photo editor"]').locator('#parent')).toHaveText('parent locked');
   await expect.poll(async () => (await box.locator('iframe').boundingBox())?.height ?? 0).toBeGreaterThan(300);
   await expect(page.getByRole('complementary', { name: 'Plugins' })).toHaveCount(0);
+  // Full screen (DR-1): the site's button takes the whole window full screen, title bar and all; the box never may.
+  const isFull = () => page.evaluate(() => !!document.fullscreenElement?.matches('[data-plugin-window]'));
+  await box.getByRole('button', { name: 'Full screen' }).click();
+  await expect.poll(isFull).toBe(true);
+  const screen = page.viewportSize()!;
+  await expect.poll(async () => (await box.locator('iframe').boundingBox())?.height ?? 0).toBeGreaterThan(screen.height - 140);
+  await expect(box.locator('iframe')).not.toHaveAttribute('allow', /fullscreen/);
+  await box.getByRole('button', { name: 'Leave full screen' }).click();
+  await expect.poll(isFull).toBe(false);
+  await box.getByRole('button', { name: 'Full screen' }).click();
+  await expect.poll(isFull).toBe(true);
+  // Closing it leaves full screen too.
   await box.getByRole('button', { name: 'Close' }).click();
+  await expect.poll(() => page.evaluate(() => !!document.fullscreenElement)).toBe(false);
   await expect(page.locator('iframe')).toHaveCount(0);
   // Open, from the list, brings it back without asking.
   await (await openPlugins(page)).getByRole('button', { name: 'Open Photo editor' }).click();
