@@ -44,7 +44,7 @@
   });
   const plural = (n: number, one: string) => `${n} ${one}${n === 1 ? '' : 's'}`;
   $effect(() => {
-    if (unfetched) return void ((found = null), (said = "The search couldn't be fetched. Check the connection, then type again."), (looking = false));
+    if (unfetched) return void ((found = null), (said = "The search couldn't be fetched. Check the connection, then reload the page."), (looking = false));
     if (!on || !search) return void ((found = null), (said = ''), (looking = false));
     const got = new Map<Entry, Found>();
     for (const s of scripts) {

@@ -17,5 +17,5 @@ words ("2 scripts · 3 rows · looking through 4 of 12…", `said`) and whether 
 - Leaving (the list, or for Published or Replies) stops the reading (`ScriptWords.stop`, as the list's own) and
   empties `found`, `said` and `looking`; List also shows them only in its table views (a search left on Published
   showed "No script says …" over the grid, review of PR IM-2).
-- The search's code failing to fetch (a tab left open across a deploy) says so in the status line; the next word
-  typed tries again.
+- The search's code failing to fetch (a tab left open across a deploy) says so in the status line, asking for a
+  reload: the next word typed tries again, but Chromium can keep a failed module failed (it did in CI for PR 909).

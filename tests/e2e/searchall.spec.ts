@@ -103,15 +103,12 @@ test('a search stays in its views and is used once: Published, Ctrl+F after, row
   await expect(find.getByRole('textbox', { name: 'Find' })).toHaveValue(''); // the list's words were used once
 });
 
-test('the search\'s code failing to fetch says so, and the next word tries again', async ({ page }) => {
-  let refuse = true;
-  await page.route(/searchall[^/]*\.js/, (route) => (refuse ? route.abort() : route.continue()));
+test('the search\'s code failing to fetch says so, and the list stays whole', async ({ page }) => {
+  // Whether a second try fetches again is the browser's choice (a failed module can stay failed until a reload):
+  // CI's Chromium kept it failed, a local one fetched again, so only the message is held here.
+  await page.route(/searchall[^/]*\.js/, (route) => route.abort());
   await setUp(page, '', files);
-  const box = page.getByRole('searchbox', { name: 'Search every script' });
-  await box.fill('water');
-  await expect(page.getByRole('status').filter({ hasText: 'search' })).toHaveText("The search couldn't be fetched. Check the connection, then type again.");
+  await page.getByRole('searchbox', { name: 'Search every script' }).fill('water');
+  await expect(page.getByRole('status').filter({ hasText: 'search' })).toHaveText("The search couldn't be fetched. Check the connection, then reload the page.");
   await expect(page.locator('a.row')).toHaveCount(3);
-  refuse = false;
-  await box.fill('waters');
-  await expect(page.locator('a.hit').first()).toBeVisible();
 });
