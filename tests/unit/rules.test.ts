@@ -198,6 +198,12 @@ describe('standing rules', () => {
     expect(unexplained, 'Wait for the thing itself (tests/e2e/folder.ts: readsDone, checkRounds, still), or say on the line what the time holds').toEqual([]);
   });
 
+  // The shared round icon button look is for buttons only: as a bare .round it squashed Comments' round bar and
+  // ClipEnd's stitch marks, which keep that name for their own (2026-12-18).
+  it('app.css draws .round only on a button', () => {
+    expect(readFileSync('src/app.css', 'utf8').replace(/\/\*[\s\S]*?\*\//g, '')).not.toMatch(/(?:^|[\s,{}])\.round\b/);
+  });
+
   it('app.css holds the page still behind the same windows lib/held.ts knows (PW-1, lib/held.md)', async () => {
     const { WINDOWS } = await import('../../src/lib/held');
     expect(readFileSync('src/app.css', 'utf8')).toContain(`html:has(${WINDOWS}) { overflow: hidden; }`);
