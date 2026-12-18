@@ -20,7 +20,7 @@ describe('samsVersion', () => {
   });
 
   // The example update (2026-12-17): a collage in a named layout with two pictures taking turns in one place (row 3),
-  // a cropped picture and two clips on top in two places, layered (row 4), in the words the app itself writes.
+  // a cropped picture and two clips on top in two places, layered, one stitched to words (row 4), in the words the app itself writes.
   it('shows a named collage, turns in one place, a crop and clips on top as layers', () => {
     const script = parseScript(samsVersion(sent));
     const rows = script.blocks.filter((b): b is Row & { type: 'row' } => b.type === 'row');
@@ -32,6 +32,8 @@ describe('samsVersion', () => {
     expect(c3.cuts).toEqual(['chlorophyll']);
     const c4 = readChoices(four.timeline);
     expect(c4.insets.map((i) => i.path)).toEqual(['assets/leaf-push-in.mp4', 'assets/icons-ingredients.svg']);
+    // A stitch (SW-1): the icons show from "sugar" to "grow", following Ana's take.
+    expect(c4.insets[1].stitch).toEqual({ from: { kind: 'word', word: 'sugar' }, to: { kind: 'word', word: 'grow' } });
     expect(four.files).toContain('assets/glucose-model.png (edit: crop 10% 8% 80% 84%)');
     expect(readLayers(script.front)).toEqual(['top right small', 'at 50% 8% size 40%']);
     // Written as the app writes them: saving either row unchanged leaves its Timeline line as it is.

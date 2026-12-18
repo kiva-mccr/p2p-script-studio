@@ -57,7 +57,7 @@ Files:
 - assets/surf-on-the-beach.mp4 (edit: 0:00.5 to 0:11.6, 1.5×)
 - assets/sunrise-over-clouds.jpg (timeline)
 
-Timeline: place on top right small: assets/sunrise-over-clouds.jpg from 0.5 s for 4 s
+Timeline: place on top right small: assets/sunrise-over-clouds.jpg from 0.7 s for 2.3 s from "sun" to "ocean"
 
 ## 5 <!-- id: wc5ee -->
 Dialogue:

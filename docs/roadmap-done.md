@@ -3539,6 +3539,11 @@ mutation testing (Stryker: too slow for every pull request), ESLint for import r
   (`fit row`); a sunrise on top of row 4; two overlapping clips on top of row 9 (thunderheads, clouds forming), ordered
   by `layers`; row 14's second Helene photo cropped to the eye. The photosynthesis episode beside it carries BX-13a.
   `build.test.ts` checks they stay. Opus.
+- [x] **BX-13c** The examples and docs catch up (Kiva 2026-12-18 01:33Z: "make sure the example and GitHub readme docs
+  are updated to include the latest stuff"): after PRs 869 to 881, the small example's ingredients icons are stitched
+  from "sugar" to "grow" (SW-1), and the big example's sunrise from "sun" to "ocean"; docs/features.md gains the
+  Resolve zip's "How to open.txt" (KP-67) and History's formatted notes (KP-33). README unchanged (feature lines go in
+  docs/features.md since PR 689). Opus.
 - [x] **HI-12** The History ring is you (Kiva's ask and picks 2026-12-17 18:49Z, mock-up
   https://claude.ai/artifact/2bg557ydwQABomdJaFmQLA): the yellow ring dragged onto an open line's newest save takes you
   into that line (on History; typing saved first), so Write, Review and Assets show it; onto an older save, they show

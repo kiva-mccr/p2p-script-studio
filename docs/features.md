@@ -59,7 +59,7 @@ Status: a first working version. What it does today:
 - **First time:** type your name and choose your team's scripts folder ("Before you start" explains putting it on this
   computer, from a network drive or a synced folder such as OneDrive). The browser remembers both. New here? "Open the example" (a made-up script by several made-up people) under it (or See the example in the ? menu, from any screen) opens a
   made-up script (one file of each kind the website previews, a voice-over take on every row in two voices, a storyboard timeline with
-  a hold, a placeholder and a clip that runs on under the next row, comments of each kind with one on hold, one
+  a hold, a placeholder, a clip that runs on under the next row and clips on top, one stitched to Ana's words, comments of each kind with one on hold, one
   resolved, one with a file and a suggestion with a reason, two flags (one "Needs a source"), an equation, a plan with
   tick boxes, credits with six made-up people's contacts, a template, a small wiki (three pages, one in a folder with a
   picture, two sources, a calculator and a major version) that rows cite (a source, a page, a picture's credit), an
@@ -166,7 +166,7 @@ Status: a first working version. What it does today:
   no room show.
 - **History:** Write · History at the top of a script. Every few minutes of editing is kept as a version: who, when
   and what changed, word for word: only the changed words are marked in the line, struck in red and new in green,
-  and a line mostly rewritten shows before and after. Restore any version (Undo at the bottom goes back to what you had). Changes made outside the website (say, in Notepad) are noted.
+  and a line mostly rewritten shows before and after. Restore any version (Undo at the bottom goes back to what you had). Changes made outside the website (say, in Notepad) are noted. A send's note and the reviewers' notes show formatted, lists and all, as Write shows them.
   At the top, a timeline draws the newest versions: saves as dots on the working line (saves on the same rows share
   a dot; a new dot starts when another row is first changed), official versions as pills
   on the main line, a save made at the same time as another on a line of its own until it is merged. Click one to see what it changed.
@@ -312,7 +312,8 @@ Status: a first working version. What it does today:
   (`.srt`). The preview draws the tracks roughly as the websites show them (a band per section, a thin pin per row's
   marker) and lists the zip's files, three or more numbered ones (take-1.wav … take-5.wav) folded to first ↓ last
   until clicked; − and + zoom it from 1× to 16×, scrolling sideways in its box, and a clip's
-  name shows where it fits (hover gives it and its length).
+  name shows where it fits (hover gives it and its length). The zip carries "How to open.txt": in DaVinci Resolve,
+  bring the media folder in first, then import the timeline (relink if it asks); clips on top keep their size and place.
 - **Video:** saves the storyboard timeline as a video, made in the browser, faster than playing it: each row's
   pictures (videos play, in collages too; collages side by side, or stacked when upright, four in a 2×2 grid), holds and placeholders, with the takes as
   its sound, at the timeline's timings. MP4 where the computer can make it, else WebM (the page says so; each is tried on a few frames first, so a format the browser claims but can't make is passed over). If a video can't be made, the page says so, with details to copy; a clip the browser can't play (a phone's HEVC, say) is named in the page. Settings:
