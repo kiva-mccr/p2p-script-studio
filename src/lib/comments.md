@@ -77,7 +77,7 @@ rows (AP-9) are kept here too (`flag`, `unflag`; `flags()` says which rows are f
 - The same comment written twice (CM-9, issue #778): `threads()` shows comments with the same `sameKey` (kind,
   person, branch, cell, words, text as first written, new words, files by name and size: every pasted screenshot is
   "image.png") as one card, if each was written within 10 minutes of the one before and before any was resolved;
-  the same words later (a second typo) or after a resolve are a card of their own. The twin whose state changed last
+  the same words later (a second typo) or after a resolve or an edit of the first (KP-60) are a card of their own. The twin whose state changed last
   (resolve, reopen, decision, hold, or else its writing) leads, so a resolve of the card is one file and old ones
   resolved one by one stay resolved. `twins` are the others in the lead's state (for a deleted lead, only those
   deleted within a minute of it), so Undo never brings back one deleted long before. A note's id shows once even if a drive lists its file twice. Nothing is deleted or rewritten.

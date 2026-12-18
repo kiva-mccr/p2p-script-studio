@@ -191,6 +191,7 @@ export function threads(notes: Note[], withDeleted = false, ends: string[] = [])
   const moved = new Map(list.map((t) => [t.comment.id, t.comment.when]));
   const firstDone = new Map<string, string>();
   const deletedAt = new Map<string, string>();
+  const firstEdit = new Map<string, string>();
   const own = new Map<string, Note>(list.map((t) => [t.comment.id, t.comment])); // comments, suggestions and replies
   for (const note of byTime(notes)) {
     if (note.kind === 'follow' || note.kind === 'unfollow') continue; // where it shows, not what happened to it
@@ -202,6 +203,7 @@ export function threads(notes: Note[], withDeleted = false, ends: string[] = [])
         if (note.replace !== undefined) target.replace = note.replace;
         if (note.files !== undefined) target.files = note.files;
         target.edited = note.when;
+        if (!firstEdit.has(target.id)) firstEdit.set(target.id, note.when);
       } else (target.deleted = note.kind === 'delete'), target.deleted && deletedAt.set(target.id, note.when);
       continue;
     }
@@ -236,7 +238,7 @@ export function threads(notes: Note[], withDeleted = false, ends: string[] = [])
     t.deleted = !!t.comment.deleted;
     if (!withDeleted) t.replies = t.replies.filter((r) => !r.deleted);
   }
-  const shown = twinsTogether(list, { moved, done: firstDone, gone: deletedAt }, new Map(notes.map((n) => [n.id, n])));
+  const shown = twinsTogether(list, { moved, done: firstDone, gone: deletedAt, edit: firstEdit }, new Map(notes.map((n) => [n.id, n])));
   return (withDeleted ? shown : shown.filter((t) => !t.deleted)).reverse();
 }
 
@@ -251,10 +253,10 @@ export function sameKey(n: Pick<Note, 'kind' | 'who' | 'branch' | 'row' | 'field
 // A twin is written within this long of the one before it (a retry, a draft sent again): the same words much later
 // are a new comment on the same spot (a second typo), its own card.
 export const TWIN_GAP = 10 * 60 * 1000;
-type Times = { moved: Map<string, string>; done: Map<string, string>; gone: Map<string, string> };
+type Times = { moved: Map<string, string>; done: Map<string, string>; gone: Map<string, string>; edit: Map<string, string> };
 
 // The same comment written more than once (CM-9, #778) shows as one card: a twin is the same `sameKey`, written
-// within TWIN_GAP of the one before it, before any of them was resolved or decided. The twin whose state changed
+// within TWIN_GAP of the one before it, before any of them was resolved, decided or edited. The twin whose state changed
 // last (a resolve, reopen, decision or hold, or else its writing) leads, so resolving it resolves them all, and the
 // ones resolved one by one before stay resolved. A deleted twin leads only if all are. `twins` are the others still in
 // the lead's state (not deleted; or, for a deleted lead, deleted with it), for Delete and Undo. Replies of every twin
@@ -267,7 +269,9 @@ function twinsTogether(list: Thread[], at: Times, written: Map<string, Note>): T
     const group = open.get(key);
     const last = group?.[group.length - 1];
     const when = t.comment.when;
-    const joins = group && Date.parse(when) - Date.parse(last!.comment.when) <= TWIN_GAP && group.every((g) => !at.done.has(g.comment.id) || at.done.get(g.comment.id)! > when);
+    // Not after one of them was resolved, decided or edited (KP-60): the same first words then are a new comment.
+    const after = (m: Map<string, string>, g: Thread) => m.has(g.comment.id) && m.get(g.comment.id)! <= when;
+    const joins = group && Date.parse(when) - Date.parse(last!.comment.when) <= TWIN_GAP && group.every((g) => !after(at.done, g) && !after(at.edit, g));
     if (joins) group.push(t);
     else open.set(key, groups[groups.push([t]) - 1]);
   }

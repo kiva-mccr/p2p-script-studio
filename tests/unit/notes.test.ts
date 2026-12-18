@@ -105,6 +105,9 @@ describe('Notes', () => {
       vi.setSystemTime(new Date('2026-12-17T11:00:05Z'));
       await notes.add({ kind: 'comment', row: 'r2', field: 'dialogue', quote: 'stem', text: 'A bit short' }); // the card's words now
       expect(notes.list.filter((n) => n.kind === 'comment' && n.row === 'r2').length).toBe(1);
+      // Its first words again: a new card beside the edited one, never its twin (which would hide the edit).
+      await notes.add({ kind: 'comment', row: 'r2', field: 'dialogue', quote: 'stem', text: 'Too short' });
+      expect(notes.open.filter((t) => t.comment.row === 'r2').map((t) => t.comment.text).sort()).toEqual(['A bit short', 'Too short']);
     } finally {
       vi.useRealTimers();
     }
