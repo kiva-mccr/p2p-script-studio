@@ -5,7 +5,11 @@ picked after a check of the libraries: Kiva, 2026-12-13, "make sure we are using
 before or after, on to the next row; ↑ ↓ to the tile drawn above or below; Tab leaves the grid and comes back to the
 tile last on.
 
-- **Used by:** `screens/SharedFiles.svelte`. **Tests:** `tests/e2e/shared.spec.ts` (the keyboard test).
+`{@attach tabMenu(focus)}` does the same for a `role="menu"` box (KP-82): ↑ ↓ from item to item, round at the ends;
+the first item takes the focus as it opens unless `focus` is false (the tour showing ?'s menu).
+
+- **Used by:** `screens/SharedFiles.svelte`; `tabMenu` by `screens/Header.svelte` (⋯) and `screens/HelpMenu.svelte` (?).
+  **Tests:** `tests/e2e/shared.spec.ts` (the keyboard test), `tests/e2e/menus.spec.ts` (KP-82).
 
 ## Rules and pitfalls
 

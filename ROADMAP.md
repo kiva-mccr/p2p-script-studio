@@ -600,7 +600,8 @@ Found by a code audit (2026-12-12, PRs 666 to 697 read against their notes; noth
 
 Found by a site crawl (2026-12-18: every button on Write, Review, History and Assets clicked in the example at 1024,
 1280 and 1920 wide, the first visit and tour walked; test Chromium only). KP-72 to KP-76 were fixed in its PR
-(docs/roadmap-done.md). Screenshots: the project files' site-crawl-1218/. Not built, for Kiva to rank:
+(docs/roadmap-done.md). Screenshots: the project files' site-crawl-1218/. Kiva ranked them 2026-12-18: KP-77 to KP-83 "Fix next" (picks and
+mock-ups in the project files' intuition-gaps-1218/), KP-84 dropped:
 
 - [ ] **KP-77** (intuition) The first visit asks the same thing three times: the welcome card (Take the tour, Meet
   the helpers, Turn helpers off) on the folder page, again on the example's list, and the same three links in the
@@ -614,11 +615,7 @@ Found by a site crawl (2026-12-18: every button on Write, Review, History and As
   could keep the first two sentences and leave the rest to the timeline's own helper.
 - [ ] **KP-81** (low) The example's list says "Sam · just now" (it was made in this browser a moment ago) while its
   History says the last save was Nov 11; the made-up dates could carry through to the list.
-- [ ] **KP-82** (low, a11y) Export / Share and ⋯ open plain boxes of buttons, while ? opens a `role="menu"`: a screen
-  reader hears no menu for the first two (not checked with a real screen reader).
-- [ ] **KP-83** (low, not checked) Other boxes still use `autofocus` (a collage layout's name, editing a comment,
-  a subtitle line): where the button that opens them stays on the page, the cursor won't go in (KP-76's cause).
-- [ ] **KP-84** (low) At 1024 wide the example's bar wraps "Open your scripts folder" to a second line, and a PDF's
+- [-] **KP-84** Dropped by Kiva (2026-12-18). (low) At 1024 wide the example's bar wraps "Open your scripts folder" to a second line, and a PDF's
   "Page 1 of 1" wraps beside its page.
 
 Found by a code audit (2026-12-17, PRs 792 to 859 read against their notes; nothing here was run in a browser; none

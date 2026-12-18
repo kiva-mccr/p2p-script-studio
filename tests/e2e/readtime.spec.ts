@@ -25,7 +25,7 @@ test('the speaking speed is set in Settings, shared with the teleprompter, and k
   });
   await expect(page.locator('header .voice')).toHaveText('0:04/0:25');
   await page.getByRole('button', { name: 'More' }).click();
-  await page.getByRole('button', { name: 'Settings' }).click();
+  await page.getByRole('menuitem', { name: 'Settings' }).click();
   const speed = page.getByLabel('Words a minute');
   await expect(speed).toHaveValue('150');
   await speed.fill('300');
@@ -46,7 +46,7 @@ test('the speaking speed is set in Settings, shared with the teleprompter, and k
   await page.reload();
   await expect(page.locator('.section .time')).toHaveText(['0:08', '0:12', '0:04']); // still 165
   await page.getByRole('button', { name: 'More' }).click();
-  await page.getByRole('button', { name: 'Teleprompter' }).click();
+  await page.getByRole('menuitem', { name: 'Teleprompter' }).click();
   const prompter = page.getByRole('dialog', { name: 'Teleprompter' });
   await expect(prompter).toContainText('165 words a minute');
   await page.keyboard.press('ArrowUp');

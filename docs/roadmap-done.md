@@ -3572,6 +3572,13 @@ mutation testing (Stryker: too slow for every pull request), ESLint for import r
   away, so what was below moved up and the orange outline, placed from the page, sat about 160 px above the part.
   lib/feedbackshot.ts now copies what can't be seen as empty boxes of their own size and keeps each box's scroll
   (`restoreScrollPosition`), so the copy is laid out as the page is (`feedback.spec`).
+- [x] **KP-82, KP-83** Done 2026-12-18 (site crawl, Kiva's "Fix next" and Go). KP-82: the top bar's ⋯ is a
+  `role="menu"` a screen reader announces, walked with ↑ ↓ (Tabster's Mover, already in the app for the asset grid;
+  lib/tabgrid.ts `tabMenu`), its first item focused as it opens and Esc giving the focus back to ⋯; ? got the same keys.
+  Export / Share holds a link box and Copy buttons, so it is a small window (`role="dialog"`), not a menu (menus.spec).
+  KP-83: the seven boxes still using `autofocus` (a file chip's rename and add box, a collage layout's name, Who finds
+  or films it, a subtitle line, a suggestion being edited) use `{@attach focusNow}`; a rules test refuses a new one
+  (collage.spec, editor.spec, rules.test). Not checked with a real screen reader (docs/known-gaps.md).
 - [x] **KP-72..76** Done 2026-12-18 (a site crawl in test Chromium at 1024, 1280 and 1920 wide, Kiva's ask "run a
   web crawler that just looks for unexpected behavior"; seen only there). KP-72: the top bar's menus (Export / Share,
   ⋯) sat under the Undo toast and helper cards, being inside the bar's layer; an open menu now lifts the bar

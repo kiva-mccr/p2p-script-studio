@@ -4,7 +4,7 @@ import { expect, test, type Page } from './base';
 // setting by a word.
 async function openSettings(page: Page) {
   await page.getByRole('button', { name: 'More' }).click();
-  await page.getByRole('button', { name: 'Settings' }).click();
+  await page.getByRole('menuitem', { name: 'Settings' }).click();
   await expect(page.getByRole('dialog', { name: 'Settings' })).toBeVisible();
 }
 const kept = (page: Page, key: string) => page.evaluate((k) => localStorage.getItem(k), key);

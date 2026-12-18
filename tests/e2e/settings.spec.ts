@@ -21,7 +21,7 @@ async function open(page: Page, mics: { deviceId: string; label: string; groupId
 
 async function openSettings(page: Page) {
   await page.getByRole('button', { name: 'More' }).click();
-  await page.getByRole('button', { name: 'Settings' }).click();
+  await page.getByRole('menuitem', { name: 'Settings' }).click();
   await expect(page.getByRole('dialog', { name: 'Settings' })).toBeVisible();
 }
 

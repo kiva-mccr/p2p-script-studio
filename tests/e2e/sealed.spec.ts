@@ -92,7 +92,7 @@ test('the sealed app keeps its example inside the browser, and its Settings take
   await expect(page.getByLabel('Dialogue, row 1')).toHaveValue('Plants make food from light.');
 
   await page.getByRole('button', { name: 'More' }).click();
-  await page.getByRole('button', { name: 'Settings' }).click();
+  await page.getByRole('menuitem', { name: 'Settings' }).click();
   const settings = page.getByRole('dialog', { name: 'Settings' });
   await expect(settings.getByRole('heading', { name: 'Speech models' })).toBeVisible();
   await expect(settings.getByText('Not added.')).toBeVisible();

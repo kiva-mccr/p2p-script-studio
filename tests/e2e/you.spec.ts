@@ -15,7 +15,7 @@ const mine = { [`${COMMENTS}/20261109T100000Z_sam00000.json`]: note('sam00000', 
 
 async function openYou(page: Page) {
   await page.getByRole('button', { name: 'More' }).click();
-  await page.getByRole('button', { name: 'Settings' }).click();
+  await page.getByRole('menuitem', { name: 'Settings' }).click();
   const settings = page.getByRole('dialog', { name: 'Settings' });
   await expect(settings.getByRole('navigation', { name: 'Sections' }).getByRole('button').first()).toHaveAttribute('aria-current', 'true');
   await expect(settings.getByRole('navigation', { name: 'Sections' }).getByRole('button').first()).toHaveText('You');

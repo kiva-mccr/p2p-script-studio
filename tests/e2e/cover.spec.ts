@@ -77,7 +77,7 @@ async function check(page: Page, screen: string, feedback = true) {
 
 async function more(page: Page, item: string) {
   await page.getByRole('button', { name: 'More' }).click();
-  await page.getByRole('button', { name: item }).click();
+  await page.getByRole('menuitem', { name: item }).click();
 }
 
 test('Cover hides the script and names on every screen, and none of the app\'s own words', async ({ page }) => {

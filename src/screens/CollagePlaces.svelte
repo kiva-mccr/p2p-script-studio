@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { focusNow } from '../lib/focusnow';
   // A collage's places in the timeline panel (clip unification step 3, Kiva's go 2026-12-16, panel arrangement B):
   // three fixed columns, Where (the place picked: its spot among the layout's cells, and where it starts across and
   // down), Size (S M L Full with a marker, or a number) and Arrange (the ready-made layouts and saved ones). The place
@@ -92,8 +93,7 @@
         <button class="save" disabled={!hand.some(Boolean)} title={hand.some(Boolean) ? 'Save these places as a layout for everyone in the folder' : 'Place one by hand first'}
           onclick={() => (naming = `My layout ${savedCount + 1}`)}>+ Save layout</button>
       {:else}
-        <!-- svelte-ignore a11y_autofocus -->
-        <input class="naming" bind:value={naming} aria-label="The layout’s name" autofocus onkeydown={(e) => { if (e.key === 'Enter') save(); if (e.key === 'Escape') { e.stopPropagation(); naming = null; } }} />
+        <input class="naming" bind:value={naming} aria-label="The layout’s name" {@attach focusNow} onkeydown={(e) => { if (e.key === 'Enter') save(); if (e.key === 'Escape') { e.stopPropagation(); naming = null; } }} />
         <button class="save" onclick={save}>Save</button>
       {/if}
     </span>

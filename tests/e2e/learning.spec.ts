@@ -38,7 +38,7 @@ test('a ⋯ used three times is gone the next time the app opens, and the right-
 
   // Settings says so under the helper's switch, which stays ticked; Learning mode switched off gives the ⋯ back at once.
   await page.getByRole('button', { name: 'More' }).click();
-  await page.getByRole('button', { name: 'Settings' }).click();
+  await page.getByRole('menuitem', { name: 'Settings' }).click();
   await page.getByRole('navigation', { name: 'Sections' }).getByRole('button', { name: 'Helpers' }).click();
   const settings = page.getByRole('dialog', { name: 'Settings' });
   const tick = settings.getByRole('checkbox', { name: /A ⋯ on things that have a menu/ });

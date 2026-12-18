@@ -105,7 +105,7 @@ test('Alt+N and Alt+P step through the open comments, in Write and in Review', a
 test('a key can be changed in Settings, kept in this browser, and reset', async ({ page }) => {
   await open(page);
   await page.getByRole('button', { name: 'More' }).click();
-  await page.getByRole('button', { name: 'Settings' }).click();
+  await page.getByRole('menuitem', { name: 'Settings' }).click();
   const settings = page.getByRole('dialog', { name: 'Settings' });
   const key = settings.getByRole('button', { name: /^Row below: / });
   await expect(key).toHaveText('Ctrl+↓');
@@ -138,7 +138,7 @@ test('a key can be changed in Settings, kept in this browser, and reset', async 
   await page.reload();
   await expect(dialogue(page, 1)).toBeVisible();
   await page.getByRole('button', { name: 'More' }).click();
-  await page.getByRole('button', { name: 'Settings' }).click();
+  await page.getByRole('menuitem', { name: 'Settings' }).click();
   await expect(key).toHaveText('Alt+J');
   await settings.getByRole('button', { name: 'Reset Row below' }).click();
   await expect(key).toHaveText('Ctrl+↓');

@@ -19,7 +19,7 @@ test('Archive script makes it read-only with History’s entry, and Unarchive pu
   await setUp(page, '#/Episode%2003', files());
   await expect(page.getByLabel('Dialogue, row 1')).toBeVisible();
   await more(page).click();
-  await page.getByRole('button', { name: 'Archive script' }).click();
+  await page.getByRole('menuitem', { name: 'Archive script' }).click();
 
   const bar = page.getByRole('note').filter({ hasText: 'This script is archived, so it can be read but not changed.' });
   await expect(bar).toBeVisible();
@@ -38,7 +38,8 @@ test('Archive script makes it read-only with History’s entry, and Unarchive pu
 
   // ⋯ now says Unarchive; the bar's button does the same.
   await more(page).click();
-  await expect(page.getByRole('button', { name: 'Unarchive', exact: true })).toHaveCount(2);
+  await expect(page.getByRole('menuitem', { name: 'Unarchive', exact: true })).toBeVisible();
+  await expect(bar.getByRole('button', { name: 'Unarchive', exact: true })).toBeVisible();
   await more(page).click();
   await bar.getByRole('button', { name: 'Unarchive' }).click();
   await expect(bar).toHaveCount(0);
