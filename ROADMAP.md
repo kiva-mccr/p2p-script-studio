@@ -770,7 +770,7 @@ project files, gaussian-splat/plan.md.
 - [x] **GS-1** One kept view: the Edit window (drag to look around, − / +, Use this view, Reset the view), the view on
   the Files line (`view turn … tilt … away … at …`), the tile, the timeline's block and its playing preview; the
   exports draw the view as a picture (lib/splat.ts, screens/EditSplat.svelte).
-- [ ] **GS-2** A camera move: a start view and an end view, glided between over the row's time (with the mock-up's
+- [x] **GS-2** A camera move: a start view and an end view, glided between over the row's time (with the mock-up's
   ready-made moves: turn around it, push in, rise over it), in the Edit window and the playing preview.
 - [ ] **GS-3** The MP4 export draws the move frame by frame.
 - [ ] **GS-4** Turn it over (Kiva 2026-12-18): a splat captured on its side or upside down can be turned a quarter

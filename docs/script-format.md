@@ -121,8 +121,10 @@ Each row has three fields, each starting with its label at the start of a line, 
 - A Gaussian splat (GS-1: `.spz`, `.sog`, `.ply`, `.splat`, `.ksplat`, a 3D capture) carries where the camera looks
   at it from as its edit, set with ✎ Edit on its tile: `- assets/volcano.spz (edit: view turn -34° tilt 18° away 5.2
   at 0 1 0)`: turned round the point it looks at (`at x y z`, in the splat's own units), tilted over it, and so far
-  away. Without it the row shows the splat from the front, far enough to see all of it. Copies of the app from before
-  GS-1 read the line as a file with no preview.
+  away. Without it the row shows the splat from the front, far enough to see all of it. A camera move (GS-2) adds
+  where it glides to over the splat's time in the row, after the view: `(edit: view turn -34° tilt 18° away 5.2 at
+  0 1 0, moving to turn 40° tilt 11° away 4.4 at 0 1 0)`. Copies of the app from before GS-1 read the line as a file
+  with no preview; copies from before GS-2 show the start view and drop the move when the view is next saved.
 - A line of text that itself starts with a label (a narrator saying "Dialogue: …") is written with a backslash in
   front, `\Dialogue:`, and shown without it.
 

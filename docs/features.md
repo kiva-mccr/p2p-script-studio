@@ -509,7 +509,9 @@ Status: a first working version. What it does today:
   script, and the tile, the timeline and the exports follow it. Reset brings back the whole video.
 - **3D captures (Gaussian splats):** put a .spz, .sog, .ply, .splat or .ksplat file in a row like a picture. Its tile
   shows it from the front with a 3D tag; click it (or ✎ Edit) to look around (drag, the arrow keys, − / + or the
-  wheel) and press Use this view: the tile, the timeline, the preview and the exports then show the row from there.
+  wheel) and press Start: use this view: the tile, the timeline, the preview and the exports then show the row from
+  there. Press End: use this view from another place (or pick Turn around it, Push in or Rise over it) and the camera
+  glides from the start to the end over the row's time, played in the window (▶ and a scrubber) and the preview.
   The view is saved on its line; the file itself is never changed. Drawn by Spark, fetched only when a script has one.
 - **Turn and crop a picture:** hover a photo in a row and click ✎ Edit: ↺ Left and ↻ Right turn a photo saved on its
   side, and Crop keeps a rectangle of it or flattens a board or screen photographed at an angle, with the same

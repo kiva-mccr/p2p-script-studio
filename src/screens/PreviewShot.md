@@ -65,3 +65,5 @@ moment, a collage's all, or a hold's last picture. Its own file so Timeline.svel
   video's) go to `rasterFor` and the stage's `photo`. The no-WebGL `<img>` and a GIF show the picture as it is.
 - A splat (GS-1) is a `SplatShot` in a `.cut`, its canvas handed to the stage as a reversed clip's is (`seen`),
   ready once its first whole picture is drawn.
+- A splat's layer key leaves out its `slot` (GS-2): a row's length changing must not load and unpack the whole
+  file again; the shot of the moment reads `slot` from the live `edits` instead of its layer's copy (review).

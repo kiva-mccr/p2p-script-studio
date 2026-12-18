@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { dragged, eye, firstView, readView, viewText, wrap, zoomed } from '../../src/lib/splatview';
-import { readEdit, withEdit } from '../../src/lib/clipedit';
+import { dragged, eye, firstView, MOVES, readView, viewBetween, viewText, wrap, zoomed } from '../../src/lib/splatview';
+import { inSlot, readEdit, withEdit } from '../../src/lib/clipedit';
 import { fileKind, isSplat } from '../../src/lib/filekinds';
 
 // GS-1: a Gaussian splat's view, kept in its edit on the Files line.
@@ -62,5 +62,36 @@ describe('a splat on its Files line', () => {
     expect(line).toBe('assets/volcano.spz (edit: view turn -34° tilt 18° away 5.2 at 0 1 0) [@lab] (timeline)');
     expect(readEdit(line)?.view).toEqual({ turn: -34, tilt: 18, away: 5.2, at: [0, 1, 0] });
     expect(withEdit(line, { speed: 1, muted: false, reversed: false })).toBe('assets/volcano.spz [@lab] (timeline)');
+  });
+});
+
+describe('a camera move (GS-2)', () => {
+  const start = { turn: 170, tilt: 0, away: 8, at: [0, 0, 0] as [number, number, number] };
+  const end = { turn: -170, tilt: 40, away: 2, at: [0, 2, 0] as [number, number, number] };
+
+  it('glides from the start to the end, eased, the turn the short way round', () => {
+    expect(viewBetween(start, end, 0)).toEqual(start);
+    const last = viewBetween(start, end, 1);
+    expect(viewText(last)).toBe(viewText(end));
+    const half = viewBetween(start, end, 0.5);
+    expect(half.turn).toBeCloseTo(180, 5); // through 180°, not back through 0°
+    expect(half.tilt).toBeCloseTo(20, 5);
+    expect(half.away).toBeCloseTo(4, 5); // halfway by ratio: 8 → 4 → 2
+    expect(viewBetween(start, end, 0.1).tilt).toBeLessThan(4); // eased in: slow at first
+  });
+
+  it('is kept after the view, only with one, and given its turn\'s seconds', () => {
+    const line = withEdit('assets/v.spz', { speed: 1, muted: false, reversed: false, view: start, end });
+    expect(line).toBe('assets/v.spz (edit: view turn 170° tilt 0° away 8 at 0 0 0, moving to turn -170° tilt 40° away 2 at 0 2 0)');
+    const e = readEdit(line)!;
+    expect(e.end).toEqual(end);
+    expect(inSlot(e, 6)?.slot).toBe(6);
+    expect(withEdit('assets/v.spz', { speed: 1, muted: false, reversed: false, end })).toBe('assets/v.spz'); // an end alone is no move
+  });
+
+  it('has the ready-made moves', () => {
+    expect(MOVES['Turn around it'](start).turn).toBe(-100);
+    expect(MOVES['Push in'](start).away).toBe(4.4);
+    expect(MOVES['Rise over it'](start).tilt).toBe(40);
   });
 });

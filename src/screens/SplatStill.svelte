@@ -7,8 +7,8 @@
   // onFail: the file couldn't be drawn (not a splat after all, or too big for this computer). onDrawn: its picture
   // is there (or can't be). `fill`: as big as its box, no tag (a clip on top in the preview, a file shown big); it is
   // drawn `width` × `height` all the same.
-  let { url, name, view = null, width, height, fill = false, onFail, onDrawn }: {
-    url: string; name: string; view?: SplatView | null; width: number; height: number; fill?: boolean; onFail?: () => void; onDrawn?: () => void;
+  let { url, name, view = null, width, height, fill = false, tag = '3D', onFail, onDrawn }: {
+    url: string; name: string; view?: SplatView | null; width: number; height: number; fill?: boolean; tag?: string; onFail?: () => void; onDrawn?: () => void;
   } = $props();
 
   let src = $state('');
@@ -35,7 +35,7 @@
 
 <span class="splat" class:fill style:width={fill ? undefined : `${width}px`} style:height={fill ? undefined : `${height}px`} data-splat={src ? 'drawn' : 'drawing'}>
   {#if src}<img {src} alt="" />{/if}
-  {#if !fill}<span class="tag">3D</span>{/if}
+  {#if !fill}<span class="tag">{tag}</span>{/if}
 </span>
 
 <style>

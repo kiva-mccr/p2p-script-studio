@@ -11,12 +11,13 @@ export type Crop =
   | { kind: 'flat'; corners: [Point, Point, Point, Point] }; // top left, top right, bottom right, bottom left
 // A picture's turn (AS-6): quarter turns to the right. A crop is placed on the picture as turned.
 export type Turn = 1 | 2 | 3;
-// `view` (GS-1): a Gaussian splat's camera, `view turn 34° tilt 18° away 5.2 at 0 1 0` (lib/splatview.ts).
+// `view` (GS-1): a Gaussian splat's camera, `view turn 34° tilt 18° away 5.2 at 0 1 0` (lib/splatview.ts); `end`
+// (GS-2): where it moves to over the splat's turn in the row, `moving to turn 70° …`, written only with a `view`.
 // `fit` (AS-20): the speed fits the clip to its turn on the timeline (`fit row` on the line); `slot` is that turn's
 // seconds, handed in by whoever knows it (`inSlot`), never written. `speedOf` gives the speed it plays at.
 // `fitTurn` (unification step 4, Kiva's pick 2026-12-16): a clip on top fitted to its turn in its place, to the next
 // clip there or its row's end (`fit turn`; the length is lib/timeline.ts `insetsOf`'s). `fit` is set with it.
-export type ClipEdit = { from?: number; to?: number; speed: number; fit?: boolean; fitTurn?: boolean; slot?: number; muted: boolean; reversed: boolean; crop?: Crop; turn?: Turn; view?: SplatView };
+export type ClipEdit = { from?: number; to?: number; speed: number; fit?: boolean; fitTurn?: boolean; slot?: number; muted: boolean; reversed: boolean; crop?: Crop; turn?: Turn; view?: SplatView; end?: SplatView };
 const TURNS: Record<Turn, string> = { 1: 'turned right', 2: 'turned upside down', 3: 'turned left' };
 
 export const NO_EDIT: ClipEdit = { speed: 1, muted: false, reversed: false };
@@ -28,7 +29,7 @@ export const roundSpeed = (s: number): number => (s < 0.1 ? Number(s.toPrecision
 const FIT = 'fit row', FIT_TURN = 'fit turn';
 
 export const isPlain = (e: ClipEdit): boolean =>
-  e.from === undefined && e.to === undefined && e.speed === 1 && !e.fit && !e.muted && !e.reversed && !e.crop && !e.turn && !e.view;
+  e.from === undefined && e.to === undefined && e.speed === 1 && !e.fit && !e.muted && !e.reversed && !e.crop && !e.turn && !e.view && !e.end;
 
 // The cut's length in the file (`raw` seconds long).
 export function cutLength(e: ClipEdit | null, raw: number): number {
@@ -53,7 +54,7 @@ export function speedOf(e: ClipEdit | null, raw: number | undefined): number {
 
 // The edit with its turn's seconds, when it fits the clip to them (AS-20); any other is handed back as it is.
 export function inSlot<T extends ClipEdit | null | undefined>(e: T, seconds: number | undefined): T {
-  return e?.fit && seconds && seconds > 0 ? { ...e, slot: seconds } : e;
+  return (e?.fit || e?.end) && seconds && seconds > 0 ? { ...e, slot: seconds } : e; // a splat's move (GS-2) glides over its turn
 }
 
 // "0:03", "1:02.5", "12.5" (seconds) → seconds; null if it isn't a time.
@@ -95,6 +96,7 @@ export function editText(e: ClipEdit): string {
   if (e.crop?.kind === 'rect') parts.push(`crop ${[e.crop.x, e.crop.y, e.crop.w, e.crop.h].map(pct).join(' ')}`);
   if (e.crop?.kind === 'flat') parts.push(`flatten ${e.crop.corners.flat().map(pct).join(' ')}`);
   if (e.view) parts.push(`view ${viewText(e.view)}`);
+  if (e.view && e.end) parts.push(`moving to ${viewText(e.end)}`);
   return parts.join(', ');
 }
 
@@ -117,6 +119,7 @@ export function readEdit(line: string): ClipEdit | null {
     else if (part === 'muted') e.muted = true;
     else if (part === 'reversed') e.reversed = true;
     else if ((g = part.match(/^view (.+)$/))) e.view = readView(g[1]) ?? undefined;
+    else if ((g = part.match(/^moving to (.+)$/))) e.end = readView(g[1]) ?? undefined;
     else if (Object.values(TURNS).includes(part)) e.turn = Number(Object.entries(TURNS).find(([, t]) => t === part)![0]) as Turn;
     else if ((g = part.match(/^crop (.+)$/))) {
       const n = g[1].split(/\s+/).map(unpct);
