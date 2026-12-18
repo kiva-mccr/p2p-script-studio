@@ -20,6 +20,6 @@ its last frame (the Resolve / Premiere export leaves a gap there).
 - The line is `--flag-mark` (amber), not ClipBar's stitch thread at a cut: it is a heads-up, not a choice.
 - AS-21 (Kiva's pick: both places): out of Review the box is a button opening Hold the last frame / Repeat (as
   ClipBar's menu, fixed above it); Repeat writes `repeats` in the file's edit (TimelineTracks' `setRepeat`, through
-  `withInsetEdit`, which finds a row's Files line by path). Repeating, no hatching: a thin white line with ↻ where each
-  round starts (at most 200), and the box says "repeats · 4.0 s".
+  `withInsetEdit`, which finds a row's Files line by path). Repeating, no hatching: a thin white line where each round
+  starts (at most 200), and the box, at the turn's end (a first round can be too short for it), says "repeats · 4.0 s".
 - No script text in it (only the app's words and a length), so nothing for Feedback's Cover.

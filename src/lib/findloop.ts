@@ -12,6 +12,7 @@ export const SIZE = { width: 48, height: 27 };
 const SHORTEST = 1; // seconds: a loop shorter than this is hardly a loop
 const MOST = 300; // frames read on the first pass, so a long video takes as long as a 30 s one
 const FINE = 1 / 30; // the second pass, frame by frame around each find
+const NEAR = 0.5; // seconds either side of a find the second pass looks: fixed, so an hour-long video's isn't 12 s wide
 
 // The share of pixels that differ between two frames (0 to 1).
 export function differ(a: Frame, b: Frame, size = SIZE): number {
@@ -21,8 +22,10 @@ export function differ(a: Frame, b: Frame, size = SIZE): number {
 // How badly the cut from `i` to `j` jumps: frame j (what would play after the cut's last frame) against frame i (what
 // plays instead), and the frames each side, so the motion carries on the same way too.
 function seam(frames: Frame[], i: number, j: number, size: typeof SIZE): number {
-  const near = (a: number, b: number) => (a >= 0 && b >= 0 && a < frames.length && b < frames.length ? differ(frames[a], frames[b], size) : 0);
-  return near(j, i) + 0.5 * (near(j - 1, i - 1) + near(j + 1, i + 1)) + 0.1 * drift(frames[j], frames[i]);
+  const main = differ(frames[j], frames[i], size);
+  // A neighbour past either end of the video counts as the join itself, never as a perfect match (fresh-eyes review).
+  const near = (a: number, b: number) => (a >= 0 && b >= 0 && a < frames.length && b < frames.length ? differ(frames[a], frames[b], size) : main);
+  return main + 0.5 * (near(j - 1, i - 1) + near(j + 1, i + 1)) + 0.1 * drift(frames[j], frames[i]);
 }
 // How far the colours have moved on average (0 to 1), under what pixelmatch counts: of two joins that both look clean,
 // the one where the light has drifted least wins.
@@ -102,7 +105,7 @@ export async function findLoops(file: Blob, seconds: number, onStep: (done: numb
   const kept = times.filter((t) => first.has(t));
   const breathe = () => new Promise<void>((go) => setTimeout(go));
   const loops = await bestLoops(kept.map((t) => first.get(t)!), kept, 3, SIZE, breathe);
-  const step = times[1] ?? FINE;
+  const step = Math.min(times[1] ?? FINE, NEAR);
   if (step <= FINE + 1e-6 || !loops.length) return onStep(1), loops;
   const key = (t: number) => Math.max(0, Math.min(seconds - 0.01, Math.round(t * 1000) / 1000));
   const fine = new Set<number>();

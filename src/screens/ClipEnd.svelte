@@ -19,6 +19,8 @@
     if (end.repeats) for (let t = end.at; t < end.end - 0.05 && out.length < 200; t += end.once) out.push(t);
     return out;
   });
+  // Repeating, the box sits at the turn's end (the first round may be too short to hold it).
+  const boxAt = $derived(end.repeats ? end.end : end.at);
   const words = $derived(end.repeats ? `repeats · ${secs(end.early)}` : `ends · ${secs(end.early)} early`);
   const label = $derived(end.repeats ? `Row ${number}’s clip repeats for the ${secs(end.early)} after it ends` : `Row ${number}’s clip ends ${secs(end.early)} before its line`);
 
@@ -44,18 +46,18 @@
 <svelte:window onresize={() => (open = false)} />
 
 {#if end.repeats}
-  {#each rounds as t (t)}<span class="round" style:left="{pct(t)}%" aria-hidden="true"><Icon of={IcRepeat} size={10} /></span>{/each}
+  {#each rounds as t (t)}<span class="round" style:left="{pct(t)}%" aria-hidden="true"></span>{/each}
 {:else}
   <span class="held" style:left="{pct(end.at)}%" style:width="{pct(end.end - end.at)}%" aria-hidden="true"></span>
   <span class="line" style:left="{pct(end.at)}%" aria-hidden="true"></span>
 {/if}
 {#if readOnly}
-  <span class="box" role="img" aria-label={label} style:left="{pct(end.at)}%" style:max-width="calc({pct(end.at - end.from)}% - 8px)">
+  <span class="box" role="img" aria-label={label} style:left="{pct(boxAt)}%" style:max-width="calc({pct(boxAt - end.from)}% - 8px)">
     <Icon of={end.repeats ? IcRepeat : IcArrowRightToLine} size={12} /><span class="words">{words}</span>
   </span>
 {:else}
   <button class="box" bind:this={button} aria-label={label} aria-haspopup="menu" aria-expanded={open} title="What the clip does once it ends"
-    style:left="{pct(end.at)}%" style:max-width="calc({pct(end.at - end.from)}% - 8px)" onclick={toggle}>
+    style:left="{pct(boxAt)}%" style:max-width="calc({pct(boxAt - end.from)}% - 8px)" onclick={toggle}>
     <Icon of={end.repeats ? IcRepeat : IcArrowRightToLine} size={12} /><span class="words">{words}</span>
   </button>
 {/if}
@@ -75,8 +77,7 @@
 <style>
   .held { position: absolute; top: 1.5px; bottom: 1.5px; border-radius: 0 var(--radius-m) var(--radius-m) 0; background: var(--clip-hatch), var(--white-a25); z-index: 2; pointer-events: none; }
   .line { position: absolute; top: -3px; bottom: -3px; width: 0; margin-left: -1px; border-left: 2px dashed var(--flag-mark); z-index: 3; pointer-events: none; }
-  .round { position: absolute; top: 2px; bottom: 2px; width: 0; margin-left: -1px; border-left: 2px solid var(--white); z-index: 3; pointer-events: none; color: var(--white); }
-  .round :global(svg) { position: absolute; top: 2px; left: 2px; filter: drop-shadow(0 0 1px var(--black-a45)); }
+  .round { position: absolute; top: 4px; bottom: 4px; width: 2px; margin-left: -1px; background: var(--white-a75); z-index: 3; pointer-events: none; }
   .box { position: absolute; bottom: 8px; z-index: 3; display: flex; align-items: center; gap: 4px; height: 18px; box-sizing: border-box; padding: 0 6px; margin-left: -4px; border: 1px solid var(--line-strong); border-radius: var(--radius-s); background: var(--ground); color: var(--ink); font: inherit; font-size: var(--text-xs); line-height: 1; white-space: nowrap; overflow: hidden; transform: translateX(-100%); }
   span.box { pointer-events: none; }
   button.box { cursor: pointer; }

@@ -306,11 +306,19 @@
   let lookedIn = ''; // the file the marks are for
   async function findLoop() {
     if (!raw || looking !== null) return;
+    const forUrl = url; // Replace while it looks: the finds are the old file's, dropped (fresh-eyes review)
     looking = 0;
-    const { findLoops } = await import('../lib/findloop');
-    const file = await (await fetch(url)).blob();
-    const found = await findLoops(file, raw, (done) => (looking = done)).catch(() => null);
-    [loops, looking, lookedIn] = [found ?? [], null, url];
+    let found: Loop[] | null = null;
+    try {
+      const { findLoops } = await import('../lib/findloop');
+      found = await findLoops(await (await fetch(forUrl)).blob(), raw, (done) => (looking = done));
+    } catch {
+      found = null; // the chunk gone after a deploy, the file's URL let go
+    } finally {
+      looking = null;
+    }
+    if (url !== forUrl) return;
+    [loops, lookedIn] = [found ?? [], forUrl];
     if (!found) onNotice('This video can’t be read frame by frame here, so no loop could be looked for.');
   }
   $effect(() => { if (url !== lookedIn) loops = null; });

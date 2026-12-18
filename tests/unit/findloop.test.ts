@@ -99,6 +99,14 @@ ${line}
 
   it('starts its first round where it is already, then whole rounds', () => {
     const item = { name: 'sea.mp4', start: 10, seconds: 5, edit: { ...NO_EDIT, repeats: true } };
-    expect(rounds(item, 2, 3.5).map((x) => [x.start, x.seconds, x.into?.[0] ?? 0])).toEqual([[10, 0.5, 1.5], [10.5, 2, 0], [12.5, 2, 0], [14.5, 0.5, 0]]);
+    expect(rounds(item, 2, 3.5, 30).map((x) => [x.start, x.seconds, x.into?.[0] ?? 0])).toEqual([[10, 0.5, 1.5], [10.5, 2, 0], [12.5, 2, 0], [14.5, 0.5, 0]]);
+    // A round that isn't whole frames (60.4 at 30 fps): each meets the next on a whole frame, and none is under a frame.
+    const parts = rounds({ ...item, start: 0, seconds: 6.01 }, 60.4 / 30, 0, 30);
+    for (const [k, x] of parts.entries()) {
+      expect(Math.abs(x.start * 30 - Math.round(x.start * 30))).toBeLessThan(1e-6);
+      expect(x.seconds * 30).toBeGreaterThan(0.5);
+      if (k) expect(x.start).toBeCloseTo(parts[k - 1].start + parts[k - 1].seconds, 9);
+    }
+    expect(parts.at(-1)!.start + parts.at(-1)!.seconds).toBeCloseTo(6, 9);
   });
 });

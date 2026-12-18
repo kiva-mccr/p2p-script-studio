@@ -267,10 +267,13 @@
       if (at0 >= total - 0.01) at0 = 0;
       began = performance.now();
       backRate = r;
+      let warmed = -1;
       if (canvas) canvas.dataset.running = '1'; // the picture sensors: its frames should be coming (lib/pictures.ts)
       const tick = () => {
         const t = into();
         if (t >= total && !loops) return ((backRate = 0), (at0 = total), delete canvas?.dataset.running, onEnded());
+        // Repeating (AS-21): the cut's end, where the next round starts, is decoded again a second before it's due.
+        if (loops && t % total > total - 1 && Math.floor(t / total) !== warmed) (warmed = Math.floor(t / total)), opened?.warm(sourceTime(e, whole, 0));
         const c = opened?.frame(sourceTime(e, whole, looped(e, whole, t)));
         if (c) draw(c);
         // Until its first frame is decoded (a long stretch on a busy computer: the snowplough stood still for its

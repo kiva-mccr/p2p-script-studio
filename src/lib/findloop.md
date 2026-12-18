@@ -13,7 +13,9 @@ differ; ssim.js was 9× bigger and slower over thousands of pairs, resemblejs un
 - Frames come small from `stillsAt` (lib/frames.md, its worker), never by seeking a `<video>`: 48 × 27 is enough to see
   a jump and keeps 300 frames' pairs (about 45,000) near a second. A file WebCodecs can't read gives null: no loop.
 - Two passes: the whole video at most 300 frames (15 a second at most), then frame by frame (1/30 s) one step either
-  side of each find (`refine`). A long video takes about as long as a 30 s one.
+  side of each find, half a second at most (`NEAR`; fresh-eyes review: the window grew with the video, an hour's
+  froze the page). A long video takes about as long as a 30 s one; its finds are only as fine as its first pass.
+- A join's neighbour past either end of the video counts as the join itself, never as a perfect match.
 - A join's score is the out frame against the in frame plus half each of the frames either side (the motion carries
   on), plus a tenth of the average colour drift, so of two joins pixelmatch counts as clean the steadier light wins.
 - At least 1 s long; three at most, none starting within a second of a better one at much the same length.
