@@ -1,6 +1,6 @@
 # Script Studio: steps, what shipped, and the numbers
 
-Written on every merge to main (newest: PR 918, 2026-12-18). The numbers are in [tally.csv](tally.csv) (the app's size) and [index.csv](index.csv) (the speed session).
+Written on every merge to main (newest: PR 919, 2026-12-18). The numbers are in [tally.csv](tally.csv) (the app's size) and [index.csv](index.csv) (the speed session).
 
 ## Steps
 
@@ -23,6 +23,7 @@ A step drops off once a merged PR names its ID.
 
 ## Merged
 
+- 2026-12-18 · [PR 919](https://github.com/kiva-mccr/p2p-script-studio/pull/919): Comments: the round bar no longer squashed into a circle (app.css's round look on buttons only)
 - 2026-12-18 · [PR 918](https://github.com/kiva-mccr/p2p-script-studio/pull/918): Word big view: watch later pages only once page 1 is in (EX-32 flake)
 - 2026-12-18 · [PR 917](https://github.com/kiva-mccr/p2p-script-studio/pull/917): BD-2: the storyboard as the timeline's fourth layout
 - 2026-12-18 · [PR 916](https://github.com/kiva-mccr/p2p-script-studio/pull/916): Windows opened far down a script open on screen: test and notes (AP-36)
@@ -62,7 +63,6 @@ A step drops off once a merged PR names its ID.
 - 2026-12-17 · [PR 874](https://github.com/kiva-mccr/p2p-script-studio/pull/874): Clips on top: each line's name stays at the timeline's left edge as it scrolls, a tag in front of the clips (AS-29d)
 - 2026-12-17 · [PR 873](https://github.com/kiva-mccr/p2p-script-studio/pull/873): Resolve sizes insets right; How to open.txt in the zip (KP-67)
 - 2026-12-17 · [PR 872](https://github.com/kiva-mccr/p2p-script-studio/pull/872): Clips on top cut in on their frame (KP-66)
-- 2026-12-17 · [PR 871](https://github.com/kiva-mccr/p2p-script-studio/pull/871): History: drag the ring to go to a save (HI-12)
 
 ## The app's size
 
