@@ -39,18 +39,14 @@
   // Every Lucide icon, ours or a library's, at one line weight (UI-7; 2.5, Kiva's pick of four, 2026-12-14; screens/Icon.md).
   setLucideProps({ strokeWidth: 2.5 });
 
-
   let route = $state<string[]>([]);
   let review = $state(false); // a shared link: the script opens on Review (RV-10)
   let comment = $state(''); // a reply picked on the script list: the script opens at that comment (CM-5)
   let row = $state<{ id: string; branch: string } | null>(null); // a link to one row (IM-3); a fresh object, so the same link again goes too
   let branchAt = $state(0); // counts each change of branch (HI-4c): the script opens again in the one picked
-  // A link's row and comment are used once: the script opened again in another branch doesn't go to them again, unless
+  // A link's row and comment are used once: opened again in another branch, the script doesn't go to them again, unless
   // it is the row link itself that asks for its branch (`keep`).
-  function rebranch(keep = false) {
-    if (!keep) (row = null), (comment = '');
-    branchAt++;
-  }
+  const rebranch = (keep = false) => (keep || ((row = null), (comment = '')), branchAt++);
   let downloading = $state(false); // the Download sealed page (SE-10), from the ? menu on the website
   const DOWNLOAD = '#download-sealed';
   let forUpdate = $state(false); // reached from the sealed app's Update… (SE-13): the download is named with its version
@@ -135,7 +131,6 @@
   let undoStart = $state<(() => Promise<FileSystemDirectoryHandle>) | null>(null);
   let swapping = $state(false); // the example's screens are closed while its folder is swapped (lib/leaving.md)
   let undoTimer: ReturnType<typeof setTimeout> | undefined;
-
 
   // Who everyone is now (ME-1, lib/who.svelte.md): the open folder's people, with their colours and earlier names.
   $effect(() => who.sit(example ? example.folder : screen === 'open' ? folder : null, example ? example.name : name, !!example));

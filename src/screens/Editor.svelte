@@ -246,8 +246,7 @@
   $effect(() => {
     if (!row || row === linked || !script) return;
     linked = row;
-    // A link, followed while the script was open, to another branch: the script opens again in that one, at the row.
-    // (A branch that is gone opens script.md, once: the row is looked for there.)
+    // A link followed with the script open in another branch opens it again in the link's (one gone: script.md, once).
     if (row !== openedAt && row.branch !== untrack(() => file.branch)) return void (chooseBranch(folder.name, path, row.branch), onBranch(true));
     const id = row.id;
     untrack(async () => {
@@ -307,8 +306,7 @@
     const opened = new Date().toISOString().replace(/\.\d+Z$/, 'Z');
     try {
       const parts = { takes: voice, notes: noted, files: checkFiles, counts: readCounts, busy: () => playing.sounding || prompting };
-      // A row link opens in the branch it was copied in (that row may be in no other).
-      if (row) chooseBranch(folder.name, path, row.branch);
+      if (row) chooseBranch(folder.name, path, row.branch); // a row link opens in the branch it was copied in
       const wanted = chosenBranch(folder.name, path);
       const found = await session.open(path, parts, wanted);
       if (gone) return; // left while it opened (KP-32): its props may be gone too
