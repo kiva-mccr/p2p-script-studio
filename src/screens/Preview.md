@@ -1,8 +1,8 @@
 # `src/screens/Preview.svelte`
 
-One file's preview (AP-19, mock-up 41), made by `lib/preview.ts`: a picture (also a TIFF), a PDF's page 1 with
+One file's preview (AP-19, mock-up 41), made by `lib/preview.ts`: a picture (also a TIFF), a PDF's or Word file's (EX-32) page 1 with
 "Page 1 of N", a video with ▶ and its length that plays in place with the browser's controls, a slim sound player
-(play/pause, a bar to click, the time), or the first lines of a text or Word file under its kind.
+(play/pause, a bar to click, the time), or the first lines of a text file (or a Word file that can't be drawn) under its kind.
 
 - **Used by:** `screens/FilesCell.svelte`, `Attached.svelte`, `FilePreviews.svelte` (Review, History). **Tests:** `tests/e2e/previews.spec.ts`, `attach.spec.ts`.
 - **Tour:** none.

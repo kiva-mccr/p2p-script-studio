@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { expect, test, type Page } from './base';
 import { bmp, noWebCodecs, setUp, webm, writeFile } from './folder';
-import { docx } from '../zip';
+import { docx, wordFile } from '../zip';
 
 // AP-19 (mock-up 41): files in Images & files get a preview of their kind. All the files are made here: a 2×2 TIFF,
 // a two-page PDF, a one-second WAV, a Word file, a webm recorded from a canvas in the browser, and files that get none.
@@ -69,6 +69,7 @@ const SCRIPT = `---\ntitle: Previews\nstatus: draft\n---\n\n# Files\n\n${[
   row(4, ['storyboard.pdf']),
   row(5, ['expert-notes.docx', 'label-text.txt']),
   row(6, ['end-card.pptx']),
+  row(7, ['worksheet.docx']),
 ].join('\n')}`;
 
 async function openPreviews(page: Page) {
@@ -83,6 +84,7 @@ async function openPreviews(page: Page) {
     'Previews/assets/expert-notes.docx': b64(docx(['Notes from Dr. Patel', 'Say "carbon dioxide" first.', 'Arrows both ways.', 'More later.'])),
     'Previews/assets/label-text.txt': 'IN: carbon dioxide + water\r\nOUT: glucose + oxygen\r\n',
     'Previews/assets/end-card.pptx': 'pptx',
+    'Previews/assets/worksheet.docx': b64(wordFile([['Photosynthesis worksheet', 'Label the leaf.'], ['Teacher notes', 'Answers.']])),
   });
   await expect(page.getByLabel('Dialogue, row 1')).toBeVisible();
 }
@@ -205,12 +207,37 @@ test('a previewed file\'s name and × fade in over its preview on hover or focus
   await expect(cell.locator('.over')).toHaveCount(0);
 });
 
-test('the Assets tab shows thumbnails of TIFFs, PDFs and videos too', async ({ page }) => {
+// EX-32 (Kiva's Go 2026-12-18): a Word file shows its page 1 as Word draws it, drawn by docx-preview in the locked box,
+// with the page count; one the library can't draw keeps its first lines (above).
+test('a Word file shows its page 1 as a picture, and the big view draws its other pages as they scroll near', async ({ page }) => {
+  await openPreviews(page);
+  const word = page.getByRole('button', { name: 'Open worksheet.docx' });
+  await expect(word).toContainText('Page 1 of 2', { timeout: 20000 });
+  expect(await word.locator('img').evaluate((img: HTMLImageElement) => img.naturalHeight)).toBe(240);
+
+  await page.getByRole('button', { name: /^Assets/ }).click();
+  await page.getByRole('region', { name: 'Assets' }).getByRole('button', { name: 'worksheet.docx' }).click();
+  const big = page.getByRole('dialog', { name: 'worksheet.docx shown big' });
+  await expect(big.locator('.cap')).toHaveText('worksheet.docx · Row 7 · 2 pages');
+  // Page 1 at once, from the copy kept when the row's preview was made; page 2 once it's scrolled to.
+  const first = big.getByRole('img', { name: 'Page 1' });
+  await expect(first).toBeVisible();
+  expect(await first.evaluate((img: HTMLImageElement) => img.naturalHeight)).toBeGreaterThan(1000);
+  await expect(page.locator('iframe[title="Word page"]')).toHaveCount(0); // nothing drawn until page 2 comes near
+  await big.getByText('Page 2…').scrollIntoViewIfNeeded();
+  await expect(big.getByRole('img', { name: 'Page 2' })).toBeVisible({ timeout: 20000 });
+  // The box draws in the page's own hidden frame; it goes when the view closes.
+  await page.keyboard.press('Escape');
+  await expect(page.locator('iframe[title="Word page"]')).toHaveCount(0);
+});
+
+test('the Assets tab shows thumbnails of TIFFs, PDFs, Word files and videos too', async ({ page }) => {
   await openPreviews(page);
   await page.getByRole('button', { name: /^Assets/ }).click();
   const list = page.getByRole('region', { name: 'Assets' });
-  // scan.tif, storyboard.pdf and clip.webm's still (broken.mp4 can't be played); never a player (AP-39).
-  await expect(list.locator('.thumb img')).toHaveCount(3, { timeout: 15000 });
+  // scan.tif, storyboard.pdf, worksheet.docx's page 1 and clip.webm's still (broken.mp4 can't be played; the made-up
+  // expert-notes.docx has no parts a reader looks for); never a player (AP-39).
+  await expect(list.locator('.thumb img')).toHaveCount(4, { timeout: 20000 });
   await expect(list.locator('video')).toHaveCount(0);
 });
 

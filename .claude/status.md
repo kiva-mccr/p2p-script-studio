@@ -5,6 +5,9 @@ step is ticked in ROADMAP.md (search by its ID), not listed here. Rewritten shor
 history is in git (`git log -- .claude/status.md`).
 
 ## Now
+- EX-32 is done (Kiva's picks and Go 2026-12-18 15:34-15:40Z): a Word file shows its page 1 as it looks (row,
+  Review, History, print, Assets, Reuse a file), drawn by docx-preview in the locked box (lib/wordpage.md); the big
+  view draws later pages as they scroll near (screens/WordPages.md). Side idea EX-33 (PDF tiles in Reuse a file).
 - SW-2 is done (Kiva's Go 2026-12-18 15:05Z): ready-made stitches. A clip on top's Timing is one list (Its start, Its
   end: today's switches by today's names beside Stitch to…; lib/readymade.ts, screens/ClipTiming.svelte); a row's own
   clip's end line is the same chips; Stop, Waits and Fit its turn draw as stitch threads. No new words. SW-3 (beats)

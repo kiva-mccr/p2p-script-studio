@@ -88,10 +88,10 @@
   const unnamed = $derived(checked ? toName(script, missing) : []);
   let naming = $state<{ path: string; rows: number[] }[] | null>(null);
 
-  // Thumbnails (AP-19): pictures, TIFFs, a PDF's page 1 and a frame of a video in the folder, as short-lived blob
+  // Thumbnails (AP-19): pictures, TIFFs, a PDF's or Word file's page 1 (EX-32) and a frame of a video in the folder, as short-lived blob
   // URLs; linked images use their link. Each shows as soon as it's made (PF-21), pictures from their kept small copy,
   // and an edit makes only the new ones: the others stay until their file leaves the list.
-  const THUMBS = ['image', 'tif', 'pdf', 'video'];
+  const THUMBS = ['image', 'tif', 'pdf', 'word', 'video'];
   let previews = $state<Record<string, Preview>>({});
   const made = new Map<string, Preview>(); // made so far, by path (not reactive: the effect only adds to it)
   let wanted: string[] = [];

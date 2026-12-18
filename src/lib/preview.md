@@ -1,7 +1,8 @@
 # `src/lib/preview.ts`
 
 What preview a file gets (AP-19, mock-up 41), and making it: a blob URL for pictures, video and sound; a PNG of a
-TIFF (UTIF) or of a PDF's page 1 (pdf.js) with its page count; the first 3 lines of a text or Word file. (The chip's kind name, `kindName`, is in lib/filekinds.ts; lengths are written by `clock`, lib/time.ts.)
+TIFF (UTIF) or of a PDF's page 1 (pdf.js) or a Word file's (docx-preview in the locked box, EX-32, lib/wordpage.md)
+with its page count; the first 3 lines of a text file, or of a Word file that can't be drawn. (The chip's kind name, `kindName`, is in lib/filekinds.ts; lengths are written by `clock`, lib/time.ts.)
 
 - **Used by:** `screens/Preview.svelte`, `lib/clipmedia.ts` and `lib/editmedia.ts` (`onFrame`, `frameThere`, for the fallback), `FilesCell.svelte`, `Attached.svelte`, `Assets.svelte`.
   **Tests:** `tests/unit/preview.test.ts`, `tests/e2e/previews.spec.ts`.
@@ -44,3 +45,9 @@ TIFF (UTIF) or of a PDF's page 1 (pdf.js) with its page count; the first 3 lines
 - A `.ply` is a splat only if its header names a splat's parts (`scale_0`, `f_dc_0`, `packed_position`): a 3D model's
   or a point cloud's keeps its chip (`splatPly`, fresh-eyes review). The timeline still lists it (by its name) and
   shows nothing for it.
+- EX-32: a Word file's page 1 is kept twice in lib/thumbs.ts: the preview's small copy under its `key` (with
+  `pages`), and a big one under `word page:<name>` for the big view (`bigWordPage`), so page 1 shows there at once.
+  Only a file whose preview was made gets one: the big view makes it when it isn't kept. `warmThumbs` skips Word
+  files (each is a box of its own, too heavy for the background).
+- A first Word preview takes a second or two (the box, the library, the picture) and shows nothing until then; after
+  that it comes from the kept copy.

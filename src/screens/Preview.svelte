@@ -67,7 +67,7 @@
   <button type="button" class="picture" aria-label="Open {name}" onclick={onOpen}>
     <SplatStill url={preview.url} {name} view={edit?.view ?? null} width={213} height={120} {onFail} />
   </button>
-{:else if preview.kind === 'pdf'}
+{:else if preview.kind === 'pdf' || preview.kind === 'docx'}
   <button type="button" class="pdf" aria-label="Open {name}" onclick={onOpen}>
     <img src={preview.url} alt="" />
     <span>Page 1 of {preview.pages}</span>

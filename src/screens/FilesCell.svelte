@@ -440,7 +440,7 @@
 
   // The picture a copy's tile shows while it copies: a video's still, a picture, a PDF's page.
   const tilePicture = (p: Made | null | undefined) =>
-    p?.kind === 'video' ? p.still : p && (p.kind === 'image' || p.kind === 'tif' || p.kind === 'pdf') ? p.url : '';
+    p?.kind === 'video' ? p.still : p && (p.kind === 'image' || p.kind === 'tif' || p.kind === 'pdf' || p.kind === 'docx') ? p.url : '';
 
   // One or more files from Reuse a file, in the order picked; this script's own ones were not copied (no "from").
   function addShared(added: { line: string; from: string }[], as?: AddAs) {

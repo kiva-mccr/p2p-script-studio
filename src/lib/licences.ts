@@ -20,6 +20,10 @@ export function allowed(licence: string | null): boolean {
   return !!licence && !/(^|[^L])GPL/i.test(licence.replace(/LGPL/gi, ''));
 }
 
+// Pieces offered under a choice of licences, and the one this app takes them under (EX-32: JSZip, which docx-preview
+// needs, is "MIT OR GPL-3.0-or-later"; taken as MIT).
+const CHOSEN: Record<string, string> = { jszip: 'MIT' };
+
 const sourceOf = (d: Dependency) => (typeof d.repository === 'string' ? d.repository : d.repository?.url) ?? d.homepage ?? '';
 
 // What the plugin can't see. Root-relative paths, read at build time.
@@ -47,7 +51,7 @@ function note(deps: Dependency[]) {
   for (const d of deps) {
     if (!d.name) continue;
     // A package without a licence field but with an MIT licence file (svelte-toolbelt) counts as what its file says.
-    const licence = d.license ?? (/^\s*MIT License/i.test(d.licenseText ?? '') ? 'MIT' : null);
+    const licence = CHOSEN[d.name] ?? d.license ?? (/^\s*MIT License/i.test(d.licenseText ?? '') ? 'MIT' : null);
     if (!allowed(licence)) throw new Error(`${d.name}@${d.version} is ${licence ?? 'without a licence'}: GPL, AGPL and unlicensed pieces can't ship in this MIT app (lib/licences.md)`);
     const text = [d.licenseText, d.noticeText].filter(Boolean).join('\n\n') || `${licence} licence; its text is at the source.`;
     seen.set(`${d.name}@${d.version}`, { name: d.name, version: d.version ?? '', licence: licence!, source: sourceOf(d), text });

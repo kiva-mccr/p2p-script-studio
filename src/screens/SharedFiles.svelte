@@ -189,7 +189,7 @@
   const asked = new Set<string>();
   function seen(g: SharedScript, f: SharedFile) {
     return (tile: HTMLElement) => {
-      if (f.kind !== 'path' || !(isPicture(f.name) || fileKind(f.name) === 'video')) return;
+      if (f.kind !== 'path' || !(isPicture(f.name) || fileKind(f.name) === 'video' || fileKind(f.name) === 'word')) return;
       const key = `${g.folder}/${f.target}`;
       const watch = new IntersectionObserver(([entry]) => {
         if (!entry.isIntersecting || asked.has(key)) return;

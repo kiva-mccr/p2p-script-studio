@@ -13,7 +13,7 @@ export type Preview =
   | { kind: 'video'; url: string; still: string; duration: number }
   | { kind: 'audio'; url: string }
   | { kind: 'splat'; url: string } // the file itself: drawn from the row's view (GS-1, screens/SplatStill.svelte)
-  | { kind: 'pdf'; url: string; pages: number }
+  | { kind: 'pdf' | 'docx'; url: string; pages: number } // a PDF's or a Word file's page 1 (EX-32), and how many
   | { kind: 'text' | 'word'; label: string; lines: string[]; more: boolean };
 
 // How many lines of a text or Word file are shown.
@@ -25,10 +25,11 @@ const LINES = 3;
 // (PF-21, lib/thumbs.ts): the next time it is made from the copy, without reading the file.
 async function makePreviewNow(file: File, name = file.name, key?: string): Promise<Preview | null> {
   const kind = fileKind(name);
-  if (key && (kind === 'image' || kind === 'tif' || kind === 'video')) {
+  if (key && (kind === 'image' || kind === 'tif' || kind === 'video' || kind === 'word')) {
     const kept = await keptThumb(key, file);
-    if (kept && kind !== 'video') return { kind, url: URL.createObjectURL(kept.small) };
-    if (kept) return { kind, url: URL.createObjectURL(file), still: URL.createObjectURL(kept.small), duration: kept.seconds ?? NaN };
+    if (kept && kind === 'word') return { kind: 'docx', url: URL.createObjectURL(kept.small), pages: kept.pages ?? 1 };
+    if (kept && (kind === 'image' || kind === 'tif')) return { kind, url: URL.createObjectURL(kept.small) };
+    if (kept && kind === 'video') return { kind, url: URL.createObjectURL(file), still: URL.createObjectURL(kept.small), duration: kept.seconds ?? NaN };
   }
   await turn();
   try {
@@ -82,13 +83,13 @@ async function make(file: File, name: string, key?: string): Promise<Preview | n
     }
     if (kind === 'video') {
       const { still, duration } = await videoStill(file);
-      if (key) keepThumb(key, file, still, duration);
+      if (key) keepThumb(key, file, still, { seconds: duration });
       return { kind, url: URL.createObjectURL(file), still: URL.createObjectURL(still), duration };
     }
     if (kind === 'splat' && !(await splatPly(file, name))) return null;
     if (kind === 'audio' || kind === 'splat') return { kind, url: URL.createObjectURL(file) };
     if (kind === 'text') return { kind, label: kindName(name), ...takeLines(await readStart(file)) };
-    if (kind === 'word') return { kind, label: 'Word', ...takeLines(await wordText(new Uint8Array(await file.arrayBuffer()))) };
+    if (kind === 'word') return (await wordFirstPage(file, key)) ?? { kind, label: 'Word', ...takeLines(await wordText(new Uint8Array(await file.arrayBuffer()))) };
     if (kind === 'pdf') return { kind, ...(await pdfFirstPage(file)) };
   } catch {
     // Not really that kind of file, or damaged: no preview, only its chip.
@@ -137,6 +138,52 @@ export async function unzipEntry(zip: Uint8Array, wanted: string): Promise<Uint8
   const found = unzipSync(zip, { filter: (f) => f.name === wanted })[wanted];
   if (!found) throw new Error(`${wanted} not in the zip`);
   return found;
+}
+
+// EX-32: a Word file's page 1 as it looks, drawn in the locked box (lib/wordpage.ts, fetched only now), with how many
+// pages it has; null when it can't be drawn (the sealed app, an old or damaged file), and the first lines show instead.
+// Two copies are kept: the preview's small one with `key`, and a big one for the big view (`bigWordPage`), so page 1
+// shows there at once.
+async function wordFirstPage(file: File, key?: string): Promise<Preview | null> {
+  const { openWord } = await import('./wordpage');
+  const word = await openWord(file);
+  if (!word) return null;
+  try {
+    const png = await word.page(1);
+    if (!png) return null;
+    const bitmap = await createImageBitmap(png); // what the box sends is only used once it decodes as a picture
+    try {
+      const small = await shrink(bitmap, bitmap.width, bitmap.height);
+      if (key) keepThumb(key, file, small, { pages: word.pages });
+      keepThumb(bigKey(file), file, await shrink(bitmap, bitmap.width, bitmap.height, BIG), { pages: word.pages });
+      return { kind: 'docx', url: URL.createObjectURL(small), pages: word.pages };
+    } finally {
+      bitmap.close();
+    }
+  } finally {
+    word.close();
+  }
+}
+
+// The big view's page: as tall as a screen shows it, sharp on a hi-dpi one.
+const BIG = { tall: 1600, wide: 1300 };
+const bigKey = (file: File) => `word page:${file.name}`;
+
+/** A Word file's page 1 made for the big view (EX-32), or null when none is kept yet. A blob URL the caller revokes. */
+export async function bigWordPage(file: File): Promise<{ url: string; pages: number } | null> {
+  const kept = await keptThumb(bigKey(file), file);
+  return kept ? { url: URL.createObjectURL(kept.small), pages: kept.pages ?? 1 } : null;
+}
+
+/** A page of the big view as a picture (EX-32): `png` from the box, decoded (so only a picture is shown) and made the
+ * big view's size. */
+export async function bigPicture(png: Blob): Promise<Blob> {
+  const bitmap = await createImageBitmap(png);
+  try {
+    return await shrink(bitmap, bitmap.width, bitmap.height, BIG);
+  } finally {
+    bitmap.close();
+  }
 }
 
 // Chrome can't draw TIFF itself: UTIF (small, fetched only now) reads the first page, a canvas makes it a PNG.
@@ -198,8 +245,8 @@ async function smallPicture(file: File, name: string): Promise<Blob> {
   }
 }
 
-async function shrink(source: ImageBitmap | HTMLCanvasElement | HTMLVideoElement, w: number, h: number): Promise<Blob> {
-  const scale = Math.min(1, TALL / h, WIDE / w);
+async function shrink(source: ImageBitmap | HTMLCanvasElement | HTMLVideoElement, w: number, h: number, most = { tall: TALL, wide: WIDE }): Promise<Blob> {
+  const scale = Math.min(1, most.tall / h, most.wide / w);
   const canvas = document.createElement('canvas');
   canvas.width = Math.max(1, Math.round(w * scale));
   canvas.height = Math.max(1, Math.round(h * scale));
