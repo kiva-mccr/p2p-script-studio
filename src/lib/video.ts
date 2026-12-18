@@ -12,7 +12,7 @@ import { assetFile } from './folder';
 import { card, collage, fit, free, picture, type Drawable } from './editmedia';
 import { cleaned, decoder, readTake } from './voiceexport';
 import { subdir } from './dirs';
-import { sourceTime, speedOf, type ClipEdit } from './clipedit';
+import { looped, sourceTime, speedOf, type ClipEdit } from './clipedit';
 import { stretch } from './stretch';
 import { cropped } from './warp';
 import type { Shape } from './timeline';
@@ -140,7 +140,8 @@ async function ready(dir: FileSystemDirectoryHandle, source: Source, item: Item,
   }
 }
 
-// A video's frames in order, decoded as the clip plays; past its end it stays on its last frame. An edit (AS-5) picks
+// A video's frames in order, decoded as the clip plays; past its end it stays on its last frame (or, AS-21, starts
+// its cut again when it `repeats`). An edit (AS-5) picks
 // which of the file's frames (the cut, the speed, backwards) and crops each one. Slowed down, a moment between two of
 // the file's frames is the two mixed by how far it is between them (`between`), so no frame is shown twice.
 async function playVideo(file: File, item: Item, fps: number, most: { width: number; height: number }): Promise<Playing> {
@@ -163,7 +164,7 @@ async function playVideo(file: File, item: Item, fps: number, most: { width: num
   const count = Math.ceil(item.seconds * fps);
   const edit = item.edit ?? null;
   const into = item.into?.[0] ?? 0; // already played when the item starts (lib/editxml.ts `into`)
-  const at = (f: number) => Math.min(edit ? sourceTime(edit, end, into + f / fps) : into + f / fps, end);
+  const at = (f: number) => Math.min(edit ? sourceTime(edit, end, looped(edit, end, into + f / fps)) : into + f / fps, end); // AS-21: round again if it repeats
   const times = function* () {
     for (let f = 0; f < count; f++) {
       yield at(f);
@@ -398,6 +399,13 @@ export async function frame(dir: FileSystemDirectoryHandle, p: Plan, t: number, 
   for (const l of [look, ...overs.map((o) => o.look)]) if (l?.kind === 'pics') l.pics.forEach((pic) => pic && free(pic));
 }
 
+// AS-21: a repeating clip's sound, round and round from `from` (a sample) for `seconds`, as its picture goes.
+function again(once: Float32Array, from: number, seconds: number): Float32Array {
+  const out = new Float32Array(once.length ? Math.round(seconds * RATE) : 0);
+  for (let i = 0; i < out.length; i++) out[i] = once[(from + i) % once.length];
+  return out;
+}
+
 // The voice-over (and, if asked, the videos' own sound, quieter) on one mono track as long as the video.
 async function mix(dir: FileSystemDirectoryHandle, p: Plan, sound: boolean): Promise<Float32Array<ArrayBuffer>> {
   const out = new Float32Array(Math.ceil(p.total * RATE));
@@ -425,7 +433,9 @@ async function mix(dir: FileSystemDirectoryHandle, p: Plan, sound: boolean): Pro
       if (source?.kind !== 'copy' || !source.video) continue;
       try {
         const file = await assetFile(dir, source.path);
-        if (file && !item.edit?.muted) put(edited(await decode(await file.arrayBuffer()), item.edit).subarray(Math.round((item.into?.[0] ?? 0) * RATE)), item.start, item.seconds, 0.5);
+        if (!file || item.edit?.muted) continue;
+        const once = edited(await decode(await file.arrayBuffer()), item.edit), from = Math.round((item.into?.[0] ?? 0) * RATE);
+        put(item.edit?.repeats ? again(once, from, item.seconds) : once.subarray(from), item.start, item.seconds, 0.5);
       } catch {
         // No sound in it, or one the browser can't read.
       }

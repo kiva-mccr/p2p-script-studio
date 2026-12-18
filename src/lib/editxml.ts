@@ -7,7 +7,7 @@ import { editOf, shown } from './shown';
 import { isSplat, isVideo } from './filekinds';
 import { numberedById } from './exported';
 import type { Row, Script } from './script';
-import { corners, editedLength, inSlot, speedOf, type ClipEdit } from './clipedit';
+import { corners, editedLength, inSlot, MIN_LOOP, speedOf, type ClipEdit } from './clipedit';
 import { readLayers } from './layers';
 import { topEdit } from './stitched';
 import { insetsOf, placeKey, placeOrder, turnOf, type Lane, type Shot, type TimeBlock } from './timeline';
@@ -267,6 +267,19 @@ export function plan(script: Script, laid: { blocks: TimeBlock[]; lanes: Lane[];
 // What each media file turned out to be, once made: its size in pixels, and its length for a video or a take.
 export type Info = { width?: number; height?: number; seconds?: number };
 
+// AS-21: a repeating video's item cut into its rounds: the first from where it is (`into`, taken round the cut), then
+// whole rounds from the cut's start, the last cut short where its turn ends. Each plays once (`repeats` taken off).
+export function rounds(item: Item, once: number, into: number): Item[] {
+  const out: Item[] = [], edit = { ...item.edit!, repeats: false }, end = item.start + item.seconds;
+  let at = into % once, start = item.start;
+  while (end - start > 0.001) {
+    const seconds = Math.min(once - at, end - start);
+    out.push({ ...item, edit, start, seconds, into: at ? [at] : undefined });
+    [start, at] = [start + seconds, 0];
+  }
+  return out;
+}
+
 // Final Cut Pro 7 XML ("xmeml"), which Resolve (File › Import › Timeline) and Premiere (File › Import) both open.
 // Paths are relative to the .xml, in its media folder.
 export function toXml(p: Plan, title: string, how: EditHow, info: Record<string, Info> = {}): string {
@@ -302,6 +315,11 @@ export function toXml(p: Plan, title: string, how: EditHow, info: Record<string,
     // A video already partly played when its item starts (`into`: SB-20's covered start, a collage's stretch) has that
     // much less left.
     const into = kind === 'video' && moving ? (item.into?.[0] ?? 0) : 0;
+    // AS-21: a clip that repeats is placed again after itself till its turn ends, each a plain cut of the same in and out.
+    if (edit?.repeats && about.seconds) {
+      const once = editedLength(edit, about.seconds);
+      if (once > MIN_LOOP && into + item.seconds > once + 1 / perSecond) return rounds(item, once, into).map((x) => clipXml(x, kind)).join('');
+    }
     if (moving && about.seconds) end = Math.min(end, start + f(Math.max(0, editedLength(edit ?? null, about.seconds) - into))); // a video or take shorter than its turn ends early
     const length = end - start;
     // A video wholly played before its item starts (a covered row's clip shorter than the cover) holds its last frame

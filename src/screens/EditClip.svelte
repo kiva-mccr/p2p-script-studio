@@ -25,6 +25,7 @@
   import IcReplace from '@lucide/svelte/icons/arrow-left-right';
   import IcUpload from '@lucide/svelte/icons/upload';
   import IcFolder from '@lucide/svelte/icons/folder-open';
+  import type { Loop } from '../lib/findloop';
 
   // Edit a video (AS-5, mock-up agreed by the user): cut, speed, sound, direction and crop (a rectangle, or four
   // corners straightened out, as a document scanner does). The file is never changed: Done, ×, Esc or a click outside
@@ -298,6 +299,23 @@
   let shots = $state<HTMLCanvasElement[]>([]);
   const strip = () => drawStills(url, raw, STILLS, (i) => shots[i]);
 
+  // AS-21 Find a loop (Kiva's picks 2026-12-18): the file read small (lib/findloop.ts, loaded only now), its best loops
+  // shown as green marks under the strip, best on top; a click on one sets the cut there. Repeat is its own switch.
+  let loops = $state<Loop[] | null>(null);
+  let looking = $state<number | null>(null); // how far along, while it reads
+  let lookedIn = ''; // the file the marks are for
+  async function findLoop() {
+    if (!raw || looking !== null) return;
+    looking = 0;
+    const { findLoops } = await import('../lib/findloop');
+    const file = await (await fetch(url)).blob();
+    const found = await findLoops(file, raw, (done) => (looking = done)).catch(() => null);
+    [loops, looking, lookedIn] = [found ?? [], null, url];
+    if (!found) onNotice('This video can’t be read frame by frame here, so no loop could be looked for.');
+  }
+  $effect(() => { if (url !== lookedIn) loops = null; });
+  const LOOP_DIFFER = 0.08; // more of the picture than this changing at the join is a visible jump: said beside it
+  const useLoop = (l: Loop) => setCut(l.from, l.to);
 
   // The cut: yellow ends on the strip, dragged, or times typed.
   const from = $derived(edit.from ?? 0);
@@ -507,7 +525,7 @@
   // Leaving Fit the row keeps the speed it had worked out, so the clip plays on as it did.
   function speedBy(how: 'speed' | 'length' | 'fit') {
     typing = how === 'length';
-    if (how === 'fit') return void (edit.fit = true);
+    if (how === 'fit') return void ((edit.fit = true), (edit.repeats = undefined)); // it fills its row exactly: nothing to repeat (AS-21)
     if (edit.fit && raw) edit.speed = roundSpeed(speed);
     delete edit.fit;
     delete edit.fitTurn;
@@ -698,12 +716,26 @@
             {/if}
           </div>
         </div>
+        {#if loops?.length}
+          <div class="loops" style:height="{loops.length * 10}px">
+            {#each loops as l, i (l.from + ':' + l.to)}
+              <button class="loop" class:on={from === l.from && to === l.to} style:left="{(l.from / raw) * 100}%" style:width="{((l.to - l.from) / raw) * 100}%" style:top="{i * 10}px"
+                aria-label="Loop {i + 1}: {timeText(l.from)} to {timeText(l.to)}, {secs(l.to - l.from)}, {Math.round(l.differ * 1000) / 10}% different at the join"
+                title="{secs(l.to - l.from)} loop · {Math.round(l.differ * 1000) / 10}% different at the join" onclick={() => useLoop(l)}></button>
+            {/each}
+          </div>
+        {/if}
         <div class="times">
           <label>Cut from {#key from}<input value={timeText(from)} aria-label="Cut from" onchange={(e) => typed('from', e.currentTarget)} />{/key}</label>
           <label>to {#key to}<input value={timeText(to)} aria-label="Cut to" onchange={(e) => typed('to', e.currentTarget)} />{/key}</label>
           <span class="help num">{!raw ? 'Reading the video…' : playing ? `${timeText(scrub)}, playing the cut round and round · Pause goes back to ${timeText(startAt)}`
             : `${secs(to - from)} of ${secs(raw)} · drag the yellow ends or the whole box, or I and O at the playhead`}</span>
+          <button class="find" onclick={findLoop} disabled={!raw || looking !== null}>{looking !== null ? `Looking… ${Math.round(looking * 100)}%` : 'Find a loop'}</button>
         </div>
+        {#if loops}
+          <p class="help looped" role="status">{!loops.length ? 'No loop found: nothing in this video comes back to where it was.'
+            : `Green marks under the strip are loops, best on top: click one to cut there.${loops[0].differ > LOOP_DIFFER ? ' Even the best changes a little at the join.' : ''}`}</p>
+        {/if}
         {/if}
       </div>
 
@@ -754,6 +786,16 @@
             <span class="help">Fitted to its row, but the row has no length yet: it plays at {edit.speed}×.</span>
           {/if}
         </div>
+        {#if by !== 'fit'}
+          <div class="part">
+            <b>When the row is longer</b>
+            <span class="segs" role="group" aria-label="When the row is longer">
+              <button aria-pressed={!edit.repeats} class:on={!edit.repeats} onclick={() => (edit.repeats = undefined)}>Hold the last frame</button>
+              <button aria-pressed={!!edit.repeats} class:on={!!edit.repeats} onclick={() => (edit.repeats = true)}>Repeat</button>
+            </span>
+            <span class="help">Repeat plays the cut round and round until the row ends.</span>
+          </div>
+        {/if}
         <div class="part">
           <b>Sound</b>
           <span class="segs" role="group" aria-label="Sound">
@@ -774,7 +816,7 @@
         {#if copied}<Notice kind="done" row><p data-hide>{copied.text}</p><button class="link" onclick={uncopy}>Undo</button></Notice>{/if}
         {#if replaced}<Notice kind="done" row data-replaced><p data-hide>{replaced.text}</p><button class="link" onclick={replaced.onUndo}>Undo</button></Notice>
           {#if replaced.elsewhere}<Notice kind="note" row><p>{replaced.elsewhere}</p><button class="link" onclick={replaced.onAlso}>Replace it there too</button></Notice>{/if}{/if}
-        {#if !isPicture && raw}<p class="sum" role="status">On the timeline: <b>{secs(length)}</b><span class="whole">The whole video is {secs(raw)}.</span></p>{/if}
+        {#if !isPicture && raw}<p class="sum" role="status">On the timeline: <b>{secs(length)}</b>{#if edit.repeats && by !== 'fit' && fit && fit.seconds > length + 0.05}, played {Math.round((fit.seconds / length) * 10) / 10} times to fill {secs(fit.seconds)}{/if}<span class="whole">The whole video is {secs(raw)}.</span></p>{/if}
         {#if isPicture && ready}<p class="sum" role="status">{badges(edit).length ? 'Used as' : 'The whole picture'}: <b>{used}</b></p>{/if}
       </div>
     </div>
@@ -852,6 +894,15 @@
   .head { position: absolute; top: 0; bottom: 0; width: 2px; margin-left: -1px; background: var(--accent); pointer-events: none; }
   .head.moving { width: 3px; margin-left: -1.5px; background: var(--danger); box-shadow: 0 0 0 1px var(--white); }
   .began { position: absolute; top: 0; bottom: 0; border-left: 2px dotted var(--ink); margin-left: -1px; pointer-events: none; }
+  .loops { position: relative; margin: 4px 0 0 42px; }
+  .loop { position: absolute; height: 7px; padding: 0; border: 0; border-radius: var(--radius-s); background: var(--added); cursor: pointer; }
+  .loop:nth-child(2) { opacity: 0.75; }
+  .loop:nth-child(3) { opacity: 0.55; }
+  .loop:hover, .loop.on { opacity: 1; box-shadow: 0 0 0 2px var(--white), 0 0 0 3px var(--added); }
+  .loop:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .find { min-height: 30px; padding: 0 12px; border: 1px solid var(--accent); border-radius: var(--radius-m); background: var(--white); color: var(--accent); font-size: var(--text-s); font-weight: 600; font-variant-numeric: tabular-nums; }
+  .find:disabled { opacity: 0.6; cursor: default; }
+  .looped { margin: 0; padding-left: 42px; }
   .times { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding-left: 42px; font-size: var(--text-m); color: var(--muted); }
   .times label { display: flex; align-items: center; gap: 6px; }
   .times input { width: 66px; min-height: 30px; box-sizing: border-box; padding: 0 6px; border: 1px solid var(--line-strong); border-radius: var(--radius-m);

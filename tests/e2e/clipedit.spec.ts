@@ -746,3 +746,59 @@ test('a picture is turned and cropped, kept on its line, shown on its tile and i
     await expect.poll(at([...places]), { timeout: 10000 }).toEqual(want);
   }
 });
+
+// AS-21 (Kiva's picks 2026-12-18): Find a loop reads the video small and shows its best loops as green marks under the
+// filmstrip; a click on one sets the cut there. Repeat (here or in the timeline's end box) plays the cut round and
+// round till the row ends, written `repeats` in the edit. The test clip's colour comes round every 0.36 s.
+test('Find a loop marks loops under the strip, a click cuts there, and Repeat is kept on the line', async ({ page }) => {
+  const clip = await webm(page, 3000);
+  await setUp(page, '#/Clip', { 'Clip/script.md': SCRIPT, 'Clip/assets/clip.webm': clip });
+  const tile = page.getByRole('group', { name: 'Images and files, row 1' });
+  await tile.locator('.shot').hover();
+  await tile.getByRole('button', { name: 'Edit clip.webm' }).click();
+  const window = page.getByRole('dialog', { name: /Edit clip\.webm/ });
+  await expect(window.getByText(/ of [23]\.\d s ·/)).toBeVisible({ timeout: 10000 });
+
+  await window.getByRole('button', { name: 'Find a loop' }).click();
+  const marks = window.getByRole('button', { name: /^Loop \d: / });
+  await expect(marks).toHaveCount(3, { timeout: 20000 });
+  await expect(window.getByRole('status').filter({ hasText: 'Green marks under the strip' })).toBeVisible();
+  const [, a, b] = (await marks.first().getAttribute('aria-label'))!.match(/^Loop 1: (\S+) to (\S+),/)!;
+  await marks.first().click();
+  await expect(window.getByLabel('Cut from')).toHaveValue(a);
+  await expect(window.getByLabel('Cut to')).toHaveValue(b);
+  await expect(marks.first()).toHaveClass(/\bon\b/);
+
+  const fill = window.getByRole('group', { name: 'When the row is longer' });
+  await expect(fill.getByRole('button', { name: 'Hold the last frame' })).toHaveAttribute('aria-pressed', 'true');
+  await fill.getByRole('button', { name: 'Repeat' }).click();
+  await window.getByRole('button', { name: 'Done' }).click();
+  await expect.poll(() => readFile(page, 'Clip/script.md'), { timeout: 15000 }).toContain(`- assets/clip.webm (edit: ${a === '0:00' ? '' : `${a} `}to ${b}, repeats)\n`); // a cut from the start writes only its end
+  await expect(tile.locator('.badges')).toContainText('repeats');
+});
+
+test("a short clip's end box on the timeline switches Repeat, and the preview plays it round again", async ({ page }) => {
+  const clip = await webm(page, 3000);
+  await page.addInitScript(() => localStorage.setItem('timeline-open', '1'));
+  await setUp(page, '#/Clip', {
+    'Clip/script.md': SCRIPT.replace('assets/clip.webm', 'assets/clip.webm (edit: 0:01 to 0:01.6)')
+      .replace('Look at this.', 'Look at this leaf, close up, as the light comes through it from behind, and wait a while longer before the next one.'),
+    'Clip/assets/clip.webm': clip,
+  });
+  const box = page.getByRole('button', { name: /Row 1’s clip ends [\d.]+ s before its line/ });
+  await expect(box).toBeVisible({ timeout: 10000 });
+  await box.click();
+  await page.getByRole('menuitemradio', { name: 'Repeat' }).click();
+  await expect.poll(() => readFile(page, 'Clip/script.md'), { timeout: 15000 }).toContain('- assets/clip.webm (edit: 0:01 to 0:01.6, repeats)\n');
+  await expect(page.getByRole('button', { name: /Row 1’s clip repeats for the/ })).toBeVisible();
+
+  // Played, the preview's video goes back to the cut's start and plays on, rather than standing on its last frame.
+  const shown = page.locator('.cut video');
+  await expect(shown).toBeAttached({ timeout: 10000 });
+  await shown.evaluate((v: HTMLVideoElement) => {
+    let last = 0;
+    v.addEventListener('timeupdate', () => { if (v.currentTime < last - 0.3 && !v.paused) v.dataset.again = '1'; last = v.currentTime; });
+  });
+  await page.getByRole('button', { name: 'Play the script' }).click();
+  await expect(shown).toHaveAttribute('data-again', '1', { timeout: 10000 });
+});

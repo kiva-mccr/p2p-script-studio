@@ -36,6 +36,11 @@ crop 15% 9% 72% 82%)` (or `flatten x y x y x y x y`, corners from the top left, 
   turned. `sourceCrop` gives the crop on the file's own picture with the turn taken in (its corners moved round, a
   flattened crop), so anything that already draws a crop draws a turn with it; `turnCrop` keeps a crop on the same part
   of the picture when the window turns it. A turned crop's top left is another of the file's corners: compare as a set.
+- `repeats` (AS-21): a video shorter than its turn goes round its cut again till the turn ends. Only the players and
+  exports look at it, each through `looped(e, raw, t)` before `sourceTime` (MediaPlayer, lib/video.ts; the Resolve /
+  Premiere export places the clip again, `rounds` in lib/editxml.ts); `editedLength` stays one round, so the row's
+  length, the bars and a placeholder's length never grow from it. `sourceTime` itself never wraps: the last frame is
+  still the last frame (holds, stills). A cut under `MIN_LOOP` never repeats. Fit the row clears it (nothing to fill).
 - Step 4: `fit turn` (`fitTurn`) fits a clip on top to its turn in its place; `insetsOf` gives that turn's length.
 - A Gaussian splat's edit (GS-1) is its camera's `view` (lib/splatview.md): `view turn 34° tilt 18° away 5.2 at 0 1 0`,
   one part with no commas. Nothing else in an edit applies to a splat; `badges` shows none for it (its tile says 3D).

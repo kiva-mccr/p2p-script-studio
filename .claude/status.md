@@ -5,6 +5,10 @@ step is ticked in ROADMAP.md (search by its ID), not listed here. Rewritten shor
 history is in git (`git log -- .claude/status.md`).
 
 ## Now
+- AS-21 is done (Kiva's picks and Go 2026-12-18 15:45Z): Find a loop in a video's Edit window (green marks under the
+  strip, lib/findloop.ts, pixelmatch) and Repeat (`repeats` in the edit; Edit window or the timeline's "ends early"
+  box), repeated in Play, the MP4 and the Resolve / Premiere export. Not seen: Resolve or Premiere opening the
+  repeated clips, a long 4K video's search time on the work PC.
 - SW-2 is done (Kiva's Go 2026-12-18 15:05Z): ready-made stitches. A clip on top's Timing is one list (Its start, Its
   end: today's switches by today's names beside Stitch to…; lib/readymade.ts, screens/ClipTiming.svelte); a row's own
   clip's end line is the same chips; Stop, Waits and Fit its turn draw as stitch threads. No new words. SW-3 (beats)

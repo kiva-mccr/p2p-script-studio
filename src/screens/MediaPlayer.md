@@ -45,7 +45,9 @@ The one player (CR-8): every video or sound a screen plays from a file. Three wa
   hands the canvas to the timeline's stage). Until the first frame is there, or where the file can't be decoded that
   way, the element is stepped back a frame at a time, which was "chunky" sped up (Kiva, 2026-12-10): every seek
   decodes from the last keyframe.
-- The end of the cut is watched every animation frame.
+- The end of the cut is watched every animation frame. A clip that `repeats` (AS-21) is put back to its cut's start
+  there and played on (played again if the file's end had ended it); stepped or backwards its clock is taken round
+  the cut (`looped`); `start` and `catchUp` take the row's time round it too. It never calls `onEnded`.
 - PB-25: `warm` (the timeline's preview) opens the backwards decoding while still paused, once the file's length and
   the box's width are known (the width sets the frames' size), so the cut's end is decoded before Play or the cut;
   opened on the first play, a reversed clip stood about 210 ms on its first frame. Not on Preview or the tiles: a

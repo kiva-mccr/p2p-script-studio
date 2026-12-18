@@ -22,7 +22,7 @@
   import { changeInset, dropInset, placeInset, withInsetEdit, type InsetChange } from '../lib/insetedit';
   import { addAsset, assetFile } from '../lib/folder';
   import EditClip from './EditClip.svelte';
-  import type { ClipEdit } from '../lib/clipedit';
+  import { NO_EDIT, type ClipEdit } from '../lib/clipedit';
   import { readyEnd, type EndWay } from '../lib/readymade';
   import { problem } from '../lib/problems';
   import { usable } from '../lib/usable';
@@ -86,7 +86,10 @@
   const bars = $derived(sense('timeline: bars', () => clipBars(laid.blocks, (id) => byId.get(id)?.timeline ?? '', clipOf)));
   const barred = $derived(new Set(bars.map((b) => b.id)));
   // Kiva (2026-12-10): each video that ends before its turn, marked where it ends (ClipEnd.svelte).
-  const ends = $derived(clipEnds(laid.blocks, clipOf));
+  // AS-21: one that repeats goes round again instead; its box (and the Edit window) switch it.
+  const repeatsIn = (path: string, id: string) => { const row = byId.get(id); return !!(row && insetEdit(row, path)?.repeats); };
+  const ends = $derived(clipEnds(laid.blocks, clipOf, repeatsIn));
+  const setRepeat = (id: string, path: string, repeats: boolean) => { const row = byId.get(id); if (row) onFiles(id, withInsetEdit(row, path, { ...(insetEdit(row, path) ?? NO_EDIT), repeats })); };
   const setClip = (id: string, clip: Clip) => { const row = byId.get(id); if (row) onTimeline(id, changeChoices(row, (c) => (c.clip = clip))); };
 
   const block = $derived(laid.blocks.find((b) => b.id === selected));
@@ -321,7 +324,7 @@
             {#each bars as bar (bar.id)}
               <ClipBar {bar} {pct} still={small[bar.path]} on={selected === bar.id && !player.on} number={numbers.get(bar.id)} {readOnly} onChoose={(clip) => setClip(bar.id, clip)} />
             {/each}
-            {#each ends as end (end.id + end.from)}<ClipEnd {end} {pct} number={numbers.get(end.id)} />{/each}
+            {#each ends as end (end.id + end.from)}<ClipEnd {end} {pct} number={numbers.get(end.id)} {readOnly} onRepeat={(on) => setRepeat(end.id, end.path, on)} />{/each}
           </div>
           </InsetStack>
           {#if head.now}

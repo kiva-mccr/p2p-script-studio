@@ -548,3 +548,5 @@ drive (SMB) rather than OneDrive: where a line says "real OneDrive", read "the r
   whole into memory), speed on a real graphics card, Edge on Windows, or .sog, .splat and .ksplat files (only .ply was
   tried; Spark reads them all). Many real captures are upside down in their own file; the window has no way to turn
   one over yet (asked of the user 2026-12-18).
+- Repeat (AS-21) in real DaVinci Resolve and Premiere: only the XML (the clip placed again per round) was checked.
+  Find a loop was timed only on made-up test clips: how long a long 4K video takes on the work PC is not known.
