@@ -3701,6 +3701,12 @@ mutation testing (Stryker: too slow for every pull request), ESLint for import r
   in row 2, the pictures for rows 1 and 3, row 5's source), sends it as r1, Ana sends it back, Sam answers in four
   saves (row 3, row 4, row 1, then the timeline's lines as a tick) and sends r2. No save repeats the one before.
   Opus.
+- [x] **BX-15b** The big example's History looks like real work too (same picks and go): Kiva writes rows 1 to 14 over
+  two days and Sam the rest (whole sections a save, some rows over two saves, row 1 reworded), a tick for row 9's
+  storm sped to 2×, row 5's figure, then r1; Ana sends it back; Maya's Kids' version saves row 4, then rows 2 and 6;
+  Sam's Shorter cut takes out row 13, then row 21; the working line slows row 9 (a tick), fixes row 12, joins only
+  Maya's row 4 and closes her branch, rewords row 23 and sends r2. `build.test.ts` fails if any save repeats the one
+  before; the saves are made by `savesBefore` (lib/example.ts), shared with the small example. Opus.
 - [x] **HI-12** The History ring is you (Kiva's ask and picks 2026-12-17 18:49Z, mock-up
   https://claude.ai/artifact/2bg557ydwQABomdJaFmQLA): the yellow ring dragged onto an open line's newest save takes you
   into that line (on History; typing saved first), so Write, Review and Assets show it; onto an older save, they show

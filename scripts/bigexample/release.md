@@ -6,8 +6,8 @@ as you would any shared folder. It's a real folder, so changes are saved into it
 
 Inside: collages of 3 and 4 tiles mixing photos and videos; clips at 0.5× to 4×, reversed, muted, cropped and
 flattened, with cut windows; a 4K clip; H.264 and VP9; an Apple ProRes file no browser plays; a take on every row (two
-Outdated); on-screen text, citations and an equation; comments of every kind, flags and back notes; a History of 14
-versions with two branches and a join; a plan, wiki pages and documents on several rows. Footage and photos: NASA,
+Outdated); on-screen text, citations and an equation; comments of every kind, flags and back notes; a History of
+about 30 saves over a fortnight, each changing rows, with two branches and a join; a plan, wiki pages and documents on several rows. Footage and photos: NASA,
 public domain (CREDITS.md). The people, comments and voice are made up.
 
 Beside it: the small example's "How Photosynthesis Works" (5 rows, with its History and comments) and a template,

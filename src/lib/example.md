@@ -77,4 +77,5 @@ Start over and its Undo, and whether the offer on the first-time screen is folde
   and both sends are official (r1, r2), as Send for review makes them. Every save changes rows; Sam's last only changes
   how the video looks, so it is a tick. `tests/unit/example.test.ts` checks which rows each save changes: a new save
   on the same rows as the one before folds into its dot. The saves between r1 and r2 (Ana's send back with Leo's note)
-  are folded in the Versions list under "N changes since r1".
+  are folded in the Versions list under "N changes since r1". `savesBefore` and `edited` also make the big
+  example's History (BX-15b, scripts/bigexample/build.test.ts): keep them free of anything only a browser has.
