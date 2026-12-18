@@ -219,3 +219,4 @@ date,commit,pr,files,lines,functions,tokens_k,sensors,title
 2026-12-18,3aaed7b,899,500,45274,8364,1076,104,"GS-1: a Gaussian splat on a row shows one kept view"
 2026-12-18,02806f1,907,500,45464,8397,1081,104,"KP-77: the first visit asks once; opening the example answers the welcome"
 2026-12-18,d1f01d0,910,502,45650,8424,1086,104,"Word files show their pages as they look (EX-32)"
+2026-12-18,3c0fb31,909,506,45941,8471,1092,104,"Search every script from the scripts list (IM-2)"

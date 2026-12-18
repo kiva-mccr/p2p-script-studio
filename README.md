@@ -1,6 +1,6 @@
 # Script Studio: steps, what shipped, and the numbers
 
-Written on every merge to main (newest: PR 910, 2026-12-18). The numbers are in [tally.csv](tally.csv) (the app's size) and [index.csv](index.csv) (the speed session).
+Written on every merge to main (newest: PR 909, 2026-12-18). The numbers are in [tally.csv](tally.csv) (the app's size) and [index.csv](index.csv) (the speed session).
 
 ## Steps
 
@@ -14,7 +14,6 @@ Written on every merge to main (newest: PR 910, 2026-12-18). The numbers are in 
 - KP-64: Full and Big preview can fold
 - KP-1 to KP-7, KP-11, KP-12, KP-31: need real hardware, people or time
 - HI-7: a miniplayer in History
-- IM-2: Find across every script, filter on the list
 - AS-21: find a loop in a video
 - AS-23: drag and resize the inset box freely
 - TA-1: template shot sketches
@@ -25,6 +24,7 @@ A step drops off once a merged PR names its ID.
 
 ## Merged
 
+- 2026-12-18 · [PR 909](https://github.com/kiva-mccr/p2p-script-studio/pull/909): Search every script from the scripts list (IM-2)
 - 2026-12-18 · [PR 910](https://github.com/kiva-mccr/p2p-script-studio/pull/910): Word files show their pages as they look (EX-32)
 - 2026-12-18 · [PR 907](https://github.com/kiva-mccr/p2p-script-studio/pull/907): KP-77: the first visit asks once; opening the example answers the welcome
 - 2026-12-18 · [PR 899](https://github.com/kiva-mccr/p2p-script-studio/pull/899): GS-1: a Gaussian splat on a row shows one kept view
@@ -64,7 +64,6 @@ A step drops off once a merged PR names its ID.
 - 2026-12-17 · [PR 864](https://github.com/kiva-mccr/p2p-script-studio/pull/864): Replies to you: In For me, own tab or off, with a one-time ask (CM-5b)
 - 2026-12-17 · [PR 863](https://github.com/kiva-mccr/p2p-script-studio/pull/863): Printed exports: File names tick, video, TIFF and PDF stills (EX-31)
 - 2026-12-17 · [PR 861](https://github.com/kiva-mccr/p2p-script-studio/pull/861): A row's Add menu is a helper: off, the plain + Add with its form (AS-19)
-- 2026-12-17 · [PR 860](https://github.com/kiva-mccr/p2p-script-studio/pull/860): A screen whose file can't be fetched closes and says so; code audit 2026-12-17 (KP-60 to KP-65)
 
 ## The app's size
 
