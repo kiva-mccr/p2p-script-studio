@@ -226,3 +226,4 @@ date,commit,pr,files,lines,functions,tokens_k,sensors,title
 2026-12-18,b89a9e2,913,507,46283,8535,1100,104,"AS-21: Find a loop in a video, and Repeat to fill its row"
 2026-12-18,3d974a2,915,507,46359,8557,1102,104,"GS-4: turn a splat over a quarter at a time about any axis"
 2026-12-18,bfa9ee2,916,507,46359,8557,1102,104,"Windows opened far down a script open on screen: test and notes (AP-36)"
+2026-12-18,644220e,917,509,46462,8569,1105,105,"BD-2: the storyboard as the timeline's fourth layout"
