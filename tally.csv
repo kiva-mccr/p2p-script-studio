@@ -211,3 +211,4 @@ date,commit,pr,files,lines,functions,tokens_k,sensors,title
 2026-12-18,153a123,892,490,44620,8229,1060,103,"SM-3: wiki pages read by marked, drawn by our own code"
 2026-12-18,cbd1709,894,490,44620,8229,1060,103,"Flaky tests: playguard's Play-start ceilings from 120 CI runs, not six"
 2026-12-18,10c207c,895,491,44666,8235,1062,103,"FT-1: one shared list of file kinds; .jfif and nameless pictures get previews"
+2026-12-18,f74b53f,893,492,44700,8243,1063,103,"Fix row links (cut short, spent, branch), wiki page links in sources, plugin full screen Esc"
