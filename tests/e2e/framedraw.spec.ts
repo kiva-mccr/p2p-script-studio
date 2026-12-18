@@ -18,8 +18,8 @@ const MARKER = `<!doctype html><html><head><title>Marker</title></head><body sty
     const file = e.dataTransfer.files[0], picture = await createImageBitmap(file);
     canvas.width = picture.width; canvas.height = picture.height;
     pen.drawImage(picture, 0, 0);
-    const [r, g, b] = pen.getImageData(picture.width / 2, picture.height / 2, 1, 1).data;
-    document.getElementById('got').textContent = file.name + ' ' + picture.width + 'x' + picture.height + ' ' + (r > 200 && g < 60 && b < 60 ? 'red' : r + ',' + g + ',' + b);
+    const [r, g, b, a] = pen.getImageData(picture.width / 2, picture.height / 2, 1, 1).data;
+    document.getElementById('got').textContent = file.name + ' ' + picture.width + 'x' + picture.height + ' ' + (r > 200 && g < 60 && b < 60 ? 'red' : r + ',' + g + ',' + b) + (a === 255 ? '' : ' see-through');
   });
   document.getElementById('save').addEventListener('click', () => {
     pen.fillStyle = '#00f'; pen.fillRect(0, 0, 40, 40);
@@ -94,7 +94,7 @@ test('a frame of the preview is drawn on in a plugin and becomes a comment’s p
 });
 
 test('with two plugins the pencil asks which; a frame with no picture is the row’s card of words', async ({ page, studio }) => {
-  await studio.open({ ...FILES, 'plugins/other/index.html': MARKER.replace('Marker', 'Other'), 'plugins/other/plugin.json': about('Other') });
+  await studio.open({ ...FILES, 'plugins/other/index.html': MARKER.replace('Marker', 'Other').replace("a.download = 'marked.png'", "a.download = 'marked.svg'").replace('canvas.toBlob((blob) => {', "canvas.toBlob((png) => { const blob = new Blob(['<svg xmlns=\"http://www.w3.org/2000/svg\"/>'], { type: 'image/svg+xml' }); void png;"), 'plugins/other/plugin.json': about('Other') });
   const t = timeline(page);
   await t.getByRole('button', { name: 'Unfold', exact: true }).click();
   await t.getByRole('button', { name: /^Row 1 · / }).click();
@@ -105,4 +105,10 @@ test('with two plugins the pencil asks which; a frame with no picture is the row
   await expect(page.getByRole('dialog', { name: 'Other' }).getByText('Working on the frame at 0:00, from row 1')).toBeVisible();
   // The card's dark ground, not a see-through or empty picture.
   await expect(page.frameLocator('iframe[title="Other"]').locator('#got')).toHaveText(/^frame 0 s into row 1\.png 1280x720 \d+,\d+,\d+$/, { timeout: 15000 });
+  // What it saves is no PNG: a comment's picture goes under the frame's .png name, so it is only offered as a file.
+  const other = page.getByRole('dialog', { name: 'Other' });
+  await page.frameLocator('iframe[title="Other"]').getByRole('button', { name: 'Save' }).click();
+  await expect(other.getByRole('status')).toContainText('It made marked.svg.');
+  await expect(other.getByRole('button', { name: 'Save as a new file on row 1' })).toBeVisible();
+  await expect(other.getByRole('button', { name: /Add to a comment/ })).toHaveCount(0);
 });

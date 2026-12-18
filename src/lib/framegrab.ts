@@ -28,6 +28,15 @@ function clipOf(el: Element, screen: Element): Rect {
   return clip;
 }
 
+// The colour behind the picture: the nearest ground that isn't see-through (the screen's own is its preview's).
+function groundOf(el: Element | null): string {
+  for (; el; el = el.parentElement) {
+    const ground = getComputedStyle(el).backgroundColor;
+    if (!/^(transparent|rgba\(.*, 0\))$/.test(ground)) return ground;
+  }
+  return '#000';
+}
+
 const sizeOf = (el: Element): [number, number] =>
   el instanceof HTMLVideoElement ? [el.videoWidth, el.videoHeight] : el instanceof HTMLImageElement ? [el.naturalWidth, el.naturalHeight] : el instanceof HTMLCanvasElement ? [el.width, el.height] : [0, 0];
 
@@ -50,11 +59,13 @@ function copy(screen: HTMLElement, wide: number): Promise<Blob> {
   canvas.width = wide;
   canvas.height = Math.round(box.height * k);
   const pen = canvas.getContext('2d')!;
-  pen.fillStyle = getComputedStyle(screen).backgroundColor;
+  pen.fillStyle = groundOf(screen);
   pen.fillRect(0, 0, canvas.width, canvas.height);
   pen.imageSmoothingQuality = 'high';
   for (const el of screen.querySelectorAll<HTMLElement>('canvas, video, img, [data-frame-words]')) {
-    if (!el.checkVisibility({ opacityProperty: true, visibilityProperty: true })) continue;
+    // Left out: what is marked so (the words over the picture, whose equations are pictures; a shot made ready ahead,
+    // which nothing covers when there is no stage), and what can't be seen.
+    if (el.closest('[data-frame-skip]') || !el.checkVisibility({ opacityProperty: true, visibilityProperty: true })) continue;
     const r = el.getBoundingClientRect(), clip = clipOf(el, screen);
     if (el.matches('[data-frame-words]')) {
       words(pen, el, r, box, k);
@@ -64,7 +75,7 @@ function copy(screen: HTMLElement, wide: number): Promise<Blob> {
     if (!w || !h || !r.width || !r.height) continue;
     el.dispatchEvent(new Event('redraw'));
     // The picture inside its element's box, as `object-fit` puts it (a video's is `contain`).
-    const fit = el instanceof HTMLCanvasElement ? 'fill' : getComputedStyle(el).objectFit;
+    const fit = getComputedStyle(el).objectFit; // a canvas's too: a reversed clip's is `contain`
     const by = fit === 'contain' ? Math.min(r.width / w, r.height / h) : fit === 'cover' ? Math.max(r.width / w, r.height / h) : 0;
     const dw = by ? w * by : r.width, dh = by ? h * by : r.height;
     pen.save();
@@ -85,7 +96,7 @@ function copy(screen: HTMLElement, wide: number): Promise<Blob> {
 function words(pen: CanvasRenderingContext2D, el: HTMLElement, r: DOMRect, box: DOMRect, k: number) {
   const look = getComputedStyle(el);
   const x = (r.left - box.left) * k, y = (r.top - box.top) * k, w = r.width * k, h = r.height * k;
-  pen.fillStyle = look.backgroundColor;
+  pen.fillStyle = look.backgroundColor; // see-through (a placeholder's stripes are a picture): the ground shows
   pen.fillRect(x, y, w, h);
   const size = parseFloat(look.fontSize) * k;
   pen.font = `${look.fontWeight} ${size}px ${look.fontFamily}`;

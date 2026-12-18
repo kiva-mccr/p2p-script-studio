@@ -338,7 +338,7 @@
   const showPreview = (on: boolean) => keep(PREVIEW, (previewOn = on) ? '' : 'closed');
 
   // DR-2: the preview's pencil, and "Show 0:12" on a comment made with it (lib/framedraw.svelte.ts).
-  const pencil = frameDraw({ get blocks() { return laid.blocks; }, get now() { return head.now; }, get time() { return head.headTime; }, get total() { return total; }, get numbers() { return numbers; },
+  const pencil = frameDraw({ get blocks() { return laid.blocks; }, get now() { return head.now; }, get into() { return head.into; }, get time() { return head.headTime; }, get numbers() { return numbers; },
     get upright() { return upright; }, get player() { return player; }, get canPlay() { return canPlay; }, get onNotice() { return onNotice; }, showPreview: () => showPreview(true) });
 </script>
 

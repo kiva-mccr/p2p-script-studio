@@ -160,7 +160,8 @@ from the row's start. With several plugins the pencil lists them ("Draw in Sketc
 
 When the plugin saves, the bar that catches its download offers Add to a comment on row N beside Save as a new
 file. It opens Review's comment box on that row, "on the timeline", with the picture attached under the frame's own
-name and "At 0:12: " typed; nothing is written until Add comment, and Cancel drops it. The comment is an ordinary one
+name and "At 0:12: " typed (only for a PNG of at most 50 MB, a comment's limit; anything else is offered as a new
+file only); nothing is written until Add comment, and Cancel drops it. The comment is an ordinary one
 with an ordinary file (docs/studio-folder.md): no new field. Because the file's name holds the moment, the comment
 shows Show 0:12 under the picture, which puts the playhead that far into the row wherever the row starts now. A file
 renamed by hand only loses that link.

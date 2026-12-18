@@ -8,6 +8,11 @@ and tells lib/moment.svelte.ts where rows start and how to show a moment again.
 
 ## Rules and pitfalls
 
+- From the fresh-eyes review (PR 923): one copy at a time (`busy`): a second press put the stage's size back under
+  the first and handed over a blur. The file's seconds are the playhead's into its block plus the block's start
+  after its row, both from one layout; "Show" adds them to the player's own start for the row once it has a plan
+  (made at its last start), since `cue` seeks in that plan: after a row before it changed length while paused, the
+  layout's start landed seconds off.
 - Made while the Timeline is being set up, never later: its effect belongs to that screen (as lib/playhead.svelte.md).
   The Timeline's values come in as getters.
 - A hold's or placeholder's frame belongs to the row before it, as a comment on one does; its seconds are counted

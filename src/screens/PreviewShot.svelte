@@ -186,7 +186,7 @@
 
 <div class="shots" class:gl={!!stage} {@attach staging}>
 {#each layers as layer (layer.id)}
-  <div class="layer" class:waiting={!layer.ready && !layer.ahead} style:z-index={layer.z} class:placed={layer.paths.length > 1} class:upright class:in={layer.ready} data-ready={layer.ready || undefined}>
+  <div class="layer" class:waiting={!layer.ready && !layer.ahead} style:z-index={layer.z} class:placed={layer.paths.length > 1} class:upright class:in={layer.ready} data-ready={layer.ready || undefined} data-frame-skip={layer.ahead || undefined}>
     {#each layer.paths as path, i (path)}
       {@const b = layer.paths.length > 1 ? (layer.boxes ?? collageBoxes(layer.paths.length, upright))[i] : undefined}
       {@const spot = b ? `left:${b.x * 100}%;top:${b.y * 100}%;width:${b.w * 100}%;height:${b.h * 100}%` : undefined}

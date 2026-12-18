@@ -8,6 +8,8 @@ One plugin running (PL-1a, lib/plugins.md): a line with its name and Remove, the
 
 ## Rules and pitfalls
 
+- From the fresh-eyes review (PR 923): "Add to a comment" is offered only for a PNG a comment can take (`tooBig`,
+  50 MB): it goes under the frame's .png name, and a plugin's file is allowed up to 500 MB as a new file.
 - DR-2: a file made from a frame of the preview (`hand.frame`) is offered as "Add to a comment on row N" first, and
   "Save as a new file" still. The comment gets it under the frame's own name (it holds the moment), never the
   plugin's name for it; a plugin in a window closes then, as the comment box is behind it. Nothing is written until

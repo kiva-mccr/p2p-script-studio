@@ -9,7 +9,7 @@ import type { TimeBlock } from './timeline';
 
 // What it reads of the Timeline, as getters (each followed on its own, as lib/playhead.svelte.ts).
 type At = {
-  blocks: TimeBlock[]; now: TimeBlock | undefined; time: number; total: number; numbers: Map<string, number>; upright: boolean;
+  blocks: TimeBlock[]; now: TimeBlock | undefined; into: number; time: number; numbers: Map<string, number>; upright: boolean;
   player: Player; canPlay: boolean; onNotice: (message: string) => void; showPreview: () => void;
 };
 
@@ -23,23 +23,29 @@ export function frameDraw(at: At): (plugin: string, screen: HTMLElement) => Prom
     const mine = {
       startOf: rowStart,
       show: (row: string, into: number) => {
-        const start = rowStart(row);
+        // The player's own start for the row once it has a plan (made at its last start: a row before may have
+        // changed length since), else the layout's: the same clock `cue` seeks in.
+        const start = (at.player.started ? at.player.steps.find((s) => s.id === row)?.start : undefined) ?? rowStart(row);
         if (start === undefined || !at.canPlay) return;
         at.showPreview();
-        void at.player.cue(Math.min(start + into, Math.max(0, at.total - 0.01)));
+        void at.player.cue(Math.min(start + into, Math.max(0, at.player.started ? at.player.total - 0.01 : Infinity)));
       },
     };
     moments.at = mine;
     return () => void (moments.at === mine && (moments.at = null));
   });
+  let busy = false; // one copy at a time: a second press would put the stage's size back under the first
   return async (plugin, screen) => {
     const b = at.now;
-    if (!b) return;
+    if (!b || busy) return;
+    busy = true;
     if (at.player.on) at.player.playPause();
     // A hold's or a placeholder's frame belongs to the row before it, as its comments do.
-    const row = b.kind === 'row' ? b.id : b.after, n = at.numbers.get(row) ?? 0, time = at.time;
+    // Its seconds are into the block, plus how far the block starts after its row (both from the one layout).
+    const row = b.kind === 'row' ? b.id : b.after, n = at.numbers.get(row) ?? 0, time = at.time, into = at.into + b.start - (rowStart(row) ?? b.start);
     const picture = await grabFrame(screen, at.upright ? 720 : 1280).catch(() => null);
+    busy = false;
     if (!picture) return at.onNotice("The frame couldn't be copied to draw on.");
-    plugging.at?.handOver(plugin, new File([picture], frameName(n, time - (rowStart(row) ?? b.start)), { type: 'image/png' }), row, n, time);
+    plugging.at?.handOver(plugin, new File([picture], frameName(n, into), { type: 'image/png' }), row, n, time);
   };
 }

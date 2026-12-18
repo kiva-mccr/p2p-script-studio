@@ -229,9 +229,9 @@
     <span class="tag">{tag}</span>
     <!-- SB-23 / SB-26: the row's words, the on-screen text at the top and the dialogue at the foot. Script words, so
          covered by Feedback (data-hide). -->
-    {#if title?.length}<p class="cap os" data-hide>{#each title as p, i (i)}{#if 'tex' in p}{#key p.tex}<span class="eq" {@attach texImage(p.tex)}></span>{/key}{:else}{p.text}{/if}{/each}</p>{/if}
+    {#if title?.length}<p class="cap os" data-hide data-frame-skip>{#each title as p, i (i)}{#if 'tex' in p}{#key p.tex}<span class="eq" {@attach texImage(p.tex)}></span>{/key}{:else}{p.text}{/if}{/each}</p>{/if}
     {#if said}
-      <p class="cap" data-hide>{#each said.words as w, i (i)}{#if i}{' '}{/if}<span class:said={i < said.said} class:lit={i === said.lit}>{w}</span>{/each}</p>
+      <p class="cap" data-hide data-frame-skip>{#each said.words as w, i (i)}{#if i}{' '}{/if}<span class:said={i < said.said} class:lit={i === said.lit}>{w}</span>{/each}</p>
     {/if}
   </div>
   {#if big}

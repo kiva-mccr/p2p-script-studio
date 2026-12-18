@@ -9,6 +9,11 @@ preview shows, `frameName` names the file by its row and the seconds into it (`f
 
 ## Rules and pitfalls
 
+- From the fresh-eyes review (PR 923): anything inside `data-frame-skip` is left out (the words over the picture: an
+  equation in them is an `<img>` and was drawn alone over the frame; and a shot made ready ahead, which shows through
+  the side bars when there is no stage). The ground is the nearest one that isn't see-through (`.screen`'s own is
+  its preview's), or the PNG came out transparent with no WebGL. A canvas's `object-fit` is read too: a reversed
+  clip's is `contain`, and it was stretched.
 - The preview is several parts in the page, so the copy draws each again where it shows, in the page's order: every
   `canvas`, `video` and `img` that can be seen (`checkVisibility` with opacity: the stage's unseen place-holders and a
   clip made ready ahead are left out), fitted as its `object-fit` says and cut by any parent that clips, then a card

@@ -6,6 +6,7 @@
   import { connect, WindowMessenger, type Connection } from 'penpal';
   import { loadPlugin, type Ask } from '../lib/plugins';
   import { madeFile } from '../lib/madefile';
+  import { tooBig } from '../lib/comments';
   import { clock } from '../lib/time';
   import type { Plugged } from '../lib/plugged.svelte';
 
@@ -115,6 +116,8 @@
   // newest, so a plugin can't pile up offers.
   // The offer keeps the row it was made for: a file handed from another row meanwhile doesn't move it there.
   // DR-2: made from a frame of the preview (`frame`: its file's name and its moment), it can go on a comment instead.
+  // Only a PNG a comment can take (50 MB) is offered for one: it goes under the frame's .png name.
+  const isPng = (file: File) => file.type === 'image/png' || /\.png$/i.test(file.name);
   let made = $state.raw<{ file: File; row: string; n: number; frame?: { name: string; at: number } } | null>(null);
   let saving = $state(false);
   let saved = $state<{ line: string; n: number } | null>(null);
@@ -126,7 +129,7 @@
     const { name, blob } = (d ?? {}) as { name?: unknown; blob?: unknown };
     const file = saving ? null : madeFile(name, blob);
     if (!file) return;
-    made = { file, row: hand?.row ?? '', n: hand?.n ?? 0, frame: hand?.frame === undefined ? undefined : { name: hand.file.name, at: hand.frame } };
+    made = { file, row: hand?.row ?? '', n: hand?.n ?? 0, frame: hand?.frame === undefined || !isPng(file) || tooBig(file) ? undefined : { name: hand.file.name, at: hand.frame } };
     saved = null;
     settled = false;
     clearTimeout(settle);
