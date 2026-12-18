@@ -1,15 +1,19 @@
-// A wiki page's Markdown shown as HTML (AP-69): headings, paragraphs, lists, tick boxes, quotes, code, the field marks
-// of lib/format.ts, links between pages ([[Page]], [[Page#Heading]], [[Page|words]]) and embedded files on a line of
-// their own (![[picture.png]], ![[calculator.html]]). Everything else is escaped: wiki files are untrusted (SE-3).
-// Pictures and embeds come out as their own pieces (`pageChunks`), which the page fills from the folder.
+// A wiki page's Markdown shown as HTML (AP-69). marked (SM-3) reads the page's blocks: headings, paragraphs, lists
+// (nested too), tick boxes, quotes, code, tables, rules. The words in them are ours: the field marks of lib/format.ts
+// and links between pages ([[Page]], [[Page#Heading]], [[Page|words]]), so the wiki reads like a script's cells.
+// marked never writes HTML here: we draw its blocks ourselves and escape everything else, as wiki files are untrusted
+// (SE-3). A file on a line of its own (![[picture.png]], ![[calculator.html]]) is its own piece (`pageChunks`),
+// which the page fills from the folder. Reading titles and files is lib/wikilines.ts, kept free of marked.
 
+import { Marked, type Token, type Tokens } from 'marked';
 import { toHtml } from './format';
+import { bodyOf, filesOn } from './wikilines';
+
+export { swapFile, titleOf } from './wikilines';
 
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 
 const LINK = /\[\[([^\]\n|#]+)(?:#([^\]\n|]+))?(?:\|([^\]\n]+))?\]\]/g;
-const EMBED = /^!\[\[([^\]\n/\\]+)\]\]$/; // a file name only, never a path
-const PICTURE = /^!\[([^\]\n]*)\]\((?:assets\/)?([^)\s/\\]+)\)$/; // ![words](assets/name.png): the usual Markdown way
 export const RUNS = /\.html?$/i;
 
 /** One line's words: the field marks, and links to other pages. */
@@ -27,89 +31,76 @@ function inline(text: string): string {
   return out + toHtml(text.slice(last));
 }
 
-/** The front matter (a source's fields) taken off. */
-function bodyOf(text: string): string {
-  return text.replace(/\r\n?/g, '\n').replace(/^---\n[\s\S]*?\n---\n?/, '');
+/** Lines of words, a line break between them. */
+const lineByLine = (text: string) => text.split('\n').map((l) => inline(l.trim())).join('<br>');
+
+const md = new Marked({ gfm: true });
+
+/** marked's blocks drawn by us: every word through `inline` or `esc`, never marked's own HTML. */
+function draw(tokens: Token[]): string {
+  return tokens.map((t) => {
+    switch (t.type) {
+      case 'heading': { // the page's title is the panel's h2, so headings drop a level
+        const level = Math.min(t.depth + 1, 6);
+        return `<h${level} data-heading="${esc(t.text)}">${inline(t.text)}</h${level}>`;
+      }
+      case 'code': return `<pre><code>${esc(t.text)}</code></pre>`;
+      case 'blockquote': {
+        const q = t as Tokens.Blockquote;
+        return `<blockquote>${q.tokens.length === 1 && q.tokens[0].type === 'paragraph' ? lineByLine(q.tokens[0].text) : draw(q.tokens)}</blockquote>`;
+      }
+      case 'list': {
+        const l = t as Tokens.List;
+        const tag = l.ordered ? 'ol' : 'ul';
+        const start = l.ordered && l.start !== '' && l.start !== 1 ? ` start="${Number(l.start)}"` : '';
+        return `<${tag}${start}>${l.items.map(item).join('')}</${tag}>`;
+      }
+      case 'table': {
+        const tb = t as Tokens.Table;
+        const cell = (c: Tokens.TableCell, tag: string) => `<${tag}${c.align ? ` align="${c.align}"` : ''}>${inline(c.text)}</${tag}>`;
+        return `<table><thead><tr>${tb.header.map((c) => cell(c, 'th')).join('')}</tr></thead>`
+          + `<tbody>${tb.rows.map((r) => `<tr>${r.map((c) => cell(c, 'td')).join('')}</tr>`).join('')}</tbody></table>`;
+      }
+      case 'hr': return '<hr>';
+      case 'text': return lineByLine(t.text); // a tight list item's words
+      case 'space': case 'checkbox': return '';
+      default: return `<p>${lineByLine(t.raw.trim())}</p>`; // a paragraph; HTML or a link's definition: as words
+    }
+  }).filter(Boolean).join('\n');
+}
+
+function item(i: Tokens.ListItem): string {
+  const body = draw(i.tokens);
+  return i.task
+    ? `<li class="tick"><input type="checkbox" disabled${i.checked ? ' checked' : ''} aria-label="${i.checked ? 'Done' : 'To do'}"> ${body}</li>`
+    : `<li>${body}</li>`;
 }
 
 /** The files a page embeds or shows, by name (for "runs" and the asset browser). */
 export function embedsOf(text: string): string[] {
-  return bodyOf(text).split('\n').map((l) => l.trim()).flatMap((l) => {
-    const m = EMBED.exec(l) ?? PICTURE.exec(l);
-    return m ? [EMBED.test(l) ? m[1].trim() : m[2]] : [];
-  });
+  return filesOn(bodyOf(text).split('\n')).flatMap((f) => (f ? [f.file] : []));
 }
 
 // A page in pieces: HTML, or a file the page shows (a picture, or a calculator that runs), filled from the folder.
 export type Chunk = { html: string } | { file: string; alt: string };
 
-/** The whole page, in pieces. */
+/** The whole page, in pieces: the words between files are read by marked on their own, so a file always ends the
+ * list, quote or paragraph above it, as it did before SM-3. */
 export function pageChunks(text: string): Chunk[] {
   const lines = bodyOf(text).split('\n');
   const chunks: Chunk[] = [];
-  let out: string[] = [];
-  let para: string[] = [];
-  let list: { tag: 'ul' | 'ol'; items: string[] } | null = null;
-  let quote: string[] = [];
-  const flush = () => {
-    if (para.length) out.push(`<p>${para.map(inline).join('<br>')}</p>`);
-    if (list) out.push(`<${list.tag}>${list.items.join('')}</${list.tag}>`);
-    if (quote.length) out.push(`<blockquote>${quote.map(inline).join('<br>')}</blockquote>`);
-    para = [];
-    list = null;
-    quote = [];
+  let from = 0;
+  const words = (to: number) => {
+    const html = draw(md.lexer(lines.slice(from, to).join('\n')));
+    if (html) chunks.push({ html });
   };
-  for (let i = 0; i < lines.length; i++) {
-    const line = lines[i];
-    const t = line.trim();
-    if (/^```/.test(t)) {
-      flush();
-      const code: string[] = [];
-      for (i++; i < lines.length && !/^\s*```/.test(lines[i]); i++) code.push(lines[i]);
-      out.push(`<pre><code>${esc(code.join('\n'))}</code></pre>`);
-      continue;
-    }
-    if (!t) { flush(); continue; }
-    const heading = /^(#{1,6})\s+(.+?)\s*#*\s*$/.exec(t);
-    if (heading) {
-      flush();
-      const level = Math.min(heading[1].length + 1, 6); // the page's title is the panel's h2
-      out.push(`<h${level} data-heading="${esc(heading[2])}">${inline(heading[2])}</h${level}>`);
-      continue;
-    }
-    const embed = EMBED.exec(t);
-    const picture = PICTURE.exec(t);
-    if (embed || picture) {
-      flush();
-      const name = embed ? embed[1].trim() : picture![2];
-      const alt = picture ? picture[1] : '';
-      if (out.length) chunks.push({ html: out.join('\n') });
-      out = [];
-      chunks.push({ file: name, alt });
-      continue;
-    }
-    if (/^>\s?/.test(t)) {
-      if (para.length || list) flush();
-      quote.push(t.replace(/^>\s?/, ''));
-      continue;
-    }
-    const item = /^(?:([-*])|(\d+)[.)])\s+(.*)$/.exec(t);
-    if (item) {
-      if (para.length || quote.length) flush();
-      const tag = item[1] ? 'ul' : 'ol';
-      if (list && list.tag !== tag) flush();
-      list ??= { tag, items: [] };
-      const tick = /^\[([ xX])\]\s+(.*)$/.exec(item[3]);
-      list.items.push(tick
-        ? `<li class="tick"><input type="checkbox" disabled${tick[1] !== ' ' ? ' checked' : ''} aria-label="${tick[1] !== ' ' ? 'Done' : 'To do'}"> ${inline(tick[2])}</li>`
-        : `<li>${inline(item[3])}</li>`);
-      continue;
-    }
-    if (list || quote.length) flush();
-    para.push(t);
-  }
-  flush();
-  if (out.length) chunks.push({ html: out.join('\n') });
+  filesOn(lines).forEach((f, i) => {
+    if (!f) return;
+    words(i);
+    chunks.push(f);
+    from = i + 1;
+  });
+  words(lines.length);
   return chunks;
 }
 
@@ -123,33 +114,9 @@ export function linksOf(text: string): string[] {
   return [...new Set([...bodyOf(text).matchAll(LINK)].map((m) => m[1].trim()))];
 }
 
-/** A page's title: its first line's `# heading`, else its file's name (a page written outside the app). */
-export function titleOf(text: string, name: string): string {
-  return /^\s*#\s+(.+?)\s*#*\s*(?:\n|$)/.exec(bodyOf(text))?.[1].trim() || name;
-}
-
 /** The page without a first "# Title" that only repeats its title (the panel shows the title already). */
 export function withoutTitle(text: string, title: string): string {
   const body = bodyOf(text);
   const m = /^\s*#\s+(.+?)\s*#*\s*(?:\n|$)/.exec(body);
   return m && m[1].trim().toLowerCase() === title.trim().toLowerCase() ? body.slice(m[0].length) : text;
-}
-
-/** The page with every line that shows the file `old` showing `next` instead (WK-1, Replace by swapping): only a
- * line of its own outside front matter and code, as the page shows files. Written the way it was, unless the new
- * name has a space (a copy's always has: "chart 2.png"), which `![words](assets/name)` can't hold: then `![[name]]`. */
-export function swapFile(text: string, old: string, next: string): string {
-  const lines = text.split('\n');
-  const body = lines.length - bodyOf(text).split('\n').length; // the front matter's lines, never a file
-  let code = false;
-  return lines.map((line, i) => {
-    const t = line.trim();
-    if (i < body) return line;
-    if (/^(```|~~~)/.test(t)) return (code = !code), line;
-    if (code) return line;
-    const shown = EMBED.exec(t)?.[1].trim() ?? PICTURE.exec(t)?.[2];
-    if (shown !== old) return line;
-    const picture = PICTURE.exec(t);
-    return line.replace(t, () => (picture && !/\s/.test(next) ? `![${picture[1]}](${t.includes('](assets/') ? 'assets/' : ''}${next})` : `![[${next}]]`));
-  }).join('\n');
 }

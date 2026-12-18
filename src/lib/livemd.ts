@@ -15,7 +15,7 @@ import { drawTex, loadKatex } from './equations';
 import { spellChecked, type OnMiss } from './spellbox';
 
 const LINK = /\[\[([^\]\n|#]+)(?:#([^\]\n|]+))?(?:\|([^\]\n]+))?\]\]/g;
-const EMBED = /^\s*!\[\[([^\]\n/\\]+)\]\]\s*$/; // as lib/wikitext.ts: a file name only, never a path
+const EMBED = /^\s*!\[\[([^\]\n/\\]+)\]\]\s*$/; // as lib/wikilines.ts: a file name only, never a path
 const PICTURE = /^\s*!\[([^\]\n]*)\]\((?:assets\/)?([^)\s/\\]+)\)\s*$/;
 const UNDERLINE = /<u>(.+?)<\/u>/g;
 
