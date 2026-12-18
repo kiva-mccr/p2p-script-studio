@@ -20,3 +20,8 @@ the view the row shows, Reset the view to go back to the first view (and keep no
 - An `$effect` that hands `look` to a stage made later reads `look` first: `stage?.look($state.snapshot(look))`
   never read it while `stage` was null, so the effect never ran again and dragging did nothing (found in splat.spec).
 - The file's name is in `data-hide` (Feedback's Cover); splat.spec checks it, as cover.spec can't make a splat.
+- GS-2 (the camera move, Kiva's pick): Start: use this view and End: use this view (a start alone shows one view,
+  like a photo; an end the same as the start is no move), the ready-made moves (from the start, or the stage's view
+  with none; each plays at once), and a play button and scrubber under the stage over the row's length (4 s while
+  it isn't known). Dragging, a key or − / + stops the play. Reset the view takes both views off.
+- Start / End stop a playing move first: its next frame glided from the new start, a view never seen (review).

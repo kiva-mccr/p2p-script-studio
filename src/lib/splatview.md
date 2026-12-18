@@ -17,3 +17,6 @@ writes the part). Its maths: where the camera stands (`eye`), the view a splat o
   a tiny splat), so a view read back is the same view (`sameView` compares the words).
 - No commas in the words: the edit's parts are split on commas.
 - The camera's field of view is 50° up and down (`FOV`), the mock-up's; a new picture shape (upright) keeps it.
+- GS-2: `viewBetween` is where a move is part way (eased in and out as the mock-up, the turn the short way round,
+  the distance by ratio so a push in slows as it nears); `MOVES` are the mock-up's ready-made moves, each an end
+  view made from the start view (Turn around it: a quarter turn; Push in: 0.55 of the way; Rise over it: 40° up).

@@ -13,3 +13,8 @@ the preview's stage (lib/shotstage.ts) copies as it does a reversed clip's frame
   calls `onReady` alone, so the shot isn't held up (the 1 s fallback would come anyway).
 - Its canvas keeps its picture (`kept`): the stage copies it in its own frame, after the browser may have shown it.
 - Where the browser has no WebGL for Pixi the layers show as themselves, and so does this canvas.
+- GS-2: with an `end` and `seconds` (its turn, `slot`), the view is the move's at `at`, and on by its own clock
+  while `playing`, times the playback `rate` (`data-running` set meanwhile). `at` undefined (the shot going out)
+  keeps the last view rather than jumping to the start.
+- Playing stops asking for frames at the end view and drops `data-running`: held there for the rest of the shot it
+  was redrawn and copied 60 times a second for nothing (review).

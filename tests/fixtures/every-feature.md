@@ -55,7 +55,7 @@ Files:
 - assets/drone.mp4 (edit: 0:03 to 0:12.5, 2×, muted, reversed, crop 15% 9% 72% 82%)
 - assets/river.webm (edit: from 1:02.25, 0.5×, flatten 10% 5% 90% 8% 95% 92% 4% 88%) [@river-film] (timeline)
 - assets/short.mov (edit: to 0:08)
-- assets/volcano.spz (edit: view turn -34° tilt 18° away 5.2 at 0 1 0)
+- assets/volcano.spz (edit: view turn -34° tilt 18° away 5.2 at 0 1 0, moving to turn 40° tilt 11° away 4.4 at 0 1 0)
 
 Timeline: clip waits, lasts 4.5 s
 

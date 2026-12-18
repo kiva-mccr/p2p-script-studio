@@ -59,19 +59,19 @@ test('a splat shows a view on its tile; its Edit window keeps the view the row s
     await page.mouse.up();
   }
   await expect.poll(() => sides(page, stage), { timeout: 15000 }).toBe('blue,red');
-  await window.getByRole('button', { name: 'Use this view' }).click();
-  await expect(window.getByRole('button', { name: 'This view is kept' })).toHaveAttribute('aria-pressed', 'true');
-  await expect(window.getByRole('status')).toContainText('The row shows the view you kept.');
+  await window.getByRole('button', { name: 'Start: use this view' }).click();
+  await expect(window.getByRole('button', { name: 'Start: use this view' })).toHaveAttribute('aria-pressed', 'true');
+  await expect(window.getByRole('status')).toContainText('The row shows the start view, like a photo.');
   // Nearer with +: the view changes, so it is no longer the one kept.
   await window.getByRole('button', { name: 'Nearer' }).click();
-  await expect(window.getByRole('button', { name: 'Use this view' })).toHaveAttribute('aria-pressed', 'false');
+  await expect(window.getByRole('button', { name: 'Start: use this view' })).toHaveAttribute('aria-pressed', 'false');
   await window.getByRole('button', { name: 'Done' }).click();
   await saved(page).toMatch(/- assets\/balls\.ply \(edit: view turn 180° tilt 15° away [\d.]+ at 0(\.\d+)? -?0(\.\d+)? -?0(\.\d+)?\)\n/);
   await expect.poll(() => sides(page, cell.locator('.splat[data-splat="drawn"]')), { timeout: 15000 }).toBe('blue,red');
 
   // Opened again, it starts from the kept view; Reset goes back to the first view and takes the view off the line.
   await cell.locator('.splat').click();
-  await expect(window.getByRole('button', { name: 'This view is kept' })).toBeVisible({ timeout: 30000 });
+  await expect(window.getByRole('button', { name: 'Start: use this view' })).toHaveAttribute('aria-pressed', 'true', { timeout: 30000 });
   await expect.poll(() => sides(page, stage), { timeout: 15000 }).toBe('blue,red');
   await window.getByRole('button', { name: 'Reset the view' }).click();
   await stage.press('Escape');
@@ -115,4 +115,78 @@ test('a splat on top of a row is drawn in the timeline\'s preview from its view'
   const inset = timeline.locator('.preview [data-inset="assets/balls.ply"] .splat[data-splat="drawn"] img');
   await expect(inset).toBeVisible({ timeout: 30000 });
   await expect.poll(() => sides(page, inset), { timeout: 15000 }).toBe('blue,red');
+});
+
+test('a camera move: a start and an end view kept on the line, played in the window and in the preview (GS-2)', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('timeline-open', '1'));
+  // A row read for about six seconds, so the move is seen on its way however slowly the processor draws it.
+  const long = SCRIPT.replace('Two balls, from every side.', 'Two balls, from every side: we walk all the way round them, slowly, from the front to the back, and look again.');
+  await setUp(page, '#/Splat', { 'Splat/script.md': long, 'Splat/assets/balls.ply': splat() });
+  const cell = page.getByRole('group', { name: 'Images and files, row 1' });
+  await expect(cell.locator('.splat[data-splat="drawn"]')).toBeVisible({ timeout: 30000 });
+  await cell.locator('.splat').click();
+  const window = page.getByRole('dialog', { name: /Edit balls\.ply/ });
+  await expect(window.getByText('Drag to look around')).toBeVisible({ timeout: 30000 });
+  await expect(window.getByRole('button', { name: 'Play the camera move' })).toBeDisabled(); // no move yet
+  await window.getByRole('button', { name: 'Start: use this view' }).click();
+  const stage = window.locator('canvas');
+  const box = (await stage.boundingBox())!;
+  for (let i = 0; i < 2; i++) {
+    await page.mouse.move(box.x + box.width * 0.75, box.y + box.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(box.x + box.width * 0.75 - box.height / 2, box.y + box.height / 2, { steps: 5 });
+    await page.mouse.up();
+  }
+  await window.getByRole('button', { name: 'End: use this view' }).click();
+  await expect(window.getByRole('button', { name: 'End: use this view' })).toHaveAttribute('aria-pressed', 'true');
+  await expect(window.getByRole('status')).toContainText('The camera glides from the start view to the end view.');
+  // The scrubber: at its start the front, at its end the back.
+  const scrub = window.getByRole('slider', { name: 'Through the camera move' });
+  await scrub.fill('0');
+  await expect.poll(() => sides(page, stage), { timeout: 15000 }).toBe('red,blue');
+  await scrub.fill('1000');
+  await expect.poll(() => sides(page, stage), { timeout: 15000 }).toBe('blue,red');
+  // Play runs it from the start to the end.
+  await window.getByRole('button', { name: 'Play the camera move' }).click();
+  await expect.poll(() => sides(page, stage), { timeout: 15000 }).toBe('blue,red');
+  await window.getByRole('button', { name: 'Done' }).click();
+  await saved(page).toMatch(/- assets\/balls\.ply \(edit: view turn 0° tilt 15° away [\d.]+ at [-\d. ]+, moving to turn 180° tilt 15° away [\d.]+ at [-\d. ]+\)\n/);
+  await expect(cell.locator('.splat .tag')).toHaveText('3D · moves');
+
+  // The timeline's preview starts the row at the start view and glides to the end as it plays.
+  const timeline = page.getByRole('region', { name: 'Timeline' });
+  await timeline.getByRole('button', { name: /^Row 1 · / }).click();
+  await expect(timeline.locator('.preview .layer[data-ready] canvas.splat')).toHaveCount(1, { timeout: 30000 });
+  await timeline.getByRole('button', { name: 'Make the preview big' }).click(); // floating: playing scrolls the docked one away
+  const screen = page.locator('.preview.big .screen');
+  await expect.poll(() => sides(page, screen), { timeout: 15000 }).toBe('red,blue');
+  await timeline.getByRole('button', { name: 'Play from here' }).click();
+  await expect.poll(() => sides(page, screen), { timeout: 15000, intervals: [100] }).toBe('blue,red');
+});
+
+test('a ready-made move ends where it says, from the start view (GS-2)', async ({ page }) => {
+  await setUp(page, '#/Splat', { 'Splat/script.md': SCRIPT.replace('balls.ply', 'balls.ply (edit: view turn 0° tilt 0° away 4 at 0 0 0)'), 'Splat/assets/balls.ply': splat() });
+  const cell = page.getByRole('group', { name: 'Images and files, row 1' });
+  await expect(cell.locator('.splat[data-splat="drawn"]')).toBeVisible({ timeout: 30000 });
+  await cell.locator('.splat').click();
+  const window = page.getByRole('dialog', { name: /Edit balls\.ply/ });
+  await expect(window.getByText('Drag to look around')).toBeVisible({ timeout: 30000 });
+  await window.getByRole('button', { name: 'Push in' }).click();
+  await window.getByRole('button', { name: 'Done' }).click();
+  await saved(page).toContain('- assets/balls.ply (edit: view turn 0° tilt 0° away 4 at 0 0 0, moving to turn 0° tilt 0° away 2.2 at 0 0 0)\n');
+});
+
+test('a splat on top with a camera move glides in the playing preview too (GS-2)', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('timeline-open', '1'));
+  const long = SCRIPT.replace('Two balls, from every side.', 'Two balls, from every side: we walk all the way round them, slowly, from the front to the back, and look again.')
+    .replace('- assets/balls.ply\n', '- assets/balls.ply (edit: view turn 0° tilt 0° away 4 at 0 0 0, moving to turn 180° tilt 0° away 4 at 0 0 0) (timeline)\n\nTimeline: inset assets/balls.ply from 0 s for 6 s bottom right large\n');
+  await setUp(page, '#/Splat', { 'Splat/script.md': long, 'Splat/assets/balls.ply': splat() });
+  const timeline = page.getByRole('region', { name: 'Timeline' });
+  await timeline.getByRole('button', { name: /^Row 1 · / }).click();
+  await timeline.getByRole('button', { name: 'Make the preview big' }).click();
+  const inset = page.locator('.preview.big [data-inset="assets/balls.ply"] canvas.splat');
+  await expect(inset).toBeVisible({ timeout: 30000 });
+  await expect.poll(() => sides(page, inset), { timeout: 15000 }).toBe('red,blue');
+  await timeline.getByRole('button', { name: 'Play from here' }).click();
+  await expect.poll(() => sides(page, inset), { timeout: 15000, intervals: [100] }).toBe('blue,red');
 });

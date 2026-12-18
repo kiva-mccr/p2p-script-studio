@@ -1,12 +1,15 @@
 <script lang="ts">
   import IcMinus from '@lucide/svelte/icons/minus';
   import IcPlus from '@lucide/svelte/icons/plus';
+  import IcPause from '@lucide/svelte/icons/pause';
+  import IcPlay from '@lucide/svelte/icons/play';
   import Icon from './Icon.svelte';
   import Window from './Window.svelte';
   import { onDestroy, onMount, untrack } from 'svelte';
   import { opens } from '../lib/opening.svelte';
   import { NO_EDIT, type ClipEdit } from '../lib/clipedit';
-  import { dragged, sameView, zoomed, type SplatView } from '../lib/splatview';
+  import { dragged, MOVES, sameView, viewBetween, zoomed, type SplatView } from '../lib/splatview';
+  import { clock } from '../lib/time';
   import type { SplatStage } from '../lib/splat';
 
   // The Edit window of a Gaussian splat (GS-1, Kiva's Go 2026-12-18, mock-up
@@ -28,7 +31,10 @@
   let look = $state<SplatView | null>(null); // where the stage looks from now
   let phase = $state<'loading' | 'ready' | 'failed'>('loading');
   const kept = $derived(edit.view);
-  const keptNow = $derived(!!look && sameView(look, kept));
+  const startNow = $derived(!!look && sameView(look, kept));
+  const endNow = $derived(!!look && !!edit.end && sameView(look, edit.end));
+  // GS-2: the move plays over the row's length (4 s while it isn't known), from the start view to the end view.
+  const length = $derived(seconds || 4);
 
   onMount(() => {
     let gone = false;
@@ -64,6 +70,7 @@
   let from: { x: number; y: number; id: number } | null = null;
   function down(e: PointerEvent) {
     if (!look || e.button !== 0) return;
+    stopPlay();
     from = { x: e.clientX, y: e.clientY, id: e.pointerId };
     canvas?.setPointerCapture(e.pointerId);
   }
@@ -73,7 +80,7 @@
     from = { ...from, x: e.clientX, y: e.clientY };
   }
   const up = () => (from = null);
-  const zoom = (steps: number) => look && (look = zoomed(look, steps));
+  const zoom = (steps: number) => look && (stopPlay(), (look = zoomed(look, steps)));
   function wheel(e: WheelEvent) {
     e.preventDefault();
     zoom(-Math.sign(e.deltaY));
@@ -92,14 +99,65 @@
     const next = moves[e.key]?.();
     if (!next) return;
     e.preventDefault();
+    stopPlay();
     look = next;
   }
 
-  const useView = () => look && (edit.view = $state.snapshot(look));
+  // Start: use this view keeps the view the row starts from (alone: the row shows it like a photo); End: use this
+  // view, or a ready-made move from the start, keeps where the camera glides to.
+  // Both stop a playing move first: its next frame would glide from the new start or to the new end (review).
+  function useStart() {
+    stopPlay();
+    if (!look) return;
+    edit.view = $state.snapshot(look);
+    if (edit.end && sameView(edit.end, edit.view)) edit.end = undefined;
+  }
+  function useEnd() {
+    stopPlay();
+    if (!look) return;
+    edit.view ??= stage?.first ?? undefined;
+    edit.end = sameView(look, edit.view) ? undefined : $state.snapshot(look);
+  }
+  function ready(made: (v: SplatView) => SplatView) {
+    const from = $state.snapshot(edit.view ?? look);
+    if (!from) return;
+    edit.view = from;
+    edit.end = made(from);
+    play(0);
+  }
   function reset() {
+    stopPlay();
     edit.view = undefined;
+    edit.end = undefined;
     look = stage?.first ?? null;
   }
+
+  // Playing the move in place: the stage glides from the start view to the end view, once, then stays at the end.
+  let t = $state(0); // how far through the move, 0 to 1
+  let playing = $state(false);
+  let raf = 0;
+  const moving = $derived(!!edit.view && !!edit.end);
+  function show(at: number) {
+    t = Math.min(1, Math.max(0, at));
+    if (edit.view && edit.end) look = viewBetween($state.snapshot(edit.view), $state.snapshot(edit.end), t);
+  }
+  function play(from = t >= 1 ? 0 : t) {
+    if (!moving) return;
+    stopPlay();
+    playing = true;
+    const began = performance.now() - from * length * 1000;
+    const step = () => {
+      show((performance.now() - began) / (length * 1000));
+      if (t < 1) raf = requestAnimationFrame(step);
+      else playing = false;
+    };
+    step();
+  }
+  function stopPlay() {
+    cancelAnimationFrame(raf);
+    playing = false;
+  }
+  onDestroy(stopPlay);
   const secs = (s: number) => `${Math.round(s * 10) / 10} s`;
 </script>
 
@@ -123,15 +181,35 @@
           <button aria-label="Further" disabled={phase !== 'ready'} onclick={() => zoom(-1)}><Icon of={IcMinus} size={16} /></button>
         </span>
       </div>
+      <div class="strip">
+        <button class="play" aria-label={playing ? 'Pause' : 'Play the camera move'} disabled={!moving || phase !== 'ready'} onclick={() => (playing ? stopPlay() : play())}>
+          <Icon of={playing ? IcPause : IcPlay} size={16} on class="on-dark" /></button>
+        <div class="scrub">
+          <input type="range" min="0" max="1000" aria-label="Through the camera move" disabled={!moving || phase !== 'ready'} value={Math.round(t * 1000)}
+            oninput={(e) => (stopPlay(), show(Number(e.currentTarget.value) / 1000))} />
+          <span class="ends"><span>Start view · 0:00</span><span>{clock(t * length)}</span><span>End view · {clock(length)}</span></span>
+        </div>
+      </div>
     </div>
     <div class="side">
-      <div class="group" role="group" aria-labelledby="splat-view">
-        <span class="cap" id="splat-view">View</span>
-        <button class="use" disabled={phase !== 'ready'} aria-pressed={keptNow} onclick={useView}>{keptNow ? 'This view is kept' : 'Use this view'}</button>
-        <span class="help">Look around, then press it. The row shows this one view, like a photo, for the row’s whole time.</span>
+      <div class="group" role="group" aria-labelledby="splat-move">
+        <span class="cap" id="splat-move">Camera move</span>
+        <span class="pair">
+          <button class="use" disabled={phase !== 'ready'} aria-pressed={startNow} onclick={useStart}>Start: use this view</button>
+          <button class="use" disabled={phase !== 'ready'} aria-pressed={endNow} onclick={useEnd}>End: use this view</button>
+        </span>
+        <span class="help">Look around, then press one. The camera glides from the start view to the end view over the row’s time. A start alone shows one view, like a photo.</span>
+      </div>
+      <div class="group" role="group" aria-labelledby="splat-ready">
+        <span class="cap" id="splat-ready">Ready-made moves</span>
+        <span class="pair">
+          {#each Object.entries(MOVES) as [label, made] (label)}
+            <button class="use" disabled={phase !== 'ready'} onclick={() => ready(made)}>{label}</button>
+          {/each}
+        </span>
       </div>
       <p class="sum" role="status">
-        {kept ? 'The row shows the view you kept.' : 'The row shows the splat from the front until you keep a view.'}
+        {moving ? 'The camera glides from the start view to the end view.' : kept ? 'The row shows the start view, like a photo.' : 'The row shows the splat from the front until you keep a view.'}
         {#if seconds}<span class="whole">On the timeline: {secs(seconds)} (the row’s own length).</span>{/if}
       </p>
     </div>
@@ -159,6 +237,14 @@
   .zoom button { display: flex; align-items: center; justify-content: center; width: 34px; height: 34px; padding: 0; border: 1px solid var(--line-strong);
     border-radius: var(--radius-m); background: var(--ground); }
   .zoom button:hover:not(:disabled) { background: var(--tray); }
+  .strip { display: flex; align-items: center; gap: 12px; margin-top: 10px; }
+  .play { flex: none; display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; padding: 0; border: 0;
+    border-radius: var(--round); background: var(--accent); }
+  .play:disabled { opacity: 0.4; cursor: default; }
+  .scrub { flex: 1; display: flex; flex-direction: column; gap: 2px; }
+  .scrub input { width: 100%; accent-color: var(--accent); }
+  .ends { display: flex; justify-content: space-between; font-size: var(--text-s); color: var(--muted); font-variant-numeric: tabular-nums; }
+  .pair { display: flex; flex-wrap: wrap; gap: 6px; }
   .side { flex: 1 1 220px; display: flex; flex-direction: column; gap: 16px; }
   .group { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
   .cap { font-size: var(--text-xs); font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); }

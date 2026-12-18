@@ -65,7 +65,7 @@
   // A picture's URL counts only as there or not (PF-22): a video's URL changing to its copy in memory mid-shot doesn't
   // start it again. Each layer keeps the URLs it was made with.
   const keyOf = (list: string[], cuts: Record<string, ClipEdit | null>, places?: Box[]) =>
-    list.map((p) => `${p}\n${urls[p] ? 1 : 0}\n${JSON.stringify(cuts[p] ?? null)}`).join('\n') + (places ? `\n${JSON.stringify(places)}` : '');
+    list.map((p) => `${p}\n${urls[p] ? 1 : 0}\n${JSON.stringify(isSplat(p) && cuts[p] ? { ...cuts[p], slot: undefined } : cuts[p] ?? null)}`).join('\n') + (places ? `\n${JSON.stringify(places)}` : '');
   const key = $derived(keyOf(paths, edits, boxes));
   // PB-14: only the shot of the moment (its layer's key is `key`) follows the playhead's `at`. The one going out was
   // handed the new shot's time (`at` changes with `key`, before the layers do) and sought for nothing as it went.
@@ -193,7 +193,8 @@
       {#if isSplat(path) && layer.urls[path]}
         <!-- GS-1: a splat drawn live from the row's view, copied by the stage as a clip's frames are. -->
         <span class="cut" style={spot} use:late={[layer.id, path]}><SplatShot url={layer.urls[path]} name={path} view={layer.edits[path]?.view ?? null}
-          onCanvas={(c) => seen(layer.id, path, c)} onReady={() => readyFor(layer.id, path)} /></span>
+          end={layer.edits[path]?.end ?? null} seconds={(layer.key === key ? edits : layer.edits)[path]?.slot ?? 0} at={layer.ahead ? layer.ats?.[i] ?? layer.at : layer.key === key ? ats?.[i] ?? at : undefined}
+          playing={!layer.ahead && playing} rate={playback.rate} onCanvas={(c) => seen(layer.id, path, c)} onReady={() => readyFor(layer.id, path)} /></span>
       {:else if isVideo(path) && layer.urls[path]}
         <span class="cut" style={spot} use:late={[layer.id, path]}><MediaPlayer url={layer.urls[path]} edit={layer.edits[path] ?? null} follow={!layer.edits[path]} at={layer.ahead ? layer.ats?.[i] ?? layer.at : layer.key === key ? ats?.[i] ?? at : undefined} start={layer.edits[path] ? (layer.ahead ? layer.ats?.[i] : ats?.[i]) : undefined} playing={!layer.ahead && playing} rate={playback.rate} muted warm name={path} onReady={() => readyFor(layer.id, path)} onMedia={(v) => seen(layer.id, path, v)} onFrames={(c) => seen(layer.id, path, c)} /></span>
       {:else if layer.urls[path] && stage !== false && !/\.gif$/i.test(path)}
