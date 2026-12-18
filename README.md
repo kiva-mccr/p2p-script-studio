@@ -1,6 +1,6 @@
 # Script Studio: steps, what shipped, and the numbers
 
-Written on every merge to main (newest: PR 883, 2026-12-18). The numbers are in [tally.csv](tally.csv) (the app's size) and [index.csv](index.csv) (the speed session).
+Written on every merge to main (newest: PR 885, 2026-12-18). The numbers are in [tally.csv](tally.csv) (the app's size) and [index.csv](index.csv) (the speed session).
 
 ## Steps
 
@@ -28,6 +28,7 @@ A step drops off once a merged PR names its ID.
 
 ## Merged
 
+- 2026-12-18 · [PR 885](https://github.com/kiva-mccr/p2p-script-studio/pull/885): Flaky tests: KP-34 double History entry, KP-57, KP-58, KP-39; KP-69 test sturdier
 - 2026-12-18 · [PR 883](https://github.com/kiva-mccr/p2p-script-studio/pull/883): KP-61, 63, 64, 65: swap, menu focus, Full/Big folding, storyboard memory
 - 2026-12-18 · [PR 882](https://github.com/kiva-mccr/p2p-script-studio/pull/882): The examples show a stitch; features.md catches up to PR 881 (BX-13c)
 - 2026-12-18 · [PR 881](https://github.com/kiva-mccr/p2p-script-studio/pull/881): KP-60, KP-62, KP-33: comments that vanished, Pick from before per draft, History notes formatted
@@ -67,7 +68,6 @@ A step drops off once a merged PR names its ID.
 - 2026-12-17 · [PR 837](https://github.com/kiva-mccr/p2p-script-studio/pull/837): Mute button on the timeline preview's bar (AU-16)
 - 2026-12-17 · [PR 841](https://github.com/kiva-mccr/p2p-script-studio/pull/841): screens.spec: wait for the storyboard's frames before waiting for its pictures (BD-1)
 - 2026-12-17 · [PR 839](https://github.com/kiva-mccr/p2p-script-studio/pull/839): A comment that may undo an earlier change warns, with the earlier wordings (\#787)
-- 2026-12-17 · [PR 836](https://github.com/kiva-mccr/p2p-script-studio/pull/836): Storyboard: one frame per cut, printed from Export / Share (BD-1)
 
 ## The app's size
 
