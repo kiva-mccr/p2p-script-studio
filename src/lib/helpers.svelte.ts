@@ -54,7 +54,7 @@ class Helpers {
     return !this.allOff;
   }
 
-  /** `offerUndo`: switched off by a link (the welcome, the example's bar), which shows an Undo bar for a while. */
+  /** `offerUndo`: switched off by the welcome's link, which shows an Undo bar for a while. */
   setAll(on: boolean, offerUndo = false): void {
     this.allOff = !on;
     keep(ALL_OFF, on ? '' : 'yes');

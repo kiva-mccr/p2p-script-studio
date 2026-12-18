@@ -3,7 +3,12 @@
 The first-open welcome (HP-7, the user's pick: a small card, bottom right, never blocking): Take the tour, Meet
 the helpers, Turn helpers off, ×. Shown the very first time the app opens in this browser and, with Learning mode on, again as
 "Welcome back" after a long break (`helpers.welcome`, lib/helpers.svelte.md, lib/learning.md). Also the Undo bar
-after Turn helpers off (`helpers.undo`), whether the link was here or in the example's bar.
+after Turn helpers off (`helpers.undo`).
+
+It asks once (KP-77, Kiva's pick A, mock-up https://claude.ai/artifact/GZuVzymEDvwf4fxJrPrM6f): opening the example
+answers it (App.svelte's `tryExample`), so it is not on the example's list too, and the example's bar keeps only Take
+the tour (Meet the helpers is at the tour's end, the helpers' switch in Settings). Turn helpers off also stops the
+tours playing by themselves (screens/Tour.md).
 
 - **Used by:** `App.svelte` (one for the whole app; not on the download and For IT pages). **Tests:** `tests/e2e/welcome.spec.ts`.
 - **Tour:** none.

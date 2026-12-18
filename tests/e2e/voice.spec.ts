@@ -37,7 +37,7 @@ test('record a take for a row, see its length and words a minute, and play it ba
   await expect(page.getByRole('button', { name: 'Play row 1' })).toContainText(/0:0\d/);
   await expect(page.locator('.take .about')).toContainText(/\d+ wpm · Sam, \w{3} \d+/);
   await expect(page.getByRole('button', { name: 'Record row 1 again' })).not.toHaveAttribute('title');
-  await expect(page.locator('header .voice')).toHaveText(/^0:0\d\/0:\d\d$/);
+  await expect(page.locator('header .voice')).toHaveText(/^0:0\d of 0:\d\d recorded$/);
   const take = JSON.parse(await readFile(page, 'Episode 03/voice/row-k3f9a.json'));
   expect(take).toMatchObject({ by: 'Sam', text: expect.stringContaining('Every leaf') });
   expect((await readFile(page, 'Episode 03/voice/row-k3f9a.webm')).startsWith('RIFF')).toBe(true);
@@ -246,7 +246,7 @@ test('a take deleted while the new one is still saving stays deleted (KP-27)', a
   await page.getByRole('button', { name: 'Delete the take of row 1' }).click(); // the old take, the new one held up
   await page.evaluate(() => ((window as unknown as { letIn: boolean }).letIn = true));
   await expect(page.getByRole('button', { name: 'Record row 1', exact: true })).toBeVisible();
-  await expect(page.locator('header .voice')).toHaveText('0:25'); // only the read time, with no take
+  await expect(page.locator('header .voice')).toHaveText('0:25 read time'); // only the read time, with no take
   await page.waitForTimeout(500); // nothing comes back late: the held-up save had half a second to land
   await expect(page.locator('.take')).toHaveCount(0);
   await expect(readFile(page, 'Episode 03/voice/row-k3f9a.json')).rejects.toThrow();
@@ -333,9 +333,9 @@ test('deleting a take takes it out of the folder; someone else’s take appears'
   await page.getByRole('button', { name: 'Stop recording row 1' }).click();
   await page.getByRole('button', { name: 'Delete the take of row 1' }).click();
   await expect(page.locator('.take')).toHaveCount(0);
-  await expect(page.locator('header .voice')).toHaveText('0:25'); // only the read time, with no take
+  await expect(page.locator('header .voice')).toHaveText('0:25 read time'); // only the read time, with no take
   await writeFile(page, 'Episode 03/voice/row-p8x2m.json', JSON.stringify({ by: 'Alex', at: Date.now(), seconds: 4, text: 'x' }));
-  await expect(page.locator('header .voice')).toHaveText('0:04/0:25', { timeout: 10000 }); // 4 s for row 2's 10 words (4 s at 150)
+  await expect(page.locator('header .voice')).toHaveText('0:04 of 0:25 recorded', { timeout: 10000 }); // 4 s for row 2's 10 words (4 s at 150)
   await expect(page.getByRole('button', { name: 'Record row 2 again' })).toBeVisible();
 });
 

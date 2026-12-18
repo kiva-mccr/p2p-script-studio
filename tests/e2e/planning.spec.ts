@@ -126,3 +126,23 @@ test('in Write the plan is live Markdown too: a click on "drone" types right the
   await expect(panel.getByRole('checkbox', { name: 'Book the drone and the car for Tuesday' })).toBeChecked();
   await expect.poll(() => readFile(page, PLAN), { timeout: 10000 }).toBe('Before filming\n- [x] Book the drone and the car for **Tuesday**\n- A bullet\n');
 });
+
+// KP-79 (site crawl, Kiva's pick B): the list buttons are a strip joined to the box's top, its own toolbar: drawn
+// as buttons (a band, icons, a hover) and walked with ← → (Bits UI's Toolbar).
+test('the list buttons are a toolbar joined to the top of the planning box', async ({ page, studio }) => {
+  await studio.openExample();
+  await page.getByRole('button', { name: 'Open planning' }).click();
+  const strip = page.getByRole('toolbar', { name: 'Lists' });
+  await expect(strip.getByRole('button')).toHaveCount(3);
+  await expect(strip.locator('svg')).toHaveCount(3);
+  const box = page.locator('.plan .md');
+  await expect(box).toBeVisible();
+  const [s, b] = [(await strip.boundingBox())!, (await box.boundingBox())!];
+  expect(Math.abs(s.y + s.height - b.y)).toBeLessThanOrEqual(1);
+  expect(Math.abs(s.x - b.x)).toBeLessThanOrEqual(1);
+  expect(Math.abs(s.width - b.width)).toBeLessThanOrEqual(1);
+  expect(await strip.evaluate((e) => getComputedStyle(e).backgroundColor)).not.toBe('rgba(0, 0, 0, 0)');
+  await strip.getByRole('button', { name: 'Bulleted list' }).focus();
+  await page.keyboard.press('ArrowRight');
+  await expect(strip.getByRole('button', { name: 'Numbered list' })).toBeFocused();
+});

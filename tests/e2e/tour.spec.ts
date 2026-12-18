@@ -360,7 +360,15 @@ async function toDemo(page: Page, demo: Demo) {
     await page.getByRole('button', { name: /^Review/ }).first().click();
     await expect(page.getByRole('button', { name: /^Review/ }).first()).toHaveAttribute('aria-current', 'page');
     await page.getByRole('button', { name: 'Take the tour' }).click();
-  } else await page.getByRole('button', { name: 'Meet the helpers' }).click();
+  } else {
+    // Meet the helpers from History's tour's last card (the example's bar lost its link, KP-77).
+    await page.getByRole('button', { name: 'History', exact: true }).click();
+    await expect(page.getByRole('button', { name: 'History', exact: true })).toHaveAttribute('aria-current', 'page');
+    await page.getByRole('button', { name: 'Take the tour' }).click();
+    await expect(card(page)).toContainText('History · 1 of');
+    for (let i = 0; i < TOURS.history.length; i++) await page.keyboard.press('ArrowRight');
+    await card(page).getByRole('button', { name: 'Meet the helpers' }).click();
+  }
   const heading = card(page).getByRole('heading');
   await expect(heading).toBeVisible();
   while ((await heading.textContent()) !== title) {

@@ -8,6 +8,11 @@
   import { combinePlans, readPlan, writePlan } from '../lib/planning';
   import { toggleList, type List } from '../lib/format';
   import MarkdownBox from './MarkdownBox.svelte';
+  import { Toolbar } from 'bits-ui';
+  import Icon from './Icon.svelte';
+  import IcList from '@lucide/svelte/icons/list';
+  import IcListOrdered from '@lucide/svelte/icons/list-ordered';
+  import IcListChecks from '@lucide/svelte/icons/list-checks';
   import type { Draggable, Droppable } from '@dnd-kit/dom';
   import type { Carrier } from '../lib/lift.svelte';
   import { SIDES, SIDE_TABS, type Docks, type Side, type SideTab } from '../lib/docks.svelte';
@@ -107,10 +112,11 @@
 
   // The list buttons above the box (AP-24), on the lines the caret or selection is on.
   let box = $state<EditorView>();
-  const LISTS: { kind: List; text: string; name: string }[] = [
-    { kind: 'bullet', text: '•', name: 'Bulleted list' },
-    { kind: 'number', text: '1.', name: 'Numbered list' },
-    { kind: 'tick', text: '☐', name: 'Tick box (again to tick it)' },
+  // A strip joined to the box's top, its own toolbar (KP-79, Kiva's pick B): Bits UI's Toolbar walks it with ← →.
+  const LISTS: { kind: List; icon: typeof IcList; name: string }[] = [
+    { kind: 'bullet', icon: IcList, name: 'Bulleted list' },
+    { kind: 'number', icon: IcListOrdered, name: 'Numbered list' },
+    { kind: 'tick', icon: IcListChecks, name: 'Tick box (again to tick it)' },
   ];
   // Held once the box is made (it fetched it), so a click changes the text at once, before the next key lands.
   let lib: typeof import('../lib/livemd') | undefined;
@@ -183,11 +189,11 @@
   {:else}
     <div class="body plan">
       {#if ready}
-        <div class="lists" role="toolbar" aria-label="Lists">
+        <Toolbar.Root class="lists" aria-label="Lists">
           {#each LISTS as tool (tool.kind)}
-            <button class="tool" aria-label={tool.name} title={tool.name} onmousedown={(e) => e.preventDefault()} onclick={() => list(tool.kind)}>{tool.text}</button>
+            <Toolbar.Button class="tool" aria-label={tool.name} title={tool.name} onmousedown={(e) => e.preventDefault()} onclick={() => list(tool.kind)}><Icon of={tool.icon} size={16} /></Toolbar.Button>
           {/each}
-        </div>
+        </Toolbar.Root>
         <MarkdownBox bind:value={text} bind:box oninput={changed} label="Planning notes"
           placeholder="Learning goals, an outline, notes… anything that helps you plan this video. Not part of the script." />
       {/if}
@@ -201,9 +207,11 @@
 <style>
   .body { flex: 1; overflow-y: auto; padding: 12px 20px 16px; font-size: var(--text-l); }
   .plan :global(.md .cm-content) { min-height: 50vh; }
-  .lists { display: flex; gap: 2px; margin: 0 0 10px -8px; }
-  .tool { min-width: 32px; height: 32px; padding: 0 8px; border: 0; border-radius: var(--radius-m); background: none; color: var(--muted); font-size: var(--text-l); }
-  .tool:hover { background: color-mix(in srgb, var(--accent) 8%, transparent); color: var(--accent); }
+  .plan :global(.lists) { display: flex; gap: 2px; padding: 3px 6px; border: 1px solid var(--line-strong); border-bottom: 0;
+    border-radius: var(--radius-l) var(--radius-l) 0 0; background: var(--tray); }
+  .plan :global(.lists + .md) { border-top-left-radius: 0; border-top-right-radius: 0; }
+  .plan :global(.tool) { display: grid; place-items: center; width: 32px; height: 28px; border: 0; border-radius: var(--radius-m); background: none; color: var(--ink-2); }
+  .plan :global(.tool:hover) { background: var(--ground); color: var(--accent); }
   .foot { margin: 0; padding: 10px 20px 14px; border-top: 1px solid var(--tray); font-size: var(--text-s); color: var(--muted); }
   /* Where a carried tab can be put down: each half of the window, shown as a dashed box the panel's size at its edge. */
   .half { position: fixed; z-index: var(--z-bar); top: var(--bar-h, 0px); bottom: 0; width: 50%; visibility: hidden; pointer-events: none; }

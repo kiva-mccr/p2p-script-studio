@@ -50,8 +50,10 @@ ending on "Your turn". → and ← step, Esc skips. The steps are what the scree
 - A step with `demo` (TR-2) gets a `TourDemo` once its part is ringed (`acting`, set at the end of `show`, cleared
   at its start and by `finish`), in place of the helpers' pointer, and ↻ Again on its card's first line (not with
   reduced motion, where the demo is a still). TourDemo.md has the rest.
+- A tab's tour plays by itself only while helpers are on (KP-77): Turn helpers off on the welcome is a no to being
+  shown round. Take the tour still plays it.
 - Meet the helpers (HP-9, mock-up https://claude.ai/artifact/4ya8CvZ2UnPZSkbn9yTjN2) is the optional last part: a
-  link on every "Your turn" card, a button on the welcome and a link in the example's bar (`meet.asked`,
+  link on every "Your turn" card and a button on the welcome (`meet.asked`,
   lib/help.svelte.ts, taken here once this screen is there; from another tab it asks for Write first). One card per
   helper that is on (the cards declared for `'helpers'`, lib/tour.md), with the tour's own ring, dimming and keys, a pointer on the sign
   (Pointer.md), and each helper shown is `helpers.meet`: it does not introduce itself again (Intro.md). Finish opens

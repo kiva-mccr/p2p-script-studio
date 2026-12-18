@@ -6,7 +6,7 @@ export const feedback = $state<{ asked: number; tour: 'menu' | 'feedback' | null
 // that helper lit, and clears it when Settings closes. 'all' (the end of Meet the helpers, HP-9) lights none.
 export const settingsAsk = $state<{ helper: string | null }>({ helper: null });
 
-// Meet the helpers (HP-9), the tour's last part: `asked` is set by the welcome and the example's bar and taken by the
+// Meet the helpers (HP-9), the tour's last part: `asked` is set by the welcome and taken by the
 // tour once its screen is there (Tour.svelte); `dots` is the thing the ⋯ is held on while its card shows (ActMenu).
 export const meet = $state<{ asked: boolean; dots: Element | null }>({ asked: false, dots: null });
 

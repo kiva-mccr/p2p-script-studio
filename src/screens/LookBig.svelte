@@ -9,11 +9,12 @@
   import X from '@lucide/svelte/icons/x';
   import { keys } from '../lib/keys';
   import { toBody } from '../lib/tobody';
-  import { makePreview, revokePreview, type Preview } from '../lib/preview';
-  import { kindName } from '../lib/filekinds';
+  import { bigWordPage, makePreview, revokePreview, type Preview } from '../lib/preview';
+  import { fileKind, kindName } from '../lib/filekinds';
   import IconButton from './IconButton.svelte';
   import MediaPlayer from './MediaPlayer.svelte';
   import SplatStill from './SplatStill.svelte';
+  import WordPages from './WordPages.svelte';
 
   // `read`: the file itself, or null for a link or one that can't be read. `about`: the words after its name.
   // `canStep`: whether there is a file before (-1) or after (1).
@@ -23,16 +24,27 @@
   } = $props();
 
   let preview = $state<Preview | null | 'none'>(null); // null: still being made; 'none': nothing to show
+  // A Word file (EX-32): its page 1 made big, kept when its preview was first made, and the file for the later pages.
+  let word = $state<{ file: File; url: string; pages: number } | null>(null);
   let box = $state<HTMLElement>();
   $effect(() => {
-    let gone = false, made: Preview | null = null;
+    let gone = false, made: Preview | null = null, big = '';
     preview = null;
-    void read().then((file) => (file ? makePreview(file, name) : null)).catch(() => null).then((p) => {
-      if (gone) return revokePreview(p);
-      made = p;
-      preview = p ?? 'none';
+    word = null;
+    void read().then(async (file) => {
+      if (!file) return null;
+      const kept = fileKind(name) === 'word' ? await bigWordPage(file) : null;
+      const p = kept ? ({ kind: 'docx', ...kept } as const) : await makePreview(file, name);
+      const page = p?.kind === 'docx' ? (kept ?? (await bigWordPage(file))) : null;
+      return { p, page: page && { file, ...page } };
+    }).catch(() => null).then((got) => {
+      if (gone) return (revokePreview(got?.p), got?.page && URL.revokeObjectURL(got.page.url));
+      made = got?.p ?? null;
+      big = got?.page && (!made || !('url' in made) || got.page.url !== made.url) ? got.page.url : '';
+      word = got?.page ?? null;
+      preview = made ?? 'none';
     });
-    return () => ((gone = true), revokePreview(made));
+    return () => ((gone = true), revokePreview(made), big && URL.revokeObjectURL(big));
   });
   $effect(() => box?.focus()); // the view itself, so Space closes and the arrows flip
   // Esc closes only this (lib/keys.md: the newest layer hears it first), never the window or the screen under it.
@@ -52,7 +64,7 @@
 <!-- svelte-ignore a11y_no_noninteractive_element_interactions, a11y_click_events_have_key_events (its keys: ← → flip, Space and Esc close; a press beside the file closes too) -->
 <div class="look" role="dialog" aria-modal="true" aria-label="{name} shown big" tabindex="-1" bind:this={box} {@attach toBody} onkeydown={key}
   onclick={(e) => (e.target === e.currentTarget || (e.target as Element).classList.contains('big')) && onClose()}>
-  <p class="cap"><b data-hide>{name}</b>{about ? ` · ${about}` : ''}{#if preview && preview !== 'none' && preview.kind === 'pdf'}{` · page 1 of ${preview.pages}`}{/if}</p>
+  <p class="cap"><b data-hide>{name}</b>{about ? ` · ${about}` : ''}{#if preview && preview !== 'none' && preview.kind === 'pdf'}{` · page 1 of ${preview.pages}`}{:else if word}{` · ${word.pages} ${word.pages === 1 ? 'page' : 'pages'}`}{/if}</p>
   <IconButton class="look-btn ext" icon={ExternalLink} label="Open in a new tab" onclick={onOpen} />
   <IconButton class="look-btn close" icon={X} label="Close" keyName="Esc" onclick={onClose} />
   {#if canStep(-1)}<IconButton class="look-btn prev" icon={ChevronLeft} label="Previous" keyName="←" side="top" onclick={() => onStep(-1)} />{/if}
@@ -64,7 +76,9 @@
       <span class="kind">{kindName(name)}</span>
     {:else if preview.kind === 'image' || preview.kind === 'tif'}
       <img src={preview.url} alt="" />
-    {:else if preview.kind === 'pdf'}
+    {:else if word}
+      {#key word}<WordPages file={word.file} first={word.url} pages={word.pages} />{/key}
+    {:else if preview.kind === 'pdf' || preview.kind === 'docx'}
       <img class="page" src={preview.url} alt="" />
     {:else if preview.kind === 'video'}
       <MediaPlayer url={preview.url} poster={preview.still} controls autoplay label={name} />

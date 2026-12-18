@@ -214,8 +214,8 @@ test('a help line under Print… names the PDF printer to use when words cannot 
 });
 
 // EX-31 (Kiva 2026-12-17): a video prints its first frame as it plays, with a play mark and its length; a TIFF its
-// picture; File names (off at first, remembered) brings the names back.
-test('a video and a TIFF print a picture; file names only when ticked', async ({ page }) => {
+// picture, a Word file its page 1 (EX-32); File names (off at first, remembered) brings the names back.
+test('a video, a TIFF and a Word file print a picture; file names only when ticked', async ({ page }) => {
   const assets = 'docs/example/Episode 03 - How Photosynthesis Works/assets/';
   const bytes = (name: string) => 'base64:' + readFileSync(assets + name).toString('base64');
   await page.addInitScript(() => {
@@ -223,7 +223,8 @@ test('a video and a TIFF print a picture; file names only when ticked', async ({
     window.print = () => void (window as unknown as { printed: number }).printed++;
   });
   await setUp(page, '#/Episode%2003', { 'Episode 03/script.md': example, 'Episode 03/assets/icons-ingredients.svg': SVG,
-    'Episode 03/assets/leaf-push-in.mp4': bytes('leaf-push-in.mp4'), 'Episode 03/assets/cell-micrograph.tif': bytes('cell-micrograph.tif') });
+    'Episode 03/assets/leaf-push-in.mp4': bytes('leaf-push-in.mp4'), 'Episode 03/assets/cell-micrograph.tif': bytes('cell-micrograph.tif'),
+    'Episode 03/assets/glucose-notes.docx': bytes('glucose-notes.docx') });
   await expect(page.getByLabel('Dialogue, row 1')).toBeVisible();
   await openPrint(page);
   const sheet = page.locator('.sheet');
@@ -231,6 +232,7 @@ test('a video and a TIFF print a picture; file names only when ticked', async ({
   await expect(files.nth(0).locator('img')).toHaveCount(1); // leaf-push-in.mp4's frame (leaf-closeup.jpg is missing)
   await expect(files.nth(0).getByRole('img', { name: /^Video, \d+(\.\d)? s$/ })).toBeVisible();
   await expect(files.nth(2).locator('img')).toHaveCount(1); // cell-micrograph.tif
+  await expect(files.nth(3).locator('img')).toHaveCount(1, { timeout: 20000 }); // glucose-notes.docx (glucose-model.png is missing)
   await expect(files.nth(0)).not.toContainText('leaf-push-in.mp4');
   await page.getByLabel('File names').check();
   await expect(files.nth(0)).toContainText('leaf-push-in.mp4');

@@ -1,5 +1,6 @@
 import { expect, test } from './base';
 import { bmp, colourAt, listFiles, readFile, setUp, webm } from './folder';
+import { wordFile } from '../zip';
 
 const SVG = '<svg xmlns="http://www.w3.org/2000/svg" width="40" height="20"><rect width="40" height="20" fill="#4a4"/></svg>';
 const row = (files: string[]) => `## 1 <!-- id: aaaaa -->\nDialogue:\nHello.\n\nOn screen:\n\nFiles:\n${files.map((f) => `- ${f}\n`).join('')}`;
@@ -85,6 +86,14 @@ test('thumbnails are small copies kept in the browser, made again only when the 
   }, bmp(200, 150).toString('base64'));
   await reopen(page);
   await expect.poll(size).toEqual([200, 150]); // small already: shown as itself
+});
+
+// EX-32 (Kiva's pick 2026-12-18): a Word file's tile shows its page 1, as in Assets, kept like a picture's small copy.
+test('a Word file\'s tile shows its page 1', async ({ page }) => {
+  const word = 'base64:' + wordFile([['Rain worksheet', 'Draw a cloud.']]).toString('base64');
+  const box = await openBrowser(page, { 'Water Cycle/assets/rain.docx': word });
+  const pic = box.getByRole('button', { name: /rain\.docx/ }).locator('img');
+  await expect.poll(() => pic.evaluate((img: HTMLImageElement) => img.naturalHeight), { timeout: 20000 }).toBe(240);
 });
 
 test('a file of this script is reused as the same file, not copied, and a row that has it gets nothing new (AS-4)', async ({ page }) => {

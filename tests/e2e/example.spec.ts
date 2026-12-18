@@ -109,9 +109,10 @@ test('the example shows every kind of file the app previews, and a take on every
   await page.getByText('How Photosynthesis Works').click();
   await expect(page.getByRole('button', { name: 'Play leaf-push-in.mp4 here' })).toBeVisible(); // a still, no player yet
   await expect(page.getByRole('button', { name: 'Play music-bed.mp3' })).toBeVisible();
-  await expect(page.getByText('Page 1 of 1')).toBeVisible(); // the PDF
+  await expect(page.getByRole('button', { name: 'Open storyboard-p4.pdf' })).toContainText('Page 1 of 1');
   await expect(page.getByRole('button', { name: 'Open cell-micrograph.tif' })).toBeVisible();
-  await expect(page.getByText('Glucose model: notes for the animator')).toBeVisible(); // Word
+  // Word: its page 1 as it looks (EX-32)
+  await expect(page.getByRole('button', { name: 'Open glucose-notes.docx' })).toContainText(/Page 1 of \d/, { timeout: 20000 });
   await expect(page.getByText('Park shot list (made up)')).toBeVisible(); // text
   await expect(page.getByText('· PowerPoint')).toBeVisible(); // a kind with no preview
   // Every row has a take, read from the current words, so none is Outdated and the whole script is recorded.
