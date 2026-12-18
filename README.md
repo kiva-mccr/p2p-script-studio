@@ -1,6 +1,6 @@
 # Script Studio: steps, what shipped, and the numbers
 
-Written on every merge to main (newest: PR 901, 2026-12-18). The numbers are in [tally.csv](tally.csv) (the app's size) and [index.csv](index.csv) (the speed session).
+Written on every merge to main (newest: PR 899, 2026-12-18). The numbers are in [tally.csv](tally.csv) (the app's size) and [index.csv](index.csv) (the speed session).
 
 ## Steps
 
@@ -25,6 +25,7 @@ A step drops off once a merged PR names its ID.
 
 ## Merged
 
+- 2026-12-18 · [PR 899](https://github.com/kiva-mccr/p2p-script-studio/pull/899): GS-1: a Gaussian splat on a row shows one kept view
 - 2026-12-18 · [PR 901](https://github.com/kiva-mccr/p2p-script-studio/pull/901): Stitches: a typed gap and halfway through a silent row (SW-4)
 - 2026-12-18 · [PR 898](https://github.com/kiva-mccr/p2p-script-studio/pull/898): Site crawl: menus over the Undo toast, link chips at 1024, disabled buttons look it, focus after New script; KP-77..84 logged
 - 2026-12-18 · [PR 897](https://github.com/kiva-mccr/p2p-script-studio/pull/897): Flaky tests: feedback drawer outline compares like with like; timeline blend counts drawings
@@ -64,7 +65,6 @@ A step drops off once a merged PR names its ID.
 - 2026-12-17 · [PR 860](https://github.com/kiva-mccr/p2p-script-studio/pull/860): A screen whose file can't be fetched closes and says so; code audit 2026-12-17 (KP-60 to KP-65)
 - 2026-12-17 · [PR 859](https://github.com/kiva-mccr/p2p-script-studio/pull/859): Right-click: the app's own menu everywhere, with Cut, Copy, Paste in text boxes (UX-19, \#847)
 - 2026-12-17 · [PR 858](https://github.com/kiva-mccr/p2p-script-studio/pull/858): Drag a whole place by its name to move it between the others (AS-36, \#849)
-- 2026-12-17 · [PR 857](https://github.com/kiva-mccr/p2p-script-studio/pull/857): Preview words step aside on hover and follow the preview's width (PB-28, \#848)
 
 ## The app's size
 
