@@ -288,6 +288,36 @@ test('the script list opens the wiki, and the asset browser has its files first'
   await expect(files.getByRole('button', { name: /brand\.svg\s*In the wiki/ })).toBeVisible();
 });
 
+// Kiva 2026-12-18 ("loading feels buggy, maybe the window changing size"): the window grew with each step of a page
+// being read and drawn (487, 307, 376, 846, 1142 px in a tenth of a second) and shrank on going back. Pick A: it is
+// as tall as the screen allows, list and page alike, and the page's title is its own from the first frame.
+test("the wiki window keeps one size while a page opens and on going back, and the title never shows the file's name", async ({ page }) => {
+  await setUp(page, '', { [SCRIPT]: cited, 'wiki/Style guide.md': STYLE, 'wiki/Guides/recording.md': '# Recording: tips\n\n' + 'A line.\n\n'.repeat(60) });
+  await page.getByRole('button', { name: 'Wiki', exact: true }).click();
+  const win = page.getByRole('dialog', { name: 'Wiki' });
+  await expect(win.getByRole('button', { name: /^Style guide/ })).toBeVisible();
+  await page.evaluate(() => {
+    const seen = ((window as unknown as { seen: string[] }).seen = [] as string[]);
+    const each = () => {
+      const box = document.querySelector('dialog .window');
+      if (box) seen.push(`${Math.round(box.getBoundingClientRect().height)} ${document.querySelector('.wiki h2')?.textContent ?? ''}`);
+      requestAnimationFrame(each);
+    };
+    each();
+  });
+  for (const name of [/^Guides\/Recording/, /^Style guide/]) {
+    await win.getByRole('button', { name }).click();
+    await expect(win.getByLabel('The page')).toBeVisible();
+    await win.getByRole('button', { name: '‹ Wiki' }).click();
+    await expect(win.getByRole('button', { name })).toBeVisible();
+  }
+  const seen = await page.evaluate(() => (window as unknown as { seen: string[] }).seen);
+  expect(new Set(seen.map((s) => s.split(' ')[0])).size).toBe(1);
+  expect(seen.some((s) => s.endsWith('recording'))).toBe(false);
+  // The window fits the screen: the dimmed page around it has nothing to scroll.
+  expect(await page.locator('dialog').evaluate((d) => d.scrollHeight <= d.clientHeight)).toBe(true);
+});
+
 test('a page is live Markdown: formatted as it is typed, the marks showing only on the caret\'s line (LM-1)', async ({ page }) => {
   const wiki = await openWiki(page);
   await wiki.getByRole('button', { name: /^Style guide/ }).click();
