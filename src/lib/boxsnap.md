@@ -10,7 +10,8 @@ box that can be grabbed there (screens/PreviewBoxes.svelte).
 ## Rules and pitfalls
 
 - Boxes are percents of the frame in its own shape (`FreeBox`, like a clip on top's and a collage place set by hand):
-  one `w` for both ways, so a size snap is one number. The caller rounds and keeps it inside the frame (`freeBox`).
+  one `w` for both ways, so a size snap is one number. The caller keeps it inside the frame (`freeBox`), unrounded
+  while dragging and rounded on letting go; a box sized around its middle is rounded by `roundAround` (middle still).
 - Lines: 0, the 4 % margin, thirds, the middle, 96 %, 100 % and the other boxes' edges; sizes ¼ ⅓ ½ ⅔ ¾ and whole,
   within `NEAR` (1.5 %). Never seconds: the timeline's snapping is lib/snaps.ts, kept apart.
 - A size snap that lands on a round size draws guides along the edges that moved; one onto a line draws that line.

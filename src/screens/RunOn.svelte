@@ -6,7 +6,8 @@
 </script>
 
 <script lang="ts">
-  // The choice itself, as buttons in a row; `ways`: the ones this place offers (a clip on top can't make its row wait).
+  // The choice itself, as ready-made stitches in a row (SW-2: chips as a clip on top's end line); `ways`: the ones this
+  // place offers, in its order (a clip on top can't make its row wait).
   let { value, ways, onChoose }: { value: Clip; ways: Clip[]; onChoose: (clip: Clip) => void } = $props();
 </script>
 
@@ -17,7 +18,7 @@
 </span>
 
 <style>
-  .segs { display: inline-flex; flex-wrap: wrap; gap: 2px; padding: 3px; border-radius: var(--radius-xl); background: var(--line); }
-  .segs button { min-height: 34px; padding: 0 12px; border: 0; border-radius: var(--radius-l); background: none; font-size: var(--text-m); font-weight: 500; }
-  .segs button.on { background: var(--white); box-shadow: var(--shadow-1); }
+  .segs { display: inline-flex; flex-wrap: wrap; gap: 6px; }
+  .segs button { flex: none; height: 28px; padding: 0 11px; border: 1px solid var(--line-strong); border-radius: var(--pill); background: var(--white); font-size: var(--text-s); }
+  .segs button.on { border-color: var(--stitch); background: var(--stitch); color: var(--on-dark); font-weight: 600; }
 </style>

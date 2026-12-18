@@ -78,6 +78,12 @@ describe('standing rules', () => {
     expect(using(/from 'bits-ui'/, ['src/screens/ActMenu.svelte', 'src/screens/SpeakerList.svelte', 'src/screens/IconButton.svelte', 'src/screens/AddMenu.svelte', 'src/screens/SpellMenu.svelte', 'src/screens/RowLink.svelte']), 'a menu of its own: give the thing a list (acts) instead').toEqual([]);
   });
 
+  it('a box that should take the cursor uses {@attach focusNow}, never autofocus (KP-76, KP-83, lib/focusnow.md)', () => {
+    // Svelte honours autofocus only when nothing has the focus, and the button that opened the box still has it.
+    const svelte = code.filter((f) => f.endsWith('.svelte'));
+    expect(svelte.filter((f) => /<(input|textarea|select|button)\b[^>]*\sautofocus(?=[\s/>])/.test(bare(text.get(f)!)))).toEqual([]);
+  });
+
   it('no browser dialogs: messages and checks are shown in the page', () => {
     expect(using(/(^|[^.\w])(window\.)?(alert|confirm|prompt)\(/m)).toEqual([]);
   });

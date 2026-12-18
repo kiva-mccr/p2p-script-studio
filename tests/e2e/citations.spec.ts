@@ -104,7 +104,7 @@ test('Settings: author and year for the whole team, kept in the wiki', async ({ 
   await open(page, { [SCRIPT]: cited, [LEAVES]: leaves, ...page2 });
   await expect(page.locator('sup.cite').first()).toHaveText('[1]');
   await page.getByRole('button', { name: 'More' }).click();
-  await page.getByRole('button', { name: 'Settings' }).click();
+  await page.getByRole('menuitem', { name: 'Settings' }).click();
   const settings = page.getByRole('dialog', { name: 'Settings' });
   await settings.getByLabel(/Author and year/).check();
   await settings.getByLabel('How the Sources list is written').selectOption('mla');

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { focusNow } from '../lib/focusnow';
   import IcSquarePlay from '@lucide/svelte/icons/square-play';
   import Icon from './Icon.svelte';
   import IcMinus from '@lucide/svelte/icons/minus';
@@ -229,8 +230,7 @@
           </span>
           <div class="body">
             {#if editing === i}
-              <!-- svelte-ignore a11y_autofocus (opened by a click on the text, to type) -->
-              <textarea {@attach glide} data-hide aria-label="Subtitle {i + 1}" rows={Math.max(2, s.lines.length)} autofocus value={s.lines.join('\n')}
+              <textarea {@attach glide} data-hide aria-label="Subtitle {i + 1}" rows={Math.max(2, s.lines.length)} {@attach focusNow} value={s.lines.join('\n')}
                 onblur={(e) => { const v = e.currentTarget.value.trim(); if (v && v !== s.lines.join('\n')) edit(s.cue, { text: v }); editing = -1; }}
                 onkeydown={(e) => e.key === 'Escape' && (e.stopPropagation(), (editing = -1))}></textarea>
             {:else}

@@ -12,6 +12,7 @@
   import { example, feedback, update } from '../lib/help.svelte';
   import { REPO, versionLabel, versionTip, type Version } from '../lib/version';
   import { outside } from '../lib/outside';
+  import { tabMenu } from '../lib/tabgrid';
 
   // The ? at the right end of every top bar (SB-5, board 77): Feedback, GitHub and the live version, which used to
   // float in the bottom corners and got in the way of the timeline's drawer. On the website, Download sealed (SE-10);
@@ -22,19 +23,21 @@
   const version: Version | null = __VERSION__; // set at build time (vite.config.ts)
 
   let open = $state(false);
+  let button = $state<HTMLButtonElement>();
   const shown = $derived(open || feedback.tour === 'menu'); // the tour's ? step holds it open (issue #202)
 
   // Esc closes the menu (lib/keys.ts: a layer on top while it is open).
   $effect(() => {
-    if (open) return keys.on({ Escape: () => ((open = false), true) });
+    if (open) return keys.on({ Escape: () => (button?.focus(), (open = false), true) });
   });
 </script>
 
 
 <span class="help-menu {tone}" {@attach outside(() => (open = false))}>
-  <button class="q round" data-tour="help" aria-label="Help and version" title="Feedback, GitHub and the version" aria-expanded={shown} onclick={() => (open = !open)}><Icon of={IcQuestionMark} size={16} /></button>
+  <button class="q round" data-tour="help" aria-label="Help and version" title="Feedback, GitHub and the version" aria-haspopup="menu" aria-expanded={shown} bind:this={button} onclick={() => (open = !open)}><Icon of={IcQuestionMark} size={16} /></button>
   {#if shown}
-    <div class="list" role="menu" data-tour-with="help" aria-label="Help and version">
+    <!-- ↑ ↓ go through it (KP-82, lib/tabgrid.ts); the first item takes the focus unless the tour holds it open. -->
+    <div class="list" role="menu" data-tour-with="help" aria-label="Help and version" {@attach tabMenu(open)}>
       <button role="menuitem" onclick={() => ((open = false), feedback.asked++)}>Feedback…</button>
       {#if !example.open}<button role="menuitem" onclick={() => ((open = false), example.asked++)}>See the example</button>{/if}
       {#if __SEALED__}

@@ -2,7 +2,6 @@
   import IcX from '@lucide/svelte/icons/x';
   import IcPencil from '@lucide/svelte/icons/pencil';
   import Icon from './Icon.svelte';
-  import RunOn from './RunOn.svelte';
   import ClipTiming from './ClipTiming.svelte';
   import PlaceSize from './PlaceSize.svelte';
   import type { ComponentProps } from 'svelte';
@@ -12,25 +11,20 @@
   import { freeBox, placeKey, secs, type Inset, type InsetClip } from '../lib/timeline';
   import type { SwapTo, Way } from '../lib/swap';
   import UseAs from './UseAs.svelte';
-  import ClipStitches from './ClipStitches.svelte';
-  import { endHeld } from '../lib/stitched';
   import type { Side } from '../lib/stitchspots';
 
   // AS-22: the picked clip on top's panel, under the tracks where a block's panel shows. Its cut, speed and crop are its
   // Files line's, in its own Edit window (Edit…). Its delay (`from`) is typed here, and by default it waits for a clip
-  // running on under its row (the tick box sets `over`). Unification step 1: a clip lasting past its row runs on or
-  // stops (`onStops`). Step 7 (Kiva's go 2026-12-16, panel arrangement B): three fixed columns, Where (a spot of nine,
-  // or Custom, and H, V), Size (PlaceSize) and Timing (step 4's ClipTiming); its box is dragged on the big preview.
-  // See InsetPanel.md.
-  let { clip, number, edit = null, raw, onTiming, onPlace, onFree, onEdit, onDelay, onOver, onStops, onShow, onDrop, ways = [], onSwap = () => {}, numbers, picking = $bindable(null), onLetGo, onFits, onGap }: {
-    clip: InsetClip; number: number; edit?: ClipEdit | null; raw?: number; onTiming: ComponentProps<typeof ClipTiming>['onTiming'];
-    onPlace: (place: Pick<Inset, 'corner' | 'size' | 'box'>) => void; onFree: () => void; onEdit: () => void;
+  // running on under its row (`over`). Step 7 (Kiva's go 2026-12-16, panel arrangement B): two fixed columns, Where (a
+  // spot of nine, or Custom, and H, V) and Size (PlaceSize); its box is dragged on the big preview. SW-2 (Kiva's go
+  // 2026-12-18): its timing is one list under them, Its start and Its end (ClipTiming). See InsetPanel.md.
+  let { clip, number, edit = null, raw, runOn, onEnd, onPlace, onEdit, onDelay, onOver, onStops, onShow, onDrop, ways = [], onSwap = () => {}, numbers, picking = $bindable(null), onLetGo, onFits, onGap }: {
+    clip: InsetClip; number: number; edit?: ClipEdit | null; raw?: number; runOn: boolean; onEnd: ComponentProps<typeof ClipTiming>['onEnd'];
+    onPlace: (place: Pick<Inset, 'corner' | 'size' | 'box'>) => void; onEdit: () => void;
     onDelay: (from: number) => void; onOver: (over: boolean) => void; onStops: (stops: boolean) => void; onShow: () => void; onDrop: () => void;
     ways?: Way[]; onSwap?: (to: SwapTo) => void; // Use as (lib/swap.ts): into its row's pictures
-    // Stitches (SW-1b, ClipStitches.svelte): a stitched start greys the delay, a stitched end the timing and run-on.
     numbers: Map<string, number>; picking?: { key: string; side: Side } | null; onLetGo: (side: Side) => void; onFits: (fits: boolean) => void; onGap: (side: Side, by: number) => void;
   } = $props();
-  const startHeld = $derived(!!clip.stitch?.from && !!clip.held && !clip.held.lost.includes('start') && !clip.held.looped.includes('start'));
 
   const box = $derived(boxOf(clip));
   const spot = $derived(spotOf(clip));
@@ -52,12 +46,7 @@
 <div class="panel">
   <div class="line">
     <strong>Inset <span data-hide>{clip.path.split('/').at(-1)}</span> · {secs(clip.seconds)}</strong>
-    <span class="muted">from row {number}, starts</span>
-    <input class="delay" type="number" min="0" step="0.1" aria-label="Delay in seconds" value={clip.from} disabled={startHeld} title={startHeld ? 'Its start is stitched' : undefined}
-      onchange={(e) => { const v = Number(e.currentTarget.value); if (Number.isFinite(v) && v >= 0) onDelay(Math.round(v * 10) / 10); }} />
-    <span class="muted">s after</span>
-    <label class="muted wait"><input type="checkbox" checked={!clip.over} onchange={(e) => onOver(!e.currentTarget.checked)} /> a clip running on ends</label>
-    {#if clip.for && !edit?.fit && !endHeld(clip)}<button class="link small-text" onclick={onFree}>Back to its own length</button>{/if}
+    <span class="muted">in row {number}</span>
     <span class="grow"></span>
     <UseAs what={clip.path.split('/').at(-1) ?? ''} {ways} {onSwap} />
     <button class="plain" onclick={onEdit}><Icon of={IcPencil} size={14} /> Edit…</button>
@@ -87,19 +76,8 @@
       <span class="head">Size</span>
       <PlaceSize w={box.w} onSize={sized} />
     </div>
-    <div class="col">
-      <span class="head">Timing</span>
-      <ClipTiming {clip} {edit} {raw} {number} {onTiming} held={endHeld(clip)} />
-    </div>
   </div>
-  <ClipStitches {clip} {numbers} bind:picking {onLetGo} {onFits} {onGap} />
-  {#if !endHeld(clip) && (clip.past > 0.05 || (clip.turnBy === 'row' && clip.stops))}
-    <div class="line">
-      <span class="muted">{clip.turnEnd !== undefined ? `Fitting its turn, past row ${number}’s end it:` : `It lasts ${secs(clip.past)} past row ${number}’s end:`}</span>
-      <RunOn value={clip.stops ? 'stops' : 'runs'} ways={['runs', 'stops']} onChoose={(w) => onStops(w === 'stops')} />
-      <span class="help">{clip.stops ? 'The rest of the clip isn’t shown.' : 'It carries on over the next rows’ pictures.'}</span>
-    </div>
-  {/if}
+  <ClipTiming {clip} {edit} {raw} {number} {runOn} {numbers} bind:picking {onEnd} {onDelay} {onOver} {onStops} {onLetGo} {onFits} {onGap} />
   <span class="help">Plays in a box over the picture, without its sound. Pick a spot and size, or drag its box on the big preview. Clips in different places show together.</span>
 </div>
 
@@ -108,13 +86,10 @@
   .line { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; font-size: var(--text-m); }
   .muted { color: var(--muted); }
   .grow { flex: 1; }
-  .small-text { font-size: var(--text-s); }
   .plain { display: inline-flex; align-items: center; gap: 4px; min-height: 40px; padding: 0 14px; border: 1px solid var(--line-strong); border-radius: var(--radius-l); background: var(--white); font-size: var(--text-m); font-weight: 500; }
-  .delay { width: 64px; min-height: 32px; padding: 0 6px; border: 1px solid var(--line-strong); border-radius: var(--radius-m); font: inherit; }
-  .wait { display: inline-flex; align-items: center; gap: 4px; }
   .help { flex-basis: 100%; font-size: var(--text-s); color: var(--muted); }
   /* Arrangement B (Kiva's pick, 16:40Z): the row panel's columns, so Where and Size sit in the same place for both. */
-  .cols { display: grid; grid-template-columns: 330px 250px minmax(0, 1fr); align-items: start; padding-top: 8px; border-top: 1px solid var(--line); }
+  .cols { display: grid; grid-template-columns: 330px minmax(0, 250px); align-items: start; padding-top: 8px; border-top: 1px solid var(--line); }
   .col { display: flex; flex-direction: column; gap: 8px; min-width: 0; padding: 0 14px; }
   .col:first-child { padding-left: 0; }
   .col + .col { border-left: 1px solid var(--line); }

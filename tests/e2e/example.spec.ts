@@ -159,6 +159,8 @@ test('the example has contacts, credits, a plan, a flag, an equation, a file on 
   // A template sits at the bottom of the list.
   await expect(page.locator('a.row').last()).toContainText('Science explainer');
   await expect(page.locator('a.row').last()).toContainText('Template');
+  // Its made-up dates carry through to Last edited, as History has them (KP-81), not the moment it was made here.
+  await expect(page.locator('a.row').filter({ hasText: 'How Photosynthesis Works' }).locator('.when')).toHaveText(/^Sam · Nov 11/);
   await page.getByText('How Photosynthesis Works').click();
   await expect(page.getByRole('group', { name: 'Flags' })).toContainText('2 flagged');
   await expect(page.locator('.katex').first()).toBeVisible();
@@ -166,7 +168,7 @@ test('the example has contacts, credits, a plan, a flag, an equation, a file on 
   await expect(page.getByLabel('Planning notes')).toContainText('Learning goals');
   // The credits, with each person's made-up contact details.
   await page.getByRole('button', { name: 'More' }).click();
-  await page.getByRole('button', { name: 'Credits' }).click();
+  await page.getByRole('menuitem', { name: 'Credits' }).click();
   const credits = page.getByRole('dialog', { name: 'Credits' });
   await expect(credits.getByLabel('What Maya did on this script')).toHaveValue('Animator');
   await expect(credits.getByText('jordan@example.org')).toBeVisible();

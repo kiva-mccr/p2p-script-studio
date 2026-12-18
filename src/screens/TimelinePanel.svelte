@@ -349,8 +349,8 @@
     {/if}
     {#if long}
       <div class="line" role="group" aria-label="The clip is longer than the row">
-        <span class="muted"><span data-hide>{long.path.split('/').at(-1)}</span> is {secs(long.over)} longer than this row:</span>
-        <RunOn value={c.clip} ways={['runs', 'waits', 'stops']} onChoose={(w) => setClip(selRow, w)} />
+        <span class="muted">Its end (<span data-hide>{long.path.split('/').at(-1)}</span> is {secs(long.over)} longer than this row):</span>
+        <RunOn value={c.clip} ways={['stops', 'runs', 'waits']} onChoose={(w) => setClip(selRow, w)} />
         <span class="help">{c.clip === 'runs' ? 'The voice-over carries on; the next row’s pictures start when the clip ends.' : c.clip === 'waits' ? 'The take plays, then the row holds in silence until the clip ends.' : 'The rest of the clip isn’t shown.'}</span>
       </div>
     {/if}

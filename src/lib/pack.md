@@ -9,7 +9,7 @@ over 3 days ago, or else packing the oldest 100 loose version files into a chapt
 ## Rules and pitfalls
 
 - Loose means newer by name than the newest chapter's last file. Packing waits for 125 loose, so 25 or more recent
-  versions always stay single files: opening a script, the list and `lastEditor` mostly read only those.
+  versions always stay single files: opening a script, the list and `lastSave` mostly read only those.
 - Packing needs every one of the 100 read whole; one still syncing waits for a later step.
 - Only files a chapter really holds are removed (it was read whole to know), and only after `KEEP` (3 days): computers
   still syncing the chapter, and tabs on an older copy of the app (which read only `versions/`), lose nothing.

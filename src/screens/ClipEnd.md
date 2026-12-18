@@ -17,5 +17,5 @@ its last frame (the Resolve / Premiere export leaves a gap there).
   same in Review, where it comments on the row.
 - The box sits left of the line, at most as wide as the part that plays (`max-width`): a very short clip keeps the
   icon and cuts the words, never runs over the tile before it.
-- The line is `--flag-mark` (amber), not ClipBar's red cut: it is a heads-up, not a choice.
+- The line is `--flag-mark` (amber), not ClipBar's stitch thread at a cut: it is a heads-up, not a choice.
 - No script text in it (only the app's words and a length), so nothing for Feedback's Cover.

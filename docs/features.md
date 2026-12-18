@@ -534,7 +534,7 @@ Status: a first working version. What it does today:
   or onto another one (its place changes), either end to trim it (no two clips overlap in one line). The lines are
   layers: the top one shows in front, in the preview, the video and the Resolve / Premiere zip; pick a line up and
   drag it higher or lower (or choose it and use ↑ ↓), so boxes that overlap in the picture each stay reachable on
-  their own line; click it to pick one of nine spots and a size (S, M, L, Full), type a delay, open its Edit window (cut, speed, crop), or let it start over a clip running on. A dragged clip snaps to row starts, where a clip running on ends, the playhead and other insets (Alt drags freely); an inset waits for a clip running on under its row, as the row's own pictures do. It plays without
+  their own line; click it to pick one of nine spots and a size (S, M, L, Full), time it (its start and end, SW-2), or open its Edit window (cut, speed, crop). A dragged clip snaps to row starts, where a clip running on ends, the playhead and other insets (Alt drags freely); an inset waits for a clip running on under its row, as the row's own pictures do. It plays without
   its sound, and shows in the preview, the video and the Resolve / Premiere zip (on a track of its own).
 - **Stitches (SW-1):** a clip on top's start or end can hold on to a spoken word, a row's start or end, or another
   clip's start or end, and follows it when the script changes. Open the clips on top, click an end, then click what
@@ -544,6 +544,10 @@ Status: a first working version. What it does today:
   end to what it holds on to; a stitch that loses its word stays where it was, flagged red, as does a clip a stitch
   carries past the script's end. Any stitched end can be given a gap in the panel ("0.5 s before" or after what it
   holds on to), and a row where nothing is said offers its middle ("halfway through row 3") to stitch to (SW-4).
+- **Ready-made stitches (SW-2):** a clip on top's panel times it in one list. Its start: With its row, After the clip
+  running on, a delay, or Stitch to…. Its end: Its own length (with its speed), Stop at the row's end, Fit its turn,
+  Exactly… (a length), or Stitch to…. A row's own clip that is longer than its row: Stop at the row's end, Run on
+  under the next row, or The row waits for it. Stop, Waits and Fit its turn are drawn on the timeline as stitches.
 - **Insets together, anywhere:** inset clips in different places show at the same time (one top left, one bottom
   right), and clips one after another in the same place take turns there. Drag a clip on top's box, or a collage
   place (numbered and coloured, "1 · river.mp4"), on the preview to put it anywhere; click one to pick it (its panel
@@ -591,8 +595,8 @@ Status: a first working version. What it does today:
   and layouts saved for everyone in the folder (× to delete, Undo to bring back); the order is the row's Files order), or add a picture just for the timeline (Files shows those
   minimised, "+1 for the timeline"). A Hold (the last picture stays, in silence) or a Placeholder (a shot still to
   come, with its length) can follow any row; it shows as a bar between the rows too: click it to change it, ✕ to
-  remove it (with Undo). A video longer than its row (the row's last picture) stops at the row's end, marked by a red
-  dashed cut. It shows on the video's own tile: its ▶ grows into a bar finished by a white box saying what it does
+  remove it (with Undo). A video longer than its row (the row's last picture) stops at the row's end, marked by a
+  stitch's dashed purple thread. It shows on the video's own tile: its ▶ grows into a bar finished by a white box saying what it does
   ("cut", "under next" or "waits", with its length). Click the bar (or use the row's panel) to choose: "Run on under
   the next row" lets it play on while the voice-over carries on, the next row's pictures starting when it ends, drawn
   as a faded tail of the video joined to its own tile in one outline; "The row waits for it" holds the row in silence

@@ -175,13 +175,11 @@ test('an inset snaps to a row start; its panel sets a delay, the wait for a run-
   await expect(t.locator('[data-snapped]')).toBeVisible();
   await page.mouse.up();
   await script(page).toMatch(/## 2 [\s\S]*Timeline: place on top left small: assets\/face\.svg for 2 s/);
-  // The panel: a delay typed, then the tick box off (`over run-on`).
+  // The panel: a delay typed (SW-2: on its Timing's start line).
   const delay = t.getByRole('spinbutton', { name: 'Delay in seconds' });
   await delay.fill('2');
   await delay.press('Enter');
   await script(page).toContain('place on top left small: assets/face.svg from 2 s for 2 s');
-  await t.getByRole('checkbox', { name: /a clip running on ends/ }).uncheck();
-  await script(page).toContain('place on top left small: assets/face.svg from 2 s for 2 s over run-on');
   await t.getByRole('button', { name: 'Edit…' }).click();
   await expect(page.getByRole('dialog')).toBeVisible();
   await page.keyboard.press('Escape');
@@ -236,6 +234,37 @@ test('a clip on top clicked on the preview opens its panel; a click away lets it
   const s = (await page.locator('.screen:has([data-grab])').boundingBox())!;
   await page.mouse.click(s.x + s.width * 0.7, s.y + s.height * 0.7);
   await expect(grab.locator('[data-handle]')).toHaveCount(0);
+});
+
+test('sizing a clip on top from its middle dot follows the pointer smoothly, its middle kept still (Kiva 2026-12-18)', async ({ page }) => {
+  await setUp(page, '#/Inset', files);
+  const t = timeline(page);
+  const ruler = await t.locator('.ruler').boundingBox();
+  await page.mouse.click(ruler!.x + (2 / (21 * 60 / 160)) * ruler!.width, ruler!.y + ruler!.height / 2);
+  const grab = page.locator('.screen [data-grab="top left small"]');
+  await grab.click();
+  const dot = await box(grab.locator('[data-handle="mid"]'));
+  const s = await box(page.locator('.screen:has([data-grab])'));
+  const before = await box(grab), mid = before.x + before.width / 2;
+  // Alt: no snapping, so each pixel the pointer moves must show (it used to step by whole percents, edges in turn).
+  await page.keyboard.down('Alt');
+  await page.mouse.move(dot.x + dot.width / 2, dot.y + dot.height / 2);
+  await page.mouse.down();
+  const widths: number[] = [];
+  for (let i = 1; i <= 7; i++) { // (it sits near the frame's left edge: further, the frame would push it right)
+    await page.mouse.move(dot.x + dot.width / 2 + i * 2, dot.y + dot.height / 2);
+    const b = await grab.evaluate((e) => e.getBoundingClientRect().toJSON() as DOMRect);
+    expect(Math.abs(b.x + b.width / 2 - mid)).toBeLessThan(0.75);
+    widths.push(b.width);
+  }
+  for (let i = 1; i < widths.length; i++) expect(widths[i]).toBeGreaterThan(widths[i - 1]);
+  await page.mouse.up();
+  await page.keyboard.up('Alt');
+  // Let go: written in whole percents, its middle where it was.
+  await script(page).toMatch(/top at \d+% \d+% size \d+%: assets\/face\.svg/);
+  const [, x, y, w] = (await page.locator('.screen [data-grab^="at "]').getAttribute('data-grab'))!.match(/at (\d+)% (\d+)% size (\d+)%/)!.map(Number);
+  expect(Math.abs(((x + w / 2) / 100) * s.width - (mid - s.x))).toBeLessThan(s.width * 0.006);
+  expect(y).toBeGreaterThanOrEqual(0);
 });
 
 // AS-26 (Kiva's drawing, 2026-12-16): three places, two clips one after another in one of them.
@@ -360,20 +389,23 @@ test('a focused strip taken off with Delete lets the stack close (AS-26 review)'
   await expect(stack(page)).toHaveAttribute('data-open', 'false');
 });
 
-test('a clip on top lasting past its row runs on, or stops at the row’s end, with the row clip’s words (unification step 1)', async ({ page }) => {
+test('a clip on top lasting past its row runs on, or stops at the row’s end, with the row clip’s words (unification step 1, SW-2)', async ({ page }) => {
   await setUp(page, '#/Inset', { ...files, 'Inset/script.md': text.replace('from 1 s for 4 s', 'from 1 s for 12 s') });
   const t = timeline(page);
   const clip = strip(page, 'face');
   await opened(page, clip);
   await clip.click();
-  const choice = t.getByRole('group', { name: 'When it is longer than its row' });
-  await expect(choice.getByRole('button')).toHaveText(['Run on under the next row', 'Stop at the row’s end']);
-  await expect(choice.getByRole('button', { name: 'Run on under the next row' })).toHaveAttribute('aria-pressed', 'true');
+  // SW-2: its end line; a picture's typed length is Exactly…, and Stop caps it.
+  const choice = t.getByRole('group', { name: 'Its end' });
+  await expect(choice.getByRole('button')).toHaveText(['Its own length', 'Stop at the row’s end', 'Fit its turn', 'Exactly…', 'Stitch to…']);
+  await expect(choice.getByRole('button', { name: 'Exactly…' })).toHaveAttribute('aria-pressed', 'true');
   const long = (await clip.boundingBox())!.width;
   await choice.getByRole('button', { name: 'Stop at the row’s end' }).click();
   await script(page).toContain('place on top left small: assets/face.svg from 1 s for 12 s stops');
   await expect.poll(async () => (await clip.boundingBox())!.width).toBeLessThan(long - 20);
-  await choice.getByRole('button', { name: 'Run on under the next row' }).click();
+  await expect(t.locator('[data-ready="stops"]')).toHaveCount(1); // SW-2: drawn as a stitch to its row's end
+  await choice.getByRole('button', { name: 'Exactly…' }).click();
+  await expect(t.locator('[data-ready="stops"]')).toHaveCount(0);
   await script(page).toContain('place on top left small: assets/face.svg from 1 s for 12 s\n');
   // A trim sets its length by hand: it no longer stops at the row's end (fresh-eyes review).
   await choice.getByRole('button', { name: 'Stop at the row’s end' }).click();
@@ -381,6 +413,10 @@ test('a clip on top lasting past its row runs on, or stops at the row’s end, w
   await clip.focus();
   await page.keyboard.press('Shift+ArrowLeft');
   await script(page).toMatch(/place on top left small: assets\/face\.svg from 1 s for [\d.]+ s\n/);
+  // Fit its turn with no clip after it in its place: drawn as a stitch to its row's end (SW-2).
+  await choice.getByRole('button', { name: 'Fit its turn' }).click();
+  await script(page).toContain('- assets/face.svg (edit: fit turn) (timeline)');
+  await expect(t.locator('[data-ready="fit"]')).toHaveCount(1);
 });
 
 // AS-29 (Kiva's picks, 2026-12-16): editing the stack.

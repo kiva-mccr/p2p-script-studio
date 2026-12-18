@@ -11,7 +11,7 @@ test('Tab stays in a window, and closing it gives the focus back', async ({ page
   await expect(page.getByLabel('Dialogue, row 1')).toBeVisible();
   const more = page.getByRole('button', { name: 'More' });
   await more.click();
-  await page.getByRole('button', { name: 'Settings' }).click();
+  await page.getByRole('menuitem', { name: 'Settings' }).click();
   const settings = page.getByRole('dialog', { name: 'Settings' });
   await expect(settings).toBeVisible();
   await expect(page.locator('#app > header, #app header').first()).toHaveAttribute('inert', '');
@@ -31,7 +31,7 @@ test('a window that focuses nothing itself takes the focus in', async ({ page })
   await setUp(page, '#/Episode%2003', { 'Episode 03/script.md': example });
   await expect(page.getByLabel('Dialogue, row 1')).toBeVisible();
   await page.getByRole('button', { name: 'More' }).click();
-  await page.getByRole('button', { name: 'Plugins', exact: true }).click();
+  await page.getByRole('menuitem', { name: 'Plugins', exact: true }).click();
   const win = page.getByRole('dialog', { name: /Plugins/ });
   await expect(win).toBeVisible();
   await expect.poll(() => page.evaluate(() => !!document.activeElement?.closest('dialog'))).toBe(true);

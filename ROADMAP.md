@@ -600,7 +600,8 @@ Found by a code audit (2026-12-12, PRs 666 to 697 read against their notes; noth
 
 Found by a site crawl (2026-12-18: every button on Write, Review, History and Assets clicked in the example at 1024,
 1280 and 1920 wide, the first visit and tour walked; test Chromium only). KP-72 to KP-76 were fixed in its PR
-(docs/roadmap-done.md). Screenshots: the project files' site-crawl-1218/. Not built, for Kiva to rank:
+(docs/roadmap-done.md). Screenshots: the project files' site-crawl-1218/. Kiva ranked them 2026-12-18: KP-77 to KP-83 "Fix next" (picks and
+mock-ups in the project files' intuition-gaps-1218/), KP-84 dropped:
 
 - [ ] **KP-77** (intuition) The first visit asks the same thing three times: the welcome card (Take the tour, Meet
   the helpers, Turn helpers off) on the folder page, again on the example's list, and the same three links in the
@@ -610,15 +611,7 @@ Found by a site crawl (2026-12-18: every button on Write, Review, History and As
   "in review 5 weeks" and "0:23 of 0:28 recorded", or fewer parts.
 - [ ] **KP-79** (intuition) Planning's list buttons (• 1. ☐ over the box) look like a line of the plan, not buttons:
   no edge, no hover until the pointer is on them.
-- [ ] **KP-80** (intuition) Tour step 7 of 11 (the storyboard timeline) is about 95 words, three times the others; it
-  could keep the first two sentences and leave the rest to the timeline's own helper.
-- [ ] **KP-81** (low) The example's list says "Sam · just now" (it was made in this browser a moment ago) while its
-  History says the last save was Nov 11; the made-up dates could carry through to the list.
-- [ ] **KP-82** (low, a11y) Export / Share and ⋯ open plain boxes of buttons, while ? opens a `role="menu"`: a screen
-  reader hears no menu for the first two (not checked with a real screen reader).
-- [ ] **KP-83** (low, not checked) Other boxes still use `autofocus` (a collage layout's name, editing a comment,
-  a subtitle line): where the button that opens them stays on the page, the cursor won't go in (KP-76's cause).
-- [ ] **KP-84** (low) At 1024 wide the example's bar wraps "Open your scripts folder" to a second line, and a PDF's
+- [-] **KP-84** Dropped by Kiva (2026-12-18). (low) At 1024 wide the example's bar wraps "Open your scripts folder" to a second line, and a PDF's
   "Page 1 of 1" wraps beside its page.
 
 Found by a code audit (2026-12-17, PRs 792 to 859 read against their notes; nothing here was run in a browser; none
@@ -766,18 +759,7 @@ KP-47 to KP-51 in Known problems.
 A clip on top's start or end held on to a spoken word, a row's start or end, or another clip's start or end, so it
 re-times itself when the script changes. Mock-up of step 1: https://claude.ai/artifact/4XF5PS6JqYzjVucGLGH5ek.
 
-- [x] **SW-1** Step 1 (the user's go 2026-12-17 18:26Z): both ends of a clip on top stitched, keeping its speed or
-  fitting between them (`fits`), written beside today's `from` / `for` (lib/stitch.ts, lib/stitched.ts).
-  - [x] **SW-1a** The words read and written, the clips timed by them in the preview, the MP4 and the XML alike.
-  - [x] **SW-1b** The timeline's end handles (click, then click what it holds on to; drop an end on a spot; a drag lets
-    go; double-click unstitches; Ctrl+Z), the threads, and the panel's stitch list with lost and strained flags.
-- [ ] **SW-2** The panel's menus and the old switches (Run on, Waits, Fit its turn) as ready-made stitches.
 - [ ] **SW-3** Beats: a moment inside a clip stitched to a word (marked moments in a clip).
-- [x] **SW-4** A small gap on a stitch ("0.3 s before the word"), the user's side idea 2026-12-17; and "a share of the
-  row" as a stitch spot for silent rows (the user's go "build both" 2026-12-18 14:46Z). Built: any stitched end takes
-  a typed gap in the panel's stitch list (seconds, before or after: `from 0.3 s before "rises"`); a row with nothing
-  said offers "Halfway through row N" as a spot while an end is picked or dragged (`from halfway through row a1`; the
-  file also reads `30% through row`). Stitches without a gap read and write as before.
 
 ### Gaussian splats (the user, 2026-12-18: "rendering a gaussian splat"; picks and Go 2026-12-18 12:30Z: a camera move, Spark)
 

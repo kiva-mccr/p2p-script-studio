@@ -46,7 +46,7 @@ test('the ? is on every screen: in the ⋯\'s ink in a script (UI-7b), on Export
   await page.getByRole('button', { name: 'Back to the script' }).click();
 
   await page.getByRole('button', { name: 'More' }).click();
-  await page.getByRole('button', { name: 'Teleprompter' }).click();
+  await page.getByRole('menuitem', { name: 'Teleprompter' }).click();
   const prompter = page.getByRole('dialog', { name: 'Teleprompter' });
   await prompter.getByRole('button', { name: 'Help and version' }).click();
   const menu = prompter.getByRole('menu', { name: 'Help and version' });

@@ -10,7 +10,7 @@
   import IcSettings from '@lucide/svelte/icons/settings';
   import IcUndo2 from '@lucide/svelte/icons/undo-2';
   import Notice from './Notice.svelte';
-  import { settingsAsk } from '../lib/help.svelte';
+  import { example, settingsAsk } from '../lib/help.svelte';
   import { keys } from '../lib/keys';
   import { opens } from '../lib/opening.svelte';
   import { glide } from '../lib/glide';
@@ -306,7 +306,7 @@
             <span class="length" title={long ? (long.recorded ? 'Recorded voice-over, every row' : `Read time at ${speaking.wpm} words a minute`) : undefined}>
               {long?.text ?? ''}{#if script.counts?.voice}<MicRing voice={script.counts.voice} />{/if}
             </span>
-            <span class="when">{#if script.who}<span data-hide>{script.who}</span>{' · '}{/if}{ago(script.edited)}</span>
+            <span class="when">{#if script.who}<span data-hide>{script.who}</span>{' · '}{/if}{ago(example.open ? (script.saved ?? script.edited) : script.edited)}</span>
           </a>
           {#if link}<WatchVideo {link} />{/if}
           </div>

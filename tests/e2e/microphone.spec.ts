@@ -16,7 +16,7 @@ test('Follow my voice: the real microphone path runs under the policy', async ({
   page.on('console', (m) => m.text().startsWith('refused') && violations.push(m.text()));
   await setUp(page, '#/Episode%2003', { 'Episode 03/script.md': example });
   await page.getByRole('button', { name: 'More' }).click();
-  await page.getByRole('button', { name: 'Teleprompter' }).click();
+  await page.getByRole('menuitem', { name: 'Teleprompter' }).click();
   const prompter = page.getByRole('dialog', { name: 'Teleprompter' });
   await prompter.getByLabel('Follow my voice').check();
   await expect(prompter.getByRole('alert')).toHaveText(/couldn't be downloaded/, { timeout: 15000 });

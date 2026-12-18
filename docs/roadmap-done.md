@@ -3534,6 +3534,26 @@ mutation testing (Stryker: too slow for every pull request), ESLint for import r
 - [x] **IM-3** "Copy link to this row" in a row's menu: the link opens the script at that row (by its id, which
   survives moves), for "look here" in Teams. lib/route.ts knows only the script and `?review` today. Small to medium. Done (Kiva's picks and Go 2026-12-18): in the row's right-click menu in Write and Review; the link (`?review&row=<id>`) opens Review with the row ringed until a click; a deleted row gives a notice.
 
+### Stitches (the user, 2026-12-17: "the whole idea is to make retiming automatic"; mock-ups and picks in the project files, stitch/)
+
+- [x] **SW-1** Step 1 (the user's go 2026-12-17 18:26Z): both ends of a clip on top stitched, keeping its speed or
+  fitting between them (`fits`), written beside today's `from` / `for` (lib/stitch.ts, lib/stitched.ts).
+  - [x] **SW-1a** The words read and written, the clips timed by them in the preview, the MP4 and the XML alike.
+  - [x] **SW-1b** The timeline's end handles (click, then click what it holds on to; drop an end on a spot; a drag lets
+    go; double-click unstitches; Ctrl+Z), the threads, and the panel's stitch list with lost and strained flags.
+- [x] **SW-2** The panel's menus and the old switches as ready-made stitches (the user's go 2026-12-18 15:05Z; picks:
+  today's names, Speed and Length folded into the end line, ready-mades only for a row's own clip; mock-up
+  https://claude.ai/artifact/FPe3m7qF8nQ27iANwCNP7L). Built: a clip on top's Timing is one list, Its start (With its
+  row, After the clip running on, a delay, Stitch to…) and Its end (Its own length, Stop at the row's end, Fit its
+  turn, Exactly…, Stitch to…), with its speed, length or fit on a line under it (lib/readymade.ts, ClipTiming); a
+  row's own clip's end line is Stop at the row's end, Run on under the next row, The row waits for it. Stop, Waits and
+  Fit its turn are drawn on the timeline as stitch threads. No new words: each writes today's, so old scripts play the same.
+- [x] **SW-4** A small gap on a stitch ("0.3 s before the word"), the user's side idea 2026-12-17; and "a share of the
+  row" as a stitch spot for silent rows (the user's go "build both" 2026-12-18 14:46Z). Built: any stitched end takes
+  a typed gap in the panel's stitch list (seconds, before or after: `from 0.3 s before "rises"`); a row with nothing
+  said offers "Halfway through row N" as a spot while an end is picked or dragged (`from halfway through row a1`; the
+  file also reads `30% through row`). Stitches without a gap read and write as before.
+
 ## Last (the user's order: these wait until everything above is done)
 
 - [x] **AS-1** A shared asset browser between scripts (asked by the user): browse and reuse the files of every
@@ -3572,6 +3592,19 @@ mutation testing (Stryker: too slow for every pull request), ESLint for import r
   away, so what was below moved up and the orange outline, placed from the page, sat about 160 px above the part.
   lib/feedbackshot.ts now copies what can't be seen as empty boxes of their own size and keeps each box's scroll
   (`restoreScrollPosition`), so the copy is laid out as the page is (`feedback.spec`).
+- [x] **KP-80, KP-81** Done 2026-12-18 (site crawl, Kiva's "Fix next", picks and Go). KP-80: Write's tour card on the
+  storyboard timeline (95 words, three times the others) is two cards, "The storyboard timeline" and "Watching it play"
+  (Kiva's pick: split, as nothing else teaches the preview, View and Full); tour.test now refuses a card over 60 words.
+  KP-81: the example's list shows when its newest History entry was made ("Sam · Nov 11"), not the moment the example
+  was written into this browser (`saved` from lib/history.ts `lastSave`; example.spec). A real folder keeps its file's
+  time. The template has no History, so it still says when it was written.
+- [x] **KP-82, KP-83** Done 2026-12-18 (site crawl, Kiva's "Fix next" and Go). KP-82: the top bar's ⋯ is a
+  `role="menu"` a screen reader announces, walked with ↑ ↓ (Tabster's Mover, already in the app for the asset grid;
+  lib/tabgrid.ts `tabMenu`), its first item focused as it opens and Esc giving the focus back to ⋯; ? got the same keys.
+  Export / Share holds a link box and Copy buttons, so it is a small window (`role="dialog"`), not a menu (menus.spec).
+  KP-83: the seven boxes still using `autofocus` (a file chip's rename and add box, a collage layout's name, Who finds
+  or films it, a subtitle line, a suggestion being edited) use `{@attach focusNow}`; a rules test refuses a new one
+  (collage.spec, editor.spec, rules.test). Not checked with a real screen reader (docs/known-gaps.md).
 - [x] **KP-72..76** Done 2026-12-18 (a site crawl in test Chromium at 1024, 1280 and 1920 wide, Kiva's ask "run a
   web crawler that just looks for unexpected behavior"; seen only there). KP-72: the top bar's menus (Export / Share,
   ⋯) sat under the Undo toast and helper cards, being inside the bar's layer; an open menu now lifts the bar
@@ -3598,6 +3631,11 @@ mutation testing (Stryker: too slow for every pull request), ESLint for import r
   (lib/onscreen.ts `insetsSoon`), the same player carrying on when it shows; one with no frame yet leaves the clip
   before it standing in its place (`heldOver`, at most 0.6 s). A paused player no longer asks again for the time it
   is already seeking to (the seek started over every frame and never ended). `inset.spec` "on its frame".
+- [x] **KP-85** Done 2026-12-18 (Kiva: "the center resizing of an inset on the preview is super choppy"; Go on the
+  plan card): a box dragged on the preview was rounded to whole percents at every move (~13 px steps), and sized from
+  its middle dot each edge rounded on its own, so the edges moved in turn and the middle wobbled. Mid-drag the box now
+  follows the pointer unrounded (`freeBox(..., true)`); it is rounded on letting go, from the middle dot by
+  `roundAround` (lib/boxsnap.ts), which keeps the middle still. Files keep whole percents. `inset.spec` "middle dot".
 - [x] **HI-11** Comments carried on Split Off and a closing join (issue #780, the rest; Kiva's picks and Go
   2026-12-16 23:43Z): Split Off brings the open comments, suggestions and flags of the line it split from, marked
   "from …" (resolved ones stay behind); a join that closes a branch folds its other open comments under Open in the

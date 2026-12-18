@@ -54,6 +54,8 @@ test('a collage layout saved for everyone; × deletes it and Undo brings it back
   await places.getByRole('group', { name: 'Size' }).getByRole('button', { name: 'S', exact: true }).click();
   await saved(page).toContain('place shares at 13% 38% size 25%: assets/icons-ingredients.svg');
   await places.getByRole('button', { name: '+ Save layout' }).click();
+  // The cursor is in the name box, though + Save layout stays on the page (KP-83, lib/focusnow.md).
+  await expect(places.getByLabel('The layout’s name')).toBeFocused();
   await places.getByLabel('The layout’s name').fill('Small left');
   await places.getByLabel('The layout’s name').press('Enter');
   const mine = places.getByRole('button', { name: 'Small left, saved' });

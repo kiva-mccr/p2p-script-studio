@@ -44,7 +44,7 @@ async function openScript(page: Page, name: string) {
 
 async function openSettings(page: Page) {
   await page.getByRole('button', { name: 'More' }).click();
-  await page.getByRole('button', { name: 'Settings' }).click();
+  await page.getByRole('menuitem', { name: 'Settings' }).click();
   return page.getByRole('dialog', { name: 'Settings' });
 }
 

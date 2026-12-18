@@ -81,6 +81,7 @@ test('a link or a note can be added to the files', async ({ page }) => {
   await page.getByLabel('Dialogue, row 1').hover();
   await page.getByRole('button', { name: /^Add to row \d+'s files$/ }).first().click();
   await page.getByRole('menuitem', { name: 'Describe what to find' }).click();
+  await expect(page.getByLabel('Link or description')).toBeFocused(); // KP-83: {@attach focusNow}
   await page.getByLabel('Link or description').fill('Drone shot of a forest (to find)');
   await page.getByLabel('Link or description').press('Enter');
   await saved(page);

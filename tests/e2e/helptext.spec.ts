@@ -6,7 +6,7 @@ const example = readFileSync('docs/example/Episode 03 - How Photosynthesis Works
 
 async function openSettings(page: Page) {
   await page.getByRole('button', { name: 'More' }).click();
-  await page.getByRole('button', { name: 'Settings' }).click();
+  await page.getByRole('menuitem', { name: 'Settings' }).click();
   await expect(page.getByRole('dialog', { name: 'Settings' })).toBeVisible();
 }
 

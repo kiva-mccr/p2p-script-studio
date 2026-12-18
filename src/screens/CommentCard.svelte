@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { focusNow } from '../lib/focusnow';
   import IcBookmark from '@lucide/svelte/icons/bookmark';
   import Icon from './Icon.svelte';
   import IcChevronRight from '@lucide/svelte/icons/chevron-right';
@@ -325,9 +326,8 @@
     {#snippet typing()}
       {#if n.kind === 'suggestion'}
         <!-- The new words are the script's own, not a comment: a plain box (LM-3). -->
-        <!-- svelte-ignore a11y_autofocus -->
         <textarea {@attach glide} bind:value={edit} oninput={() => (editMissing = '')} onkeydown={(e) => e.key === 'Escape' && (editing = '')}
-          aria-label={name} rows="3" autofocus></textarea>
+          aria-label={name} rows="3" {@attach focusNow}></textarea>
       {:else}
         <MarkdownBox bind:value={edit} oninput={() => (editMissing = '')} onescape={() => (editing = '')} label={name} lines={n.kind === 'reply' ? 2 : 3} autofocus onpaste={quote} />
       {/if}
