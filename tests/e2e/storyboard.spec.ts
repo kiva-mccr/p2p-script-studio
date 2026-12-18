@@ -93,22 +93,35 @@ test('file names only when ticked, and a video frame is marked as a video', asyn
 });
 
 test('the storyboard closed while its pictures are still being made keeps none of them (KP-65)', async ({ page }) => {
-  // Every blob URL made and freed from here on (as print.spec's KP-69 test).
-  await page.waitForTimeout(1000); // Write's own pictures made first
+  // Every blob URL made and freed (as print.spec's KP-69 test), counted once Write's own pictures are all made: no new
+  // one for a second (under load they were still coming after a fixed wait, and were taken for the board's).
+  type W = { made: string[]; freed: string[]; watching: boolean; last: number };
+  const quiet = () => expect.poll(() => page.evaluate(() => performance.now() - (window as unknown as W).last), { timeout: 20000 }).toBeGreaterThan(1000);
   await page.evaluate(() => {
-    const w = window as unknown as { made: string[]; freed: string[]; watching: boolean };
-    [w.made, w.freed, w.watching] = [[], [], true];
+    const w = window as unknown as W;
+    [w.made, w.freed, w.watching, w.last] = [[], [], false, performance.now()];
     const [make, free] = [URL.createObjectURL.bind(URL), URL.revokeObjectURL.bind(URL)];
-    URL.createObjectURL = (o: Blob | MediaSource) => { const u = make(o); if (w.watching) w.made.push(u); return u; };
+    URL.createObjectURL = (o: Blob | MediaSource) => { const u = make(o); w.last = performance.now(); if (w.watching) w.made.push(u); return u; };
     URL.revokeObjectURL = (u: string) => { w.freed.push(u); free(u); };
+  });
+  await quiet();
+  // From here every file read is held back 1.5 s, so the board closes while its first picture is being made.
+  await page.evaluate(() => {
+    (window as unknown as W).watching = true;
+    const getFile = FileSystemFileHandle.prototype.getFile;
+    FileSystemFileHandle.prototype.getFile = function () { return new Promise((r) => setTimeout(r, 1500)).then(() => getFile.call(this)); };
   });
   await page.getByRole('button', { name: 'Export' }).click();
   await page.getByRole('button', { name: 'Storyboard…' }).click();
-  await page.getByRole('button', { name: 'Back to the script' }).click();
-  await page.evaluate(() => void ((window as unknown as { watching: boolean }).watching = false));
-  await page.waitForTimeout(4000); // the closed board's loop would have made every picture by now; none may stay
+  await expect(page.getByTestId('storyboard')).toBeVisible();
+  // Closed by picking another format (Back to the script draws Write's pictures again, which would count here too).
+  await page.getByRole('button', { name: /^Fountain/ }).click();
+  await expect(page.getByTestId('storyboard')).toHaveCount(0);
+  // Still watching: what the closed board's loop makes after closing must be freed too. Done when none is made for 1 s.
+  await page.waitForFunction(() => (window as unknown as W).made.length > 0, null, { timeout: 20000 });
+  await quiet();
   const kept = await page.evaluate(() => {
-    const w = window as unknown as { made: string[]; freed: string[] };
+    const w = window as unknown as W;
     return w.made.filter((u) => !w.freed.includes(u)).length;
   });
   expect(kept).toBe(0);
