@@ -3611,6 +3611,11 @@ mutation testing (Stryker: too slow for every pull request), ESLint for import r
   (lib/onscreen.ts `insetsSoon`), the same player carrying on when it shows; one with no frame yet leaves the clip
   before it standing in its place (`heldOver`, at most 0.6 s). A paused player no longer asks again for the time it
   is already seeking to (the seek started over every frame and never ended). `inset.spec` "on its frame".
+- [x] **KP-85** Done 2026-12-18 (Kiva: "the center resizing of an inset on the preview is super choppy"; Go on the
+  plan card): a box dragged on the preview was rounded to whole percents at every move (~13 px steps), and sized from
+  its middle dot each edge rounded on its own, so the edges moved in turn and the middle wobbled. Mid-drag the box now
+  follows the pointer unrounded (`freeBox(..., true)`); it is rounded on letting go, from the middle dot by
+  `roundAround` (lib/boxsnap.ts), which keeps the middle still. Files keep whole percents. `inset.spec` "middle dot".
 - [x] **HI-11** Comments carried on Split Off and a closing join (issue #780, the rest; Kiva's picks and Go
   2026-12-16 23:43Z): Split Off brings the open comments, suggestions and flags of the line it split from, marked
   "from …" (resolved ones stay behind); a join that closes a branch folds its other open comments under Open in the

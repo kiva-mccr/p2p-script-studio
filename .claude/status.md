@@ -5,6 +5,8 @@ step is ticked in ROADMAP.md (search by its ID), not listed here. Rewritten shor
 history is in git (`git log -- .claude/status.md`).
 
 ## Now
+- KP-85 is done (Kiva's Go 2026-12-18 15:28Z): sizing a box on the preview from its middle dot is smooth (unrounded
+  while dragging, rounded on letting go with the middle kept still); moving and corners are smoother too.
 - KP-77 to KP-83 (Kiva's ranking and Go 2026-12-18 14:47Z, picks: welcome answered by opening the example, top bar
   in words, Planning toolbar strip, tour step 7 split in two): four PRs. KP-82 + KP-83 first (⋯ a real menu, no
   `autofocus` left); KP-84 dropped.

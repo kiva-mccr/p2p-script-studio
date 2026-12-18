@@ -6,7 +6,7 @@
   // on the picture away from every box lets it go. Boxes snap while dragged (lib/boxsnap.ts), a yellow line showing
   // where; Alt moves exactly. A collage place carries its number and colour ("1 · river.mp4"); pointing at it lights the
   // same place in the panel. See PreviewBoxes.md.
-  import { snapMove, snapSize, type Grab, type Guide } from '../lib/boxsnap';
+  import { roundAround, snapMove, snapSize, type Grab, type Guide } from '../lib/boxsnap';
   import { freeBox, type FreeBox } from '../lib/timeline';
   import { sameBox } from '../lib/spots';
   import { acts } from '../lib/acts';
@@ -50,7 +50,8 @@
       if (next.box.w > room) next = { box: { ...next.box, w: room, x: sx > 0 ? fixed.x : fixed.x - room, y: sy > 0 ? fixed.y : fixed.y - room }, guides: [] };
     }
     guides = next.guides;
-    live = { key: h.key, box: freeBox(next.box.x, next.box.y, next.box.w) };
+    // Unrounded while dragging, so the box follows the pointer smoothly; rounded on letting go.
+    live = { key: h.key, box: freeBox(next.box.x, next.box.y, next.box.w, true) };
   }
   function letGo() {
     const h = held, l = live;
@@ -59,7 +60,9 @@
     live = null;
     if (!h) return;
     if (!h.moved) return onPick(h.key);
-    if (l && !sameBox(l.box, h.from)) onPlace(h.key, l.box); // `from` may be unrounded (a third): never a change by rounding
+    if (!l) return;
+    const r = h.how === 'mid' ? roundAround(l.box) : l.box, box = freeBox(r.x, r.y, r.w);
+    if (!sameBox(box, h.from)) onPlace(h.key, box); // `from` may be unrounded (a third): never a change by rounding
   }
   const cancel = () => ((held = null), (guides = []), (live = null));
   // Gone mid-drag (Space plays, and the boxes go): the picture must not stay drawn at the half-dragged box.
