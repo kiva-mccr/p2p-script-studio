@@ -7,8 +7,9 @@ import { dbName } from '../appname';
 import { browserStore } from './versioncache';
 
 // stamp: the file's size and time, so a changed file is made again. used: the day it was last shown. seconds: a
-// video's length (its small copy is its still).
-type Kept = { stamp: string; small: Blob; used: number; seconds?: number };
+// video's length (its small copy is its still). pages: a Word file's page count (EX-32, its small copy is page 1).
+type More = { seconds?: number; pages?: number };
+type Kept = { stamp: string; small: Blob; used: number } & More;
 
 const DAY = 86_400_000;
 const UNUSED = 30 * DAY; // a copy not shown for 30 days is dropped
@@ -22,7 +23,7 @@ export const thumbKey = (folder: string, path: string) => `${folder}/${path}`;
 const stampOf = (file: File) => `${file.size}:${file.lastModified}`;
 
 /** The kept small copy of `file` (and a video's length), or null when there is none or the file has changed since. */
-export async function keptThumb(key: string, file: File): Promise<{ small: Blob; seconds?: number } | null> {
+export async function keptThumb(key: string, file: File): Promise<({ small: Blob } & More) | null> {
   if (!swept) {
     swept = true;
     void store.sweep((k) => Date.now() - k.used > UNUSED);
@@ -35,9 +36,10 @@ export async function keptThumb(key: string, file: File): Promise<{ small: Blob;
   return kept;
 }
 
-/** Keeps `small` as the small copy of `file` (a video's still, with its length in `seconds`). */
-export function keepThumb(key: string, file: File, small: Blob, seconds?: number) {
-  const kept = { stamp: stampOf(file), small, used: Date.now(), seconds };
+/** Keeps `small` as the small copy of `file` (a video's still, with its length in `seconds`; a Word file's page 1,
+ * with its `pages`). */
+export function keepThumb(key: string, file: File, small: Blob, more: More = {}) {
+  const kept = { stamp: stampOf(file), small, used: Date.now(), ...more };
   remember(key, kept);
   void store.keep([[key, kept]]);
 }

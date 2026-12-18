@@ -50,9 +50,8 @@ and suggestions, keeps every version, and exports them for production.
   Risk: it can't be measured here (the models don't run in Claude's container), so every change needs Kiva's voice
   and computer, or it becomes guesswork.
 
-- [ ] **EX-32** A Word file's first page as it looks (Kiva, 2026-12-17: "render them as they would be shown"), in the
-  printed sheet and the app's previews. Library: docx-preview (Apache-2.0); it writes its own <style> tags, which the
-  CSP refuses, so it would draw in the sandbox frame (AP-69) and hand back a picture. Mock-up first.
+- [ ] **EX-33** Thumbnails for PDFs in Reuse a file (side idea from EX-32, 2026-12-18): the window's tiles show
+  pictures, videos and Word files, but a PDF there is still a grey tile; the Assets tab already shows its page 1.
 
 ## Phase 5: later (asked by the user; mock-ups agreed before any of these is built)
 

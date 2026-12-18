@@ -56,7 +56,7 @@
   // it plays (its cut, speed and crop), with its length for the play mark; keyed by the line, as two rows can cut the
   // same clip differently.
   let stills = $state<Record<string, { url: string; seconds?: number }>>({});
-  const hasStill = (path: string) => isVideo(path) || fileKind(path) === 'tif' || fileKind(path) === 'pdf';
+  const hasStill = (path: string) => isVideo(path) || fileKind(path) === 'tif' || fileKind(path) === 'pdf' || fileKind(path) === 'word';
   const cols = $derived(COLUMNS.filter((c) => !hidden.includes(c.id)));
   const width = $derived(widths(hidden, column));
   const walked = $derived(walk(script));

@@ -4,7 +4,8 @@ A file shown big in the asset browser (AS-16b, AS-17; Kiva's picks 2026-12-13, m
 https://claude.ai/artifact/AFXYLLyV5izy86qxVaK93S and https://claude.ai/artifact/UeyNW1pL1jxPbmq8Pax9go): a
 double-click on a file in Reuse a file, Space on it or its See it big icon, or a click on a file in the Assets tab or
 in Files, lays it over the page: the whole picture, a video or sound that plays with sound (the one player,
-screens/MediaPlayer.md), a PDF's page 1, or the first lines of a text or Word file; anything else shows its kind.
+screens/MediaPlayer.md), a PDF's page 1, a Word file's pages (page 1 at once, the rest as they scroll near: screens/WordPages.md, EX-32),
+or the first lines of a text file; anything else shows its kind.
 ← and → (or the arrows at the sides) go to the file before or after; ×, Space, Esc or a press beside the file closes
 it; the ↗ icon opens the file itself in a new tab.
 
