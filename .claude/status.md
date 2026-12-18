@@ -6,8 +6,10 @@ history is in git (`git log -- .claude/status.md`).
 
 ## Now
 - Collage frames dragged on the preview no longer lag or flicker (Kiva's Go 2026-12-18 22:51Z): the picture's layer
-  is kept while a place moves (places left out of PreviewShot's layer key), and a collage on its first layout follows
+  is kept while a place moves and on the drop (the drag comes to PreviewShot as `moving`, out of its layer key), and a collage on its first layout follows
   the drag too. Kiva's stuck inset border and handles after a drag: not reproduced, details asked.
+- KP-86 is done (Kiva's pick A and Go 2026-12-18 22:34Z): the wiki window from the list is one full height, so a page
+  opening no longer makes it jump; the title shows its real name from the first frame.
 - BD-2 is done (Kiva's picks and Go 2026-12-18 18:06Z): Storyboard is the timeline's fourth layout (Drawer · Full ·
   Big preview · Storyboard), the storyboard filling the window; a click on a frame moves the playhead, a double click
   goes to its row (screens/TimelineBoard.svelte). Its ticks and size are Export's (lib/storyhow.svelte.ts).

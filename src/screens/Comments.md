@@ -10,6 +10,8 @@ the script is a draft again: the sender's, then the other reviewers' (#248), for
 
 ## Rules and pitfalls
 
+- The round bar's class `.round` once picked up app.css's round icon button look (a 36px circle) and squashed its
+  words into a column; app.css now draws that look on `button.round` only (tests/unit/rules.test.ts).
 - The round bar (CM-1, lib/roundprogress.md) sits at the top while the script has been sent for review at least once
   and a comment has been made since (`since`, the Editor's `roundFrom`). It counts from `all`, so a card resolved a
   moment ago counts at once though it stays in place with Undo.

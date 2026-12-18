@@ -472,6 +472,9 @@ test('a bar at the top of Comments fills as this round is resolved; older and he
   const bar = panel.getByRole('progressbar', { name: 'This round resolved' });
   await expect(panel.getByText('0 of 2 from this round resolved')).toBeVisible();
   await expect(bar).toHaveAttribute('aria-valuenow', '0');
+  // Full width, words on one line: app.css's round icon button look once squashed it into a 36px circle (2026-12-18).
+  expect((await bar.boundingBox())!.width).toBeGreaterThan(200);
+  expect((await panel.getByText('0 of 2 from this round resolved').boundingBox())!.height).toBeLessThan(30);
   await panel.getByRole('article', { name: 'Comment by Ana' }).filter({ hasText: 'Could we shoot' }).getByRole('button', { name: 'Resolve' }).click();
   await expect(panel.getByText('1 of 2 from this round resolved')).toBeVisible();
   await expect(panel.getByText('One left.')).toBeVisible();

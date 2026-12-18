@@ -152,7 +152,7 @@
     <SourceForm {root} onSaved={(s: Source) => (view = { kind: 'source', key: s.key })} onCancel={home} />
   {:else if view.kind === 'page'}
     {#key view.path}
-      <WikiPage {root} path={view.path} heading={view.heading} {me} edited={here?.edited ?? 0}
+      <WikiPage {root} path={view.path} heading={view.heading} {me} named={here?.title} edited={here?.edited ?? 0}
         citing={citations?.get(citeTarget(`wiki/${view.path}`)) ?? []} {linkedFrom} onPage={toPage} onSaved={load} />
     {/key}
   {:else if view.kind === 'source'}
