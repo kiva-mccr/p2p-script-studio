@@ -590,9 +590,12 @@ Found by a code audit (2026-12-12, PRs 666 to 697 read against their notes; noth
   2026-12-18: not reproduced in 300+ local runs (8 to 16 at once, slowed up to 6×). The test now clicks the box,
   waits for the cursor and sees the words in it before the switch, so a typing lost on the way in (a likely cause)
   can't fail it, and a fail at line 172 now is the app's. Watch for a third time.
-- [ ] **KP-71** (seen 2026-12-18 in KP-58's load runs, not built) review.spec.ts:124 "comment on a whole row, reply,
-  resolve and reopen": after Reopen the list still said "Open · 0" (line 139). 1 run in 60 at 8 at once, the same on
-  main and on the branch; never seen in CI yet. Not looked into.
+- [x] **KP-71** (seen 2026-12-18 in KP-58's load runs; Kiva's go 2026-12-18 02:50Z) review.spec.ts:124 "comment on a
+  whole row, reply, resolve and reopen": after Reopen the list still said "Open · 0". A test race, not the app's: as
+  Resolved opened (it grows) and the card just resolved slid out of the open list above it, the Resolved card moved,
+  so a press begun on Reopen ended on the card and was no click (caught by logging the presses, with the drive slowed
+  at random). The test now waits for the comments to stop moving, and types the reply only once its box has the
+  cursor (as KP-58). Slowed drive: 300 of 300 (about 1 in 60 failed before); plain load at 8 at once: 300 of 300.
 
 
 Found by a code audit (2026-12-17, PRs 792 to 859 read against their notes; nothing here was run in a browser; none

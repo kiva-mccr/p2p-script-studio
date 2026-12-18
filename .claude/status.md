@@ -5,6 +5,8 @@ step is ticked in ROADMAP.md (search by its ID), not listed here. Rewritten shor
 history is in git (`git log -- .claude/status.md`).
 
 ## Now
+- KP-71 is done (Kiva's go 2026-12-18 02:50Z): review.spec's Reopen pressed while the Resolved card was still moving
+  (the list grows open as the resolved card slides away); the test waits for the movement to end. Test-only change.
 - KP-61, KP-63, KP-64 and KP-65 are done (Kiva's go 2026-12-18 01:31Z): a swap on top takes out only what went; a
   window from a menu gives the focus back only to that menu's button; Full and Big preview no longer fold with the
   up keys; the storyboard frees pictures made after it closes. Next in Known problems: bundle 3 (flaky tests).
