@@ -114,7 +114,8 @@ export class Saving {
     await this.here();
     await this.readEditors();
     await this.#lookForCopies(work, text);
-    await this.#sync();
+    // In line with saves (KP-34): typing while a slow folder opened saved beside this sync, and both made a History entry.
+    await this.sync();
     this.#restoreBackup(kept);
     return true;
   }

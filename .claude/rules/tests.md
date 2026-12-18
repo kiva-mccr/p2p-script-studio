@@ -85,6 +85,9 @@ look at the files can hold it (`tests/unit/rules.test.ts`).
 - `toHaveCount(0)` on what a screen is still to draw passes at once, before the screen is there: wait for the screen
   first (screens.spec's storyboard: its frames, then no file's name left in place of a picture; a live check of BD-1
   took its picture with every frame still a name, 2026-12-17).
+- A box measured in the same instant something inside it loads (a picture) is where its smaller self fitted: the app
+  places it again from a ResizeObserver, before the frame is drawn. Wait for the picture's `complete` and two
+  animation frames before `boundingBox()` (feedback.spec, KP-57: 546 px in a 520 px window, once in CI).
 
 ## Docs to read first (for Claude)
 - Playwright (the app pins @playwright/test 1.63.0): https://playwright.dev/docs/intro and
