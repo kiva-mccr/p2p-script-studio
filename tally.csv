@@ -229,3 +229,4 @@ date,commit,pr,files,lines,functions,tokens_k,sensors,title
 2026-12-18,644220e,917,509,46462,8569,1105,105,"BD-2: the storyboard as the timeline's fourth layout"
 2026-12-18,5d80da3,918,509,46463,8571,1105,105,"Word big view: watch later pages only once page 1 is in (EX-32 flake)"
 2026-12-18,101c39c,919,509,46463,8571,1105,105,"Comments: the round bar no longer squashed into a circle (app.css's round look on buttons only)"
+2026-12-18,37820e9,920,509,46464,8571,1105,105,"Wiki window keeps one size while a page opens (KP-86)"
