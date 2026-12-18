@@ -5,6 +5,8 @@ step is ticked in ROADMAP.md (search by its ID), not listed here. Rewritten shor
 history is in git (`git log -- .claude/status.md`).
 
 ## Now
+- BX-15a is done (Kiva's picks and Go 2026-12-18 15:47Z): the small example's History is a real week of saves, each
+  changing rows, with the sends as r1 and r2. BX-15b (the big example, with a new release of its files) is next.
 - EX-32 is done (Kiva's picks and Go 2026-12-18 15:34-15:40Z): a Word file shows its page 1 as it looks (row,
   Review, History, print, Assets, Reuse a file), drawn by docx-preview in the locked box (lib/wordpage.md); the big
   view draws later pages as they scroll near (screens/WordPages.md). Side idea EX-33 (PDF tiles in Reuse a file).
