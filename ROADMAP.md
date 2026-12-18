@@ -565,10 +565,6 @@ Found by a code audit (2026-12-12, PRs 666 to 697 read against their notes; noth
   words. Held by: plugins are open source, added by a person who saw the licence and source, and pinned by
   fingerprint; the app never claims a plugin can't send anything out (lib/sandbox.md). Look again when browsers gain
   a way to block it.
-- [ ] **KP-39** (seen 2026-12-14, not built) The `speed` check (not required) fails at tests/speed/session.spec.ts:103
-  "the session at 4× slower": an element is not found in time. It failed on the main build in the same run as well as
-  the branch (PR 756, a text-only change), so main has it, not one PR. Likely a wait in the test too short under the
-  4× CPU slowdown; find the root cause, no retries (rules/tests.md).
 - [ ] **KP-41** (Kiva's work-PC reading, 2026-12-14, not built) PB-23 is not fixed on Erissi. Heavy rows (1 to 4, 9 to
   13, 18, 19 and the hold after it) still read 7 to 8 new pictures a second against 25 to 30 on light rows (5 to 8,
   15 to 17); the graphics card is still 80 to 155 ms behind each drawing (10 to 17 ms on light rows); the page froze
@@ -588,11 +584,15 @@ Found by a code audit (2026-12-12, PRs 666 to 697 read against their notes; noth
   0.5 s and ran 0.4 s behind the clock all row ("play: drift" -398 ms; every later row 0 to 14 ms), so PB-15 came
   back there; the 4K clip started 2.3 s behind its row and was put back ("video: resync" 2267 ms), its cut changed
   nothing for 1 s, and it stood 350 ms once.
-- [ ] **KP-57** (seen 2026-12-16 in CI, passed on re-run, not built) feedback.spec.ts:112 "panel is always whole on
-  screen": the Feedback panel ran 26 px past a 520 px window once.
 - [ ] **KP-58** (seen 2026-12-16 on PR 775, a pictures-only change, passed on re-run; once before on PR 728, not built)
   review.spec.ts:156 UX-9 "what you type is kept": after Suggest a change → Comment, the Comment box read "" instead
   of "Too technical?" (line 165).
+  2026-12-18: not reproduced in 300+ local runs (8 to 16 at once, slowed up to 6×). The test now clicks the box,
+  waits for the cursor and sees the words in it before the switch, so a typing lost on the way in (a likely cause)
+  can't fail it, and a fail at line 172 now is the app's. Watch for a third time.
+- [ ] **KP-71** (seen 2026-12-18 in KP-58's load runs, not built) review.spec.ts:124 "comment on a whole row, reply,
+  resolve and reopen": after Reopen the list still said "Open · 0" (line 139). 1 run in 60 at 8 at once, the same on
+  main and on the branch; never seen in CI yet. Not looked into.
 
 
 Found by a code audit (2026-12-17, PRs 792 to 859 read against their notes; nothing here was run in a browser; none
@@ -615,9 +615,6 @@ KP-68's four slips were fixed in the audit's PR):
 Read in the code only, nothing run in a browser. Already rejected ideas (AP-44's Duplicate row, keys to switch screens)
 were left out.
 
-- [ ] **KP-34** (found 2026-12-13 in UI-6's load run): history.spec's PF-11 test once didn't see "Showing the newest 50
-  of 121 versions." within 5 s (1 run in 174, 8 workers on 2 cores; 12 of 12 alone under load passed). Not looked
-  into; UI-6 doesn't touch the listing.
 - [ ] **KP-35** (the user's report, 2026-12-14, after switching a long clip's Run on / Waits / Stop): the timeline's
   tracks were scrolled past their end (blank space after the last row) with the strip's box not at the end, and a
   grey sideways bar showed at the bottom of the drawer; a refresh fixed it. Not reproduced (22 rows, long clip on row
@@ -708,6 +705,10 @@ New IDs for picks that had none; the others keep theirs (KP-1, RL-3a, CR-12, AR-
     cool to use", perhaps for the app's own icons or as on-screen graphics in scripts.
   - A third artifact (https://claude.ai/artifact/VYTNG7sxfM26e9qhHxCCxF): written outside the user's organization,
     so it wasn't opened; look at it with the user before filing it anywhere.
+- [ ] **PL-3** Add a plugin from one zip (the user's idea, 2026-12-13; "Go, mock it up" 2026-12-18): drop one .zip in
+  ⋯ › Plugins; the site opens it with fflate (already in the app), finds the .html, reads plugin.json if there is
+  one and fills the licence from LICENSE or LICENSE.txt, so the user only checks the details and presses Allow. The
+  whole plugin lands in plugins/ as today; the locked box and Allow are unchanged. Mock-up and cards first.
 
 ### Your name, picture and colour (asked by the user, 2026-12-12: "let's allow people to change their name, picture, and color")
 
@@ -735,8 +736,6 @@ KP-47 to KP-51 in Known problems.
 - [?] **BD-2** A Storyboard button in the timeline's header (the user, 2026-12-16: "I would be open to a timeline
   button later, save that idea"): opens the storyboard as a clickable full page; a click on a frame moves the playhead
   and scrolls Write to that row. Not planned; BD-1 opens only from Export / Share.
-- [ ] **DR-1** A plugin for a free, open-source, HTML-based drawing tool (the user, 2026-12-16), e.g. to sketch
-  storyboard panes; through the plugin system (PL-1).
 - [ ] **DR-2** Drawing on footage as review markup on a frame or clip (the user, 2026-12-16).
 - [ ] **DR-3** Drawings on footage added to the video as keyframed animation (the user, 2026-12-16).
 

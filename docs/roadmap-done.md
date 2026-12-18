@@ -3192,6 +3192,16 @@ since 2024). Write's cells keep their own field (they already show marks only wh
   and Home no longer fold it. Test: timeline.spec (KP-64, both layouts).
 - [x] **KP-65** Done 2026-12-18 (same Go): the storyboard frees a picture finished after it closed and doesn't call
   onReady, as Print's KP-69. Test: storyboard.spec (KP-65).
+- [x] **KP-39** (seen 2026-12-14, not built) The `speed` check (not required) fails at tests/speed/session.spec.ts:103
+  "the session at 4× slower": an element is not found in time. It failed on the main build in the same run as well as
+  the branch (PR 756, a text-only change), so main has it, not one PR. Likely a wait in the test too short under the
+  4× CPU slowdown; find the root cause, no retries (rules/tests.md).
+  Done 2026-12-18: the same cause as KP-53 (the scroll back up stopped short, so row 1 was never drawn), fixed by
+  PR 828; every speed check since (35 runs, 3 to 6 slowed sessions each) passed.
+- [x] **KP-57** (seen 2026-12-16 in CI, passed on re-run, not built) feedback.spec.ts:112 "panel is always whole on
+  screen": the Feedback panel ran 26 px past a 520 px window once.
+  Done 2026-12-18: caught at exactly 546 px. Measured at the instant the picture loads, the panel is still where its
+  smaller self fitted; it is placed again before the frame is drawn. The test waits for the picture and two frames.
 
 ### Simpler code (survey, 2026-12-13; the user: "any opportunities to simplify the existing codebase without sacrificing functionality?"; ranked, nothing built)
 
@@ -3452,6 +3462,12 @@ mutation testing (Stryker: too slow for every pull request), ESLint for import r
   storyboard (whose "File and length" became File names and Length); the three-column sheet prints a video's first
   frame as it plays (cut, speed, crop), a TIFF's and a PDF's first page as pictures; a video's still carries a play mark
   and its length on both. A Word file prints nothing while names are off (its page as shown is EX-32).
+- [x] **DR-1** A plugin for a free, open-source, HTML-based drawing tool (the user, 2026-12-16), e.g. to sketch
+  storyboard panes; through the plugin system (PL-1). Done 2026-12-18: the user picked Excalidraw 0.18 (MIT) over
+  Klecks and miniPaint (tldraw out: watermark licence) and asked for full screen and stylus support. "Sketch" is built
+  into one file and kept in the project's files, not this repo (docs/plugins.md); a row's picture fills a 16:9 pane,
+  Save puts a PNG with the drawing inside back on the row, and it opens again editable; pen pressure works as it is.
+  The app gained one thing: a full screen button on plugin windows (the site's, never the box's).
 
 ### Improvement ideas (overnight survey, 2026-12-12; the user: "check for any opportunities to better the UX/UI, functionality, speed"; unranked, nothing built)
 
@@ -3476,6 +3492,12 @@ mutation testing (Stryker: too slow for every pull request), ESLint for import r
   Built (Kiva's go 2026-12-16 23:15Z): tests/unit/contrast.test.ts holds text tokens to 4.5:1 on their grounds, marks
   (--faint, the flag, places) to 3:1, and fails any screen colouring a part under 3:1 on a light ground. Library:
   colord (already in the app through the colour picker) with its a11y plugin, now a dev dependency.
+- [x] **KP-34** (found 2026-12-13 in UI-6's load run): history.spec's PF-11 test once didn't see "Showing the newest 50
+  of 121 versions." within 5 s (1 run in 174, 8 workers on 2 cores; 12 of 12 alone under load passed). Not looked
+  into; UI-6 doesn't touch the listing.
+  Done 2026-12-18: an app bug. Typing while a slow folder opened saved beside the opening's own check, and one edit
+  got two History entries (122 versions). The opening's check now runs in line with saves (lib/saving.svelte.ts);
+  slowed 3×: 2 doubles in 37 before, 0 in 42 after; tests/unit/openline.test.ts fails without the fix.
 
 ## Last (the user's order: these wait until everything above is done)
 

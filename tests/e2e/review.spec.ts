@@ -157,7 +157,14 @@ test('what you type is kept: Comment ↔ Suggest a change, and selecting other w
   await openReview(page);
   const form = page.getByRole('form', { name: 'New comment' });
   await commentOn(page, 'Dialogue, row 3', 'catch');
-  await form.getByLabel('Comment', { exact: true }).fill('Too technical?');
+  // KP-58 (twice in CI, never here in 300 runs slowed up to 6×): the box read "" after the switch back. Typed into a
+  // box that hasn't the cursor yet, the words can go nowhere; and once in, they are seen there before the switch, so
+  // a fail at the switch back is the app's.
+  const comment = form.getByLabel('Comment', { exact: true });
+  await comment.click();
+  await expect(comment).toBeFocused();
+  await comment.fill('Too technical?');
+  await expect.poll(() => lines(comment)).toBe('Too technical?');
   await form.getByRole('button', { name: 'Suggest a change' }).click();
   await expect(form.getByLabel('Replace with')).toHaveValue('catch');
   await form.getByLabel('Replace with').fill('grab');

@@ -116,7 +116,12 @@ test('the panel is always whole on screen, even in a short window (a bug the use
     await startFeedback(page);
     await page.getByRole('button', { name: row }).click();
     const panel = page.getByRole('region', { name: 'Feedback' });
-    await expect(panel.getByRole('img', { name: 'The part, outlined' })).toBeVisible();
+    const picture = panel.getByRole('img', { name: 'The part, outlined' });
+    await expect(picture).toBeVisible();
+    // KP-57: measured as the picture loads, the panel is still where its smaller self fitted (26 px past the window,
+    // never drawn there): it is placed again from its new size before the next frame is drawn. Two frames on, it has.
+    await expect(picture).toHaveJSProperty('complete', true);
+    await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
     const box = (await panel.boundingBox())!;
     expect(box.y).toBeGreaterThanOrEqual(0);
     expect(box.y + box.height).toBeLessThanOrEqual(height);
