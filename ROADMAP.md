@@ -702,10 +702,6 @@ New IDs for picks that had none; the others keep theirs (KP-1, RL-3a, CR-12, AR-
     cool to use", perhaps for the app's own icons or as on-screen graphics in scripts.
   - A third artifact (https://claude.ai/artifact/VYTNG7sxfM26e9qhHxCCxF): written outside the user's organization,
     so it wasn't opened; look at it with the user before filing it anywhere.
-- [ ] **PL-3** Add a plugin from one zip (the user's idea, 2026-12-13; "Go, mock it up" 2026-12-18): drop one .zip in
-  ⋯ › Plugins; the site opens it with fflate (already in the app), finds the .html, reads plugin.json if there is
-  one and fills the licence from LICENSE or LICENSE.txt, so the user only checks the details and presses Allow. The
-  whole plugin lands in plugins/ as today; the locked box and Allow are unchanged. Mock-up and cards first.
 
 ### Your name, picture and colour (asked by the user, 2026-12-12: "let's allow people to change their name, picture, and color")
 

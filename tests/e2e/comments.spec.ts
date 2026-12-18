@@ -525,7 +525,7 @@ test('a comment whose words come back before the cell is left stays open (CM-2)'
   expect((await readJsonFiles(page, COMMENTS)).map((f) => f.kind)).toEqual(['comment']);
 });
 
-test('words pasted from the script into a reply quote their row; Undo leaves the plain words (CM-7)', async ({ page }) => {
+test('words pasted from a row into a reply are a link to it: hover shows the row, a click goes; Undo leaves the plain words (RL-1, CM-7)', async ({ page }) => {
   await open(page, [ANA]);
   await page.getByRole('button', { name: 'Open comments, 1 open' }).click();
   const ana = page.getByRole('complementary', { name: 'Comments' }).getByRole('article', { name: 'Comment by Ana' });
@@ -537,19 +537,29 @@ test('words pasted from the script into a reply quote their row; Undo leaves the
     data.setData('text/plain', text);
     el.dispatchEvent(new ClipboardEvent('paste', { clipboardData: data, bubbles: true, cancelable: true }));
   }, text);
+  await page.keyboard.type('Is ');
   await paste('running a tiny factory');
-  await expect(box).toHaveText('running a tiny factory— Row 1 · Dialogue'); // live Markdown: the marks show on the caret's line only
+  await expect(box).toHaveText(`Is [running a tiny factory](#row/${id(1)})`); // live Markdown: the marks show on the caret's line only
   await page.keyboard.press('Control+z');
-  await expect(box).toHaveText('running a tiny factory');
+  await expect(box).toHaveText('Is running a tiny factory');
   await page.keyboard.press('Control+y');
   await box.press('End');
-  await page.keyboard.type('Too cute?');
+  await page.keyboard.type(' too cute?');
   await ana.getByRole('button', { name: 'Reply', exact: true }).last().click();
-  // Shown as a quote, its last line a button to the row.
-  await expect(ana.locator('.quote.words')).toHaveText('running a tiny factory');
-  await expect(ana.getByRole('button', { name: 'Row 1 · Dialogue' })).toBeVisible();
   const reply = (await readJsonFiles(page, COMMENTS)).find((f) => f.kind === 'reply');
-  expect(reply.text).toContain(`> running a tiny factory\n> — [Row 1 · Dialogue](#row/${id(1)})\n`);
+  expect(reply.text).toBe(`Is [running a tiny factory](#row/${id(1)}) too cute?`);
+  // The words in the sentence, a link: resting on them shows row 1's three columns, a click takes Write there.
+  const link = ana.getByRole('button', { name: /^running a tiny factory\s· row 1$/ });
+  await expect(ana.locator('p.words').last()).toHaveText(/^Is running a tiny factory\s· row 1 too cute\?$/);
+  await link.hover();
+  const peek = page.locator('.row-peek');
+  await expect(peek).toContainText('Row 1');
+  await expect(peek).toContainText('Slow push-in on a sunlit leaf.');
+  await expect(peek.locator('mark')).toHaveText('running a tiny factory');
+  await page.getByLabel(/^Dialogue, row \d+$/).last().scrollIntoViewIfNeeded();
+  await expect(page.getByLabel('Dialogue, row 1')).not.toBeInViewport();
+  await link.click();
+  await expect(page.getByLabel('Dialogue, row 1')).toBeInViewport();
 });
 
 test('a hand Resolve keeps how the line changed since the comment, only the changed words marked (CM-3)', async ({ page }) => {

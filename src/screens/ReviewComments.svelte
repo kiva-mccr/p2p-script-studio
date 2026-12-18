@@ -28,7 +28,7 @@
   import type { Row } from '../lib/script';
   import AttachBox from './AttachBox.svelte';
   import CommentCard from './CommentCard.svelte';
-  import { quoteFor } from '../lib/replyquote';
+  import { linkFor, peekAt } from '../lib/replyquote';
   import { plain } from '../lib/format';
   import { endLessons, lessonKit, readLessons } from '../lib/lessons.svelte';
   import SortSwitch from './SortSwitch.svelte';
@@ -84,8 +84,10 @@
   } = $props();
 
   // Save as a lesson (WL-1): which comments are saved is read when Review opens.
-  // Words pasted from the script into a reply become a quote of their row (CM-7).
-  const quoteIn = (text: string) => quoteFor(text, rows, plain);
+  // Words pasted from the script into a comment or reply become a link to their row (RL-1; several lines, a quote, CM-7).
+  const quoteIn = (text: string) => linkFor(text, rows, plain);
+  // A pasted row link's hover card (RL-1).
+  const peek = (row: string) => peekAt(rows, row, plain);
   $effect(() => void readLessons(root));
   // A lesson saved while its comment was open fills in how it ended (CM-6).
   $effect(() => endLessons(root, all));
@@ -328,7 +330,7 @@
           <!-- #787: a change made for a comment says so too, unless CM-8's note above already does. -->
           {#if !undoes(all, cellOf(cur!), cur!.row, cur!.field, cur!.quote, cur!.text)}{@render warn(false)}{/if}
         {:else}
-          <MarkdownBox bind:box={live} bind:value={cur!.text} oninput={() => (draftMissing = '')} label="Comment" lines={3} autofocus={takeFocus} />
+          <MarkdownBox bind:box={live} bind:value={cur!.text} oninput={() => (draftMissing = '')} label="Comment" lines={3} autofocus={takeFocus} onpaste={quoteIn} />
           {@render warn(true)}
         {/if}
         {#if draftMissing}<Notice small>{draftMissing}</Notice>{/if}
@@ -404,7 +406,7 @@
 
 {#snippet card(t: Thread)}
   {#if cards.isFar(t.comment.id)}<div class="far-card" style:height="{cards.heightOf(t.comment.id)}px"></div>{:else}
-  <CommentCard {t} {dir} {me} quote={quoteIn} onRow={onShow} lesson={lessonKit(root, title, me, t, rows, numbers.get(t.comment.row ?? '') ?? 0)} where={where(t)} gone={quoteGone(t.comment, rows)} active={t.comment.id === active || (!t.resolved && !t.held && lit.includes(t.comment.id))} recent={recent.includes(t.comment.id) || holding.has(t.comment.id)}
+  <CommentCard {t} {dir} {me} quote={quoteIn} onRow={onShow} {peek} lesson={lessonKit(root, title, me, t, rows, numbers.get(t.comment.row ?? '') ?? 0)} where={where(t)} gone={quoteGone(t.comment, rows)} active={t.comment.id === active || (!t.resolved && !t.held && lit.includes(t.comment.id))} recent={recent.includes(t.comment.id) || holding.has(t.comment.id)}
     onActivate={(e) => activate(t, e)} {onAdd} {onApply} onDecided={(id) => (recent = [...recent, id])} onHeld={(id) => holding.add(id)} onGone={setGone} />
   {/if}
 {/snippet}

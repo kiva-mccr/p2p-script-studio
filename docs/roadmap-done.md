@@ -3323,6 +3323,15 @@ mutation testing (Stryker: too slow for every pull request), ESLint for import r
   demo. Not seen: real Windows with "Animation effects" off (docs/known-gaps.md).
 ### Plugins (the user, 2026-12-11: "an external tool addon at some point… a way to take advantage of others' code and tools without rebuilding from scratch or otherwise complicating the codebase, basically HTML based plugins")
 
+- [x] **PL-3** Add a plugin from one zip (the user's idea, 2026-12-13; mock-up agreed 2026-12-18:
+  https://claude.ai/artifact/7ERMHWEh7iuCcErn4FibWz; docs/plugins.md "From one zip"). Drop a .zip on ⋯ › Plugins:
+  fflate (already in the app) opens it in the browser; the app is plugin.json's, else index.html, else the only .html;
+  the name is plugin.json's or the page title; the licence is plugin.json's or read from LICENSE / LICENSE.txt
+  (lib/pluginzip.ts `licenceOf`, our own: no maintained library reads licence text in the browser). The user's picks:
+  a zip that names itself and its licence goes straight to the "Add …?" page (with "Change the details" for the form),
+  and the licence's own words are readable there, folded under its name (also for plugins already in the folder).
+  Nothing is written before Allow; every file goes into plugins/<name>/, plugin.json last. Refused with a reason: no
+  .html at the top, over 500 files or 50 MB unpacked, a name that climbs out (`../`) or the shared folder can't keep.
 - [x] **WK-1** A calculator's picture into the files (Kiva, 2026-12-13, mock-up agreed:
   https://claude.ai/artifact/SbXgfTJD5xCQRXzMFpLeDZ; docs/wiki.md). It came out of asking whether the wiki could run
   Python and whole LaTeX documents: Kiva dropped Python (Pyodide is 15 to 25 MB, needs a security review of the box
@@ -3447,6 +3456,13 @@ mutation testing (Stryker: too slow for every pull request), ESLint for import r
   from "tiny" to "food" for it. See it", with the line's earlier wordings inside the warning box; a click on one turns
   the comment into a suggestion of those words, the comment becoming its Why. Never blocks. Playable mock-up
   https://claude.ai/artifact/5g9Kt9tRGk2oPRi5XhfJ8n. lib/undoes.ts `mayUndo`, screens/UndoWarn.svelte.
+- [x] **RL-1** Done 2026-12-18 (Kiva's ask "if you ctrl-c ctrl-v a set of words from a row into a comment it should
+  show the words … if you click it it works as a link to goto or preview in a popup that row"; picks: words in the
+  sentence, hover previews and a click goes; mock-up https://claude.ai/artifact/P2guGKsxkuo6y2n9DkjwUG): words from
+  one line of a row pasted into a new comment, a reply or an edit go in as `[the words](#row/<id>)`, shown in the
+  sentence dotted-underlined with "· row 3"; resting on them shows the row's three columns with the words marked
+  (Bits UI's LinkPreview), a click takes Write or Review to the row; one Ctrl+Z gives the plain words. Several lines
+  keep CM-7's quote; a deleted row leaves the words grey. lib/replyquote.ts `linkFor`, screens/RowLink.svelte.
 - [x] **RF-1** Write and Review take turns: the tab for the wrong step is locked, a click points at the step's
   button, and a Quick fix way in (issue #782). Mock-up https://claude.ai/artifact/Vns17jX9rXaM8H7kEFYwRG (pick A).
   - [x] **RF-1a** Done 2026-12-16: in review Write is locked, a draft has Review locked (approved and published lock

@@ -69,6 +69,8 @@ drive (SMB) rather than OneDrive: where a line says "real OneDrive", read "the r
   getUserMedia checked the id asked for and the fallback notice; a real second mic, echo cancellation and auto gain on
   it, are unseen.
 - The planning panel (AP-24) with two real computers: saves at once are only simulated by writing plan.md in tests.
+- Row links in comments (RL-1): the paste was tested with a made-up clipboard event; a real Ctrl+C from a row and
+  Ctrl+V in Edge on Windows is untested.
 - Files on comments (RV-11) dropped from real Explorer or pasted from a real screenshot tool, and big files over
   real OneDrive: tests pass files through the file input and a made-up paste.
 - Files from other scripts (AS-1) over real OneDrive: a file that is only a placeholder ("online only") is unseen.
@@ -409,6 +411,9 @@ drive (SMB) rather than OneDrive: where a line says "real OneDrive", read "the r
   candidate inside the box); no real leak was attempted.
   In the box pop-ups and `alert`/`confirm` do nothing (its Download is caught since PL-1b); an app that
   relies on them looks broken until then. A folder that can't be read lists as "no plugins" rather than saying why.
+- A plugin from one zip (PL-3, 2026-12-18): seen only in test Chromium with made-up zips built by fflate. Not seen: a
+  real GitHub "Download ZIP" or a zip made by Windows' "Send to › Compressed folder" (other zip makers, Unicode
+  names), a big zip near 50 MB, Edge on Windows, the network drive.
 - Sketch, the drawing plugin, and full screen for plugin windows (DR-1, 2026-12-18): seen only in test Chromium,
   locally and on the live site, with a pen made up through Chromium's own input (pressure rising along a line). Not
   seen: a real stylus or tablet (Wacom, Surface pen), touch, Edge on Windows, the network drive, a big photo handed

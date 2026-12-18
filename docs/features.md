@@ -88,7 +88,7 @@ Status: a first working version. What it does today:
   Alt+Up and Alt+Down move the row, Ctrl+Shift+Backspace deletes it (Undo at the bottom puts it back; it stays 5 seconds, or until you carry on typing or clicking; delete several and each Undo brings back the one before). Ctrl+Z undoes
   any change to the script, in order (typing, Replace all, moves, deletes, pastes, the timeline, takes, flags), and Ctrl+Y or
   Ctrl+Shift+Z does it again; someone else's saves since stay. In Review and
-  Write's Comments tab, Alt+N and Alt+P go to the next and previous open comment (replying and deciding stay clicks). Once the script has been sent for review, a bar at the top of Write's Comments says how many of this round's comments are resolved ("4 of 6 from this round resolved"; held ones and older ones don't count). While you type in a cell, a comment's quoted words stay marked there, faint, and the mark follows them as you type. A comment whose words you type over waits, faded, showing the old and new words, and is resolved when you leave the cell.
+  Write's Comments tab, Alt+N and Alt+P go to the next and previous open comment (replying and deciding stay clicks). Once the script has been sent for review, a bar at the top of Write's Comments says how many of this round's comments are resolved ("4 of 6 from this round resolved"; held ones and older ones don't count). While you type in a cell, a comment's quoted words stay marked there, faint, and the mark follows them as you type. A comment whose words you type over waits, faded, showing the old and new words, and is resolved when you leave the cell. Words copied from a row and pasted into a comment or reply become a link in the sentence: rest the pointer on them to see the row, click them to go there.
   ⋯ > Settings lists every key; click one to change it (kept in this browser), Reset puts it back. No key switches
   between Write, Review and History. Add section puts a new section right after the box you are typing in (or at the end); a section
   left with no title is removed once you click out of it. A row's § (hover it) turns it into a section heading right
@@ -138,7 +138,8 @@ Status: a first working version. What it does today:
   to give the dialogue the whole width early on); › brings it back. The browser remembers which are folded.
 - **Plugins:** a tool someone else wrote (one self-contained .html file, open source) runs inside the site without
   being rebuilt. Put its folder in `plugins/` beside the scripts, or drop its .html file on ⋯ › Plugins, which asks its
-  name, licence and whether it wants a tab or a window. Each person adds the plugins they want: the licence and source
+  name, licence and whether it wants a tab or a window. A plugin's .zip works too: its name, app and licence are
+  read from it (plugin.json, the page's title, its LICENSE file), so you only check them and press Allow. Each person adds the plugins they want: the licence and source
   show first, then Allow, once per browser. It runs in a locked box (no folder, nothing loaded from the internet); if
   its files change, it isn't run until you agree again. A row's file opens in a plugin from its menu (Open in …), as if dropped on
   the app, and what the app downloads comes back as "Save as a new file" on that row, never over the original. Not in
