@@ -600,14 +600,9 @@ Found by a code audit (2026-12-12, PRs 666 to 697 read against their notes; noth
 
 Found by a site crawl (2026-12-18: every button on Write, Review, History and Assets clicked in the example at 1024,
 1280 and 1920 wide, the first visit and tour walked; test Chromium only). KP-72 to KP-76 were fixed in its PR
-(docs/roadmap-done.md). Screenshots: the project files' site-crawl-1218/. Kiva ranked them 2026-12-18: KP-77 to KP-83 "Fix next" (picks and
-mock-ups in the project files' intuition-gaps-1218/), KP-84 dropped:
+(docs/roadmap-done.md). Screenshots: the project files' site-crawl-1218/. Kiva ranked them 2026-12-18: KP-77 to KP-83 "Fix next", all done
+(docs/roadmap-done.md; mock-ups in the project files' intuition-gaps-1218/), KP-84 dropped:
 
-- [ ] **KP-78** (intuition) The top bar's line under the title, "In review · 5 weeks · Saved · 0:23/0:28", says how
-  long it has been in review and how much is recorded only on hover; on Review the "In review" part goes. Words like
-  "in review 5 weeks" and "0:23 of 0:28 recorded", or fewer parts.
-- [ ] **KP-79** (intuition) Planning's list buttons (• 1. ☐ over the box) look like a line of the plan, not buttons:
-  no edge, no hover until the pointer is on them.
 - [-] **KP-84** Dropped by Kiva (2026-12-18). (low) At 1024 wide the example's bar wraps "Open your scripts folder" to a second line, and a PDF's
   "Page 1 of 1" wraps beside its page.
 

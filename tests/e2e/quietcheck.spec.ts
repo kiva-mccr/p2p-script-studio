@@ -16,13 +16,13 @@ async function openExample(page: Page) {
 test('someone else’s take waits for the takes look, while their save shows at the next check', async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem('takes-every', '15000'));
   await openExample(page);
-  await expect(page.locator('header .voice')).toHaveText('0:25');
+  await expect(page.locator('header .voice')).toHaveText('0:25 read time');
   await writeFile(page, 'Episode 03/voice/row-p8x2m.json', JSON.stringify({ by: 'Alex', at: Date.now(), seconds: 4, text: 'x' }));
   const [path, text] = changeFile('Episode 03', 'Ana', example, example.replace(LEAF, 'Ana was here.'));
   await writeFile(page, path, text);
   await expect(page.getByLabel('On screen, row 1')).toHaveValue('Ana was here.', { timeout: 8000 });
-  await expect(page.locator('header .voice')).toHaveText('0:25'); // that round looked inside, but not at takes
-  await expect(page.locator('header .voice')).toHaveText('0:04/0:25', { timeout: 20000 });
+  await expect(page.locator('header .voice')).toHaveText('0:25 read time'); // that round looked inside, but not at takes
+  await expect(page.locator('header .voice')).toHaveText('0:04 of 0:25 recorded', { timeout: 20000 });
 });
 
 test('a round that looks inside the script lists History once', async ({ page }) => {

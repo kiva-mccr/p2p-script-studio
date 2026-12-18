@@ -36,6 +36,10 @@ plan was shown (`NoteText`, RV-26, AP-71) and a click swapped in a text box wher
   This `Lift` doesn't scroll the page (`scrolls={false}`): the tabs sit at the window's top edge.
 - The tall text box (`min-height: 50vh`) is only for the plan (`.plan`), not the Comments tab's boxes.
 - A tick is a change in the box like typing (lib/livemd.ts's `Tick`), so it saves and combines as typing does.
+- The list buttons are a strip joined to the box's top (KP-79, Kiva's pick B, mock-up
+  https://claude.ai/artifact/2efnCKWd7NULZY2e2Fdseh): Bits UI's Toolbar (← → between them), Lucide's list icons, a
+  grey band whose bottom is the box's top edge (`.lists + .md` squares the box's top corners). Bare "• 1. ☐" read as a
+  line of the plan.
 - The list buttons go through `change` (lib/livemd.ts) with `toggleList` (lib/format.ts): one Ctrl+Z step each. They
   keep the focus in the box (`mousedown` prevented). Ctrl+B, I, U and K format, as in Write's cells.
 - Someone else's save goes into the box with `setText` (through `text`): not an undo step, not typing.

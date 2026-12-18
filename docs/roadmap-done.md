@@ -3592,6 +3592,11 @@ mutation testing (Stryker: too slow for every pull request), ESLint for import r
   away, so what was below moved up and the orange outline, placed from the page, sat about 160 px above the part.
   lib/feedbackshot.ts now copies what can't be seen as empty boxes of their own size and keeps each box's scroll
   (`restoreScrollPosition`), so the copy is laid out as the page is (`feedback.spec`).
+- [x] **KP-78, KP-79** Done 2026-12-18 (site crawl, Kiva's "Fix next", picks and Go). KP-78 (pick A, words): the top
+  bar's line reads "In review for 5 weeks · Saved · 0:23 of 0:28 recorded" ("0:28 read time" with no take; "Approved
+  3 days ago"), not "In review · 5 weeks · Saved · 0:23/0:28" (review, readtime, voice, editor specs). KP-79 (pick B):
+  Planning's list buttons are a toolbar strip joined to the box's top, with Lucide's list icons and ← → between them
+  (Bits UI's Toolbar; planning.spec).
 - [x] **KP-77** Done 2026-12-18 (site crawl, Kiva's "Fix next", pick A and Go; mock-up
   https://claude.ai/artifact/GZuVzymEDvwf4fxJrPrM6f). The first visit asked the same thing three times. Now the
   welcome shows on the folder page only: opening the example answers it, and the Write tour plays as before. The
