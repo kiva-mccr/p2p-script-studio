@@ -202,3 +202,4 @@ date,commit,pr,files,lines,functions,tokens_k,sensors,title
 2026-12-18,c21fa34,882,485,44165,8128,1047,103,"The examples show a stitch; features.md catches up to PR 881 (BX-13c)"
 2026-12-18,ae62d43,883,485,44176,8130,1048,103,"KP-61, 63, 64, 65: swap, menu focus, Full/Big folding, storyboard memory"
 2026-12-18,a598af8,885,485,44181,8132,1048,103,"Flaky tests: KP-34 double History entry, KP-57, KP-58, KP-39; KP-69 test sturdier"
+2026-12-18,b4d9186,887,485,44207,8140,1049,103,"DR-1: Sketch (Excalidraw) drawing plugin docs; full screen button on plugin windows"
