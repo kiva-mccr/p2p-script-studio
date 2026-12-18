@@ -45,6 +45,7 @@
   async function allow() {
     if (!asking || busy) return;
     if (!pending) {
+      if (!asking.plugin.id) return;
       plugged.agree(asking.plugin, asking.mark);
       onOpen(asking.plugin.id);
       return;
@@ -52,12 +53,19 @@
     // A zip's plugin goes in the folder now, and is agreed to only if the folder reads back what was shown.
     const { zip, manifest } = pending;
     const shown = asking;
+    const mine = asked;
     busy = true;
+    error = '';
     try {
       const id = await putPlugin(plugged.root, shown.plugin.name, zip.files, manifest);
       const got = await loadPlugin(plugged.root, id);
+      await read();
+      if (mine !== asked) return; // left the page meanwhile: it is in the folder, agreed to by nobody
       if (typeof got === 'string' || got.mark !== shown.mark) {
-        await read();
+        // Not what was shown: nothing is agreed to; it is asked about again as the folder has it.
+        asking = null;
+        pending = null;
+        if (typeof got === 'string') return void (error = got);
         return void (await ask(id));
       }
       plugged.agree(got.plugin, got.mark);
@@ -75,7 +83,11 @@
     const mine = ++asked;
     const got = await loadFromZip(zip, manifest);
     if (mine !== asked) return;
-    if (typeof got === 'string') return void (error = got);
+    if (typeof got === 'string') {
+      // Its plugin.json can't be run as it is: the form, filled in, saying why.
+      formFor(zip, new File([], zip.zip));
+      return void (error = got);
+    }
     asking = got;
     pending = { zip, manifest };
   }
@@ -156,9 +168,10 @@
         <li>Load anything from the internet</li>
       </ul>
       <p class="help">It is someone else's code, and a plugin made to do harm could send out a file you hand it{p.asks.includes('words') ? ' or the words it reads' : ''}: add it only if you trust where it comes from. You agree once per plugin, in this browser, and can remove it at any time. If its files change, you are asked again.</p>
+      {#if error}<Notice --notice-margin="12px 0 0" data-hide>{error}</Notice>{/if}
       <div class="ends">
-        {#if pending}<button class="link small change" onclick={change}>Change the details</button>{/if}
-        <button class="outline" onclick={notNow}>Not now</button>
+        {#if pending}<button class="link small change" disabled={busy} onclick={change}>Change the details</button>{/if}
+        <button class="outline" disabled={busy} onclick={notNow}>Not now</button>
         <button class="dark" class:busy disabled={busy} onclick={allow}>{#if busy}<Spin /> Adding…{:else}Allow{/if}</button>
       </div>
     {:else if fresh}

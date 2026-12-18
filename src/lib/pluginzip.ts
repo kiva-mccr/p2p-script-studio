@@ -5,8 +5,9 @@ import { ADAPTER_LIMIT, APP_LIMIT, LICENCE_FILES, MANIFEST, isApp, licenceWords,
 
 const ZIP_LIMIT = APP_LIMIT; // the zip, and all it holds unpacked
 const FILE_COUNT = 500;
-// Names the shared folder (a Windows drive) can't hold, and control marks.
-const BAD_PART = /[\\:*?"<>|\u0000-\u001f\u007f]/;
+// Names the shared folder (a Windows drive) can't hold: its marks, control marks, a trailing dot or space, and the
+// names Windows keeps for devices.
+const BAD_PART = /[:*?"<>|\u0000-\u001f\u007f]|[. ]$|^(con|prn|aux|nul|com[0-9]|lpt[0-9])(\.|$)/i;
 
 /** What a zip holds as a plugin, and the best guess at each detail, with where it came from. */
 export type FromZip = {
@@ -50,6 +51,8 @@ export function licenceOf(text: string): string {
 /** A zip's entry name as the parts of a path in the plugin's folder; null to leave it out (a folder, a hidden file,
  * a Mac's __MACOSX copy); a string says why the whole zip is refused. */
 function partsOf(name: string): string[] | null | string {
+  // Windows' own zip makers (PowerShell 5.1) write \ between folders.
+  name = name.replace(/\\/g, '/');
   if (name.endsWith('/')) return null;
   const parts = name.split('/');
   if (name.startsWith('/') || parts.some((p) => p === '..' || p === '')) return `${name.slice(0, 120)} would land outside the plugin's folder.`;
@@ -61,15 +64,15 @@ function partsOf(name: string): string[] | null | string {
 /** Opens a plugin's zip, or says in plain words why it can't be one. Nothing in it runs. */
 export async function openZip(file: File): Promise<FromZip | string> {
   if (file.size > ZIP_LIMIT) return `${file.name} is over 50 MB, too big for a plugin.`;
-  const { unzipSync } = await import('fflate');
   let count = 0;
   let size = 0;
   let unzipped: Record<string, Uint8Array>;
   try {
+    const { unzipSync } = await import('fflate'); // in here: a chunk that won't load says so like a bad zip
     // Counted before anything is unpacked: a zip that would unpack too big or too many is refused whole.
     unzipped = unzipSync(new Uint8Array(await file.arrayBuffer()), {
       filter: (f) => {
-        if (f.name.endsWith('/')) return false;
+        if (f.name.endsWith('/') || f.name.endsWith('\\')) return false;
         count++;
         size += f.originalSize;
         return count <= FILE_COUNT && size <= ZIP_LIMIT;
@@ -97,6 +100,9 @@ export async function openZip(file: File): Promise<FromZip | string> {
     seen.add(key);
   }
   const atTop = (name: string) => files.find((f) => f.path.length === 1 && f.path[0].toLowerCase() === name.toLowerCase());
+  // What plugin.json names is read back from the folder by that exact name (the test browser's folder tells letter
+  // case apart), so it must be there exactly so.
+  const exactly = (name: string) => files.some((f) => f.path.length === 1 && f.path[0] === name);
   const apps = files.filter((f) => f.path.length === 1 && isApp(f.path[0])).map((f) => f.path[0]).sort((a, b) => a.localeCompare(b));
   if (!apps.length) return `${file.name} has no .html file at its top, so there is no app to run.`;
 
@@ -107,8 +113,8 @@ export async function openZip(file: File): Promise<FromZip | string> {
   if (json) {
     const read = readManifest(decode(json.data));
     if (typeof read === 'string') problem = read;
-    else if (!atTop(read.app)) problem = `${MANIFEST} names ${read.app}, which isn't in the zip.`;
-    else if (read.adapter && !atTop(read.adapter)) problem = `${MANIFEST} names ${read.adapter}, which isn't in the zip.`;
+    else if (!exactly(read.app)) problem = `${MANIFEST} names ${read.app}, which isn't in the zip.`;
+    else if (read.adapter && !exactly(read.adapter)) problem = `${MANIFEST} names ${read.adapter}, which isn't in the zip.`;
     else (about = read), (manifest = decode(json.data));
   }
   const app = about?.app ?? apps.find((a) => /^index\.html?$/i.test(a)) ?? (apps.length === 1 ? apps[0] : '');

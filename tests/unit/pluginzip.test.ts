@@ -71,6 +71,19 @@ describe('a plugin from a zip', () => {
     expect(complete(z)).toBe(false);
   });
 
+  it('reads Windows’ \\ between folders as /, still never out of the folder', async () => {
+    const z = await open({ 'index.html': APP, 'lib\\chart.js': 'x' });
+    expect(z.files.map((f) => f.path.join('/')).sort()).toEqual(['index.html', 'lib/chart.js']);
+    expect(await openZip(zip({ 'index.html': 'x', '..\\evil.js': 'x' }))).toMatch(/outside the plugin's folder/);
+  });
+
+  it('a plugin.json naming its app in other letters than the zip’s file sends it to the form', async () => {
+    const z = await open({ 'plugin.json': JSON.stringify({ name: 'A', licence: 'MIT', show: 'tab', app: 'Counter.html' }), 'counter.html': APP });
+    expect(z.problem).toMatch(/Counter\.html, which isn't in the zip/);
+    expect(complete(z)).toBe(false);
+    expect(z.app).toBe('counter.html'); // the form starts from the app that is there
+  });
+
   it('leaves out hidden files and a Mac’s __MACOSX copies', async () => {
     const z = await open({ 'index.html': APP, '.git/config': 'x', '__MACOSX/._index.html': 'x', '.DS_Store': 'x' });
     expect(z.files.map((f) => f.path.join('/'))).toEqual(['index.html']);
@@ -91,6 +104,8 @@ describe('a plugin from a zip', () => {
     expect(await openZip(zip({ 'index.html': 'x', '../evil.js': 'x' }))).toMatch(/outside the plugin's folder/);
     expect(await openZip(zip({ 'index.html': 'x', 'a/../../evil.js': 'x' }))).toMatch(/outside the plugin's folder/);
     expect(await openZip(zip({ 'index.html': 'x', 'a:b.js': 'x' }))).toMatch(/can't keep/);
+    expect(await openZip(zip({ 'index.html': 'x', 'con.txt': 'x' }))).toMatch(/can't keep/);
+    expect(await openZip(zip({ 'index.html': 'x', 'notes.': 'x' }))).toMatch(/can't keep/);
     expect(await openZip(zip({ 'index.html': 'x', 'A.js': 'x', 'a.js': 'y' }))).toMatch(/twice/);
     expect(await openZip(new File(['not a zip'], 'x.zip'))).toMatch(/can't be opened as a zip/);
     const many = Object.fromEntries(Array.from({ length: 501 }, (_, i) => [`f${i}.txt`, 'x']));

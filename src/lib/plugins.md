@@ -23,7 +23,8 @@ folder (`addPlugin`, or `putPlugin` for many files: PL-3, a plugin from one zip,
 - `loadPlugin` also reads the folder's LICENSE (`LICENCE_FILES`, up to 64 KB) for the "Add …?" page to show (PL-3).
   It is shown as text and is not in the mark: plugin.json's licence is.
 - `addPlugin` writes the app first and plugin.json last, into a folder that wasn't there (`freeName`): nothing in
-  plugins/ is ever written over or deleted by the site. `putPlugin` does the same for a zip's files (each in its
+  plugins/ is ever written over or deleted by the site. `addPlugin` names the app through `freeName`, so a name
+  the shared folder can't keep is made one it can. `putPlugin` does the same for a zip's files (each in its
   sub-folder), and never writes a plugin.json that came among them: only the one it is given, last. Remove only forgets this browser's agreement.
 - PL-1b (2026-12-12): a row's file is handed in as if dropped, and the app's own Download comes back as an offer to
   save a new file (lib/plugged.svelte.md, screens/PluginBox.md, lib/sandbox.md). PL-1c (an adapter and Penpal

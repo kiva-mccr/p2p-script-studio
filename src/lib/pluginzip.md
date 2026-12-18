@@ -13,8 +13,12 @@ name), the licence (plugin.json, else `licenceOf` on LICENSE / LICENSE.txt / LIC
 
 - The zip is someone else's: every entry's name is checked before anything is kept. `..`, a leading `/` or an empty
   part refuses the whole zip (it would land outside the plugin's folder), as do names the Windows drive can't hold
-  (`\ : * ? " < > |`, control marks) and two names that differ only in letter case. Hidden files (`.git/`,
-  `.DS_Store`) and `__MACOSX/` are left out.
+  (`: * ? " < > |`, control marks, a trailing dot or space, CON, NUL and the other device names) and two names that differ only in letter case. Hidden files (`.git/`,
+  `.DS_Store`) and `__MACOSX/` are left out. A `\` between folders (PowerShell 5.1's zips) is read as `/` first, so
+  `..\` is refused like `../`.
+- What plugin.json names (app, adapter) must be in the zip in the same letter case: the folder is read back by that
+  exact name. Otherwise it is a problem and the form opens (fresh-eyes review).
+- fflate is imported inside the `try`: a chunk that won't load says so like a zip that can't be opened.
 - Sizes are counted from the zip's own headers in fflate's `filter`, before anything is unpacked: over 500 files or
   50 MB unpacked refuses it whole.
 - One top folder that holds everything (a GitHub "Download ZIP": `name-main/`) is dropped.

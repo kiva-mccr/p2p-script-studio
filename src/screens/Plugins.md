@@ -23,6 +23,9 @@ straight to the "Add …?" page, read from the zip, and is written to the folder
   the words it reads" when it asks for them. A plugin made with the form has no adapter and asks for nothing.
 - A new plugin needs a name and a licence; the form's checks show in a `Notice`, never a browser bubble.
 - The licence file's words show folded under the licence ("Read the licence", Kiva's pick), as text only.
+- From the fresh-eyes review (PL-3): while a zip's Allow writes, Not now and Change the details are off, and Allow
+  agrees only if the page was not left meanwhile (`asked`); a read-back that fails or differs clears the page (never
+  an Allow for id ''), and the Add page shows `error`. A zip whose plugin.json can't run as it is opens the form.
 - A zip's Allow agrees only to what the folder reads back with the mark that was shown; if it differs it asks again.
 - Read `pending` into a local before clearing it in a click handler: a `{@const}` of it in the page is evaluated
   again before its block goes, and threw (seen in the e2e test).

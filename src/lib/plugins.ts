@@ -186,7 +186,8 @@ export function refusedAbout(about: Fresh): string {
 /** Puts a new plugin in plugins/: a folder named after it, holding the app as it came and its plugin.json (written
  * last, so a half-made folder never lists as a plugin). Never over a folder already there. Returns its id. */
 export async function addPlugin(root: FileSystemDirectoryHandle, file: File, about: Fresh): Promise<string> {
-  const app = isApp(file.name) ? file.name : 'index.html';
+  // Through freeName, so a name the shared folder can't keep (What?.html) is made one it can.
+  const app = await freeName(isApp(file.name) ? file.name : 'index.html', () => false);
   return putPlugin(root, about.name, [{ path: [app], data: file }], JSON.stringify({ ...about, app }, null, 2) + '\n');
 }
 
