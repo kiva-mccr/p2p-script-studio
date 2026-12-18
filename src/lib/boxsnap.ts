@@ -59,3 +59,13 @@ export function snapSize(w: number, fixed: { x: number; y: number }, dx: -1 | 0 
   const edges: Guide[] = [{ axis: 'x', at: dx < 0 ? box.x : box.x + box.w }, { axis: 'y', at: dy < 0 ? box.y : box.y + box.w }];
   return { box, guides: best.guide ? [best.guide] : edges };
 }
+
+// A box sized around its middle, rounded to whole percents with its middle kept still: of the whole sizes nearest the
+// one dragged to, the one whose corner lands nearest a whole percent (Kiva 2026-12-18: rounding each edge on its own
+// made the middle wobble). Kept inside the frame by the caller (`freeBox`).
+export function roundAround(b: FreeBox): FreeBox {
+  const cx = b.x + b.w / 2, cy = b.y + b.w / 2, n = Math.round(b.w);
+  const drift = (w: number) => Math.abs(cx - w / 2 - Math.round(cx - w / 2)) + Math.abs(cy - w / 2 - Math.round(cy - w / 2));
+  const w = [n, n - 1, n + 1].sort((a, c) => drift(a) - drift(c) || Math.abs(a - b.w) - Math.abs(c - b.w))[0];
+  return { x: Math.round(cx - w / 2), y: Math.round(cy - w / 2), w };
+}

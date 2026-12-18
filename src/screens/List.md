@@ -24,8 +24,10 @@ first; New script; Change folder; Files, to browse every script's files (`Shared
   counts (`lib/forme.ts`), so they appear a moment after the list. History is read only for scripts not approved.
   The All · For me choice is `list-for-me` in localStorage. A branch out for review (HI-4h) gets "Your review ·
   <branch>"; a click on that row chooses the branch (`chooseBranch`) and `arriveOnReview` before the link opens it.
-- Last edited shows who saved last, then when (`who` from `lastEditor` in lib/folder.ts, read from History's files,
+- Last edited shows who saved last, then when (`who` from `lastSave` in lib/folder.ts, read from History's files,
   AP-6); the name is hidden on a narrow window (`data-hide`).
+  In the example the time is the newest History entry's (`saved`), so its made-up dates show (KP-81): its files were
+  all written a moment ago. A real folder keeps the file's own time, which an outside edit (Notepad) also moves.
 - The length is kept as the takes' seconds plus the words in rows with none (`length` in `lib/scriptlist.svelte.ts`),
   so it follows the speaking speed without reading the script again; it matches how Play times it, except holds and
   SB-22's placeholder lengths for rows with no dialogue, which only the open script counts. Beside it, once a row has a take, the mic with its ring

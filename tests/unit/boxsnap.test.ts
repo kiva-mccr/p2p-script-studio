@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { snapMove, snapSize } from '../../src/lib/boxsnap';
+import { roundAround, snapMove, snapSize } from '../../src/lib/boxsnap';
+import { freeBox } from '../../src/lib/timeline';
 import { placeOf, spotBox, spotOf } from '../../src/lib/spots';
 
 describe('box snapping on the preview (step 7)', () => {
@@ -43,5 +44,23 @@ describe('a clip on top’s spot (step 7)', () => {
     expect(placeOf({ x: 72, y: 72, w: 24 })).toEqual({ corner: 'bottom right', size: 'small', box: undefined });
     expect(placeOf({ x: 4, y: 4, w: 34 })).toEqual({ corner: 'top left', size: 'medium', box: undefined });
     expect(placeOf({ x: 10, y: 4, w: 34 }).box).toEqual({ x: 10, y: 4, w: 34 });
+  });
+});
+
+describe('roundAround (a box sized from its middle, rounded on letting go; Kiva 2026-12-18)', () => {
+  it('keeps the middle still: a size that would put the corner on a half percent goes to the next whole one', () => {
+    expect(roundAround({ x: 39.4, y: 29.4, w: 21.2 })).toEqual({ x: 39, y: 29, w: 22 }); // middle 50, 40
+    expect(roundAround({ x: 39.75, y: 29.75, w: 20.5 })).toEqual({ x: 40, y: 30, w: 20 });
+  });
+  it('a middle on a half percent keeps an odd size', () => {
+    expect(roundAround({ x: 40.1, y: 10.1, w: 20.8 })).toEqual({ x: 40, y: 10, w: 21 }); // middle 50.5, 20.5
+  });
+});
+
+describe('freeBox exact (a box mid-drag)', () => {
+  it('keeps fractions, still inside the frame', () => {
+    expect(freeBox(10.25, 3.5, 20.75, true)).toEqual({ x: 10.25, y: 3.5, w: 20.75 });
+    expect(freeBox(-2, 90.5, 20.5, true)).toEqual({ x: 0, y: 79.5, w: 20.5 });
+    expect(freeBox(10.25, 3.5, 20.75)).toEqual({ x: 10, y: 4, w: 21 });
   });
 });
