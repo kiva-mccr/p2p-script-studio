@@ -1,6 +1,6 @@
 # Script Studio: steps, what shipped, and the numbers
 
-Written on every merge to main (newest: PR 884, 2026-12-18). The numbers are in [tally.csv](tally.csv) (the app's size) and [index.csv](index.csv) (the speed session).
+Written on every merge to main (newest: PR 889, 2026-12-18). The numbers are in [tally.csv](tally.csv) (the app's size) and [index.csv](index.csv) (the speed session).
 
 ## Steps
 
@@ -26,6 +26,7 @@ A step drops off once a merged PR names its ID.
 
 ## Merged
 
+- 2026-12-18 · [PR 889](https://github.com/kiva-mccr/p2p-script-studio/pull/889): PL-3: add a plugin from one zip
 - 2026-12-18 · [PR 884](https://github.com/kiva-mccr/p2p-script-studio/pull/884): BX-14: the big example interviews two experts (Ask an expert)
 - 2026-12-18 · [PR 888](https://github.com/kiva-mccr/p2p-script-studio/pull/888): IM-3: Copy link to this row, opening Review at that row by its id
 - 2026-12-18 · [PR 887](https://github.com/kiva-mccr/p2p-script-studio/pull/887): DR-1: Sketch (Excalidraw) drawing plugin docs; full screen button on plugin windows
@@ -65,7 +66,6 @@ A step drops off once a merged PR names its ID.
 - 2026-12-17 · [PR 844](https://github.com/kiva-mccr/p2p-script-studio/pull/844): Video Left out keeps silent rows; timeline arrows fixed (KP-38, KP-40)
 - 2026-12-17 · [PR 838](https://github.com/kiva-mccr/p2p-script-studio/pull/838): History says where you are; your branch first in the top bar (HI-10, \#780)
 - 2026-12-17 · [PR 840](https://github.com/kiva-mccr/p2p-script-studio/pull/840): Same comment written twice shows as one card that resolves together (CM-9, \#778)
-- 2026-12-17 · [PR 842](https://github.com/kiva-mccr/p2p-script-studio/pull/842): Stop stops the mic first; Undo of quick takes keeps each one (KP-45, KP-46)
 
 ## The app's size
 
