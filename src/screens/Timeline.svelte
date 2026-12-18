@@ -420,7 +420,8 @@
   .timeline.board .body { position: absolute; inset: 0; visibility: hidden; pointer-events: none; }
   .timeline.board { padding-bottom: 16px; }
   .foldbar { flex: 1 1 320px; display: flex; align-items: center; gap: 12px; min-width: 0; min-height: 44px; padding: 0; border: 0; background: none; font: inherit; color: inherit; text-align: left; cursor: pointer; }
-  /* Open, its controls (Speed, Wide / Upright, Text, zoom) need the room for Fold to stay on the line at 1280 px (SB-23). */
+  /* Open, its controls (Speed, Wide / Upright, Text, zoom) need the room for Fold to stay on the line at 1280 px (SB-23); BD-2: from its words, not the strip's 320 px. */
+  .timeline:not(.folded) .foldbar { flex-basis: auto; }
   .foldbar :global(.chev) { color: var(--accent); transform: rotate(180deg); }
   .folded :global(.chev) { transform: none; }
   .title { font-size: var(--text-l); font-weight: 600; }
