@@ -25,7 +25,7 @@ export const test = base.extend<{ policyWatch: void; refusalsExpected: boolean; 
     await use({
       async open(files, script = 'Episode 03') {
         await setUp(page, '#/' + encodeURIComponent(script), files);
-        await expect(page.getByLabel('Dialogue, row 1')).toBeVisible();
+        await expect(page.getByLabel('Dialogue, row 1', { exact: true })).toBeVisible();
       },
       openExample(more = {}) {
         return this.open({ 'Episode 03/script.md': EXAMPLE, ...more });

@@ -6,11 +6,14 @@ closes with ×, Esc or a press on the dimmed page around it. The window gives it
 
 - **Used by:** `screens/Settings.svelte`, `People.svelte`, `Credits.svelte`, `SharedFiles.svelte`,
   `WikiWindow.svelte`, `SealedUpdate.svelte`, `EditClip.svelte`, `Plugins.svelte`, `PluginWindow.svelte`. **Tests:** `tests/unit/onewindow.test.ts` (no other
-  screen draws its own), and each window's own spec (settings, credits, shared, wiki, clipedit, sealedupdate).
+  screen draws its own), and each window's own spec (settings, credits, shared, wiki, clipedit, sealedupdate), `popupplace.spec` (on screen
+  when opened far down the page).
 - **Tour:** none.
 
 ## Rules and pitfalls
 
+- The dialog is `position: fixed` (AP-36, Kiva 2026-11-13): a window opened far down a long script sits on the
+  screen, 64 px (`gap`) under its top, never down the whole page. `popupplace.spec` holds that.
 - The page behind stands still while a window is open (PW-1, Kiva's pick 2026-12-14): app.css and lib/held.md; only
   the window's own lists scroll.
 - It is drawn at the page's top level (`{@attach toBody}`, lib/tobody.md, LY-1, Kiva's pick 2026-12-14), inside a
