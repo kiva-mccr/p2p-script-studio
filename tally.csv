@@ -231,3 +231,4 @@ date,commit,pr,files,lines,functions,tokens_k,sensors,title
 2026-12-18,101c39c,919,509,46463,8571,1105,105,"Comments: the round bar no longer squashed into a circle (app.css's round look on buttons only)"
 2026-12-18,37820e9,920,509,46464,8571,1105,105,"Wiki window keeps one size while a page opens (KP-86)"
 2026-12-18,f2f4891,921,509,46464,8571,1106,105,"Timeline arrow goes back to the drawer outside the drawer"
+2026-12-18,6cbb723,922,509,46471,8573,1106,105,"Smooth dragging of collage frames on the preview"
