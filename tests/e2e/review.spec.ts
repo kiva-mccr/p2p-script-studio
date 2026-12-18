@@ -393,7 +393,7 @@ test('approve, send for review again, and send back to the writer; each is in Hi
   await expect(page.getByText('Approved', { exact: true })).toBeVisible();
   // The pill says how long, and who on hover (#230).
   const pill = page.locator('header .state');
-  await expect(pill.locator('.age')).toHaveText('just now'); // "· " is drawn by CSS
+  await expect(pill.locator('.age')).toHaveText('just now'); // "Approved just now" (KP-78)
   await expect(pill).toHaveAttribute('title', /^Approved by Sam, \w+day, \w{3} \d+, \d+:\d\d [ap]m$/);
   await expect.poll(() => readFile(page, SCRIPT)).toContain('status: approved\n');
   await expect(page.getByRole('button', { name: 'Send for review', exact: true })).toHaveCount(0); // only Write sends it
@@ -401,7 +401,7 @@ test('approve, send for review again, and send back to the writer; each is in Hi
   await page.getByRole('button', { name: 'Send for review' }).click();
   await page.getByRole('region', { name: 'Send for review' }).getByRole('button', { name: 'Send for review' }).click(); // no note
   await expect(page.getByText('In review', { exact: true })).toBeVisible(); // Write shows where it stands
-  await expect(pill.locator('.age')).toHaveText('just now');
+  await expect(pill.locator('.age')).toHaveCount(0); // not "In review for just now" (KP-78)
   await expect(pill).toHaveAttribute('title', /^Sent for review by Sam, /);
   await page.getByRole('button', { name: /^Review/ }).click();
   await page.getByRole('button', { name: 'Send back to writer' }).click();
@@ -662,7 +662,7 @@ test('the top bar is one line at 1280, in Write and in Review, with who was here
   expect(one).toBeLessThan(80);
   await page.getByRole('button', { name: 'Write', exact: true }).click();
   await expect(page.getByText('In review', { exact: true })).toBeVisible();
-  await expect(page.locator('header .state .age')).toHaveText('3 days'); // how long fits too (#230)
+  await expect(page.locator('header .state .age')).toHaveText('for 3 days'); // how long fits too (#230), in words (KP-78)
   expect(await line()).toBe(one);
   await page.setViewportSize({ width: 1100, height: 800 });
   await expect(page.locator('header .state .age')).toBeHidden(); // and goes first when the window is narrow

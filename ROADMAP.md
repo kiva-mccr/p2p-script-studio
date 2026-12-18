@@ -50,9 +50,8 @@ and suggestions, keeps every version, and exports them for production.
   Risk: it can't be measured here (the models don't run in Claude's container), so every change needs Kiva's voice
   and computer, or it becomes guesswork.
 
-- [ ] **EX-32** A Word file's first page as it looks (Kiva, 2026-12-17: "render them as they would be shown"), in the
-  printed sheet and the app's previews. Library: docx-preview (Apache-2.0); it writes its own <style> tags, which the
-  CSP refuses, so it would draw in the sandbox frame (AP-69) and hand back a picture. Mock-up first.
+- [ ] **EX-33** Thumbnails for PDFs in Reuse a file (side idea from EX-32, 2026-12-18): the window's tiles show
+  pictures, videos and Word files, but a PDF there is still a grey tile; the Assets tab already shows its page 1.
 
 ## Phase 5: later (asked by the user; mock-ups agreed before any of these is built)
 
@@ -600,14 +599,9 @@ Found by a code audit (2026-12-12, PRs 666 to 697 read against their notes; noth
 
 Found by a site crawl (2026-12-18: every button on Write, Review, History and Assets clicked in the example at 1024,
 1280 and 1920 wide, the first visit and tour walked; test Chromium only). KP-72 to KP-76 were fixed in its PR
-(docs/roadmap-done.md). Screenshots: the project files' site-crawl-1218/. Kiva ranked them 2026-12-18: KP-77 to KP-83 "Fix next" (picks and
-mock-ups in the project files' intuition-gaps-1218/), KP-84 dropped:
+(docs/roadmap-done.md). Screenshots: the project files' site-crawl-1218/. Kiva ranked them 2026-12-18: KP-77 to KP-83 "Fix next", all done
+(docs/roadmap-done.md; mock-ups in the project files' intuition-gaps-1218/), KP-84 dropped:
 
-- [ ] **KP-78** (intuition) The top bar's line under the title, "In review · 5 weeks · Saved · 0:23/0:28", says how
-  long it has been in review and how much is recorded only on hover; on Review the "In review" part goes. Words like
-  "in review 5 weeks" and "0:23 of 0:28 recorded", or fewer parts.
-- [ ] **KP-79** (intuition) Planning's list buttons (• 1. ☐ over the box) look like a line of the plan, not buttons:
-  no edge, no hover until the pointer is on them.
 - [-] **KP-84** Dropped by Kiva (2026-12-18). (low) At 1024 wide the example's bar wraps "Open your scripts folder" to a second line, and a PDF's
   "Page 1 of 1" wraps beside its page.
 

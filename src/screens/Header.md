@@ -77,7 +77,11 @@ Copy for Teams, EX-10) above Export (Print…, Fountain, Final Draft, Voice-over
   `stateAge` from `lib/statusage.ts`; who and when on hover). The label is its own span, so tests' exact "In review"
   still finds it; `.age`'s "· " is CSS. The age hides under 1180 px (a media query: a container query on the bar
   would make it the containing block for the fixed windows inside it). The Editor reads History again after a status
-  change's entry (`onEntry` also runs `readCounts`), so a fresh "just now" shows at once. UX-13 added links beside them ("Approve in
+  change's entry (`onEntry` also runs `readCounts`), so a fresh "just now" shows at once.
+- In words since KP-78 (site crawl, Kiva's pick A, mock-up https://claude.ai/artifact/ErLc8TQkjK2G2BPtpUgPsP): "In
+  review for 5 weeks" (nothing after "In review" in its first minute), "Approved 3 days ago" / "Approved just now";
+  the age's span is `.age.words`, with a space for its CSS. Published and Archived keep "· Dec 10". The length reads
+  "0:23 of 0:28 recorded", or "0:28 read time" with no take (`voiceText` from the Editor stays "0:23/0:28"). UX-13 added links beside them ("Approve in
   Review", "Send for review in Write"); the user had them taken out (2026-11-15): the state beside them says enough.
   Ctrl+F in Review goes to Write and opens Find (`findKey` in `Editor.svelte`).
 - While the browser's OK to edit the folder is lost (`status` 'locked', mock-up 18 option A), the status reads "Not

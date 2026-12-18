@@ -65,7 +65,7 @@ test('rows with no dialogue get a placeholder length; an empty row is skipped; P
   await expect(t.getByRole('button', { name: /^Row 3 · / })).toHaveCount(0); // nothing in it: skipped
   await expect(t.getByRole('button', { name: /^Row 4 · 6 s/ })).toBeVisible(); // 20 On screen words at 200 a minute
   await expect(t.getByText('no words · 3 s')).toBeVisible();
-  await expect(page.getByTitle('Read time of the whole script')).toHaveText('0:11'); // the top bar's whole length
+  await expect(page.getByTitle('Read time of the whole script')).toHaveText('0:11 read time'); // the top bar's whole length
   await t.getByRole('button', { name: /^Row 2 · / }).click();
   await expect(t.locator('.panel')).toContainText('a picture’s time (no dialogue)');
   // One cursor (SB-25): the click put the playhead on row 2, paused; Play carries on from there.

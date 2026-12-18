@@ -46,7 +46,7 @@
       if (!files.length) removed = await removedFiles(dir);
       const next: Record<string, Preview> = {};
       for (const f of files) {
-        if (!['image', 'tif', 'pdf', 'video'].includes(fileKind(f.name) ?? '')) continue;
+        if (!['image', 'tif', 'pdf', 'word', 'video'].includes(fileKind(f.name) ?? '')) continue;
         const preview = await makePreview(f.file, f.name).catch(() => null);
         if (gone) return revokePreview(preview);
         if (preview) made.push((next[f.name] = preview));

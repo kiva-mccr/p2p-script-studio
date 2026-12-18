@@ -3495,6 +3495,13 @@ mutation testing (Stryker: too slow for every pull request), ESLint for import r
   storyboard (whose "File and length" became File names and Length); the three-column sheet prints a video's first
   frame as it plays (cut, speed, crop), a TIFF's and a PDF's first page as pictures; a video's still carries a play mark
   and its length on both. A Word file prints nothing while names are off (its page as shown is EX-32).
+- [x] **EX-32** A Word file's pages as they look (Kiva, 2026-12-17: "render them as they would be shown"; mock-up
+  https://claude.ai/artifact/QZ3KswQZhj5sxaRXKDnTh6, Kiva's picks and Go 2026-12-18 15:34-15:40Z). A .docx shows its
+  page 1 as a picture with "Page 1 of N" in a row's Images & files, Review and History, prints it on the three-column
+  sheet, and shows it as a thumbnail in the Assets tab and Reuse a file (Kiva: yes). The big view shows page 1 at once
+  and draws each later page as it scrolls near (Kiva: page 1 instantly, then more as you scroll). docx-preview
+  (Apache-2.0) draws the file in the locked box (lib/wordpage.md), handed over as text; JSZip taken as MIT. A file it
+  can't draw (an old .doc, a damaged one) and the sealed app keep the first lines of text.
 - [x] **DR-1** A plugin for a free, open-source, HTML-based drawing tool (the user, 2026-12-16), e.g. to sketch
   storyboard panes; through the plugin system (PL-1). Done 2026-12-18: the user picked Excalidraw 0.18 (MIT) over
   Klecks and miniPaint (tldraw out: watermark licence) and asked for full screen and stylus support. "Sketch" is built
@@ -3598,6 +3605,11 @@ mutation testing (Stryker: too slow for every pull request), ESLint for import r
   away, so what was below moved up and the orange outline, placed from the page, sat about 160 px above the part.
   lib/feedbackshot.ts now copies what can't be seen as empty boxes of their own size and keeps each box's scroll
   (`restoreScrollPosition`), so the copy is laid out as the page is (`feedback.spec`).
+- [x] **KP-78, KP-79** Done 2026-12-18 (site crawl, Kiva's "Fix next", picks and Go). KP-78 (pick A, words): the top
+  bar's line reads "In review for 5 weeks · Saved · 0:23 of 0:28 recorded" ("0:28 read time" with no take; "Approved
+  3 days ago"), not "In review · 5 weeks · Saved · 0:23/0:28" (review, readtime, voice, editor specs). KP-79 (pick B):
+  Planning's list buttons are a toolbar strip joined to the box's top, with Lucide's list icons and ← → between them
+  (Bits UI's Toolbar; planning.spec).
 - [x] **KP-77** Done 2026-12-18 (site crawl, Kiva's "Fix next", pick A and Go; mock-up
   https://claude.ai/artifact/GZuVzymEDvwf4fxJrPrM6f). The first visit asked the same thing three times. Now the
   welcome shows on the folder page only: opening the example answers it, and the Write tour plays as before. The

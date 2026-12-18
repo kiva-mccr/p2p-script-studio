@@ -207,7 +207,7 @@
           <!-- Another branch is in review (HI-4d): this branch's own state comes first, and that one is a link after
                the length (#780, Kiva's pick A). -->
           {#if elsewhere && reviewed}<span class="state" title={stateAge?.title}><span class="dot" class:approved={reviewStatus === 'approved'} class:published={reviewStatus === 'published'}></span><span>{OWN[reviewStatus] ?? 'Draft'}</span></span>
-          {:else if reviewStatus === 'approved' || (reviewStatus === 'in review' && mode !== 'review')}<span class="state" title={stateAge?.title}><span class="dot" class:review={reviewStatus !== 'approved'} class:approved={reviewStatus === 'approved'}></span><span>{reviewStatus === 'approved' ? 'Approved' : 'In review'}</span>{#if stateAge}<span class="age">{stateAge.age}</span>{/if}</span>
+          {:else if reviewStatus === 'approved' || (reviewStatus === 'in review' && mode !== 'review')}<span class="state" title={stateAge?.title}><span class="dot" class:review={reviewStatus !== 'approved'} class:approved={reviewStatus === 'approved'}></span><span>{reviewStatus === 'approved' ? 'Approved' : 'In review'}</span>{#if stateAge && (reviewStatus === 'approved' || stateAge.age !== 'just now')}<span class="age words">{reviewStatus !== 'approved' ? `for ${stateAge.age}` : stateAge.age === 'just now' ? 'just now' : `${stateAge.age} ago`}</span>{/if}</span>
           {:else if reviewStatus === 'published'}<span class="state" title={stateAge?.title}><span class="dot published"></span><span>Published</span>{#if stateAge}<span class="age">{stateAge.age}</span>{/if}</span>
           {:else if reviewStatus === 'archived'}<span class="state" title={stateAge?.title}><span class="dot archived"></span><span>Archived</span>{#if stateAge}<span class="age">{stateAge.age}</span>{/if}</span>{/if}
           <!-- Right after this branch's state, so a narrow window clips the length first (fresh-eyes review). -->
@@ -217,7 +217,7 @@
           <!-- Saved, where Word and Google Docs put it (AP-16, the user's pick): it is about the script, not an action. -->
           <span class="status" class:bad role="status" data-tour="saved" title={status === 'failed' ? problem : undefined}>{shownStatus}</span>{#if status === 'failed'}<CopyDetails message={SAVE_FAILED} />{/if}
           <!-- The length follows Saved (mock-up 30, A), and steps aside for a red message. -->
-          {#if voiceText && !bad}<span class="voice" title={voiceText.includes('/') ? 'Voice-over recorded so far / the whole script (takes, plus read time for the rest)' : 'Read time of the whole script'}>{voiceText}</span>{/if}
+          {#if voiceText && !bad}<span class="voice" title={voiceText.includes('/') ? 'Voice-over recorded so far, of the whole script (takes, plus read time for the rest)' : 'Read time of the whole script'}>{voiceText.includes('/') ? `${voiceText.replace('/', ' of ')} recorded` : `${voiceText} read time`}</span>{/if}
           {#if !bad}<CopiesLine />{/if}
         </div>
       {/if}
@@ -421,7 +421,7 @@
   .sep { display: block; height: 1px; margin: 4px 0; background: var(--line); }
   /* How long (#230): "· 2 days", the "· " drawn here so the text is just the time. It goes first when the bar is narrow. */
   .age { font-weight: 400; }
-  .age::before { content: ' · '; white-space: pre; }
+  .age::before { content: ' · '; white-space: pre; } .age.words::before { content: ' '; } /* "In review for 5 weeks" (KP-78) */
   @media (max-width: 1180px) { .age { display: none; } }
   /* The speed's badge on Play (AU-15) takes about the age's room, so the age goes sooner while it shows. */
   .status, .voice { flex: none; white-space: nowrap; font-variant-numeric: tabular-nums; } /* the dot before each is drawn, so the text stays just the words */

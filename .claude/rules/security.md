@@ -17,7 +17,9 @@ look at the files can hold it (`tests/unit/rules.test.ts`).
 - The wiki's calculators run only in public/sandbox.html (AP-69, lib/sandbox.md), framed `sandbox="allow-scripts"`;
   its headers come from a second Cloudflare rule (`SANDBOX_HEADERS`). Never `allow-same-origin` on that frame.
   What the box hands back (a download, a picture, WK-1) becomes a file only through `madeFile` (lib/madefile.md) and
-  is only ever an offer: saved when a person presses a button, under a new name, never over a file.
+  is only ever an offer: saved when a person presses a button, under a new name, never over a file. A picture the
+  app asks the box to draw for it (a Word page, EX-32, lib/wordpage.md) is shown only once `createImageBitmap`
+  decodes it, and never saved.
 - Plugins (PL-1, lib/plugins.md) run in the same box, only at the fingerprint agreed to. plugin.json is untrusted text
   (`readManifest` checks every field; shown as text only). The box can't switch off WebRTC (lib/sandbox.md): the app
   never says a plugin "can't send anything out", and whatever hands a plugin data says so where the person agrees.
