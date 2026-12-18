@@ -3,7 +3,8 @@
 Stitches on the timeline (SW-1b, Kiva's go 2026-12-17 18:26Z, mock-up https://claude.ai/artifact/4XF5PS6JqYzjVucGLGH5ek):
 `spotsOf` lists what an end can hold on to besides another clip's end (each row's start, a row's end where no row
 starts, the words said in a row from its block's `said`); `roomy` keeps the words that have room at this zoom;
-`anchorText` says a stitch on screen; `stitchLine` and `fitsLine` write a clip's row line with an end stitched, let go,
+`anchorText` says a stitch on screen (its gap left to the panel); halfway through each row where nothing is said (SW-4,
+`kind: 'part'`); `stitchLine`, `fitsLine` and `gapLine` (SW-4) write a clip's row line with an end stitched, let go,
 or its fit switched.
 
 - **Used by:** `screens/TimelineTracks.svelte` (spots, writes), `screens/InsetStack.svelte` (`roomy`),

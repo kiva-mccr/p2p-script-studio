@@ -8,8 +8,9 @@
   // that starts picking a new one on the timeline, shared with the end handles through `picking`), Let go, keeping its
   // speed or fitting between them, and what is wrong: a stitch that lost what it held, a loop, an end before its
   // start, a pace far from its own, a clip carried past the script's end. See ClipStitches.md.
-  let { clip, numbers, picking = $bindable(null), onLetGo, onFits }: {
+  let { clip, numbers, picking = $bindable(null), onLetGo, onFits, onGap }: {
     clip: InsetClip; numbers: Map<string, number>; picking?: { key: string; side: Side } | null; onLetGo: (side: Side) => void; onFits: (fits: boolean) => void;
+    onGap: (side: Side, by: number) => void;
   } = $props();
 
   const key = $derived(`${clip.id}/${clip.n}`);
@@ -24,6 +25,18 @@
   const pace = $derived(h?.pace ?? 1);
   const fits = $derived(!!clip.stitch?.fits);
   const speed = $derived(`plays at ${pace.toFixed(2)}×${pace < 0.95 ? ', slower' : pace > 1.05 ? ', faster' : ''}`);
+  // A gap on a stitched end (SW-4): typed seconds, before or after what it holds on to (before until set otherwise).
+  let after = $state<Record<Side, boolean>>({ start: false, end: false });
+  const gapOf = (by?: number) => Math.abs(by ?? 0);
+  const isAfter = (side: Side, by?: number) => (by ? by > 0 : after[side]);
+  function typedGap(side: Side, e: Event, by?: number) {
+    const v = Math.max(0, Number((e.currentTarget as HTMLInputElement).value) || 0);
+    onGap(side, isAfter(side, by) ? v : -v);
+  }
+  function flip(side: Side, by?: number) {
+    after[side] = !isAfter(side, by);
+    if (by) onGap(side, -by);
+  }
   const toggle = (side: Side) => (picking = picking?.key === key && picking.side === side ? null : { key, side });
 </script>
 
@@ -35,7 +48,13 @@
       <span class="muted">{words}</span>
       <button class="pick" class:on={picking?.key === key && picking.side === side} class:sewn={!!a} aria-pressed={picking?.key === key && picking.side === side}
         title="Click, then click what it holds on to on the timeline" onclick={() => toggle(side)}><span data-hide>{a ? anchorText(a, numbers) : none}</span></button>
-      {#if a}<button class="link letgo" onclick={() => onLetGo(side)}>Let go</button>{/if}
+      {#if a}
+        <span class="gap" title="A gap between this end and what it holds on to">
+          <input type="number" min="0" step="0.1" value={gapOf(a.by)} aria-label="{words}: gap in seconds" onchange={(e) => typedGap(side, e, a.by)} />s
+          <button class="link" aria-label="{words}: gap {isAfter(side, a.by) ? 'after' : 'before'}, click to switch" onclick={() => flip(side, a.by)}>{isAfter(side, a.by) ? 'after' : 'before'}</button>
+        </span>
+        <button class="link letgo" onclick={() => onLetGo(side)}>Let go</button>
+      {/if}
       {#if trouble(side)}<span class="bad">{trouble(side)}</span>{/if}
     </span>
   {/each}
@@ -59,6 +78,9 @@
   .pick { flex: none; min-width: 120px; height: 28px; padding: 0 8px; border: 1px solid var(--stitch); border-radius: var(--radius-m); background: var(--white); color: var(--stitch-dark); font: inherit; text-align: left; }
   .pick.sewn { font-weight: 600; }
   .pick.on { background: var(--stitch); color: var(--on-dark); }
+  .gap { display: inline-flex; align-items: center; gap: 3px; color: var(--muted); }
+  .gap input { width: 48px; height: 24px; padding: 0 4px; border: 1px solid var(--line-strong); border-radius: var(--radius-m); font: inherit; }
+  .gap .link { min-height: 0; padding: 0; font-size: var(--text-s); }
   .letgo { flex: none; min-height: 0; padding: 0; font-size: var(--text-s); }
   .segs { display: inline-flex; overflow: hidden; border: 1px solid var(--line-strong); border-radius: var(--radius-m); background: var(--white); }
   .segs button { height: 26px; padding: 0 9px; border: 0; background: none; font-size: var(--text-s); font-weight: 500; }

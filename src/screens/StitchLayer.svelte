@@ -20,7 +20,7 @@
   // Where a stitch's thread ends: a word on the words' band, a row's edge on the tiles' top, a clip on its line.
   function yOf(c: InsetClip, a: Anchor): number {
     if (a.kind === 'word') return WORDS + 10;
-    if (a.kind === 'row') return 0;
+    if (a.kind !== 'clip') return 0;
     const o = insets.find((x) => x.path === a.path && x !== c);
     return o ? topOf(o) + MID : lane / 2;
   }
@@ -49,8 +49,8 @@
 {/each}
 {#if lit}
   {#each spots as s (s.id)}
-    {#if s.kind === 'row'}
-      <button class="spot edge" data-spot={s.id} style:left="{pct(s.t)}%" aria-label="Stitch to: {s.text}" title={s.text} onclick={() => onSpot(s)}></button>
+    {#if s.kind !== 'word'}
+      <button class="spot edge" class:half={s.kind === 'part'} data-spot={s.id} style:left="{pct(s.t)}%" aria-label="Stitch to: {s.text}" title={s.text} onclick={() => onSpot(s)}></button>
     {:else}
       <button class="spot word" data-spot={s.id} style:left="{pct(s.t)}%" style:top="{WORDS}px" aria-label="Stitch to the word {s.text}" onclick={() => onSpot(s)}><span data-hide>{s.text}</span></button>
     {/if}
@@ -73,6 +73,7 @@
   .beyond { position: absolute; padding: 0 4px; border-radius: var(--radius-s); background: var(--white); color: var(--danger); font-size: var(--text-xs); font-weight: 600; white-space: nowrap; pointer-events: none; z-index: 6; }
   .spot { position: absolute; padding: 0; cursor: pointer; z-index: 6; }
   .spot.edge { top: -6px; width: 11px; height: 11px; margin-left: -5px; box-sizing: border-box; border: 1.5px solid var(--stitch); border-radius: var(--radius-s); background: var(--stitch-tint); transform: rotate(45deg); }
+  .spot.edge.half { border-radius: var(--round); transform: none; }
   .spot.word { height: 20px; padding: 0 3px 0 2px; border: 0; border-left: 1.5px solid var(--stitch); border-radius: 0 var(--radius-s) var(--radius-s) 0; background: var(--stitch-tint); color: var(--stitch-dark); font-size: var(--text-xs); line-height: 20px; white-space: nowrap; }
   .spot:hover, .spot:focus-visible { background: var(--stitch); color: var(--on-dark); }
   .drawn { position: absolute; width: 0; margin-left: -1px; border-left: 2px dotted var(--stitch); pointer-events: none; z-index: 6; }

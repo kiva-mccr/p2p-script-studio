@@ -4,16 +4,16 @@
 // its `from` / `for` brought up to date so a stitch that later finds nothing leaves it where it plays now.
 import { changeInset } from './insetedit';
 import type { Row } from './script';
-import { wouldLoop, type Anchor, type Stitch, type Top } from './stitch';
+import { shareText, wouldLoop, type Anchor, type Stitch, type Top } from './stitch';
 import { waitFor, type Inset, type InsetClip, type TimeBlock } from './timeline';
 
 export type Side = 'start' | 'end';
 // A spot on the timeline: its time, what it is called, and the stitch it makes for a clip in row `own`.
-export type Spot = { id: string; t: number; kind: 'row' | 'word'; text: string; anchor: (own: string) => Anchor };
+export type Spot = { id: string; t: number; kind: 'row' | 'part' | 'word'; text: string; anchor: (own: string) => Anchor };
 
 const rowOf = (row: string, own: string) => (row === own ? {} : { row });
-// Each row's start (and its end where no row starts there: a hold or the script's end follows), and the words said in
-// each row, a repeated word by the time it is said (`"as" #2`).
+// Each row's start (and its end where no row starts there: a hold or the script's end follows), the words said in
+// each row, a repeated word by the time it is said (`"as" #2`), and halfway through a row where nothing is said (SW-4).
 export function spotsOf(blocks: TimeBlock[], numbers: Map<string, number>): Spot[] {
   const rowsIn = blocks.filter((b) => b.kind === 'row');
   const out: Spot[] = [];
@@ -21,6 +21,7 @@ export function spotsOf(blocks: TimeBlock[], numbers: Map<string, number>): Spot
     const n = numbers.get(b.id) ?? 0, end = b.start + b.seconds;
     out.push({ id: `${b.id} start`, t: b.start, kind: 'row', text: `Row ${n} starts`, anchor: (own) => ({ kind: 'row', edge: 'start', ...rowOf(b.id, own) }) });
     if (!rowsIn.some((x) => Math.abs(x.start - end) < 0.001)) out.push({ id: `${b.id} end`, t: end, kind: 'row', text: `Row ${n} ends`, anchor: (own) => ({ kind: 'row', edge: 'end', ...rowOf(b.id, own) }) });
+    if (!b.said?.length) out.push({ id: `${b.id} half`, t: b.start + b.seconds / 2, kind: 'part', text: `Halfway through row ${n}`, anchor: (own) => ({ kind: 'part', share: 0.5, ...rowOf(b.id, own) }) });
     const seen = new Map<string, number>();
     (b.said ?? []).forEach((w, i) => {
       const key = w.word.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '');
@@ -47,11 +48,13 @@ export function roomy(spots: Spot[], px: number): Spot[] {
 }
 
 const name = (path: string) => path.split('/').at(-1) ?? path;
-// A stitch as the screens say it: “rises”, “rain” (row 4), row 3’s start, sun.mp4’s end.
+// A stitch as the screens say it, its gap left to the panel: “rises”, “rain” (row 4), row 3’s start, halfway through
+// its row, sun.mp4’s end.
 export function anchorText(a: Anchor, numbers: Map<string, number>): string {
   const row = (id?: string) => (id ? ` (row ${numbers.get(id) ?? '?'})` : '');
   if (a.kind === 'word') return `“${a.word}”${a.nth && a.nth > 1 ? ` #${a.nth}` : ''}${row(a.row)}`;
   if (a.kind === 'row') return a.row ? `row ${numbers.get(a.row) ?? '?'}’s ${a.edge}` : `its row’s ${a.edge}`;
+  if (a.kind === 'part') return `${shareText(a.share)} through ${a.row ? `row ${numbers.get(a.row) ?? '?'}` : 'its row'}`;
   return `${name(a.path)}’s ${a.edge}`;
 }
 
@@ -92,3 +95,9 @@ export function stitchLine(row: Row, b: TimeBlock, insets: InsetClip[], c: Inset
   return changeInset(row, c.n, keep !== undefined ? { ...next, for: keep } : next);
 }
 export const fitsLine = (row: Row, c: InsetClip, fits: boolean): string => changeInset(row, c.n, fitted(c, fits));
+// The clip with a gap on one stitched end (SW-4): `by` seconds after what it holds on to, before it when below 0.
+export function gapLine(row: Row, c: InsetClip, side: Side, by: number): string {
+  const k = side === 'start' ? 'from' : 'to', a = c.stitch?.[k];
+  const gap = Math.round(by * 100) / 100;
+  return changeInset(row, c.n, { ...bare(c), ...(c.stitch ? { stitch: a ? { ...c.stitch, [k]: { ...a, by: gap || undefined } } : c.stitch } : {}) });
+}

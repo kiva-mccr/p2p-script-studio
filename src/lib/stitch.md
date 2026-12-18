@@ -31,4 +31,8 @@ made), `wordTime` and `strained`.
 - Paths with spaces: a quoted path at the start is never read; `readWith` drops a stitch whose leftover names no file;
   writers quote a path that would read as one (`looksStitched`). Still ambiguous: a hand-typed unquoted path like
   `walk to row end and back.mp4` (reads as a stitch); the app never writes one so.
+- SW-4: a gap (`by`, seconds, below 0 = before) can sit on any anchor and is written in front of it (`0.3 s before
+  "rises"`); a share of a row (`kind: 'part'`, `halfway through row a1`, `30% through its row`). A gap of 0 is never
+  written, so a stitch without one reads exactly as in SW-1. Its own row is written `through its row`, never a bare
+  `through row`: the next word of the line (`top`, `stops`) would read as a row id.
 - Not here yet: marked moments inside a clip (the app has no such marks today), beats, easing.

@@ -4,31 +4,45 @@
 
 type Edge = 'start' | 'end';
 // What an end holds on to: a spoken word (the `nth` time it is said in its row, the clip's own row unless `row`),
-// a row's start or end (its own row unless `row`), or another clip's start or end (by its file).
-export type Anchor =
+// a row's start or end (its own row unless `row`), a share of a row's span (SW-4, for rows with nothing said: 0.5 is
+// halfway), or another clip's start or end (by its file). `by` (SW-4): seconds after it (before it when below 0).
+export type Anchor = (
   | { kind: 'word'; word: string; nth?: number; row?: string }
   | { kind: 'row'; edge: Edge; row?: string }
-  | { kind: 'clip'; edge: Edge; path: string };
+  | { kind: 'part'; share: number; row?: string }
+  | { kind: 'clip'; edge: Edge; path: string }
+) & { by?: number };
 // `fits`: between its two stitches the clip speeds up or slows down to fill the time; without it it keeps its speed.
 export type Stitch = { from?: Anchor; to?: Anchor; fits?: boolean };
 
 const quoted = (s: string) => `"${s.replace(/"/g, '”')}"`;
 const path = (p: string) => (/[\s,":]/.test(p) ? quoted(p) : p);
-const ANCHOR = '(?:"([^"]+)"(?: #(\\d+))?(?: in row (\\S+))?|row (?:(?!start\\b|end\\b)(\\S+) )?(start|end)(?= |$)|(start|end) of (?:"([^"]+)"|(\\S+)))';
-const FROM = new RegExp(`(^| )from ${ANCHOR}`, 'i');
-const TO = new RegExp(`(^| )to ${ANCHOR}`, 'i');
+// `0.3 s before "rises"`, `halfway through row a1`, `30% through row` (SW-4) beside SW-1's words.
+const GAP = '(?:(\\d+(?:\\.\\d+)?) s (before|after) )?';
+// Its own row is `its row`: a bare `row` could take the next word of the line (`top`, `stops`) for a row's id.
+const PART = '(?:(halfway)|(\\d+(?:\\.\\d+)?)%) through (?:its row|row (\\S+))(?= |$)';
+const ANCHOR = `(?:"([^"]+)"(?: #(\\d+))?(?: in row (\\S+))?|row (?:(?!start\\b|end\\b)(\\S+) )?(start|end)(?= |$)|(start|end) of (?:"([^"]+)"|(\\S+))|${PART})`;
+const FROM = new RegExp(`(^| )from ${GAP}${ANCHOR}`, 'i');
+const TO = new RegExp(`(^| )to ${GAP}${ANCHOR}`, 'i');
 const FITS = /(^| )fits(?= |$)/i;
 
 function anchor(m: RegExpMatchArray): Anchor {
-  const [, , word, nth, wordRow, row, rowEdge, clipEdge, q, bare] = m;
-  if (word !== undefined) return { kind: 'word', word, ...(Number(nth) > 1 ? { nth: Number(nth) } : {}), ...(wordRow ? { row: wordRow } : {}) };
-  if (rowEdge) return { kind: 'row', edge: rowEdge.toLowerCase() as Edge, ...(row ? { row } : {}) };
-  return { kind: 'clip', edge: clipEdge.toLowerCase() as Edge, path: q ?? bare };
+  const [, , gap, dir, word, nth, wordRow, row, rowEdge, clipEdge, q, bare, half, pct, partRow] = m;
+  const by = gap && Number(gap) ? { by: dir.toLowerCase() === 'before' ? -Number(gap) : Number(gap) } : {};
+  if (word !== undefined) return { kind: 'word', word, ...(Number(nth) > 1 ? { nth: Number(nth) } : {}), ...(wordRow ? { row: wordRow } : {}), ...by };
+  if (rowEdge) return { kind: 'row', edge: rowEdge.toLowerCase() as Edge, ...(row ? { row } : {}), ...by };
+  if (half || pct) return { kind: 'part', share: half ? 0.5 : Math.min(1, Number(pct) / 100), ...(partRow ? { row: partRow } : {}), ...by };
+  return { kind: 'clip', edge: clipEdge.toLowerCase() as Edge, path: q ?? bare, ...by };
 }
+const num = (n: number) => String(Math.round(n * 100) / 100);
+// A share as written: `halfway`, else a whole percent.
+export const shareText = (share: number) => (Math.abs(share - 0.5) < 0.001 ? 'halfway' : `${num(share * 100)}%`);
 function writeAnchor(a: Anchor): string {
-  if (a.kind === 'word') return `${quoted(a.word)}${a.nth && a.nth > 1 ? ` #${a.nth}` : ''}${a.row ? ` in row ${a.row}` : ''}`;
-  if (a.kind === 'row') return `row ${a.row ? `${a.row} ` : ''}${a.edge}`;
-  return `${a.edge} of ${path(a.path)}`;
+  const gap = a.by ? `${num(Math.abs(a.by))} s ${a.by < 0 ? 'before' : 'after'} ` : '';
+  if (a.kind === 'word') return `${gap}${quoted(a.word)}${a.nth && a.nth > 1 ? ` #${a.nth}` : ''}${a.row ? ` in row ${a.row}` : ''}`;
+  if (a.kind === 'row') return `${gap}row ${a.row ? `${a.row} ` : ''}${a.edge}`;
+  if (a.kind === 'part') return `${gap}${shareText(a.share)} through ${a.row ? `row ${a.row}` : 'its row'}`;
+  return `${gap}${a.edge} of ${path(a.path)}`;
 }
 
 // A clip's words with the stitch taken out: `rest` is what today's readers already understand (`from 1.5 s for 6 s`
@@ -98,9 +112,17 @@ export function solve(tops: Top[], scene: Scene, runsOut: 'hold' | 'leave' = 'ho
   const busy = new Set<string>(), total = scene.total ?? Infinity;
   // The clip a stitch names: the first other clip on top with that file, in the line's order.
   const named = (p: string, self: Top) => tops.find((t) => t.path === p && t.key !== self.key);
+  // Where an anchor is, its gap (`by`) added, never before the video's start.
   const at = (a: Anchor, self: Top, flag: { loop: boolean }): number | undefined => {
+    const t = spot(a, self, flag);
+    return t === undefined ? t : Math.max(0, t + (a.by ?? 0));
+  };
+  const spot = (a: Anchor, self: Top, flag: { loop: boolean }): number | undefined => {
     if (a.kind === 'word') return wordTime(scene, a, self.row);
-    if (a.kind === 'row') { const r = scene.rows.find((x) => x.id === (a.row ?? self.row)); return r && (a.edge === 'start' ? r.start : r.start + r.seconds); }
+    if (a.kind !== 'clip') {
+      const r = scene.rows.find((x) => x.id === (a.row ?? self.row));
+      return r && (a.kind === 'part' ? r.start + r.seconds * a.share : a.edge === 'start' ? r.start : r.start + r.seconds);
+    }
     const other = named(a.path, self);
     if (other) {
       // An end waits on its own start too, so a start being worked out blocks both.

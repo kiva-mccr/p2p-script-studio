@@ -770,8 +770,11 @@ re-times itself when the script changes. Mock-up of step 1: https://claude.ai/ar
     go; double-click unstitches; Ctrl+Z), the threads, and the panel's stitch list with lost and strained flags.
 - [ ] **SW-2** The panel's menus and the old switches (Run on, Waits, Fit its turn) as ready-made stitches.
 - [ ] **SW-3** Beats: a moment inside a clip stitched to a word (marked moments in a clip).
-- [ ] **SW-4** A small gap on a stitch ("0.3 s before the word"), the user's side idea 2026-12-17; and "a share of the
-  row" as a stitch spot for silent rows (offered, not answered).
+- [x] **SW-4** A small gap on a stitch ("0.3 s before the word"), the user's side idea 2026-12-17; and "a share of the
+  row" as a stitch spot for silent rows (the user's go "build both" 2026-12-18 14:46Z). Built: any stitched end takes
+  a typed gap in the panel's stitch list (seconds, before or after: `from 0.3 s before "rises"`); a row with nothing
+  said offers "Halfway through row N" as a spot while an end is picked or dragged (`from halfway through row a1`; the
+  file also reads `30% through row`). Stitches without a gap read and write as before.
 
 ## Last (the user's order: these wait until everything above is done)
 

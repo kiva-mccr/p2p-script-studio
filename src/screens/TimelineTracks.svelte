@@ -31,7 +31,7 @@
   import NowBadge from './NowBadge.svelte';
   import { showingAt, type Outline } from '../lib/insetstack';
   import InsetPanel from './InsetPanel.svelte';
-  import { fitsLine, spotsOf, stitchLine, type Side } from '../lib/stitchspots';
+  import { fitsLine, gapLine, spotsOf, stitchLine, type Side } from '../lib/stitchspots';
   import type { Anchor } from '../lib/stitch';
   import type { Swapping, SwapTo, Way } from '../lib/swap';
   import { spotOnTop } from '../lib/addas';
@@ -391,7 +391,8 @@
           onFree={() => setInset(pickedInset, { for: null })} onEdit={() => editInset(pickedInset)}
           onDelay={(from) => setInset(pickedInset, { from })} onOver={(over) => setInset(pickedInset, { over })} onStops={(stops) => setInset(pickedInset, { stops })} onShow={() => onShow?.(pickedInset.id)} onDrop={() => dropIt(pickedInset)}
           ways={swapsFor(pickedInset.id, { top: pickedInset.n })} onSwap={(to) => onSwap(pickedInset.id, { top: pickedInset.n }, to)}
-          {numbers} bind:picking={stitchPick} onLetGo={(side) => stitchInset(pickedInset, side, null)} onFits={(fits) => insetRow(pickedInset) && onTimeline(pickedInset.id, fitsLine(insetRow(pickedInset)!, pickedInset, fits))} /></div>
+          {numbers} bind:picking={stitchPick} onLetGo={(side) => stitchInset(pickedInset, side, null)} onFits={(fits) => insetRow(pickedInset) && onTimeline(pickedInset.id, fitsLine(insetRow(pickedInset)!, pickedInset, fits))}
+          onGap={(side, by) => insetRow(pickedInset) && onTimeline(pickedInset.id, gapLine(insetRow(pickedInset)!, pickedInset, side, by))} /></div>
       {:else if !block}
         <!-- The panel's place stays (Kiva's pick "Steady drawer", 2026-12-16): nothing moves when a row or a clip is picked. -->
         <p class="hint">Click a row or a clip on top to change it here.</p>
