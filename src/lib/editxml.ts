@@ -3,6 +3,8 @@
 // (`toSrt`). Only reads the script and the timeline's layout; the media files themselves are made by lib/editmedia.ts.
 
 import { editOf, shown } from './shown';
+
+import { isVideo } from './filekinds';
 import { numberedById } from './exported';
 import type { Row, Script } from './script';
 import { corners, editedLength, inSlot, speedOf, type ClipEdit } from './clipedit';
@@ -129,9 +131,9 @@ export function plan(script: Script, laid: { blocks: TimeBlock[]; lanes: Lane[];
     !isVideo && edit && (edit.turn || edit.crop) ? file(base(path).replace(/(\.[^.]+)?$/, '-edited.png'), { kind: 'png', path, edit })
       : SVG.test(path) ? file(base(path).replace(SVG, '.png'), { kind: 'png', path }) : file(base(path), { kind: 'copy', path, video: isVideo });
   // A video's edit, fitted to its turn (AS-20) as the timeline's preview has it (lib/onscreen.ts `editsOf`).
-  const clipEdit = (row: Row, b: TimeBlock, path: string) => (/\.(mp4|webm|mov|m4v)$/i.test(path) ? inSlot(editOf(row, path), turnOf(b, path)) : null);
+  const clipEdit = (row: Row, b: TimeBlock, path: string) => (isVideo(path) ? inSlot(editOf(row, path), turnOf(b, path)) : null);
   // A picture's own turn and crop (AS-6); a video's edit is the clip's (`item.edit`).
-  const pictureEdit = (row: Row, path: string) => (/\.(mp4|webm|mov|m4v)$/i.test(path) ? null : editOf(row, path));
+  const pictureEdit = (row: Row, path: string) => (isVideo(path) ? null : editOf(row, path));
   const cardOf = (text: string, row: Row | undefined): Source => {
     const find = row && toFind ? toFind(row) : [];
     return find.length ? { kind: 'card', text, find } : { kind: 'card', text };
@@ -146,7 +148,6 @@ export function plan(script: Script, laid: { blocks: TimeBlock[]; lanes: Lane[];
   for (const b of laid.blocks) {
     if (b.kind === 'row') {
       const { row, n } = byId.get(b.id)!;
-      const isVideo = (path: string) => /\.(mp4|webm|mov|m4v)$/i.test(path);
       // SB-20: an earlier row's video running on covers the start of this one; its pictures start after it.
       const from = b.covered?.seconds ?? 0;
       const start = b.start + from, seconds = b.seconds - from;

@@ -3381,6 +3381,12 @@ mutation testing (Stryker: too slow for every pull request), ESLint for import r
   Files (choose, drop, paste), the timeline's Add pictures, a wiki page's files, a comment's files (when the comment
   is saved), a source's picture and your own picture. Left alone: files already in the folder, copies between
   scripts (Reuse a file, Use in script), videos and sound.
+- [x] **FT-1** (the user asked how file types are handled, 2026-12-13; Kiva's Go 2026-12-18 02:52Z, ranking round):
+  one list of file kinds, lib/filekinds.ts, in place of the seven (lib/preview.ts `KINDS`, Attached, Print, timeline,
+  video, editxml, editmedia) and the pasted picture's types. A `.jfif` is a JPEG by name; a file whose name says
+  nothing the list knows (no extension, or `.dat`) is looked at inside with file-type, so a JPEG called `photo` gets
+  its picture. Nothing else looks different. `filekinds.test.ts` fails on a new extension list anywhere else.
+
 ### Licences and credits (asked by the user, 2026-12-13: "what does LGPL do to the project… Do we include credit where needed?")
 
 - [x] **LI-1** A licences list (Kiva's Go on the card, 2026-12-13): the site and the sealed file had no licence

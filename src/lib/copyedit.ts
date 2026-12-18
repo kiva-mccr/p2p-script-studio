@@ -4,7 +4,7 @@
 import { getContext, setContext } from 'svelte';
 import { badges, readEdit, roundSpeed, timeText, type ClipEdit } from './clipedit';
 import { readFileRef } from './script';
-import { isVideo } from './timeline';
+import { isVideo } from './filekinds';
 
 export type Source = { path: string; row: number; edit: ClipEdit };
 export type Part = 'turn' | 'crop' | 'speed' | 'sound' | 'direction' | 'cut';

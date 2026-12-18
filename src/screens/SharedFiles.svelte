@@ -8,13 +8,13 @@
   // script's own files first, then the files and links of every other script, newest edited first; kind chips and Find
   // (AS-16a: typos forgiven, the rows' words too) narrow it; one or more are ticked (numbered in the order picked) and added to the row in that order.
   // Without onAdd it only browses (the script list's Files, AS-1b): every script, a file opens, a script's name opens it.
-  import { IMAGE } from './Attached.svelte';
+  import { fileKind, isPicture, kindName } from '../lib/filekinds';
   import { assetFile } from '../lib/folder';
   import { openFile } from '../lib/openfile';
   import { routeHash } from '../lib/route';
   import { copyShared, scriptFiles, sharedFiles, wikiGroup, type SharedFile, type SharedScript } from '../lib/shared';
   import { addWikiFile } from '../lib/wiki';
-  import { makePreview, previewKind } from '../lib/preview';
+  import { makePreview } from '../lib/preview';
   import { nearest, skimOf, type Skim } from '../lib/skims';
   import { clock } from '../lib/time';
   import { thumbKey } from '../lib/thumbs';
@@ -31,7 +31,6 @@
   import { factsOf, type Facts } from '../lib/fileinfo';
   import { eachAtOnce } from '../lib/atonce';
   import { acts } from '../lib/acts';
-  import { kindName } from '../lib/preview';
   import { CHIPS, findIn, fits, type Chip, type Kinded } from '../lib/browse';
   import { helpers } from '../lib/helpers.svelte';
   import Window from './Window.svelte';
@@ -190,7 +189,7 @@
   const asked = new Set<string>();
   function seen(g: SharedScript, f: SharedFile) {
     return (tile: HTMLElement) => {
-      if (f.kind !== 'path' || !(IMAGE.test(f.name) || previewKind(f.name) === 'video')) return;
+      if (f.kind !== 'path' || !(isPicture(f.name) || fileKind(f.name) === 'video')) return;
       const key = `${g.folder}/${f.target}`;
       const watch = new IntersectionObserver(([entry]) => {
         if (!entry.isIntersecting || asked.has(key)) return;
@@ -392,7 +391,7 @@
               {@const src = thumb(g, f)}
               {@const key = `${g.folder}/${f.target}`}
               {@const seconds = lengths[key]}
-              {@const sound = f.kind === 'path' && previewKind(f.name) === 'audio'}
+              {@const sound = f.kind === 'path' && fileKind(f.name) === 'audio'}
               {@const place = onAdd ? placeOf(g, f) : -1}
               <div class="cell" {@attach acts(fileActs({ group: g, file: f }))}>
               <button {@attach seen(g, f)} class="tile" class:on={place >= 0} aria-pressed={onAdd ? place >= 0 : undefined}

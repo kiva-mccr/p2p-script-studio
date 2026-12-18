@@ -19,7 +19,8 @@
   import Finders from './Finders.svelte';
   import Prune from './Prune.svelte';
   import type { Offer } from '../lib/undo.svelte';
-  import { makePreview, previewKind, revokePreview, type Preview } from '../lib/preview';
+  import { makePreview, revokePreview, type Preview } from '../lib/preview';
+  import { fileKind } from '../lib/filekinds';
   import { thumbKey } from '../lib/thumbs';
   import { onDestroy, untrack } from 'svelte';
   import { choices } from '../lib/choices.svelte';
@@ -97,7 +98,7 @@
   const tried = new Set<string>(); // looked at once: one with no preview isn't read again while it stays in the list
   let filling = false;
   $effect(() => {
-    wanted = here.filter((a) => a.kind === 'path' && THUMBS.includes(previewKind(a.target) ?? '')).map((a) => a.target);
+    wanted = here.filter((a) => a.kind === 'path' && THUMBS.includes(fileKind(a.target) ?? '')).map((a) => a.target);
     const keepOn = new Set(wanted);
     let dropped = false;
     for (const [path, preview] of made) if (!keepOn.has(path)) (revokePreview(preview), made.delete(path), (dropped = true));

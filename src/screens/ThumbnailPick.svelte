@@ -2,7 +2,7 @@
   // Choose the published video's thumbnail (YT-1) from the pictures in the script's own files.
   import { assetList } from '../lib/assets';
   import { opens } from '../lib/opening.svelte';
-  import { previewKind } from '../lib/preview';
+  import { fileKind } from '../lib/filekinds';
   import type { Script } from '../lib/script';
   import Thumbnail from './Thumbnail.svelte';
   import Window from './Window.svelte';
@@ -11,7 +11,7 @@
     script: Script; dir: FileSystemDirectoryHandle; chosen: string; onPick: (path: string) => void; onClose: () => void;
   } = $props();
   opens('window: Choose the thumbnail');
-  const pictures = $derived(assetList(script).filter((a) => a.kind === 'path' && previewKind(a.target) === 'image'));
+  const pictures = $derived(assetList(script).filter((a) => a.kind === 'path' && fileKind(a.target) === 'image'));
   const fileName = (path: string) => path.split('/').pop() ?? path;
 </script>
 

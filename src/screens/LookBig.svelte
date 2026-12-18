@@ -9,7 +9,8 @@
   import X from '@lucide/svelte/icons/x';
   import { keys } from '../lib/keys';
   import { toBody } from '../lib/tobody';
-  import { kindName, makePreview, revokePreview, type Preview } from '../lib/preview';
+  import { makePreview, revokePreview, type Preview } from '../lib/preview';
+  import { kindName } from '../lib/filekinds';
   import IconButton from './IconButton.svelte';
   import MediaPlayer from './MediaPlayer.svelte';
 

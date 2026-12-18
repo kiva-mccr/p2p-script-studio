@@ -1,7 +1,3 @@
-<script lang="ts" module>
-  export const IMAGE = /\.(png|jpe?g|gif|webp|svg|avif|bmp)$/i;
-</script>
-
 <script lang="ts">
   import Icon from './Icon.svelte';
   import IcCheck from '@lucide/svelte/icons/check';

@@ -1,6 +1,7 @@
 // No duplicate files (AS-4, the user, 2026-12-04: "if two files are the EXACT same aside from maybe meta data they
 // shouldn't be added at all"): the file already in a folder that is the same as one being added. Same bytes, or for
 // JPEG and PNG the same picture with only its metadata different (EXIF, XMP, comments, text chunks, the time).
+import { typeOf } from './filekinds';
 import { fileOf, listing } from './read';
 
 const PIECE = 4 * 1024 * 1024;
@@ -9,8 +10,8 @@ const NEAR = 1024 * 1024; // metadata can differ by this much (EXIF thumbnails, 
 type Picture = 'jpeg' | 'png';
 const ext = (name: string) => name.slice(name.lastIndexOf('.') + 1).toLowerCase();
 function picture(name: string): Picture | null {
-  const e = ext(name);
-  return e === 'jpg' || e === 'jpeg' ? 'jpeg' : e === 'png' ? 'png' : null;
+  const type = typeOf(name);
+  return type === 'image/jpeg' ? 'jpeg' : type === 'image/png' ? 'png' : null;
 }
 
 // A JPEG without its APP1 to APP15 and COM segments (EXIF, XMP, ICC, comments); everything from the scan on is kept.

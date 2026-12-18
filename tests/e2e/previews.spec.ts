@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { expect, test, type Page } from './base';
 import { bmp, noWebCodecs, setUp, webm, writeFile } from './folder';
 import { docx } from '../zip';
@@ -226,6 +227,23 @@ test('a big picture is previewed from a small copy', async ({ page }) => {
   // A picture small already is shown as itself.
   const small = page.getByRole('button', { name: 'Open small.bmp' }).locator('img');
   await expect.poll(() => small.evaluate((img: HTMLImageElement) => [img.naturalWidth, img.naturalHeight])).toEqual([40, 30]);
+});
+
+// FT-1: a JPEG saved as .jfif, or with no extension at all, is told from inside it and gets its picture; a name that
+// says nothing and holds nothing known stays a chip.
+test('a .jfif photo and a photo with no extension get their picture', async ({ page }) => {
+  const jpeg = b64(readFileSync('docs/example/Episode 03 - How Photosynthesis Works/assets/leaf-closeup.jpg'));
+  await setUp(page, '#/Kinds', {
+    'Kinds/script.md': `---\ntitle: Kinds\n---\n\n# Files\n\n${row(1, ['cat.jfif', 'photo', 'notes.dat'])}`,
+    'Kinds/assets/cat.jfif': jpeg,
+    'Kinds/assets/photo': jpeg,
+    'Kinds/assets/notes.dat': 'only words',
+  });
+  for (const name of ['cat.jfif', 'photo']) {
+    const img = page.getByRole('button', { name: `Open ${name}` }).locator('img');
+    await expect.poll(() => img.evaluate((i: HTMLImageElement) => i.naturalWidth), { message: name }).toBeGreaterThan(0);
+  }
+  await expect(page.getByRole('button', { name: 'notes.dat · DAT, 1 KB' })).toBeVisible();
 });
 
 test('previews wait for their row to come near, with a grey stand-in until then', async ({ page }) => {

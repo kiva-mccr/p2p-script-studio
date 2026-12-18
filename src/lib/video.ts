@@ -4,6 +4,8 @@
 // with the same code as the file.
 
 import { readFile } from './read';
+
+import { isVideo } from './filekinds';
 import type { Fps, Plan, Source, Item } from './editxml';
 import { OWN, frameRate, readFps, readSide, type Own } from './framing';
 import { assetFile } from './folder';
@@ -56,7 +58,6 @@ export function videoBits(how: VideoHow, frame: { width: number; height: number 
 }
 export const megabytes = (seconds: number, bits: number) => Math.max(1, Math.round((seconds * (bits + AUDIO_BITS)) / 8 / 1e6));
 
-const isVideo = (path: string) => /\.(mp4|webm|mov|m4v)$/i.test(path);
 
 // The clip on the picture track at `t`, or -1 (before the first, after the last, or a gap).
 export function itemAt(items: Item[], t: number): number {

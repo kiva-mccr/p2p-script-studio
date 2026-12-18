@@ -32,6 +32,8 @@ look at the files can hold it (`tests/unit/rules.test.ts`).
 - Only the preview may be made smaller (PB-23; Kiva, 2026-12-10: "We need the system willing to take its time to do
   it right in the render"): lib/shotstage.ts hands a video to the graphics card at the size shown, and the video
   export never takes a picture from it, keeping the real size and every frame (`rules.test.ts` holds it).
+- What kind a file is (picture, video, sound, opens in a tab, a clip) comes from lib/filekinds.ts (FT-1), never a
+  regex of extensions of its own; a new extension is one line there (`filekinds.test.ts` holds it).
 
 ## Docs to read first (for Claude)
 - PixiJS (the app is on 8.23.0): https://pixijs.com/llms.txt, and the `pixijs-skills` plugin.

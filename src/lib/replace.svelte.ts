@@ -2,6 +2,7 @@
 // Replace in a picture's Edit window swaps the file on its row and keeps its place, timing, credit, turn and crop.
 // Other rows that use the old file keep it until "Replace it there too" (Kiva: "give me a choice").
 import { getContext, setContext } from 'svelte';
+import { turns } from './filekinds';
 import { renameInRow } from './naming';
 import { readFileRef, type Row } from './script';
 import { withEdit, type ClipEdit } from './clipedit';
@@ -48,8 +49,6 @@ export function replacedText(from: string, to: string, kept: string[]): string {
   return `Replaced ${base(from)} with ${base(to)}.${said}`;
 }
 
-// Pictures a picture's Edit window can turn and crop (a GIF moves; a TIFF, a PDF or a video has no such window).
-const PICTURE = /\.(jpe?g|png|webp|bmp|avif)$/i;
 
 type Done = { i: number; from: string; to: string; text: string; others: { id: string; n: number }[]; also: string[] | null };
 
@@ -71,7 +70,7 @@ export class Replacer {
     this.#waiting = null;
   }
   #picture(name: string): boolean {
-    if (PICTURE.test(name)) return true;
+    if (turns(name)) return true; // a GIF moves; a TIFF, a PDF or a video has no such window
     this.cell.onNotice(`Replace takes a picture (JPEG, PNG, WebP, BMP or AVIF): ${name.split('/').at(-1)} isn't one.`);
     return false;
   }

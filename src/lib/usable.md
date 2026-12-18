@@ -16,7 +16,7 @@ words for the page when it converted, or couldn't.
 
 - The original is never changed when the browser can show it: no shrinking, no re-saving, no metadata taken out.
   Only HEIC and HEIF are converted, to JPEG at 0.92. Asked twice, a file is converted once (a JPEG is itself).
-- What a file is comes from its first bytes (file-type 22, MIT), not its name or the type the browser reports: a
+- What a file is comes from its first bytes (file-type 22, MIT, through `inside` in lib/filekinds.ts), not its name or the type the browser reports: a
   HEIC named `.jpg` is converted, a JPEG named `.heic` is left alone.
 - heic-to 1.6 (LGPL-3.0, its `/csp` build, used as published and unchanged; the user: "lgpl is fine but gpl isn't")
   is 3 MB and `import()`ed only when a HEIC arrives; file-type (72 KB) with the first file added. Neither is in the
