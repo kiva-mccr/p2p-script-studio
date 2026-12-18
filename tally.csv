@@ -225,3 +225,4 @@ date,commit,pr,files,lines,functions,tokens_k,sensors,title
 2026-12-18,8de9d8c,914,506,46033,8485,1094,104,"The big example's History looks like real work (BX-15b)"
 2026-12-18,b89a9e2,913,507,46283,8535,1100,104,"AS-21: Find a loop in a video, and Repeat to fill its row"
 2026-12-18,3d974a2,915,507,46359,8557,1102,104,"GS-4: turn a splat over a quarter at a time about any axis"
+2026-12-18,bfa9ee2,916,507,46359,8557,1102,104,"Windows opened far down a script open on screen: test and notes (AP-36)"

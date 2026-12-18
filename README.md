@@ -1,6 +1,6 @@
 # Script Studio: steps, what shipped, and the numbers
 
-Written on every merge to main (newest: PR 915, 2026-12-18). The numbers are in [tally.csv](tally.csv) (the app's size) and [index.csv](index.csv) (the speed session).
+Written on every merge to main (newest: PR 916, 2026-12-18). The numbers are in [tally.csv](tally.csv) (the app's size) and [index.csv](index.csv) (the speed session).
 
 ## Steps
 
@@ -23,6 +23,7 @@ A step drops off once a merged PR names its ID.
 
 ## Merged
 
+- 2026-12-18 · [PR 916](https://github.com/kiva-mccr/p2p-script-studio/pull/916): Windows opened far down a script open on screen: test and notes (AP-36)
 - 2026-12-18 · [PR 915](https://github.com/kiva-mccr/p2p-script-studio/pull/915): GS-4: turn a splat over a quarter at a time about any axis
 - 2026-12-18 · [PR 913](https://github.com/kiva-mccr/p2p-script-studio/pull/913): AS-21: Find a loop in a video, and Repeat to fill its row
 - 2026-12-18 · [PR 914](https://github.com/kiva-mccr/p2p-script-studio/pull/914): The big example's History looks like real work (BX-15b)
@@ -62,7 +63,6 @@ A step drops off once a merged PR names its ID.
 - 2026-12-17 · [PR 871](https://github.com/kiva-mccr/p2p-script-studio/pull/871): History: drag the ring to go to a save (HI-12)
 - 2026-12-17 · [PR 870](https://github.com/kiva-mccr/p2p-script-studio/pull/870): Stitches step 1b: stitch a clip's ends on the timeline and in its panel (SW-1b)
 - 2026-12-17 · [PR 869](https://github.com/kiva-mccr/p2p-script-studio/pull/869): Stitches step 1a: clips on top timed by their stitches (SW-1a)
-- 2026-12-17 · [PR 867](https://github.com/kiva-mccr/p2p-script-studio/pull/867): Dependency updates: Svelte 5.61, Vite 8.4, Vitest 5.1.2, setup-node 7.2 (Dependabot 659, 485)
 
 ## The app's size
 
