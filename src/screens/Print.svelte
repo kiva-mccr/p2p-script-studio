@@ -64,34 +64,42 @@
   const walked = $derived(walk(script));
 
   onMount(() => {
+    let gone = false; // closed while the pictures were still being made (KP-69)
     const made: string[] = [];
+    const keep = (url: string) => (gone ? (URL.revokeObjectURL(url), false) : (made.push(url), true));
     (async () => {
       const paths = walked.flatMap((w) => ('row' in w ? shown(w.row).files : []))
         .map((f) => f.ref).filter((r) => r.kind === 'path' && IMAGE.test(r.target)).map((r) => r.target);
       const next: Record<string, string> = {};
       for (const path of new Set(paths)) {
         const file = await assetFile(dir, path);
-        if (file) made.push((next[path] = URL.createObjectURL(file)));
+        if (file) keep((next[path] = URL.createObjectURL(file)));
       }
+      if (gone) return;
       previews = next;
       // One after another, as the storyboard does: a long script would otherwise decode dozens of videos at once.
       const files = walked.flatMap((w) => ('row' in w ? shown(w.row).files : [])).filter((f) => f.ref.kind === 'path' && STILL.test(f.ref.target));
       const got: typeof stills = {};
       for (const f of files) {
+        if (gone) return;
         if (f.line in got) continue;
         let seconds: number | undefined;
         const url = await storyStill(dir, { path: f.ref.target, video: VIDEO.test(f.ref.target), at: 0, edit: f.edit }, (s) => (seconds = s)).catch(() => null);
-        if (url) made.push((got[f.line] = { url, seconds }).url);
+        if (url && !keep((got[f.line] = { url, seconds }).url)) return;
       }
       stills = got;
       await Promise.resolve(); // let the images be drawn into the page
       await renderMath(page).catch(() => {});
       // A missing or broken image is hidden, not waited for.
       await Promise.all([...page.querySelectorAll('img')].map((img) => img.decode().catch(() => (img.hidden = true))));
+      if (gone) return;
       drawn = true;
       onReady();
     })();
-    return () => made.forEach((url) => URL.revokeObjectURL(url));
+    return () => {
+      gone = true;
+      made.forEach((url) => URL.revokeObjectURL(url));
+    };
   });
 
   // The page's size and footer, as a stylesheet made in code: the Content Security Policy (SE-1) refuses <style> tags.

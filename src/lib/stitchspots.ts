@@ -55,9 +55,15 @@ export function anchorText(a: Anchor, numbers: Map<string, number>): string {
   return `${name(a.path)}’s ${a.edge}`;
 }
 
-// The clips as the sum sees them, to refuse a loop before it is made.
+// The clips as the sum sees them, to refuse a loop before it is made: in line order (the rows' order, then each row's
+// own), as insetsOf hands them to the sum, so a file used twice names the same use here as there (KP-70). `insets`
+// come sorted by start; `order` is the rows' ids as laid out.
+const inLine = (insets: InsetClip[], order: string[]) => {
+  const at = new Map(order.map((id, i) => [id, i]));
+  return [...insets].sort((x, y) => (at.get(x.id) ?? 0) - (at.get(y.id) ?? 0) || x.n - y.n);
+};
 const topsOf = (insets: InsetClip[]): Top[] => insets.map((c) => ({ key: `${c.id}/${c.n}`, path: c.path, row: c.id, start: c.start, natural: c.seconds, video: c.video, stitch: c.stitch ?? null }));
-const loops = (insets: InsetClip[], c: InsetClip, side: Side, a: Anchor): boolean => wouldLoop(topsOf(insets), `${c.id}/${c.n}`, a, side);
+const loops = (insets: InsetClip[], order: string[], c: InsetClip, side: Side, a: Anchor): boolean => wouldLoop(topsOf(inLine(insets, order)), `${c.id}/${c.n}`, a, side);
 
 // Seconds after its row starts, as `from` is written (its row's run-on wait taken off).
 const fromOf = (c: InsetClip, rowStart: number, wait: number) => Math.max(0, Math.round((c.start - rowStart - wait) * 10) / 10);
@@ -80,8 +86,8 @@ function bare(c: InsetClip): Inset {
 
 // Row `row`'s line with clip `c`'s `side` stitched to `a` (null: let go; `keep`: an end let go by a drag keeps that
 // length), one Undo step; null when the stitch would tie the clip to itself (the screens say so, nothing changes).
-export function stitchLine(row: Row, b: TimeBlock, insets: InsetClip[], c: InsetClip, side: Side, a: Anchor | null, keep?: number): string | null {
-  if (a && loops(insets, c, side, a)) return null;
+export function stitchLine(row: Row, b: TimeBlock, insets: InsetClip[], c: InsetClip, side: Side, a: Anchor | null, keep?: number, order: string[] = []): string | null {
+  if (a && loops(insets, order, c, side, a)) return null;
   const next = stitched(c, side, a, b.start, waitFor(b, c), keep !== undefined);
   return changeInset(row, c.n, keep !== undefined ? { ...next, for: keep } : next);
 }

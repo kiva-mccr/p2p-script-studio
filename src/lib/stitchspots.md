@@ -20,3 +20,6 @@ or its fit switched.
 - A loop is refused before it is written (`stitchLine` returns null); the screens say so and nothing changes.
 - Let go from the panel (or a double-click on the end): a start stays where it is; an end plays its own length. A
   dragged end keeps the length it was dragged to (`keep`).
+- The loop check builds the clips in line order (rows as laid out, then each row's own), as insetsOf hands them to
+  the sum: `insets` come sorted by start, and a file used twice would otherwise name a different use (KP-70). Pass
+  `order` (the blocks' ids) to `stitchLine`.

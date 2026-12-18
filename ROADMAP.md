@@ -322,6 +322,8 @@ the team writes leaves their computers.
   cuts timed from the take and the example's voices checked with the real models, and the pins (SE-5) redone if the
   model files change. Dependabot skips its major versions until then.
   Risk: a major upgrade checked only with stand-in models; new model files mean new pins and a files-site publish (KP-8).
+  A draft (PR 618, closed 2026-12-18 on Kiva's pick) found Whisper's word times one word late in 4.3.2 (upstream), the
+  files site read as transformers.js's `remoteHost`, and ORT's wasm renamed `asyncify`; start fresh from main.
 
 ### Core rebuild (asked by the user, 2026-12-08: "the system is getting bogged down and slow with larger files, and with each new addition I get the impression we are building up tech debt")
 
@@ -619,10 +621,10 @@ fixed in the audit's PR):
 Found by a code audit (2026-12-17 evening, PRs 861 to 878 read against their notes; nothing here was run in a browser.
 KP-68's four slips were fixed in the audit's PR):
 
-- [ ] **KP-69** (low) Closing Export › Print while its video, TIFF or PDF stills are still being made (EX-31, one at a
+- [x] **KP-69** (low) Closing Export › Print while its video, TIFF or PDF stills are still being made (EX-31, one at a
   time, Print.svelte ~66-93) keeps the stills made after closing in memory and still calls onReady. Same as KP-65.
   Fix: a `gone` flag set by the cleanup, checked after each wait.
-- [ ] **KP-70** (low, edge case) With one file used twice as a clip on top, the stitch loop check (lib/stitchspots.ts
+- [x] **KP-70** (low, edge case) With one file used twice as a clip on top, the stitch loop check (lib/stitchspots.ts
   ~58, `topsOf`) can look at a different use of the file than the timing does (it gets the clips sorted by start, the
   timing takes them in line order), so a looping stitch may be written or a good one refused. Fix: build `topsOf` in
   line order, as `insetsOf` does.

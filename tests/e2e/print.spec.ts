@@ -240,3 +240,31 @@ test('a video and a TIFF print a picture; file names only when ticked', async ({
   await openPrint(page);
   await expect(page.getByLabel('File names')).toBeChecked();
 });
+
+test('Print closed while its pictures are still being made keeps none of them (KP-69)', async ({ page }) => {
+  const assets = 'docs/example/Episode 03 - How Photosynthesis Works/assets/';
+  const bytes = (name: string) => 'base64:' + readFileSync(assets + name).toString('base64');
+  // Every blob URL made and freed from here on.
+  await page.addInitScript(() => {
+    const w = window as unknown as { made: string[]; freed: string[]; watching: boolean };
+    [w.made, w.freed, w.watching] = [[], [], false];
+    const [make, free] = [URL.createObjectURL.bind(URL), URL.revokeObjectURL.bind(URL)];
+    URL.createObjectURL = (o: Blob | MediaSource) => { const u = make(o); if (w.watching) w.made.push(u); return u; };
+    URL.revokeObjectURL = (u: string) => { w.freed.push(u); free(u); };
+  });
+  await setUp(page, '#/Episode%2003', { 'Episode 03/script.md': example, 'Episode 03/assets/icons-ingredients.svg': SVG,
+    'Episode 03/assets/leaf-push-in.mp4': bytes('leaf-push-in.mp4'), 'Episode 03/assets/cell-micrograph.tif': bytes('cell-micrograph.tif') });
+  await expect(page.getByLabel('Dialogue, row 1')).toBeVisible();
+  await page.waitForTimeout(1000); // Write's own pictures made first
+  await page.evaluate(() => void ((window as unknown as { watching: boolean }).watching = true));
+  await page.getByRole('button', { name: 'Export' }).click();
+  await page.getByRole('button', { name: 'Print…' }).click();
+  await page.getByRole('button', { name: 'Back to the script' }).click();
+  await page.evaluate(() => void ((window as unknown as { watching: boolean }).watching = false));
+  await page.waitForTimeout(4000); // the closed screen's loop would have made every picture by now; none may stay
+  const kept = await page.evaluate(() => {
+    const w = window as unknown as { made: string[]; freed: string[] };
+    return w.made.filter((u) => !w.freed.includes(u)).length;
+  });
+  expect(kept).toBe(0);
+});

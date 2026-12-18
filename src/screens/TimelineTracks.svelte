@@ -139,7 +139,7 @@
   let stitchPick = $state<{ key: string; side: Side } | null>(null);
   const spots = $derived(spotsOf(laid.blocks, numbers));
   function stitchInset(c: InsetClip, side: Side, a: Anchor | null, keep?: number) {
-    const row = insetRow(c), b = laid.blocks.find((x) => x.kind === 'row' && x.id === c.id), line = row && b && stitchLine(row, b, insets, c, side, a, keep);
+    const row = insetRow(c), b = laid.blocks.find((x) => x.kind === 'row' && x.id === c.id), line = row && b && stitchLine(row, b, insets, c, side, a, keep, laid.blocks.map((x) => x.id));
     if (row && b) line ? onTimeline(c.id, line) : onNotice('That would tie the clip to itself: the clip it would hold on to already follows it.');
   }
   function dropIt(c: InsetClip) {
