@@ -16,6 +16,7 @@
   import { storyStill } from '../lib/storystills';
   import IcPlay from '@lucide/svelte/icons/play';
   import Icon from './Icon.svelte';
+  import { pageSheet } from '../lib/pagesheet';
 
   // The print version (EX-1, mock-up 9): only shown when printing. `version` is "r3", or "" for a draft.
   // For notes during production (asked by the user): column, a blank Notes column on each row; lines, how many
@@ -48,8 +49,6 @@
 
   const stand = $derived(standOf(script.front, version));
   const authors = $derived(frontList(script.front, 'authors').join(', '));
-  // The footer is drawn by the browser on every page (@page margin boxes), so it is a CSS string.
-  const footer = $derived(`${title} · ${version || 'Draft'}`.replace(/[\\"]/g, '\\$&').replace(/</g, '\\3C '));
 
   let page: HTMLElement;
   let previews = $state<Record<string, string>>({}); // image files in the script's folder, as blob URLs
@@ -101,16 +100,8 @@
     };
   });
 
-  // The page's size and footer, as a stylesheet made in code: the Content Security Policy (SE-1) refuses <style> tags.
-  $effect(() => {
-    if (onScreen) return;
-    const sheet = new CSSStyleSheet();
-    sheet.replaceSync(`@page { size: ${landscape ? 'landscape' : 'portrait'}; margin: 14mm 12mm 16mm;
-      @bottom-left { content: "${footer}"; font: 8pt 'Inter Variable', Inter, system-ui, sans-serif; color: var(--faint); }
-      @bottom-right { content: "Page " counter(page) " of " counter(pages); font: 8pt 'Inter Variable', Inter, system-ui, sans-serif; color: var(--faint); } }`);
-    document.adoptedStyleSheets = [...document.adoptedStyleSheets, sheet];
-    return () => (document.adoptedStyleSheets = document.adoptedStyleSheets.filter((s) => s !== sheet));
-  });
+  // The page's size and footer, drawn by the browser on every page (lib/pagesheet.ts).
+  $effect(() => (onScreen ? undefined : pageSheet(landscape ? 'landscape' : 'portrait', '14mm 12mm 16mm', `${title} · ${version || 'Draft'}`)));
 
   function preview({ ref }: ShownFile): string {
     if (!isPicture(ref.target)) return '';

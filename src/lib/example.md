@@ -27,6 +27,7 @@ Start over and its Undo, and whether the offer on the first-time screen is folde
   then, seen as a flaky test under load). A file added while it is being removed throws InvalidModificationError,
   retried too (seen once the example had more files, AP-47).
 - The App closes the open script and waits for its last saves before calling `startOver` or `undo` (`lib/leaving.md`).
+- `startOverIn` is the start over for both examples (the big one's `startOverBig` too): copy kept, made again, Undo.
 - Many tests list the example's files (review.spec.ts reads its `assets/` folder): adding a file to a row means
   updating the tests that expect that row's Files lines.
 - The takes are a made-up voice (see the last rule); each JSON's `text` is the

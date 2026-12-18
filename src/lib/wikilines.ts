@@ -6,7 +6,7 @@ const EMBED = /^!\[\[([^\]\n/\\]+)\]\]$/; // a file name only, never a path
 const PICTURE = /^!\[([^\]\n]*)\]\((?:assets\/)?([^)\s/\\]+)\)$/; // ![words](assets/name.png): the usual Markdown way
 
 /** The file a line shows on its own (`![[name]]` or `![words](assets/name)`), else null. */
-function fileOf(line: string): { file: string; alt: string } | null {
+export function fileOf(line: string): { file: string; alt: string } | null {
   const t = line.trim();
   const embed = EMBED.exec(t);
   if (embed) return { file: embed[1].trim(), alt: '' };
