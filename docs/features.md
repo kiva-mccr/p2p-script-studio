@@ -510,6 +510,9 @@ Status: a first working version. What it does today:
   while it plays; Whole frame or Result picks what you see. Copy from another video takes the crop, speed, sound,
   direction or cut (tick which) from another edited video in the script. A slowed video in the exported file mixes its neighbouring frames, so it moves smoothly rather than in steps. Space plays, ← → step a frame, I and O set the cut. The video file is never changed; the edit is saved on its line in the
   script, and the tile, the timeline and the exports follow it. Reset brings back the whole video.
+  Find a loop marks the video's best loops in green under the filmstrip (where the picture comes back to where it
+  was), best on top; click one to cut there. With Repeat ("When the row is longer", or the "ends early" box on the
+  timeline) a cut shorter than its row plays round and round until the row ends, instead of holding its last frame.
 - **3D captures (Gaussian splats):** put a .spz, .sog, .ply, .splat or .ksplat file in a row like a picture. Its tile
   shows it from the front with a 3D tag; click it (or ✎ Edit) to look around (drag, the arrow keys, − / + or the
   wheel) and press Start: use this view: the tile, the timeline, the preview and the exports then show the row from

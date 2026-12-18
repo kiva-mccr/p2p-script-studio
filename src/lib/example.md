@@ -72,3 +72,10 @@ Start over and its Undo, and whether the offer on the first-time screen is folde
   rows unchanged and compares). Row 3 now has "+3 for the timeline". Sam also saves the resolved zoom comment as a
   lesson (`saveLesson`, loaded only when the example is made, to keep it out of the start download), so the wiki
   has 4 pages. The big example gets all of this too through `fillScripts`.
+- Since BX-15a (2026-12-18), the History is a real week of work: `kivasSaves` takes the text as sent apart save by
+  save (KIVAS, newest first: `undo` edits or a `cut` from a heading on), `samsSaves` makes Sam's saves (SAMS) in order,
+  and both sends are official (r1, r2), as Send for review makes them. Every save changes rows; Sam's last only changes
+  how the video looks, so it is a tick. `tests/unit/example.test.ts` checks which rows each save changes: a new save
+  on the same rows as the one before folds into its dot. The saves between r1 and r2 (Ana's send back with Leo's note)
+  are folded in the Versions list under "N changes since r1". `savesBefore` and `edited` also make the big
+  example's History (BX-15b, scripts/bigexample/build.test.ts): keep them free of anything only a browser has.

@@ -25,6 +25,11 @@ the edit so far to the row (`onReplace`), which swaps the file and opens the win
   stage and seeks it to where the clock is, one seek at a time, round the cut, a seek only once the frame moves on; `playbackRate` would throw or clamp. Its own pause comes as
   an event after `back` is reset, so `paused` ignores it while stepped (it stopped Play, fresh-eyes review).
 
+- Find a loop (AS-21, Kiva's picks 2026-12-18, mock-up https://claude.ai/artifact/P8vgf3eKoiop4ciR5rKFrz): the
+  button beside the cut's times loads lib/findloop.ts and reads the file small; its best three loops are green marks
+  under the strip (best on top, the one in use ringed), and a click on one sets the cut. It never changes the cut by
+  itself, nor turns Repeat on: "When the row is longer" (Hold the last frame / Repeat, `repeats`) is its own switch,
+  hidden under Fit the row (which clears it). A new file in the window (Replace) drops the marks.
 - Drawn by `Window` (CR-8, screens/Window.md): the backdrop, title bar, × and closing are there.
 - Done, ×, Esc or a click outside all hand the edit back (no Cancel, as in the mock-up); the row writes it on the
   file's line once, so one Ctrl+Z takes it back. Esc in the speed box only leaves the box.

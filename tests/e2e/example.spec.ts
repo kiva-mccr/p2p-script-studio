@@ -196,7 +196,9 @@ test('several people show wherever several can be: notes for the writer, a missi
   await expect(back.getByRole('note', { name: "Ana's note" })).toContainText('Happy with the science.');
   await page.keyboard.press('Escape');
   // The first send back carried Ana's message and Leo's note.
+  // It is among the saves between the two sends, folded under r2 (BX-15a).
   await page.getByRole('button', { name: 'History', exact: true }).click();
+  await page.getByRole('button', { name: /changes since r1/ }).click();
   await expect(page.getByText('Leo: My class tried it')).toBeVisible();
   // Two people on the park shot, one on the real leaf.
   await page.getByRole('button', { name: /^Assets/ }).click();

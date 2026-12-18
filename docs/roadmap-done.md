@@ -1860,6 +1860,14 @@ stay in ROADMAP.md; a step ticked there later moves here in the same way.
   Mock-up https://claude.ai/artifact/5rG8fCFePFDyyfmAPPJmAK, Kiva picked A: a round gear beside ? on the list's bar opens
   the same Settings window, every section included (Citations too: the list knows the team's folder). Only "Use N"
   under Read time needs an open script's takes, so it doesn't show there. ? and the gear share `.round` (app.css).
+  - [x] **AS-21** Find a loop, and Repeat (Kiva, 2026-12-14: "add a find a loop feature"; picks and Go 2026-12-18,
+    mock-up https://claude.ai/artifact/P8vgf3eKoiop4ciR5rKFrz): Find a loop in a video's Edit window reads the file
+    small and marks its three best loops in green under the filmstrip (best on top); a click sets the cut there.
+    Repeat (`repeats` in the edit) plays a short cut round and round till its row ends, in place of holding the last
+    frame: switched in the Edit window ("When the row is longer") or the timeline's "ends early" box. Plain cuts at
+    each join (no blend). Play, the MP4 (picture and sound) and the Resolve / Premiere export (the clip placed again
+    per round) all repeat it. Library: pixelmatch (ISC) counts the pixels that differ (lib/findloop.md).
+
 ### Security (asked by the user, 2026-11-18, issue #267)
 
 - [x] **SE-1** A Content Security Policy (no mock-up: nothing visible). Done 2026-11-18: a `<meta>` policy in the
@@ -3694,6 +3702,19 @@ mutation testing (Stryker: too slow for every pull request), ESLint for import r
   corner and a clip in the other. New NASA footage: the opening globe of "A Week in the Life of Rain", the forest
   from the OLYMPEX hill, and the Mississippi from the space station. The cards are drawn by `made.py` (Pillow).
   `build.test.ts` checks the three speakers and the two clips on top stay. No app change. Opus.
+- [x] **BX-15a** The small example's History looks like real work (Kiva 2026-12-18 15:29Z: "make an example timelines
+  actually look how they would during a real script building process. Like a lot of these dots don't actually
+  differ"; picks and go 15:47Z on mock-up https://claude.ai/artifact/BjF73VGeTA3bFLaHKzUpsa: sends as pills, "a real
+  week"): Kiva writes it over ten saves on three days (rows 1 and 2, row 3 in two saves, row 4 in three, row 5, a word
+  in row 2, the pictures for rows 1 and 3, row 5's source), sends it as r1, Ana sends it back, Sam answers in four
+  saves (row 3, row 4, row 1, then the timeline's lines as a tick) and sends r2. No save repeats the one before.
+  Opus.
+- [x] **BX-15b** The big example's History looks like real work too (same picks and go): Kiva writes rows 1 to 14 over
+  two days and Sam the rest (whole sections a save, some rows over two saves, row 1 reworded), a tick for row 9's
+  storm sped to 2×, row 5's figure, then r1; Ana sends it back; Maya's Kids' version saves row 4, then rows 2 and 6;
+  Sam's Shorter cut takes out row 13, then row 21; the working line slows row 9 (a tick), fixes row 12, joins only
+  Maya's row 4 and closes her branch, rewords row 23 and sends r2. `build.test.ts` fails if any save repeats the one
+  before; the saves are made by `savesBefore` (lib/example.ts), shared with the small example. Opus.
 - [x] **HI-12** The History ring is you (Kiva's ask and picks 2026-12-17 18:49Z, mock-up
   https://claude.ai/artifact/2bg557ydwQABomdJaFmQLA): the yellow ring dragged onto an open line's newest save takes you
   into that line (on History; typing saved first), so Write, Review and Assets show it; onto an older save, they show

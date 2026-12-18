@@ -9,7 +9,7 @@ import { addNote, listNotes, threads } from './comments';
 import { parseVersion, type Row } from './script';
 import { newId, writeBackNote } from './backnotes';
 import { writeEditing } from './editing';
-import { addVersion } from './history';
+import { addVersion, type Version } from './history';
 import { creditData, savePerson, type Credit } from './people';
 import { writePlan } from './planning';
 import { memFolder } from './memfolder';
@@ -92,30 +92,95 @@ export async function startOverIn(root: FileSystemDirectoryHandle, name: string,
   };
 }
 
-// Sam's changes after Ana sent the script back (AP-47): a slower zoom in row 3, the photosynthesis equation in row 4,
-// a second speaker on row 4 (#221), the real leaf Ana asked for, to film by Jordan alone (#213), and the storyboard timeline's lines (a cut on a word, a hold, a picture only for the timeline, a placeholder), a
-// picture credited to a source (row 3) and a wiki page cited (row 4, AP-8). docs/example keeps the text as first
-// sent for review, which many tests read; the example opens on this one. Dialogue is unchanged, so no take is Outdated.
-export function samsVersion(text: string): string {
-  const edits: [string, string][] = [
-    ['- assets/leaf-push-in.mp4\n\nTimeline: clip runs\n', '- assets/leaf-push-in.mp4\n- A real leaf in sunlight (to film: Jordan)\n\nTimeline: cuts at "running", clip runs\n'],
-    ['- assets/music-bed.mp3\n', '- assets/music-bed.mp3\n\nTimeline: then hold 2 s\n'],
+// Sam's changes after Ana sent the script back (AP-47), in the order Sam saved them (one History entry each, BX-15a):
+// a slower zoom in row 3 with its picture credited to a source (AP-8), the photosynthesis equation and a second speaker
+// in row 4 (#221) with its picture cropped, the real leaf Ana asked for in row 1, to film by Jordan alone (#213), then
+// the next morning the storyboard timeline's lines (a cut on a word, a hold, a collage, clips on top, a placeholder),
+// which change only how the video looks. docs/example keeps the text as first sent for review, which many tests read;
+// the example opens on this one. Dialogue is unchanged, so no take is Outdated.
+const SAMS: { when: string; edits: [string, string][] }[] = [
+  { when: '2026-11-10T15:12:00Z', edits: [
     ['Animated zoom: leaf to cell to chloroplast.', 'Slow animated zoom: leaf to cell to chloroplast, a few seconds on *each*.'],
-    ['- assets/cell-micrograph.tif\n', '- assets/cell-micrograph.tif [@plant-cell-atlas]\n- assets/zoom-sketch.svg (timeline)\n- assets/leaf-closeup.jpg (timeline)\n- assets/chloroplast.svg (timeline)\n\n'
-      + 'Timeline: layout big and small, place shares: assets/zoom-sketch.svg, place shares: assets/leaf-closeup.jpg then assets/chloroplast.svg at "chlorophyll"\n'],
+    ['- assets/cell-micrograph.tif\n', '- assets/cell-micrograph.tif [@plant-cell-atlas]\n'],
+  ] },
+  { when: '2026-11-10T15:31:00Z', edits: [
     ['labelled **C₆H₁₂O₆**.', 'labelled **C₆H₁₂O₆**, then the whole recipe: $6\\,\\mathrm{CO_2} + 6\\,\\mathrm{H_2O} \\rightarrow \\mathrm{C_6H_{12}O_6} + 6\\,\\mathrm{O_2}$ [@wiki/Style guide#Chemical formulas]'],
     ['## 4 <!-- id: b6n0w -->\nDialogue:', '## 4 <!-- id: b6n0w -->\nSpeaker: Ana\n\nDialogue:'],
     ['- assets/glucose-model.png\n', '- assets/glucose-model.png (edit: crop 10% 8% 80% 84%)\n'],
+  ] },
+  { when: '2026-11-10T15:47:00Z', edits: [
+    ['- assets/leaf-push-in.mp4\n\nTimeline: clip runs\n', '- assets/leaf-push-in.mp4\n- A real leaf in sunlight (to film: Jordan)\n\nTimeline: cuts at "running", clip runs\n'],
+  ] },
+  { when: '2026-11-11T08:52:00Z', edits: [
+    ['- assets/music-bed.mp3\n', '- assets/music-bed.mp3\n\nTimeline: then hold 2 s\n'],
+    ['- assets/cell-micrograph.tif [@plant-cell-atlas]\n', '- assets/cell-micrograph.tif [@plant-cell-atlas]\n- assets/zoom-sketch.svg (timeline)\n- assets/leaf-closeup.jpg (timeline)\n- assets/chloroplast.svg (timeline)\n\n'
+      + 'Timeline: layout big and small, place shares: assets/zoom-sketch.svg, place shares: assets/leaf-closeup.jpg then assets/chloroplast.svg at "chlorophyll"\n'],
     ['- assets/glucose-notes.docx\n', '- assets/glucose-notes.docx\n- assets/leaf-push-in.mp4 (edit: from 0:01, muted) (timeline)\n- assets/icons-ingredients.svg (timeline)\n\n'
       + 'Timeline: place on top right small: assets/leaf-push-in.mp4 from 0.5 s for 3 s stops, place on top at 50% 8% size 40%: assets/icons-ingredients.svg from 0.9 s for 2 s from "sugar" to "grow", then placeholder 3 s "Time-lapse of a seedling growing"\n'],
     // The clips on top as layers, front first (AS-29b): the leaf clip in front of the icons it overlaps.
     ['\n---\n\n# Intro', '\nlayers: [top right small, at 50% 8% size 40%]\n---\n\n# Intro'],
-  ];
+  ] },
+];
+
+// Edits `text` by each [from, to]; throws when one no longer finds its text.
+export function edited(text: string, edits: [string, string][], what = 'script'): string {
   for (const [from, to] of edits) {
-    if (!text.includes(from)) throw new Error(`The example's script no longer has "${from.trim()}"`);
+    if (!text.includes(from)) throw new Error(`The example's ${what} no longer has "${from.trim()}"`);
     text = text.replace(from, to);
   }
   return text;
+}
+
+// Sam's version: every one of Sam's saves made, in order.
+export function samsVersion(text: string): string {
+  return SAMS.reduce((t, s) => edited(t, s.edits), text);
+}
+
+// Sam's saves, oldest first: when each was made and its text, from `text`, the script as sent back.
+export function samsSaves(text: string): { when: string; text: string }[] {
+  return SAMS.map((s) => ({ when: s.when, text: (text = edited(text, s.edits)) }));
+}
+
+// How Kiva wrote the script before sending it (BX-15a, the user's ask 2026-12-18: "how they would during a real script
+// building process"), newest save first: each takes out what that save put in (`undo`, or `cut` all from a heading on),
+// so every save before is the text as sent less what wasn't written yet. Each dot in History changes rows of its own;
+// a save on the rows the dot before changed folds into it ("2 saves"), as real ones do.
+const KIVAS: Save[] = [
+  // The Monday after: the park shot to film and row 5's source, then the send.
+  { when: '2026-11-09T14:20:00Z', undo: [['- Park b-roll of a deep breath (to film: Jordan, Leo)\n', ''], [' [@how-leaves-make-food]', '']] },
+  // Saturday: the clip for row 1 and the micrograph for row 3, after a better word in row 2.
+  { when: '2026-11-07T09:58:00Z', undo: [['- assets/leaf-push-in.mp4\n\nTimeline: clip runs\n', ''], ['- assets/cell-micrograph.tif\n', '']] },
+  { when: '2026-11-07T09:40:00Z', undo: [['three simple ingredients', 'three ingredients']] },
+  // Friday morning: rows 1 and 2, row 3 over two saves, row 4 over three, then row 5.
+  { when: '2026-11-06T10:48:00Z', cut: '# Wrap-up' },
+  { when: '2026-11-06T10:36:00Z', undo: [['- assets/glucose-model.png\n- assets/glucose-notes.docx\n', '- Sugar molecule picture (to find)\n']] },
+  { when: '2026-11-06T10:29:00Z', undo: [['A glucose molecule builds on screen, labelled **C₆H₁₂O₆**.', 'A sugar molecule builds on screen.']] },
+  { when: '2026-11-06T10:22:00Z', cut: '## 4 <!-- id: b6n0w -->' },
+  { when: '2026-11-06T10:15:00Z', undo: [['\n\nThey are packed with chlorophyll, the green that makes leaves look green.', '']] },
+  { when: '2026-11-06T10:09:00Z', cut: '# Inside the leaf' },
+  { when: '2026-11-06T10:02:00Z' },
+];
+
+// Kiva's saves, oldest first: when each was made and its text, from `last`, the text of the newest.
+export const kivasSaves = (last: string) => savesBefore(last, KIVAS, 'first draft');
+
+// A save that put something in (BX-15): `undo` takes it out again, or `cut` takes out everything from a heading on.
+export type Save = { when: string; undo?: [string, string][]; cut?: string };
+
+// The saves that led to `last`, oldest first, from `saves`, newest first: each one's text is the one after it with
+// what that one put in taken out. Also used by the big example's History (scripts/bigexample/build.test.ts).
+export function savesBefore(last: string, saves: Save[], what = 'script'): { when: string; text: string }[] {
+  const out: { when: string; text: string }[] = [];
+  let text = last;
+  for (const save of saves) {
+    out.unshift({ when: save.when, text });
+    if (save.undo) text = edited(text, save.undo, what);
+    if (save.cut) {
+      if (!text.includes(save.cut)) throw new Error(`The example's ${what} no longer has "${save.cut}"`);
+      text = text.slice(0, text.indexOf(save.cut)).trimEnd() + '\n';
+    }
+  }
+  return out;
 }
 
 // The script, its files, takes and plan, the folder's people with their contacts and the script's credits, a History
@@ -161,9 +226,13 @@ export async function fillScripts(folder: FileSystemDirectoryHandle, people: Cre
   const draft = (text: string) => text.replace('status: in review', 'status: draft');
   const text = samsVersion(sent);
   const at = (when: string) => new Date(when);
-  const first = await addVersion(dir, { parents: [], who: 'Kiva', kind: 'edit', text: draft(sent) }, at('2026-11-09T14:20:00Z'));
-  const send = await addVersion(dir, { parents: [first.id], who: 'Kiva', kind: 'review', text: sent, note: 'Sent for review',
-    message: 'Is the zoom in row 3 too fast?' }, at('2026-11-09T14:41:00Z'));
+  let last: Version | null = null;
+  for (const save of kivasSaves(draft(sent))) {
+    last = await addVersion(dir, { parents: last ? [last.id] : [], who: 'Kiva', kind: 'edit', text: save.text }, at(save.when));
+  }
+  // A send for review is also the next official version, r1 (RV-9), as the app makes it.
+  const send = await addVersion(dir, { parents: [last!.id], who: 'Kiva', kind: 'review', text: sent, note: 'Sent for review',
+    message: 'Is the zoom in row 3 too fast?', official: true, series: 'r' }, at('2026-11-09T14:41:00Z'));
   const leaf = new File([leafPhoto], 'leaf-from-my-garden.jpg', { type: 'image/jpeg' });
   await addNote(dir, { kind: 'comment', who: 'Ana', row: 'k3f9a', field: 'on_screen', quote: 'Slow push-in on a sunlit leaf.',
     text: 'Could we shoot a real leaf for this instead of stock footage?' }, at('2026-11-09T15:02:00Z'), [leaf]);
@@ -179,7 +248,9 @@ export async function fillScripts(folder: FileSystemDirectoryHandle, people: Cre
   const back = await addVersion(dir, { parents: [send.id], who: 'Ana', kind: 'review', text: draft(sent), note: 'Sent back to writer',
     message: 'Yes, the zoom is too fast. The filmmakers also asked for a rough storyboard.',
     notes: [{ id: leos.id, by: leos.by, made: leos.made, text: leos.text }] }, at('2026-11-10T09:30:00Z'));
-  const edit = await addVersion(dir, { parents: [back.id], who: 'Sam', kind: 'edit', text: draft(text) }, at('2026-11-10T15:12:00Z'));
+  // Sam's saves (SAMS): the zoom, row 4, the real leaf, then the next morning the timeline's lines.
+  let edit = back;
+  for (const save of samsSaves(draft(sent))) edit = await addVersion(dir, { parents: [edit.id], who: 'Sam', kind: 'edit', text: save.text }, at(save.when));
   await addNote(dir, { kind: 'reply', who: 'Sam', about: zoom.id, text: 'Slowed down, a few seconds on each step.' }, at('2026-11-10T15:13:00Z'));
   await addNote(dir, { kind: 'resolve', who: 'Sam', about: zoom.id }, at('2026-11-10T15:13:30Z'));
   // Sam keeps what the zoom taught as a lesson (WL-1): a page in the wiki's Lessons folder, and a + on the bookmark.
@@ -194,7 +265,7 @@ export async function fillScripts(folder: FileSystemDirectoryHandle, people: Cre
   // row short enough to leave room for its card in a 720 px window, and a flag makes a row taller.
   await addNote(dir, { kind: 'flag', who: 'Sam', row: 'k3f9a', text: 'Needs a source' }, at('2026-11-10T15:21:00Z'));
   await addVersion(dir, { parents: [edit.id], who: 'Sam', kind: 'review', text, note: 'Sent for review',
-    message: 'Zoom slowed down, and there\'s a timeline under the script for the filmmakers.' }, at('2026-11-11T09:10:00Z'));
+    message: 'Zoom slowed down, and there\'s a timeline under the script for the filmmakers.', official: true, series: 'r' }, at('2026-11-11T09:10:00Z'));
   const quiz = await addNote(dir, { kind: 'comment', who: 'Leo', row: 'z4r5e', field: 'dialogue', quote: '',
     text: 'Could we end on a quiz question?' }, at('2026-11-11T10:02:00Z'));
   await addNote(dir, { kind: 'reply', who: 'Sam', about: quiz.id, text: 'Good idea. Saving it for episode 4.' }, at('2026-11-11T10:15:00Z'));

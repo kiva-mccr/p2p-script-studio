@@ -469,11 +469,11 @@ Files:
     const ends = (script: ReturnType<typeof parseScript>, length: (path: string) => number | undefined) =>
       clipEnds(layout(script, len, length).blocks, length);
     const short = (lengths: Record<string, number>) => (p: string) => lengths[p];
-    expect(ends(parseScript(three), short({ 'assets/drone.mp4': 2.5 }))).toEqual([{ id: 'aaaaa', path: 'assets/drone.mp4', from: 0, at: 2.5, end: 4, early: 1.5 }]);
+    expect(ends(parseScript(three), short({ 'assets/drone.mp4': 2.5 }))).toEqual([{ id: 'aaaaa', path: 'assets/drone.mp4', from: 0, at: 2.5, end: 4, early: 1.5, repeats: false, once: 2.5 }]);
     expect(ends(parseScript(three), short({ 'assets/drone.mp4': 4.02 }))).toEqual([]); // a hair short: nothing to show
     expect(ends(parseScript(three), () => undefined)).toEqual([]); // length not known
     const seq = parseScript(three.replace('- assets/leaf.jpg', '- assets/leaf.mp4'));
-    expect(ends(seq, short({ 'assets/drone.mp4': 4, 'assets/leaf.mp4': 1 }))).toEqual([{ id: 'bbbbb', path: 'assets/leaf.mp4', from: 4, at: 5, end: 6.5, early: 1.5 }]);
+    expect(ends(seq, short({ 'assets/drone.mp4': 4, 'assets/leaf.mp4': 1 }))).toEqual([{ id: 'bbbbb', path: 'assets/leaf.mp4', from: 4, at: 5, end: 6.5, early: 1.5, repeats: false, once: 1 }]);
     const under = parseScript(three.replace('- assets/leaf.jpg', '- assets/leaf.mp4').replace('- assets/drone.mp4\n', '- assets/drone.mp4\n\nTimeline: clip runs\n'));
     expect(ends(under, short({ 'assets/drone.mp4': 9, 'assets/leaf.mp4': 1 }))).toEqual([]); // row 2 is under row 1’s clip
     const collage = parseScript(three.replace('- assets/chart.png\n', '- assets/chart.png\n\nTimeline: collage\n').replace('- assets/leaf.jpg', '- assets/leaf.mp4'));

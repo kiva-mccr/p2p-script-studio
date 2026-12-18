@@ -175,10 +175,6 @@ Fixes with no new look (UX-3, 5, 6, 8, 9) need no board.
     (their box takes up to 100000%). The script's playback speed stays 0.25× to 4×. No library: guards and a branch.
   Ideas left out (unranked): tags / bins / favourites / a Recent group; dragging a tile straight onto a row (the window
   covers the page); dropping files into the browser without a row; a "same file in 3 scripts" badge.
-  - [ ] **AS-21** (idea, unranked; Kiva, 2026-12-14: "add a find a loop feature"): in a video's Edit window, find
-    the in and out points where the clip loops without a visible jump (the last frame matches the first), so a short
-    clip can repeat smoothly to fill its row. Our reading of the ask, to confirm with Kiva before any mock-up.
-    Not built.
   - [x] **AS-22** An inset track of clips (Kiva, 2026-12-14: "I need a feature to inset essentially another timeline
     worth of clips"; mock-up https://claude.ai/artifact/3HsmZJ5VJM88NjRZhgXMPT). Kiva's picks: A, its own track (not B,
     an inset per row, nor C, another script as the inset); four corners and S / M / L now, free drag later; sound off.

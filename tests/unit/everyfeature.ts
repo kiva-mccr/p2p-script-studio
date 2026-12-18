@@ -26,7 +26,7 @@ const mine = (text: string) => text
 const theirs = (text: string) => text
   .replace('Slow push-in on a sunlit leaf', 'A slow push-in on a leaf in the sun')
   .replace('Every leaf is running', 'Every single leaf is running')
-  .replace('(edit: to 0:08)', '(edit: to 0:09, muted)')
+  .replace('(edit: to 0:08, repeats)', '(edit: to 0:09, muted)')
   .replace(/## 5 <!-- id: aa005 -->[^]*?(?=# Wrap-up)/, '') // row 5 deleted
   .replace('# Wrap-up', '# The end')
   .replace('title: Every Feature at Once', 'title: Every Feature, Twice')
