@@ -603,9 +603,6 @@ Found by a site crawl (2026-12-18: every button on Write, Review, History and As
 (docs/roadmap-done.md). Screenshots: the project files' site-crawl-1218/. Kiva ranked them 2026-12-18: KP-77 to KP-83 "Fix next" (picks and
 mock-ups in the project files' intuition-gaps-1218/), KP-84 dropped:
 
-- [ ] **KP-77** (intuition) The first visit asks the same thing three times: the welcome card (Take the tour, Meet
-  the helpers, Turn helpers off) on the folder page, again on the example's list, and the same three links in the
-  example's bar; opening the example then starts the Write tour whatever the card was left at. One ask, once.
 - [ ] **KP-78** (intuition) The top bar's line under the title, "In review · 5 weeks · Saved · 0:23/0:28", says how
   long it has been in review and how much is recorded only on hover; on Review the "In review" part goes. Words like
   "in review 5 weeks" and "0:23 of 0:28 recorded", or fewer parts.

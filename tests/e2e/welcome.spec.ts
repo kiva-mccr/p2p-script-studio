@@ -15,20 +15,25 @@ test('the first open shows the welcome in the corner, blocking nothing; closed, 
   await page.goto('./');
   await expect(welcome(page)).toContainText('Welcome to Script Studio');
   await expect(welcome(page).getByRole('button')).toHaveText(['', 'Take the tour', 'Meet the helpers', 'Turn helpers off']);
-  // Bottom right, and the page under it works: the example opens with the card still there.
+  // Bottom right, and the page under it works.
   const box = (await welcome(page).boundingBox())!;
   expect(Math.round(1280 - (box.x + box.width))).toBeLessThanOrEqual(32);
   expect(Math.round(800 - (box.y + box.height))).toBe(16);
-  await page.getByRole('button', { name: 'Open the example' }).click();
-  await expect(page.getByText('How Photosynthesis Works')).toBeVisible();
-  await expect(welcome(page)).toBeVisible();
   expect(await seen(page)).toBeNull();
   await welcome(page).getByRole('button', { name: 'Close' }).click();
   await expect(welcome(page)).toHaveCount(0);
   expect(await seen(page)).toBe('yes');
   await page.reload();
+  await expect(page.getByRole('button', { name: 'Open the example' })).toBeVisible();
+  await expect(welcome(page)).toHaveCount(0);
+  // Unanswered, opening the example answers it: it asks once, not on the example's list too (KP-77).
+  await page.evaluate(() => localStorage.removeItem('welcome-seen'));
+  await page.reload();
+  await expect(welcome(page)).toBeVisible();
+  await page.getByRole('button', { name: 'Open the example' }).click();
   await expect(page.getByText('How Photosynthesis Works')).toBeVisible();
   await expect(welcome(page)).toHaveCount(0);
+  expect(await seen(page)).toBe('yes');
 });
 
 test('Take the tour on the welcome opens the example at its script and plays the tour, from the first screen', async ({ page }) => {
@@ -50,36 +55,41 @@ test('a tour that starts by itself answers the welcome', async ({ page }) => {
   await expect(welcome(page)).toHaveCount(0);
 });
 
-test('Turn helpers off switches every sign off with Undo; the example\'s bar and Settings hold the same switch', async ({ page }) => {
+test('Turn helpers off switches every sign off with Undo, and the tour waits; opening the example answers the welcome (KP-77)', async ({ page }) => {
+  // With the tours not yet seen (the other tests start with them skipped), once.
+  await page.addInitScript(() => sessionStorage.getItem('once') || (sessionStorage.setItem('once', '1'), localStorage.removeItem('tour-skipped')));
   await page.goto('./');
-  await page.getByRole('button', { name: 'Open the example' }).click();
-  await page.getByText('How Photosynthesis Works').click();
-  await expect(page.getByLabel('Dialogue, row 1')).toBeVisible();
-  const words = page.locator('.wheel-words');
-  const bar = page.locator('.example');
   const root = page.locator('html');
-  if (await page.getByRole('button', { name: 'Unfold' }).count()) await page.getByRole('button', { name: 'Unfold' }).click();
-  await expect(words).toBeVisible();
-
   await welcome(page).getByRole('button', { name: 'Turn helpers off' }).click();
   await expect(welcome(page)).toHaveCount(0);
-  await expect(words).toHaveCount(0);
   await expect(root).toHaveClass(/no-pencils/);
   await expect(root).toHaveClass(/no-row-keys/);
-  await expect(bar.getByRole('button', { name: 'Turn helpers on' })).toBeVisible();
   expect(await page.evaluate(() => [localStorage.getItem('helpers-all-off'), localStorage.getItem('helpers-off')])).toEqual(['yes', null]);
   const undo = page.locator('.undo').filter({ hasText: 'Helpers are off.' });
   await undo.getByRole('button', { name: 'Undo' }).click();
   await expect(undo).toHaveCount(0);
-  await expect(words).toBeVisible();
   await expect(root).not.toHaveClass(/no-pencils/);
+  await page.evaluate(() => localStorage.setItem('helpers-all-off', 'yes'));
 
-  // The bar's link is the same switch, both ways.
-  await bar.getByRole('button', { name: 'Turn helpers off' }).click();
+  // Off, opening the example plays no tour by itself (Take the tour still does), and the bar keeps one tour link.
+  await page.reload();
+  await page.getByRole('button', { name: 'Open the example' }).click();
+  await page.getByText('How Photosynthesis Works').click();
+  await expect(page.getByLabel('Dialogue, row 1')).toBeVisible();
+  const bar = page.locator('.example');
+  await expect(bar.getByRole('button')).toHaveText(['Take the tour', 'Start over', 'Open your scripts folder']);
+  await page.waitForTimeout(500); // a window: Write's tour would have started
+  await expect(tour(page)).toHaveCount(0);
+  await bar.getByRole('button', { name: 'Take the tour' }).click();
+  await expect(tour(page)).toContainText('Write · 1 of');
+  await page.keyboard.press('Escape');
+  const words = page.locator('.wheel-words');
+  if (await page.getByRole('button', { name: 'Unfold' }).count()) await page.getByRole('button', { name: 'Unfold' }).click();
   await expect(words).toHaveCount(0);
-  await expect(undo).toBeVisible();
-  await bar.getByRole('button', { name: 'Turn helpers on' }).click();
-  await expect(undo).toHaveCount(0);
+  await page.evaluate(() => localStorage.removeItem('helpers-all-off'));
+  await page.reload();
+  await expect(page.getByLabel('Dialogue, row 1')).toBeVisible();
+  await expect(tour(page)).toHaveCount(0); // Esc skipped the tours
   await expect(words).toBeVisible();
 
   // Settings › Helpers starts with it: off, each helper goes grey and keeps its tick; on again, each is as it was.

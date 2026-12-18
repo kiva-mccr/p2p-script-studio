@@ -27,7 +27,7 @@ Helpers (AR-7, the user 2026-12-10): signs for people new to the app, each with 
 - `met(id)` / `meet(id)` (HP-8, `helpers-met`, this browser's own): the helpers that have introduced themselves.
   `did` is the last gesture used, a new object each time `used` runs, so an intro on screen for it can end.
 - One switch for every helper (HP-7): `helpers.all`, `setAll(on, offerUndo)`, kept as `helpers-all-off` (a setting).
-  Off, `on(id)` is false for all of them and each keeps its own tick. The links (the welcome, the example's bar)
+  Off, `on(id)` is false for all of them and each keeps its own tick. The welcome's link does
   offer Undo (`helpers.undo`, shown by screens/Welcome.svelte); Settings' switch does not.
 - `helpers.welcome` ('first', 'back' or null) is worked out once as the app opens, before the open is noted;
   `welcomed()` ends it (`welcome-seen`, this browser's own).
