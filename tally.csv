@@ -217,3 +217,4 @@ date,commit,pr,files,lines,functions,tokens_k,sensors,title
 2026-12-18,7845d92,898,494,44678,8246,1063,103,"Site crawl: menus over the Undo toast, link chips at 1024, disabled buttons look it, focus after New script; KP-77..84 logged"
 2026-12-18,0306d07,901,494,44725,8258,1065,103,"Stitches: a typed gap and halfway through a silent row (SW-4)"
 2026-12-18,3aaed7b,899,500,45274,8364,1076,104,"GS-1: a Gaussian splat on a row shows one kept view"
+2026-12-18,02806f1,907,500,45464,8397,1081,104,"KP-77: the first visit asks once; opening the example answers the welcome"
