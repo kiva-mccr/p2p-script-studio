@@ -16,10 +16,13 @@ Timeline: ${timeline}
 `;
 const clip = () => 6;
 // The row after a swap, and its block (6 s long) before it.
+function block(text: string, take = true) {
+  const script = parseScript(text);
+  return { r: rows(script)[0], b: layout(script, () => ({ seconds: 6, take }), clip).blocks[0] as TimeBlock & { kind: 'row' } };
+}
 function swap(text: string, who: Swapping, to: SwapTo, take = true) {
-  const script = parseScript(text), r = rows(script)[0];
-  const b = layout(script, () => ({ seconds: 6, take }), clip).blocks[0] as TimeBlock & { kind: 'row' };
-  const out = swapped(r, b, who, to)!;
+  const { r, b } = block(text, take);
+  const out = swapped(r, b, who, to) as { files: string[]; line: string; said?: string };
   const after: Row = { ...r, files: out.files, timeline: out.line };
   const c = readChoices(after.timeline);
   return { out, after, c, places: c.collage ? rowPlaces(after, c, picks(after)) : [picks(after)] };
@@ -118,5 +121,24 @@ describe('swapping a clip between the collage and on top', () => {
     const b = layout(script, () => ({ seconds: 6, take: true }), clip).blocks[0] as TimeBlock & { kind: 'row' };
     expect(swapped(r, b, { top: 0 }, { kind: 'own' })).toBeNull();
     expect(swapped(r, b, { top: 0 }, { kind: 'join', place: 0 })).toBeNull();
+  });
+});
+
+describe('a turn wholly under a clip running on from an earlier row (KP-61)', () => {
+  it('stays in the collage, and the swap says why', () => {
+    const { r, b } = block(COLLAGE);
+    // clouds.mp4 is place 1's second turn (3 s to 6 s): a run-on covering the whole row hides it.
+    expect(swapped(r, { ...b, covered: { seconds: 6, path: 'assets/earlier.mp4', from: 'r0' } }, { path: 'assets/clouds.mp4' }, { kind: 'top' }))
+      .toEqual({ refused: expect.stringMatching(/clouds\.mp4 is wholly under a clip running on/) });
+  });
+  it('of a whole place, only the turns that show go on top; the hidden one keeps its place', () => {
+    const { r, b } = block(COLLAGE);
+    // Covered for the first 3 s: river.mp4's turn (0 to 3 s) is hidden, clouds.mp4's shows.
+    const out = swapped(r, { ...b, covered: { seconds: 3, path: 'assets/earlier.mp4', from: 'r0' } }, { path: 'assets/river.mp4' }, { kind: 'top', whole: true }) as { files: string[]; line: string };
+    const after: Row = { ...r, files: out.files, timeline: out.line };
+    const c = readChoices(out.line);
+    expect(c.insets.map((i) => i.path)).toEqual(['assets/sun.mp4', 'assets/clouds.mp4']);
+    expect(c.collage).toBe(true);
+    expect(rowPlaces(after, c, picks(after))).toEqual([['assets/river.mp4'], ['assets/map.png']]);
   });
 });
