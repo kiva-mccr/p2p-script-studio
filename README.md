@@ -1,6 +1,6 @@
 # Script Studio: steps, what shipped, and the numbers
 
-Written on every merge to main (newest: PR 911, 2026-12-18). The numbers are in [tally.csv](tally.csv) (the app's size) and [index.csv](index.csv) (the speed session).
+Written on every merge to main (newest: PR 912, 2026-12-18). The numbers are in [tally.csv](tally.csv) (the app's size) and [index.csv](index.csv) (the speed session).
 
 ## Steps
 
@@ -24,6 +24,7 @@ A step drops off once a merged PR names its ID.
 
 ## Merged
 
+- 2026-12-18 · [PR 912](https://github.com/kiva-mccr/p2p-script-studio/pull/912): The small example's History looks like real work (BX-15a)
 - 2026-12-18 · [PR 911](https://github.com/kiva-mccr/p2p-script-studio/pull/911): GS-3: the saved video draws a splat's camera move frame by frame, at the video's shape
 - 2026-12-18 · [PR 909](https://github.com/kiva-mccr/p2p-script-studio/pull/909): Search every script from the scripts list (IM-2)
 - 2026-12-18 · [PR 910](https://github.com/kiva-mccr/p2p-script-studio/pull/910): Word files show their pages as they look (EX-32)
@@ -63,7 +64,6 @@ A step drops off once a merged PR names its ID.
 - 2026-12-17 · [PR 866](https://github.com/kiva-mccr/p2p-script-studio/pull/866): Take out the open stack's "+ Line placed by hand" button (Kiva, 2026-12-17)
 - 2026-12-17 · [PR 865](https://github.com/kiva-mccr/p2p-script-studio/pull/865): Full and Big preview always show the preview, even one closed or made big in the drawer (TL-1)
 - 2026-12-17 · [PR 864](https://github.com/kiva-mccr/p2p-script-studio/pull/864): Replies to you: In For me, own tab or off, with a one-time ask (CM-5b)
-- 2026-12-17 · [PR 863](https://github.com/kiva-mccr/p2p-script-studio/pull/863): Printed exports: File names tick, video, TIFF and PDF stills (EX-31)
 
 ## The app's size
 
