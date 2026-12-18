@@ -414,6 +414,12 @@ drive (SMB) rather than OneDrive: where a line says "real OneDrive", read "the r
 - A plugin from one zip (PL-3, 2026-12-18): seen only in test Chromium with made-up zips built by fflate. Not seen: a
   real GitHub "Download ZIP" or a zip made by Windows' "Send to › Compressed folder" (other zip makers, Unicode
   names), a big zip near 50 MB, Edge on Windows, the network drive.
+- Drawing on a frame of the preview (DR-2, 2026-12-18): seen only in test Chromium, with a made-up drawing plugin and
+  with the real Sketch on a photo row. Not seen: a frame of a real video part way through (the copy is the same
+  drawing the preview makes, but only a photo and a card of words were looked at), a clip on top or a splat in the
+  frame, a flattened clip on top (it is copied by its outer box, not flattened), an upright video (Sketch's pane is
+  16:9, so the frame sits in the middle of it), a computer with no WebGL, Edge on Windows, a real stylus. The words
+  over the preview and a clip on top's white edge are not in the picture, on purpose.
 - Sketch, the drawing plugin, and full screen for plugin windows (DR-1, 2026-12-18): seen only in test Chromium,
   locally and on the live site, with a pen made up through Chromium's own input (pressure rising along a line). Not
   seen: a real stylus or tablet (Wacom, Surface pen), touch, Edge on Windows, the network drive, a big photo handed

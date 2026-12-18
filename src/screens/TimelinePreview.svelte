@@ -4,6 +4,8 @@
   import Icon from './Icon.svelte';
   import IcGripVertical from '@lucide/svelte/icons/grip-vertical';
   import IcX from '@lucide/svelte/icons/x';
+  import IcPencil from '@lucide/svelte/icons/pencil';
+  import AddMenu from './AddMenu.svelte';
   import IcVolume2 from '@lucide/svelte/icons/volume-2';
   import IcVolumeX from '@lucide/svelte/icons/volume-x';
   import { docked as sides } from '../lib/docked.svelte';
@@ -33,7 +35,7 @@
   // of the tracks; above the folded drawer's right end; or big (⤢), floating over the script, moved by its bar and
   // resized by its corner, where it was left kept in this browser (one box for wide, one for upright).
   let {
-    insets = [], coming = [], pointed = null, grabs = [], grabbed = '', onGrab, onPlace, onHover, paths, edits = {}, boxes, at, ats, next = null, urls, card, placeholder, tag, said = null, title = null, time, total, on, onPlay, upright, docked, drawer, end, big = $bindable(), onClose, filling = false,
+    insets = [], coming = [], pointed = null, grabs = [], grabbed = '', onGrab, onPlace, onHover, paths, edits = {}, boxes, at, ats, next = null, urls, card, placeholder, tag, said = null, title = null, time, total, on, onPlay, draws = [], onDraw, upright, docked, drawer, end, big = $bindable(), onClose, filling = false,
   }: {
     paths: string[]; urls: Record<string, string>;
     insets?: InsetNow[]; // AS-22, AS-25: the inset clips of the moment, bottom to top, each in its box over the picture, muted
@@ -52,6 +54,9 @@
     title?: Part[] | null; // at the picture's top (SB-26): the on-screen text, its equations drawn (EQ-2)
     time: number; total: number; upright: boolean;
     on: boolean; onPlay: () => void; // ▶ / ❚❚ beside the time (AU-13), the script's own
+    // DR-2: the plugins this picture can be drawn on in (the ones added), and the pencil's doing: the picture's element
+    // goes with it, to be copied (lib/framegrab.ts). With none, no pencil.
+    draws?: { id: string; name: string }[]; onDraw?: (plugin: string, screen: HTMLElement) => void;
     docked: boolean; // in the open drawer, beside the tracks
     drawer: number; // the drawer's height, px: big stays above it
     end: () => number; // the drawer's right end, px from the window's left: big starts above it
@@ -60,6 +65,8 @@
     filling?: boolean; // TL-1: the timeline fills the window, where the preview is always there at its size: no ⤢ or ✕
   } = $props();
 
+  let screen = $state<HTMLDivElement>(); // the picture, without its bar: what the pencil copies (DR-2)
+  const pen = $derived(!!onDraw && draws.length > 0); // the pencil is on the bar
   const BAR = 40; // the big preview's bar, px
   const GAP = 12; // from the top bar, the drawer and the window's sides
   const ratio = $derived(upright ? 16 / 9 : 9 / 16);
@@ -164,16 +171,21 @@
 <svelte:window bind:innerWidth={vw} bind:innerHeight={vh} />
 
 {#snippet buttons()}
-  <span class="time">{clock(time)} / {clock(total)}</span>
+  <span class="time">{clock(time)}{#if !(docked && pen)}{' / '}{clock(total)}{/if}</span>
   <button class="mute" class:off={playback.muted} aria-pressed={playback.muted} aria-label={playback.muted ? 'Sound on' : 'Mute'} title={playback.muted ? 'Sound on' : 'Mute'} onclick={() => setMuted(!playback.muted)}><Icon of={playback.muted ? IcVolumeX : IcVolume2} /></button>
   <button class="pp" aria-label={on ? 'Pause' : 'Play'} title={on ? 'Pause' : 'Play'} onclick={onPlay}><PlayIcon pause={on} /></button>
+  {#if onDraw && screen && draws.length === 1}
+    <button aria-label="Draw on this frame" title="Draw on this frame, for a comment (in {draws[0].name})" onclick={() => onDraw(draws[0].id, screen!)}><Icon of={IcPencil} /></button>
+  {:else if onDraw && screen && draws.length}
+    <AddMenu plain small label="Draw on this frame" icon={IcPencil} what="(pick the plugin)" head="Draw on this frame, for a comment" ways={draws.map((p) => ({ name: `Draw in ${p.name}`, icon: IcPencil, run: () => onDraw(p.id, screen!) }))} />
+  {/if}
   {#if !filling}
   <button aria-label={big ? 'Make the preview small' : 'Make the preview big'} title={big ? 'Make the preview small' : 'Make the preview big'} onclick={() => (big = !big)}><Icon of={big ? IcMinimize2 : IcMaximize2} /></button>
   <button aria-label="Close the preview" title="Close the preview" onclick={onClose}><Icon of={IcX} /></button>
   {/if}
 {/snippet}
 
-<div class="preview" class:big class:docked class:upright role="img" aria-label="Preview: {tag}"
+<div class="preview" class:big class:docked class:upright class:pen role="img" aria-label="Preview: {tag}"
   style:left={big ? `${box.x}px` : null} style:top={big ? `${box.y}px` : null} style:width={big ? `${box.w}px` : null}>
   {#if big}
     <!-- svelte-ignore a11y_no_static_element_interactions -->
@@ -182,9 +194,9 @@
       {@render buttons()}
     </div>
   {/if}
-  <div class="screen">
+  <div class="screen" bind:this={screen}>
     <PreviewShot {paths} {edits} boxes={placed} {urls} {upright} {at} {ats} {next} playing={on} />
-    {#if card}<span class="pcard" class:ph={placeholder} data-hide>{card}</span>{/if}
+    {#if card}<span class="pcard" class:ph={placeholder} data-hide data-frame-words>{card}</span>{/if}
     <!-- AS-22: after the card (a placeholder's or a row's words), so they show over it as in the video. AS-25: one box for each place in use, bottom to top. One player per clip (keyed by its row and place in the row's line), following the script's clock. -->
     {#each players as { inset, as } (insetKey(inset.clip))}
       {#if urls[inset.clip.path]}
@@ -273,18 +285,23 @@
   .pbar.move { box-sizing: border-box; height: 40px; cursor: move; touch-action: none; user-select: none; }
   /* The time never wraps: in a narrow preview it ellipsizes (a wrapped bar made the preview taller). */
   .time { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .pbar button { flex: none; min-width: 32px; height: 28px; padding: 0; line-height: 1; border: 1px solid var(--muted); border-radius: var(--radius-m); background: none; color: var(--tray); font-size: var(--text-s); }
+  .pbar :global(button) { flex: none; min-width: 32px; height: 28px; padding: 0; line-height: 1; border: 1px solid var(--muted); border-radius: var(--radius-m); background: none; color: var(--tray); font-size: var(--text-s); }
   .docked .pbar { gap: 4px; padding: 4px 6px; }
   .pbar .mute { display: inline-flex; align-items: center; justify-content: center; }
   .pbar .mute.off { border-color: var(--danger-tint); background: var(--danger-tint); color: var(--danger); }
   .pbar .pp { display: inline-flex; align-items: center; justify-content: center; }
-  .docked .pbar button { min-width: 28px; height: 26px; }
+  .docked .pbar :global(button) { min-width: 28px; height: 26px; }
   /* Big or upright, with the speaker (AU-16): narrower buttons, so the big bar's ✕ is never cut off at its 200 px
      least and the time keeps the room it had; the 140 px docked upright bar has no room for the time at all (the top
      bar's Play shows it), so it isn't drawn there. */
   .big .pbar, .upright .pbar { gap: 4px; }
-  .big .pbar button, .upright .pbar button { min-width: 26px; }
+  .big .pbar :global(button), .upright .pbar :global(button) { min-width: 26px; }
   .docked.upright .time { display: none; }
+  /* DR-2: with the pencil the docked bar has a fifth button: the wide one shows the time without the total (the
+     top bar's Play shows both; left out above, not hidden), the upright one's buttons are narrower. The menu's own button (several plugins) is
+     AddMenu's, so the bar's look is put on it from here. */
+  .docked.upright.pen .pbar :global(button) { min-width: 22px; }
+  .pbar :global(button[aria-haspopup]) { display: inline-flex; align-items: center; justify-content: center; }
   .docked.upright .pbar { justify-content: flex-end; }
   .pbar .grip { border: 0; font-size: var(--text-l); cursor: move; }
   /* The resize corner: a 24 px target in the bottom right, drawn as two short lines. */

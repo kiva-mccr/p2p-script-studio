@@ -72,6 +72,8 @@
     past,
     ringed = '',
     onUnring = () => {},
+    drawn = null,
+    onDrawn = () => {},
   }: {
     dir: FileSystemDirectoryHandle; // the script's folder: files on comments (RV-11) are read from it
     root: FileSystemDirectoryHandle; // the picked folder: the wiki's sources (AP-8) and lessons (WL-1)
@@ -100,6 +102,10 @@
     onPlayFrom: (id: string) => void;
     onNotice: (message: string) => void;
     past: () => Promise<Version[]>; // this line's versions, read when a suggestion picks from before (CM-8)
+    // DR-2: a drawing made on a frame of the preview: a new comment's box opens on its row, on the timeline, with these
+    // words and the picture attached; `onDrawn` says it was taken.
+    drawn?: { row: string; text: string; file: File } | null;
+    onDrawn?: () => void;
     ringed?: string; // the row a link to one row opened at (IM-3, Editor brings it): ringed until the next click
     onUnring?: () => void;
   } = $props();
@@ -114,6 +120,11 @@
   let hideSent = $state(false); // the review note folded to a button (RV-8), until Review is left
   let comments = $state<ReviewComments>(); // the comments beside the script: `start` opens a new one
   const start = (t: { row: string; field: Field; quote: string; on?: 'timeline' }) => comments?.start(t);
+  $effect(() => {
+    if (!drawn || !comments) return;
+    const { row, text, file } = drawn;
+    untrack(() => (comments!.start({ row, field: 'dialogue', quote: '', on: 'timeline' }, false, { text, files: [file] }), onDrawn()));
+  });
   // Selecting words in a cell, by dragging or a double-click, opens the comment box on them at once (RV-31); a click
   // that selects nothing puts away a box left blank.
   // Comments started and not sent (RV-32): kept in this browser per script until it's sent back or approved.

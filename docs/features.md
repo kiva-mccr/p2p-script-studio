@@ -146,6 +146,9 @@ Status: a first working version. What it does today:
   the downloaded file. A plugin that asks for it reads the open script's words and adds suggestions to Comments in
   its own name, to accept or reject. A plugin in a window goes full screen from the button beside its ✕ (Esc comes
   back). Details: docs/plugins.md.
+- **Draw on a frame:** with a drawing plugin added (Sketch), the pencil on the timeline's preview takes the picture
+  of that moment into the plugin. Draw on it, press its Save, then Add to a comment: the comment box opens on that row
+  with the drawing attached and the time typed. The comment's Show 0:12 puts the playhead back on that moment.
 - **Side panels on both sides:** Planning, Comments and the Wiki are tabs. Drag one out and drop it on the left half
   of the window (or right-click it: Move to the left side) and it docks there (folded if that side is folded, open if it is open), so two show at once with the script
   between them; with little room the script folds Images & files, then On screen, until a side is closed. ⤢ grows a

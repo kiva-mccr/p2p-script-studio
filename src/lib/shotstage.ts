@@ -10,6 +10,7 @@ import 'pixi.js/unsafe-eval'; // the page's policy allows no eval (lib/csp.ts): 
 import { Container, ImageSource, Matrix, Mesh, MeshGeometry, RenderTexture, Sprite, Texture, WebGLRenderer } from 'pixi.js';
 import { apply, corners, croppedSize, squareToQuad, type ClipEdit, type Crop } from './clipedit';
 import { sample } from './sense';
+import { sharpens } from './sharpens';
 import { budget, pictures, tracer, type Show, type Tracer } from './pictures';
 import { raster, rasterFor, stepped, type Early } from './raster';
 
@@ -129,6 +130,7 @@ export async function makeStage(host: HTMLElement): Promise<Stage | null> {
   const pics = new Map<Element, Pic>();
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches; // no blend then
   let dead = false, asked = false, frame = 0, cut = false; // cut: a layer came on show, its first drawing is sensed
+  let boost = 1; // DR-2: over 1 while a copy of the picture is being taken, bigger than it is shown
   let sized: [number, number, number] = [0, 0, 0]; // the canvas's width and height (CSS px) and the screen's pixels per px
 
   // Drawn once after whatever asked (several in one go make one drawing), before the browser's next frame.
@@ -141,6 +143,18 @@ export async function makeStage(host: HTMLElement): Promise<Stage | null> {
   watch.observe(host);
   addEventListener('resize', ask); // the screen's zoom, or a move to another screen
   canvas.addEventListener('webglcontextrestored', ask);
+  // DR-2 (lib/framegrab.ts): the canvas keeps no picture after it is shown, so whoever copies it asks for a drawing
+  // first (`redraw`) and copies in the same go. `sharpen` first draws it `wide` px wide whatever size it is shown at
+  // (a docked preview is 220 px): the screen's pixels are counted `boost` times over, so photos are decoded again and
+  // videos' frames handed over at that size, as for a bigger preview. It waits for the photos (3 s at most), and what
+  // it returns puts the size back.
+  canvas.addEventListener('redraw', () => draw());
+  sharpens.set(canvas, async (wide) => {
+    boost = Math.max(1, wide / ((host.clientWidth || wide) * (devicePixelRatio || 1)));
+    draw();
+    for (const until = performance.now() + 3000; [...pics.values()].some((p) => p.photo?.busy) && performance.now() < until; ) await new Promise((soon) => setTimeout(soon, 30));
+    return () => ((boost = 1), ask());
+  });
   canvas.addEventListener('webglcontextlost', () => (pending.length = spare.length = 0)); // the picture sensors' buffers went with it // the graphics card was taken away and given back: Pixi loads the pictures again
 
   // Picture sensors (lib/pictures.ts): while they are on, every drawing is drawn once more 16 × 9 px small and read
@@ -335,7 +349,7 @@ export async function makeStage(host: HTMLElement): Promise<Stage | null> {
   function draw() {
     asked = false;
     if (dead) return;
-    const width = host.clientWidth, height = host.clientHeight, dpr = devicePixelRatio || 1;
+    const width = host.clientWidth, height = host.clientHeight, dpr = (devicePixelRatio || 1) * boost;
     if (!width || !height) return;
     const from = performance.now(), sensing = cut;
     cut = false;

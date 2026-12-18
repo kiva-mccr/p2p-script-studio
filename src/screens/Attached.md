@@ -11,6 +11,9 @@ has "Use in script" under it, or "In row N" once it is in the comment's row.
 
 ## Rules and pitfalls
 
+- DR-2: with `row` (the comment's row), a file named as a frame of the preview (lib/framegrab.md) has "Show 0:12"
+  under it: the time is the row's start now plus the file's seconds, so it is not there with no Timeline on the
+  page or once the row is deleted.
 - Files open through `lib/openfile.ts` (SE-3): pictures, PDF, text, audio and video in a new tab; others (Word, zip,
   and pages or SVG, which would run as the app) download under their own name.
 - A file not there yet (still syncing) shows a plain message under the files, and no preview until it arrives.

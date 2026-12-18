@@ -384,6 +384,9 @@ It is a warning, not a lock: anyone can still edit, and conflicts are caught as 
   ".studio/files/c4d5e6f7/leaf.jpg", "size": 2400000 }]`. The files are copied first into `.studio/files/<its id>/`,
   written once and never deleted (not even when it is resolved or deleted). An `edit` with `files` replaces the
   list: the ones it keeps keep their paths, and new ones go in `.studio/files/<the edit's id>/`. Up to 50 MB each.
+  A file named `frame 2.4 s into row 3.png` is a frame of the timeline's preview drawn on in a plugin (DR-2,
+  docs/plugins.md): the name's seconds, counted from the comment's row's start, are where Show puts the playhead.
+  Nothing else marks it.
 - `row` and `field` say where it belongs (`dialogue`, `on_screen` or `files`); the row id keeps it attached when
   rows move. If its quote is no longer in the row, it shows as "on text that has since changed".
 - Branches (HI-4d): a `comment` or `suggestion` made in a branch carries `"branch": "<branch id>"`; one with no

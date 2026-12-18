@@ -230,7 +230,7 @@
     {/if}
   {:else}
     {#if t.comment.text}<div class="text" data-hide><NoteText text={t.comment.text} onrow={onRow} {peek} /></div>{/if}
-    {#if t.comment.files?.length}<Attached {dir} files={t.comment.files} use={using(t.comment)} />{/if}
+    {#if t.comment.files?.length}<Attached {dir} files={t.comment.files} use={using(t.comment)} row={t.comment.row} />{/if}
   {/if}
   {#if t.resolved && t.gone}
     <!-- Resolved by deleting its row or replacing its words (RV-24): what was there is kept. -->
@@ -246,7 +246,7 @@
     {:else}
       <div class="reply">
         <div class="who"><span><PersonDot name={r.who} size="s" /> <strong data-hide>{r.who}</strong></span><span class="when">{@render time(r)}{#if mine(r) && editing !== r.id}<button class="link inline" onclick={() => startEdit(r)}>Edit</button><button disabled={!!busy} class:busy={busy === `delete ${r.id}`} class="link inline" onclick={() => remove(r)}>{@render act(`delete ${r.id}`, 'Delete', 'Deleting…')}</button>{/if}</span></div>
-        {#if editing === r.id}{@render editor(r, 'Edit reply')}{:else}{#if r.text}<div class="text" data-hide><NoteText text={r.text} onrow={onRow} {peek} /></div>{/if}{#if r.files?.length}<Attached {dir} files={r.files} use={using(r)} />{/if}{/if}
+        {#if editing === r.id}{@render editor(r, 'Edit reply')}{:else}{#if r.text}<div class="text" data-hide><NoteText text={r.text} onrow={onRow} {peek} /></div>{/if}{#if r.files?.length}<Attached {dir} files={r.files} use={using(r)} row={t.comment.row} />{/if}{/if}
       </div>
     {/if}
   {/each}

@@ -15,6 +15,8 @@ bottom (`Toasts.svelte`).
 
 ## Rules and pitfalls
 
+- DR-2: `plugs.commenter` keeps a drawing made on a frame (`drawn`: its row, "At 0:12: " and the file) and goes
+  to Review, which opens the comment box with it and clears it (`onDrawn`).
 - IM-1: History, Export, Print, Storyboard, Teleprompter, Credits, Review, Tour, Wiki and Plugins are fetched when
   first shown, each through `lib/lazy.ts` with a `{:catch}` (a failed fetch clears its flag and says so; without
   that, `busy` stayed true and Print couldn't be tried again); import their types with `import type`, or the file comes back

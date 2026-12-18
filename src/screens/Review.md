@@ -11,6 +11,8 @@ shared with Write's Comments tab (RV-13). Approve / Send back (RV-3) are in `Hea
 
 ## Rules and pitfalls
 
+- DR-2: `drawn` (from the Editor) opens a new comment's box on its row, "on the timeline", once the comments are
+  there, and `onDrawn` says it was taken, so it opens once.
 - A long script draws only the rows near the screen (AR-1), with Write's own row window (lib/rowwindow.md): one row
   is `ReviewRow.svelte`, a far one an empty `.far-row` box. Never look a row's cells up and expect them there: find
   the row or its box with `rowEl(id)` and bring it with `bring` or `reveal`, which draw a box first.

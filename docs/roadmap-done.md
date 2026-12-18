@@ -3531,6 +3531,14 @@ mutation testing (Stryker: too slow for every pull request), ESLint for import r
 
 ### Improvement ideas (overnight survey, 2026-12-12; the user: "check for any opportunities to better the UX/UI, functionality, speed"; unranked, nothing built)
 
+- [x] **DR-2** Drawing on footage as review markup on a frame or clip (the user, 2026-12-16). Done 2026-12-18, the
+  user's picks on https://claude.ai/artifact/K3nUB515paQJzynstKcEJ6: a pencil on the timeline preview's bar (Write and
+  Review, once a plugin is added) hands the picture of the moment to Sketch; its Save is offered as "Add to a comment
+  on row N", which opens Review's comment box with the drawing attached and the time typed; the comment has "Show
+  0:12", which puts the playhead back there. The comment's file and the plugin's locked box did not change: the
+  moment is in the attached picture's name (docs/plugins.md). Excalidraw through Sketch was kept over perfect-freehand,
+  Konva and Fabric (each needs its own toolbar written) and marker.js (not a free licence). A still only: DR-3 is the
+  moving kind.
 - [x] **IM-1** A faster start: load the script screen and its rare windows only when opened. The start file is 413 kB
   zipped (1.2 MB); App.svelte loads the Editor up front, and Editor.svelte loads History (with d3-zoom, 70 kB),
   Export, Print, Teleprompter, Tour, Wiki, Review and Planning before any is opened. The same way as AR-7e

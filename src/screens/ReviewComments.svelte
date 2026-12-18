@@ -204,8 +204,10 @@
   // A box on words or a row (RV-31, RV-32): a blank open box moves to them; a started one stays on its words, folded
   // to a line, and a fresh box opens. `selected`: the words are still selected, so the box waits without taking the
   // cursor (Ctrl+C copies them) and the first key typed goes into it.
-  export function start(t: Target, selected = false) {
+  // `filled` (DR-2): the box opens with words and files already in it (a drawing made on a frame of the preview).
+  export function start(t: Target, selected = false, filled?: { text: string; files: File[] }) {
     ({ list: drafts, open: openDraft } = opening(drafts, openDraft, t));
+    if (filled) drafts = drafts.map((d) => (d.id === openDraft ? { ...d, ...filled } : d));
     draftMissing = '';
     takeFocus = !selected; // the comment's box may not be made yet (CodeMirror is fetched once): it takes it when made
     if (!selected) queueMicrotask(() => box.focus());

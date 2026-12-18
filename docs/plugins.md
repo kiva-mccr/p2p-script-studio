@@ -150,6 +150,24 @@ plugin, its source and its test are in the project's files, as `sketch/` (the ap
   itself, so Sketch keeps an early drop and gives it to Excalidraw once ready. An app that doesn't loses that first file
   (Hand it over again works).
 
+## Drawing on a frame of the video (DR-2)
+
+With a plugin added, the timeline's preview has a pencil on its bar, in Write and Review (the user's picks,
+2026-12-18; mock-up https://claude.ai/artifact/K3nUB515paQJzynstKcEJ6). It pauses, copies the picture the preview
+shows at that moment (the row's pictures and any clips on top, 1280 px wide, 720 for an upright video; not the words
+laid over it) and hands it to the plugin as any file is handed: `frame 2.4 s into row 3.png`, the seconds counted
+from the row's start. With several plugins the pencil lists them ("Draw in Sketch").
+
+When the plugin saves, the bar that catches its download offers Add to a comment on row N beside Save as a new
+file. It opens Review's comment box on that row, "on the timeline", with the picture attached under the frame's own
+name and "At 0:12: " typed; nothing is written until Add comment, and Cancel drops it. The comment is an ordinary one
+with an ordinary file (docs/studio-folder.md): no new field. Because the file's name holds the moment, the comment
+shows Show 0:12 under the picture, which puts the playhead that far into the row wherever the row starts now. A file
+renamed by hand only loses that link.
+
+Nothing here is Sketch's own: any plugin that takes a picture and downloads one works. The locked box is as it was:
+the plugin gets one picture and gives one back.
+
 ## Adding, and what is agreed
 
 Everyone who opens the folder sees the same plugins; each person adds the ones they want, once per browser. Adding

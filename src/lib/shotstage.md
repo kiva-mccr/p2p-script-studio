@@ -11,6 +11,10 @@ preview and gives a `Stage`: `arrange` (the layers now: which is on show, which 
 
 ## Rules and pitfalls
 
+- DR-2: `redraw` on the canvas draws now, for a copy taken in the same go (the canvas keeps no picture), and
+  lib/sharpens.ts's entry draws it `wide` px across first: `boost` multiplies the screen's pixels in `draw`, so photos
+  are decoded again and videos' frames handed over at that size, exactly as for a bigger preview. It waits for the
+  photos (3 s at most) and what it returns sets `boost` back. Only a copy uses it: never the preview's own drawing.
 - Library: Pixi.js 8 (MIT, released monthly), 95 kB compressed in its own chunk. Others looked at (2026-12-09):
   Diffusion Studio Core (a watermark unless paid), Twick ("sustainable use" licence, React), Etro (GPL), Remotion (paid
   for companies, React), Motion Canvas (no release since early 2025), Revideo (animations written as code).

@@ -58,6 +58,8 @@
   import { fullWidth } from '../lib/fullwidth';
   import { watchPushes } from '../lib/drawerpush';
   import { captionOf, type Caption } from '../lib/caption';
+  import { plugging } from '../lib/plugged.svelte';
+  import { frameDraw } from '../lib/framedraw.svelte';
 
   // The storyboard timeline (SB-1, board 63), in a drawer at the bottom of the screen (SB-4, board 76): sections, rows with their pictures, and
   // the voice-over, laid out in time. Mostly a view of the script; the only choices are the pictures and the holds
@@ -334,6 +336,10 @@
   const PREVIEW = 'timeline-preview';
   let previewOn = $state(recall(PREVIEW) !== 'closed');
   const showPreview = (on: boolean) => keep(PREVIEW, (previewOn = on) ? '' : 'closed');
+
+  // DR-2: the preview's pencil, and "Show 0:12" on a comment made with it (lib/framedraw.svelte.ts).
+  const pencil = frameDraw({ get blocks() { return laid.blocks; }, get now() { return head.now; }, get time() { return head.headTime; }, get total() { return total; }, get numbers() { return numbers; },
+    get upright() { return upright; }, get player() { return player; }, get canPlay() { return canPlay; }, get onNotice() { return onNotice; }, showPreview: () => showPreview(true) });
 </script>
 
 <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
@@ -397,7 +403,7 @@
      drawer's right end; big, floating where it was left. -->
 {#snippet preview(docked: boolean)}
   <TimelinePreview insets={host.insets} coming={host.coming} {pointed} {grabs} {grabbed} onGrab={grab} onPlace={moveGrab} onHover={(key) => (lit = key.startsWith('place:') ? Number(key.slice(6)) : -1)} paths={host.showing.paths} edits={host.showing.edits} boxes={host.showing.boxes} at={host.onScreen.at} ats={host.onScreen.ats} next={host.upcoming} urls={playUrls} card={host.showing.card} placeholder={head.now?.kind === 'placeholder'} tag={host.showing.tag} said={host.words} title={host.title}
-    time={head.headTime} total={player.started ? player.total : total} on={player.on} onPlay={() => player.playPause()} {upright} {docked} drawer={drawerH} end={() => section?.getBoundingClientRect().right ?? innerWidth} bind:big={() => big && !shownAs.filling, (v) => (big = v)} filling={shownAs.filling} onClose={() => showPreview(false)} />
+    time={head.headTime} total={player.started ? player.total : total} on={player.on} onPlay={() => player.playPause()} draws={plugging.at?.all ?? []} onDraw={pencil} {upright} {docked} drawer={drawerH} end={() => section?.getBoundingClientRect().right ?? innerWidth} bind:big={() => big && !shownAs.filling, (v) => (big = v)} filling={shownAs.filling} onClose={() => showPreview(false)} />
 {/snippet}
 
 {#snippet dockedPreview()}

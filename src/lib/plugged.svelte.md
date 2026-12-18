@@ -9,6 +9,8 @@ shows it as its tab (`tab`, `shown`) or its window (`win`); `managing` is the Pl
 
 ## Rules and pitfalls
 
+- DR-2: `handOver`'s `frame` (seconds on the script's clock) marks a hand-over as the preview's picture;
+  `commenter` (the Editor's) puts what the plugin made of it in Review's new-comment box.
 - Kept in localStorage as `plugins:<folder's name>`: it names a folder, so it is not a setting (lib/localsettings.md)
   and each browser agrees for itself. For IT lists the key (lib/forit.ts).
 - The kept value is read back field by field: anything that isn't what `agree` wrote agrees to nothing.
