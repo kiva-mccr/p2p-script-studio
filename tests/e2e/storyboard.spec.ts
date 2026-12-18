@@ -97,6 +97,8 @@ test('the storyboard closed while its pictures are still being made keeps none o
   // one for a second (under load they were still coming after a fixed wait, and were taken for the board's).
   type W = { made: string[]; freed: string[]; watching: boolean; last: number };
   const quiet = () => expect.poll(() => page.evaluate(() => performance.now() - (window as unknown as W).last), { timeout: 20000 }).toBeGreaterThan(1000);
+  // Write's takes and pictures read first: a quiet second from here could otherwise pass before Write made any.
+  await expect(page.locator('main')).toHaveAttribute('aria-busy', 'false');
   await page.evaluate(() => {
     const w = window as unknown as W;
     [w.made, w.freed, w.watching, w.last] = [[], [], false, performance.now()];

@@ -9,6 +9,9 @@ history is in git (`git log -- .claude/status.md`).
   window from a menu gives the focus back only to that menu's button; Full and Big preview no longer fold with the
   up keys; the storyboard frees pictures made after it closes. Next in Known problems: bundle 3 (flaky tests).
 - BX-13c is done (Kiva 2026-12-18): both examples show a stitch (SW-1); docs/features.md caught up to PR 881.
+- Flaky tests KP-34, KP-39, KP-57 are done (Kiva's go 2026-12-18 01:31Z): KP-34 was an app bug (the opening's check
+  ran beside a save, one edit got two History entries); KP-39 was KP-53, fixed by PR 828; KP-57 measured the Feedback
+  panel in the instant before it is placed again. KP-58 not reproduced; its test hardened, still watched.
 - KP-60, KP-62 and KP-33 are done (Kiva's go 2026-12-18 00:58Z): a comment with the same words as an open card is
   only skipped within 10 minutes and against the card's words now; Pick from before is fresh per draft; History's list
   draws send and reviewer notes with their formatting. Next in Known problems: bundle 2 (KP-61, 63, 64, 65), then 3.
