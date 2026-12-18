@@ -24,4 +24,11 @@ describe('wiki pages read by marked (SM-3)', () => {
     expect(pageChunks('- item\n![[a.png]]\nafter')).toEqual([{ html: '<ul><li>item</li></ul>' }, { file: 'a.png', alt: '' }, { html: '<p>after</p>' }]);
     expect(embedsOf('```\n![[a.png]]\n```\n![[b.png]]')).toEqual(['b.png']);
   });
+
+  it('shows a loose tick list without its [ ], indented words as words, and follows code fences as marked does', () => {
+    expect(pageHtml('- [ ] one\n\n- [x] two')).toBe('<ul><li class="tick"><input type="checkbox" disabled aria-label="To do"> one</li>'
+      + '<li class="tick"><input type="checkbox" disabled checked aria-label="Done"> two</li></ul>');
+    expect(pageHtml('Some text\n\n    indented line here')).toBe('<p>Some text</p>\n<p>indented line here</p>');
+    expect(embedsOf('````\n```\n![[c.png]]\n````\n~~~\n```\n~~~\n![[x.png]]\n    ```\n![[b.png]]')).toEqual(['x.png', 'b.png']);
+  });
 });

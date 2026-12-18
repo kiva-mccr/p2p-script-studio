@@ -34,7 +34,12 @@ function inline(text: string): string {
 /** Lines of words, a line break between them. */
 const lineByLine = (text: string) => text.split('\n').map((l) => inline(l.trim())).join('<br>');
 
-const md = new Marked({ gfm: true });
+// Text indented four spaces is words, as before SM-3 (pasted notes are often indented), not code: only ``` is code.
+const md = new Marked({ gfm: true, tokenizer: { code: (src) => (/^ {4}|^\t/.test(src) ? undefined : false) } });
+
+// Deeper than this, a page is shown as plain lines: marked reads nesting by recursion, so a stranger's page of
+// thousands of `>` or list levels would run out of stack or take seconds (found by the fresh-eyes review).
+const DEEP = /^(?:[ \t]{48}|\s*(?:(?:>|[-*+]|\d+[.)])[ \t]*){12})/m;
 
 /** marked's blocks drawn by us: every word through `inline` or `esc`, never marked's own HTML. */
 function draw(tokens: Token[]): string {
@@ -64,13 +69,18 @@ function draw(tokens: Token[]): string {
       case 'hr': return '<hr>';
       case 'text': return lineByLine(t.text); // a tight list item's words
       case 'space': case 'checkbox': return '';
-      default: return `<p>${lineByLine(t.raw.trim())}</p>`; // a paragraph; HTML or a link's definition: as words
+      case 'paragraph': return `<p>${lineByLine(t.text)}</p>`; // text, not raw: a loose tick item's raw keeps its [ ]
+      default: return `<p>${lineByLine(t.raw.trim())}</p>`; // HTML or a link's definition: as words
     }
   }).filter(Boolean).join('\n');
 }
 
 function item(i: Tokens.ListItem): string {
-  const body = draw(i.tokens);
+  // A loose tick item's first words are a paragraph that still starts "[ ] ": drawn as a tight item's words instead.
+  const first = i.tokens.findIndex((t) => t.type === 'paragraph' || t.type === 'text');
+  const body = draw(i.task && first >= 0
+    ? i.tokens.map((t, n) => (n === first ? { type: 'text', raw: t.raw, text: (t as Tokens.Text).text.replace(/^\[[ xX]\][ \t]*/, '') } : t))
+    : i.tokens);
   return i.task
     ? `<li class="tick"><input type="checkbox" disabled${i.checked ? ' checked' : ''} aria-label="${i.checked ? 'Done' : 'To do'}"> ${body}</li>`
     : `<li>${body}</li>`;
@@ -91,7 +101,8 @@ export function pageChunks(text: string): Chunk[] {
   const chunks: Chunk[] = [];
   let from = 0;
   const words = (to: number) => {
-    const html = draw(md.lexer(lines.slice(from, to).join('\n')));
+    const part = lines.slice(from, to).join('\n');
+    const html = DEEP.test(part) ? part.split(/\n\s*\n/).filter((p) => p.trim()).map((p) => `<p>${lineByLine(p.trim())}</p>`).join('\n') : draw(md.lexer(part));
     if (html) chunks.push({ html });
   };
   filesOn(lines).forEach((f, i) => {

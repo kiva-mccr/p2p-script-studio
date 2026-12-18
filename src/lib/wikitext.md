@@ -25,3 +25,9 @@ Titles, front matter and file lines are lib/wikilines.ts (re-exported here: `tit
 - Citation tags in a page (`[@key]`) show nothing (no `cite` label is given).
 - A tight list item's words are marked's `text` blocks; a loose one's are paragraphs (`<li><p>`). A quote of one
   paragraph keeps its lines with `<br>`, no `<p>`, as before SM-3.
+- Nesting deeper than `DEEP` (12 quote or list levels, or 48 spaces in) shows that part as plain lines: marked
+  recurses, and 3 KB of `>` ran out of stack (fresh-eyes review). Tested in untrusted.test.ts.
+- Text indented four spaces stays words (the `code` tokenizer is turned off for it): pasted notes are often indented,
+  and the hand-made reader showed them as words. Only fenced ``` or ~~~ is code.
+- A loose tick item's first paragraph still starts `[ ] ` in marked: `item` takes it off.
+

@@ -22,10 +22,14 @@ export function bodyOf(text: string): string {
 /** For each line, the file it shows on its own outside code (`![[name]]`, `![words](assets/name)`), else null: the one
  * reading `pageChunks`, `embedsOf` (lib/wikitext.ts) and `swapFile` share. */
 export function filesOn(lines: string[]): ({ file: string; alt: string } | null)[] {
-  let code = false;
+  let fence = ''; // the open code fence, closed only by one of its kind at least as long (CommonMark's rule, as marked)
   return lines.map((line) => {
-    if (/^\s*(```|~~~)/.test(line)) return (code = !code), null;
-    return code ? null : fileOf(line);
+    const f = /^ {0,3}(`{3,}|~{3,})/.exec(line)?.[1];
+    if (f && (fence ? f[0] === fence[0] && f.length >= fence.length && !line.trim().slice(f.length) : !(f[0] === '`' && line.slice(line.indexOf(f) + f.length).includes('`')))) {
+      fence = fence ? '' : f;
+      return null;
+    }
+    return fence ? null : fileOf(line);
   });
 }
 
