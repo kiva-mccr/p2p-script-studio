@@ -3572,6 +3572,12 @@ mutation testing (Stryker: too slow for every pull request), ESLint for import r
   away, so what was below moved up and the orange outline, placed from the page, sat about 160 px above the part.
   lib/feedbackshot.ts now copies what can't be seen as empty boxes of their own size and keeps each box's scroll
   (`restoreScrollPosition`), so the copy is laid out as the page is (`feedback.spec`).
+- [x] **KP-80, KP-81** Done 2026-12-18 (site crawl, Kiva's "Fix next", picks and Go). KP-80: Write's tour card on the
+  storyboard timeline (95 words, three times the others) is two cards, "The storyboard timeline" and "Watching it play"
+  (Kiva's pick: split, as nothing else teaches the preview, View and Full); tour.test now refuses a card over 60 words.
+  KP-81: the example's list shows when its newest History entry was made ("Sam · Nov 11"), not the moment the example
+  was written into this browser (`saved` from lib/history.ts `lastSave`; example.spec). A real folder keeps its file's
+  time. The template has no History, so it still says when it was written.
 - [x] **KP-82, KP-83** Done 2026-12-18 (site crawl, Kiva's "Fix next" and Go). KP-82: the top bar's ⋯ is a
   `role="menu"` a screen reader announces, walked with ↑ ↓ (Tabster's Mover, already in the app for the asset grid;
   lib/tabgrid.ts `tabMenu`), its first item focused as it opens and Esc giving the focus back to ⋯; ? got the same keys.

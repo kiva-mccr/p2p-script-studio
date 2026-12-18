@@ -84,12 +84,18 @@ test('the timeline step unfolds the drawer, and folds it again after', async ({ 
   await openExample(page);
   const steps = TOURS.write;
   const at = steps.findIndex((s) => s.target === 'timeline');
+  const last = steps.findLastIndex((s) => s.target === 'timeline'); // two steps on it since KP-80; the drawer stays open between
   const bar = page.locator('[data-tour="timeline"] .foldbar');
   await expect(card(page)).toContainText('Write · 1 of');
   await expect(bar).toHaveAttribute('aria-expanded', 'false');
   for (let i = 0; i < at; i++) await page.keyboard.press('ArrowRight');
   await expect(card(page).getByRole('heading', { name: steps[at].title })).toBeVisible();
   await expect(bar).toHaveAttribute('aria-expanded', 'true');
+  for (let i = at; i < last; i++) {
+    await page.keyboard.press('ArrowRight');
+    await expect(card(page).getByRole('heading', { name: steps[i + 1].title })).toBeVisible();
+    await expect(bar).toHaveAttribute('aria-expanded', 'true');
+  }
   await page.keyboard.press('ArrowRight');
   await expect(bar).toHaveAttribute('aria-expanded', 'false');
   await page.keyboard.press('ArrowLeft');

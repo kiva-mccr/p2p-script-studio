@@ -611,10 +611,6 @@ mock-ups in the project files' intuition-gaps-1218/), KP-84 dropped:
   "in review 5 weeks" and "0:23 of 0:28 recorded", or fewer parts.
 - [ ] **KP-79** (intuition) Planning's list buttons (• 1. ☐ over the box) look like a line of the plan, not buttons:
   no edge, no hover until the pointer is on them.
-- [ ] **KP-80** (intuition) Tour step 7 of 11 (the storyboard timeline) is about 95 words, three times the others; it
-  could keep the first two sentences and leave the rest to the timeline's own helper.
-- [ ] **KP-81** (low) The example's list says "Sam · just now" (it was made in this browser a moment ago) while its
-  History says the last save was Nov 11; the made-up dates could carry through to the list.
 - [-] **KP-84** Dropped by Kiva (2026-12-18). (low) At 1024 wide the example's bar wraps "Open your scripts folder" to a second line, and a PDF's
   "Page 1 of 1" wraps beside its page.
 

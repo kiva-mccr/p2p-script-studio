@@ -66,3 +66,10 @@ test('a card\'s demo is a gesture the tour knows, and every gesture has a card',
   for (const d of named) expect(DEMOS, `${d.file}: "${d.step.title}" asks for the demo '${d.step.demo}', which isn't one`).toContain(d.step.demo);
   for (const demo of DEMOS) expect(named.some((d) => d.step.demo === demo), `no card shows '${demo}'`).toBe(true);
 });
+
+// KP-80 (site crawl, Kiva's pick 2026-12-18): the storyboard timeline's card was 95 words, three times the others, and
+// was split in two. A card says one thing in a few sentences; more goes in a card of its own.
+test('no tour card is over 60 words', () => {
+  const long = DECLARED.filter(({ step }) => step.text.split(/\s+/).length > 60).map(({ file, step }) => `${file}: "${step.title}"`);
+  expect(long).toEqual([]);
+});

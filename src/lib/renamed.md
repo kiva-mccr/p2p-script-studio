@@ -6,7 +6,7 @@ lib/people.ts), and records are shown under the name the person has now. `setRen
 `nowNamed(name)` answers for one name, `asNow(record, 'who')` for a record.
 
 - **Used by:** `lib/who.svelte.ts` (sets the table), and the readers the screens are handed records by:
-  `lib/comments.ts` (`listNotes`), `lib/history.ts` (`listVersions`, `recentVersions`, `sinceSend`, `lastEditor`),
+  `lib/comments.ts` (`listNotes`), `lib/history.ts` (`listVersions`, `recentVersions`, `sinceSend`, `lastSave`),
   `lib/editing.ts` (`readEditing`), `lib/branches.ts` (`listBranches`), `lib/backnotes.ts` (`readBackNotes`); also
   `lib/forme.ts` (`pick`), `lib/script.ts` (`withAuthor`), `App.svelte`, `screens/PersonDot.svelte`.
   **Tests:** `tests/unit/renamed.test.ts`, `tests/e2e/you.spec.ts`.

@@ -159,6 +159,8 @@ test('the example has contacts, credits, a plan, a flag, an equation, a file on 
   // A template sits at the bottom of the list.
   await expect(page.locator('a.row').last()).toContainText('Science explainer');
   await expect(page.locator('a.row').last()).toContainText('Template');
+  // Its made-up dates carry through to Last edited, as History has them (KP-81), not the moment it was made here.
+  await expect(page.locator('a.row').filter({ hasText: 'How Photosynthesis Works' }).locator('.when')).toHaveText(/^Sam · Nov 11/);
   await page.getByText('How Photosynthesis Works').click();
   await expect(page.getByRole('group', { name: 'Flags' })).toContainText('2 flagged');
   await expect(page.locator('.katex').first()).toBeVisible();

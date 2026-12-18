@@ -78,7 +78,7 @@ A script's history: one JSON file per version in `.studio/versions/`, and older 
   approval, published video, start or outside entry; no version lists it as a parent and no branch starts from it,
   `from`). `takeVersion` removes its single file (null when it is packed into a chapter or gone) and forgets it in
   this visit's memory; `putVersionBack` (Undo) writes the same name again. Both leave a news note.
-- The lists the screens are handed (`listVersions`, `recentVersions`, `sinceSend`, `lastEditor`) give each version
+- The lists the screens are handed (`listVersions`, `recentVersions`, `sinceSend`, `lastSave`) give each version
   under the name its author has now (ME-1, lib/renamed.md); packing reads them as written.
 - Archive and Unarchive (AP-80) are `review` entries that only put a script away and back (`isShelf`): `reviewNote`,
   `backNote`, For me and the status's age look past them (`newestReview`), and a send archived since (not
