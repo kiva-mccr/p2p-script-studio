@@ -417,7 +417,8 @@ drive (SMB) rather than OneDrive: where a line says "real OneDrive", read "the r
 - Sketch, the drawing plugin, and full screen for plugin windows (DR-1, 2026-12-18): seen only in test Chromium,
   locally and on the live site, with a pen made up through Chromium's own input (pressure rising along a line). Not
   seen: a real stylus or tablet (Wacom, Surface pen), touch, Edge on Windows, the network drive, a big photo handed
-  in, Esc leaving full screen (only the button was tested; the browser handles Esc itself).
+  in, Esc leaving full screen (only the button was tested; the browser handles Esc itself). A test presses Esc in
+  full screen and the window stays, but headless Chromium never leaves full screen on Esc as a real one does.
 - UI-2's Inter (2026-12-12): seen only in test Chromium on Linux. Unseen in Edge on Windows (where Segoe UI showed
   before), in print, and in the sealed file opened from disk (it carries every subset, about 0.3 MB more).
 - A file in and out of a plugin (PL-1b, 2026-12-12): seen only in test Chromium with made-up tools (a drop zone, a

@@ -68,7 +68,7 @@
   import type { Place } from '../lib/steps';
   import { bring } from '../lib/followrow';
   import { reveal } from '../lib/reveal';
-  import { drawnRow } from '../lib/rowlink.svelte';
+  import { drawnRow, linkFrom } from '../lib/rowlink.svelte';
   import { draw } from '../lib/rowwindow.svelte';
   import { aside } from '../lib/aside';
   import { drawCard } from '../lib/cardwindow.svelte';
@@ -83,7 +83,7 @@
   // tour (AP-34), a count that goes up when Take the tour is clicked.
   // comment: a reply picked on the script list (CM-5): Write opens with that comment open in Comments.
   // row: a link to one row (IM-3): Review, at that row.
-  let { folder, path, name, review = false, comment = '', row = null, tour, onBranch = () => {} }: { folder: FileSystemDirectoryHandle; path: string[]; name: string; review?: boolean; comment?: string; row?: { id: string } | null; tour?: number; onBranch?: () => void } =
+  let { folder, path, name, review = false, comment = '', row = null, tour, onBranch = () => {} }: { folder: FileSystemDirectoryHandle; path: string[]; name: string; review?: boolean; comment?: string; row?: { id: string; branch: string } | null; tour?: number; onBranch?: (keep?: boolean) => void } =
     $props();
   opens('screen: script', () => !!script && !!dir);
 
@@ -241,9 +241,14 @@
   // A link to one row (IM-3): Review rings that row, found by its id wherever it is now; a row gone gets a notice.
   let ringed = $state('');
   let linked: { id: string } | null = null;
+  $effect(() => void (linkFrom.branch = file.branch)); // Copy link to this row names it
+  const openedAt = untrack(() => row); // the link this opening already chose the branch for (onMount)
   $effect(() => {
     if (!row || row === linked || !script) return;
     linked = row;
+    // A link, followed while the script was open, to another branch: the script opens again in that one, at the row.
+    // (A branch that is gone opens script.md, once: the row is looked for there.)
+    if (row !== openedAt && row.branch !== untrack(() => file.branch)) return void (chooseBranch(folder.name, path, row.branch), onBranch(true));
     const id = row.id;
     untrack(async () => {
       if (!rows(script!).some((r) => r.id === id)) return void (notice = 'That row is no longer in this script.');
@@ -302,6 +307,8 @@
     const opened = new Date().toISOString().replace(/\.\d+Z$/, 'Z');
     try {
       const parts = { takes: voice, notes: noted, files: checkFiles, counts: readCounts, busy: () => playing.sounding || prompting };
+      // A row link opens in the branch it was copied in (that row may be in no other).
+      if (row) chooseBranch(folder.name, path, row.branch);
       const wanted = chosenBranch(folder.name, path);
       const found = await session.open(path, parts, wanted);
       if (gone) return; // left while it opened (KP-32): its props may be gone too

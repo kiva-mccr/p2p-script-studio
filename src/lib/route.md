@@ -11,5 +11,8 @@ Copy link, Copy for Teams) come from `shareLink` and end in `?review`, which `op
 - `?review` is cut off before the path is read, so it never becomes part of a folder name.
 - `?review&row=<id>` (IM-3, `rowLink`, `opensRow`): Copy link to this row. `opensReview` also reads it, so it opens
   Review; `shareLink` of a row link drops the row (`parseRoute` stops at `?`). Links from before keep working.
+  `&branch=<id>` follows when the row was copied in a branch (none: script.md): the link opens there.
+- Every part is decoded by `decode`, never `decodeURIComponent` alone: a link cut short (`%E`) threw and blanked the
+  page. Such a part is read as written.
 - `?comment=<id>` (CM-5, `commentLink`, `opensComment`): from the script list's Replies to you, opens Write at that
   comment. App drops the mark from the address once read, like `?review`.

@@ -18,8 +18,12 @@
   let body = $state<HTMLDivElement>();
   let full = $state(false);
   const win = () => body?.closest<HTMLElement>('[data-plugin-window]');
+  let leftAt = -Infinity; // when full screen was left: the Esc that left it may still reach the page just after
   $effect(() => {
-    const changed = () => (full = !!win() && document.fullscreenElement === win());
+    const changed = () => {
+      if (full) leftAt = performance.now();
+      full = !!win() && document.fullscreenElement === win();
+    };
     document.addEventListener('fullscreenchange', changed);
     return () => document.removeEventListener('fullscreenchange', changed);
   });
@@ -34,7 +38,8 @@
   }
 </script>
 
-<Window labelledby="plugin-title" width={1100} gap={32} onClose={close} data-plugin-window>
+<!-- Esc in full screen only leaves it, never closes the window (a drawing not saved yet would go with it). -->
+<Window labelledby="plugin-title" width={1100} gap={32} onClose={close} escape={(e) => !e.defaultPrevented && !document.fullscreenElement && performance.now() - leftAt > 300} data-plugin-window>
   {#snippet top()}
     <h2 id="plugin-title" data-hide>{plugged.of(id)?.name ?? id}</h2>
     <button class="full" aria-label={full ? 'Leave full screen' : 'Full screen'} title={full ? 'Leave full screen (Esc)' : 'Full screen'} onclick={toggle}><Icon of={full ? IcMinimize : IcMaximize} /></button>
