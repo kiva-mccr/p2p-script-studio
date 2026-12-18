@@ -27,6 +27,9 @@ Copy for Teams, EX-10) above Export (Print…, Fountain, Final Draft, Voice-over
 - One menu is open at a time (`menu`). It closes on Esc, on a click outside both menus, after choosing, and a
   moment after a copy (the item says "Link copied" or "Copied, paste it in Teams"; a failed copy says so in the menu).
   Tests open ⋯ with the "More" button, and an export with "Export" (it matches "Export / Share") then its item.
+- ⋯ is a `role="menu"` (KP-82): its items are `menuitem`s (tests click them by that role), ↑ ↓ walk them through
+  `tabMenu` (lib/tabgrid.ts, Tabster), the first takes the focus as it opens, and Esc gives it back to ⋯. Export / Share
+  is `role="dialog"` ("Export and share"), not a menu: it holds a link box and Copy buttons, which a menu can't.
 - Copy link copies `shareLink(location.href)`, which opens on Review (RV-10).
 - Share shows the link itself (a read-only field, its Copy named "Copy link" for screen readers and tests) and the
   Teams message as it will look (#234, EX-28, board 87): opening the menu asks `onShare` for it (which saves what is

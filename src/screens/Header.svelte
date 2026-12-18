@@ -41,6 +41,7 @@
   import { seriesOf } from '../lib/history';
   import Spin from './Spin.svelte';
   import { outside } from '../lib/outside';
+  import { tabMenu } from '../lib/tabgrid';
 
   type Mode = 'write' | 'review' | 'history' | 'assets';
   let { folder, root, title, branch = '', branched = false, reviewed = null, elsewhere = false, onElsewhere = () => {}, ready, locked = false, archive = '', onArchive = () => {}, outThere = null, mode, writeCount = 0, reviewCount = 0, loose, missingCount, filesChecked = true, going = '', voiceText, voiceWpm, play, editors, seen = [], folding = '', reviewStatus, stateAge = null, heldCount = 0, status, problem = '', onAllow, onLoose, onMode, onStatus, onFind, onPrompt, onCredits, onPlugins, onExport, onShare, onPlay, nextVersion, backMenu, closed = '', onQuick = () => {}, under }: {
@@ -95,6 +96,7 @@
   // 'back': the notes for the writer, before sending back (RV-13, #248); they see them at the top of Comments in Write.
   // 'turn': the cue under a closed tab (RF-1): why it is closed, and the step that opens it.
   let menu = $state<'' | 'more' | 'export' | 'approve' | 'send' | 'back' | 'turn'>('');
+  let moreButton = $state<HTMLButtonElement>(), shareButton = $state<HTMLButtonElement>();
   let sendNote = $state('');
   let sendMakes = $state<{ name: string; still: boolean } | null>(null); // shown in the send panel once known
   let approveMakes = $state(''); // "ap1": what Approve makes (#240), on its button's hover and in its panel
@@ -178,10 +180,9 @@
 
   // A click outside the open menu's box (lib/outside.ts), or Esc, closes it.
   const shut = (which: string) => outside(() => menu === which && (menu = ''));
-
-  // Esc closes the open menu (lib/keys.ts: a layer on top while it is open).
+  // Esc closes the open menu (lib/keys.ts: a layer on top while it is open), the focus back on its button (KP-82).
   $effect(() => {
-    if (menu) return keys.on({ Escape: () => ((menu = ''), true) });
+    if (menu) return keys.on({ Escape: () => ((menu === 'more' ? moreButton : menu === 'export' ? shareButton : null)?.focus(), (menu = ''), true) });
   });
 </script>
 
@@ -313,9 +314,9 @@
         </button>
       {/if}
       <span class="more" {@attach shut('export')} data-tour-piece>
-        <button class="outline" aria-expanded={menu === 'export'} onclick={openShare}>Export / Share</button>
+        <button class="outline" aria-haspopup="dialog" aria-expanded={menu === 'export'} bind:this={shareButton} onclick={openShare}>Export / Share</button>
         {#if menu === 'export'}
-          <div class="menu share-menu">
+          <div class="menu share-menu" role="dialog" aria-label="Export and share">
             <!-- The link itself and the Teams message as it will look (#234, board 87), each with its Copy. -->
             <div class="share">
               <span class="label">Link</span>
@@ -340,15 +341,15 @@
         {/if}
       </span>
       <span class="more" {@attach shut('more')} data-tour-piece>
-        <button class="round dots" aria-label="More" title="More" aria-expanded={menu === 'more'} onclick={() => (menu = menu === 'more' ? '' : 'more')}><Icon of={IcEllipsis} /></button>
+        <button class="round dots" aria-label="More" title="More" aria-haspopup="menu" aria-expanded={menu === 'more'} bind:this={moreButton} onclick={() => (menu = menu === 'more' ? '' : 'more')}><Icon of={IcEllipsis} /></button>
         {#if menu === 'more'}
-          <div class="menu">
-            {#if mode === 'write'}<button onclick={() => ((menu = ''), onFind())}>Find and replace</button>{/if}
-            <button onclick={() => ((menu = ''), onPrompt())}>Teleprompter</button>
-            {#if !locked}<button onclick={() => ((menu = ''), onCredits())}>Credits</button>{/if}
-            <button onclick={() => ((menu = ''), onPlugins())}>Plugins</button>
-            <button onclick={() => ((menu = ''), (settings = true))}>Settings</button>
-            {#if archive}<span class="sep" aria-hidden="true"></span><button onclick={() => ((menu = ''), onArchive(archive === 'archive'))}>{archive === 'archive' ? 'Archive script' : 'Unarchive'}</button>{/if}
+          <div class="menu" role="menu" aria-label="More" {@attach tabMenu(true)}>
+            {#if mode === 'write'}<button role="menuitem" onclick={() => ((menu = ''), onFind())}>Find and replace</button>{/if}
+            <button role="menuitem" onclick={() => ((menu = ''), onPrompt())}>Teleprompter</button>
+            {#if !locked}<button role="menuitem" onclick={() => ((menu = ''), onCredits())}>Credits</button>{/if}
+            <button role="menuitem" onclick={() => ((menu = ''), onPlugins())}>Plugins</button>
+            <button role="menuitem" onclick={() => ((menu = ''), (settings = true))}>Settings</button>
+            {#if archive}<span class="sep" role="separator"></span><button role="menuitem" onclick={() => ((menu = ''), onArchive(archive === 'archive'))}>{archive === 'archive' ? 'Archive script' : 'Unarchive'}</button>{/if}
           </div>
         {/if}
       </span>

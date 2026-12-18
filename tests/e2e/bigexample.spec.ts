@@ -23,7 +23,7 @@ async function website(page: Page, failFirst = false) {
 
 async function settings(page: Page) {
   await page.getByRole('button', { name: 'More' }).click();
-  await page.getByRole('button', { name: 'Settings' }).click();
+  await page.getByRole('menuitem', { name: 'Settings' }).click();
   await page.getByRole('dialog', { name: 'Settings' }).getByRole('button', { name: 'Big example', exact: true }).click();
 }
 

@@ -166,7 +166,7 @@ test('the example has contacts, credits, a plan, a flag, an equation, a file on 
   await expect(page.getByLabel('Planning notes')).toContainText('Learning goals');
   // The credits, with each person's made-up contact details.
   await page.getByRole('button', { name: 'More' }).click();
-  await page.getByRole('button', { name: 'Credits' }).click();
+  await page.getByRole('menuitem', { name: 'Credits' }).click();
   const credits = page.getByRole('dialog', { name: 'Credits' });
   await expect(credits.getByLabel('What Maya did on this script')).toHaveValue('Animator');
   await expect(credits.getByText('jordan@example.org')).toBeVisible();

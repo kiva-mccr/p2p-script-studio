@@ -24,7 +24,7 @@ const COUNTER = { 'plugins/word-counter/counter.html': APP, 'plugins/word-counte
 
 async function openPlugins(page: Page) {
   await page.getByRole('button', { name: 'More' }).click();
-  await page.getByRole('button', { name: 'Plugins', exact: true }).click();
+  await page.getByRole('menuitem', { name: 'Plugins', exact: true }).click();
   return page.getByRole('dialog', { name: /Plugins|Add|New plugin/ });
 }
 

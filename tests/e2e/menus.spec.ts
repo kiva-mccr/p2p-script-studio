@@ -166,7 +166,7 @@ test('the menu keeps to itself: Esc goes no further, a second right-click moves 
 
   // Inside a window (Reuse a file…, opened from a row's cell) a right-click is not the row's menu.
   await page.getByRole('button', { name: 'More' }).click();
-  await page.getByRole('button', { name: 'Settings' }).click();
+  await page.getByRole('menuitem', { name: 'Settings' }).click();
   await page.getByRole('dialog', { name: 'Settings' }).getByRole('heading', { name: 'Settings' }).click({ button: 'right' });
   await expect(menu(page)).toHaveCount(0);
 });
@@ -230,4 +230,46 @@ test('a ⋯ shows on the thing under the pointer and opens its menu; with the he
   await page.getByLabel('Dialogue, row 2').hover();
   await page.locator('[data-row]').nth(1).locator('.num').hover();
   await expect(dots).toHaveCount(0);
+});
+
+// KP-82: the top bar's ⋯ and ? are menus a screen reader announces, walked with ↑ ↓; Export / Share holds a link box
+// and Copy buttons, so it is a small window, not a menu. Esc gives the focus back to the button that opened each.
+test('the top bar\'s ⋯ and ? are menus walked with the arrow keys; Export / Share is a window', async ({ page, studio }) => {
+  await studio.openExample();
+  await studio.settled();
+  const bar = page.getByRole('banner');
+  const more = bar.getByRole('button', { name: 'More', exact: true });
+  await expect(more).toHaveAttribute('aria-haspopup', 'menu');
+  await more.click();
+  // Tabster is fetched the first time a menu opens and marks it a moment later (lib/tabgrid.md): wait for its mark.
+  await expect(bar.getByRole('menu', { name: 'More' })).toHaveAttribute('data-tabster', /mover/);
+  const items = bar.getByRole('menu', { name: 'More' }).getByRole('menuitem');
+  await expect(items).toHaveText(['Find and replace', 'Teleprompter', 'Credits', 'Plugins', 'Settings', 'Archive script']);
+  await expect(items.first()).toBeFocused();
+  await page.keyboard.press('ArrowDown');
+  await expect(items.nth(1)).toBeFocused();
+  await page.keyboard.press('ArrowUp');
+  await page.keyboard.press('ArrowUp'); // round to the last
+  await expect(items.last()).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(bar.getByRole('menu', { name: 'More' })).toHaveCount(0);
+  await expect(more).toBeFocused();
+
+  const help = bar.getByRole('button', { name: 'Help and version' });
+  await help.click();
+  await expect(bar.getByRole('menu', { name: 'Help and version' })).toHaveAttribute('data-tabster', /mover/);
+  const helpItems = bar.getByRole('menu', { name: 'Help and version' }).getByRole('menuitem');
+  await expect(helpItems.first()).toBeFocused();
+  await page.keyboard.press('ArrowDown');
+  await expect(helpItems.nth(1)).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(help).toBeFocused();
+
+  const share = bar.getByRole('button', { name: 'Export / Share' });
+  await expect(share).toHaveAttribute('aria-haspopup', 'dialog');
+  await share.click();
+  await expect(bar.getByRole('dialog', { name: 'Export and share' })).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(bar.getByRole('dialog', { name: 'Export and share' })).toHaveCount(0);
+  await expect(share).toBeFocused();
 });

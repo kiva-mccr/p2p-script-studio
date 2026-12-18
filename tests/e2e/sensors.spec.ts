@@ -52,7 +52,7 @@ test('Settings > Speed sensors: the switch records for this page only, and Downl
   await setUp(page, '#/Episode%2003', { [SCRIPT]: text });
   const openSettings = async () => {
     await page.getByRole('button', { name: 'More' }).click();
-    await page.getByRole('button', { name: 'Settings' }).click();
+    await page.getByRole('menuitem', { name: 'Settings' }).click();
   };
   await openSettings();
   const sw = page.getByRole('checkbox', { name: /Record how long things take/ });
@@ -113,7 +113,7 @@ test('every tab and window says how long it took to show, and file reads, folder
   await tab('Assets');
   await tab('Write');
   await page.getByRole('button', { name: 'More' }).click();
-  await page.getByRole('button', { name: 'Settings' }).click();
+  await page.getByRole('menuitem', { name: 'Settings' }).click();
   await page.getByRole('button', { name: 'Done' }).click();
   await page.getByLabel('Dialogue, row 1', { exact: true }).hover();
   await page.mouse.wheel(0, 600);

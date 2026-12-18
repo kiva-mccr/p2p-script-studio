@@ -131,7 +131,7 @@ test('an archived script stays locked with the ring on an older save: Restore an
   await page.getByLabel('On screen, row 1').fill('Pass one text.');
   await expect(status(page)).toHaveText('Saved');
   await page.getByRole('banner').getByRole('button', { name: 'More', exact: true }).click();
-  await page.getByRole('button', { name: 'Archive script' }).click();
+  await page.getByRole('menuitem', { name: 'Archive script' }).click();
   await expect.poll(async () => (await readFile(page, SCRIPT)).match(/^status: (.*)$/m)?.[1]).toBe('archived');
   await page.getByRole('button', { name: 'History', exact: true }).click();
   const line = timeline(page);

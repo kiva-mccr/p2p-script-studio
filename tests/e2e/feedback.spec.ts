@@ -437,7 +437,7 @@ test("a part as big as the window keeps its outline on screen (issue #216)", asy
   await startFeedback(page);
   await page.keyboard.press('u');
   await page.getByRole('button', { name: 'More' }).click();
-  await page.getByRole('button', { name: 'Settings' }).click();
+  await page.getByRole('menuitem', { name: 'Settings' }).click();
   await page.keyboard.press('u');
   await expect(page.getByRole('dialog', { name: 'Settings' })).toBeVisible();
 
@@ -557,7 +557,7 @@ test("in the big example, Feedback starts uncovered and naming the script; other
   await panel.getByRole('button', { name: 'Cancel' }).click();
 
   await page.getByRole('button', { name: 'More' }).click();
-  await page.getByRole('button', { name: 'Settings' }).click();
+  await page.getByRole('menuitem', { name: 'Settings' }).click();
   await page.getByRole('dialog', { name: 'Settings' }).getByRole('button', { name: 'Big example', exact: true }).click();
   await page.getByRole('button', { name: 'Get the big example' }).click();
   await page.locator('#settings-big').getByRole('button', { name: 'Open', exact: true }).click();

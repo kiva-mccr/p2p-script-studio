@@ -28,12 +28,12 @@ test('every screen looks as it did', async ({ page }) => {
   await expect(page.getByText('Every leaf you have ever seen').first()).toBeVisible();
   await shot(page, 'write');
   await page.getByRole('button', { name: 'More' }).click();
-  await page.getByRole('button', { name: 'Settings' }).click();
+  await page.getByRole('menuitem', { name: 'Settings' }).click();
   await expect(page.getByRole('dialog', { name: 'Settings' })).toBeVisible();
   await shot(page, 'settings');
   await page.keyboard.press('Escape');
   await page.getByRole('button', { name: 'More' }).click();
-  await page.getByRole('button', { name: 'Credits' }).click();
+  await page.getByRole('menuitem', { name: 'Credits' }).click();
   await expect(page.getByRole('dialog', { name: 'Credits' })).toBeVisible();
   await shot(page, 'credits');
   await page.keyboard.press('Escape');
