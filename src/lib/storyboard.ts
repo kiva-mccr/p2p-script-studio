@@ -4,6 +4,8 @@
 // is screens/Storyboard.svelte.
 
 import { EDIT, plan, type Item, type Source } from './editxml';
+
+import { isVideo } from './filekinds';
 import { numberedById, saidInTime } from './exported';
 import type { ClipEdit } from './clipedit';
 import { collageBoxes, placeCells, type Box } from './collage';
@@ -36,7 +38,6 @@ export type StoryFrame = {
 };
 
 const NEAR = 1 / 50; // cuts closer than a frame are one, as the plan's (lib/editxml.ts `stretches`)
-const VIDEO = /\.(mp4|webm|mov|m4v)$/i;
 const base = (path: string) => path.split('/').at(-1) || path;
 const at = <T extends { start: number; seconds: number }>(list: T[], t: number) => list.findLast((x) => x.start <= t + NEAR / 2 && t < x.start + x.seconds - NEAR / 2);
 
@@ -115,7 +116,7 @@ export function storyFrames(script: Script, laid: { blocks: TimeBlock[]; lanes: 
   function fill(frame: StoryFrame, source: Source, item: Item, into: (i: number) => number, row: Row | undefined, block: TimeBlock) {
     if (source.kind === 'card') (frame.card = source.text), (frame.find = source.find ?? []);
     else if (source.kind === 'collage') {
-      frame.pics = source.paths.map((path, i) => ({ path, video: VIDEO.test(path), at: into(i), edit: item.clips?.[i] ?? source.edits?.[i] ?? null }));
+      frame.pics = source.paths.map((path, i) => ({ path, video: isVideo(path), at: into(i), edit: item.clips?.[i] ?? source.edits?.[i] ?? null }));
       frame.boxes = source.boxes ?? collageBoxes(source.paths.length, upright);
       if (block.kind === 'row' && row) {
         const c = readChoices(row.timeline);

@@ -8,7 +8,7 @@ Finding a file in the asset browser (AS-16a, Kiva's picks 2026-12-13): which kin
 
 ## Rules and pitfalls
 
-- A file's kind is `previewKind` (lib/preview.ts), so it agrees with the previews: a TIFF is a picture, a file with
+- A file's kind is `fileKind` (lib/filekinds.ts), so it agrees with the previews: a TIFF is a picture, a file with
   no known kind (a .pptx, a name with no dot) is a document. A "to find" note is under no kind, only All.
 - Recorded voice-over takes are never in the browser at all: they live in the script's `voice/`, and the browser
   lists only `assets/` and links (Kiva, 2026-12-13: "sounds should only be the manually uploaded ones").

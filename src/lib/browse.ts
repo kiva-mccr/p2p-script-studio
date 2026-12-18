@@ -1,7 +1,7 @@
 // Finding a file in the asset browser (AS-16a, Kiva's picks 2026-12-13): the kind chips (Pictures, Videos, Sound,
 // Documents, Links, Not in any row) and a Find that forgives typos (uFuzzy, Kiva's pick).
 import uFuzzy from '@leeoniya/ufuzzy';
-import { previewKind } from './preview';
+import { fileKind } from './filekinds';
 
 export type Chip = 'all' | 'pictures' | 'videos' | 'sound' | 'documents' | 'links' | 'unused';
 export const CHIPS: [Chip, string][] = [
@@ -13,7 +13,7 @@ export const CHIPS: [Chip, string][] = [
 export function chipOf(kind: string, name: string): Chip | null {
   if (kind === 'link') return 'links';
   if (kind !== 'path') return null; // a "to find" note is no file
-  const k = previewKind(name);
+  const k = fileKind(name);
   return k === 'image' || k === 'tif' ? 'pictures' : k === 'video' ? 'videos' : k === 'audio' ? 'sound' : 'documents';
 }
 

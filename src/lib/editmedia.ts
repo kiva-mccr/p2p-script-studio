@@ -2,6 +2,8 @@
 // as PNG, cards and collages drawn, takes turned into WAV), measured for the XML, and zipped with the .xml beside them.
 
 import { readFile } from './read';
+
+import { isVideo } from './filekinds';
 import { assetFile } from './folder';
 import { collageBoxes, type Box } from './collage';
 import { editedLength, sourceTime, type ClipEdit } from './clipedit';
@@ -107,7 +109,7 @@ const sizeOf = (d: Drawable) => (d instanceof HTMLVideoElement ? { w: d.videoWid
 // A picture to draw: an image, or a video's first (or last) frame, as its edit says (AS-5: the cut, the direction,
 // the crop; a cropped frame comes back as a canvas, at most `most` in size). An image's turn and crop (AS-6) likewise.
 export async function picture(file: File, path: string, lastFrame: boolean, edit?: ClipEdit | null, most = { width: 1920, height: 1920 }): Promise<Drawable> {
-  if (!/\.(mp4|webm|mov|m4v)$/i.test(path)) {
+  if (!isVideo(path)) {
     const img = await loadImage(file);
     return picturePart(img, img.naturalWidth || 300, img.naturalHeight || 150, edit, most) ?? img;
   }

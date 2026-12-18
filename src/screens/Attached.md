@@ -1,8 +1,7 @@
 # `src/screens/Attached.svelte`
 
 A comment's or reply's files on its card (RV-11, mock-up 25): files with a preview (`Preview.svelte`, AP-19) show
-it with the name and size under it, other files a chip with the size. Clicking opens one in a new tab. Also exports `IMAGE` (which names are images), used by
-`AttachBox.svelte` and `SharedFiles.svelte`.
+it with the name and size under it, other files a chip with the size. Clicking opens one in a new tab.
 
 With `use` (Write's Comments tab only, RV-12, board 49) each file
 has "Use in script" under it, or "In row N" once it is in the comment's row.

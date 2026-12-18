@@ -32,7 +32,8 @@
   import { addAsset, assetFile } from '../lib/folder';
   import { usable } from '../lib/usable';
   import { openFile } from '../lib/openfile';
-  import { kindName, makePreview, previewKind, revokePreview, type Preview as Made } from '../lib/preview';
+  import { makePreview, revokePreview, type Preview as Made } from '../lib/preview';
+  import { fileKind, kindName, unnamed } from '../lib/filekinds';
   import { thumbKey } from '../lib/thumbs';
   import { sizeText } from '../lib/time';
   import { readFileRef, timelineOnly, withLine } from '../lib/script';
@@ -94,9 +95,10 @@
   }
 
   // A video's edit (AS-5), or a picture's turn and crop (AS-6): ✎ Edit on its tile opens the window; what it hands
-  // back is written on the file's line. A GIF (it moves), a TIFF and a PDF have none.
+  // back is written on the file's line. A GIF (it moves), a TIFF and a PDF have none; nor has a file whose name says no
+  // kind (FT-1: previewed from inside it, but the timeline goes by the name).
   let editing = $state<number | null>(null);
-  const editable = (p: Made, path: string) => p.kind === 'video' || (p.kind === 'image' && !/\.gif$/i.test(path));
+  const editable = (p: Made, path: string) => !unnamed(path) && (p.kind === 'video' || (p.kind === 'image' && !/\.gif$/i.test(path)));
   // A picture's tile under SMALL px wide has no ✎ Edit over it (it would cover the picture, and a carry can't start on
   // a button): its right-click menu still has Edit picture.
   const SMALL = 110;
@@ -382,7 +384,7 @@
     for (const file of chosen) {
       const id = ++copyId;
       copies.push({ id, file, done: 0, stop: new AbortController(), as });
-      if (previewKind(file.name)) preview(id, file);
+      if (fileKind(file.name)) preview(id, file);
       line = line.then(() => copyIn(id));
     }
   }
@@ -491,7 +493,7 @@
     {#if extras || !timelineOnly(line)}
     {@const ref = readFileRef(line)}
     {@const preview = ref.kind === 'path' ? previews[ref.target] : null}
-    {@const waiting = ref.kind === 'path' && !!previewKind(ref.target) && !tried.has(ref.target)}
+    {@const waiting = ref.kind === 'path' && !!fileKind(ref.target) && !tried.has(ref.target)}
     {#if preview && preview.kind !== 'audio'}
       <!-- #209: a file with a preview has no chip; its name and × fade in over the bottom of the preview on hover or
            focus, so the row's height never changes. A sound's slim player keeps its chip (a name over it would hide it). -->
@@ -520,7 +522,7 @@
     {#if preview}
       <Preview {preview} name={ref.label} onOpen={() => openAsset(ref.target)} onFail={() => failed(ref.target)} />
     {:else if waiting}
-      <span class="stand-in {previewKind(ref.target)}" aria-hidden="true"></span>
+      <span class="stand-in {fileKind(ref.target)}" aria-hidden="true"></span>
     {/if}
     {#if renaming?.i === i && renaming.words}
       <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
@@ -545,7 +547,7 @@
         </span>
         <span class="help drop-hint">Name it (optional), then Enter</span>
       </form>
-    {:else if !waiting || previewKind(ref.target) === 'audio'}
+    {:else if !waiting || fileKind(ref.target) === 'audio'}
     {#if slotShown === i}<span class="slot" aria-hidden="true"></span>{/if}
     <span class="chip" data-file-i={i} {@attach carry(line, i)} {@attach acts(fileActs(i))}>
       {@render grip()}
@@ -559,7 +561,7 @@
           <Icon of={IcPencil} size={13} />
         </button>{/if}
       {:else if ref.kind === 'path'}
-        <button class="open" title={ref.target} onclick={() => openAsset(ref.target)}><span data-hide>{ref.label}</span>{#if sizes[ref.target] !== undefined && (previews[ref.target] === null || !previewKind(ref.target))}<span class="kind">{` · ${kindName(ref.target)}, ${sizeText(sizes[ref.target])}`}</span>{/if}</button>
+        <button class="open" title={ref.target} onclick={() => openAsset(ref.target)}><span data-hide>{ref.label}</span>{#if sizes[ref.target] !== undefined && !previews[ref.target]}<span class="kind">{` · ${kindName(ref.target)}, ${sizeText(sizes[ref.target])}`}</span>{/if}</button>
       {:else}
         <!-- A placeholder's words: double-click or F2 edits them, as the pencil does (the same box as a link's name). -->
         <!-- svelte-ignore a11y_no_noninteractive_tabindex, a11y_no_static_element_interactions -->

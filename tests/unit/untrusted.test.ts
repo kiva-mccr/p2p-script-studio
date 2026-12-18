@@ -5,7 +5,7 @@ import { escapeHtml } from '../../src/lib/escape';
 import { showLists, toHtml } from '../../src/lib/format';
 import { parseScript, readFileRef, type Row } from '../../src/lib/script';
 import { share, type Facts } from '../../src/lib/share';
-import { shownType } from '../../src/lib/openfile';
+import { opensAs } from '../../src/lib/filekinds';
 import { toFdx } from '../../src/lib/fdx';
 import { layout } from '../../src/lib/timeline';
 import { EDIT, plan, toXml } from '../../src/lib/editxml';
@@ -131,10 +131,10 @@ describe('files column (readFileRef)', () => {
 
 describe('opening a file (openFile)', () => {
   it('opens pictures, PDFs, text, video and sound in a tab with a fixed type; pages and SVG download', () => {
-    expect(shownType('assets/leaf.JPG')).toBe('image/jpeg');
-    expect(shownType('notes.md')).toBe('text/plain;charset=utf-8');
+    expect(opensAs('assets/leaf.JPG')).toBe('image/jpeg');
+    expect(opensAs('notes.md')).toBe('text/plain;charset=utf-8');
     for (const name of ['evil.html', 'evil.htm', 'evil.svg', 'evil.xml', 'evil.xhtml', 'evil.mht', 'evil.js', 'evil', 'evil.png.html']) {
-      expect(shownType(name), name).toBeNull();
+      expect(opensAs(name), name).toBeNull();
     }
   });
 });

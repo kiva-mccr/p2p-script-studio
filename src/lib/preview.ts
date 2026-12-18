@@ -1,12 +1,12 @@
-// Previews of files in Images & files, on comments and in Assets (AP-19, mock-up 41): what kind of preview a file
-// gets from its name, and the work to make one. PDF and TIFF readers are only fetched when such a file is shown.
+// Previews of files in Images & files, on comments and in Assets (AP-19, mock-up 41): the work to make one, for the
+// kind its name gives (lib/filekinds.ts), or for a name that gives none, the kind inside it. PDF and TIFF readers
+// are only fetched when such a file is shown.
 
+import { fileKind, inside, kindName, unnamed } from './filekinds';
 import { stillAt } from './frames';
 import { quiet } from './quiet';
 import { kind, sensed } from './sense';
 import { keepThumb, keptThumb, thumbKey } from './thumbs';
-
-type PreviewKind = 'image' | 'tif' | 'video' | 'audio' | 'pdf' | 'text' | 'word';
 
 export type Preview =
   | { kind: 'image' | 'tif'; url: string }
@@ -14,30 +14,6 @@ export type Preview =
   | { kind: 'audio'; url: string }
   | { kind: 'pdf'; url: string; pages: number }
   | { kind: 'text' | 'word'; label: string; lines: string[]; more: boolean };
-
-const KINDS: [RegExp, PreviewKind][] = [
-  [/\.(png|jpe?g|gif|webp|svg|avif|bmp)$/i, 'image'],
-  [/\.tiff?$/i, 'tif'],
-  [/\.(mp4|webm|mov|m4v|ogv)$/i, 'video'],
-  [/\.(mp3|wav|m4a|ogg|oga|opus|aac|flac)$/i, 'audio'],
-  [/\.pdf$/i, 'pdf'],
-  [/\.(txt|md|markdown|csv)$/i, 'text'],
-  [/\.docx$/i, 'word'],
-];
-
-export function previewKind(name: string): PreviewKind | null {
-  return KINDS.find(([test]) => test.test(name))?.[1] ?? null;
-}
-
-// The kind named on a chip with no preview (mock-up 41, row 6): "PowerPoint", "Excel", "Zip", else the extension.
-const NAMES: Record<string, string> = {
-  ppt: 'PowerPoint', pptx: 'PowerPoint', key: 'Keynote', xls: 'Excel', xlsx: 'Excel', doc: 'Word', zip: 'Zip',
-  psd: 'Photoshop', ai: 'Illustrator', heic: 'HEIC photo', txt: 'Text', md: 'Markdown', csv: 'CSV', docx: 'Word',
-};
-export function kindName(name: string): string {
-  const ext = /\.([a-z0-9]+)$/i.exec(name)?.[1].toLowerCase() ?? '';
-  return NAMES[ext] ?? (ext ? ext.toUpperCase() : 'File');
-}
 
 // How many lines of a text or Word file are shown.
 const LINES = 3;
@@ -47,7 +23,7 @@ const LINES = 3;
 // `key` (the script folder's name and the file's path, `thumbKey`) keeps a picture's small copy in this browser
 // (PF-21, lib/thumbs.ts): the next time it is made from the copy, without reading the file.
 async function makePreviewNow(file: File, name = file.name, key?: string): Promise<Preview | null> {
-  const kind = previewKind(name);
+  const kind = fileKind(name);
   if (key && (kind === 'image' || kind === 'tif' || kind === 'video')) {
     const kept = await keptThumb(key, file);
     if (kept && kind !== 'video') return { kind, url: URL.createObjectURL(kept.small) };
@@ -69,7 +45,7 @@ export const makePreview = sensed('makePreview', makePreviewNow, (file, name) =>
 // person started typing.
 export async function warmThumbs(folder: string, paths: string[], read: (path: string) => Promise<File | null>, stop: AbortSignal) {
   for (const path of paths) {
-    const kind = previewKind(path);
+    const kind = fileKind(path);
     if (stop.aborted) return;
     if (kind !== 'image' && kind !== 'tif' && kind !== 'video') continue;
     await quiet(stop);
@@ -93,7 +69,10 @@ function turn(): Promise<void> {
 }
 
 async function make(file: File, name: string, key?: string): Promise<Preview | null> {
-  const kind = previewKind(name);
+  // FT-1: a name with no extension, or one the list doesn't know, is looked at inside (a JPEG saved as "photo"), and
+  // is then treated as if it had the extension found (a GIF so found still moves).
+  if (unnamed(name)) name = `${name}.${(await inside(file))?.ext ?? ''}`;
+  const kind = fileKind(name);
   try {
     if (kind === 'image' || kind === 'tif') {
       const small = kind === 'image' ? await smallPicture(file, name) : await tifPicture(file);

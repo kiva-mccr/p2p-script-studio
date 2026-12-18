@@ -1,8 +1,7 @@
 # `src/lib/preview.ts`
 
 What preview a file gets (AP-19, mock-up 41), and making it: a blob URL for pictures, video and sound; a PNG of a
-TIFF (UTIF) or of a PDF's page 1 (pdf.js) with its page count; the first 3 lines of a text or Word file. Also
-`kindName` for chips with no preview (lengths are written by `clock`, lib/time.ts).
+TIFF (UTIF) or of a PDF's page 1 (pdf.js) with its page count; the first 3 lines of a text or Word file. (The chip's kind name, `kindName`, is in lib/filekinds.ts; lengths are written by `clock`, lib/time.ts.)
 
 - **Used by:** `screens/Preview.svelte`, `lib/clipmedia.ts` and `lib/editmedia.ts` (`onFrame`, `frameThere`, for the fallback), `FilesCell.svelte`, `Attached.svelte`, `Assets.svelte`.
   **Tests:** `tests/unit/preview.test.ts`, `tests/e2e/previews.spec.ts`.
@@ -14,6 +13,8 @@ TIFF (UTIF) or of a PDF's page 1 (pdf.js) with its page count; the first 3 lines
 - A .docx is unzipped by fflate (MIT, AR-15), imported only then; only the wanted file is unpacked, and its CRC is
   checked.
 - Text files: only the first 16 KB is read.
+- The kind comes from lib/filekinds.ts (FT-1); a name it doesn't know (none, or `.dat`) is looked at inside with
+  file-type, so a JPEG called `photo` still gets its picture.
 - Anything that fails (a damaged file, a .pdf that isn't one) gives null: no preview, never an error.
 - The caller revokes each preview's URL (`revokePreview`) when done; a video's still too.
 - AP-39: pictures and TIFFs bigger than 240 × 640 px become a small WebP copy (`shrink`); SVG and GIF stay as they
