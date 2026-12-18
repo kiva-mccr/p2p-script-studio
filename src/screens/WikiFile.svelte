@@ -6,7 +6,7 @@
   import Spin from './Spin.svelte';
   import WikiMade from './WikiMade.svelte';
   import { madeFile } from '../lib/madefile';
-  import { IMAGE } from './Attached.svelte';
+  import { isPicture } from '../lib/filekinds';
   import { RUNS } from '../lib/wikitext';
   import { wikiFile } from '../lib/wiki';
   import { openFile } from '../lib/openfile';
@@ -19,7 +19,7 @@
   let { root, name, alt = '', page = '', onSwap }: { root: FileSystemDirectoryHandle; name: string; alt?: string; page?: string; onSwap?: (old: string, next: string) => boolean } = $props();
 
   const runs = $derived(RUNS.test(name));
-  const picture = $derived(IMAGE.test(name));
+  const picture = $derived(isPicture(name));
   let file = $state<File | null | undefined>(undefined);
   let url = $state('');
   let html = '';

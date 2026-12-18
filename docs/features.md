@@ -267,7 +267,8 @@ Status: a first working version. What it does today:
   never the contact details; a Credits switch in the export settings leaves them out.
 - **Phone photos:** a photo added anywhere (Images and Files, the timeline, a comment, a source, your own picture)
   is kept exactly as it is whenever the browser can show it. An iPhone's HEIC photo, which browsers can't show, is
-  saved as a JPEG of the same name, and a note says so.
+  saved as a JPEG of the same name, and a note says so. A JPEG saved as .jfif, or a picture whose name has no
+  extension, still gets its preview: the app looks inside the file.
 - **Your name, picture and colour:** Settings › You (⋯ › Settings, or the script list's cog) has your name, your
   picture and your colour: eight set colours, or Any colour for a picker. Choose a picture… centres a photo for you;
   Place it… shows the whole photo with thirds lines to drag and zoom (the wheel works). A photo straight from a phone works, an iPhone's HEIC

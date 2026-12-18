@@ -590,9 +590,12 @@ Found by a code audit (2026-12-12, PRs 666 to 697 read against their notes; noth
   2026-12-18: not reproduced in 300+ local runs (8 to 16 at once, slowed up to 6×). The test now clicks the box,
   waits for the cursor and sees the words in it before the switch, so a typing lost on the way in (a likely cause)
   can't fail it, and a fail at line 172 now is the app's. Watch for a third time.
-- [ ] **KP-71** (seen 2026-12-18 in KP-58's load runs, not built) review.spec.ts:124 "comment on a whole row, reply,
-  resolve and reopen": after Reopen the list still said "Open · 0" (line 139). 1 run in 60 at 8 at once, the same on
-  main and on the branch; never seen in CI yet. Not looked into.
+- [x] **KP-71** (seen 2026-12-18 in KP-58's load runs; Kiva's go 2026-12-18 02:50Z) review.spec.ts:124 "comment on a
+  whole row, reply, resolve and reopen": after Reopen the list still said "Open · 0". A test race, not the app's: as
+  Resolved opened (it grows) and the card just resolved slid out of the open list above it, the Resolved card moved,
+  so a press begun on Reopen ended on the card and was no click (caught by logging the presses, with the drive slowed
+  at random). The test now waits for the comments to stop moving, and types the reply only once its box has the
+  cursor (as KP-58). Slowed drive: 300 of 300 (about 1 in 60 failed before); plain load at 8 at once: 300 of 300.
 
 
 Found by a site crawl (2026-12-18: every button on Write, Review, History and Assets clicked in the example at 1024,
@@ -647,6 +650,10 @@ were left out.
 - [ ] **IM-2** Find across every script, and a filter box on the list: type a word on the list to see which scripts
   and rows say it, or narrow the list by name. RV-12 left "every script at once" out; the list's per-script cache
   (lib/scriptlist.svelte.ts) could feed it. Medium. Mock-up first.
+- [ ] **LM-4** (side idea from SM-3, 2026-12-18) Tables in the wiki page you edit: since SM-3 an old version and a
+  source's notes draw `|` tables, but the live box (CodeMirror, LM-1) still shows them as written. CodeMirror's
+  Markdown already reads tables (GFM); drawing them as a grid while the caret is elsewhere is the work. Medium.
+  Mock-up first.
 - [ ] **IM-6** Delete a branch on GitHub once its PR merges (a repository setting the user switches on, "Automatically
   delete head branches"): 366 merged branches were left on 2026-12-12, and threads can't delete them. Small, the
   user's click.
@@ -659,16 +666,18 @@ they are: KaTeX beside MathLive (MathLive drawing every equation would load far 
 (nothing does the glide), the row window (CSS `content-visibility` would still make every row, only not draw it),
 and the big files (Editor.svelte 844 lines; splitting saves no lines).
 
-- [ ] **SM-3** Wiki pages drawn by a Markdown library: lib/wikitext.ts `pageChunks` is a hand-made Markdown reader
-  (about 70 lines, its own HTML escape) with no nested lists or tables. `marked` (MIT, updated 2026-12) with raw HTML
-  off and two small extensions (`[[Page]]` links, file embeds). Gains nested lists and tables for free. Medium.
-  About 60 lines less. Risk: medium, strangers' text becomes HTML; untrusted.spec.ts and wikitext.test.ts must
-  pass unchanged. Opus.
 - [ ] **SM-5** Write's Comments tab and Review's comments share about 35 copied lines (jscpd): one shared part.
   Small. About 30 lines less. Risk: low; proved with pixel-exact screenshots before and after. Opus.
   Looked at 2026-12-13 and left: the copied lines are the On hold and Resolved folds, styled differently in each
   (help text in two sizes, the button placed differently), so one shared part needs a new file, its note and a way
   to pass the styles in: about as many lines as it saves. Not worth it.
+- Second pass 2026-12-18 (overnight clean-up, Kiva: "review for opportunities to condense the codebase"): jscpd
+  0.17% at 6 lines, 0.28% at 4 lines and 45 tokens. Done with no visible change (pixel-identical): the printed page's
+  sheet shared by Print and the Storyboard (lib/pagesheet.ts), one start over for both examples, a take's JSON
+  rewritten in one place (voice), History's replies drawn once. Left as not worth a new file each (under 10 lines
+  saved, scoped styles to move): CollagePlaces/InsetPanel's Position inputs, ModelsOffer/SealedModels' add,
+  PreviewShot's two "ready once" timers. After FT-1: lib/livemd.ts reads a file line with wikilines.ts's `fileOf`
+  in place of its own copies of the two patterns.
 
 ### Queued for the user's Go (2026-12-11 evening; plans in the project files, queue-work/plans-2026-12-11.md)
 
@@ -734,10 +743,6 @@ Settings › You; older work follows a new name; the picture is centred, and can
 (the wheel too) with the rest of the photo and thirds lines showing; any colour, with a real picker
 (svelte-awesome-color-picker, picked from three shown working beside Zag's and Pickr).
 
-- [ ] **FT-1** (idea, unranked; the user asked how file types are handled, 2026-12-13): the site tells a file's
-  kind for previews by the end of its name, in about seven lists (lib/preview.ts `KINDS`, Attached, Print, timeline,
-  video, editxml, editmedia), and pasted pictures by the browser's reported type, so a JPEG saved as `.jfif` gets no
-  preview. One shared list, with file-type (in the site since ME-1c) looking inside where the name is missing or wrong.
 - [ ] **ME-2** (idea, unranked, not asked): a person's comments marked in the script in their colour, in place of
   the one yellow. It would change a signal colour (tokens.css), so it needs its own mock-up.
 

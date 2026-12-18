@@ -74,8 +74,9 @@ page's path under `wiki/`, without `.md`; its title works too); see [the script 
 
 ## A page
 
-Markdown, as typed: `#` headings, paragraphs, `-` and `1.` lists, `- [ ]` tick boxes, `>` quotes, code in ```, and the
-field marks (**bold**, *italic*, links, $equations$). Also:
+Markdown, as typed: `#` headings, paragraphs, `-` and `1.` lists (nested too), `- [ ]` tick boxes, `>` quotes, code in
+```, `|` tables, `---` rules, and the field marks (**bold**, *italic*, links, $equations$). HTML shows as text. The
+page you edit shows a table as written; an old version and a source's notes draw it. Also:
 
 | Write | Shows |
 |-------|-------|

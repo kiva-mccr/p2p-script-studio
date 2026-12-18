@@ -4,7 +4,7 @@
 
 import { listing, readFile } from './read';
 import { citedIn, keyFor } from './cite';
-import { swapFile, titleOf } from './wikitext';
+import { swapFile, titleOf } from './wikilines';
 import { subdir, subpath } from './dirs';
 import { freeName, listScripts, readScript, safeName } from './folder';
 import { parseScript } from './script';

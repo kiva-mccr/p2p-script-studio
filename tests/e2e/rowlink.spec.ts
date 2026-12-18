@@ -47,3 +47,44 @@ test('Review rows have the menu too; a link to a deleted row says so', async ({ 
   await expect(page.getByText('That row is no longer in this script.')).toBeVisible();
   await expect(page.locator('.row.ringed')).toHaveCount(0);
 });
+
+test('a row link opens in the branch it was copied in, once: changing branch after does not ring it again', async ({ page, context, studio }) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  await studio.openExample();
+  await page.getByLabel('On screen, row 1').fill('Main text.');
+  await expect(page.getByRole('status')).toHaveText('Saved');
+  await page.getByRole('button', { name: 'History', exact: true }).click();
+  const timeline = page.getByRole('region', { name: 'Timeline' });
+  await timeline.getByRole('button', { name: 'Split Off', exact: true }).click();
+  const form = page.getByRole('form', { name: 'Split Off' });
+  await form.getByLabel('Name the new branch').fill('Pass 2');
+  await form.getByLabel('Name the new branch').press('Enter');
+  await expect(page.getByRole('banner')).toContainText('Pass 2');
+  await page.getByLabel('On screen, row 1').fill('Pass two text.');
+  await expect(page.getByRole('status')).toHaveText('Saved');
+  await studio.settled();
+
+  const first = page.locator('[data-row]').first();
+  await first.locator('.num').click({ button: 'right' });
+  await menu(page).getByRole('menuitem', { name: 'Copy link to this row' }).click();
+  const link = await page.evaluate(() => navigator.clipboard.readText());
+  expect(link).toMatch(/\?review&row=\w+&branch=[^&]+$/);
+
+  // Back on the working line, the link opens Pass 2 at that row.
+  await page.getByRole('button', { name: 'History', exact: true }).click();
+  await timeline.getByRole('button', { name: 'Work in Working line' }).click();
+  await expect(page.getByLabel('On screen, row 1')).toHaveValue('Main text.');
+  await page.goto(link);
+  await expect(page.getByRole('banner')).toContainText('Pass 2');
+  await expect(page.getByRole('button', { name: 'Review', exact: true })).toHaveAttribute('aria-current', 'page');
+  await expect(page.locator('.row.ringed')).toContainText('Pass two text.');
+
+  // Another branch picked after: the link is spent, so no ring and no "no longer in this script".
+  await page.getByRole('button', { name: 'History', exact: true }).click();
+  await timeline.getByRole('button', { name: 'Work in Working line' }).click();
+  await expect(page.getByRole('banner')).not.toContainText('Pass 2');
+  await page.getByRole('button', { name: 'Review', exact: true }).click();
+  await expect(page.locator('.row[data-row]').first()).toContainText('Main text.');
+  await expect(page.locator('.row.ringed')).toHaveCount(0);
+  await expect(page.getByText('That row is no longer in this script.')).toHaveCount(0);
+});

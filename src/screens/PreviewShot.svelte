@@ -1,6 +1,6 @@
 <script lang="ts">
   import { untrack } from 'svelte';
-  import { isVideo } from '../lib/timeline';
+  import { isVideo } from '../lib/filekinds';
   import { playback } from '../lib/speed.svelte';
   import { speedOf, type ClipEdit } from '../lib/clipedit';
   import MediaPlayer from './MediaPlayer.svelte';

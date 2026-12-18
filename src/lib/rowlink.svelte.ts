@@ -3,11 +3,13 @@
 import { rowLink } from './route';
 
 export const rowCopied = $state({ id: '', failed: false });
+// The branch the open script is in ('' is script.md), set by Editor: a row link opens there (a row may be in no other).
+export const linkFrom = { branch: '' };
 let timer: ReturnType<typeof setTimeout> | undefined;
 
 export async function copyRowLink(id: string): Promise<void> {
   let failed = false;
-  await navigator.clipboard.writeText(rowLink(location.href, id)).catch(() => (failed = true));
+  await navigator.clipboard.writeText(rowLink(location.href, id, linkFrom.branch)).catch(() => (failed = true));
   rowCopied.id = id;
   rowCopied.failed = failed;
   clearTimeout(timer);

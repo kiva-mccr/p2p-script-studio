@@ -3219,6 +3219,17 @@ since 2024). Write's cells keep their own field (they already show marks only wh
   and is faster on a long video. lib/subtitles.ts keeps its own (it pairs misheard words, which jsdiff can't). Small.
   About 25 lines less. Risk: low to medium, a tie may pick another equal word; the unit tests hold the picks. Opus.
   Done 2026-12-13: the same picks on 4,000 words (3,230 matched either way), 171 ms against 195, and no 29 MB table.
+- [x] **SM-3** Wiki pages drawn by a Markdown library: lib/wikitext.ts `pageChunks` is a hand-made Markdown reader
+  (about 70 lines, its own HTML escape) with no nested lists or tables. `marked` (MIT, updated 2026-12) with raw HTML
+  off and two small extensions (`[[Page]]` links, file embeds). Gains nested lists and tables for free. Medium.
+  About 60 lines less. Risk: medium, strangers' text becomes HTML; untrusted.spec.ts and wikitext.test.ts must
+  pass unchanged. Opus.
+  Done 2026-12-18 (the user's Go 02:52Z): marked 18.4.2 reads the blocks (nested lists, tables, `---` rules, start
+  numbers); our own code draws them, the words through the field marks and `[[Page]]` links as before, so marked never
+  writes HTML and no extension is needed. A file on its own line splits the page before marked reads it, as before.
+  Not fewer lines (we draw the blocks for safety): wikitext.ts 155 → 122 plus wikilines.ts 50, the titles and file
+  lines start-up needs without marked (start-up 250.1 → 249.5 kB). Six example pages pixel-identical before and
+  after. The live edit box (CodeMirror) still shows a table as written: an old version and a source's notes draw it.
 - [x] **SM-4** One "size as text": eight screens write file sizes their own way (some 1,000,000 bytes a MB, some
   1,048,576; "MB" or "GB" by hand). One `size()` beside `clock` in lib/time.ts, by the browser's own
   Intl.NumberFormat. Small. About 15 lines less; a few sizes read slightly differently (all one way). Risk: low. Opus.
@@ -3370,6 +3381,12 @@ mutation testing (Stryker: too slow for every pull request), ESLint for import r
   Files (choose, drop, paste), the timeline's Add pictures, a wiki page's files, a comment's files (when the comment
   is saved), a source's picture and your own picture. Left alone: files already in the folder, copies between
   scripts (Reuse a file, Use in script), videos and sound.
+- [x] **FT-1** (the user asked how file types are handled, 2026-12-13; Kiva's Go 2026-12-18 02:52Z, ranking round):
+  one list of file kinds, lib/filekinds.ts, in place of the seven (lib/preview.ts `KINDS`, Attached, Print, timeline,
+  video, editxml, editmedia) and the pasted picture's types. A `.jfif` is a JPEG by name; a file whose name says
+  nothing the list knows (no extension, or `.dat`) is looked at inside with file-type, so a JPEG called `photo` gets
+  its picture. Nothing else looks different. `filekinds.test.ts` fails on a new extension list anywhere else.
+
 ### Licences and credits (asked by the user, 2026-12-13: "what does LGPL do to the project… Do we include credit where needed?")
 
 - [x] **LI-1** A licences list (Kiva's Go on the card, 2026-12-13): the site and the sealed file had no licence

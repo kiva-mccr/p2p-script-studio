@@ -8,7 +8,7 @@
   import { tooBig, type Attachment } from '../lib/comments';
   import { sizeText } from '../lib/time';
   import { assetFile } from '../lib/folder';
-  import { IMAGE } from './Attached.svelte';
+  import { isPicture } from '../lib/filekinds';
 
   // Files on a comment or reply being written or edited (RV-11, mock-up 25): Attach file, or drop files on the box,
   // or paste a screenshot; × takes one off. `files` are new ones (saved when the note is), `kept` ones already saved.
@@ -32,7 +32,7 @@
   // Previews of images, new or kept, as short-lived blob URLs.
   let previews = $state(new Map<File | Attachment, string>());
   $effect(() => {
-    const items: (File | Attachment)[] = [...kept, ...files].filter((f) => IMAGE.test(f.name));
+    const items: (File | Attachment)[] = [...kept, ...files].filter((f) => isPicture(f.name));
     let gone = false;
     const made: string[] = [];
     (async () => {

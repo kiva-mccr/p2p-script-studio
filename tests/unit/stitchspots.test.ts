@@ -1,7 +1,8 @@
 // SW-1b: the spots an end can hold on to, what a stitch is called, and a clip's line with an end stitched or let go.
 import { describe, expect, it } from 'vitest';
 import { parseScript, rows } from '../../src/lib/script';
-import { insetsOf, isVideo, layout, readChoices } from '../../src/lib/timeline';
+import { insetsOf, layout, readChoices } from '../../src/lib/timeline';
+import { isVideo } from '../../src/lib/filekinds';
 import { anchorText, fitsLine, roomy, spotsOf, stitchLine } from '../../src/lib/stitchspots';
 import { placeInset } from '../../src/lib/insetedit';
 

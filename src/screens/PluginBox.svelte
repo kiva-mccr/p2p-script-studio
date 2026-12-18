@@ -138,6 +138,8 @@
     const line = await plugged.keeper(row, file, name).catch(() => '');
     saving = false;
     if (line) ((saved = { line: line.replace(/^assets\//, ''), n: row ? n : 0 }), (made = null));
+    // Why it wasn't kept is a notice on the page, which full screen hides (DR-1): full screen is left to show it.
+    else if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
   }
 </script>
 

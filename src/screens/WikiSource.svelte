@@ -8,10 +8,11 @@
   import { routeHash } from '../lib/route';
   import { problem } from '../lib/problems';
   import WikiFile from './WikiFile.svelte';
+  import { followPages } from '../lib/followpages';
 
   // A source as a wiki page (AP-69, board D): its fields, excerpt and notes, and the scripts and rows citing it.
   // Edit changes its fields in place (wiki/sources/<key>.md, as Cite's New source writes it, AP-8).
-  let { root, key, citing = [] }: { root: FileSystemDirectoryHandle; key: string; citing?: Citing[] } = $props();
+  let { root, key, citing = [], onPage }: { root: FileSystemDirectoryHandle; key: string; citing?: Citing[]; onPage: (page: string, heading?: string) => void } = $props();
 
   const source = $derived(cites.sources.find((s) => s.key === key));
   const link = $derived(source && /^https?:\/\//i.test(source.link) ? source.link : '');
@@ -74,7 +75,7 @@
     {#if source.excerpt}<blockquote data-hide>“{source.excerpt}”</blockquote>{/if}
     {#if picture}<img src={picture} alt="Excerpt of {source.title}" data-hide />{/if}
     {#if source.body}
-      <div class="shown">
+      <div class="shown" {@attach followPages(onPage)}>
         {#each pageChunks(source.body) as c, i (i)}{#if 'html' in c}<div data-hide>{@html c.html}</div>{:else}<WikiFile {root} name={c.file} alt={c.alt} />{/if}{/each}
       </div>
     {/if}
@@ -103,6 +104,9 @@
   img { max-width: 100%; max-height: 240px; object-fit: contain; border-radius: var(--radius-m); border: 1px solid var(--line); }
   .shown :global(p) { margin: 0 0 10px; }
   .shown :global(a) { color: var(--accent); }
+  .shown :global(li > ul), .shown :global(li > ol) { margin: 0; }
+  .shown :global(table) { margin: 0 0 10px; border-collapse: collapse; }
+  .shown :global(th), .shown :global(td) { padding: 4px 8px; border: 1px solid var(--line); vertical-align: top; }
   footer { margin-top: 8px; padding-top: 10px; border-top: 1px solid var(--line); font-size: var(--text-m); color: var(--muted); }
   footer p { margin: 0; }
   footer a { color: var(--accent); }

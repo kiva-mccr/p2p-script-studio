@@ -39,12 +39,14 @@
   // Every Lucide icon, ours or a library's, at one line weight (UI-7; 2.5, Kiva's pick of four, 2026-12-14; screens/Icon.md).
   setLucideProps({ strokeWidth: 2.5 });
 
-
   let route = $state<string[]>([]);
   let review = $state(false); // a shared link: the script opens on Review (RV-10)
   let comment = $state(''); // a reply picked on the script list: the script opens at that comment (CM-5)
-  let row = $state<{ id: string } | null>(null); // a link to one row (IM-3); a fresh object, so the same link again goes too
+  let row = $state<{ id: string; branch: string } | null>(null); // a link to one row (IM-3); a fresh object, so the same link again goes too
   let branchAt = $state(0); // counts each change of branch (HI-4c): the script opens again in the one picked
+  // A link's row and comment are used once: opened again in another branch, the script doesn't go to them again, unless
+  // it is the row link itself that asks for its branch (`keep`).
+  const rebranch = (keep = false) => (keep || ((row = null), (comment = '')), branchAt++);
   let downloading = $state(false); // the Download sealed page (SE-10), from the ? menu on the website
   const DOWNLOAD = '#download-sealed';
   let forUpdate = $state(false); // reached from the sealed app's Update… (SE-13): the download is named with its version
@@ -60,7 +62,7 @@
     route = downloading || forIt || licencesOpen ? [] : parseRoute(location.hash);
     review = opensReview(location.hash);
     comment = opensComment(location.hash);
-    row = opensRow(location.hash) ? { id: opensRow(location.hash) } : null;
+    row = opensRow(location.hash);
     // The mark is dropped from the address once read, so a reload after moving to Write stays there.
     if (review || comment) history.replaceState(null, '', location.pathname + location.search + routeHash(route));
   }
@@ -129,7 +131,6 @@
   let undoStart = $state<(() => Promise<FileSystemDirectoryHandle>) | null>(null);
   let swapping = $state(false); // the example's screens are closed while its folder is swapped (lib/leaving.md)
   let undoTimer: ReturnType<typeof setTimeout> | undefined;
-
 
   // Who everyone is now (ME-1, lib/who.svelte.md): the open folder's people, with their colours and earlier names.
   $effect(() => who.sit(example ? example.folder : screen === 'open' ? folder : null, example ? example.name : name, !!example));
@@ -333,7 +334,7 @@
       <List folder={example.folder} name={example.name} onChangeFolder={leaveExample} />
     {:else}
       {#key route.join('/') + branchAt}
-        {#await import('./screens/Editor.svelte')}<Loading text="Opening the script…" big />{:then { default: Editor }}<Editor folder={example.folder} path={route} name={example.name} {review} {row} tour={tourAgain} onBranch={() => branchAt++} />{:catch}{@render unfetched()}{/await}
+        {#await import('./screens/Editor.svelte')}<Loading text="Opening the script…" big />{:then { default: Editor }}<Editor folder={example.folder} path={route} name={example.name} {review} {row} tour={tourAgain} onBranch={rebranch} />{:catch}{@render unfetched()}{/await}
       {/key}
     {/if}
   {/key}
@@ -352,7 +353,7 @@
     <List {folder} {name} onChangeFolder={() => (screen = 'setup')} />
   {:else}
     {#key route.join('/') + branchAt}
-      {#await import('./screens/Editor.svelte')}<Loading text="Opening the script…" big />{:then { default: Editor }}<Editor {folder} path={route} {name} {review} {comment} {row} onBranch={() => branchAt++} />{:catch}{@render unfetched()}{/await}
+      {#await import('./screens/Editor.svelte')}<Loading text="Opening the script…" big />{:then { default: Editor }}<Editor {folder} path={route} {name} {review} {comment} {row} onBranch={rebranch} />{:catch}{@render unfetched()}{/await}
     {/key}
   {/if}
 {/if}

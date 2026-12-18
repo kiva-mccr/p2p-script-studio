@@ -6,7 +6,7 @@ import { fieldText, ROW_PARTS } from './fields';
 import { setFileOption } from './fileline';
 import { frontValue, type Row, type Script } from './script';
 import { shown as read } from './shown';
-import { isVideo } from './timeline';
+import { isVideo } from './filekinds';
 
 // `said` is what each row's change is called, `rows` the numbers of the rows styled, `settings` what a changed
 // setting is called.

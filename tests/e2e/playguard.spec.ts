@@ -95,7 +95,10 @@ async function heavy(page: import('@playwright/test').Page, ms: number): Promise
 // PB-23: `handed`, the most video pixels given to the graphics card in a cut's drawing ("preview: draw"'s `px`). The
 // 720p clips are shown 220 px wide (256 × 144 as handed over; a collage's two and a shot made ready ahead in one
 // drawing: 4 of them at most). Undone, one whole frame is 921,600.
-const CEILING = { play: 400, opening: 700, black: 60, stand: 60, reversed: 100, cut: 400, handed: 4 * 256 * 144 };
+// Play's two again (2026-12-18): over about 120 CI runs from 2026-12-11 to 12-18 `opening` read 0 in some and 250 to
+// 795 in the rest (the six runs above were lucky), and `play` up to 421: 700 and 400 failed about one run in thirty.
+// Now about one and a half to two times those worsts. PB-15's own guard is takesound.spec.
+const CEILING = { play: 800, opening: 1200, black: 60, stand: 60, reversed: 100, cut: 400, handed: 4 * 256 * 144 };
 
 test('playing a script of every type of shot: no black, no stand and no late cut past their ceilings', async ({ page, studio }) => {
   const clips: Record<string, string> = {};

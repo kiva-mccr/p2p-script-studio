@@ -1165,9 +1165,11 @@ test('playing: a cut blends the new shot in over one frame, the old one beneath 
   await page.keyboard.press('Escape');
   const { under, mixes } = await page.evaluate(() => { const w = window as unknown as { under: boolean; mixes: number[] }; return { under: w.under, mixes: w.mixes }; });
   expect(under).toBe(true);
-  const part = mixes.filter((m) => m > 0 && m < 1);
-  expect(part.length).toBeGreaterThan(0); // partly in on its first frame...
-  expect(part.length).toBeLessThanOrEqual(3); // ...and whole within the 33 ms
+  // Counted as drawings, not frames: a busy page skips the stage's drawing on some frames, and the same part-way mix
+  // then read on two or three frames running (4 reads of it once, at 10 workers, 2026-12-18).
+  const part = new Set(mixes.filter((m) => m > 0 && m < 1));
+  expect(part.size).toBeGreaterThan(0); // partly in on its first drawing...
+  expect(part.size).toBeLessThanOrEqual(3); // ...and whole within the 33 ms
   expect(mixes.at(-1)).toBe(1);
   await expect(timeline(page).locator('.preview .layer[data-ready]')).toHaveCount(1); // then the one before goes
   // And a picture is really on screen: paused on row 2's first, its own colour (icons-ingredients.svg) is there.

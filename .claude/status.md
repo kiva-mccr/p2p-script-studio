@@ -9,6 +9,16 @@ history is in git (`git log -- .claude/status.md`).
   the first visit walked. KP-72 to KP-76 fixed (menus under the Undo toast, link chips past the page at 1024, disabled
   outline buttons looking live, a WebGL warning, typing lost after New script and two windows). KP-77 to KP-84
   (intuition and small looks) wait in Known problems for Kiva to rank.
+- Overnight clean-up 2026-12-18 (Kiva: condense the code, general clean-up): five review bugs fixed in PR 893 (row
+  links cut short, spent or in a branch; wiki [[Page]] links in sources and older versions; plugin full screen Esc and
+  a failed Save). Condensing with nothing visible changed: ROADMAP "Simpler code", second pass.
+- FT-1 is done (Kiva's Go 2026-12-18 02:52Z): one list of file kinds (lib/filekinds.ts) in place of seven; a .jfif
+  is a JPEG, and a file whose name says nothing known (none, `.dat`) is looked at inside with file-type.
+- SM-3 is done (Kiva's Go 2026-12-18 02:52Z): wiki pages are read by marked (nested lists, tables, rules) and drawn by
+  our own code (lib/wikitext.ts); lib/wikilines.ts keeps marked out of the start-up. Side idea LM-4 (tables in the
+  live edit box) is on the roadmap.
+- KP-71 is done (Kiva's go 2026-12-18 02:50Z): review.spec's Reopen pressed while the Resolved card was still moving
+  (the list grows open as the resolved card slides away); the test waits for the movement to end. Test-only change.
 - RL-1 is done (Kiva's picks and Go 2026-12-18 03:08Z): words pasted from a row into a comment (new, reply or edit)
   are a link in the sentence; hover shows the row (Bits UI LinkPreview), a click goes there (screens/RowLink.svelte).
 - PL-3 is done (Kiva's picks and Go 2026-12-18 03:12Z): a plugin's .zip dropped on ⋯ › Plugins is opened in the

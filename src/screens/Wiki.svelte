@@ -156,7 +156,7 @@
         citing={citations?.get(citeTarget(`wiki/${view.path}`)) ?? []} {linkedFrom} onPage={toPage} onSaved={load} />
     {/key}
   {:else if view.kind === 'source'}
-    <WikiSource {root} key={view.key} citing={citations?.get(view.key) ?? []} />
+    <WikiSource {root} key={view.key} citing={citations?.get(view.key) ?? []} onPage={toPage} />
   {/if}
 </div>
 

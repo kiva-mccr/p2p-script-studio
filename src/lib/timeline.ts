@@ -3,6 +3,8 @@
 // sharing the row's time equally, with nothing after it.
 
 import { diffArrays } from 'diff';
+
+import { isPicture, isVideo } from './filekinds';
 import { sensed } from './sense';
 import { perRow } from './rowmemo';
 import { editedLength, inSlot, readEdit, type ClipEdit } from './clipedit';
@@ -178,15 +180,12 @@ function writeRow(row: Row, c: Choices): string {
   return [writeChoices(left), ...parts, ...runs.map(topPart), tail].filter(Boolean).join(', ');
 }
 
-const IMAGE = /\.(jpe?g|png|gif|webp|svg|avif|bmp)$/i;
-const VIDEO = /\.(mp4|webm|mov|m4v)$/i;
-export const isVideo = (path: string) => VIDEO.test(path);
 
 // The pictures a row can show: its Files paths that are images or videos, in order.
 export function pictureFiles(row: Row): { path: string; timelineOnly: boolean; video: boolean }[] {
   return shown(row)
-    .files.filter(({ ref }) => ref.kind === 'path' && (IMAGE.test(ref.target) || VIDEO.test(ref.target)))
-    .map(({ ref, timeline }) => ({ path: ref.target, timelineOnly: timeline, video: VIDEO.test(ref.target) }));
+    .files.filter(({ ref }) => ref.kind === 'path' && (isPicture(ref.target) || isVideo(ref.target)))
+    .map(({ ref, timeline }) => ({ path: ref.target, timelineOnly: timeline, video: isVideo(ref.target) }));
 }
 
 // A video's length as a row's Files line edits it (AS-5: the cut and the speed), from the file's own length. `slot`:

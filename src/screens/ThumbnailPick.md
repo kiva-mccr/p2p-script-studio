@@ -8,5 +8,5 @@ button; "No thumbnail" takes the choice away.
 
 ## Rules and pitfalls
 
-- Only files in the script's folder that a browser shows as a picture (`previewKind` 'image'); no upload from here.
+- Only files in the script's folder that a browser shows as a picture (`fileKind` 'image', lib/filekinds.ts); no upload from here.
 - A `<Window>` (CR-8); the file names are the person's: `data-hide`.

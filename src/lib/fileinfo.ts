@@ -1,7 +1,7 @@
 // A file's facts for the asset browser's List view (AS-16c, Kiva's pick 2026-12-13: "put the details in the list"):
 // its size, its pixels and its length. Read from the file's start only, never the whole picture or video decoded:
 // a picture's size from its header (image-size), a video's or a sound's from its container (Mediabunny).
-import { previewKind } from './preview';
+import { fileKind } from './filekinds';
 
 export type Facts = { bytes: number; width?: number; height?: number; seconds?: number };
 
@@ -19,7 +19,7 @@ export function factsOf(file: File, name = file.name): Promise<Facts> {
 
 async function read(file: File, name: string): Promise<Facts> {
   const facts: Facts = { bytes: file.size };
-  const kind = previewKind(name) ?? (/\.(heic|heif|psd|ico|tga)$/i.test(name) ? 'image' : null);
+  const kind = fileKind(name) ?? (/\.(heic|heif|psd|ico|tga)$/i.test(name) ? 'image' : null);
   try {
     if (kind === 'image' || kind === 'tif') Object.assign(facts, await pictureSize(file));
     else if (kind === 'video' || kind === 'audio') Object.assign(facts, await mediaFacts(file));

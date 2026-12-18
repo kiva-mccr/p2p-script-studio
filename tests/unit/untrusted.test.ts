@@ -5,12 +5,13 @@ import { escapeHtml } from '../../src/lib/escape';
 import { showLists, toHtml } from '../../src/lib/format';
 import { parseScript, readFileRef, type Row } from '../../src/lib/script';
 import { share, type Facts } from '../../src/lib/share';
-import { shownType } from '../../src/lib/openfile';
+import { opensAs } from '../../src/lib/filekinds';
 import { toFdx } from '../../src/lib/fdx';
 import { layout } from '../../src/lib/timeline';
 import { EDIT, plan, toXml } from '../../src/lib/editxml';
 import { entry, readSource, STYLES } from '../../src/lib/cite';
 import { wordChanges } from '../../src/lib/wordchanges';
+import { pageChunks } from '../../src/lib/wikitext';
 
 // SE-3: anything in a script file is untrusted. These try to sneak a script, a javascript: link or an onerror
 // attribute through every place script text becomes HTML or another document (OWASP ASVS V5, output encoding).
@@ -62,6 +63,28 @@ describe('formatting (toHtml)', () => {
   });
 });
 
+describe('wiki pages (SM-3: marked reads the blocks, our code draws them)', () => {
+  const BLOCKS = ['h2', 'h3', 'h4', 'h5', 'h6', 'p', 'br', 'ul', 'ol', 'li', 'input', 'blockquote', 'pre', 'code', 'table', 'thead', 'tbody', 'tr', 'th', 'td', 'hr'];
+  for (const attack of ATTACKS) {
+    it(`keeps ${attack} as text in every block`, () => {
+      const page = `# ${attack}\n\n${attack}\n\n- ${attack}\n  - [x] ${attack}\n    1. ${attack}\n\n> ${attack}\n>\n> - ${attack}\n\n| ${attack} | b |\n|---|:-:|\n| ${attack} | [[${attack}|${attack}]] |\n\n\`\`\`\n${attack}\n\`\`\`\n\n[d]: ${attack}`;
+      for (const c of pageChunks(page)) {
+        if (!('html' in c)) continue;
+        for (const [tag, name, attrs] of c.html.matchAll(/<([a-z0-9]+)([^>]*)>/gi)) {
+          if (BLOCKS.includes(name)) expect(attrs.replace(/="[^"]*"/g, '=""'), tag).not.toMatch(/\son[a-z]+=|\s(src|href|style)=/i);
+          else if (name === 'a' && attrs.startsWith(' href="#" class="page"')) expect(attrs.replace(/="[^"]*"/g, '=""'), tag).toBe(' href="" class="" data-page=""');
+          else safe(tag);
+        }
+      }
+    });
+  }
+  it('shows a page nested thousands deep as lines, without running out of stack', () => {
+    for (const deep of ['>'.repeat(3000) + ' x', '- '.repeat(3000) + 'x', Array.from({ length: 2000 }, (_, i) => ' '.repeat(2 * i) + '- x').join('\n')]) {
+      expect(() => pageChunks(deep)).not.toThrow();
+    }
+  });
+});
+
 describe('citations (AP-8): a tag in the text, and a source file from the wiki', () => {
   it('a tag\'s key is kept as text in its mark', () => {
     for (const attack of ATTACKS) safe(toHtml(`x [@${attack}]`, () => '[1]').replace(/<sup class="cite" data-cite="[^"]*">[^<]*<\/sup>/g, ''));
@@ -108,10 +131,10 @@ describe('files column (readFileRef)', () => {
 
 describe('opening a file (openFile)', () => {
   it('opens pictures, PDFs, text, video and sound in a tab with a fixed type; pages and SVG download', () => {
-    expect(shownType('assets/leaf.JPG')).toBe('image/jpeg');
-    expect(shownType('notes.md')).toBe('text/plain;charset=utf-8');
+    expect(opensAs('assets/leaf.JPG')).toBe('image/jpeg');
+    expect(opensAs('notes.md')).toBe('text/plain;charset=utf-8');
     for (const name of ['evil.html', 'evil.htm', 'evil.svg', 'evil.xml', 'evil.xhtml', 'evil.mht', 'evil.js', 'evil', 'evil.png.html']) {
-      expect(shownType(name), name).toBeNull();
+      expect(opensAs(name), name).toBeNull();
     }
   });
 });

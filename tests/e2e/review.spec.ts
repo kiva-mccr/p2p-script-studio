@@ -128,13 +128,22 @@ test('comment on a whole row, reply, resolve and reopen', async ({ page }) => {
   await page.getByRole('form', { name: 'New comment' }).getByRole('button', { name: 'Add comment' }).click();
   const card = page.getByRole('article', { name: 'Comment by Sam' });
   await card.getByRole('button', { name: 'Reply' }).click();
-  await card.getByLabel('Reply').fill('A little.');
+  // Typed before the box has the cursor, the words can go nowhere (as KP-58): in the box first, then sent.
+  const reply = card.getByLabel('Reply');
+  await reply.click();
+  await expect(reply).toBeFocused();
+  await reply.fill('A little.');
+  await expect.poll(() => lines(reply)).toBe('A little.');
   await card.getByRole('button', { name: 'Reply' }).click();
   await expect(card).toContainText('A little.');
   await card.getByRole('button', { name: 'Resolve' }).click();
   await expect(page.getByRole('heading', { name: 'Open · 0' })).toBeVisible();
   await expect(page.getByRole('button', { name: /^Review/ })).toHaveText('Review');
   await page.getByRole('button', { name: /Resolved · 1/ }).click();
+  // KP-71: as Resolved opens it grows, and the card resolved a moment ago is still sliding out of the open list above
+  // it, so the card moves. A press begun on Reopen then ended on the card, and was no click (1 run in 60 under load).
+  await expect(card.getByRole('button', { name: 'Reopen' })).toBeVisible();
+  await page.getByRole('complementary', { name: 'Comments' }).evaluate((el) => Promise.all(el.getAnimations({ subtree: true }).map((a) => a.finished.catch(() => {})))); // (or cancelled)
   await card.getByRole('button', { name: 'Reopen' }).click();
   await expect(page.getByRole('heading', { name: 'Open · 1' })).toBeVisible();
   expect(await listFiles(page, COMMENTS)).toHaveLength(4); // comment, reply, resolve, reopen: never edited

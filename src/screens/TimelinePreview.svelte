@@ -19,7 +19,8 @@
   import { SvelteSet } from 'svelte/reactivity';
   import { untrack } from 'svelte';
   import { insetBox, type Box as Place } from '../lib/collage';
-  import { isVideo, placeKey, type FreeBox } from '../lib/timeline';
+  import { placeKey, type FreeBox } from '../lib/timeline';
+  import { isVideo } from '../lib/filekinds';
   import type { Grab } from '../lib/boxsnap';
   import PreviewBoxes from './PreviewBoxes.svelte';
   import type { Outline } from '../lib/insetstack';

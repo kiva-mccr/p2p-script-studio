@@ -4,6 +4,7 @@
   import type { EditorView } from '@codemirror/view';
   import { combinePlans } from '../lib/planning';
   import { pageChunks, swapFile, titleOf, withoutTitle } from '../lib/wikitext';
+  import { followPages } from '../lib/followpages';
   import { addWikiFile, listVersions, readPage, readVersion, saveVersion, writePage, type Citing, type Version } from '../lib/wiki';
   import { usable } from '../lib/usable';
   import { math } from '../lib/format';
@@ -239,7 +240,7 @@
       {#if old}
         <div class="old">
           <p class="meta">As it was {at(+old.v.when)}. <button class="link" onclick={bringBack}>Bring this version back</button></p>
-          <div class="shown" {@attach glideInside('pre')} use:math={old.text}>
+          <div class="shown" {@attach glideInside('pre')} {@attach followPages(onPage)} use:math={old.text}>
             {#each pageChunks(withoutTitle(old.text, title)) as c, i (i)}{#if 'html' in c}<div data-hide>{@html c.html}</div>{:else}<WikiFile {root} name={c.file} alt={c.alt} />{/if}{/each}
           </div>
         </div>
@@ -294,6 +295,9 @@
   .shown :global(h4) { font-size: var(--text-l); }
   .shown :global(p) { margin: 0 0 10px; }
   .shown :global(ul), .shown :global(ol) { margin: 0 0 10px; padding-left: 22px; }
+  .shown :global(li > ul), .shown :global(li > ol) { margin: 0; }
+  .shown :global(table) { margin: 0 0 10px; border-collapse: collapse; }
+  .shown :global(th), .shown :global(td) { padding: 4px 8px; border: 1px solid var(--line); vertical-align: top; }
   .shown :global(li.tick) { list-style: none; margin-left: -20px; }
   .shown :global(blockquote) { margin: 0 0 10px; padding: 6px 12px; border-left: 3px solid var(--line-strong); color: var(--ink-2); }
   .shown :global(pre) { margin: 0 0 10px; padding: 10px; background: var(--surface-sunken); border-radius: var(--radius-m); overflow-x: auto; font-size: var(--text-s); }

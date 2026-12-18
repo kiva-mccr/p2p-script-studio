@@ -6,7 +6,8 @@
   import { addAsset } from '../lib/folder';
   import { usable } from '../lib/usable';
   import { markTimelineOnly, withLine, type Row } from '../lib/script';
-  import { changeChoices, writeChoices, cutPlace, cutPositions, cutWords, dialogueWords, cutLines, moveCut, editedClip, heardWords, isVideo, overrun, paceWarning, pictureFiles, picks, readChoices, rowPlaces, secs, STILL, type After, type Clip, type TimeBlock } from '../lib/timeline';
+  import { changeChoices, writeChoices, cutPlace, cutPositions, cutWords, dialogueWords, cutLines, moveCut, editedClip, heardWords, overrun, paceWarning, pictureFiles, picks, readChoices, rowPlaces, secs, STILL, type After, type Clip, type TimeBlock } from '../lib/timeline';
+  import { isVideo } from '../lib/filekinds';
   import IcWarn from '@lucide/svelte/icons/triangle-alert';
   import { clipSeconds } from '../lib/cliplength.svelte';
   import { countWords, speaking } from '../lib/readtime.svelte';

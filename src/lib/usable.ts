@@ -3,21 +3,13 @@
 // inside it (file-type), never by its name. One the browser shows stays exactly as it is; an iPhone's HEIC or HEIF,
 // which no desktop browser opens, becomes a JPEG (heic-to). Both libraries are fetched only when first needed.
 
-const HEIC = /^image\/hei[cf]/;
+import { inside } from './filekinds';
 
-// What a file is, from its first bytes (file-type reads at most 4,100), or undefined when it can't be told or read.
-async function kindOf(file: Blob): Promise<string | undefined> {
-  try {
-    const { fileTypeFromBuffer } = await import('file-type');
-    return (await fileTypeFromBuffer(await file.slice(0, 4100).arrayBuffer()))?.mime;
-  } catch {
-    return undefined;
-  }
-}
+const HEIC = /^image\/hei[cf]/;
 
 /** The picture as browsers show it: itself, or a JPEG made from a HEIC. Throws when a HEIC can't be converted. */
 export async function shown(picture: Blob): Promise<Blob> {
-  if (!HEIC.test((await kindOf(picture)) ?? '')) return picture;
+  if (!HEIC.test((await inside(picture))?.mime ?? '')) return picture;
   const { heicTo } = await import('heic-to/csp');
   return heicTo({ blob: picture, type: 'image/jpeg', quality: 0.92 });
 }

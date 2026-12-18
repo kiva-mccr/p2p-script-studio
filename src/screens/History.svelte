@@ -560,18 +560,20 @@
             <button class="link replies" aria-expanded={shown} onclick={() => (repliesOpen[t.comment.id] = !shown)}>
               {shown ? 'Hide ' : ''}{t.replies.length === 1 ? '1 reply' : `${t.replies.length} replies`}
             </button>
-            {#if shown}
-              {#each t.replies as r (r.id)}
-                <div class="reply">
-                  <div class="who"><span><PersonDot name={r.who} size="s" /> <strong data-hide>{r.who}</strong> · {at(Date.parse(r.when))}{r.edited ? ' · edited' : ''}</span></div>
-                  {#if r.text}<p class="text" data-hide>{r.text}</p>{/if}
-                  {#if r.files?.length}<Attached {dir} files={r.files} />{/if}
-                </div>
-              {/each}
-            {/if}
+            {#if shown}{@render replies(t)}{/if}
           {/if}
           {#if inRest && isOpen(t)}<button class="link" onclick={() => onOpen(t.comment.id)}>Open in Review</button>{/if}
         </div>
+      {/snippet}
+      <!-- A comment's replies, opened under it (the whole card and the one-line one alike). -->
+      {#snippet replies(t: Thread)}
+        {#each t.replies as r (r.id)}
+          <div class="reply">
+            <div class="who"><span><PersonDot name={r.who} size="s" /> <strong data-hide>{r.who}</strong> · {at(Date.parse(r.when))}{r.edited ? ' · edited' : ''}</span></div>
+            {#if r.text}<p class="text" data-hide>{r.text}</p>{/if}
+            {#if r.files?.length}<Attached {dir} files={r.files} />{/if}
+          </div>
+        {/each}
       {/snippet}
       <!-- A comment under the change it led to (UI-6): one line, the change itself shows the words. -->
       {#snippet brief(t: Thread)}
@@ -585,15 +587,7 @@
               {' · '}<button class="link replies" aria-expanded={shown} onclick={() => (repliesOpen[t.comment.id] = !shown)}>{shown ? 'Hide ' : ''}{t.replies.length === 1 ? '1 reply' : `${t.replies.length} replies`}</button>
             {/if}
           </p>
-          {#if repliesOpen[t.comment.id]}
-            {#each t.replies as r (r.id)}
-              <div class="reply">
-                <div class="who"><span><PersonDot name={r.who} size="s" /> <strong data-hide>{r.who}</strong> · {at(Date.parse(r.when))}{r.edited ? ' · edited' : ''}</span></div>
-                {#if r.text}<p class="text" data-hide>{r.text}</p>{/if}
-                {#if r.files?.length}<Attached {dir} files={r.files} />{/if}
-              </div>
-            {/each}
-          {/if}
+          {#if repliesOpen[t.comment.id]}{@render replies(t)}{/if}
         </div>
       {/snippet}
       {#each selectedChanges as change, i (i)}

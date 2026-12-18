@@ -9,7 +9,8 @@ import type { Row } from './script';
 import { editOf } from './shown';
 import { topEdit } from './stitched';
 import { spokenTimes } from './spoken';
-import { coveredAt, isVideo, type InsetClip, type TimeBlock } from './timeline';
+import { coveredAt, type InsetClip, type TimeBlock } from './timeline';
+import { isVideo } from './filekinds';
 import { want } from './videokeep.svelte';
 import type { VoiceOver } from './voice.svelte';
 

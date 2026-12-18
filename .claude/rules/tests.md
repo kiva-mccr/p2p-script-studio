@@ -54,6 +54,11 @@ look at the files can hold it (`tests/unit/rules.test.ts`).
   between: code that tells a hand scroll from its own by the wheel must not undo a scroll it didn't make at once
   (lib/timelinescroll.svelte.md, `SETTLE`). Test it with `el.scrollLeft = …`, a short wait, then a dispatched `WheelEvent`.
 
+- A press is a down and an up: if the button moves between them (a list growing open, a card sliding away), the up
+  lands elsewhere and there is no click, though Playwright found the button still (KP-71: Reopen, 1 run in 60).
+  Before pressing in a list that is still moving, wait for its animations: `el.getAnimations({ subtree: true })`,
+  each `finished` with a `catch` (a cancelled one rejects). To catch such a race, slow the drive at random in an
+  init script and log the presses' targets.
 - No fixed wait for something the page can say is done (AR-9): `readsDone` (opening, the list, a copy's read),
   `checkRounds` (a whole round of the 5 s check ran, in place of "a 5 s check"), `still` (after a scroll, before a
   place is measured), `studio.settled()` (takes and comments read), `keptCount` (IndexedDB). A `waitForTimeout` left
@@ -62,7 +67,8 @@ look at the files can hold it (`tests/unit/rules.test.ts`).
 - Playback is guarded by playguard.spec (RL-2): the picture sensors' readings on a short script of every type of
   shot, held to ceilings about twice the worst of five CI runs (CI's log prints `playguard {…}` each run). A playback
   fix adds its case there, and is shown to fail with the fix undone; the clips are 720p with noise, because tiny
-  clips seek and decode too fast for a fault to show.
+  clips seek and decode too fast for a fault to show. Set a ceiling from many CI runs, not five: Play's start swung
+  from 0 to 795 ms over 120 runs, and ceilings from six lucky runs failed one run in thirty (2026-12-18).
 - `checkRounds` counts lists of folders named `news`: a test's own `listFiles` of `.studio/news` counts as a round.
 - MathLive's field takes the focus a moment (about 70 ms) after the press on it: after `math-field.click()`, wait for
   `toBeFocused()` before sending keys, or they go to the text box (equations.spec.ts failed about half its runs, 2026-12-11).
@@ -97,3 +103,6 @@ look at the files can hold it (`tests/unit/rules.test.ts`).
 - Playwright (the app pins @playwright/test 1.63.0): https://playwright.dev/docs/intro and
   https://playwright.dev/docs/api/class-page (playwright.dev is in the cloud's allowed hosts).
 - cover.spec counts a word of the example as the app's own once it appears anywhere in src/ (comments too): an example in a code comment taken from the example script ("everyday") made Cover's hidden "“everyday”" look like the app's words (WL-1). Use made-up words in comments.
+- `locator.screenshot()` rounds the box out: an element at a fractional top comes out a pixel taller (32 or 33 as a
+  scroll lands). To compare it with a crop of another picture, take `page.screenshot({ clip: await el.boundingBox() })`
+  instead (feedback.spec's drawer outline test read 7 to 29 against about 2, 2026-12-18).

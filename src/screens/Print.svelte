@@ -1,6 +1,7 @@
 <script lang="ts">
   import { opens } from '../lib/opening.svelte';
   import { glide } from '../lib/glide';
+  import { fileKind, isPicture, isVideo } from '../lib/filekinds';
   import { onMount, untrack } from 'svelte';
   import { assetFile } from '../lib/folder';
   import { renderMath, toHtml } from '../lib/format';
@@ -15,6 +16,7 @@
   import { storyStill } from '../lib/storystills';
   import IcPlay from '@lucide/svelte/icons/play';
   import Icon from './Icon.svelte';
+  import { pageSheet } from '../lib/pagesheet';
 
   // The print version (EX-1, mock-up 9): only shown when printing. `version` is "r3", or "" for a draft.
   // For notes during production (asked by the user): column, a blank Notes column on each row; lines, how many
@@ -45,11 +47,8 @@
     return cites.settings.mark === 'number' ? list : list.sort((a, b) => by(a.source).localeCompare(by(b.source)));
   });
 
-  const IMAGE = /\.(png|jpe?g|gif|webp|svg|avif|bmp)$/i;
   const stand = $derived(standOf(script.front, version));
   const authors = $derived(frontList(script.front, 'authors').join(', '));
-  // The footer is drawn by the browser on every page (@page margin boxes), so it is a CSS string.
-  const footer = $derived(`${title} · ${version || 'Draft'}`.replace(/[\\"]/g, '\\$&').replace(/</g, '\\3C '));
 
   let page: HTMLElement;
   let previews = $state<Record<string, string>>({}); // image files in the script's folder, as blob URLs
@@ -57,8 +56,7 @@
   // it plays (its cut, speed and crop), with its length for the play mark; keyed by the line, as two rows can cut the
   // same clip differently.
   let stills = $state<Record<string, { url: string; seconds?: number }>>({});
-  const STILL = /\.(mp4|webm|mov|m4v|tiff?|pdf)$/i;
-  const VIDEO = /\.(mp4|webm|mov|m4v)$/i;
+  const hasStill = (path: string) => isVideo(path) || fileKind(path) === 'tif' || fileKind(path) === 'pdf';
   const cols = $derived(COLUMNS.filter((c) => !hidden.includes(c.id)));
   const width = $derived(widths(hidden, column));
   const walked = $derived(walk(script));
@@ -69,7 +67,7 @@
     const keep = (url: string) => (gone ? (URL.revokeObjectURL(url), false) : (made.push(url), true));
     (async () => {
       const paths = walked.flatMap((w) => ('row' in w ? shown(w.row).files : []))
-        .map((f) => f.ref).filter((r) => r.kind === 'path' && IMAGE.test(r.target)).map((r) => r.target);
+        .map((f) => f.ref).filter((r) => r.kind === 'path' && isPicture(r.target)).map((r) => r.target);
       const next: Record<string, string> = {};
       for (const path of new Set(paths)) {
         const file = await assetFile(dir, path);
@@ -78,13 +76,13 @@
       if (gone) return;
       previews = next;
       // One after another, as the storyboard does: a long script would otherwise decode dozens of videos at once.
-      const files = walked.flatMap((w) => ('row' in w ? shown(w.row).files : [])).filter((f) => f.ref.kind === 'path' && STILL.test(f.ref.target));
+      const files = walked.flatMap((w) => ('row' in w ? shown(w.row).files : [])).filter((f) => f.ref.kind === 'path' && hasStill(f.ref.target));
       const got: typeof stills = {};
       for (const f of files) {
         if (gone) return;
         if (f.line in got) continue;
         let seconds: number | undefined;
-        const url = await storyStill(dir, { path: f.ref.target, video: VIDEO.test(f.ref.target), at: 0, edit: f.edit }, (s) => (seconds = s)).catch(() => null);
+        const url = await storyStill(dir, { path: f.ref.target, video: isVideo(f.ref.target), at: 0, edit: f.edit }, (s) => (seconds = s)).catch(() => null);
         if (url && !keep((got[f.line] = { url, seconds }).url)) return;
       }
       stills = got;
@@ -102,19 +100,11 @@
     };
   });
 
-  // The page's size and footer, as a stylesheet made in code: the Content Security Policy (SE-1) refuses <style> tags.
-  $effect(() => {
-    if (onScreen) return;
-    const sheet = new CSSStyleSheet();
-    sheet.replaceSync(`@page { size: ${landscape ? 'landscape' : 'portrait'}; margin: 14mm 12mm 16mm;
-      @bottom-left { content: "${footer}"; font: 8pt 'Inter Variable', Inter, system-ui, sans-serif; color: var(--faint); }
-      @bottom-right { content: "Page " counter(page) " of " counter(pages); font: 8pt 'Inter Variable', Inter, system-ui, sans-serif; color: var(--faint); } }`);
-    document.adoptedStyleSheets = [...document.adoptedStyleSheets, sheet];
-    return () => (document.adoptedStyleSheets = document.adoptedStyleSheets.filter((s) => s !== sheet));
-  });
+  // The page's size and footer, drawn by the browser on every page (lib/pagesheet.ts).
+  $effect(() => (onScreen ? undefined : pageSheet(landscape ? 'landscape' : 'portrait', '14mm 12mm 16mm', `${title} · ${version || 'Draft'}`)));
 
   function preview({ ref }: ShownFile): string {
-    if (!IMAGE.test(ref.target)) return '';
+    if (!isPicture(ref.target)) return '';
     return ref.kind === 'path' ? (previews[ref.target] ?? '') : ''; // never a picture on another site (SE-1)
   }
 </script>
@@ -164,7 +154,7 @@
                       {#if names || src || ref.kind === 'words'}
                         <div class:words={ref.kind === 'words'}>
                           {#if src}
-                            <span class="pic"><img {src} alt="" />{#if still && VIDEO.test(ref.target)}<span class="play" role="img" aria-label={still.seconds ? `Video, ${secs(still.seconds)}` : 'Video'}><Icon of={IcPlay} size={10} />{#if still.seconds}{' '}{secs(still.seconds)}{/if}</span>{/if}</span>
+                            <span class="pic"><img {src} alt="" />{#if still && isVideo(ref.target)}<span class="play" role="img" aria-label={still.seconds ? `Video, ${secs(still.seconds)}` : 'Video'}><Icon of={IcPlay} size={10} />{#if still.seconds}{' '}{secs(still.seconds)}{/if}</span>{/if}</span>
                           {/if}
                           {#if names || ref.kind === 'words'}
                             {#if ref.kind === 'words'}{'To find: '}{/if}<span data-hide>{ref.label}</span>{#if mark}<sup class="cite">{mark}</sup>{/if}
