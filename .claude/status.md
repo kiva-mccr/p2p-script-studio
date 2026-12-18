@@ -8,6 +8,8 @@ history is in git (`git log -- .claude/status.md`).
 - SM-3 is done (Kiva's Go 2026-12-18 02:52Z): wiki pages are read by marked (nested lists, tables, rules) and drawn by
   our own code (lib/wikitext.ts); lib/wikilines.ts keeps marked out of the start-up. Side idea LM-4 (tables in the
   live edit box) is on the roadmap. Next in the queue: FT-1 (one list of file kinds; lib/wikilines.ts `EMBED`).
+- KP-71 is done (Kiva's go 2026-12-18 02:50Z): review.spec's Reopen pressed while the Resolved card was still moving
+  (the list grows open as the resolved card slides away); the test waits for the movement to end. Test-only change.
 - RL-1 is done (Kiva's picks and Go 2026-12-18 03:08Z): words pasted from a row into a comment (new, reply or edit)
   are a link in the sentence; hover shows the row (Bits UI LinkPreview), a click goes there (screens/RowLink.svelte).
 - PL-3 is done (Kiva's picks and Go 2026-12-18 03:12Z): a plugin's .zip dropped on ⋯ › Plugins is opened in the
