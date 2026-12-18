@@ -5,6 +5,9 @@ step is ticked in ROADMAP.md (search by its ID), not listed here. Rewritten shor
 history is in git (`git log -- .claude/status.md`).
 
 ## Now
+- BX-14 is done (Kiva's picks and go 2026-12-18 02:12Z): the big example has "Ask an expert", Ana asking two made-up
+  experts (Rhea, Owen), each with a voice, credit, drawn card and name tag; two clips on top at once on rows 17 and 18.
+  Kiva's rule for the examples: whenever one of something that can be several is shown, show more than one.
 - IM-3 is done (Kiva's picks and Go 2026-12-18 03:01Z): Copy link to this row in a row's right-click menu (Write and
   Review); the link `?review&row=<id>` opens Review with the row ringed until a click, or a notice if it was deleted.
 - DR-1 is done (Kiva's picks and Go 2026-12-18 03:07Z): Sketch, Excalidraw as a plugin, lives in the project's files

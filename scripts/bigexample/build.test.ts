@@ -32,7 +32,12 @@ const PEOPLE = [
   { name: 'Leo', role: 'Teacher reviewer', email: 'leo@example.org' },
   { name: 'Maya', role: 'Animator', email: 'maya@example.org' },
   { name: 'Jordan', role: 'Camera', email: 'jordan@example.org' },
+  // The two experts "Ask an expert" interviews, made up like everyone here.
+  { name: 'Rhea Vance', role: 'Hydrologist, interviewed', email: 'rhea@example.org' },
+  { name: 'Owen Tate', role: 'Soil scientist, interviewed', email: 'owen@example.org' },
 ];
+// The short name each speaker's rows go under (credits' `as`); everyone else is the narrator or doesn't speak.
+const SPEAKS_AS: Record<string, string> = { Ana: 'Ana', 'Rhea Vance': 'Rhea', 'Owen Tate': 'Owen' };
 const at = (when: string) => new Date(when);
 const draft = (text: string) => text.replace('status: in review', 'status: draft');
 // The script's text with only its first n rows (the History's early versions).
@@ -67,7 +72,7 @@ it('makes the big example', async () => {
     people.push(await savePerson(folder, { ...person, linkedin: '' }, 'Kiva', new Date(Date.parse('2026-11-24T14:00:00Z') + i * 1000)));
   }
   const raw = readFileSync(join(HERE, 'episode', 'script.md'), 'utf8');
-  const sent = raw.replace(/^(authors: .*\n)/m, `$1credits: ${JSON.stringify(people.map((p) => creditData(p.name === 'Ana' ? { ...p, as: 'Ana' } : p)))}\n`);
+  const sent = raw.replace(/^(authors: .*\n)/m, `$1credits: ${JSON.stringify(people.map((p) => creditData(SPEAKS_AS[p.name] ? { ...p, as: SPEAKS_AS[p.name] } : p)))}\n`);
   await writePlan(dir, readFileSync(join(HERE, 'episode', 'plan.md'), 'utf8'));
   await saveVersion(folder, 'Glossary', readFileSync(join(top, 'wiki', 'Glossary.md'), 'utf8').replace(/- \*\*Collection[^\n]*\n/, ''), 'Ana', at('2026-11-26T10:00:00Z'));
 
@@ -85,7 +90,7 @@ it('makes the big example', async () => {
   await addNote(dir, { kind: 'comment', who: 'Leo', row: 'wc1aa', field: 'dialogue', quote: 'older than the dinosaurs',
     text: 'My class loved this line.' }, at('2026-11-29T14:00:00Z'));
   const leos = await writeBackNote(dir, { id: newId(), by: 'Leo', who: 'Leo', made: '2026-11-30T08:00:00.000Z',
-    text: 'Rows 11 and 18 are a lot to take in at once, but **students liked them**.' }, at('2026-11-30T08:00:00Z'));
+    text: 'Rows 11 and 22 are a lot to take in at once, but **students liked them**.' }, at('2026-11-30T08:00:00Z'));
   const back = await addVersion(dir, { parents: [send1.id], who: 'Ana', kind: 'review', text: draft(sent), note: 'Sent back to writer',
     message: 'Row 9 is too fast, and please check the figure in row 5.', notes: [{ id: leos.id, by: leos.by, made: leos.made, text: leos.text }] },
   at('2026-11-30T09:00:00Z'));
@@ -98,7 +103,7 @@ it('makes the big example', async () => {
   const kidsEdit = await addVersion(dir, { parents: [(await splitVersion(dir, kids.id)).id], who: 'Maya', kind: 'edit', text: kidsText, branch: kids.id },
     at('2026-12-02T11:00:00Z'));
   const short = await splitOff(dir, 'Shorter cut', 'Sam', back, at('2026-12-02T15:00:00Z'));
-  const shortText = draft(sent).replace(/## 13 <!-- id: wc13n -->[^]*?(?=## 14 )/, '').replace(/## 17 <!-- id: wc17s -->[^]*?(?=# Wrap-up)/, '');
+  const shortText = draft(sent).replace(/## \d+ <!-- id: wc13n -->[^]*?(?=## \d+ <!-- id: wc14p)/, '').replace(/## \d+ <!-- id: wc17s -->[^]*?(?=# Wrap-up)/, '');
   await writeFile((await branchFolder(dir, short.id))!, 'script.md', shortText);
   await addVersion(dir, { parents: [(await splitVersion(dir, short.id)).id], who: 'Sam', kind: 'edit', text: shortText, branch: short.id },
     at('2026-12-03T09:00:00Z'));
@@ -169,7 +174,8 @@ it('makes the big example', async () => {
   }
   // Every row is read, and every file a row names is there.
   const read = rows(parseScript(final));
-  if (read.length !== 19) throw new Error(`19 rows expected, ${read.length} read`);
+  if (read.length !== 23) throw new Error(`23 rows expected, ${read.length} read`);
+  interview(read);
   let named = 0;
   for (const row of read) {
     for (const line of row.files.filter((l) => l.startsWith('assets/'))) {
@@ -190,7 +196,7 @@ it('makes the big example', async () => {
 });
 
 // Every row shows its own pictures (Kiva, 2026-12-10: clips running on "under next" hid most rows): no clip covers
-// a whole row or a hold, and only row 10's runs on, by at most RUN_ON s; row 12's is cut and row 16 waits, so all three
+// a whole row or a hold, and only row 10's runs on, by at most RUN_ON s; row 12's is cut and row 20 waits, so all three
 // SB-20 choices are in. And no clip stops before its turn ends (BX-8, Kiva: clips "too short for their speaking time"
 // looked like a freeze), except ENDS_EARLY's, which shows it once. The takes play whole: they have no measure, so the app doesn't crop them (lib/cleanup.md).
 const RUN_ON = 3;
@@ -229,6 +235,18 @@ function clipsInView(script: Script, dirPath: string) {
   if (!early) throw new Error(`${ENDS_EARLY}'s clip no longer ends before its line: the example shows that once`);
   const how = new Set<Clip>(clipBars(blocks, timeline, (path) => clip(path)).map((bar) => bar.how));
   for (const want of ['runs', 'waits', 'stops'] as const) if (!how.has(want)) throw new Error(`No clip ${want} any more`);
+}
+
+// "Ask an expert" (Kiva, 2026-12-18: "an interview within the piece with an expert"; "whenever we show one of
+// something that can have multiple we should have more"): Ana asks two experts, each speaking under their own name,
+// and each expert's row has two clips on top at once.
+function interview(read: ReturnType<typeof rows>) {
+  const speakers = new Set(read.map((row) => row.speaker).filter(Boolean));
+  for (const who of ['Ana', 'Rhea', 'Owen']) if (!speakers.has(who)) throw new Error(`No row is ${who}'s any more`);
+  for (const id of ['wcx3c', 'wcx4d']) {
+    const on = (read.find((row) => row.id === id)?.timeline ?? '').match(/place on top/g)?.length ?? 0;
+    if (on < 2) throw new Error(`${id} has ${on} clips on top: the interview shows two at once`);
+  }
 }
 
 // The first version of a branch (its "Split off").

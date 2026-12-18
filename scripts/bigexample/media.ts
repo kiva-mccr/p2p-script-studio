@@ -29,6 +29,9 @@ const SOURCES: Record<string, Source> = {
   helene2: { id: 'iss072e001650', title: 'Hurricane Helene pictured from the space station', kind: 'image' },
   milton: { id: 'iss072e057797_alt', title: 'Hurricane Milton is pictured as a category 4 storm in the Gulf of Mexico', kind: 'image' },
   sunrise: { id: 'iss073e0028091', title: 'An orbital sunrise breaks above the clouds', kind: 'image' },
+  // For "Ask an expert" (2026-12-18): the opening globe of the GPM film (NASA's own data, before any stock footage).
+  rain: { id: 'GSFC_20150331_GPM_m11829_LifeOfRain', title: 'A Week in the Life of Rain', kind: 'video' },
+  mississippi: { id: 'iss073e0880658', title: 'The Mississippi River separates Arkansas from Mississippi', kind: 'image' },
 };
 
 // H.264 (MP4) and VP9 (WebM) at 720p unless said otherwise: the browsers the app supports play both, and the
@@ -61,6 +64,8 @@ const CLIPS: Clip[] = [
   { file: 'snowy-sunset.mp4', from: 'snow', what: '1:08 to 1:16', at: 68, seconds: 8, encode: h264() },
   { file: 'harvey-swirl.webm', from: 'harvey', what: '0:03 to 0:18 (1080p)', at: 3, seconds: 15, encode: vp9(1080) },
   { file: 'harvey-rainfall.mp4', from: 'harvey', what: '0:22 to 1:10 (1080p)', at: 22, seconds: 48, encode: h264(1080) },
+  { file: 'rain-around-the-world.mp4', from: 'rain', what: '0:01 to 0:12, the globe of a week of rain', at: 1, seconds: 11, encode: h264() },
+  { file: 'forest-canopy.mp4', from: 'olympex', what: '1:14 to 1:24, the forest from the hill', at: 74, seconds: 10, encode: h264() },
   { file: 'columbia-glacier.mp4', from: 'glacier', what: '0:00 to 0:25 (before the closing card)', at: 0, seconds: 25, encode: h264() },
 ];
 
@@ -73,6 +78,7 @@ const PHOTOS: Photo[] = [
   { file: 'helene-2.jpg', from: 'helene2', what: 'as published' },
   { file: 'milton-through-the-window.jpg', from: 'milton', what: 'as published' },
   { file: 'sunrise-over-clouds.jpg', from: 'sunrise', what: 'as published' },
+  { file: 'mississippi-from-orbit.jpg', from: 'mississippi', what: 'as published' },
 ];
 
 // A video made from a photo: a slow push-in on the Cupola's windows, seen at an angle, for the flatten edit.
