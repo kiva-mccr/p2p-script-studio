@@ -1,5 +1,5 @@
 // What kind of file a name is (FT-1): the one list every screen asks, in place of the seven it had. A file whose name
-// says nothing this list knows (no extension, or one not here) is looked at inside by file-type (`sniffedKind`).
+// says nothing this list knows (no extension, or one not here) is looked at inside by file-type (`inside`).
 
 export type FileKind = 'image' | 'tif' | 'video' | 'audio' | 'pdf' | 'text' | 'word';
 
@@ -95,9 +95,4 @@ export async function inside(file: Blob): Promise<{ ext: string; mime: string } 
   } catch {
     return undefined;
   }
-}
-/** The preview a file gets from inside it (a .jfif or a name with no extension), or null. */
-export async function sniffedKind(file: Blob): Promise<FileKind | null> {
-  const found = await inside(file);
-  return (found && LIST[found.ext]?.kind) ?? null;
 }

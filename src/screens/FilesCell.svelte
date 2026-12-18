@@ -33,7 +33,7 @@
   import { usable } from '../lib/usable';
   import { openFile } from '../lib/openfile';
   import { makePreview, revokePreview, type Preview as Made } from '../lib/preview';
-  import { fileKind, kindName } from '../lib/filekinds';
+  import { fileKind, kindName, unnamed } from '../lib/filekinds';
   import { thumbKey } from '../lib/thumbs';
   import { sizeText } from '../lib/time';
   import { readFileRef, timelineOnly, withLine } from '../lib/script';
@@ -95,9 +95,10 @@
   }
 
   // A video's edit (AS-5), or a picture's turn and crop (AS-6): ✎ Edit on its tile opens the window; what it hands
-  // back is written on the file's line. A GIF (it moves), a TIFF and a PDF have none.
+  // back is written on the file's line. A GIF (it moves), a TIFF and a PDF have none; nor has a file whose name says no
+  // kind (FT-1: previewed from inside it, but the timeline goes by the name).
   let editing = $state<number | null>(null);
-  const editable = (p: Made, path: string) => p.kind === 'video' || (p.kind === 'image' && !/\.gif$/i.test(path));
+  const editable = (p: Made, path: string) => !unnamed(path) && (p.kind === 'video' || (p.kind === 'image' && !/\.gif$/i.test(path)));
   // A picture's tile under SMALL px wide has no ✎ Edit over it (it would cover the picture, and a carry can't start on
   // a button): its right-click menu still has Edit picture.
   const SMALL = 110;

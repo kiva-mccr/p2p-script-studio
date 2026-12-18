@@ -244,6 +244,10 @@ test('a .jfif photo and a photo with no extension get their picture', async ({ p
     await expect.poll(() => img.evaluate((i: HTMLImageElement) => i.naturalWidth), { message: name }).toBeGreaterThan(0);
   }
   await expect(page.getByRole('button', { name: 'notes.dat · DAT, 1 KB' })).toBeVisible();
+  // A .jfif can be turned and cropped like any JPEG; a picture known only from inside is previewed, not edited (the
+  // timeline goes by the name).
+  await expect(page.getByRole('button', { name: 'Edit cat.jfif' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Edit photo', exact: true })).toHaveCount(0);
 });
 
 test('previews wait for their row to come near, with a grey stand-in until then', async ({ page }) => {

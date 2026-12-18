@@ -2,7 +2,7 @@
 // kind its name gives (lib/filekinds.ts), or for a name that gives none, the kind inside it. PDF and TIFF readers
 // are only fetched when such a file is shown.
 
-import { fileKind, kindName, sniffedKind, unnamed } from './filekinds';
+import { fileKind, inside, kindName, unnamed } from './filekinds';
 import { stillAt } from './frames';
 import { quiet } from './quiet';
 import { kind, sensed } from './sense';
@@ -69,8 +69,10 @@ function turn(): Promise<void> {
 }
 
 async function make(file: File, name: string, key?: string): Promise<Preview | null> {
-  // FT-1: a name with no extension, or one the list doesn't know, is looked at inside (a .jfif saved as "photo").
-  const kind = fileKind(name) ?? (unnamed(name) ? await sniffedKind(file) : null);
+  // FT-1: a name with no extension, or one the list doesn't know, is looked at inside (a JPEG saved as "photo"), and
+  // is then treated as if it had the extension found (a GIF so found still moves).
+  if (unnamed(name)) name = `${name}.${(await inside(file))?.ext ?? ''}`;
+  const kind = fileKind(name);
   try {
     if (kind === 'image' || kind === 'tif') {
       const small = kind === 'image' ? await smallPicture(file, name) : await tifPicture(file);

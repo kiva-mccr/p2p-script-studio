@@ -1,7 +1,7 @@
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { extFor, fileKind, isPicture, isVideo, kindName, opensAs, sniffedKind, turns, typeOf, unnamed } from '../../src/lib/filekinds';
+import { extFor, fileKind, isPicture, isVideo, kindName, inside, opensAs, turns, typeOf, unnamed } from '../../src/lib/filekinds';
 
 // FT-1: one list of file kinds. These hold what each screen asked of its own list before, so nothing looks different.
 describe('the one list of file kinds (FT-1)', () => {
@@ -61,13 +61,16 @@ describe('the one list of file kinds (FT-1)', () => {
     expect(unnamed('deck.pptx')).toBe(false);
   });
 
-  it('tells a JPEG, a PNG and a PDF from inside, and nothing from text', async () => {
-    const jpeg = new Blob([new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 0, 0x10, 0x4a, 0x46, 0x49, 0x46, 0, 1])]);
-    expect(await sniffedKind(jpeg)).toBe('image');
-    const png = new Blob([new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 0x0d, 0x49, 0x48, 0x44, 0x52])]);
-    expect(await sniffedKind(png)).toBe('image');
-    expect(await sniffedKind(new Blob(['%PDF-1.7\n%\xe2\xe3\xcf\xd3\n']))).toBe('pdf');
-    expect(await sniffedKind(new Blob(['Just some words.']))).toBeNull();
+  it('tells a JPEG, a PNG, a GIF and a PDF from inside, and nothing from text', async () => {
+    // The preview then goes by the extension found (lib/preview.ts), so a GIF found inside still isn't shrunk.
+    const kindInside = async (bytes: BlobPart) => fileKind(`x.${(await inside(new Blob([bytes])))?.ext ?? ''}`);
+    const jpeg = new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 0, 0x10, 0x4a, 0x46, 0x49, 0x46, 0, 1]);
+    expect((await inside(new Blob([jpeg])))?.ext).toBe('jpg');
+    expect(await kindInside(jpeg)).toBe('image');
+    expect(await kindInside(new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 0x0d, 0x49, 0x48, 0x44, 0x52]))).toBe('image');
+    expect((await inside(new Blob(['GIF89a\x01\x00\x01\x00'])))?.ext).toBe('gif');
+    expect(await kindInside('%PDF-1.7\n%\xe2\xe3\xcf\xd3\n')).toBe('pdf');
+    expect(await inside(new Blob(['Just some words.']))).toBeUndefined();
   });
 
   it('is the only list of extensions in the code', () => {
