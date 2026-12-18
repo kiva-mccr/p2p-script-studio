@@ -5,7 +5,7 @@ mock-up https://claude.ai/artifact/9RtenBBZd5iJ8i8pap52cb). Each line says who r
 column, the first words and when; a click opens the script in Write at that comment (`?comment=<id>`,
 `lib/route.ts`, Editor's `comment`).
 
-- **Used by:** `List.svelte`. Uses `lib/forme.ts` (`said`), `lib/route.ts`. **Tests:** `tests/e2e/list.spec.ts`
+- **Used by:** `List.svelte`. Uses `lib/forme.ts` (`said`), `lib/route.ts`, `lib/replyquote.ts` (a reply's row links as plain words, RL-1). **Tests:** `tests/e2e/list.spec.ts`
   (CM-5), `tests/unit/forme.test.ts`, `tests/unit/route.test.ts`.
 - **Tour:** none.
 

@@ -74,7 +74,8 @@ describe('standing rules', () => {
     // IconButton (AS-17) takes only Bits UI's Tooltip: no menu. AddMenu (AS-18) is a button's menu of ways to add,
     // which the thing's own list (acts) also holds. SpellMenu (SP-1) picks a word's fix: a text box keeps the browser's
     // right-click menu, so it lists no actions.
-    expect(using(/from 'bits-ui'/, ['src/screens/ActMenu.svelte', 'src/screens/SpeakerList.svelte', 'src/screens/IconButton.svelte', 'src/screens/AddMenu.svelte', 'src/screens/SpellMenu.svelte']), 'a menu of its own: give the thing a list (acts) instead').toEqual([]);
+    // RowLink (RL-1) takes only Bits UI's LinkPreview: a hover card showing a row, no menu.
+    expect(using(/from 'bits-ui'/, ['src/screens/ActMenu.svelte', 'src/screens/SpeakerList.svelte', 'src/screens/IconButton.svelte', 'src/screens/AddMenu.svelte', 'src/screens/SpellMenu.svelte', 'src/screens/RowLink.svelte']), 'a menu of its own: give the thing a list (acts) instead').toEqual([]);
   });
 
   it('no browser dialogs: messages and checks are shown in the page', () => {

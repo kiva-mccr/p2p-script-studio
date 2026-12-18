@@ -5,6 +5,8 @@ step is ticked in ROADMAP.md (search by its ID), not listed here. Rewritten shor
 history is in git (`git log -- .claude/status.md`).
 
 ## Now
+- RL-1 is done (Kiva's picks and Go 2026-12-18 03:08Z): words pasted from a row into a comment (new, reply or edit)
+  are a link in the sentence; hover shows the row (Bits UI LinkPreview), a click goes there (screens/RowLink.svelte).
 - PL-3 is done (Kiva's picks and Go 2026-12-18 03:12Z): a plugin's .zip dropped on ⋯ › Plugins is opened in the
   browser (lib/pluginzip.ts); with a name and a licence it goes straight to Allow, the licence's words folded under it.
 - BX-14 is done (Kiva's picks and go 2026-12-18 02:12Z): the big example has "Ask an expert", Ana asking two made-up

@@ -18,7 +18,7 @@
   import type { Row, Script } from '../lib/script';
   import { ago } from '../lib/when';
   import CommentCard from './CommentCard.svelte';
-  import { quoteFor } from '../lib/replyquote';
+  import { linkFor, peekAt } from '../lib/replyquote';
   import { endLessons, lessonKit, readLessons } from '../lib/lessons.svelte';
   import SortSwitch from './SortSwitch.svelte';
   import { heading, newestResolved, sortThreads, toSort, SORT_KEY } from '../lib/commentsort';
@@ -113,8 +113,10 @@
   }
 
   // Save as a lesson (WL-1): which comments are saved is read when the tab opens.
-  // Words pasted from the script into a reply become a quote of their row (CM-7).
-  const quoteIn = (text: string) => quoteFor(text, rows, plain);
+  // Words pasted from the script into a comment or reply become a link to their row (RL-1; several lines, a quote, CM-7).
+  const quoteIn = (text: string) => linkFor(text, rows, plain);
+  // A pasted row link's hover card (RL-1).
+  const peek = (row: string) => peekAt(rows, row, plain);
   $effect(() => void readLessons(root));
   // A lesson saved while its comment was open fills in how it ended (CM-6).
   $effect(() => endLessons(root, all));
@@ -206,7 +208,7 @@
     {#if heading(shown, i, sort)}<h3 class="kind">{heading(shown, i, sort)}</h3>{/if}
     <div class="slot" data-card={t.comment.id} {@attach cards.near} out:slideAway>
       {#if cards.isFar(t.comment.id)}{@render far(t.comment.id)}{:else}
-      <CommentCard {t} {dir} {me} quote={quoteIn} onRow={onShow} lesson={lesson(t)} where={where(t.comment)} gone={quoteGone(t.comment, rows)} leaving={leaving(t)} active={t.comment.id === active || lit.includes(t.comment.id)}
+      <CommentCard {t} {dir} {me} quote={quoteIn} onRow={onShow} {peek} lesson={lesson(t)} where={where(t.comment)} gone={quoteGone(t.comment, rows)} leaving={leaving(t)} active={t.comment.id === active || lit.includes(t.comment.id)}
         recent={recent.has(t.comment.id)} undoResolve use={t.resolved ? undefined : use(t.comment)} onActivate={() => ((active = t.comment.id), t.comment.row && onShow(t.comment.row))}
         {onAdd} {onApply} onDecided={(id) => recent.add(id)} onHeld={(id) => recent.add(id)}
         onGone={(id, deleted) => (gone = deleted ? [...gone, id] : gone.filter((g) => g !== id))} />
@@ -225,7 +227,7 @@
         {#each held as t (t.comment.id)}
           <div class="slot" data-card={t.comment.id} {@attach cards.near} out:slideAway>
             {#if cards.isFar(t.comment.id)}{@render far(t.comment.id)}{:else}
-            <CommentCard {t} {dir} {me} quote={quoteIn} onRow={onShow} lesson={lesson(t)} where={where(t.comment)} gone={quoteGone(t.comment, rows)} active={t.comment.id === active}
+            <CommentCard {t} {dir} {me} quote={quoteIn} onRow={onShow} {peek} lesson={lesson(t)} where={where(t.comment)} gone={quoteGone(t.comment, rows)} active={t.comment.id === active}
               onActivate={() => ((active = t.comment.id), t.comment.row && onShow(t.comment.row))} {onAdd} {onApply} onDecided={() => {}} onGone={() => {}} />
             {/if}
           </div>
@@ -236,7 +238,7 @@
   <SetAside list={aside}>{#snippet slot(t)}
     <div class="slot" data-card={t.comment.id} {@attach cards.near} out:slideAway>
       {#if cards.isFar(t.comment.id)}{@render far(t.comment.id)}{:else}
-      <CommentCard {t} {dir} {me} quote={quoteIn} onRow={onShow} lesson={lesson(t)} where={where(t.comment)} gone={quoteGone(t.comment, rows)} leaving={leaving(t)} active={t.comment.id === active}
+      <CommentCard {t} {dir} {me} quote={quoteIn} onRow={onShow} {peek} lesson={lesson(t)} where={where(t.comment)} gone={quoteGone(t.comment, rows)} leaving={leaving(t)} active={t.comment.id === active}
         recent={recent.has(t.comment.id)} undoResolve use={use(t.comment)} onActivate={() => ((active = t.comment.id), t.comment.row && onShow(t.comment.row))}
         {onAdd} {onApply} onDecided={(id) => recent.add(id)} onHeld={(id) => recent.add(id)} onGone={() => {}} />
       {/if}
@@ -252,7 +254,7 @@
         {#each resolved as t (t.comment.id)}
           <div class="slot" data-card={t.comment.id} {@attach cards.near} out:slideAway>
             {#if cards.isFar(t.comment.id)}{@render far(t.comment.id)}{:else}
-            <CommentCard {t} {dir} {me} quote={quoteIn} onRow={onShow} lesson={lesson(t)} where={where(t.comment)} gone={quoteGone(t.comment, rows)} active={false} onActivate={() => {}}
+            <CommentCard {t} {dir} {me} quote={quoteIn} onRow={onShow} {peek} lesson={lesson(t)} where={where(t.comment)} gone={quoteGone(t.comment, rows)} active={false} onActivate={() => {}}
               {onAdd} {onApply} onDecided={() => {}} onGone={() => {}} />
             {/if}
           </div>
