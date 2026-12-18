@@ -5,6 +5,8 @@ step is ticked in ROADMAP.md (search by its ID), not listed here. Rewritten shor
 history is in git (`git log -- .claude/status.md`).
 
 ## Now
+- AP-36 is done (Kiva's Go 2026-12-18 17:08Z): no window opens down the whole page any more (all are the one fixed
+  Window); popupplace.spec holds it. Whether short windows sit in the middle instead of near the top is on a card.
 - AS-21 is done (Kiva's picks and Go 2026-12-18 15:45Z): Find a loop in a video's Edit window (green marks under the
   strip, lib/findloop.ts, pixelmatch) and Repeat (`repeats` in the edit; Edit window or the timeline's "ends early"
   box), repeated in Play, the MP4 and the Resolve / Premiere export. Not seen: Resolve or Premiere opening the

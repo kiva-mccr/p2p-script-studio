@@ -1143,6 +1143,12 @@ stay in ROADMAP.md; a step ticked there later moves here in the same way.
   Issue #203 (the user, 2026-11-16, fixed 2026-11-18): the blue strip scrolled away with the script, so you lost
   sight of being in the example and of Take the tour and Start over. It now stays at the top of the window, with the
   script's top bar sticking under it.
+- [x] **AP-36** Pop-up windows open where the viewer is looking (a bug the user hit, 2026-11-13: "centered to what is
+  on the viewers screen instead of centered on the whole length/unseen page"). Done 2026-12-18 (Kiva's Go 17:08Z):
+  since the one window (CR-8) every window is fixed to the screen 64 px under its top, so none opens down the whole
+  page any more; probed scrolled to row 28 of 30 (Reuse a file, Credits, Plugins, Settings; Find is a bar under the top bar). The new
+  `popupplace.spec` opens each from far down and holds it on screen and across the middle (it fails with the
+  window's `position: fixed` undone). Up-and-down placement of short windows asked on a card.
 - [x] **AP-37** When others were last here (asked by the user; reframed for the network drive as "last seen", board
   62, agreed 2026-11-14 with all six choices): no new files. The "… is editing" file Sam writes every 30 s stays when
   Sam leaves, as one last file marked `left` (older ones removed; written once). The top bar says "Sam is editing" as

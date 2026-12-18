@@ -68,12 +68,6 @@ and suggestions, keeps every version, and exports them for production.
 - [-] **AP-35** A "What's new" tour (asked by the user; shelved by the user, 2026-11-14): every so often, after updates that add features (not
   fixes), the app shows a short tour of just those new features the next time it is opened, with a Skip button.
   Related to AP-34 (the tutorial per tab), and could reuse its tour. Mock-up first.
-- [ ] **AP-36** Pop-up windows open where the viewer is looking (a bug the user hit): a window that opens over the
-  page should be centred in the part of the page on screen, not on the whole length of the page. The two pop-up
-  windows in the code, Settings and Shared files, are pinned to the screen with a gap at the top, so which one the
-  user saw (or a menu or panel inside the page) is to be confirmed first. Bug fix, no mock-up needed.
-  Risk: which window the user saw is unknown, so a fix could land on the wrong one: confirm with the user first.
-  The user doesn't remember which (2026-12-13): open until it is seen again.
 - [-] **EX-17** A shoot checklist (suggested; shelved by the user, to talk through later): the asset list (EX-6) with
   shared tick boxes for each row's on-screen shots and files, for the day of filming.
 - [-] **AP-45** Dictate dialogue into a row (suggested; shelved by the user, 2026-11-14, to consider later): speak into
@@ -534,9 +528,9 @@ each carry a one-line "Risk:".
   clips; HEVC never decodes in the test browser.
 - [ ] **KP-7** A real voice and microphone: Follow my voice, word times and subtitles (AR-5a, EX-8, CC-1), the start
   cue and loudness (AU-4, AU-11) were tuned on made-up tones or stand-in models.
-- [ ] **KP-10** Older bugs found by reviews, not yet fixed: CR-12's leftover (the read-ahead on pause, PB-15) and
-  AP-36 (a pop-up opening away from where the viewer is looking; which window is to be confirmed with the user).
-  Done since: RL-3a (2026-12-11), CR-12's restart whose `play()` never settles (PR 672), PB-24 (PRs 687, 699).
+- [ ] **KP-10** Older bugs found by reviews, not yet fixed: CR-12's leftover (the read-ahead on pause, PB-15).
+  Done since: AP-36 (2026-12-18), RL-3a (2026-12-11), CR-12's restart whose `play()` never settles (PR 672), PB-24
+  (PRs 687, 699).
 - [ ] **KP-11** Time: learning mode's fading over weeks and a two-month gap (HP-6), a tab left open across a real
   deploy (CR-12), the remembered folder after Chrome takes access back (AP-25): only made up in tests.
   - [x] **KP-11a** A tab left open across a deploy (2026-12-11): a test swaps the site under an open tab (the old build's
