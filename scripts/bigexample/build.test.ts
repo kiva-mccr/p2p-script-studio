@@ -9,8 +9,10 @@ import { it } from 'vitest';
 import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { execFileSync } from 'node:child_process';
-import { addVersion, listVersions, type Version } from '../../src/lib/history';
-import { addNote } from '../../src/lib/comments';
+import { addVersion, listVersions, PUBLISHED, type Version } from '../../src/lib/history';
+import { addNote, listNotes, threads } from '../../src/lib/comments';
+import { saveLesson } from '../../src/lib/lessons';
+import { parseVideo } from '../../src/lib/published';
 import { newId, writeBackNote } from '../../src/lib/backnotes';
 import { writeEditing } from '../../src/lib/editing';
 import { creditData, savePerson, type Credit } from '../../src/lib/people';
@@ -20,12 +22,15 @@ import { saveVersion } from '../../src/lib/wiki';
 import { ARCHIVED_SCRIPTS, edited, fillScripts, savesBefore, SCRIPT as SMALL } from '../../src/lib/example';
 import { writeFile } from '../../src/lib/files';
 import { diskFolder } from './diskfolder';
-import { parseScript, readFileRef, rows, type Script } from '../../src/lib/script';
+import { featureNames, PLACES } from './features';
+import { parseScript, parseVersion, readFileRef, rows, type Row, type Script } from '../../src/lib/script';
 import { clipBars, editedClip, layout, type Clip } from '../../src/lib/timeline';
 
 const HERE = dirname(new URL(import.meta.url).pathname);
 const SCRIPT = 'Episode 07 - How the Water Cycle Works';
 const ROWS = 31;
+// The upright Short (BX-18c, Kiva's pick 2026-12-19): five of the episode's rows, published, so its takes are theirs.
+const SHORT = 'Short - Where Does the Rain Go';
 const PEOPLE = [
   { name: 'Kiva', role: 'Writer and narrator', email: 'kiva@example.org' },
   { name: 'Sam', role: 'Writer', email: 'sam@example.org' },
@@ -57,6 +62,7 @@ it('makes the big example', async () => {
   cpSync(join(HERE, 'episode', 'assets'), join(dirPath, 'assets'), { recursive: true });
   cpSync(join(HERE, 'episode', 'wiki'), join(top, 'wiki'), { recursive: true });
   cpSync(join(out, 'CREDITS.md'), join(top, 'CREDITS.md'));
+  cpSync(join(HERE, 'plugins'), join(top, 'plugins'), { recursive: true });
   const example = join(HERE, '..', '..', 'docs', 'example');
   const music = join(example, SMALL, 'assets', 'music-bed.mp3');
   cpSync(music, join(dirPath, 'assets', 'music-bed.mp3'));
@@ -65,7 +71,12 @@ it('makes the big example', async () => {
   const dir = await folder.getDirectoryHandle(SCRIPT);
   const people: Credit[] = [];
   for (const [i, person] of PEOPLE.entries()) {
-    people.push(await savePerson(folder, { ...person, linkedin: '' }, 'Kiva', new Date(Date.parse('2026-11-24T14:00:00Z') + i * 1000)));
+    // Each made-up person picked a colour and a picture (ME-1, BX-18c), as Settings › You saves them (made.py draws them).
+    const picture = `data:image/png;base64,${readFileSync(join(out, 'review', `${person.name}.png`)).toString('base64')}`;
+    const saved = await savePerson(folder, { ...person, linkedin: '', colour: String(i + 1), picture }, 'Kiva',
+      new Date(Date.parse('2026-11-24T14:00:00Z') + i * 1000), false, true);
+    if (!saved.colour || !saved.picture) throw new Error(`${person.name} has no colour or picture`);
+    people.push(saved);
   }
   const raw = readFileSync(join(HERE, 'episode', 'script.md'), 'utf8');
   const credited = raw.replace(/^(authors: .*\n)/m, `$1credits: ${JSON.stringify(people.map((p) => creditData(SPEAKS_AS[p.name] ? { ...p, as: SPEAKS_AS[p.name] } : p)))}\n`);
@@ -124,6 +135,11 @@ it('makes the big example', async () => {
     text: 'At 2× this is hard to follow.' }, at('2026-11-29T13:00:00Z'));
   const figure = await addNote(dir, { kind: 'comment', who: 'Ana', row: 'wc5ee', field: 'dialogue', quote: 'more than a thousand cubic kilometres',
     text: 'Where is this figure from? I can\'t find it. **Every number needs a source** before this goes out.' }, at('2026-11-29T13:05:00Z'));
+  // A suggestion Sam accepts with the save that rewords row 15 (BX-18c): the words it asks for are the words there now.
+  const harvey = await addNote(dir, { kind: 'suggestion', who: 'Ana', row: 'wc12m', field: 'dialogue',
+    quote: 'A single hurricane can drop more water than a whole country uses in a year.',
+    replace: 'One hurricane, Harvey, dropped more than a metre and a half of rain near Nederland, Texas.',
+    text: 'No page backs the old line. NOAA\'s report on Harvey has this one.' }, at('2026-11-29T13:07:00Z'));
   await addNote(dir, { kind: 'comment', who: 'Leo', row: 'wc1aa', field: 'dialogue', quote: 'older than the dinosaurs',
     text: 'My class loved this line.' }, at('2026-11-29T14:00:00Z'));
   const quiz = await addNote(dir, { kind: 'comment', who: 'Leo', row: 'wc19u', field: 'dialogue', quote: '',
@@ -166,6 +182,14 @@ it('makes the big example', async () => {
   const v10 = await addVersion(dir, { parents: [v9.id], who: 'Sam', kind: 'edit', text: row15 }, at('2026-12-04T11:00:00Z'));
   await addNote(dir, { kind: 'reply', who: 'Sam', about: figure.id, text: 'I couldn\'t find it either. Reworded to what USGS says, and cited.' }, at('2026-12-04T11:05:00Z'));
   await addNote(dir, { kind: 'resolve', who: 'Sam', about: figure.id }, at('2026-12-04T11:06:00Z'));
+  await addNote(dir, { kind: 'accept', who: 'Sam', about: harvey.id }, at('2026-12-04T11:00:30Z'));
+  // Two comments kept as lessons (WL-1, BX-18c): a page each in the wiki's Lessons folder.
+  const done = threads(await listNotes(dir));
+  const rowOf = (text: string, id: string) => parseVersion(text).blocks.find((b): b is Row => b.type === 'row' && b.id === id) ?? null;
+  for (const [note, lesson, id, n, when] of [[figure, 'Every number needs a source before it is sent', 'wc5ee', 6, '2026-12-04T11:10:00Z'],
+    [fast, 'Past 1.5× a storm is hard to follow', 'wc9ii', 11, '2026-12-04T10:10:00Z']] as const) {
+    await saveLesson(folder, { lesson, script: 'Where Does the Rain Go?', row: rowOf(row15, id), n, t: done.find((t) => t.comment.id === note.id)!, saver: 'Sam', when: at(when) });
+  }
   const v11 = await addVersion(dir, { parents: [v10.id], who: 'Sam', kind: 'edit', text: reworded }, at('2026-12-04T15:00:00Z'));
   const v12 = await addVersion(dir, { parents: [v11.id], who: 'Sam', kind: 'edit', text: halfCited }, at('2026-12-05T09:30:00Z'));
   const v13 = await addVersion(dir, { parents: [v12.id], who: 'Kiva', kind: 'edit', text: cited }, at('2026-12-05T14:00:00Z'));
@@ -201,6 +225,24 @@ it('makes the big example', async () => {
     text: 'Waiting for a dry morning to fly the drone over the well.' }, at('2026-12-07T15:00:00Z'));
   await addNote(dir, { kind: 'comment', who: 'Maya', row: 'wc13n', field: 'on_screen', quote: "it won't play",
     text: 'This is the camera original on purpose, to check the "can\'t play" label.' }, at('2026-12-07T15:30:00Z'));
+  // BX-18c: a suggestion that would put older words back, rejected; one from a plugin, still open; two frames of the
+  // video drawn on (DR-2: a comment on the timeline with the frame's picture, named by its moment); and two comments
+  // whose words link to another row (RL-1).
+  const putBack = await addNote(dir, { kind: 'suggestion', who: 'Leo', row: 'wc4dd', field: 'dialogue', quote: 'floats up as water vapour, which you can\'t see',
+    replace: 'turns into an invisible gas called water vapour', text: 'My older class knows the word "gas". Put the first wording back?' }, at('2026-12-07T14:30:00Z'));
+  await addNote(dir, { kind: 'reply', who: 'Sam', about: putBack.id, text: 'Keeping Maya\'s wording: this one is for the younger class.' }, at('2026-12-07T14:40:00Z'));
+  await addNote(dir, { kind: 'reject', who: 'Sam', about: putBack.id }, at('2026-12-07T14:41:00Z'));
+  await addNote(dir, { kind: 'suggestion', who: 'Plain words (plugin)', row: 'wc19u', field: 'dialogue', quote: 'remember', replace: 'think',
+    text: 'A shorter word.' }, at('2026-12-07T16:00:00Z'));
+  for (const [who, row, name, text, when] of [['Ana', 'wc9ii', 'frame 2.4 s into row 11.png', 'At 0:02: the eye is here. Could the corner clips stay off it?', '2026-12-07T13:20:00Z'],
+    ['Jordan', 'wc15q', 'frame 3 s into row 24.png', 'At 0:03: this is where the ice front starts to pull back.', '2026-12-07T15:10:00Z']] as const) {
+    await addNote(dir, { kind: 'comment', who, row, field: 'on_screen', quote: '', on: 'timeline', text }, at(when),
+      [new File([readFileSync(join(out, 'review', name))], name, { type: 'image/png' })]);
+  }
+  await addNote(dir, { kind: 'comment', who: 'Leo', row: 'wcn29', field: 'dialogue', quote: 'Sea to sky',
+    text: 'This says in four beats what [four steps, all happening right now](#row/wc18t) says in one. Keep both?' }, at('2026-12-07T14:50:00Z'));
+  await addNote(dir, { kind: 'comment', who: 'Ana', row: 'wc7gg', field: 'dialogue', quote: 'the other tenth',
+    text: 'Good: it adds up with [About nine tenths](#row/wc5ee).' }, at('2026-12-07T13:15:00Z'));
   await addNote(dir, { kind: 'flag', who: 'Ana', row: 'wcn08', text: 'Needs a source' }, at('2026-12-07T13:01:00Z'));
   await addNote(dir, { kind: 'flag', who: 'Sam', row: 'wc17s', text: 'Well shot still to film.' }, at('2026-12-07T09:05:00Z'));
   await writeBackNote(dir, { id: newId(), by: 'Ana', who: 'Ana', made: '2026-12-08T10:00:00.000Z',
@@ -233,6 +275,56 @@ it('makes the big example', async () => {
   for (const name of ARCHIVED_SCRIPTS) {
     if (!/^status: archived$/m.test(readFileSync(join(top, name, 'script.md'), 'utf8'))) throw new Error(`${name} isn't archived`);
   }
+  // The Short (BX-18c): upright and published, its rows said word for word as the episode's, so their takes are copied.
+  const shortDir = join(top, SHORT);
+  mkdirSync(join(shortDir, 'voice'), { recursive: true });
+  mkdirSync(join(shortDir, 'assets'), { recursive: true });
+  const shortRaw = readFileSync(join(HERE, 'short', 'script.md'), 'utf8');
+  const inShort = people.filter((p) => ['Sam', 'Ana'].includes(p.name));
+  const shortFinal = shortRaw.replace(/^(authors: .*\n)/m, `$1credits: ${JSON.stringify(inShort.map((p) => creditData(SPEAKS_AS[p.name] ? { ...p, as: SPEAKS_AS[p.name] } : p)))}\n`);
+  const episodeRows = rows(parseScript(final));
+  for (const row of rows(parseScript(shortFinal))) {
+    if (episodeRows.find((r) => r.id === row.id)?.dialogue !== row.dialogue) throw new Error(`The Short's row ${row.id} no longer says what the episode's does`);
+    for (const ext of ['webm', 'json']) cpSync(join(dirPath, 'voice', `row-${row.id}.${ext}`), join(shortDir, 'voice', `row-${row.id}.${ext}`));
+    for (const line of row.files.filter((l) => l.startsWith('assets/'))) {
+      const { target } = readFileRef(line);
+      cpSync(join(dirPath, target), join(shortDir, target));
+    }
+  }
+  const video = readFileSync(join(HERE, 'short', 'video.md'), 'utf8');
+  cpSync(join(HERE, 'short', 'video.md'), join(shortDir, 'video.md'));
+  const shortFolder = await folder.getDirectoryHandle(SHORT);
+  const asDraft = shortFinal.replace('status: published', 'status: draft');
+  const cutDown = await addVersion(shortFolder, { parents: [], who: 'Sam', kind: 'edit', text: asDraft.slice(0, asDraft.indexOf('## 4 <!--')).trimEnd() + '\n' }, at('2026-12-08T15:00:00Z'));
+  const whole = await addVersion(shortFolder, { parents: [cutDown.id], who: 'Sam', kind: 'edit', text: asDraft }, at('2026-12-08T16:10:00Z'));
+  await addVersion(shortFolder, { parents: [whole.id], who: 'Sam', kind: 'review', text: shortFinal, note: PUBLISHED, official: true, series: 'p',
+    link: parseVideo(video).link, was: 'draft' }, at(parseVideo(video).published));
+  await writeFile(shortFolder, 'script.md', shortFinal);
+  if (!/^shape: upright$/m.test(shortFinal) || !parseVideo(video).published) throw new Error('The Short is no longer upright and published');
+  // Review's extras read back as the app reads them: of the four suggestions one is accepted, one rejected and two
+  // open (one a plugin's); two comments carry a frame's picture; two link to a row; two lessons are kept.
+  const all = threads(await listNotes(dir));
+  const suggested = all.filter((t) => t.comment.kind === 'suggestion');
+  const frames = all.filter((t) => t.comment.on === 'timeline' && t.comment.files?.some((f) => /^frame [\d.]+ s into row \d+\.png$/.test(f.name)));
+  const linked = all.filter((t) => /\]\(#row\/\w+\)/.test(t.comment.text ?? ''));
+  const lessons = readdirSync(join(top, 'wiki', 'Lessons')).filter((n) => n.endsWith('.md'));
+  if (suggested.length !== 4 || suggested.filter((t) => t.resolved).length !== 2 || !suggested.some((t) => t.comment.who.endsWith('(plugin)'))) {
+    throw new Error(`Suggestions: 4 expected with 2 decided and 1 from a plugin, ${suggested.length} read with ${suggested.filter((t) => t.resolved).length} decided`);
+  }
+  // Three lessons: this episode's two and the photosynthesis episode's one.
+  if (frames.length !== 2 || linked.length !== 2 || lessons.length !== 3) throw new Error(`Review's extras: ${frames.length} frames, ${linked.length} row links, ${lessons.length} lessons (2, 2 and 3 expected)`);
+  for (const t of linked) {
+    const id = /\(#row\/(\w+)\)/.exec(t.comment.text!)![1];
+    if (!episodeRows.some((r) => r.id === id)) throw new Error(`A comment links to row ${id}, which isn't there`);
+  }
+  // The folder's plugins (PL-1) each name an app that is there, and the wiki's tick list of tools is in Guides.
+  const plugins = readdirSync(join(top, 'plugins')).filter((n) => existsSync(join(top, 'plugins', n, 'plugin.json')));
+  for (const name of plugins) {
+    const about = JSON.parse(readFileSync(join(top, 'plugins', name, 'plugin.json'), 'utf8')) as { name: string; licence: string; app?: string };
+    if (!about.name || about.licence !== 'MIT' || !existsSync(join(top, 'plugins', name, about.app ?? 'index.html'))) throw new Error(`The plugin ${name} isn't whole`);
+  }
+  if (plugins.length !== 2 || !existsSync(join(top, 'wiki', 'Guides', 'Try everything.md'))) throw new Error('The plugins or the Try everything page are missing');
+  everyFeature(top);
   // Every file a wiki page shows is there (the Style guide's calculator was once left out).
   for (const name of readdirSync(join(top, 'wiki')).filter((n) => n.endsWith('.md'))) {
     for (const [, shown] of readFileSync(join(top, 'wiki', name), 'utf8').matchAll(/!\[\[([^\]]+)\]\]/g)) {
@@ -363,4 +455,33 @@ async function splitVersion(dir: FileSystemDirectoryHandle, branch: string): Pro
 
 function count(path: string): number {
   return readdirSync(path).reduce((n, name) => n + (statSync(join(path, name)).isDirectory() ? count(join(path, name)) : 1), 0);
+}
+
+// Every entry of docs/features.md has its place (BX-18d, features.ts): in the example's content, as often as its proof
+// asks; as a bold line on the wiki's "Try everything" page; or named as the website's own.
+function everyFeature(top: string) {
+  const names = featureNames(readFileSync(join(HERE, '..', '..', 'docs', 'features.md'), 'utf8'));
+  const unplaced = names.filter((n) => !PLACES[n]);
+  const gone = Object.keys(PLACES).filter((n) => !names.includes(n));
+  if (unplaced.length) throw new Error(`docs/features.md has entries the big example gives no place (scripts/bigexample/features.ts): ${unplaced.join(', ')}`);
+  if (gone.length) throw new Error(`scripts/bigexample/features.ts names features docs/features.md no longer has: ${gone.join(', ')}`);
+  const comments = join(top, SCRIPT, '.studio', 'comments');
+  const texts: Record<string, string> = {
+    script: readFileSync(join(top, SCRIPT, 'script.md'), 'utf8'),
+    short: readFileSync(join(top, SHORT, 'script.md'), 'utf8'),
+    comments: (readdirSync(comments, { recursive: true }) as string[]).filter((n) => n.endsWith('.json')).map((n) => readFileSync(join(comments, n), 'utf8')).join('\n'),
+  };
+  const tools = readFileSync(join(top, 'wiki', 'Guides', 'Try everything.md'), 'utf8');
+  const short: string[] = [];
+  for (const [name, place] of Object.entries(PLACES)) {
+    if (place.where === 'tool' && !tools.includes(`**${name}**`)) short.push(`${name}: no line on "Try everything"`);
+    if (place.where !== 'example') continue;
+    for (const proof of place.shows) {
+      const found = proof.in.startsWith('files:')
+        ? (existsSync(join(top, proof.in.slice(6))) ? readdirSync(join(top, proof.in.slice(6))).filter((n) => proof.has.test(n)).length : 0)
+        : (texts[proof.in].match(proof.has) ?? []).length;
+      if (found < proof.times) short.push(`${name}: ${proof.has} found ${found} times in ${proof.in}, ${proof.times} expected`);
+    }
+  }
+  if (short.length) throw new Error(`The big example no longer shows every feature:\n${short.join('\n')}`);
 }

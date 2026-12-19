@@ -19,6 +19,14 @@ from `docs/example/`, and its History, comments and visits are written by the ap
 
 ## Rules and pitfalls
 
+- Review, plugins and the Short (BX-18c): `made.py` also writes `review/` beside `assets/` (a drawn picture per
+  person, two frames with a reviewer's drawing, named as the app names a frame); `plugins/` here is copied whole
+  (two small plugins made for the example; Sketch is not in the repo); `short/` is the upright, published Short. Its
+  rows must say word for word what the episode's rows with the same ids say, because their takes are copied
+  (`build.test.ts` throws otherwise), and it takes no row whose take is outdated on purpose (row 5). `vitest.config.ts`
+  carries Svelte's plugin since lessons were saved here: without it, a `.svelte.ts` file the app's code imports fails
+  with "$state is not defined". The photosynthesis episode brings a third lesson into the wiki's Lessons folder.
+
 - Moving graphics and 3D (BX-18b, Kiva 2026-12-19: "WE CAN USE MANIM??"): Manim needs Cairo, Pango and a named font
   on the machine (the workflow installs `libpango1.0-dev libcairo2-dev pkg-config fonts-dejavu-core`; without the
   font's name Pango draws a serif). Each scene opens with something already drawn: a row's tile shows a clip's first
