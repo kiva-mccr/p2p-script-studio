@@ -3404,6 +3404,13 @@ mutation testing (Stryker: too slow for every pull request), ESLint for import r
   The chosen file is read once into memory and never again; what it is comes from what is inside (file-type), not
   its name; an iPhone's HEIC converts by itself (heic-to, fetched only then); the file chooser offers only picture
   kinds that can be dealt with; a failure says why (couldn't be opened, couldn't be converted, not a picture).
+- [x] **ME-3** Pictures in Credits (2026-12-19; the user: "Credits should include peoples icons", "and allow you to
+  change or add icons", "if someone doesn't have an icon already, it should only work to help, not override"; picks:
+  click their dot, Credits window only). Each credit shows the person's dot. A click on the dot of someone with no
+  picture, or with one a helper added, opens Choose a picture… / Place it… / Remove under their row (the same
+  chooser, placer and 128 px square as Settings › You). A helper's picture is kept with `pictureBy` (who added it);
+  a picture with none is the person's own (every picture from before), its dot is no button and it is never replaced,
+  and a picture they choose themselves later takes the helper's place. Printouts stay names only. No new library.
 - [x] **FT-2** Pictures that sort themselves out in every upload (2026-12-13; the user: "this sort of image
   conversion should apply to not just profile pictures but also ones uploaded as script content", "use the original
   assets when possible, but when not possible things need to be universal and simple"; LGPL is fine, GPL isn't). One

@@ -3,7 +3,7 @@ import example from '../../docs/example/Episode 03 - How Photosynthesis Works/sc
 import { toFdx } from '../../src/lib/fdx';
 import { toFountain } from '../../src/lib/fountain';
 import { merge } from '../../src/lib/merge';
-import { contactLine, creditedOn, linkedinUrl, mergeCredits, readCredits, shownCredits, writeCredits, type Credit } from '../../src/lib/people';
+import { canHelpPicture, contactLine, creditedOn, helpPicture, linkedinUrl, listPeople, savePerson, mergeCredits, readCredits, shownCredits, writeCredits, type Credit } from '../../src/lib/people';
 import { frontOf, parseScript, writeScript } from '../../src/lib/script';
 import { memFolder } from '../../src/lib/memfolder';
 import { share } from '../../src/lib/share';
@@ -120,5 +120,55 @@ describe('the scripts that credit each person', () => {
     expect(on.get('s1')).toEqual([{ path: ['Trailer'], title: 'Trailer' }]);
     expect(on.get('p399')).toEqual([{ path: ['Long'], title: 'Long credits' }]);
     expect(on.has('l1')).toBe(false);
+  });
+});
+
+// Credits (the user, 2026-12-19): anyone may add a picture for someone with none, or change one a helper added, but a
+// picture the person chose for themselves is never replaced, and one they choose later takes the helper's place.
+describe('pictures added for someone else', () => {
+  const pic = (letter: string) => `data:image/jpeg;base64,${letter.repeat(8)}`;
+  const blank = { role: '', email: '', linkedin: '' };
+
+  it('help where there is none, can be changed or removed, and never replace a picture of their own', async () => {
+    const root = await memFolder('help-picture');
+    const jo = await savePerson(root, { name: 'Jo', ...blank }, 'Kiva', new Date('2026-12-19T01:00:00Z'));
+    const ana = await savePerson(root, { name: 'Ana', ...blank, picture: pic('A') }, 'Ana', new Date('2026-12-19T01:00:00Z'), false, true);
+    expect(canHelpPicture(jo)).toBe(true);
+    expect(canHelpPicture(ana)).toBe(false); // a picture from before helpers existed is the person's own
+
+    const helped = await helpPicture(root, jo.id, pic('B'), 'Kiva', new Date('2026-12-19T01:01:00Z'));
+    expect(helped).toMatchObject({ picture: pic('B'), pictureBy: 'Kiva' });
+    expect(await helpPicture(root, jo.id, pic('C'), 'Sam', new Date('2026-12-19T01:02:00Z'))).toMatchObject({ picture: pic('C'), pictureBy: 'Sam' });
+    expect(await helpPicture(root, ana.id, pic('D'), 'Kiva', new Date('2026-12-19T01:03:00Z'))).toBe(false);
+
+    // Another save of Jo from anywhere else (contact details) keeps who added the picture.
+    await savePerson(root, { ...jo, email: 'jo@example.org' }, 'Kiva', new Date('2026-12-19T01:04:00Z'));
+    let now = await listPeople(root);
+    expect(now.find((p) => p.id === jo.id)).toMatchObject({ email: 'jo@example.org', picture: pic('C'), pictureBy: 'Sam' });
+    expect(now.find((p) => p.id === ana.id)?.picture).toBe(pic('A'));
+
+    // Jo's own picture (Settings › You saves with `own`, no pictureBy) is theirs from then on.
+    await savePerson(root, { ...jo, picture: pic('E') }, 'Jo', new Date('2026-12-19T01:05:00Z'), false, true);
+    expect(await helpPicture(root, jo.id, pic('F'), 'Kiva', new Date('2026-12-19T01:06:00Z'))).toBe(false);
+    now = await listPeople(root);
+    expect(now.find((p) => p.id === jo.id)).toMatchObject({ picture: pic('E') });
+    expect(now.find((p) => p.id === jo.id)?.pictureBy).toBeUndefined();
+
+    // Removing a helper's picture gives the letter back.
+    const lee = await savePerson(root, { name: 'Lee', ...blank }, 'Kiva', new Date('2026-12-19T01:07:00Z'));
+    await helpPicture(root, lee.id, pic('G'), 'Kiva', new Date('2026-12-19T01:08:00Z'));
+    expect(await helpPicture(root, lee.id, '', 'Kiva', new Date('2026-12-19T01:09:00Z'))).not.toHaveProperty('picture');
+
+    // Your own picture from Credits is yours: you can change it again, nobody else can.
+    const kiva = await savePerson(root, { name: 'Kiva', ...blank }, 'Kiva', new Date('2026-12-19T01:10:00Z'));
+    expect(await helpPicture(root, kiva.id, pic('H'), 'Kiva', new Date('2026-12-19T01:11:00Z'))).not.toHaveProperty('pictureBy');
+    expect(await helpPicture(root, kiva.id, pic('I'), 'Kiva', new Date('2026-12-19T01:12:00Z'))).toMatchObject({ picture: pic('I') });
+    expect(await helpPicture(root, kiva.id, pic('J'), 'Sam', new Date('2026-12-19T01:13:00Z'))).toBe(false);
+  });
+
+  it('a pictureBy without a picture, or with one that is no picture, is dropped', async () => {
+    const root = await memFolder('help-picture-odd');
+    const odd = await savePerson(root, { name: 'Odd', ...blank, pictureBy: 'Kiva' }, 'Kiva', new Date(), false, true);
+    expect(odd).not.toHaveProperty('pictureBy');
   });
 });

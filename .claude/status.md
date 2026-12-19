@@ -242,6 +242,8 @@ history is in git (`git log -- .claude/status.md`).
 - HI-10 and HI-11 are done (#780, the rest, Kiva's go 2026-12-16 23:43Z): "You are here" in History, Back to where I
   am, the top bar's own branch first with the other branch's review as a link; open comments come along on Split Off,
   and a closing join folds the closed branch's other open comments under Open (`SetAside.svelte`).
+- ME-3 is done (Kiva's picks and Go 2026-12-19 01:19Z): Credits shows each person's dot; a click on it adds or changes a
+  picture for someone with none or with a helper's (`pictureBy`), never over their own (lib/people.md).
 
 ## Next
 - Simpler code: SM-1, SM-2 and SM-4 are done, SM-5 was looked at and left; SM-3 and SM-6 wait to be ranked.

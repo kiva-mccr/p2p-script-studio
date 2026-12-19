@@ -3,7 +3,7 @@
 Credits and contacts (AP-31, board 50): the folder's people (`.studio/people/` at the top of the picked folder, one
 file per change, the newest counts) and a script's credits (a `credits:` line of JSON in its front matter).
 
-- **Used by:** `screens/Credits.svelte`, `screens/People.svelte`, `screens/Contact.svelte`, `lib/merge.ts`,
+- **Used by:** `screens/Credits.svelte`, `screens/People.svelte`, `lib/who.svelte.ts`, `screens/Contact.svelte`, `lib/merge.ts`,
   `lib/share.ts`, `screens/ExportPrint.svelte`, `screens/ExportScreenplay.svelte`, `screens/Editor.svelte` (Print). **Tests:** `tests/unit/people.test.ts`,
   `tests/e2e/credits.spec.ts`.
 
@@ -33,5 +33,10 @@ file per change, the newest counts) and a script's credits (a `credits:` line of
 - `picture` (ME-1b): the person's small square picture as a data: address (lib/portrait.md), riding along the same
   way. `isPicture` holds what counts: a JPEG, PNG or WebP data: address of at most 60,000 letters; anything else (a
   web address, an SVG, something typed by hand) is dropped on reading and writing, since it goes into an `<img>`.
+- `pictureBy` (ME-3): who added the picture for this person from Credits (`helpPicture`); only with a picture. A
+  picture without it is the person's own (every picture from before ME-3) and `canHelpPicture` says no: the user
+  wants helpers only to help, never to override. `helpPicture` reads the folder afresh first, so an own picture chosen
+  meanwhile is kept (false). Their own picture (Settings › You, lib/who.svelte.ts `change`) drops `pictureBy`; a
+  rename keeps it. Two people writing in the same moment: the newest file counts, as for every person change.
 - People are renamed in Settings › You (lib/who.svelte.md). A credit still keeps the name it was given: a script's
   credits say the earlier name until the credit is added again (known-gaps).

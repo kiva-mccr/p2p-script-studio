@@ -16,11 +16,23 @@ const middle = (width: number, height: number): Area => {
 
 /** Why a chosen file gave no picture: `heic` (a phone's HEIC that couldn't be converted), `gone` (the file couldn't
  * be read: on a phone, still syncing, moved), or `not` (not a picture the browser knows). */
-export class Unread extends Error {
+class Unread extends Error {
   constructor(readonly why: 'heic' | 'gone' | 'not') {
     super(why);
   }
 }
+
+// What a file chooser for a photo shows: the kinds of picture this browser opens (the user, 2026-12-13: "when
+// uploading only display what it can deal with"), and an iPhone's HEIC, which is converted. What a file is comes from
+// what is inside it, so one with another ending still works.
+export const PHOTO_KINDS = '.jpg,.jpeg,.jfif,.png,.webp,.gif,.bmp,.avif,.heic,.heif';
+const WHY = {
+  heic: "That HEIC photo (an iPhone's own format) couldn't be converted. Export or share it as a JPEG and choose that.",
+  gone: "That file couldn't be opened. If it is on a phone or still syncing, copy it to this computer first, then choose it again.",
+  not: "That file couldn't be read as a picture.",
+};
+/** Why a chosen photo gave no picture, in words for the page. */
+export const unreadWords = (error: unknown): string => WHY[error instanceof Unread ? error.why : 'not'];
 
 const LONGEST = 1600; // the working copy's longer side: plenty to place a 128 px square from
 
