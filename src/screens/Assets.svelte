@@ -40,6 +40,7 @@
   import { factsOf, type Facts } from '../lib/fileinfo';
   import { eachAtOnce } from '../lib/atonce';
   import { clock } from '../lib/time';
+  import { readVideo } from '../lib/published';
 
   // The Assets tab (EX-6, mock-up 12; an asset browser since AS-37b, Kiva's picks 2026-12-19: tiles first, what needs
   // doing in a band on top). `missing`: the paths not in the folder, worked out by the Editor so the tab's count and
@@ -82,6 +83,18 @@
   const unnamed = $derived(checked ? toName(script, missing) : []);
   let naming = $state<{ path: string; rows: number[] }[] | null>(null);
 
+  // The published video's thumbnail when no row has it (YT-2b, Kiva's yes 2026-12-19): uploaded on Export › Published
+  // video, it has a tile of its own marked "Thumbnail", after the rows' files. Read once as the tab opens.
+  let thumbnail = $state<Asset | null>(null);
+  $effect(() => {
+    let gone = false;
+    void readVideo(dir).then(async ({ thumbnail: path }) => {
+      if (gone || !path.startsWith('assets/') || all.some((a) => a.kind === 'path' && a.target.toLowerCase() === path.toLowerCase())) return;
+      if (await assetFile(dir, path).catch(() => null)) thumbnail = gone ? null : { kind: 'path', label: path.slice(7), target: path, line: '', rows: [], who: [] };
+    }, () => {});
+    return () => void (gone = true);
+  });
+
   // The tiles (AS-37, screens/FileTile.md): their pictures, lengths and skims are this tab's `TilePics`, let go with it.
   // A TIFF and a PDF's page 1 get a picture here too, as the tab's list had (AP-19).
   const pics = new TilePics(['tif', 'pdf']);
@@ -123,7 +136,7 @@
   let renaming = $state<string | null>(null);
   const placeId = (a: Asset, at: number) => `${at}:${a.target}`;
   let typed = $state('');
-  const canRename = (a: Asset) => !lock.on && a.kind === 'path' && /^assets\/[^/]+$/.test(a.target) && !missing.has(a.target);
+  const canRename = (a: Asset) => a !== thumbnail && !lock.on && a.kind === 'path' && /^assets\/[^/]+$/.test(a.target) && !missing.has(a.target);
   function startRename(a: Asset, at: number) {
     if (!canRename(a)) return;
     typed = a.target.slice(7);
@@ -252,6 +265,13 @@
       {/if}
     </div>
   {/if}
+  {#if thumbnail && !query.trim() && (chip === 'all' || chip === 'pictures')}
+    <h2>Published video</h2>
+    <div class="grid" role="group" aria-label="Thumbnail">
+      <FileTile {pics} file={tileOf(thumbnail)} uses="Thumbnail" actsOf={acts(fileActs(thumbnail))} onclick={(e) => thumbnail && show(thumbnail, e.currentTarget)}
+        onkeydown={(e) => thumbnail && tileKey(e, thumbnail, 0)} />
+    </div>
+  {/if}
   <p class="hint help">A row number goes to that row in Write; a click on a file shows it big. Links are listed but not checked online.</p>
   <Prune {script} {dir} {onUndo} {onNotice} />
   {/if}
@@ -259,7 +279,7 @@
 
 {#if look}
   {@const file = look}
-  <LookBig name={file.target.replace(/^assets\//, '')} about={[`${file.rows.length === 1 ? 'Row' : 'Rows'} ${file.rows.join(', ')}`, pics.lengths[assetKey(file)] ? clock(pics.lengths[assetKey(file)]) : ''].filter(Boolean).join(' · ')} read={() => assetFile(dir, file.target)}
+  <LookBig name={file.target.replace(/^assets\//, '')} about={[file.rows.length ? `${file.rows.length === 1 ? 'Row' : 'Rows'} ${file.rows.join(', ')}` : 'Thumbnail', pics.lengths[assetKey(file)] ? clock(pics.lengths[assetKey(file)]) : ''].filter(Boolean).join(' · ')} read={() => assetFile(dir, file.target)}
     canStep={(by) => !!lookAt(by)} onOpen={() => open(file)} onStep={(by) => (look = lookAt(by) ?? look)} onClose={unlook} />
 {/if}
 

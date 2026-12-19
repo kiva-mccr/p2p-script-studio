@@ -931,6 +931,8 @@ stay in ROADMAP.md; a step ticked there later moves here in the same way.
     HEIC becomes a JPEG), copied into the script's assets/ in no row, and chosen; it works on a locked script too.
     Anything a browser can't show as a picture is refused with a note. A chosen picture in no row heads the grid. The
     Assets tab's "Not used in any row" leaves out video.md's thumbnail, so it is never cleared out by mistake.
+  - [x] **YT-2b** (Kiva: "Yes", 2026-12-19) The Assets tab shows that thumbnail, when no row has it, as its own tile
+    under "Published video", marked Thumbnail; a click shows it big.
 - [x] **AU-1** Recording audio for each line: record the dialogue of a row in the browser, kept beside the script
   in its folder, played back from the row (a scratch read before the real voice-over). Mock-up: board 13, redrawn
   as the user asked (a plain mic in the user's style between the row number and the dialogue, grey with no take,

@@ -51,4 +51,8 @@ that row in Write; a click on a file shows it big (AS-17), a link opens the link
 - A picture linked from another site is never shown (SE-1, the user's pick): only "Link ↗". See lib/csp.md.
 - A file opens through `openFile` (lib/openfile.md, SE-3), never its own blob: tab: an `.html` or `.svg` from the
   folder would run as a page of the app. Links are only http(s) (`readFileRef`).
+- The published video's thumbnail in no row (YT-2b, Kiva's yes 2026-12-19; uploaded on Export › Published video)
+  gets its own tile under "Published video", its last line "Thumbnail" (`readVideo`, read once as the tab opens).
+  Not renamed (a rename rewrites rows, not video.md); shown with All or Pictures and no Find; a row's picture chosen
+  as the thumbnail has no second tile.
 - A published script (YT-1c, `lock.on`): "Name files one by one" is not drawn, as renaming rewrites the rows.
