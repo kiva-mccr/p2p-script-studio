@@ -256,3 +256,4 @@ date,commit,pr,files,lines,functions,tokens_k,sensors,title
 2026-12-19,f2ce32a,943,522,47475,8787,1135,105,"TR-4: Take the tour and Meet the helpers in the ? menu, Meet the helpers in Settings, helpers on any script, Join on History, replies with a picture"
 2026-12-19,37430db,946,522,47475,8787,1135,105,"BX-18e: Sketch, the drawing plugin, comes with the big example"
 2026-12-19,b7a8634,944,523,47614,8798,1139,105,"BX-20: a script caught mid-review in the example (Why Is the Sea Salty?)"
+2026-12-19,f96f4d7,947,523,47682,8811,1141,105,"PX-3: full screen back on the video player bars"

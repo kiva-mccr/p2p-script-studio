@@ -1,6 +1,6 @@
 # Script Studio: steps, what shipped, and the numbers
 
-Written on every merge to main (newest: PR 944, 2026-12-19). The numbers are in [tally.csv](tally.csv) (the app's size) and [index.csv](index.csv) (the speed session).
+Written on every merge to main (newest: PR 947, 2026-12-19). The numbers are in [tally.csv](tally.csv) (the app's size) and [index.csv](index.csv) (the speed session).
 
 ## Steps
 
@@ -23,6 +23,7 @@ A step drops off once a merged PR names its ID.
 
 ## Merged
 
+- 2026-12-19 · [PR 947](https://github.com/kiva-mccr/p2p-script-studio/pull/947): PX-3: full screen back on the video player bars
 - 2026-12-19 · [PR 944](https://github.com/kiva-mccr/p2p-script-studio/pull/944): BX-20: a script caught mid-review in the example (Why Is the Sea Salty?)
 - 2026-12-19 · [PR 946](https://github.com/kiva-mccr/p2p-script-studio/pull/946): BX-18e: Sketch, the drawing plugin, comes with the big example
 - 2026-12-19 · [PR 943](https://github.com/kiva-mccr/p2p-script-studio/pull/943): TR-4: Take the tour and Meet the helpers in the ? menu, Meet the helpers in Settings, helpers on any script, Join on History, replies with a picture
@@ -62,7 +63,6 @@ A step drops off once a merged PR names its ID.
 - 2026-12-18 · [PR 909](https://github.com/kiva-mccr/p2p-script-studio/pull/909): Search every script from the scripts list (IM-2)
 - 2026-12-18 · [PR 910](https://github.com/kiva-mccr/p2p-script-studio/pull/910): Word files show their pages as they look (EX-32)
 - 2026-12-18 · [PR 907](https://github.com/kiva-mccr/p2p-script-studio/pull/907): KP-77: the first visit asks once; opening the example answers the welcome
-- 2026-12-18 · [PR 899](https://github.com/kiva-mccr/p2p-script-studio/pull/899): GS-1: a Gaussian splat on a row shows one kept view
 
 ## The app's size
 
