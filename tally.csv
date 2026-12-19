@@ -243,3 +243,4 @@ date,commit,pr,files,lines,functions,tokens_k,sensors,title
 2026-12-19,2aab609,930,517,46840,8667,1119,105,"EX-35: subtitle import steps in the Resolve / Premiere directions"
 2026-12-19,d5079e9,935,517,46840,8667,1119,105,"BX-18b: the big example's graphics move (Manim title, loop, end card) and two 3D captures made in code"
 2026-12-19,f2780a5,934,517,46892,8675,1120,105,"YT-2: upload a thumbnail for the published video"
+2026-12-19,8aa5394,937,517,46892,8675,1120,105,"BX-18c, BX-18d: the big example's Review extras, plugins, the upright Short, and a check that every feature has its place"
