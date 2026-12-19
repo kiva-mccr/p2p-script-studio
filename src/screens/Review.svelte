@@ -388,7 +388,7 @@
         {/if}
       </div>
     {/if}
-    <div class="head grid" data-tour="review-folds" style:grid-template-columns={grid}><span>#</span><FoldHeads folds={shut} /></div>
+    <div class="head grid" data-tour="review-folds" data-tour-over style:grid-template-columns={grid}><span>#</span><FoldHeads folds={shut} /></div>
     {@render removedRows('')}
     {#each script.blocks as block, i (i)}
       {#if block.type === 'section'}

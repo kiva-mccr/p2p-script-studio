@@ -636,7 +636,7 @@
 {#snippet children()}
 <!-- svelte-ignore a11y_no_static_element_interactions -->
 <div class="table" bind:this={table} onkeydown={tableKeys} style:--find-h="{finding ? findHeight : 0}px" style:min-width="{folds.least}px">
-  <div class="head grid" style:grid-template-columns={columns}>
+  <div class="head grid" data-tour-over style:grid-template-columns={columns}>
     <span>#</span><span></span>
     <FoldHeads {folds} />
   </div>
