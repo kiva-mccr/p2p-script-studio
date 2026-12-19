@@ -10,6 +10,8 @@ one sound (lib/onesound.ts).
 
 ## Rules and pitfalls
 
+- The saved video plays with the site's plain player bar under it (PX-2, `PlayerBar`), not the browser's controls;
+  Play's own sound (EX-36) is a bare `MediaPlayer` with no bar, and Stop stays the outline button.
 - EX-36 Play (Kiva's pick, drawn live): ▶ on the still plays from the block picked (`playLive`, lib/video.md) on the
   same canvas, at a third of the frame; "Playing · time / total" and Stop sit under it, and the block being played is
   the one pressed. Its sound (`liveSound`, the file's mix as a WAV) plays in a bare `MediaPlayer kind="audio"`, and the

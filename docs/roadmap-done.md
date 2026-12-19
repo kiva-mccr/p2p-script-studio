@@ -3644,6 +3644,8 @@ in it while paused), the length and mute. Sounds show their waveform as the bar,
 
 - [x] **PX-1** Sounds: Export > Voice-over, a sound in Images and files, a sound shown big (screens/PlayerBar.svelte;
   Bits UI's Slider, wavesurfer.js).
+- [x] **PX-2** Videos, a plain bar under the picture: Export > Video's preview, Export > Subtitles, a video in Images
+  and files, a video shown big (MediaPlayer's `bare` replaces `controls`: no browser controls are left in the site).
 
 ## Last (the user's order: these wait until everything above is done)
 

@@ -51,6 +51,10 @@ test('a dropped video is heard, spelled as the script, its differences shown and
   await expect(page.getByRole('region', { name: 'Drop the finished video' })).toBeVisible();
   await chooseVideo(page, /^Choose a video/);
   await expect(list(page)).toContainText('It needs three simple ingredients:');
+  // The video plays with the site's plain player bar under it (PX-2, Kiva 2026-12-19), not the browser's controls.
+  await expect(page.locator('.stage video')).not.toHaveAttribute('controls');
+  await expect(page.locator('.film-bar').getByRole('slider', { name: /^Where in / })).toBeVisible();
+  await expect(page.locator('.film-bar .wave')).toHaveCount(0);
   // The misheard words spelled as the script, the said ones kept, each a chip.
   await expect(list(page)).toContainText('packed with chlorophyll,');
   await expect(list(page)).toContainText("Every leaf you've ever seen");

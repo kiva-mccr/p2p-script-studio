@@ -7,8 +7,8 @@
   import { backwards, paint, taken, type Backwards } from '../lib/backwards';
 
   // The one player (CR-8): every video or sound a screen plays from a file goes through here. Three ways to use it:
-  // - `controls` or `kind="audio"`: the bare element, played by the browser's own controls or by the screen (which
-  //   gets the element from `onMedia`); `time`, `on` and `length` can be bound to follow it.
+  // - `bare` or `kind="audio"`: the bare element with no controls of its own, played by the screen (which gets the
+  //   element from `onMedia`, most often for screens/PlayerBar.svelte); `time`, `on` and `length` can be bound to follow it.
   // - `playing`: a video played as its edit says (AS-5): from the cut's start to its end, at its speed (times `rate`,
   //   the script's playback speed on the timeline), muted, backwards, cropped or flattened. Paused, `poster` (a still)
   //   shows cropped the same way. `natural`: as tall as the cropped picture at the box's width (a tile); else it fits
@@ -19,12 +19,12 @@
   // itself (the script's player, which plays takes in it: lib/takesound.ts hands it each take, so it has no `url`).
   let {
     url, kind = 'video', edit = null, poster = '', playing = true, rate = 1, muted = false, natural = false, seconds, label = '',
-    controls = false, autoplay = false, preload = 'auto', follow = false, led = false, at, start, warm = false, name,
+    bare: plain = false, autoplay = false, preload = 'auto', follow = false, led = false, at, start, warm = false, name,
     time = $bindable(0), on = $bindable(false), length = $bindable(NaN),
     onEnded = () => {}, onReady = () => {}, onMedia = () => {}, onFrames = () => {}, onError = () => {},
   }: {
     url?: string; kind?: 'video' | 'audio'; edit?: ClipEdit | null; poster?: string; playing?: boolean; rate?: number; muted?: boolean; natural?: boolean;
-    seconds?: number; label?: string; controls?: boolean; autoplay?: boolean; preload?: 'auto' | 'metadata'; follow?: boolean; led?: boolean; at?: number;
+    seconds?: number; label?: string; bare?: boolean; autoplay?: boolean; preload?: 'auto' | 'metadata'; follow?: boolean; led?: boolean; at?: number;
     start?: number; // an edited clip begins this far into its cut (read once, as the file loads: AS-12)
     // Reversed: start decoding its frames backwards while still paused (PB-25: the timeline's preview, for the shot on
     // show before Play and the one made ready ahead), not on the first play.
@@ -36,7 +36,7 @@
     onFrames?: (canvas: HTMLCanvasElement) => void;
   } = $props();
 
-  const bare = $derived(controls || kind === 'audio');
+  const bare = $derived(plain || kind === 'audio');
   const claim = (event: Event) => { if (!muted && !led) claimMedia(event); };
 
   // Bare: `time`, `on` and `length` follow the element, every frame while it plays so a fill moves smoothly.
@@ -321,10 +321,10 @@
 </script>
 
 {#if kind === 'audio'}
-  <audio src={url} {controls} {preload} {muted} onplay={claim} onended={onEnded} onerror={onError} {@attach watched}></audio>
+  <audio src={url} {preload} {muted} onplay={claim} onended={onEnded} onerror={onError} {@attach watched}></audio>
 {:else if bare}
   <!-- svelte-ignore a11y_media_has_caption -->
-  <video src={url} controls {autoplay} {preload} {muted} playsinline aria-label={label || undefined} onplay={claim} onended={onEnded} onerror={onError} {@attach watched}></video>
+  <video src={url} {autoplay} {preload} {muted} playsinline aria-label={label || undefined} onplay={claim} onended={onEnded} onerror={onError} {@attach watched}></video>
 {:else}
   <div class="edited" class:natural bind:clientWidth={boxW} bind:clientHeight={boxH} style:height={natural ? `${shown.height}px` : undefined}>
     <!-- PB-4: uncropped and fitted, the frame is the box and the picture fits it by CSS, in the same frame as a resize;

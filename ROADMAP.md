@@ -759,15 +759,6 @@ project files, gaussian-splat/plan.md.
 - [x] **GS-4** Turn it over (Kiva 2026-12-18): a splat captured on its side or upside down can be turned a quarter
   turn about any of its three axes in the Edit window; the turn is kept in the edit with the view.
 
-### The player bar (the user, 2026-12-19: "style the audio player bar in the exports… like in our own ui format")
-
-Every player in the site gets the site's own bar instead of the browser's controls, picked player by player (mock-up
-https://claude.ai/artifact/R59gep4XXmDkUHaQ7t4CBC, option D): the take's ▶ pill, a round handle to drag (a blue dot
-in it while paused), the length and mute. Sounds show their waveform as the bar, videos a plain line under the picture.
-
-- [ ] **PX-2** Videos, a plain bar under the picture: Export > Video's preview, Export > Subtitles, a video in Images
-  and files, a video shown big. After the MP4 preview's Play button lands (same file).
-
 ### The big example reworked (the user, 2026-12-19: "I don't see enough citations in the big example it just generally needs a rework... to make a good video that uses every feature and more than once"; storyboard https://claude.ai/artifact/WLZ86DeLViGMBMieDtxvJ6, Go 2026-12-19 00:58Z)
 
 BX-18a (the story, the sources and the citations) BX-18b (moving graphics, 3D captures), BX-18c (Review's extras, plugins, the Short) and BX-18d (the every-feature

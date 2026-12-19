@@ -11,6 +11,8 @@
   import { frame, itemAt, liveSound, megabytes, playLive, videoBits, videoFps, videoFrame, type Live, type VideoHow } from '../lib/video';
   import type { VideoText } from '../lib/videotext';
   import MediaPlayer from './MediaPlayer.svelte';
+  import PlayerBar from './PlayerBar.svelte';
+  let film = $state<HTMLMediaElement>(); // the saved video, played by the bar under it
   import PlayIcon from './PlayIcon.svelte';
 
   let { plan, dir, shape, how, text, name, made, progress, onStop }: {
@@ -164,12 +166,13 @@
 <div class="box">
   <div class="screen" style:aspect-ratio="{size.width} / {size.height}" style:width="min(100%, 720px, {Math.round((427 * size.width) / size.height)}px)">
     {#if made && watching}
-      <MediaPlayer url={made.url} controls />
+      <MediaPlayer url={made.url} bare onMedia={(m) => (film = m)} />
     {:else}
       <canvas bind:this={canvas} aria-label="Preview of the video at {clock(playing ? now : items[shown]?.start ?? 0)}"></canvas>
       {#if items.length && !playing}<button class="play" aria-label="Play from {clock(items[shown]?.start ?? 0)}" title="Play from here, drawn as the video will be" onclick={play}><PlayIcon size={22} /></button>{/if}
     {/if}
   </div>
+  {#if made && watching}<div class="bar"><PlayerBar media={film} label="the video" /></div>{/if}
   {#if playing}
     <div class="playing" role="status"><span>{starting ? 'Getting the sound ready…' : `Playing · ${clock(now)} / ${clock(plan.total)}`}</span><button class="outline" onclick={stop}><PlayIcon pause /> Stop</button></div>
     {#if sound}<MediaPlayer kind="audio" url={sound} onMedia={heard} onEnded={stop} />{/if}
@@ -199,6 +202,7 @@
 <style>
   .box { display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 16px; border: 1px solid var(--line); border-radius: var(--radius-xl); }
   .screen { position: relative; background: var(--black); border-radius: var(--radius-m); overflow: hidden; } /* sized by the frame's shape: at most 720 wide, 427 high */
+  .bar { width: min(100%, 720px); margin-top: 8px; }
   canvas, .screen :global(video) { display: block; width: 100%; height: 100%; }
   /* Many clips (#220): each is a size container, so a narrow one shows its picture alone, a sliver drops it, then its padding; a clip too narrow
      for its own border can't push past the row's ends (overflow-x: clip, which keeps focus rings above and below). */

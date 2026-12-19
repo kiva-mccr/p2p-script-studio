@@ -2,8 +2,8 @@
 
 The one player (CR-8): every video or sound a screen plays from a file. Three ways to use it:
 
-- **Bare** (`controls`, or `kind="audio"`): the element alone, played by the browser's controls or by the screen (it
-  gets the element from `onMedia`). `time`, `on` and `length` can be bound.
+- **Bare** (`bare`, or `kind="audio"`): the element alone with no controls, played by the screen (it gets the element
+  from `onMedia`; the site's player bar, `PlayerBar.svelte`, since PX-1/PX-2: no browser controls are left). `time`, `on` and `length` can be bound.
 - **As edited** (`playing`): a video played as its edit says (AS-5): from the cut's start to its end, at its speed
   (times `rate`), muted, backwards, cropped or flattened. Paused, a still (`poster`) shows cropped the same way.
 - **Following** (`follow`): a video with no edit that keeps to someone else's clock (the timeline's preview): it plays
