@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import example from '../../docs/example/Episode 03 - How Photosynthesis Works/script.md?raw';
-import { marks, speakerName, toFountain } from '../../src/lib/fountain';
+import { screenplay } from '../../src/lib/exported';
+import { fountainPieces, marks, SCREENPLAY, speakerName, toFountain } from '../../src/lib/fountain';
 import { parseScript } from '../../src/lib/script';
 
 describe('toFountain', () => {
@@ -17,6 +18,18 @@ describe('toFountain', () => {
   });
   it('keeps a dialogue of two paragraphs together', () => {
     expect(out).toMatch(/NARRATOR\nInside each cell[^\n]*\n {2}\nThey are packed/);
+  });
+});
+
+describe('fountainPieces', () => {
+  it('is the file in pieces: the title page, then one per scene (EX-34: the previews scroll together by them)', () => {
+    const script = parseScript(example);
+    for (const how of [SCREENPLAY, { ...SCREENPLAY, scenes: false, numbers: false, files: false }]) {
+      const pieces = fountainPieces(script, 'T', 'Draft', 'Nov 1, 2026', how);
+      expect(pieces.join('')).toBe(toFountain(script, 'T', 'Draft', 'Nov 1, 2026', how));
+      expect(pieces).toHaveLength(screenplay(script, how).length + 1);
+      expect(pieces[0].startsWith('Title: T\n')).toBe(true);
+    }
   });
 });
 

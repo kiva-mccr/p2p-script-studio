@@ -5,6 +5,8 @@ step is ticked in ROADMAP.md (search by its ID), not listed here. Rewritten shor
 history is in git (`git log -- .claude/status.md`).
 
 ## Now
+- EX-34 is done (Kiva's pick "Row by row" and Go 2026-12-19 00:49Z): Export > Fountain's file and look scroll
+  together, each at its own pace, staying on the same row (lib/together.ts).
 - BX-16 is done (Kiva's Go 2026-12-19 00:09Z): once the big example is in this browser, See the example and Try it
   with an example open it; Remove in Settings brings the small one back. BX-17 is done too: both examples have
   two archived scripts behind the list's archive icon (the big example's from a new release).

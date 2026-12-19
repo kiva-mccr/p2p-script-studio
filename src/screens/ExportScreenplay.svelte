@@ -10,9 +10,10 @@
   import { creditsSwitch, kept } from '../lib/exportkept.svelte';
   import { toFdx } from '../lib/fdx';
   import { toHtml } from '../lib/format';
-  import { SCREENPLAY, speakerName, toFountain } from '../lib/fountain';
+  import { fountainPieces, SCREENPLAY, speakerName } from '../lib/fountain';
   import { shownCredits, speakers } from '../lib/people';
   import { speaking } from '../lib/readtime.svelte';
+  import { together } from '../lib/together';
   import type { Script } from '../lib/script';
   import ExportFrame from './ExportFrame.svelte';
 
@@ -26,7 +27,9 @@
   const people = $derived(shownCredits(script.front));
   const stand = $derived(standOf(script.front, version));
   const date = today();
-  const file = $derived((kind === 'fountain' ? toFountain : toFdx)(script, title, stand, date, how, credits.on ? people : []));
+  // Fountain's file in pieces: the title page, then one for each of `scenes`, so the look can scroll with it.
+  const pieces = $derived(kind === 'fountain' ? fountainPieces(script, title, stand, date, how, credits.on ? people : []) : []);
+  const file = $derived(kind === 'fountain' ? pieces.join('') : toFdx(script, title, stand, date, how, credits.on ? people : []));
   const scenes = $derived(screenplay(script, how));
 
   // Who speaks (#221): the narrator first (rows with no speaker), then each speaker in the credits' order, then any
@@ -48,8 +51,10 @@
 {#snippet look(notes: boolean)}
   <!-- Roughly how a screenplay app shows the file. Fountain's [[notes]] and sections are hidden there; Final Draft
        shows its General paragraphs. -->
-  <div {@attach glide} class="screenplay">
-    {#each scenes as s ('row' in s ? s.row : s.section)}
+  <div {@attach glide} class="screenplay" data-together>
+    {#each scenes as s, k ('row' in s ? s.row : s.section)}
+      <!-- Where each scene starts, for scrolling with the file (data-at counts the file's title page as 0). -->
+      <div data-at={k + 1}>
       {#if 'section' in s}
         {#if how.scenes}<p class="scene" data-hide>{s.section.title.toUpperCase()}</p>{:else if notes}<p data-hide>{s.section.title}</p>{/if}
       {:else}
@@ -61,6 +66,7 @@
           <p class="dialogue" data-hide>{@html toHtml(s.dialogue)}</p>
         {/if}
       {/if}
+      </div>
     {/each}
   </div>
 {/snippet}
@@ -69,8 +75,9 @@
   {#snippet preview()}
     {#if kind === 'fountain'}
       <p class="caption"><span data-hide>{name}</span>.fountain</p>
-      <div class="pair">
-        <pre {@attach glide} class="file" data-hide>{file}</pre>
+      <!-- The two scroll together, row by row (lib/together.md): each marks where every scene starts. -->
+      <div class="pair" {@attach together}>
+        <pre {@attach glide} class="file" data-hide data-together>{#each pieces as p, i (i)}<span data-at={i}>{p}</span>{/each}</pre>
         {@render look(false)}
       </div>
       <p class="caption">Left: the file as saved. Right: roughly how a screenplay app (Trelby, Highland) shows it.</p>
