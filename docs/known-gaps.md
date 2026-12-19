@@ -566,3 +566,5 @@ drive (SMB) rather than OneDrive: where a line says "real OneDrive", read "the r
   are unseen.
 - Repeat (AS-21) in real DaVinci Resolve and Premiere: only the XML (the clip placed again per round) was checked.
   Find a loop was timed only on made-up test clips: how long a long 4K video takes on the work PC is not known.
+- The player bar (PX-1, 2026-12-19): seen only in test Chromium with made-up WAVs; not heard, not tried on Edge,
+  Windows or with a long music bed on the shared drive (the waveform reads the whole file first).

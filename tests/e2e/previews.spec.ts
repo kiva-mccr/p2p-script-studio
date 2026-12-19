@@ -121,12 +121,11 @@ test('each kind of file gets its preview in Images & files', async ({ page }) =>
   await expect(video).toHaveAttribute('controls');
   await expect.poll(() => video.evaluate((v: HTMLVideoElement) => v.currentTime)).toBeGreaterThan(0);
 
-  // Sound: a slim player with its length, that plays, pauses, and comes back to Play at the end.
+  // Sound: the player bar with its length, that plays, pauses, and comes back to Play at the end.
   const sound = page.locator('.sound');
-  await expect(sound).toContainText('0:01');
+  await expect(sound.locator('.length')).toHaveText('0:01');
   await page.getByRole('button', { name: 'Play birdsong.wav' }).click();
   await expect(page.getByRole('button', { name: 'Pause birdsong.wav' })).toBeVisible();
-  await expect(sound).toContainText('/ 0:01');
   await expect(page.getByRole('button', { name: 'Play birdsong.wav' })).toBeVisible({ timeout: 5000 });
 });
 
@@ -302,6 +301,43 @@ test('previews wait for their row to come near, with a grey stand-in until then'
 });
 
 // AU-13: one sound at a time. Playing the sound pauses the video playing in another row.
+// Kiva 2026-12-19 (option D): a sound plays with the site's player bar: the ▶ pill, its waveform as the bar, a handle
+// to drag or move with the keys (a blue dot in it while paused), the length and mute; no browser controls.
+test('a sound in Images and files plays with the player bar: waveform, handle, keys and mute', async ({ page }) => {
+  await openPreviews(page);
+  const sound = page.locator('.sound');
+  const audio = sound.locator('audio');
+  await expect(audio).not.toHaveAttribute('controls');
+  await expect(sound.locator('.wave.drawn')).toBeAttached(); // wavesurfer drew the waveform
+  const handle = sound.getByRole('slider', { name: 'Where in birdsong.wav' });
+  await expect(handle).toHaveAttribute('aria-valuetext', '0:00 of 0:01');
+  await expect(handle).toHaveClass(/paused/);
+  await handle.focus();
+  await page.keyboard.press('End');
+  await expect.poll(() => audio.evaluate((a: HTMLAudioElement) => a.currentTime)).toBeGreaterThan(0.9);
+  await page.keyboard.press('Home');
+  await expect.poll(() => audio.evaluate((a: HTMLAudioElement) => a.currentTime)).toBe(0);
+  await page.keyboard.press('ArrowRight'); // five seconds on: past this one-second sound's end
+  await expect.poll(() => audio.evaluate((a: HTMLAudioElement) => a.currentTime)).toBe(1);
+  await page.keyboard.press('Home');
+  await page.getByRole('button', { name: 'Play birdsong.wav' }).click();
+  await expect(handle).not.toHaveClass(/paused/);
+  await sound.getByRole('button', { name: 'Mute' }).click();
+  expect(await audio.evaluate((a: HTMLAudioElement) => a.muted)).toBe(true);
+  await expect(sound.getByRole('button', { name: 'Sound on' })).toHaveAttribute('aria-pressed', 'true');
+  await expect(handle).toHaveClass(/paused/, { timeout: 5000 }); // played to its end
+});
+
+test('a sound shown big plays by itself with the player bar', async ({ page }) => {
+  await openPreviews(page);
+  await page.getByRole('button', { name: /^Assets/ }).click();
+  await page.getByRole('region', { name: 'Assets' }).getByRole('button', { name: 'birdsong.wav' }).click();
+  const big = page.getByRole('dialog', { name: 'birdsong.wav shown big' });
+  await expect(big.getByRole('slider', { name: 'Where in birdsong.wav' })).toBeVisible();
+  await expect(big.locator('audio')).not.toHaveAttribute('controls');
+  await expect.poll(() => big.locator('audio').evaluate((a: HTMLAudioElement) => a.currentTime)).toBeGreaterThan(0);
+});
+
 test('starting one preview pauses the one playing (AU-13)', async ({ page }) => {
   await openPreviews(page);
   const video = page.locator('video[aria-label="clip.webm"]');

@@ -14,7 +14,7 @@ its length badge (and the List its Length).
 - It plays through the one player: a bare `MediaPlayer` (`kind="audio"`) hands its element to wavesurfer as `media`,
   so taking turns (AU-13) still works and no `<audio>` of its own is drawn (oneplayer.test.ts).
 - wavesurfer.js and its Hover plugin are fetched only when a sound tile is first seen; the file is read then too.
-  At most two waveforms are worked out at once (`turn`): each reads and decodes its whole file. Not behind `quiet`:
+  At most two waveforms are worked out at once (lib/waveturn.ts, shared with the player bar): each reads and decodes its whole file. Not behind `quiet`:
   the person is looking at the tile, waiting for it, as for a thumbnail.
 - Rested on before the waveform is ready, it plays once it is (`pending`). The length badge takes no pointer, so
   moving onto it doesn't count as leaving.

@@ -5,6 +5,9 @@ step is ticked in ROADMAP.md (search by its ID), not listed here. Rewritten shor
 history is in git (`git log -- .claude/status.md`).
 
 ## Now
+- PX-1 is done (Kiva's picks and Go 2026-12-19 01:17Z): sounds play with the site's own player bar
+  (screens/PlayerBar.svelte) in Export > Voice-over, Images and files and the big view: ▶ pill, waveform, handle,
+  length, mute. PX-2 (the video players, plain bar) is next, after the MP4 preview's Play button PR.
 - BX-16 is done (Kiva's Go 2026-12-19 00:09Z): once the big example is in this browser, See the example and Try it
   with an example open it; Remove in Settings brings the small one back. BX-17 (two archived episodes in each
   example, so the list's archive icon shows) is next.

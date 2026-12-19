@@ -27,6 +27,7 @@
   // A Word file (EX-32): its page 1 made big, kept when its preview was first made, and the file for the later pages.
   let word = $state<{ file: File; url: string; pages: number } | null>(null);
   let box = $state<HTMLElement>();
+  let sound = $state<HTMLMediaElement>(); // a sound's element, played by the player bar
   $effect(() => {
     let gone = false, made: Preview | null = null, big = '';
     preview = null;
@@ -85,7 +86,8 @@
     {:else if preview.kind === 'splat'}
       <span class="splat"><SplatStill fill url={preview.url} {name} width={960} height={540} /></span>
     {:else if preview.kind === 'audio'}
-      <MediaPlayer url={preview.url} kind="audio" controls autoplay label={name} />
+      <MediaPlayer url={preview.url} kind="audio" onMedia={(m) => (sound = m)} />
+      <div class="sound">{#await import('./PlayerBar.svelte') then { default: PlayerBar }}<PlayerBar media={sound} label={name} wave={preview.url} autoplay />{/await}</div>
     {:else if preview.kind === 'text' || preview.kind === 'word'}
       <div class="text" data-hide>{#each preview.lines as line, i (i)}<p>{line}</p>{/each}{#if preview.more}<p>…</p>{/if}</div>
     {/if}
@@ -101,7 +103,7 @@
   .splat { width: min(100%, 960px); aspect-ratio: 16 / 9; border-radius: var(--radius-l); overflow: hidden; }
   .big img, .big :global(video) { max-width: 100%; max-height: 100%; border-radius: var(--radius-l); object-fit: contain; background: var(--ink); }
   .big .page { background: var(--white); }
-  .big :global(audio) { width: min(520px, 100%); }
+  .sound { width: min(520px, 100%); box-sizing: border-box; padding: 12px 16px; border-radius: var(--radius-xl); background: var(--ground); }
   .text { max-width: 640px; max-height: 100%; overflow: auto; padding: 16px 20px; border-radius: var(--radius-l); background: var(--white); color: var(--ink);
     font-size: var(--text-m); }
   .text p { margin: 0 0 6px; }
