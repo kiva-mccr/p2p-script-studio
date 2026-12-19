@@ -3887,7 +3887,7 @@ in it while paused), the length and mute. Sounds show their waveform as the bar,
   ringed cell. Only the fold and the play touch the page; the rest are copies.
 - [x] **TR-6** History's tour shows the drawing (2026-12-19, the user: "the tour of history doesn't even include the
   graph"). It starts on the timeline of saves (dots, lines for branches, r and w pills), then the yellow ring (click a dot
-  to look, drag the ring onto one to go there; "You are here"), and ends on Split Off. Seven cards in all.
+  to look, drag the ring onto one to go there; "You are here"), and ends on Split Off. Six cards in all.
 
 ### More examples, each one kind of work in depth (Kiva 2026-12-19: "All four, cheapest first", "Inside the two we have", "Go, but make sure that it isn't complete ai slop wording"; concepts https://claude.ai/artifact/Th6tbf5KSiv6KdbsC8YHnR)
 
