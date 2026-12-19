@@ -264,7 +264,7 @@ test('Play draws the video live from the block picked, with the time moving, unt
   for (let i = 0; i < 6 && (await status.count()); i++) {
     const t = await seconds().catch(() => 0);
     expect(t).toBeLessThanOrEqual(total);
-    await page.waitForTimeout(500);
+    await page.waitForTimeout(500); // the time is sampled while it plays: nothing to wait on but the clock
   }
   await expect(status).toHaveCount(0, { timeout: 20_000 });
 });

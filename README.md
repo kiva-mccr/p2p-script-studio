@@ -30,7 +30,7 @@ All pictures are from the big example, a made-up episode with NASA footage: Sett
 ### Export and produce
 
 Export / Share turns the script into a print or PDF (pick the columns, add notes), a teleprompter, Fountain or Final
-Draft for screenplay programs, subtitles and YouTube captions, a Resolve / Premiere timeline, or the video itself, cut
+Draft for screenplay programs (Fountain's file and its screenplay look scroll together, row by row), subtitles and YouTube captions, a Resolve / Premiere timeline, or the video itself, cut
 from the storyboard timeline.
 
 ### Working with no internet

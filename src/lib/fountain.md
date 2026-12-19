@@ -1,7 +1,7 @@
 # `src/lib/fountain.ts`
 
 The script as a Fountain screenplay (EX-3, board 11), for Trelby, Highland and other screenplay programs:
-`toFountain(script, title, stand, date, how)` gives the whole file (`how`: the export screen's settings, EX-9); `marks` turns the app's text marks into Fountain's.
+`toFountain(script, title, stand, date, how)` gives the whole file, joined from `fountainPieces` (the title page, then one piece per `screenplay()` scene, '' where one writes nothing; the export screen scrolls its two previews together by them, EX-34) (`how`: the export screen's settings, EX-9); `marks` turns the app's text marks into Fountain's.
 
 - **Used by:** `screens/ExportScreenplay.svelte`. **Tests:** `tests/unit/fountain.test.ts`,
   `tests/e2e/editor.spec.ts`.

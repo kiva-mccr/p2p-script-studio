@@ -72,8 +72,8 @@ Status: a first working version. What it does today:
   a ghost pointer acts it out once on a copy over the page (selecting words to comment, holding a row to move it, dragging a file
   to another row, the wheel zooming the timeline), never changing the script, and ↻ Again on the card plays it once more; with
   your computer set to reduce motion, the gesture's end is shown still instead. The strip stays at the top of the window as you scroll.
-- **The big example:** a long episode with real NASA footage that uses every feature at once, for finding bugs in
-  playback and the export, including an interview where Ana asks two experts (several speakers, each with their own voice, name tag and clips on top), with the small photosynthesis example beside it as a second script: Settings › Big example gets it into the browser (about 150 MB), with its progress, then Open
+- **The big example:** a long episode with real NASA footage ("Where Does the Rain Go?", 31 rows) that uses every feature at once, for finding bugs in
+  playback and the export, every figure cited to a real NASA, USGS or NOAA page and every NASA picture credited (26 sources in its wiki), including an interview where Ana asks two experts (several speakers, each with their own voice, name tag and clips on top), with the small photosynthesis example beside it as a second script: Settings › Big example gets it into the browser (about 150 MB), with its progress, then Open
   glows until clicked; Start over (with Undo) and Remove. Once it is in, See the example opens it instead of the small one. In the sealed download, download `big-example.zip` from the repo's Releases ("Big example"), unzip it and
   open the **Water Cycle** folder (scripts/bigexample/build.md).
 - **The list:** every script in the folder, its status, and who last edited it and when. The gear beside ? opens Settings, as ⋯ > Settings does in a script. Settings lists every choice the site remembers, including the ones made on other screens (Print, the teleprompter, Review, the side panels, this list, Assets: the same switches, kept in step), and Find a setting at its top finds one by a word. New script starts one; the arrow beside it starts one from a template, or makes a new template (templates sit at the bottom of the list).
@@ -642,8 +642,17 @@ Status: a first working version. What it does today:
   **Storyboard:** the switch's fourth choice shows the storyboard (as Export / Share's, with the same ticks, S/M/L and
   Print…) filling the window, the frame under the playhead outlined. A click on a frame moves the playhead there; a
   double click (or Enter) goes to it: back to the drawer, its row picked in the script. The ` key steps through all four.
-- **Assets:** the Assets tab lists every file, link and "still to find" note in the script once, with the rows that
-  use it, with a thumbnail for pictures, PDFs and videos: what is missing from the folder first, then what is still to find or film, then the rest (or by row). The same Find and kind chips as Reuse a file narrow the list. A click on a file's name or picture shows it big, as in Reuse a file, with ← and → through the files; an icon there opens it in a new tab. F2 on a file's name, or Rename on its right-click menu, renames it in the folder and in every row that uses it (Ctrl+Z takes it back).
+- **Assets:** the Assets tab is an asset browser: every file and link in the script once, as a tile with its
+  picture (a video skims under the pointer and shows its length, a sound shows its waveform) and the rows that use
+  it. What needs doing is a band on top: files missing from the folder, then shots still to find or film. The two
+  icons switch between tiles and a list with each file's kind, length, pixels, size and its row's words (a heading
+  sorts); Order puts the tiles in one grid or row by row under the section names. The same Find and kind chips as
+  Reuse a file narrow it, and "Needs doing" leaves only the band. A click on a file shows it big, as in Reuse a
+  file, with ← and → through the files; an icon there opens it in a new tab. The arrow keys move across the tiles,
+  Space shows one big. F2 on a file, or Rename on its right-click menu, renames it in the folder and in every row
+  that uses it (Ctrl+Z takes it back). This script / Every script at the top switches to every script's files (and
+  the wiki's), this script's first, as the script list's Files shows them: a click shows a file big, a script's
+  name opens that script.
   Each shot still to find or film can be given to one or more people: + Who picks from the folder's people (Credits)
   or takes a name typed in, × takes someone off. Saved in the script's Files line (`(to find: Ana, Sam)`), so it
   saves, merges and shows in History like any edit.
@@ -651,7 +660,7 @@ Status: a first working version. What it does today:
   every row that has the note, in its place; a chosen file is named after the note ("Drone shot of a river.mp4").
   Find it… on a missing file copies a file in under the missing name, so the rows stay as they are. A file dropped
   on either does the same. Undo or Ctrl+Z takes it back.
-  Beside each file in the folder or linked, the start of its row's words (its dialogue, or its On screen words), so
+  In the list, under each file, the start of its row's words (its dialogue, or its On screen words), so
   you can tell what it is for. The tab and the script list show how many files are missing. A row number goes to that row.
   At the bottom, "Not used in any row" lists the files in the script's assets/ that no row names, all ticked, with
   their size and the last version that used them; the broom button moves the ticked ones into the script's removed/

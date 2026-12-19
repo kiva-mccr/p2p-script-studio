@@ -3,9 +3,9 @@
 import uFuzzy from '@leeoniya/ufuzzy';
 import { fileKind } from './filekinds';
 
-export type Chip = 'all' | 'pictures' | 'videos' | 'sound' | 'documents' | 'links' | 'unused';
+export type Chip = 'all' | 'needs' | 'pictures' | 'videos' | 'sound' | 'documents' | 'links' | 'unused';
 export const CHIPS: [Chip, string][] = [
-  ['all', 'All'], ['pictures', 'Pictures'], ['videos', 'Videos'], ['sound', 'Sound'], ['documents', 'Documents'],
+  ['all', 'All'], ['needs', 'Needs doing'], ['pictures', 'Pictures'], ['videos', 'Videos'], ['sound', 'Sound'], ['documents', 'Documents'],
   ['links', 'Links'], ['unused', 'Not in any row'],
 ];
 
@@ -17,11 +17,13 @@ export function chipOf(kind: string, name: string): Chip | null {
   return k === 'image' || k === 'tif' ? 'pictures' : k === 'video' ? 'videos' : k === 'audio' ? 'sound' : 'documents';
 }
 
-// `uses`: how many rows use it; only the browser across scripts knows of files in no row.
-export type Kinded = { kind: string; name: string; uses?: number };
+// `uses`: how many rows use it; only the browser across scripts knows of files in no row. `needs`: missing from the
+// folder or still to find (AS-37b: the Assets tab's band), whatever its kind.
+export type Kinded = { kind: string; name: string; uses?: number; needs?: boolean };
 export function fits(chip: Chip, item: Kinded): boolean {
   if (chip === 'all') return true;
   if (chip === 'unused') return item.uses === 0;
+  if (chip === 'needs') return !!item.needs;
   return chipOf(item.kind, item.name) === chip;
 }
 

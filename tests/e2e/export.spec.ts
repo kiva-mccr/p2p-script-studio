@@ -37,6 +37,33 @@ test('Fountain\'s two previews are as tall as each other (issue #236)', async ({
   expect(file!.height).toBe(look!.height);
 });
 
+test('Fountain\'s two previews scroll together, row by row (Kiva 2026-12-19)', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 560 }); // short boxes, so each can reach row 4
+  await openExport(page, 'Fountain (.fountain)');
+  const preview = page.getByLabel('Preview');
+  const file = preview.locator('pre.file');
+  const look = preview.locator('.screenplay');
+  // How far below its box's top a place starts (negative: scrolled past it).
+  const from = (box: typeof file, at: number) => box.evaluate((el, at) => el.querySelector(`[data-at="${at}"]`)!.getBoundingClientRect().top - el.getBoundingClientRect().top - el.clientTop, at);
+  // The file and the look are different lengths, so the same distance down would be different rows.
+  expect(await file.evaluate((el) => el.scrollHeight)).not.toBe(await look.evaluate((el) => el.scrollHeight));
+  // Places: 1 is the Intro heading with row 1, 3 is row 2, 4 the next heading with row 3 (a heading and its first row are one).
+  for (const [moved, other, at] of [[file, look, 4], [look, file, 1], [file, look, 3]] as const) {
+    await moved.evaluate((el, at) => (el.scrollTop += el.querySelector(`[data-at="${at}"]`)!.getBoundingClientRect().top - el.getBoundingClientRect().top - el.clientTop), at);
+    await expect.poll(() => from(other, at)).toBeCloseTo(0, -0.5); // the other box's top is at the same row, to a pixel or so
+    expect(await from(moved, at)).toBeCloseTo(0, -0.5); // and the box scrolled stayed where it was put
+  }
+  // Half-way through a row on one side is half-way through it on the other.
+  await file.evaluate((el) => {
+    const a = el.querySelector('[data-at="3"]')!.getBoundingClientRect().top, b = el.querySelector('[data-at="4"]')!.getBoundingClientRect().top;
+    el.scrollTop += (a + b) / 2 - el.getBoundingClientRect().top - el.clientTop;
+  });
+  await expect.poll(async () => {
+    const [a, b] = [await from(look, 3), await from(look, 4)];
+    return -a / (b - a);
+  }).toBeCloseTo(0.5, 1);
+});
+
 test('Fountain settings change the preview and the file, and are remembered', async ({ page }) => {
   await openExport(page, 'Fountain (.fountain)');
   const file = page.getByLabel('Preview').locator('pre');

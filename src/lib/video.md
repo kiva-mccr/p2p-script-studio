@@ -11,7 +11,7 @@ with the same code; the clips are read and stepped through by lib/reel.ts. Small
 
 ## Rules and pitfalls
 
-- EX-34 Play: `playLive` draws the reel's frames (lib/reel.md) on the preview's canvas, following a clock (the
+- EX-35 Play: `playLive` draws the reel's frames (lib/reel.md) on the preview's canvas, following a clock (the
   file's sound, `liveSound`, a WAV of `mix`, played by VideoPreview in the one player: nothing plays a decoded buffer
   of its own, tests/unit/oneplayer.test.ts). A frame it is late for is stepped through, not drawn; more than `LATE` (1 s) behind, it starts a
   new reel at the clock (review: catching up frame by frame only fell further behind). Ahead of the clock it waits:

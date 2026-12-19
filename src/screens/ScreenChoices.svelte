@@ -36,7 +36,10 @@
       { pick: 'list-for-me', label: 'Shows', options: [['', 'All'], ['1', 'For me'], ['replies', 'Replies'], ['published', 'Published']] },
       { pick: 'list-replies', label: 'Replies to you', options: [['', 'In For me'], ['tab', 'Their own tab'], ['off', 'Off']] },
     ],
-    assets: [{ pick: 'assets-order', label: 'Order', options: [['', 'By what needs doing'], ['row', 'By row']] }],
+    assets: [
+      { pick: 'assets-view', label: 'Shows', options: [['', 'Tiles'], ['list', 'List']] },
+      { pick: 'assets-order', label: 'Order', options: [['', 'By what needs doing'], ['row', 'By row']] },
+    ],
   };
   const TAB_NAMES: Record<SideTab, string> = { planning: 'Planning', comments: 'Comments', wiki: 'Wiki', plugins: 'Plugins' };
 

@@ -364,6 +364,12 @@ stay in ROADMAP.md; a step ticked there later moves here in the same way.
   between takes. Rows with no take are left out, and the page says how many. Built without a mock-up. Open question
   from the user, to talk through: .wav or .mp3? (WAV is what editors take without loss; MP3 is about a tenth of
   the size but needs an encoder in the app.)
+
+- [x] **EX-34** Fountain's two previews scroll together (asked by the user, 2026-12-19: "have them scroll together
+  in unison with their format speeds"). Mock-up https://claude.ai/artifact/RDTZCeNnd8bMdYwQgScZtT; the user picked
+  "Row by row" over "Same percentage down": scrolling the file or the look puts the other at the same row, the same
+  share through it (lib/together.ts; the file is drawn in `fountainPieces`, one per scene). No library matches by row.
+
 ## Phase 5: later (asked by the user; mock-ups agreed before any of these is built)
 
 - [x] **HI-2** A graph view of the changes: versions as a timeline or tree, showing who changed what and where two
@@ -3522,7 +3528,7 @@ mutation testing (Stryker: too slow for every pull request), ESLint for import r
   and draws each later page as it scrolls near (Kiva: page 1 instantly, then more as you scroll). docx-preview
   (Apache-2.0) draws the file in the locked box (lib/wordpage.md), handed over as text; JSZip taken as MIT. A file it
   can't draw (an old .doc, a damaged one) and the sealed app keep the first lines of text.
-- [x] **EX-34** Play the video preview before saving (Kiva, 2026-12-19: "in video mp4 why can't u play it?"; mock-up
+- [x] **EX-35** Play the video preview before saving (Kiva, 2026-12-19: "in video mp4 why can't u play it?"; mock-up
   https://claude.ai/artifact/FmYrXVeSNnVVXBwyGA2fCY). Kiva picked a Play button, drawn live as it plays (over a quick
   small copy made first). ▶ on Export › Video's still plays from the block picked, with the file's own sound mix (a
   WAV in the one player), through the same frame code as the file (lib/reel.ts `Reel`, out of lib/video.ts, now
@@ -3752,6 +3758,18 @@ mutation testing (Stryker: too slow for every pull request), ESLint for import r
   No way back to the small one but Remove in Settings › Big example (Kiva: "they can just use remove big example").
   Getting it still doesn't jump into it (BX-6); the tour and Meet the helpers keep the small example. Its folder gone
   (storage cleared), the small one opens. Opus.
+- [x] **BX-17** Both examples have two archived scripts behind the list's archive icon (Kiva 2026-12-19 00:07Z: "also
+  where archive in example"; go 00:09Z): Kiva's "How Seeds Sprout", archived as a draft, and Sam's "How Bees Make
+  Honey", archived while in review (r1), each with History's Archived entry, so Unarchive puts back a draft in one and
+  In review in the other. Made by `fillArchived` in lib/example.ts (docs/example/Episode 01, 02), which `fillScripts`
+  runs, so the big example gets them too (a new release); `build.test.ts` fails if either isn't archived. Opus.
+- [x] **BX-18a** The big example retold and sourced (Kiva 2026-12-19: "I don't see enough citations... a good video
+  that uses every feature and more than once"; Go 00:58Z): "Where Does the Rain Go?", 31 rows (8 new), every figure
+  cited to a real page (26 sources in the wiki, each quote copied from its page that day; 24 citations in the words,
+  two of them wiki pages, and 14 picture credits), figures no page backs reworded, three silent rows (one with its
+  length set, one cut at a time), six stitches (words, a row's end, halfway through a silent row, another clip with a
+  gap), a clip that repeats, a collage set by hand, links in Images and files, every text mark and a chemistry
+  equation; the History tells how the sources arrived. `build.test.ts` holds it (`sourced`).
 - [x] **HI-12** The History ring is you (Kiva's ask and picks 2026-12-17 18:49Z, mock-up
   https://claude.ai/artifact/2bg557ydwQABomdJaFmQLA): the yellow ring dragged onto an open line's newest save takes you
   into that line (on History; typing saved first), so Write, Review and Assets show it; onto an older save, they show

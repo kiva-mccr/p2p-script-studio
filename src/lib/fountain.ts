@@ -20,26 +20,47 @@ export function speakerName(name: string): string {
 
 // `stand`: the version and status for the title page, as print shows them ("ap1 · Approved"). `date`: "Nov 10, 2026".
 // `credits` (AP-31) go on the title page as an indented "Credits:" list, one "Name, blurb" a line.
-function toFountainNow(script: Script, title: string, stand: string, date: string, how: Screenplay = SCREENPLAY, credits: Credit[] = []): string {
+// The file in pieces, joined to make it: the title page (and intro) first, then one piece for each of
+// `screenplay(script, how)`'s scenes, in order, '' where a scene writes nothing. The export screen marks where each
+// piece starts so its two previews can scroll together, row by row.
+function piecesNow(script: Script, title: string, stand: string, date: string, how: Screenplay = SCREENPLAY, credits: Credit[] = []): string[] {
   const out: string[] = [`Title: ${oneLine(title)}`];
   const authors = frontList(script.front, 'authors');
   if (authors.length) out.push('Credit: Written by', `Author: ${authors.join(', ')}`);
   if (credits.length) out.push('Credits:', ...credits.map((c) => `    ${creditLine(c)}`));
   out.push(`Draft date: ${stand} · ${date}`, '');
   if (script.intro.trim()) out.push(action(script.intro), '');
+  const pieces = [lines(out)];
   for (const s of screenplay(script, how)) {
     if ('section' in s) {
-      out.push(how.scenes ? `.${oneLine(s.section.title).toUpperCase()}` : `# ${oneLine(s.section.title)}`, '');
+      pieces.push(lines([how.scenes ? `.${oneLine(s.section.title).toUpperCase()}` : `# ${oneLine(s.section.title)}`, '']));
       continue;
     }
+    const piece: string[] = [];
     const head = [s.n && `[[Row ${s.n}]]`, s.note && `[[${oneLine(s.note)}]]`, s.action && action(s.action)];
-    const lines = [head.filter(Boolean).join(' '), s.files.length && `[[Files: ${s.files.map(oneLine).join(', ')}]]`];
-    if (lines.some(Boolean)) out.push(lines.filter(Boolean).join('\n'), '');
-    if (s.dialogue) out.push(speakerName(s.speaker), dialogue(s.dialogue), '');
+    const said = [head.filter(Boolean).join(' '), s.files.length && `[[Files: ${s.files.map(oneLine).join(', ')}]]`];
+    if (said.some(Boolean)) piece.push(said.filter(Boolean).join('\n'), '');
+    if (s.dialogue) piece.push(speakerName(s.speaker), dialogue(s.dialogue), '');
+    pieces.push(lines(piece));
   }
-  return out.join('\n').replace(/\n+$/, '\n');
+  // The file ends with one line break: the blank lines after the last piece that wrote something go.
+  let last = pieces.length - 1;
+  while (last > 0 && !pieces[last]) last--;
+  pieces[last] = pieces[last].replace(/\n+$/, '\n');
+  return pieces;
 }
-export const toFountain = sensed('build: fountain', toFountainNow);
+
+// Lines as text, each ending with its line break.
+function lines(list: string[]): string {
+  return list.map((line) => `${line}\n`).join('');
+}
+
+export const fountainPieces = sensed('build: fountain', piecesNow);
+
+/** The whole .fountain file. */
+export function toFountain(...args: Parameters<typeof piecesNow>): string {
+  return fountainPieces(...args).join('');
+}
 
 // The app's marks as Fountain's: bold and italic are the same, underline is _x_; the rest become plain text.
 export function marks(text: string): string {

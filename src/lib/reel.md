@@ -1,6 +1,6 @@
 # `src/lib/reel.ts`
 
-The video's clips read from the folder and stepped through frame by frame (SB-3; out of lib/video.ts for EX-34):
+The video's clips read from the folder and stepped through frame by frame (SB-3; out of lib/video.ts for EX-35):
 `ready` reads a clip's media (a picture with its turn and crop, a collage, a card, a video played frame by frame by
 `playVideo`, a splat by `playSplat`), `Reel` steps through the picture track and the clips on top, giving each frame's
 parts for lib/video.ts to paint. Shared by the file (`makeVideo`) and the preview's Play (`playLive`). Also `itemAt`

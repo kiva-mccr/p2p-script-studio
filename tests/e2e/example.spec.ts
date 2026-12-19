@@ -241,3 +241,20 @@ test('the example shows the wiki, citations on a picture and a page, a flag to s
   await expect(unused).toContainText('1 file');
   await expect(unused).toContainText('leaf-closeup-old.jpg');
 });
+
+// BX-17 (Kiva 2026-12-19, "where archive in example"): two archived scripts, behind the list's archive icon, each
+// with History's Archived entry, so Unarchive puts back the status it had: a draft, and in review.
+test('the example has two archived scripts behind the archive icon, and Unarchive puts their status back', async ({ page }) => {
+  await page.goto('./');
+  await page.getByRole('button', { name: 'Open the example' }).click();
+  await expect(page.getByText('How Photosynthesis Works')).toBeVisible();
+  await expect(page.getByText('How Seeds Sprout')).toHaveCount(0);
+  await page.getByRole('button', { name: 'Archived scripts · 2' }).click();
+  await expect(page.getByRole('link', { name: /^How Seeds Sprout/ })).toContainText('Archived');
+  await page.getByRole('link', { name: /^How Bees Make Honey/ }).click();
+  const bar = page.getByRole('note').filter({ hasText: 'This script is archived' });
+  await expect(bar).toBeVisible();
+  await bar.getByRole('button', { name: 'Unarchive' }).click();
+  await expect(bar).toHaveCount(0);
+  await expect(page.getByRole('banner').getByText('In review', { exact: true })).toBeVisible();
+});

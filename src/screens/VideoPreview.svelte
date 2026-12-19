@@ -96,7 +96,7 @@
     watching = false;
   }
 
-  // Play (EX-34, Kiva's pick 2026-12-19): the video drawn live on the canvas as it plays (lib/video.ts `playLive`),
+  // Play (EX-35, Kiva's pick 2026-12-19): the video drawn live on the canvas as it plays (lib/video.ts `playLive`),
   // following its sound (`liveSound`) in the one player, from the block picked. It stops at the end, on Stop, on a
   // click on a block, when another sound starts (the player is paused) and when anything it draws changes.
   let live = $state.raw<Live | null>(null); // raw: a proxy of it would never be the one ending
