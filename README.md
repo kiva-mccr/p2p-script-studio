@@ -1,6 +1,6 @@
 # Script Studio: steps, what shipped, and the numbers
 
-Written on every merge to main (newest: PR 936, 2026-12-19). The numbers are in [tally.csv](tally.csv) (the app's size) and [index.csv](index.csv) (the speed session).
+Written on every merge to main (newest: PR 932, 2026-12-19). The numbers are in [tally.csv](tally.csv) (the app's size) and [index.csv](index.csv) (the speed session).
 
 ## Steps
 
@@ -23,6 +23,7 @@ A step drops off once a merged PR names its ID.
 
 ## Merged
 
+- 2026-12-19 · [PR 932](https://github.com/kiva-mccr/p2p-script-studio/pull/932): ME-3: people's pictures in Credits
 - 2026-12-19 · [PR 936](https://github.com/kiva-mccr/p2p-script-studio/pull/936): EX-36: Play the video preview live before saving
 - 2026-12-19 · [PR 938](https://github.com/kiva-mccr/p2p-script-studio/pull/938): ME-2: each person's comments marked in their own colour
 - 2026-12-19 · [PR 937](https://github.com/kiva-mccr/p2p-script-studio/pull/937): BX-18c, BX-18d: the big example's Review extras, plugins, the upright Short, and a check that every feature has its place
@@ -62,7 +63,6 @@ A step drops off once a merged PR names its ID.
 - 2026-12-18 · [PR 894](https://github.com/kiva-mccr/p2p-script-studio/pull/894): Flaky tests: playguard's Play-start ceilings from 120 CI runs, not six
 - 2026-12-18 · [PR 892](https://github.com/kiva-mccr/p2p-script-studio/pull/892): SM-3: wiki pages read by marked, drawn by our own code
 - 2026-12-18 · [PR 891](https://github.com/kiva-mccr/p2p-script-studio/pull/891): KP-71: review.spec's Reopen waits for the comments to stop moving
-- 2026-12-18 · [PR 890](https://github.com/kiva-mccr/p2p-script-studio/pull/890): RL-1: words pasted from a row into a comment are a link to it; hover shows the row, a click goes
 
 ## The app's size
 
