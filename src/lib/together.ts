@@ -24,10 +24,17 @@ export function topOf(place: number, through: number, at: number[], end: number)
 // Where each place starts in the box, in its scrolled content: place 0 is the top unless it's marked.
 function marks(box: HTMLElement): number[] {
   const top = box.getBoundingClientRect().top + box.clientTop - box.scrollTop;
-  const at = [0];
+  const at: number[] = [0];
   for (const el of box.querySelectorAll<HTMLElement>('[data-at]')) at[Number(el.dataset.at)] = el.getBoundingClientRect().top - top;
-  for (let i = 1; i < at.length; i++) at[i] ??= at[i - 1]; // a place drawn nowhere starts where the one before does
-  return at;
+  return filled(at);
+}
+
+/** A place with no mark (joined to the one before it) starts where the next marked one does, so the one before
+ *  spans both and the unmarked one is empty. */
+export function filled(at: (number | undefined)[]): number[] {
+  const out = [...at];
+  for (let i = out.length - 2; i > 0; i--) out[i] ??= out[i + 1];
+  return out as number[];
 }
 
 /** Attach to the boxes' parent: its children with `data-together` scroll together. */

@@ -15,6 +15,7 @@ Scrolling one puts the other at the same place, the same share of the way throug
   drifts when one side's rows are taller; none matches by place. VS Code and Joplin do it this way (marks + sums).
 - The scroll a box is given fires its own scroll event: `given` keeps the scroll as the browser kept it (rounded,
   clamped at the bottom), and that event is let go, else the two boxes would drive each other.
-- A place that draws nothing (an empty span) starts where the next does; its share is 0. A place one box lacks
+- A place with no mark is joined to the one before it (`filled`: it starts where the next marked one does, so the
+  one before spans both). A place that draws nothing (an empty span) has a share of 0. A place one box lacks
   (shouldn't happen: both come from the same list) sends the other to the end of its last place.
 - Marks are measured on every scroll (a few dozen rects): fine for an export preview; a long list would want them kept.

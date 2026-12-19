@@ -31,6 +31,10 @@
   const pieces = $derived(kind === 'fountain' ? fountainPieces(script, title, stand, date, how, credits.on ? people : []) : []);
   const file = $derived(kind === 'fountain' ? pieces.join('') : toFdx(script, title, stand, date, how, credits.on ? people : []));
   const scenes = $derived(screenplay(script, how));
+  // A section heading and the row under it are one place to scroll by (the heading alone, ".INTRO", would be a piece
+  // of the file that Feedback's Cover can't tell is the script's): place k + 1 is scene k, 0 the title page.
+  const joined = (k: number) => k > 0 && 'section' in scenes[k - 1];
+  const parts = $derived(pieces.reduce<{ at: number; text: string }[]>((all, text, i) => (i > 1 && joined(i - 1) ? all[all.length - 1].text += text : all.push({ at: i, text }), all), []));
 
   // Who speaks (#221): the narrator first (rows with no speaker), then each speaker in the credits' order, then any
   // name a row has that the credits no longer do; each with its rows and their read time.
@@ -54,7 +58,7 @@
   <div {@attach glide} class="screenplay" data-together>
     {#each scenes as s, k ('row' in s ? s.row : s.section)}
       <!-- Where each scene starts, for scrolling with the file (data-at counts the file's title page as 0). -->
-      <div data-at={k + 1}>
+      <div data-at={joined(k) ? undefined : k + 1}>
       {#if 'section' in s}
         {#if how.scenes}<p class="scene" data-hide>{s.section.title.toUpperCase()}</p>{:else if notes}<p data-hide>{s.section.title}</p>{/if}
       {:else}
@@ -77,7 +81,7 @@
       <p class="caption"><span data-hide>{name}</span>.fountain</p>
       <!-- The two scroll together, row by row (lib/together.md): each marks where every scene starts. -->
       <div class="pair" {@attach together}>
-        <pre {@attach glide} class="file" data-hide data-together>{#each pieces as p, i (i)}<span data-at={i}>{p}</span>{/each}</pre>
+        <pre {@attach glide} class="file" data-hide data-together>{#each parts as p (p.at)}<span data-at={p.at}>{p.text}</span>{/each}</pre>
         {@render look(false)}
       </div>
       <p class="caption">Left: the file as saved. Right: roughly how a screenplay app (Trelby, Highland) shows it.</p>

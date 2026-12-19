@@ -20,7 +20,9 @@ roughly how a screenplay app shows it; Final Draft shows only the look (its file
   speaker's rows and read time (`cast`), the narrator first.
 - Fountain's two previews scroll together, row by row (EX-34, lib/together.md): the file is drawn from
   `fountainPieces` (a span for the title page, then one per scene) and the look wraps each scene in a `data-at` div;
-  both number them the same way. A new paragraph kind stays inside its scene's piece and div.
+  both number them the same way. A section heading and the row under it are one place (`joined`): the heading's piece
+  alone (".INTRO") is a text node Cover's sweep can't tell is the script's (cover.spec failed on it). A new paragraph
+  kind stays inside its scene's piece and div.
 - Fountain's two previews (the file and the look) share one height cap, so both are `box-sizing: border-box`; without
   it the file's padding and border made it 34 px taller (issue #236).
 - Fountain's last caption has 8 px above it (`.pair + .caption`); Final Draft's sits tight under its page, as it
