@@ -925,6 +925,12 @@ stay in ROADMAP.md; a step ticked there later moves here in the same way.
     twice): the top bar's pill reads "Published · Dec 10 · Working line", and on the list the chip reads
     "Published · Shorter cut" when the video was made from a named branch. Another branch cannot publish until that
     one is unpublished. The lock is in the page (lib/lock.svelte.md), and anyone can Unpublish.
+  - [x] **YT-2** Upload a thumbnail (Kiva asked 2026-12-19 why the window couldn't; mock-up
+    https://claude.ai/artifact/CBG97LZGN882YNwEiMLsob, Kiva's pick "First tile in the grid" and Go): Choose the
+    thumbnail's first tile is "Upload a picture…" (or a picture dropped on the window): taken through `usable` (a
+    HEIC becomes a JPEG), copied into the script's assets/ in no row, and chosen; it works on a locked script too.
+    Anything a browser can't show as a picture is refused with a note. A chosen picture in no row heads the grid. The
+    Assets tab's "Not used in any row" leaves out video.md's thumbnail, so it is never cleared out by mistake.
 - [x] **AU-1** Recording audio for each line: record the dialogue of a row in the browser, kept beside the script
   in its folder, played back from the row (a scratch read before the real voice-over). Mock-up: board 13, redrawn
   as the user asked (a plain mic in the user's style between the row number and the dialogue, grey with no take,
