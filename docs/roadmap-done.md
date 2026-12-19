@@ -3764,6 +3764,13 @@ mutation testing (Stryker: too slow for every pull request), ESLint for import r
   Honey", archived while in review (r1), each with History's Archived entry, so Unarchive puts back a draft in one and
   In review in the other. Made by `fillArchived` in lib/example.ts (docs/example/Episode 01, 02), which `fillScripts`
   runs, so the big example gets them too (a new release); `build.test.ts` fails if either isn't archived. Opus.
+- [x] **BX-18a** The big example retold and sourced (Kiva 2026-12-19: "I don't see enough citations... a good video
+  that uses every feature and more than once"; Go 00:58Z): "Where Does the Rain Go?", 31 rows (8 new), every figure
+  cited to a real page (26 sources in the wiki, each quote copied from its page that day; 24 citations in the words,
+  two of them wiki pages, and 14 picture credits), figures no page backs reworded, three silent rows (one with its
+  length set, one cut at a time), six stitches (words, a row's end, halfway through a silent row, another clip with a
+  gap), a clip that repeats, a collage set by hand, links in Images and files, every text mark and a chemistry
+  equation; the History tells how the sources arrived. `build.test.ts` holds it (`sourced`).
 - [x] **HI-12** The History ring is you (Kiva's ask and picks 2026-12-17 18:49Z, mock-up
   https://claude.ai/artifact/2bg557ydwQABomdJaFmQLA): the yellow ring dragged onto an open line's newest save takes you
   into that line (on History; typing saved first), so Write, Review and Assets show it; onto an older save, they show
