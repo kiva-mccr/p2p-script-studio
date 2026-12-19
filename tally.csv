@@ -239,3 +239,4 @@ date,commit,pr,files,lines,functions,tokens_k,sensors,title
 2026-12-19,8413c81,927,516,46810,8649,1117,105,"EX-34: Fountain's two previews scroll together, row by row"
 2026-12-19,751f3ba,928,517,46814,8665,1118,105,"AS-37b: the Assets tab as an asset browser"
 2026-12-19,341b2d6,929,517,46814,8665,1118,105,"BX-18a: the big example retold and sourced (31 rows, 26 sources, every figure cited)"
+2026-12-19,abd3a65,931,517,46832,8667,1119,105,"AS-37c: This script / Every script in the Assets tab"
