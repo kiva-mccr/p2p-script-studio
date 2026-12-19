@@ -5,8 +5,10 @@ step is ticked in ROADMAP.md (search by its ID), not listed here. Rewritten shor
 history is in git (`git log -- .claude/status.md`).
 
 ## Now
-- ME-3 is done (Kiva's picks and Go 2026-12-19 01:19Z): Credits shows each person's dot; a click on it adds or changes a
-  picture for someone with none or with a helper's (`pictureBy`), never over their own (lib/people.md).
+- EX-36 is done (Kiva's picks and Go 2026-12-19 01:21Z): ▶ on Export › Video's preview plays the video live, drawn
+  by the file's own frame code (lib/reel.ts `Reel`, shared with `makeVideo`), with its sound, from the block picked.
+  Not seen: a long 4K script on the work PC (how often it skips). The player-bar restyle (thread "Style the export
+  audio player") touches VideoPreview next.
 - ME-2 is done (Kiva's picks and Go 2026-12-19 01:46Z): each person's comment marks in Write and Review take the
   colour they picked in Settings › You (tint and line; newest wins shared words; a card's quote line too); no pick
   keeps the yellow (lib/markcolours.ts). Not seen: Edge on Windows. Today's yellow line is 2.0:1 (under 3:1), left as it is.
@@ -240,6 +242,8 @@ history is in git (`git log -- .claude/status.md`).
 - HI-10 and HI-11 are done (#780, the rest, Kiva's go 2026-12-16 23:43Z): "You are here" in History, Back to where I
   am, the top bar's own branch first with the other branch's review as a link; open comments come along on Split Off,
   and a closing join folds the closed branch's other open comments under Open (`SetAside.svelte`).
+- ME-3 is done (Kiva's picks and Go 2026-12-19 01:19Z): Credits shows each person's dot; a click on it adds or changes a
+  picture for someone with none or with a helper's (`pictureBy`), never over their own (lib/people.md).
 
 ## Next
 - Simpler code: SM-1, SM-2 and SM-4 are done, SM-5 was looked at and left; SM-3 and SM-6 wait to be ranked.
