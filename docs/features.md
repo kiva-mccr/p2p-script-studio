@@ -251,8 +251,10 @@ Status: a first working version. What it does today:
   helper off…" opens Settings at that helper. One at a time, and at most one each time a script opens.
 - **Meet the helpers**: every helper that is on, one card each, in the tour's own style: its sign ringed, what it
   means, and "Turn this helper off…" (Settings opens at that helper, and closing it returns to the card). It is a
-  link on the last card of each tab's tour, a button on the welcome and a link in the example's bar, and it ends on
-  Settings › Help and helpers. A helper met there does not introduce itself again.
+  link on the last card of each tab's tour, a button on the welcome, in the ? menu and in Settings › Helpers, and it
+  plays on whatever script is open. Joining is shown on History itself, and where replies show with a picture of the
+  script list. It ends on Settings › Help and helpers. A helper met there does not introduce itself again. Take the
+  tour is in the ? menu too: it opens the example.
 - **The welcome**: the first time the website opens, a small card in the corner offers Take the tour, Meet the helpers and
   Turn helpers off; it blocks nothing and × closes it. With Learning mode on it returns after a long break (a week away when you
   are new, a month after a few weeks, never after months of use). Turn helpers off (also in the example's bar, and

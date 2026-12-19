@@ -6,7 +6,7 @@
   // the app, each with a switch and two working pictures of what it adds, Off and On (the user's standing rule,
   // 2026-12-10). The pictures are for trying: their names are made up and kept nowhere. A double-click on a picture,
   // anywhere but on a name, switches the helper to it.
-  import { settingsAsk } from '../lib/help.svelte';
+  import { settingsAsk, tours } from '../lib/help.svelte';
   import { helpHidden, hideHelp } from '../lib/helptext';
   import { helpers, type Helper } from '../lib/helpers.svelte';
   import DotsPicture from './DotsPicture.svelte';
@@ -27,6 +27,9 @@
   // lit beside it and saying what it does to the helpers left on.
   // 'all' (the end of Meet the helpers, HP-9): the section's top, nothing lit.
   const lit = settingsAsk.helper === 'all' ? null : settingsAsk.helper;
+  // Meet the helpers (TR-4, the user: "the helpers setting card needs a meet the helpers button"): Settings closes and
+  // the helpers' cards play on the script that is open.
+  let { onClose }: { onClose: () => void } = $props();
   $effect(() => {
     if (lit) document.querySelector(`#settings-helpers [data-helper="${lit}"]`)?.scrollIntoView({ block: 'center' });
     else if (settingsAsk.helper) document.getElementById('settings-helpers')?.scrollIntoView();
@@ -86,6 +89,7 @@
   <span>Hide help text<small>The grey lines that explain how things work. For people who know the app.</small></span></label>
 <h4>Helpers</h4>
 <p class="hint help">Signs for people new to the app. Switch off the ones you no longer need: everything they point at keeps working.</p>
+{#if helpers.all}<button class="outline meet" onclick={() => (onClose(), tours.helpers++)}>Meet the helpers</button>{/if}
 <label class="check all"><input type="checkbox" checked={helpers.all} onchange={(e) => helpers.setAll(e.currentTarget.checked)} />
   <span>Helpers {helpers.all ? 'on' : 'off'}<small>One switch for every sign below. Off, each keeps its own tick for when you switch back on.</small></span></label>
 <label class="check" class:lit={!!lit} data-helper="learning"><input type="checkbox" checked={helpers.switched('learning')} disabled={!helpers.all} onchange={(e) => helpers.set('learning', e.currentTarget.checked)} />
@@ -268,6 +272,7 @@
 <HelperEquations />
 
 <style>
+  .meet { min-height: 36px; margin: 4px 0 2px; padding: 0 14px; }
   .check { display: flex; gap: 10px; align-items: flex-start; margin: 14px 0 10px; font-size: var(--text-l); line-height: 1.4; cursor: pointer; }
   .check input { width: 18px; height: 18px; margin: 1px 0 0; flex: none; accent-color: var(--accent); }
   .check.all { font-weight: 600; }

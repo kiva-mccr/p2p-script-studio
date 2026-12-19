@@ -8,10 +8,10 @@ import { expect, it } from 'vitest';
 // says why (or splits the file, as RL-3 did the timeline). The start-up download has its ceiling in .size-limit.json.
 const ROOM = 400;
 const CEILINGS: Record<string, number> = {
-  'src/screens/Editor.svelte': 1114, // DR-2: a drawing made on a frame goes to Review's comment box; 1110 for IM-2: a row found on the list opens Write with Find; 1092 for PR 893, 1090 for IM-3, 1070 for AP-80
+  'src/screens/Editor.svelte': 1115, // TR-4: the tour's screen stays for Meet the helpers outside the example; 1114 for DR-2: a drawing made on a frame goes to Review's comment box; 1110 for IM-2: a row found on the list opens Write with Find; 1092 for PR 893, 1090 for IM-3, 1070 for AP-80
   'src/screens/List.svelte': 425, // IM-2: the search box's state, its line and its empty state (its logic is ListFind.svelte)
   'src/screens/CommentCard.svelte': 401, // ME-2: a quote's line in its writer's colour (one import, the people)
-  'src/App.svelte': 416, // BX-16: See the example opens the big example once it is here
+  'src/App.svelte': 424, // TR-4: the ? menu's and Settings' Take the tour and Meet the helpers; 416 for BX-16: See the example opens the big example once it is here
   'src/screens/EditClip.svelte': 950,
   'src/screens/Write.svelte': 800,
   'src/screens/History.svelte': 780,
@@ -31,7 +31,7 @@ const CEILINGS: Record<string, number> = {
   'src/screens/Tour.svelte': 510,
   'src/screens/Review.svelte': 480,
   'src/screens/TextField.svelte': 480,
-  'src/screens/HistoryTree.svelte': 405, // the ring is you (2026-12-17): only the ring is carried off the base
+  'src/screens/HistoryTree.svelte': 409, // TR-4: Meet the helpers' Join card is declared here, on History; 405 for the ring is you (2026-12-17): only the ring is carried off the base
   'src/screens/Header.svelte': 480, // AP-80: ⋯'s Archive script / Unarchive and the Archived pill
   'src/screens/Timeline.svelte': 452, // DR-2: the preview's pencil (its doing is lib/framedraw.svelte.ts); 445 for BD-2: the Storyboard layout (its board, zoom and View off the bar; the board is TimelineBoard). Before, 432 for GS-1: a splat's small picture (lib/splatsmall). Before: swapping a clip between the row and on top: the one place that knows the blocks, the picks and the preview's boxes
   'src/screens/ReviewComments.svelte': 450,

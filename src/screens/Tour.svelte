@@ -11,10 +11,12 @@
   import { skipTours, TABS, tourDue, tourSeen, tourSteps, YOUR_TURN, type Demo, type Step, type Tab } from '../lib/tour';
   import Pointer from './Pointer.svelte';
   import TourDemo from './TourDemo.svelte';
+  import RepliesPeek from './RepliesPeek.svelte';
 
   // The guided tour in the example (AP-34, board 53). tab: the open tab; again: goes up when Take the tour is clicked;
   // onTab: shows another tab (the helpers part plays on Write).
-  let { tab, again, onTab }: { tab: Tab; again: number; onTab: (to: Tab) => void } = $props();
+  // again is undefined outside the example (TR-4): only Meet the helpers plays there, never a tab's tour.
+  let { tab, again, onTab }: { tab: Tab; again?: number; onTab: (to: Tab) => void } = $props();
 
   const PAD = 6; // room around the part shown
   const GAP = 12; // between it and the card
@@ -50,6 +52,7 @@
     const now = tab;
     if (meet.asked) {
       if (now !== 'write') return void onTab('write');
+      meet.playing = true; // set before the ask is taken: outside the example Editor.svelte keeps this screen for either
       meet.asked = false;
       untrack(meetHelpers);
     } else if (meeting) {
@@ -57,8 +60,9 @@
     } else if (again !== seenAgain) {
       seenAgain = again;
       start(now);
-    } else if (playing !== now && tourDue(now) && helpers.all) start(now);
+    } else if (again !== undefined && playing !== now && tourDue(now) && helpers.all) start(now);
   });
+  $effect(() => () => void (meet.playing = false));
 
   // Waits for the tab's first part to be drawn (a script takes a moment to open), checked every frame, then shows the
   // first step at once (AR-10k): the ring follows the part while pictures come in, and scrolls to it again if it slides
@@ -84,10 +88,12 @@
   // no card: it goes straight to where they are switched on.
   async function meetHelpers() {
     if (playing) finish();
+    paused = false;
     meeting = true;
+    await import('./HistoryTree.svelte').catch(() => {}); // Join's card is declared there, shown on History (TR-4)
     const until = performance.now() + 5000;
     while (!document.querySelector('[data-tour="row"]') && performance.now() < until) await frame();
-    if (tab !== 'write') return void (meeting = false);
+    if (tab !== 'write') return void (meeting = meet.playing = false);
     helpers.welcomed();
     steps = helperSteps();
     playing = 'write';
@@ -214,6 +220,13 @@
     clearTimeout(glideTimer);
     glide = true;
     at = i;
+    // A helper's card on another tab (TR-4: Join on History's timeline) shows that tab; the others are on Write.
+    const page = meeting && steps[i] ? (steps[i].tab ?? 'write') : tab;
+    if (page !== tab) {
+      onTab(page);
+      await tick();
+      if (mine !== showing) return;
+    }
     const opening = !!steps[i]?.unfold && !unfolded;
     drawer(!!steps[i]?.unfold);
     if (opening) await wait(200); // the drawer slides open (150 ms) before the step is measured
@@ -248,7 +261,7 @@
     }
     // A part not on the page yet when its step comes is waited for up to 1 s (who was here is read from the folder);
     // one still missing (a hidden note) is left out, and the count drops by one (AR-10k).
-    const until = performance.now() + 1000;
+    const until = performance.now() + (steps[i]?.tab ? 3000 : 1000); // another tab's screen may still be loading
     while (steps[i] && !steps[i].show && !find(steps[i]) && performance.now() < until) {
       await frame();
       if (mine !== showing) return;
@@ -382,7 +395,8 @@
     release();
     acting = null;
     before = null;
-    meeting = false;
+    if (meeting && tab !== 'write') onTab('write'); // the helpers part ends where it started (TR-4)
+    meeting = meet.playing = false;
     for (const el of shown) el.classList.remove('tour-on');
     shown = [];
     playing = null;
@@ -440,6 +454,7 @@
         {#if acting && !prefersReducedMotion.current}<button class="again" onclick={() => demoEl?.again()} title="Show it again"><Icon of={IcRotateCw} /> Again</button>{/if}</p>
       <h2>{end ? 'Your turn' : steps[at].title}</h2>
       <p class="text">{end ? YOUR_TURN[playing] : steps[at].text}</p>
+      {#if !end && steps[at].peek === 'replies'}<RepliesPeek />{/if}
       <div class="buttons">
         {#if meeting && !end}<button class="skip link" onclick={turnOff}>Turn this helper off…</button>
         {:else if end}<button class="skip link" onclick={toHelpers}>Meet the helpers</button>

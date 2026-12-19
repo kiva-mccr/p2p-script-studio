@@ -1,3 +1,11 @@
+<script lang="ts" module>
+  import { tourStep } from '../lib/tour';
+
+  // Meet the helpers' card for joining (HP-9), shown on History itself (TR-4, the user: "helpers 7 and 8 both don't show
+  // you the pages they are on"): Tour.svelte loads this file when the helpers part starts, so the card is counted.
+  tourStep('helpers', 90, { helper: 'join', tab: 'history', sign: '.signs .base', title: 'Join versions in History', text: 'The filled dot grows under the pointer: drag it onto another version to join the two.' });
+</script>
+
 <script lang="ts">
   import IcPencil from '@lucide/svelte/icons/pencil';
   import IcTrash from '@lucide/svelte/icons/trash-2';

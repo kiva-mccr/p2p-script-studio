@@ -9,7 +9,7 @@
   import Icon from './Icon.svelte';
   import IcQuestionMark from '@lucide/svelte/icons/question-mark';
   import { keys } from '../lib/keys';
-  import { example, feedback, update } from '../lib/help.svelte';
+  import { example, feedback, tours, update } from '../lib/help.svelte';
   import { REPO, versionLabel, versionTip, type Version } from '../lib/version';
   import { outside } from '../lib/outside';
   import { tabMenu } from '../lib/tabgrid';
@@ -39,6 +39,8 @@
     <!-- ↑ ↓ go through it (KP-82, lib/tabgrid.ts); the first item takes the focus unless the tour holds it open. -->
     <div class="list" role="menu" data-tour-with="help" aria-label="Help and version" {@attach tabMenu(open)}>
       <button role="menuitem" onclick={() => ((open = false), feedback.asked++)}>Feedback…</button>
+      <button role="menuitem" onclick={() => ((open = false), tours.tour++)}>Take the tour</button>
+      <button role="menuitem" onclick={() => ((open = false), tours.helpers++)}>Meet the helpers</button>
       {#if !example.open}<button role="menuitem" onclick={() => ((open = false), example.asked++)}>See the example</button>{/if}
       {#if __SEALED__}
         <a role="menuitem" href="#for-it" onclick={() => (open = false)}>For IT</a>

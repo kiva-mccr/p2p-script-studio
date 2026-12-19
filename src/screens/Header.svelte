@@ -4,8 +4,7 @@
   // This part's own cards in the guided tour (TR-1, lib/tour.md): the tour is made of what the screens declare.
   tourStep('write', 90, { target: 'actions', title: 'Play, share and export', text: 'Play the script, copy a link, print, or export. ⋯ has Find and replace, Teleprompter, Credits and Settings, where you can change the keyboard shortcuts or hide help text like this.' });
   tourStep('review', 70, { target: 'actions', title: 'Approve or send back', text: 'When you are done, approve the script, or send it back to the writer with a note.' });
-  tourStep('helpers', 95, { helper: 'replies-ask', target: 'list', title: 'Where replies to you show', text: 'On the script list, For me lists replies to your comments. The first time, a card asks where they should live; Settings › Script list changes it.' });
-  tourStep('helpers', 90, { helper: 'join', target: 'history-tab', title: 'Join versions in History', text: 'In History, the filled dot grows under the pointer: drag it onto another version to join them.' });
+  tourStep('helpers', 95, { helper: 'replies-ask', target: 'list', peek: 'replies', title: 'Where replies to you show', text: 'On the script list (this button), For me lists replies to your comments, like this. The first time, a card asks where they should live; Settings › Script list changes it.' });
 
   // Something still open, listed before Approve (RV-5): a comment or suggestion (its id), or missing files (id '').
   // `who` sits between `head` and `after`, and `text` is the note's or the files' own words: both covered in Feedback's picture.

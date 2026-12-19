@@ -36,3 +36,5 @@ in History (AR-7d) are `JoinPicture.svelte`; the pencil on the timeline's voice-
   working pictures, handled and agreed, before any of it is built here.
 - Opened with `settingsAsk.helper = 'all'` (the end of Meet the helpers, HP-9) it shows the section's top with
   nothing lit; a helper's id lights that helper and Learning mode (HP-8).
+- Meet the helpers (TR-4, the user: "the helpers setting card needs a meet the helpers button"), under the section's
+  first line while helpers are on: Settings closes (`onClose`, passed by Settings.svelte) and `tours.helpers` goes up.
