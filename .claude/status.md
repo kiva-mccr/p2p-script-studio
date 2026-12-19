@@ -5,6 +5,7 @@ step is ticked in ROADMAP.md (search by its ID), not listed here. Rewritten shor
 history is in git (`git log -- .claude/status.md`).
 
 ## Now
+- YT-2b is done (Kiva's yes 2026-12-19 23:08Z): a thumbnail in no row has its own tile in Assets, marked Thumbnail.
 - KP-88 is done (Kiva's Go 2026-12-19 22:36Z, "hide everything"): a clip on top picked in the tracks has no box,
   dots or outline on the preview while the playhead is outside its time; they come back when it returns.
 - TR-3 is done (Kiva's list and Go 2026-12-19 22:38Z, pick A 22:40Z): on a small window a tall part is ringed at its top
