@@ -10,13 +10,15 @@ import ts from 'typescript';
 
 const DIR = 'docs/example/Episode 03 - How Photosynthesis Works';
 const read = (p: string) => readFileSync(p, 'utf8');
-const exampleTs = read('src/lib/example.ts');
+// The example's two story files: the photosynthesis script's, and the script mid-review's (BX-20).
+const exampleTs = read('src/lib/example.ts') + '\n' + read('src/lib/examplesalt.ts');
+const SALT = 'docs/example/Episode 04 - Why Is the Sea Salty';
 
 // Everything the example puts in the folder: its scripts and plan without the format's own words, and the strings
 // src/lib/example.ts writes (comments, notes, people, the changes in Sam's version).
 const wikiDir = 'docs/example/wiki';
 const wiki = globSync(`${wikiDir}/**/*.md`).map(read); // the wiki's pages and source, front matter and all (AP-69)
-const content = [read(`${DIR}/script.md`), read(`${DIR}/plan.md`), read('docs/example/Template - Science explainer/script.md'), ...wiki]
+const content = [read(`${DIR}/script.md`), read(`${DIR}/plan.md`), read(`${SALT}/script.md`), read(`${SALT}/plan.md`), read('docs/example/Template - Science explainer/script.md'), ...wiki]
   .join('\n')
   .split('\n')
   .filter((l) => !/^(---|## \d|Dialogue:|On screen:|Files:|Timeline:|Speaker:|title:|status:|authors:)/.test(l.trim()))
@@ -41,7 +43,7 @@ const corpus = [content, ...wiki, ...shownPaths, ...lessons, ...globSync(`${wiki
 
 // Words that give the script away if they show: the people's names, its files, and its longer words that the app
 // never uses itself (the app's own text is everything in src/ but the example).
-const appText = globSync('src/**/*.{svelte,ts}').filter((p) => !p.endsWith('example.ts')).map(read).join('\n').toLowerCase();
+const appText = globSync('src/**/*.{svelte,ts}').filter((p) => !/example(salt)?\.ts$/.test(p)).map(read).join('\n').toLowerCase();
 const words = [...new Set([content, ...literals, ...texts].join('\n').match(/[A-Za-z]{5,}/g) ?? [])].filter((w) => !new RegExp(`\\b${w.toLowerCase()}\\b`).test(appText));
 const giveaways = (text: string) => [
   ...names.filter((n) => new RegExp(`\\b${n}\\b`).test(text)),

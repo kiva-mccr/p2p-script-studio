@@ -284,6 +284,9 @@ export async function fillScripts(folder: FileSystemDirectoryHandle, people: Cre
   const template = await folder.getDirectoryHandle(TEMPLATE, { create: true });
   await writeFile(template, 'script.md', credited(raw(TEMPLATE, 'script.md'), people.filter((p) => ['Kiva', 'Ana'].includes(p.name))));
   await fillArchived(folder, people);
+  // The script mid-review (BX-20), loaded only when the example is made: kept out of the start download.
+  const { fillSalt, SALT } = await import('./examplesalt');
+  await fillSalt(folder, credited(raw(SALT, 'script.md'), people.filter((p) => ['Maya', 'Ana', 'Leo', 'Kiva', 'Jordan'].includes(p.name))), raw(SALT, 'plan.md'), { edited, savesBefore });
 }
 
 // Two scripts put away (AP-80, BX-17: Kiva 2026-12-19, "where archive in example"), so the list's archive icon shows
