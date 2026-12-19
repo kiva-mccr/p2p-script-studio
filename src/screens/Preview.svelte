@@ -87,7 +87,7 @@
   <div class="sound">
     <MediaPlayer kind="audio" url={preview.url} preload="metadata" onMedia={(m) => (media = m)} onError={onFail} />
     <!-- Fetched with the first sound: its slider isn't in the start-up download (npm run size). -->
-    {#await import('./PlayerBar.svelte') then { default: PlayerBar }}<PlayerBar {media} label={name} wave={preview.url} />{/await}
+    {#await import('./PlayerBar.svelte') then { default: PlayerBar }}<PlayerBar {media} label={name} wave={preview.url} />{:catch}{onFail()}{/await}
   </div>
 {:else if preview.kind === 'text' || preview.kind === 'word'}
   <button type="button" class="lines" class:mono={preview.kind === 'text'} aria-label="Open {name}" onclick={onOpen}>

@@ -4,6 +4,7 @@
   // length, and mute. A sound's bar is its waveform (`wave`), drawn by wavesurfer.js, played part in blue; a video's
   // is a plain line. It drives the element the one player (MediaPlayer) hands over; it draws none of its own.
   import { Slider } from 'bits-ui';
+  import { untrack } from 'svelte';
   import type WaveSurfer from 'wavesurfer.js';
   import IcVolume2 from '@lucide/svelte/icons/volume-2';
   import IcVolumeX from '@lucide/svelte/icons/volume-x';
@@ -47,8 +48,7 @@
     m.addEventListener('play', play);
     m.addEventListener('pause', stop);
     m.addEventListener('ended', stop);
-    if (on) play();
-    if (autoplay) void m.play().catch(() => {});
+    if (!m.paused && !m.ended) play(); // the element's own state: `on` read here would run this again on every play
     return () => {
       cancelAnimationFrame(frame);
       for (const e of events) m.removeEventListener(e, read);
@@ -56,6 +56,12 @@
       m.removeEventListener('pause', stop);
       m.removeEventListener('ended', stop);
     };
+  });
+
+  // Started once for each element given (the big view): never again on its pause or end.
+  $effect(() => {
+    const m = media;
+    if (m && autoplay) untrack(() => void m.play().catch(() => {}));
   });
 
   // A sound's waveform, once its box is seen: wavesurfer.js draws it into the bar from the same element.
@@ -111,12 +117,20 @@
     media.currentTime = seconds;
     time = seconds;
   }
-  // ← and → move five seconds (the slider's own step is a thousandth); Home and End stay the slider's.
+  // On the handle: ← and → move five seconds (the slider's own step is a thousandth), Space plays and pauses; Home and
+  // End stay the slider's. None of them goes on to the page (the big view's ← → flip files, Space plays the script).
   function jump(event: KeyboardEvent) {
+    if (event.key === ' ') {
+      event.preventDefault();
+      event.stopPropagation();
+      return toggle();
+    }
+    if (event.key === 'Home' || event.key === 'End') event.stopPropagation();
     const by = { ArrowLeft: -NUDGE, ArrowDown: -NUDGE, ArrowRight: NUDGE, ArrowUp: NUDGE }[event.key];
-    if (!by || !known) return;
+    if (!by) return;
     event.preventDefault();
-    seek(Math.min(length, Math.max(0, time + by)));
+    event.stopPropagation();
+    if (known) seek(Math.min(length, Math.max(0, time + by)));
   }
   function mute() {
     if (media) media.muted = !media.muted;

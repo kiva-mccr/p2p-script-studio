@@ -150,14 +150,14 @@ export class Playing {
   };
 
   // Space plays and pauses from the playhead, starting from the top if stopped (AU-13); Esc pauses. Not while typing
-  // (Space on a button is that button's), and not in a dialog.
+  // (Space on a button is that button's, on a player bar's handle that player's), and not in a dialog.
   keys = (event: KeyboardEvent) => {
     const el = event.target as HTMLElement;
     // Esc while the ring fills round the mic throws the new take away (AU-4).
     if (event.key === 'Escape' && this.voice.cue) return void this.voice.cancel();
     if (!this.can || this.#at.busy || event.ctrlKey || event.metaKey || event.altKey || el.closest?.('input, textarea, select, [contenteditable], dialog, [role="dialog"]')) return;
     if (event.key === 'Escape' && this.player.on) this.player.pause(); // Esc pauses: there is no Stop (SB-25)
-    else if (event.key === ' ' && !el.closest?.('button, a') && !this.voice.recording) {
+    else if (event.key === ' ' && !el.closest?.('button, a, [role="slider"]') && !this.voice.recording) {
       event.preventDefault();
       this.player.playPause();
     }

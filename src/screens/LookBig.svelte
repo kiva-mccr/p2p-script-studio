@@ -52,7 +52,8 @@
   $effect(() => keys.on({ Escape: () => (onClose(), true) }));
 
   function key(e: KeyboardEvent) {
-    if (e.target instanceof HTMLMediaElement && (e.key === ' ' || e.key.startsWith('Arrow'))) return; // the player's own keys
+    const own = e.target instanceof HTMLMediaElement || (e.target as Element).closest?.('.player'); // a player and its bar
+    if (own && (e.key === ' ' || e.key.startsWith('Arrow'))) return; // the player's own keys
     if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') onStep(e.key === 'ArrowLeft' ? -1 : 1);
     else if (e.key === ' ' && !(e.target instanceof HTMLButtonElement)) onClose();
     else return;
@@ -87,7 +88,7 @@
       <span class="splat"><SplatStill fill url={preview.url} {name} width={960} height={540} /></span>
     {:else if preview.kind === 'audio'}
       <MediaPlayer url={preview.url} kind="audio" onMedia={(m) => (sound = m)} />
-      <div class="sound">{#await import('./PlayerBar.svelte') then { default: PlayerBar }}<PlayerBar media={sound} label={name} wave={preview.url} autoplay />{/await}</div>
+      <div class="sound">{#await import('./PlayerBar.svelte') then { default: PlayerBar }}<PlayerBar media={sound} label={name} wave={preview.url} autoplay />{:catch}<span class="kind">{kindName(name)}</span>{/await}</div>
     {:else if preview.kind === 'text' || preview.kind === 'word'}
       <div class="text" data-hide>{#each preview.lines as line, i (i)}<p>{line}</p>{/each}{#if preview.more}<p>…</p>{/if}</div>
     {/if}

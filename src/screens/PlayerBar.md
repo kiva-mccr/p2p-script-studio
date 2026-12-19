@@ -33,3 +33,9 @@ with the played part in blue; a video's is a plain line (the video step, still t
 - Preview and LookBig fetch it with the first sound (`{#await import(…)}`): both are in the start-up download, and it put Bits UI's
   Slider in the start-up download (+5.6 kB of the 260 kB ceiling).
 - `.wave` has `z-index: 0`, so wavesurfer's own z-index 10 stays inside it, under the handle (as in SoundWave).
+- `autoplay` starts each element once, in an effect that reads only `media` (fresh-eyes review): read in the events'
+  effect, it played again on every pause and end, so the big view's sound couldn't be paused and looped.
+- Keys on the handle stay the bar's: Space plays and pauses, ← → move five seconds, and none goes on to the page (the
+  big view flips files on ← →, the Editor plays the script on Space; lib/playing.svelte.ts skips `[role="slider"]`).
+- Preview and LookBig show something if the bar's file can't be fetched (`{:catch}`; a tab left open across a
+  deploy): Preview calls `onFail`, LookBig shows the file's kind.

@@ -322,6 +322,12 @@ test('a sound in Images and files plays with the player bar: waveform, handle, k
   await page.keyboard.press('Home');
   await page.getByRole('button', { name: 'Play birdsong.wav' }).click();
   await expect(handle).not.toHaveClass(/paused/);
+  await page.getByRole('button', { name: 'Pause birdsong.wav' }).click();
+  // Space on the handle plays the sound, not the script (the Editor's Space skips the bar's handle).
+  await handle.focus();
+  await page.keyboard.press(' ');
+  await expect(page.getByRole('button', { name: 'Pause birdsong.wav' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Play the script' })).toBeVisible(); // the script's player didn't start
   await sound.getByRole('button', { name: 'Mute' }).click();
   expect(await audio.evaluate((a: HTMLAudioElement) => a.muted)).toBe(true);
   await expect(sound.getByRole('button', { name: 'Sound on' })).toHaveAttribute('aria-pressed', 'true');
@@ -336,6 +342,19 @@ test('a sound shown big plays by itself with the player bar', async ({ page }) =
   await expect(big.getByRole('slider', { name: 'Where in birdsong.wav' })).toBeVisible();
   await expect(big.locator('audio')).not.toHaveAttribute('controls');
   await expect.poll(() => big.locator('audio').evaluate((a: HTMLAudioElement) => a.currentTime)).toBeGreaterThan(0);
+  // Paused, it stays paused (it once started again by itself), and the handle's keys stay the bar's: → moves the
+  // sound, not to the next file; Space plays it, and doesn't close the view.
+  await big.getByRole('button', { name: 'Pause birdsong.wav' }).click();
+  await page.waitForTimeout(300); // time for a sound that wrongly starts again by itself to do so
+  expect(await big.locator('audio').evaluate((a: HTMLAudioElement) => a.paused)).toBe(true);
+  await big.getByRole('slider').focus();
+  await page.keyboard.press('ArrowRight');
+  await expect(big).toBeVisible();
+  await expect(page.getByRole('dialog', { name: 'birdsong.wav shown big' })).toBeVisible();
+  await page.keyboard.press('Home');
+  await page.keyboard.press(' ');
+  await expect(big.getByRole('button', { name: 'Pause birdsong.wav' })).toBeVisible();
+  await expect(big).toBeVisible();
 });
 
 test('starting one preview pauses the one playing (AU-13)', async ({ page }) => {
