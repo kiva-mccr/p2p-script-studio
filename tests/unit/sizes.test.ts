@@ -26,14 +26,12 @@ const CEILINGS: Record<string, number> = {
   'src/screens/WriteRow.svelte': 540,
   'src/screens/TimelineTracks.svelte': 558, // TL-1: where the docked preview sits when the timeline fills the window; SW-1b: stitches made and let go
   'src/screens/InsetStack.svelte': 465, // SW-1b (+review fixes): an end clicked or dragged onto a stitch spot (the drawing is StitchLayer.svelte)
-  'src/screens/SharedFiles.svelte': 530,
   'src/lib/livemd.ts': 530,
   'src/screens/Tour.svelte': 510,
   'src/screens/Review.svelte': 480,
   'src/screens/TextField.svelte': 480,
   'src/screens/HistoryTree.svelte': 405, // the ring is you (2026-12-17): only the ring is carried off the base
   'src/screens/Header.svelte': 480, // AP-80: ⋯'s Archive script / Unarchive and the Archived pill
-  'src/screens/Assets.svelte': 450,
   'src/screens/Timeline.svelte': 452, // DR-2: the preview's pencil (its doing is lib/framedraw.svelte.ts); 445 for BD-2: the Storyboard layout (its board, zoom and View off the bar; the board is TimelineBoard). Before, 432 for GS-1: a splat's small picture (lib/splatsmall). Before: swapping a clip between the row and on top: the one place that knows the blocks, the picks and the preview's boxes
   'src/screens/ReviewComments.svelte': 450,
 };

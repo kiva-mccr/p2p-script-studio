@@ -7,12 +7,17 @@ on hold, one resolved, one with a file) and Ana's last visit (AP-47), all by mad
 several can be (#213): Leo's note on Ana's send back, Ana's note waiting this round, two people on the park shot, Leo's
 visit before Ana's; one where only one can (one sender, Jordan alone on the real leaf). Also the folder's people
 with made-up contacts (example.org, no LinkedIn: a made-up profile could be someone real) and the script's credits,
-its plan (`plan.md` beside it in docs/example), a flag on row 5, and a template (`Template - Science explainer`). Also
+its plan (`plan.md` beside it in docs/example), a flag on row 5, a template (`Template - Science explainer`), and two
+archived scripts (BX-17, Episode 01 and 02 in docs/example, `fillArchived`, which the big example gets too). Also
 Start over and its Undo, and whether the offer on the first-time screen is folded.
 
 - **Used by:** `App.svelte`, `screens/Setup.svelte`. **Tests:** `tests/e2e/example.spec.ts`.
 
 ## Rules and pitfalls
+
+- A new folder in docs/example needs its own lines in `fill`/`fillScripts`: only the episode, the template and
+  `ARCHIVED_SCRIPTS` are written. A change to them reaches the big example only with a new release (a push that
+  touches scripts/bigexample/).
 
 - The sealed app (SE-10) has no private storage (Chrome gives a file opened from disk none): its example is a
   folder in IndexedDB (`lib/memfolder.md`), never one on the computer (the user's pick, 2026-11-19).
