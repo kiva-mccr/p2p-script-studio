@@ -249,3 +249,4 @@ date,commit,pr,files,lines,functions,tokens_k,sensors,title
 2026-12-19,b25e56f,932,519,47236,8739,1128,105,"ME-3: people's pictures in Credits"
 2026-12-19,801bd96,933,521,47369,8759,1131,105,"PX-1: the site's own player bar for sounds"
 2026-12-19,e0c9f4c,939,521,47389,8762,1132,105,"PX-2: the site's plain player bar under every video (Export Video and Subtitles, Images and files, the big view)"
+2026-12-19,258d011,940,521,47392,8764,1132,105,"KP-87: no page scroll bar beside the timeline while it fills the window (Full, Big preview, Storyboard)"
