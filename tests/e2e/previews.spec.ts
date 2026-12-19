@@ -242,7 +242,7 @@ test('the Assets tab shows thumbnails of TIFFs, PDFs, Word files and videos too'
   const list = page.getByRole('region', { name: 'Assets' });
   // scan.tif, storyboard.pdf, worksheet.docx's page 1 and clip.webm's still (broken.mp4 can't be played; the made-up
   // expert-notes.docx has no parts a reader looks for); never a player (AP-39).
-  await expect(list.locator('.thumb img')).toHaveCount(4, { timeout: 20000 });
+  await expect(list.locator('.files .tile img')).toHaveCount(4, { timeout: 20000 });
   await expect(list.locator('video')).toHaveCount(0);
 });
 

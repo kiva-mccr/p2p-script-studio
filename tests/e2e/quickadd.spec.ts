@@ -30,7 +30,7 @@ test('Add on a note still to find copies the file in under the note\'s name and 
   await expect(note.locator('.act-head, .add-button')).toHaveText(['Add']);
   await chooseFrom(page, note, 'Add', { name: 'DJI_0042.MP4', buffer: Buffer.from('breath') });
   await expect(assets.locator('li.find')).toHaveCount(0);
-  await expect(assets.locator('li.here .open')).toContainText(['Park b-roll of a deep breath.mp4']);
+  await expect(assets.locator('.files .tile .name')).toContainText(['Park b-roll of a deep breath.mp4']);
   expect(await readFile(page, 'Episode 03/assets/Park b-roll of a deep breath.mp4')).toBe('breath');
   await expect.poll(() => readFile(page, 'Episode 03/script.md')).toContain('- assets/Park b-roll of a deep breath.mp4\n- assets/park-shot-list.txt');
   await page.getByRole('button', { name: 'Undo' }).click();

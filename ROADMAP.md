@@ -115,8 +115,9 @@ Fixes with no new look (UX-3, 5, 6, 8, 9) need no board.
   No new library: the parts are Reuse a file's.
   - [x] **AS-37a** The tiles moved out of Reuse a file into one shared part (screens/FileTile.svelte,
     lib/tilepics.svelte.ts), nothing visible changed.
-  - [ ] **AS-37b** The Assets tab draws them: tiles or a list, what needs doing in a band on top, row numbers, Add /
-    Find it…, Order, Rename and Tidy kept.
+  - [x] **AS-37b** The Assets tab draws them (screens/Assets.svelte, AssetNeeds.svelte): tiles first or a list
+    (remembered), what needs doing in a band on top with a "Needs doing" chip, row numbers on each tile, arrow keys,
+    Add / Find it…, Order, Rename and "Not used in any row" kept. A row's words show under a file in the list only.
   - [ ] **AS-37c** This script / Every script in the tab.
 - [x] **AS-16** The asset browser up to modern editors (Kiva, 2026-12-13: "make sure it has all the features someone
   would expect from a modern editor"). Mock-up https://claude.ai/artifact/AFXYLLyV5izy86qxVaK93S; Kiva's picks: all
