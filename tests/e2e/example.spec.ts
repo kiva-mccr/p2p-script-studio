@@ -213,11 +213,11 @@ test('the example shows the wiki, citations on a picture and a page, a flag to s
   await page.getByText('How Photosynthesis Works').click();
   // Marks are numbered in order of use: row 3's picture credit, row 4's wiki page, row 5's source.
   await expect(page.getByRole('button', { name: 'Credit [1]' })).toBeVisible();
-  // The wiki: four pages (one in a folder, its title more than a file name can hold; one a lesson Sam saved from the
-  // resolved zoom comment), two sources, a picture.
+  // The wiki: six pages (one in a folder, its title more than a file name can hold; three lessons: Sam's from the
+  // resolved zoom comment, Maya's two from the sea salt script, BX-20), four sources, a picture.
   await page.getByRole('button', { name: 'Open the wiki' }).click();
   const wiki = page.getByRole('complementary', { name: 'Wiki' });
-  await expect(wiki.getByText('4 pages · 2 sources')).toBeVisible();
+  await expect(wiki.getByText('6 pages · 4 sources')).toBeVisible();
   await expect(wiki.getByRole('button', { name: /Give a new idea a few seconds on screen/ })).toBeVisible();
   await wiki.getByRole('button', { name: /Recording: tips & checks/ }).click();
   await expect(wiki.getByRole('heading', { name: 'Recording: tips & checks', level: 2 })).toBeVisible();
