@@ -3746,6 +3746,11 @@ mutation testing (Stryker: too slow for every pull request), ESLint for import r
   No way back to the small one but Remove in Settings › Big example (Kiva: "they can just use remove big example").
   Getting it still doesn't jump into it (BX-6); the tour and Meet the helpers keep the small example. Its folder gone
   (storage cleared), the small one opens. Opus.
+- [x] **BX-17** Both examples have two archived scripts behind the list's archive icon (Kiva 2026-12-19 00:07Z: "also
+  where archive in example"; go 00:09Z): Kiva's "How Seeds Sprout", archived as a draft, and Sam's "How Bees Make
+  Honey", archived while in review (r1), each with History's Archived entry, so Unarchive puts back a draft in one and
+  In review in the other. Made by `fillArchived` in lib/example.ts (docs/example/Episode 01, 02), which `fillScripts`
+  runs, so the big example gets them too (a new release); `build.test.ts` fails if either isn't archived. Opus.
 - [x] **HI-12** The History ring is you (Kiva's ask and picks 2026-12-17 18:49Z, mock-up
   https://claude.ai/artifact/2bg557ydwQABomdJaFmQLA): the yellow ring dragged onto an open line's newest save takes you
   into that line (on History; typing saved first), so Write, Review and Assets show it; onto an older save, they show
