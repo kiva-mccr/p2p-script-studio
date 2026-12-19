@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { lastUsed, unusedFiles, usedNames } from '../../src/lib/prune';
+import { lastUsed, moveOut, unusedFiles, usedNames } from '../../src/lib/prune';
 import { addAsset } from '../../src/lib/folder';
 import { writeText } from '../../src/lib/files';
 import { memFolder } from '../../src/lib/memfolder';
@@ -26,6 +26,12 @@ describe('unusedFiles', () => {
     expect((await unusedFiles(dir, s)).map((f) => f.name)).toEqual(['old.png', 'Video Thumb.png']);
     await writeText(dir, 'video.md', '---\nthumbnail: assets/video thumb.png\n---\n');
     expect((await unusedFiles(dir, s)).map((f) => f.name)).toEqual(['old.png']);
+  });
+  it('never moves out the thumbnail, even when it was chosen after the list was read', async () => {
+    const dir = await memFolder('prune-thumbnail-late');
+    for (const name of ['cover.png', 'old.png']) await addAsset(dir, new File([name], name));
+    await writeText(dir, 'video.md', '---\nthumbnail: assets/cover.png\n---\n');
+    expect((await moveOut(dir, ['cover.png', 'old.png'])).map((m) => m.name)).toEqual(['old.png']);
   });
 });
 

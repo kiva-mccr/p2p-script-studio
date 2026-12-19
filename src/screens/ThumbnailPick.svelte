@@ -39,10 +39,13 @@
     try {
       const shown = await usable(file);
       if (fileKind(shown.file.name) !== 'image') {
-        said = shown.said || `${file.name} isn't a picture a browser can show. Choose a .jpg, .png, .webp or .gif.`;
+        said = shown.said
+          ? `${file.name} is a HEIC photo that couldn't be converted just now, so it wasn't added. Try again, or save it as a JPEG first.`
+          : `${file.name} isn't a picture a browser can show. Choose a .jpg, .png, .webp or .gif.`;
         return;
       }
-      onPick(await addAsset(dir, shown.file));
+      const path = await addAsset(dir, shown.file);
+      onPick(path);
       onClose();
     } catch (e) {
       failed = problem("Couldn't copy the picture into the script's folder.", 'uploading a thumbnail', e);
@@ -58,7 +61,7 @@
   const hasFiles = (e: DragEvent) => !!e.dataTransfer?.types.includes('Files');
 </script>
 
-<Window labelledby="thumbnail-title" width={640} {onClose}>
+<Window labelledby="thumbnail-title" width={640} canClose={!copying} {onClose}>
   {#snippet top()}<h2 id="thumbnail-title">Choose the thumbnail</h2>{/snippet}
   <div class="body" role="group" aria-label="Pictures" ondragover={(e) => hasFiles(e) && e.preventDefault()}
     ondrop={(e) => hasFiles(e) && (e.preventDefault(), upload(e.dataTransfer?.files[0]))}>
@@ -67,7 +70,7 @@
         <Icon of={IcUpload} size={22} />{copying ? 'Copying…' : 'Upload a picture…'}
       </button>
       {#each pictures as path (path)}
-        <button aria-pressed={path === chosen} onclick={() => (onPick(path), onClose())}>
+        <button aria-pressed={path === chosen} disabled={copying} onclick={() => (onPick(path), onClose())}>
           <span class="box"><Thumbnail {dir} {path} small /></span>
           <span class="name" data-hide>{fileName(path)}</span>
         </button>
@@ -75,7 +78,7 @@
     </div>
     <input bind:this={picker} type="file" accept="image/*,.heic,.heif" hidden onchange={picked} />
     {#if failed}<Notice small details={failed}>{failed}</Notice>{:else if said}<Notice small kind="note">{said}</Notice>{/if}
-    {#if chosen}<button class="link" onclick={() => (onPick(''), onClose())}>No thumbnail</button>{/if}
+    {#if chosen}<button class="link" disabled={copying} onclick={() => (onPick(''), onClose())}>No thumbnail</button>{/if}
   </div>
 </Window>
 

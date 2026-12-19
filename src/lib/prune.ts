@@ -22,6 +22,12 @@ export function usedNames(script: Script): Set<string> {
   return names;
 }
 
+// The published video's thumbnail in assets/ (video.md, YT-2), lower case; '' when it has none there.
+async function thumbnailName(dir: FileSystemDirectoryHandle): Promise<string> {
+  const { thumbnail } = await readVideo(dir);
+  return thumbnail.startsWith('assets/') ? thumbnail.slice(7).toLowerCase() : '';
+}
+
 // The files directly in assets/ that no row names, by name. Folders inside it, files still being written (.crswap),
 // hidden files and the published video's thumbnail (YT-2: uploaded, it is in no row) are left alone. A video.md that
 // can't be read throws, so a busy folder never offers the thumbnail for clearing out.
@@ -33,8 +39,8 @@ export async function unusedFiles(dir: FileSystemDirectoryHandle, script: Script
     return [];
   }
   const used = usedNames(script);
-  const { thumbnail } = await readVideo(dir);
-  if (thumbnail.startsWith('assets/')) used.add(thumbnail.slice(7).toLowerCase());
+  const thumbnail = await thumbnailName(dir);
+  if (thumbnail) used.add(thumbnail);
   const found: Unused[] = [];
   for (const entry of await listing(assets)) {
     if (entry.kind !== 'file' || entry.name.startsWith('.') || entry.name.endsWith('.crswap') || used.has(entry.name.toLowerCase())) continue;
@@ -100,7 +106,10 @@ export async function moveOut(dir: FileSystemDirectoryHandle, names: string[]): 
   const assets = await subdir(dir, 'assets');
   const removed = await subdir(dir, REMOVED, true);
   const moved: Moved[] = [];
+  // Asked again as it moves: a thumbnail chosen since the list was read (its video.md saved a moment later) stays.
+  const thumbnail = await thumbnailName(dir);
   for (const name of names) {
+    if (name.toLowerCase() === thumbnail) continue;
     try {
       moved.push({ name, as: await move(assets, name, removed) });
     } catch (e) {
