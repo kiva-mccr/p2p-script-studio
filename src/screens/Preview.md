@@ -22,3 +22,5 @@ One file's preview (AP-19, mock-up 41), made by `lib/preview.ts`: a picture (als
   The small copy is at most 240 px tall, so a small part of a large photo is soft on the tile (the timeline is sharp).
 - A splat (GS-1) is drawn from `edit.view` by `SplatStill` at 213 × 120, with a 3D tag.
 - A splat with a camera move (GS-2) is tagged "3D · moves"; the tile shows its start view.
+- A sound's box is a fixed 38 px high: the player bar comes a moment later (fetched with the first sound), and the row
+  shouldn't grow under it.

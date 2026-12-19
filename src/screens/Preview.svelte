@@ -116,7 +116,7 @@
   .disc { display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: var(--round); }
   .play-over:hover .disc { background: var(--ink-a90); }
   .length { position: absolute; right: 6px; bottom: 6px; padding: 2px 6px; border-radius: var(--radius-s); font-size: var(--text-s); line-height: 1.4; }
-  .sound { width: 280px; max-width: 100%; box-sizing: border-box; padding: 4px 6px 4px 4px; border: 1px solid var(--line); border-radius: var(--radius-2xl);
+  .sound { width: 280px; max-width: 100%; height: 38px; box-sizing: border-box; padding: 4px 6px 4px 4px; border: 1px solid var(--line); border-radius: var(--radius-2xl);
     background: var(--surface); }
   .lines { display: flex; flex-direction: column; width: 100%; max-width: 260px; box-sizing: border-box; padding: 8px 10px; border: 1px solid var(--line);
     border-radius: var(--radius-m); background: var(--white); text-align: left; font-size: var(--text-s); line-height: 1.5; color: var(--ink-2); }
