@@ -1,5 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { lastUsed, usedNames } from '../../src/lib/prune';
+import { lastUsed, unusedFiles, usedNames } from '../../src/lib/prune';
+import { addAsset } from '../../src/lib/folder';
+import { writeText } from '../../src/lib/files';
+import { memFolder } from '../../src/lib/memfolder';
 import { parseScript } from '../../src/lib/script';
 import type { Version } from '../../src/lib/history';
 
@@ -11,6 +14,18 @@ describe('usedNames', () => {
   it('names every assets/ file a row lists, timeline-only and credited ones too, in lower case', () => {
     const s = script('- assets/Leaf.JPG [@okafor]\n- assets/icon.png (timeline)\n- [A link](https://example.com/x.png)\n- Drone shot (to film)\n- other/thing.png');
     expect([...usedNames(s)].sort()).toEqual(['icon.png', 'leaf.jpg']);
+  });
+});
+
+describe('unusedFiles', () => {
+  // YT-2: a thumbnail uploaded on Export › Published video is in no row, and must never be offered for clearing out.
+  it('leaves out the published video’s thumbnail, whatever its case, and lists the rest', async () => {
+    const dir = await memFolder('prune-thumbnail');
+    for (const name of ['Leaf.JPG', 'Video Thumb.png', 'old.png']) await addAsset(dir, new File([name], name));
+    const s = script('- assets/Leaf.JPG');
+    expect((await unusedFiles(dir, s)).map((f) => f.name)).toEqual(['old.png', 'Video Thumb.png']);
+    await writeText(dir, 'video.md', '---\nthumbnail: assets/video thumb.png\n---\n');
+    expect((await unusedFiles(dir, s)).map((f) => f.name)).toEqual(['old.png']);
   });
 });
 

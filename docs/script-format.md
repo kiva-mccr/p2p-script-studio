@@ -235,7 +235,7 @@ Plants make their own food from sunlight, water and carbon dioxide.
 |-----|---------|
 | `title` | The video's title, as it is typed on the video site |
 | `link` | Where the video is: any http(s) link. Anything else is shown as text and never opened |
-| `thumbnail` | A picture in the script's own folder (a path, as in Files). Never a picture from another site |
+| `thumbnail` | A picture in the script's own folder (a path, as in Files; one uploaded for it sits in assets/ in no row, and Assets never offers it for clearing out). Never a picture from another site |
 | `published` | When Publish was pressed (UTC); left out until then, and taken out again by Unpublish |
 | `branch` | The branch Publish was pressed in (its id, see [the .studio folder](studio-folder.md)); left out for script.md |
 

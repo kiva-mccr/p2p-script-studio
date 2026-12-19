@@ -31,7 +31,8 @@ All pictures are from the big example, a made-up episode with NASA footage: Sett
 
 Export / Share turns the script into a print or PDF (pick the columns, add notes), a teleprompter, Fountain or Final
 Draft for screenplay programs (Fountain's file and its screenplay look scroll together, row by row), subtitles and YouTube captions, a Resolve / Premiere timeline, or the video itself, cut
-from the storyboard timeline.
+from the storyboard timeline. Published video keeps the video's title, description, link and thumbnail with the
+script (choose one of its pictures or upload one).
 
 ### Working with no internet
 

@@ -569,3 +569,5 @@ drive (SMB) rather than OneDrive: where a line says "real OneDrive", read "the r
 - The Assets tab as an asset browser (AS-37b, 2026-12-19): seen only in headless Chromium with the example's small
   files. Not seen: real photos, long videos (the skim) and sound (the waveform) in the tab on Windows in Chrome and
   Edge, a script with hundreds of files, and the tiles' width on a small laptop screen.
+- Upload a thumbnail (YT-2) on Windows: the file picker and a picture dropped from Explorer onto Choose the thumbnail
+  were only seen in test Chromium (a made-up picture set on the hidden input, a made-up drop).

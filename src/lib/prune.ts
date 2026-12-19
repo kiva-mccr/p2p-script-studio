@@ -7,6 +7,7 @@ import { exists, freeName } from './folder';
 import { writeFile } from './files';
 import { versionNames, type Version } from './history';
 import { announce } from './news';
+import { readVideo } from './published';
 import type { Script } from './script';
 
 const REMOVED = 'removed';
@@ -21,8 +22,9 @@ export function usedNames(script: Script): Set<string> {
   return names;
 }
 
-// The files directly in assets/ that no row names, by name. Folders inside it, files still being written (.crswap)
-// and hidden files are left alone.
+// The files directly in assets/ that no row names, by name. Folders inside it, files still being written (.crswap),
+// hidden files and the published video's thumbnail (YT-2: uploaded, it is in no row) are left alone. A video.md that
+// can't be read throws, so a busy folder never offers the thumbnail for clearing out.
 export async function unusedFiles(dir: FileSystemDirectoryHandle, script: Script): Promise<Unused[]> {
   let assets: FileSystemDirectoryHandle;
   try {
@@ -31,6 +33,8 @@ export async function unusedFiles(dir: FileSystemDirectoryHandle, script: Script
     return [];
   }
   const used = usedNames(script);
+  const { thumbnail } = await readVideo(dir);
+  if (thumbnail.startsWith('assets/')) used.add(thumbnail.slice(7).toLowerCase());
   const found: Unused[] = [];
   for (const entry of await listing(assets)) {
     if (entry.kind !== 'file' || entry.name.startsWith('.') || entry.name.endsWith('.crswap') || used.has(entry.name.toLowerCase())) continue;

@@ -11,6 +11,8 @@ Undo), `bringBack` (a missing file a row names, found in removed/, goes back on 
 ## Rules and pitfalls
 
 - Names are compared in lower case: Windows ignores case, so a row's `assets/Leaf.JPG` uses leaf.jpg.
+- The published video's thumbnail (video.md, YT-2) counts as used: an uploaded one is in no row. `unusedFiles` reads
+  video.md and throws if it can't, so a busy folder never offers the thumbnail for clearing out (Prune shows nothing).
 - Only Files lines count: a Timeline line names only pictures already in its row's Files. Folders inside assets/,
   hidden files and `.crswap` files (being written) are never listed.
 - Files are moved, never deleted: the network drive has no Recycle Bin. `removed/` is emptied by hand in Explorer.

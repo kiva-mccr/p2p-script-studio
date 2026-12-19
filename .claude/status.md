@@ -5,6 +5,10 @@ step is ticked in ROADMAP.md (search by its ID), not listed here. Rewritten shor
 history is in git (`git log -- .claude/status.md`).
 
 ## Now
+- YT-2 is done (Kiva's pick "First tile in the grid" and Go 2026-12-19 01:32Z): Choose the thumbnail on Export ›
+  Published video has an "Upload a picture…" tile (and takes a dropped picture); the upload sits in assets/ in no
+  row, and "Not used in any row" leaves video.md's thumbnail out. Not seen: Windows' file picker or a drop from
+  Explorer for real.
 - EX-34 is done (Kiva's pick "Row by row" and Go 2026-12-19 00:49Z): Export > Fountain's file and look scroll
   together, each at its own pace, staying on the same row (lib/together.ts).
 - AS-37 is building (Kiva's picks and Go 2026-12-19 00:46Z): the Assets tab as an asset browser. AS-37a is done (the
