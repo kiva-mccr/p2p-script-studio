@@ -29,7 +29,7 @@
   import SealedUpdated from './screens/SealedUpdated.svelte';
   import NewVersion from './screens/NewVersion.svelte';
   import { big as bigAsk, example as exampleAsk, meet, update } from './lib/help.svelte';
-  import { openBig, removeBig, startOverBig } from './lib/bigexample';
+  import { bigReady, openBig, removeBig, startOverBig } from './lib/bigexample';
   import { who } from './lib/who.svelte';
   import { nowNamed } from './lib/renamed';
 
@@ -127,7 +127,7 @@
       if (example) return;
       history.replaceState(null, '', location.pathname + location.search);
       onHash();
-      tryExample(name || 'Guest').catch(() => leaveExample());
+      seeExample(name || 'Guest').catch(() => leaveExample());
     });
   });
   let undoStart = $state<(() => Promise<FileSystemDirectoryHandle>) | null>(null);
@@ -216,6 +216,20 @@
     example = { folder: await openExample(), name: typed, fresh: 0 };
     session(typed);
     if (helpers.welcome) helpers.welcomed(); // opening the example answers the welcome: it asks once (KP-77)
+  }
+
+  // See the example and Try it with an example (BX-16, Kiva 2026-12-19): once the big example is all in this browser,
+  // they open it in place of the small one; there is no way back to the small one but removing the big one in
+  // Settings (Kiva's pick). Its folder gone (storage cleared), the small one opens. The tours keep the small one.
+  async function seeExample(typed: string) {
+    if (!bigReady()) return tryExample(typed);
+    try {
+      if (typed !== 'Guest') saveName((name = typed));
+      await tryBig(typed);
+      if (helpers.welcome) helpers.welcomed();
+    } catch {
+      await tryExample(typed);
+    }
   }
 
   // Opened from Settings, the big example starts at its list, as the small one does from the ? menu.
@@ -347,7 +361,7 @@
     </div>
   {/if}
 {:else if screen === 'setup'}
-  <Setup {name} remembered={needsOk ? folder : null} {unreachable} onOpen={open} onExample={tryExample} />
+  <Setup {name} remembered={needsOk ? folder : null} {unreachable} onOpen={open} onExample={seeExample} />
 {:else if screen === 'open' && folder && offering}
   <LocalOffer team={folder} onDone={() => (offering = false)} />
 {:else if screen === 'open' && folder}

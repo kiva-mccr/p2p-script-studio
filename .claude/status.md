@@ -5,6 +5,9 @@ step is ticked in ROADMAP.md (search by its ID), not listed here. Rewritten shor
 history is in git (`git log -- .claude/status.md`).
 
 ## Now
+- BX-16 is done (Kiva's Go 2026-12-19 00:09Z): once the big example is in this browser, See the example and Try it
+  with an example open it; Remove in Settings brings the small one back. BX-17 (two archived episodes in each
+  example, so the list's archive icon shows) is next.
 - DR-2 is done (Kiva's picks and Go 2026-12-18 22:43Z): a pencil on the timeline preview's bar hands the frame to a
   drawing plugin (Sketch); its Save can go to a new comment's box in Review, and the comment shows the moment again
   (lib/framegrab.ts, lib/framedraw.svelte.ts, docs/plugins.md). Not seen: a real video's frame, an upright video,

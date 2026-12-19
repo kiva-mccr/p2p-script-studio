@@ -23,6 +23,8 @@ Also the Download sealed page for `#download-sealed` (SE-10, website only), and 
 - The editor is keyed by the script's path, so following a link to another script starts it fresh.
 - A link ending in `?review` (a shared link, RV-10) opens the script on Review. The mark is taken out of the address
   with `history.replaceState` (no hashchange), so a reload after moving to Write stays in Write.
+- See the example and Try it with an example go through `seeExample`: the big example once `bigReady()` (BX-16), else
+  the small one. The tours call `tryExample` (the small one) themselves: their steps are on its script.
 - The example is never saved as the remembered folder. Being in it is kept per tab (sessionStorage), so a reload
   stays in it; leaving it clears the link's `#/…`, since its script means nothing in the real folder.
 - The picked folder is remembered (IndexedDB) before the list shows: saved after, a reload straight away found no
