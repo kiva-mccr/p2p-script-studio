@@ -35,9 +35,9 @@
   // pointerleave, so `pointed` is looked up afresh (and goes when its clip does).
   let pointing = $state('');
   $effect(() => {
-    const c = (pointing && insets.find((x) => keyOf(x) === pointing)) || (picked && insets.find((x) => keyOf(x) === picked));
+    const hovered = pointing ? insets.find((x) => keyOf(x) === pointing) : undefined, c = hovered || (picked && insets.find((x) => keyOf(x) === picked));
     const l = c ? stack.lines[lineOf(c)] : isOpen ? stack.lines.find((x) => x.key === pickedLine) : undefined;
-    pointed = l ? { key: l.key, place: l.place, clip: c ? keyOf(c) : null } : null;
+    pointed = l ? { key: l.key, place: l.place, clip: c ? keyOf(c) : null, hover: !!hovered } : null;
   });
   const point = (c: InsetClip) => (pointing = keyOf(c));
   const unpoint = (c: InsetClip) => pointing === keyOf(c) && (pointing = '');

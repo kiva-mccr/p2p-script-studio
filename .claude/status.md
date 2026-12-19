@@ -7,6 +7,8 @@ history is in git (`git log -- .claude/status.md`).
 ## Now
 - TR-4 is done (Kiva's Go and pick 2026-12-19 22:40Z): Take the tour and Meet the helpers in the ? menu, Meet the helpers in
   Settings › Helpers; the helpers play on any open script; Join's card on History, the replies card with a picture.
+- KP-88 is done (Kiva's Go 2026-12-19 22:36Z, "hide everything"): a clip on top picked in the tracks has no box,
+  dots or outline on the preview while the playhead is outside its time; they come back when it returns.
 - TR-3 is done (Kiva's list and Go 2026-12-19 22:38Z, pick A 22:40Z): on a small window a tall part is ringed at its top
   with the card under it; rows clear the column heads; no ring slide to the corner (Write 5 to 6); Assets' cards fit the
   asset browser. Next: TR-4 (? menu, Meet the helpers on your own script), TR-5 (animations), TR-6 (History graph).
