@@ -23,11 +23,11 @@ Dialogue:
 There is a lot of it: about 1.4 billion cubic kilometres. But more than 96 percent of that is salty ocean [@usgs-how-much-water].
 
 On screen:
-The whole planet, turning. Caption: **1,386,000,000 km³** of water, *96.5%* of it in the oceans. The sunlit sea slides into the corner on "salty".
+The whole planet, then a globe of its clouds to fly round, turning. Caption: **1,386,000,000 km³** of water, *96.5%* of it in the oceans. The sunlit sea slides into the corner on "salty".
 
 Files:
 - assets/earth-from-orbit-4k.mp4 (edit: 0:15 to 0:22.48) [@nasa-earth-4k]
-- A 3D capture of the Earth to fly round (to find: Maya)
+- assets/cloudy-earth.ply (edit: view turn 0° tilt 10° away 3.2 at 0 0 0, moving to turn -70° tilt 15° away 2.6 at 0 0 0) [@nasa-cloudy-earth]
 - assets/sunglint.jpg (timeline)
 
 Timeline: place on top right small: assets/sunglint.jpg from 5 s for 3 s from "salty" to row end
@@ -51,14 +51,14 @@ Timeline: layout big and two small, place shares: assets/sunglint.jpg then asset
 Dialogue:
 
 On screen:
-Title: **The Water Cycle**, over a misty lake, sped up to fit the four seconds of music. Nobody speaks.
+Title: **Where Does the Rain Go?**, drawn as it plays, with a misty lake in the corner sped up to fit the four seconds of music. Nobody speaks.
 
 Files:
-- assets/winter-lake.mp4 (edit: to 0:08, fit row)
+- assets/title.webm
 - assets/music-bed.mp3
-- Title card animation (to find: Maya)
+- assets/winter-lake.mp4 (edit: to 0:08, fit turn) (timeline)
 
-Timeline: lasts 4 s
+Timeline: lasts 4 s, place on bottom right small: assets/winter-lake.mp4
 
 # Evaporation
 
@@ -104,7 +104,7 @@ The formula, large: $\ce{H2O}$. *Two* hydrogen, **one** oxygen, written the way 
 
 Files:
 - assets/raindrop.mp4 (edit: 0:10 to 0:15.17, muted)
-- A 3D model of a water molecule (to find: Maya)
+- assets/water-molecule.ply (edit: view turn 20° tilt 10° away 4.2 at 0 0 0, moving to turn 65° tilt 28° away 3.6 at 0 0 0, upright x 90°)
 
 ## 9 <!-- id: wc7gg -->
 Dialogue:
@@ -209,9 +209,9 @@ On screen:
 Three photos one after another: Helene, then closer in on its eye, then Milton.
 
 Files:
-- assets/helene-1.jpg [@nasa-helene-photo]
+- assets/helene-1.jpg (edit: turned left) [@nasa-helene-photo]
 - assets/helene-2.jpg (edit: crop 25% 20% 50% 60%) [@nasa-helene-photo]
-- assets/milton-through-the-window.jpg [@nasa-milton-photo]
+- assets/milton-through-the-window.jpg (edit: turned right) [@nasa-milton-photo]
 
 Timeline: cuts at "eye" "Milton"
 
@@ -278,9 +278,9 @@ The forest from the hill, Rhea's name tag in one corner and mist rising off the 
 Files:
 - assets/forest-canopy.mp4 (edit: to 0:05.82)
 - assets/rhea-name-tag.png (timeline)
-- assets/misty-forest.webm (edit: to 0:03, muted) (timeline)
+- assets/misty-forest.webm (edit: to 0:03, muted, fit turn) (timeline)
 
-Timeline: place on top right small: assets/rhea-name-tag.png for 5.7 s, place on top left small: assets/misty-forest.webm from 2.5 s for 3 s
+Timeline: place on top right small: assets/rhea-name-tag.png for 5.7 s, place on top left small: assets/misty-forest.webm from 2.5 s
 
 ## 22 <!-- id: wcx4d -->
 Speaker: Owen
@@ -294,9 +294,9 @@ The Mississippi winding through its floodplain, from the space station, Owen's n
 Files:
 - assets/mississippi-from-orbit.jpg [@nasa-mississippi-photo]
 - assets/owen-name-tag.png (timeline)
-- assets/raindrop.mp4 (edit: 0:05 to 0:08, muted) (timeline)
+- assets/raindrop.mp4 (edit: 0:05 to 0:06.5, muted, repeats) (timeline)
 
-Timeline: place on top right small: assets/owen-name-tag.png for 6.4 s, place on top left small: assets/raindrop.mp4 from 0.5 s for 3 s
+Timeline: place on top right small: assets/owen-name-tag.png for 6.4 s, place on top left small: assets/raindrop.mp4 from 0.5 s for 4.5 s
 
 ## 23 <!-- id: wcn23 -->
 Speaker: Rhea
@@ -394,8 +394,7 @@ On screen:
 The whole loop as one drawing, with a picture of each step arriving in its own corner on its word.
 
 Files:
-- assets/water-vapour.svg
-- Loop diagram animation (to find: Maya)
+- assets/water-loop.webm (edit: fit row)
 - assets/sunrise-over-clouds.jpg (timeline)
 - assets/thunderheads.jpg (timeline)
 - assets/raindrop.mp4 (edit: 0:12 to 0:15, muted) (timeline)
@@ -427,7 +426,6 @@ On screen:
 End card: **Where has your glass of water been?**
 
 Files:
-- assets/sunrise-over-clouds.jpg
-- End card animation (to find: Maya)
+- assets/end-card.webm
 
 Timeline: then placeholder 4 s "Credits"

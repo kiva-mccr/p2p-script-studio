@@ -6,6 +6,9 @@ NASA footage, for finding bugs in playback and the export. It is never in the re
 anything here changes on main. People download it, unzip it and open the **Water Cycle** folder.
 
 `build.sh` runs, in order: `media.ts` (footage and photos, `media.md`), `made.py` (the handout, notes and slides),
+`splats.py` (the two 3D captures, BX-18b: a ball wrapped in NASA's Cloudy Earth map and a water molecule, written as
+Gaussian splats), `scenes.py` (the title, the loop and the end card, drawn with Manim, MIT, a build tool only: nothing
+of it is in the app),
 `takes.py` (one take per row, Kokoro 1.0 int8 as for the small example; the model's SHA-256 is checked), `words.ts`
 (each take heard by the app's pinned Whisper, its words kept in its JSON, PB-16: `words.md`), then
 `build.test.ts` through `vitest.config.ts`, which copies everything into the folder and writes `.studio/` through
@@ -15,6 +18,14 @@ from `docs/example/`, and its History, comments and visits are written by the ap
 (`src/lib/example.ts`), so the folder holds two scripts for trying Reuse a file, the script list and Find across them.
 
 ## Rules and pitfalls
+
+- Moving graphics and 3D (BX-18b, Kiva 2026-12-19: "WE CAN USE MANIM??"): Manim needs Cairo, Pango and a named font
+  on the machine (the workflow installs `libpango1.0-dev libcairo2-dev pkg-config fonts-dejavu-core`; without the
+  font's name Pango draws a serif). Each scene opens with something already drawn: a row's tile shows a clip's first
+  frame, and an empty card looked broken. They are WebM (VP9), so the test browser plays them. The app shows a
+  splat as its file is written (y up, z towards the camera, no flip): the globe is written that way, the molecule on
+  its side on purpose, so its row carries `upright x 90°`. The map is a Mollweide ellipse: `splats.py` solves it per
+  point. Two photos are saved on their sides by `media.ts` (`transpose`) and turned back in their rows.
 
 - Sourced (BX-18, Kiva 2026-12-19: "I don't see enough citations... a good video that uses every feature and more
   than once"): every figure said or shown carries a citation, every NASA picture a credit, and `build.test.ts`

@@ -28,7 +28,7 @@ jobs:
         env: { GH_TOKEN: '${{ github.token }}', TAG: '${{ steps.tag.outputs.tag }}' }
         run: gh release view "$TAG" >/dev/null 2>&1 && echo "made=yes" >> "$GITHUB_OUTPUT" || echo "made=no" >> "$GITHUB_OUTPUT"
       - if: steps.made.outputs.made == 'no'
-        run: sudo apt-get update -q && sudo apt-get install -y -q ffmpeg zip && npm ci
+        run: sudo apt-get update -q && sudo apt-get install -y -q ffmpeg zip libpango1.0-dev libcairo2-dev pkg-config fonts-dejavu-core && npm ci
       - if: steps.made.outputs.made == 'no'
         run: scripts/bigexample/build.sh "$RUNNER_TEMP/bigexample"
       - if: steps.made.outputs.made == 'no'
