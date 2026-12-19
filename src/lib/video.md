@@ -13,7 +13,9 @@ with the same code; the clips are read and stepped through by lib/reel.ts. Small
 
 - EX-34 Play: `playLive` draws the reel's frames (lib/reel.md) on the preview's canvas, following a clock (the
   file's sound, `liveSound`, a WAV of `mix`, played by VideoPreview in the one player: nothing plays a decoded buffer
-  of its own, tests/unit/oneplayer.test.ts). A frame it is late for is stepped through, not drawn.
+  of its own, tests/unit/oneplayer.test.ts). A frame it is late for is stepped through, not drawn; more than `LATE` (1 s) behind, it starts a
+  new reel at the clock (review: catching up frame by frame only fell further behind). Ahead of the clock it waits:
+  stepping once per animation frame ran a 30 fps video at 60 on a light shot, and past its end (review).
 
 - MP4 (H.264, with AAC or Opus) if the browser can encode H.264 at that size, else WebM (VP9 or VP8, Opus); the page
   says when it fell back. A yes from the browser isn't trusted (FX-4: real Chrome says yes to AAC, and an encoder can

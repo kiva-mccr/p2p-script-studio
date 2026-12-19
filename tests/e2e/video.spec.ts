@@ -256,6 +256,17 @@ test('Play draws the video live from the block picked, with the time moving, unt
   await clips.nth(0).click();
   await expect(status).toHaveCount(0);
   await expect(clips.nth(0)).toHaveAttribute('aria-pressed', 'true');
+  // From the last block it plays to the end, never past the total, and stops there by itself.
+  await clips.last().click();
+  await preview.getByRole('button', { name: /^Play from / }).click();
+  await expect(status).toBeVisible();
+  const total = await shownLength(page);
+  for (let i = 0; i < 6 && (await status.count()); i++) {
+    const t = await seconds().catch(() => 0);
+    expect(t).toBeLessThanOrEqual(total);
+    await page.waitForTimeout(500);
+  }
+  await expect(status).toHaveCount(0, { timeout: 20_000 });
 });
 
 // Real Chrome says yes to AAC (test Chromium says no), and an encoder that says yes can still fail on its first frame.

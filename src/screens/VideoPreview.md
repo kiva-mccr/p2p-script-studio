@@ -14,7 +14,9 @@ one sound (lib/onesound.ts).
   same canvas, at a third of the frame; "Playing · time / total" and Stop sit under it, and the block being played is
   the one pressed. Its sound (`liveSound`, the file's mix as a WAV) plays in a bare `MediaPlayer kind="audio"`, and the
   picture follows that element's time. The element pausing (Stop, the end, another sound taking its turn) ends it, as
-  do a click on a block and any change to the plan, the settings, the text or a newly made video. `live` is `$state.raw`: a proxy of the player never equalled the
+  do a click on a block and any change to the plan, the settings, the text or a newly made video. The WAV is kept
+  for the next Play while the plan and the videos'-sound tick stay the same (review: a long script's mix is big and
+  slow), and freed when they change or the preview goes. `live` is `$state.raw`: a proxy of the player never equalled the
   one ending, so Stop left "Playing" up (found by the e2e test).
 
 - The canvas is drawn at a third of the frame's size, so picking is quick; cards and captions scale with it.

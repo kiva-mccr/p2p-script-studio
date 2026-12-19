@@ -394,22 +394,33 @@ export function playLive(dir: FileSystemDirectoryHandle, p: Plan, how: VideoHow,
   const fps = videoFps(how) ?? 30;
   const size = { width: canvas.width, height: canvas.height };
   const g = canvas.getContext('2d', { alpha: false })!;
-  const reel = new Reel(dir, p, { missing: new Set(), stills: new Set() }, fps, size);
+  const fresh = () => new Reel(dir, p, { missing: new Set(), stills: new Set() }, fps, size);
+  let reel = fresh();
   let over = false;
   void (async () => {
     const pics = await titlePictures(text, size.width, size.height);
     const last = Math.max(0, Math.round(p.total * fps) - 1);
-    for (let f = Math.round(from * fps) - 1; !over; await new Promise(requestAnimationFrame)) {
-      const due = Math.max(f + 1, Math.min(last, Math.floor(clock() * fps)));
+    let f = Math.round(from * fps) - 1;
+    while (!over && f < last) {
+      const due = Math.min(last, Math.max(f + 1, Math.floor(clock() * fps)));
+      // Far behind (a heavy cut, the tab hidden): start the reel again at the clock, rather than decode every frame missed.
+      if (due - f > LATE * fps) {
+        reel.close();
+        reel = fresh();
+        f = due - 1;
+      }
       while (!over && f < due) {
         const frame = await reel.step(++f / fps);
         if (f === due && !over) draw(g, size, frame, text, f / fps, pics);
       }
       if (!over) onTime(f / fps);
+      // Ahead of the sound (a light shot draws fast): wait for the clock to reach the next frame.
+      while (!over && Math.floor(clock() * fps) <= f && f < last) await new Promise(requestAnimationFrame);
     }
   })().catch(() => {}); // a clip that fails mid-way leaves the last frame drawn; the sound plays on
   return { stop: () => ((over = true), reel.close()) };
 }
+const LATE = 1; // seconds behind the sound before Play starts its reel again at the sound's time
 
 // The file's sound (the voice-over, and videos' own if asked) as a WAV, for Play to play in the one player.
 export async function liveSound(dir: FileSystemDirectoryHandle, p: Plan, how: VideoHow): Promise<Blob> {

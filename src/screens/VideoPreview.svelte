@@ -101,6 +101,13 @@
   // click on a block, when another sound starts (the player is paused) and when anything it draws changes.
   let live = $state.raw<Live | null>(null); // raw: a proxy of it would never be the one ending
   let sound = $state<string | null>(null); // the sound's object URL while playing
+  // The sound made once for this plan and choice of videos' sound, kept for the next Play (a long script's mix is big
+  // and slow to make), freed when either changes or the preview goes.
+  let mixed: { plan: Plan; with: boolean; url: string } | null = null;
+  $effect(() => () => {
+    if (mixed) URL.revokeObjectURL(mixed.url);
+    mixed = null;
+  });
   let starting = $state(false); // the sound being mixed
   let now = $state(0); // the moment drawn while playing
   let run = 0;
@@ -112,10 +119,16 @@
     const me = ++run;
     now = item.start;
     starting = true;
-    const blob = await liveSound(dir, plan, how).catch(() => null);
+    if (mixed?.plan !== plan || mixed.with !== how.sound) {
+      const p = plan, w = how.sound;
+      const blob = await liveSound(dir, p, how).catch(() => null);
+      if (!blob) return me === run && stop();
+      if (mixed) URL.revokeObjectURL(mixed.url);
+      mixed = { plan: p, with: w, url: URL.createObjectURL(blob) };
+    }
     if (me !== run) return;
     starting = false;
-    if (blob) sound = URL.createObjectURL(blob);
+    sound = mixed.url;
   }
   function heard(el: HTMLMediaElement) {
     const from = now, c = canvas;
@@ -139,7 +152,6 @@
     starting = false;
     live?.stop();
     live = null;
-    if (sound) URL.revokeObjectURL(sound);
     sound = null;
   }
   $effect(() => {
