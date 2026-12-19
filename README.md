@@ -1,6 +1,6 @@
 # Script Studio: steps, what shipped, and the numbers
 
-Written on every merge to main (newest: PR 926, 2026-12-19). The numbers are in [tally.csv](tally.csv) (the app's size) and [index.csv](index.csv) (the speed session).
+Written on every merge to main (newest: PR 927, 2026-12-19). The numbers are in [tally.csv](tally.csv) (the app's size) and [index.csv](index.csv) (the speed session).
 
 ## Steps
 
@@ -23,6 +23,7 @@ A step drops off once a merged PR names its ID.
 
 ## Merged
 
+- 2026-12-19 · [PR 927](https://github.com/kiva-mccr/p2p-script-studio/pull/927): EX-34: Fountain's two previews scroll together, row by row
 - 2026-12-19 · [PR 926](https://github.com/kiva-mccr/p2p-script-studio/pull/926): AS-37a: the asset browser's tiles as one shared part
 - 2026-12-19 · [PR 925](https://github.com/kiva-mccr/p2p-script-studio/pull/925): BX-17: two archived scripts in both examples
 - 2026-12-19 · [PR 924](https://github.com/kiva-mccr/p2p-script-studio/pull/924): BX-16: See the example opens the big example once it's downloaded
@@ -62,7 +63,6 @@ A step drops off once a merged PR names its ID.
 - 2026-12-18 · [PR 882](https://github.com/kiva-mccr/p2p-script-studio/pull/882): The examples show a stitch; features.md catches up to PR 881 (BX-13c)
 - 2026-12-18 · [PR 881](https://github.com/kiva-mccr/p2p-script-studio/pull/881): KP-60, KP-62, KP-33: comments that vanished, Pick from before per draft, History notes formatted
 - 2026-12-18 · [PR 880](https://github.com/kiva-mccr/p2p-script-studio/pull/880): KP-69: Print frees pictures made after it closes; KP-70: the stitch loop check takes clips in line order; CodeQL upload-sarif 4.39.6 (Dependabot 868)
-- 2026-12-17 · [PR 879](https://github.com/kiva-mccr/p2p-script-studio/pull/879): Code audit 2026-12-17 evening: the lock holds on an older save, archived replies hidden (KP-68)
 
 ## The app's size
 
