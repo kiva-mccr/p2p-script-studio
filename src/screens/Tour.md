@@ -21,6 +21,14 @@ ending on "Your turn". → and ← step, Esc skips. The steps are what the scree
   marked `data-tour-with` are ringed with it: a row's flag and § sit outside its tools. Never mark repeated
   siblings (every row) as pieces: the ring would cover them all.
 - `again` is read once when it mounts, so opening another script after Take the tour doesn't play it again.
+- The column heads stay up under the top bar (`data-tour-over` on Write's and Review's heads): `inView()` scrolls a part
+  down by what still covers it after `scrollIntoView`, or a row's first line sat under them (Kiva, 2026-12-19). A new
+  part that stays up over the page's top gets the mark too.
+- A part too tall for the card to fit beside it (a row at 1024 × 700) is ringed at its top only and the card goes
+  under that (TR-3, Kiva's pick A); the same when a demo's keep-clear box puts the card on a tall part's foot. A small
+  part inside a row (`[data-row]`) keeps the card off the rest of its row when there is room.
+- A part with no size (the side panel redrawing as it turns to the Wiki) is skipped by `place()` and the follow loop:
+  its box read as the page's corner and the ring slid there and back between Write's cards 5 and 6.
 - The top bar stays up over the page and the timeline's drawer over its foot: a part under either counts as off screen
   (html's `scroll-padding-top` and `-bottom` are their heights). Before this, a step whose part sat just under the
   bar (Assets' Order, after step 1 scrolled the list up) was ringed behind the tabs.
