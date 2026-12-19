@@ -3,7 +3,7 @@
   import { tourStep } from '../lib/tour';
 
   // This part's own cards in the guided tour (TR-1, lib/tour.md): the tour is made of what the screens declare.
-  tourStep('write', 80, { target: 'presence', title: 'Saved, and who was here', text: 'Every change saves as you type, beside how long the script runs. "Ana · 3 h ago" is who was here last: click it to see everyone who opened the script.' });
+  tourStep('write', 80, { target: 'presence', title: 'Saved, and who was here', text: 'Every change saves as you type: the line under the script\'s name says so, and how long it runs. "Ana · 3 h ago" is who was here last: click it to see everyone who opened the script.' });
 </script>
 
 <script lang="ts">

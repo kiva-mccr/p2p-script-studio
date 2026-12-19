@@ -767,6 +767,16 @@ check) are done: docs/roadmap-done.md.
   and an approval (ap1) in its History, a row with two takes, a file missing on purpose, and Sketch in its
   `plugins/` (3.9 MB, kept with the project's files, not in this repo: Kiva to say whether it should be).
 
+### The tour and Meet the helpers fixed (the user, 2026-12-18/19: "the tour has issues too", the list in the thread; Go "thats it, go fix" 2026-12-19 22:38Z; mock-ups https://claude.ai/artifact/Kfj47HoWRGsdrPZ9bNfmNi and https://claude.ai/artifact/H8JH5CmRQUiDvhrkgAy5SG)
+
+TR-3 (the card off a tall part, rows clear of the column heads, no slide to the corner, new words) is done: docs/roadmap-done.md.
+- [ ] **TR-4** The tours from the ? menu (Take the tour opens the example; Meet the helpers plays on the script you are
+  in, the user's pick), a Meet the helpers button in Settings › Helpers, and the History and script-list helpers'
+  cards shown on their own pages.
+- [ ] **TR-5** More cards act it out: Watching it play plays (sound off), Feedback mode picks a row and its picture
+  comes up, Select text types a comment with its line blinking, Fold a column folds, ⋯ opens its menu, Drop files
+  drops one. On the real page, put back after.
+- [ ] **TR-6** History's tour shows the graph: the dots and lines, the "You are here" ring, Split off.
 ### More examples, each one kind of work in depth (Kiva 2026-12-19: "All four, cheapest first", "Inside the two we have", "Go, but make sure that it isn't complete ai slop wording"; concepts https://claude.ai/artifact/Th6tbf5KSiv6KdbsC8YHnR)
 
 BX-20 (the script mid-review, "Why Is the Sea Salty?") is done: docs/roadmap-done.md.

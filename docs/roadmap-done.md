@@ -3750,6 +3750,11 @@ in it while paused), the length and mute. Sounds show their waveform as the bar,
   own bar (lib/glide.ts, z-index 15) was drawn over the timeline's right edge. While the timeline fills the window the
   page is held still (app.css, as behind a window) and the page's bar goes; back in the Drawer both return.
   `timelinelayout.spec` "the script behind has no scrollbar".
+- [x] **KP-88** Done 2026-12-19 (Kiva: "when u change where you are on the timeline could the move controls disappear
+  if you are no longer within the insets playtime?"; Go on the card, "hide everything"): a clip on top picked in the
+  tracks kept its box, corner dots and dashed outline on the preview, still draggable, after the playhead left its
+  time. Now both go while it is off show and come back when the playhead returns; it stays picked, its panel open.
+  Pointing at a clip still outlines it, and an empty line's place is still dragged. `inset.spec` "outside its time".
 - [x] **HI-11** Comments carried on Split Off and a closing join (issue #780, the rest; Kiva's picks and Go
   2026-12-16 23:43Z): Split Off brings the open comments, suggestions and flags of the line it split from, marked
   "from …" (resolved ones stay behind); a join that closes a branch folds its other open comments under Open in the
@@ -3857,6 +3862,15 @@ in it while paused), the length and mute. Sounds show their waveform as the bar,
 - [x] **UX-19** Never the browser's right-click menu, only with Shift (issue #847; the user's pick "Never",
   2026-12-17): a text box gets the app's own Cut, Copy, Paste and Select all (our spell check already opens on a
   click), words picked on the page get Copy, and a place with no menu gets none. Paste asks for clipboard leave once.
+
+### The tour and Meet the helpers fixed (the user, 2026-12-18/19: "the tour has issues too", the list in the thread; Go "thats it, go fix" 2026-12-19 22:38Z; mock-ups https://claude.ai/artifact/Kfj47HoWRGsdrPZ9bNfmNi and https://claude.ai/artifact/H8JH5CmRQUiDvhrkgAy5SG)
+
+- [x] **TR-3** The tour's card and ring on small windows (2026-12-19). A part too tall to leave room beside it (a whole
+  row at 1024 wide) is ringed at its top only and the card goes under that (the user's pick A; it sat on the part in
+  the window's corner). A row is scrolled clear of the column heads (`data-tour-over`), not only the top bar. A part with
+  no size yet (the side panel turning to the Wiki) keeps the ring still: it slid to the page's corner and back between
+  Write's cards 5 and 6. A small part in a row keeps the card off the rest of its row where there is room. New words:
+  Assets' cards for the asset browser (AS-37), its last card's "blue strip", Saved's line under the script's name.
 
 ### More examples, each one kind of work in depth (Kiva 2026-12-19: "All four, cheapest first", "Inside the two we have", "Go, but make sure that it isn't complete ai slop wording"; concepts https://claude.ai/artifact/Th6tbf5KSiv6KdbsC8YHnR)
 

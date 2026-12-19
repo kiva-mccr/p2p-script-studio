@@ -13,6 +13,8 @@ a waveform (a dashed "no take" bar for read time). A click picks a block: its ro
 
 ## Rules and pitfalls
 
+- `outlined` is the tracks' `pointed` given to the preview and its boxes, less a clip picked (not pointed at) while
+  the playhead is outside its time: no outline, no handles then (Kiva 2026-12-19, KP-88).
 - DR-2: the preview's pencil and "Show 0:12" are lib/framedraw.svelte.ts (made here, read its note); the plugins it
   offers are the ones added (`plugging.at.all`), in Write and Review alike.
 - Filling the window (Full, Big preview, Storyboard), a click on the bar or its blue arrow goes back to the drawer

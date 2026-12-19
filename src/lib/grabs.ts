@@ -20,14 +20,15 @@ export function pickedCollage(row: Row | undefined, block: TimeBlock | undefined
 
 const name = (path: string) => path.split('/').at(-1) ?? path;
 // The boxes, back to front: the collage's places (`place:<n>`, numbered and coloured, `lit` lights one), each clip on top
-// on show (its place key), and the place outlined from the tracks when nothing there is on show (an empty line).
+// on show (its place key), and an empty line's place outlined from the tracks. A clip off show at the playhead gives no
+// box: it is moved only while on show (Kiva 2026-12-19).
 export function grabsOf(collage: Picked | null, insets: InsetNow[], pointed: Outline | null, lit: number): Grab[] {
   const out: Grab[] = (collage?.cells ?? []).map((cell, i) => {
     const f = frameCell(cell);
     return { key: `place:${i}`, box: { x: f.x, y: f.y, w: f.w }, label: `${i + 1} · ${collage!.places[i].map(name).join(', ')}`, colour: placeColour(i), lit: lit === i };
   });
   for (const n of insets) out.push({ key: placeKey(n.clip), box: boxOf(n.clip), label: name(n.clip.path) });
-  if (pointed && !out.some((g) => g.key === pointed.key)) out.push({ key: pointed.key, box: boxOf(pointed.place), label: 'This place' });
+  if (pointed && !pointed.clip && !out.some((g) => g.key === pointed.key)) out.push({ key: pointed.key, box: boxOf(pointed.place), label: 'This place' });
   return out;
 }
 

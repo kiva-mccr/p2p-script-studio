@@ -236,6 +236,24 @@ test('a clip on top clicked on the preview opens its panel; a click away lets it
   await expect(grab.locator('[data-handle]')).toHaveCount(0);
 });
 
+test('a picked clip on top loses its handles and outline while the playhead is outside its time, and gets them back (Kiva 2026-12-19)', async ({ page }) => {
+  await setUp(page, '#/Inset', files);
+  const t = timeline(page);
+  const ruler = () => box(t.locator('.ruler'));
+  const r = await ruler();
+  await page.mouse.click(r.x + (2 / (21 * 60 / 160)) * r.width, r.y + r.height / 2);
+  const grab = page.locator('.screen [data-grab="top left small"]');
+  await grab.click();
+  await expect(grab.locator('[data-handle]')).toHaveCount(5);
+  const face = await box(strip(page, 'face')), now = await ruler(); // face.svg: from 1 s to 5 s
+  await page.mouse.click(face.x + face.width + 30, now.y + now.height / 2); // past its end
+  await expect(page.locator('.screen [data-grab]')).toHaveCount(0);
+  await expect(page.locator('.screen [data-outline]')).toHaveCount(0);
+  await expect(t.getByRole('group', { name: 'Spot' }).getByRole('button', { name: 'Top left' })).toHaveAttribute('aria-pressed', 'true'); // still picked
+  await page.mouse.click(face.x + 20, now.y + now.height / 2);
+  await expect(grab.locator('[data-handle]')).toHaveCount(5);
+});
+
 test('sizing a clip on top from its middle dot follows the pointer smoothly, its middle kept still (Kiva 2026-12-18)', async ({ page }) => {
   await setUp(page, '#/Inset', files);
   const t = timeline(page);
