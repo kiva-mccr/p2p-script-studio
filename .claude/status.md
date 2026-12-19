@@ -8,6 +8,10 @@ history is in git (`git log -- .claude/status.md`).
 - PX-1 is done (Kiva's picks and Go 2026-12-19 01:17Z): sounds play with the site's own player bar
   (screens/PlayerBar.svelte) in Export > Voice-over, Images and files and the big view: ▶ pill, waveform, handle,
   length, mute. PX-2 (the video players, plain bar) is next, after the MP4 preview's Play button PR.
+- EX-36 is done (Kiva's picks and Go 2026-12-19 01:21Z): ▶ on Export › Video's preview plays the video live, drawn
+  by the file's own frame code (lib/reel.ts `Reel`, shared with `makeVideo`), with its sound, from the block picked.
+  Not seen: a long 4K script on the work PC (how often it skips). The player-bar restyle (thread "Style the export
+  audio player") touches VideoPreview next.
 - ME-2 is done (Kiva's picks and Go 2026-12-19 01:46Z): each person's comment marks in Write and Review take the
   colour they picked in Settings › You (tint and line; newest wins shared words; a card's quote line too); no pick
   keeps the yellow (lib/markcolours.ts). Not seen: Edge on Windows. Today's yellow line is 2.0:1 (under 3:1), left as it is.

@@ -322,7 +322,8 @@ Status: a first working version. What it does today:
   bring the media folder in first, then import the timeline (relink if it asks); clips on top keep their size and place.
 - **Video:** saves the storyboard timeline as a video, made in the browser, faster than playing it: each row's
   pictures (videos play, in collages too; collages side by side, or stacked when upright, four in a 2×2 grid), holds and placeholders, with the takes as
-  its sound, at the timeline's timings. MP4 where the computer can make it, else WebM (the page says so; each is tried on a few frames first, so a format the browser claims but can't make is passed over). If a video can't be made, the page says so, with details to copy; a clip the browser can't play (a phone's HEVC, say) is named in the page. Settings:
+  its sound, at the timeline's timings. ▶ on the preview plays it before saving, drawn as the file will be, with its sound, from
+  the block picked (a heavy shot may skip frames; Stop or a click on a block ends it). MP4 where the computer can make it, else WebM (the page says so; each is tried on a few frames first, so a format the browser claims but can't make is passed over). If a video can't be made, the page says so, with details to copy; a clip the browser can't play (a phone's HEVC, say) is named in the page. Settings:
   720p or 1080p (wide or upright, as set on the timeline) or a size of your own, 24, 25, 29.97 or 30 frames a second
   or a rate of your own, text on the picture (the dialogue as subtitles at the foot, cut as Export › Subtitles cuts
   them, with the word being said lit if you like, and the On screen text at the top; both start as set under View on
