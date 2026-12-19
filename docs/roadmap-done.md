@@ -3740,6 +3740,12 @@ mutation testing (Stryker: too slow for every pull request), ESLint for import r
   Sam's Shorter cut takes out row 13, then row 21; the working line slows row 9 (a tick), fixes row 12, joins only
   Maya's row 4 and closes her branch, rewords row 23 and sends r2. `build.test.ts` fails if any save repeats the one
   before; the saves are made by `savesBefore` (lib/example.ts), shared with the small example. Opus.
+- [x] **BX-16** Once the big example is all in this browser, See the example (? menu) and Try it with an example
+  (first screen) open it in place of the small one (Kiva 2026-12-19 00:06Z: "once someone has the big example, it
+  should autoload in the example tab"; picks and go 00:09Z on mock-up https://claude.ai/artifact/LV6CqFN848FASqS3iCwoLz).
+  No way back to the small one but Remove in Settings › Big example (Kiva: "they can just use remove big example").
+  Getting it still doesn't jump into it (BX-6); the tour and Meet the helpers keep the small example. Its folder gone
+  (storage cleared), the small one opens. Opus.
 - [x] **HI-12** The History ring is you (Kiva's ask and picks 2026-12-17 18:49Z, mock-up
   https://claude.ai/artifact/2bg557ydwQABomdJaFmQLA): the yellow ring dragged onto an open line's newest save takes you
   into that line (on History; typing saved first), so Write, Review and Assets show it; onto an older save, they show
