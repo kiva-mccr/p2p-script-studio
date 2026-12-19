@@ -6,6 +6,7 @@
   tourStep('history', 10, { target: 'versions', title: 'Every version', text: 'Each save is a version, newest first, with who made it, when, and the note sent with it.' });
   tourStep('history', 20, { target: 'changes', title: 'What changed', text: 'Old words struck through, new ones in green. Restore this version brings back any older one.' });
   tourStep('history', 30, { target: 'publish', title: 'Official versions', text: 'Publish a named version, w1, w2 …, when a draft is signed off. The small saves between them fold away.' });
+  tourStep('history', 40, { target: 'split', title: 'Split Off', text: 'Starts a new line from the version the ring is on, under a name you give it: try something there without changing the main one. Join Lines brings the two back together.' });
 </script>
 
 <script lang="ts">
@@ -455,7 +456,7 @@
         {#if nothing}<Notice kind="note" small>{nothing}</Notice>{/if}
         <button class="outline" disabled={atNewest && !others.length && lookedAt < 0} onclick={home}>Back to my newest save</button>
         <button class="primary" class:shake={nothing} class:off={!takes.length} onclick={join}>Join Lines</button>
-        <button class="outline" class:off={!canSplit && !fromLit} onclick={startSplit}>Split Off</button>
+        <button class="outline" class:off={!canSplit && !fromLit} data-tour="split" onclick={startSplit}>Split Off</button>
       </div>
     </div>
     {#if naming}

@@ -15,7 +15,8 @@ on the newest save, the join is previewed in dashes. What is said and offered ab
 
 - **Used by:** `screens/History.svelte`. **Tests:** `tests/e2e/history.spec.ts` (the two HI-4a tests),
   `cover.spec.ts` and `glide.spec.ts` (their History steps).
-- **Tour:** one card of Meet the helpers (Join, TR-4), declared at the top of the file; Tour.svelte loads this file when the helpers start.
+- **Tour:** History's first two cards (the drawing and the ring, TR-6) and one card of Meet the helpers (Join, TR-4),
+  declared at the top of the file; Tour.svelte loads this file when the helpers start.
 
 ## Rules and pitfalls
 

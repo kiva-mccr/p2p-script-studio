@@ -3884,3 +3884,6 @@ in it while paused), the length and mute. Sounds show their waveform as the bar,
   box, its line blinking. Fold a column presses the page's own ‹ (On screen) and opens it again when the card goes.
   The ⋯ card opens a drawing of the first row's own menu. Drop files brings a file in from the window's edge into the
   ringed cell. Only the fold and the play touch the page; the rest are copies.
+- [x] **TR-6** History's tour shows the drawing (2026-12-19, the user: "the tour of history doesn't even include the
+  graph"). It starts on the timeline of saves (dots, lines for branches, r and w pills), then the yellow ring (click a dot
+  to look, drag the ring onto one to go there; "You are here"), and ends on Split Off. Seven cards in all.

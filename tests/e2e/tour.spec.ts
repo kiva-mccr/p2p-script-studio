@@ -441,6 +441,23 @@ test('the ⋯ opens a drawing of the row\'s own menu', async ({ page }) => {
   expect(await menu.locator('.act-menu .act').count()).toBeGreaterThan(2);
 });
 
+// TR-6 (the user: "the tour of history doesn't even include the graph"): History's tour starts on the drawing, rings
+// the yellow ring, and ends on Split Off.
+test('History\'s tour shows the drawing, the ring and Split Off', async ({ page }) => {
+  await openExample(page);
+  await expect(card(page)).toContainText('Write · 1 of');
+  await page.keyboard.press('Escape');
+  await page.getByRole('button', { name: 'History', exact: true }).click();
+  await page.getByRole('button', { name: 'Take the tour' }).click();
+  await expect(card(page).getByRole('heading', { name: 'The timeline of saves' })).toBeVisible();
+  await expect(page.locator('[data-tour="tree"].tour-on')).toBeVisible();
+  await card(page).getByRole('button', { name: 'Next' }).click();
+  await expect(card(page).getByRole('heading', { name: 'The yellow ring' })).toBeVisible();
+  await expect(page.locator('.dot.base[data-tour="ring"].tour-on')).toBeVisible();
+  while (!(await card(page).getByRole('heading', { name: 'Split Off' }).isVisible())) await card(page).getByRole('button', { name: 'Next' }).click();
+  await expect(page.getByRole('button', { name: 'Split Off' })).toHaveClass(/tour-on/);
+});
+
 // TR-5 (Kiva: "Watching it play doesn't show it's playing"): the card plays the script with the sound off, and the
 // player stops and the sound is as it was once the card goes.
 test('Watching it play plays the script without sound, and stops after', async ({ page }) => {
