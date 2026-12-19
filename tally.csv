@@ -245,3 +245,4 @@ date,commit,pr,files,lines,functions,tokens_k,sensors,title
 2026-12-19,f2780a5,934,517,46892,8675,1120,105,"YT-2: upload a thumbnail for the published video"
 2026-12-19,8aa5394,937,517,46892,8675,1120,105,"BX-18c, BX-18d: the big example's Review extras, plugins, the upright Short, and a check that every feature has its place"
 2026-12-19,d7e8fc7,938,518,46985,8700,1123,105,"ME-2: each person's comments marked in their own colour"
+2026-12-19,fa85c2d,936,519,47128,8722,1126,105,"EX-36: Play the video preview live before saving"
