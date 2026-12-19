@@ -135,8 +135,9 @@ drive (SMB) rather than OneDrive: where a line says "real OneDrive", read "the r
 - Hearing waits while playing (PB-16): seen with the stand-in only; whether the freezes in Kiva's readings go is
   for Kiva's next reading. The big example's build-time words were made here in Node (CPU) on its Kokoro takes.
 - Resolve / Premiere export (EX-19): seen working in real Resolve (Kiva, 2026-12-17), insets at 4K, 1080p, 720p and
-  portrait sized right after KP-67. Premiere was never seen. Relative media paths may need one relink; the mp4 in the
-  test isn't measured (test Chromium has no H.264), so a real camera video's scale and length in the XML are unseen.
+  portrait sized right after KP-67. Premiere was never seen. The subtitle steps (EX-35, File > Import > Subtitle in
+  Resolve; drag the .srt to the Project panel then the timeline in Premiere) come from guides, never tried for real.
+  Relative media paths may need one relink; the mp4 in the test isn't measured (test Chromium has no H.264), so a real camera video's scale and length in the XML are unseen.
   Your own rate and size (EX-26): an NTSC 23.976 timeline and a 1080 × 1350 sequence were only checked in the XML.
 - The news folder (PF-15) on the real network drive: notes, their clean-up and the 2-minute full look were only seen
   in test Chromium with a made-up 10 ms delay; SMB listing a folder of a few hundred notes every 5 s is unmeasured.
@@ -566,7 +567,7 @@ drive (SMB) rather than OneDrive: where a line says "real OneDrive", read "the r
   are unseen.
 - Repeat (AS-21) in real DaVinci Resolve and Premiere: only the XML (the clip placed again per round) was checked.
   Find a loop was timed only on made-up test clips: how long a long 4K video takes on the work PC is not known.
-- Play in Export › Video's preview (EX-35, 2026-12-19): drawn live, seen only with the small example in test
+- Play in Export › Video's preview (EX-36, 2026-12-19): drawn live, seen only with the small example in test
   Chromium (no H.264 decoding there); how often a long 4K script skips frames on the work PC, and its sound in Edge, unseen.
 - The Assets tab as an asset browser (AS-37b, 2026-12-19): seen only in headless Chromium with the example's small
   files. Not seen: real photos, long videos (the skim) and sound (the waveform) in the tab on Windows in Chrome and

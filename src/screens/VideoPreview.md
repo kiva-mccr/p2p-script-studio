@@ -10,7 +10,7 @@ one sound (lib/onesound.ts).
 
 ## Rules and pitfalls
 
-- EX-35 Play (Kiva's pick, drawn live): ▶ on the still plays from the block picked (`playLive`, lib/video.md) on the
+- EX-36 Play (Kiva's pick, drawn live): ▶ on the still plays from the block picked (`playLive`, lib/video.md) on the
   same canvas, at a third of the frame; "Playing · time / total" and Stop sit under it, and the block being played is
   the one pressed. Its sound (`liveSound`, the file's mix as a WAV) plays in a bare `MediaPlayer kind="audio"`, and the
   picture follows that element's time. The element pausing (Stop, the end, another sound taking its turn) ends it, as

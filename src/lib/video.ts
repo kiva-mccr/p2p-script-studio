@@ -384,7 +384,7 @@ const breathe = (): Promise<number> =>
     port.port2.postMessage(null);
   });
 
-// Play in the preview (EX-35, Kiva's pick 2026-12-19: drawn live as it plays, rather than a quick copy first): the
+// Play in the preview (EX-36, Kiva's pick 2026-12-19: drawn live as it plays, rather than a quick copy first): the
 // file's own frames (lib/reel.ts) drawn on `canvas` at its size, following `clock` (the file's sound, `liveSound`,
 // playing in the one player). A frame it is late for is stepped through but not drawn, so a heavy shot skips rather
 // than slows. `onTime` gets each moment drawn; it draws until `stop`.

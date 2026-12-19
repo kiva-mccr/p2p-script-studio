@@ -21,7 +21,7 @@ export type Fps = '24' | '25' | '29.97' | '30';
 // The export's settings: frame size and rate (or "custom", your own, #217), collages as one picture or one track per
 // picture, markers, captions.
 export type EditHow = { size: FrameSize | 'custom'; fps: Fps | 'custom'; stacked: boolean; markers: boolean; captions: boolean } & Own;
-export const EDIT: EditHow = { size: '1920x1080', fps: '30', stacked: false, markers: true, captions: false, ...OWN };
+export const EDIT: EditHow = { size: '1920x1080', fps: '30', stacked: false, markers: true, captions: true, ...OWN };
 export const SIZES: { id: FrameSize; name: string }[] = [
   { id: '1920x1080', name: '1920 × 1080 (HD)' },
   { id: '3840x2160', name: '3840 × 2160 (4K)' },
@@ -392,8 +392,7 @@ ${markers}
 `;
 }
 
-// "How to open.txt" in the zip: the steps, beside the .xml, for whoever unzips it (seen working in real Resolve,
-// 2026-12-17; Premiere's never seen). Windows line ends, so Notepad shows the lines.
+// "How to open.txt" in the zip, beside the .xml (Resolve's seen working 2026-12-17; Premiere's never). Windows line ends.
 export function howToOpen(name: string, captions: boolean): string {
   return [
     `How to open "${name}"`,
@@ -405,11 +404,12 @@ export function howToOpen(name: string, captions: boolean): string {
     `2. File > Import > Timeline..., pick "${name}.xml". Keep "Use sizing information" ticked.`,
     '3. Any clip shown offline (red): right-click it > Relink Selected Clips..., and pick the media folder.',
     "4. Leave Project Settings > Image Scaling > Input Scaling on \"Scale entire image to fit\" (Resolve's default): the clips on top are sized for it.",
-    ...(captions ? [`5. Captions: File > Import > Subtitle..., pick "${name}.srt", and drag it onto the timeline.`] : []),
+    ...(captions ? [`5. Subtitles: File > Import > Subtitle..., pick "${name}.srt", then drag it from the Media Pool onto the timeline.`] : []),
     '',
     'Adobe Premiere Pro',
     `1. File > Import..., pick "${name}.xml".`,
     '2. If it asks where the media is, point to the media folder once.',
+    ...(captions ? [`3. Subtitles: drag "${name}.srt" into the Project panel, then onto the timeline, and press OK to make a caption track.`] : []),
     '',
   ].join('\r\n');
 }

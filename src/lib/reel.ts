@@ -1,4 +1,4 @@
-// The video's clips read from the folder and stepped through frame by frame (SB-3): out of lib/video.ts (EX-35), which
+// The video's clips read from the folder and stepped through frame by frame (SB-3): out of lib/video.ts (EX-36), which
 // paints and encodes them. `Reel` is shared by the file (`makeVideo`) and the preview's Play (`playLive`).
 
 import { isSplat, isVideo } from './filekinds';
@@ -202,7 +202,7 @@ export function between(t: number, a: number, b: number): number {
   return b > a ? Math.min(1, Math.max(0, (t - a) / (b - a))) : 0;
 }
 
-// The video's frames in order (SB-3), shared by the file (`makeVideo`) and the preview's Play (`playLive`, EX-35):
+// The video's frames in order (SB-3), shared by the file (`makeVideo`) and the preview's Play (`playLive`, EX-36):
 // each `step` moves on one frame, reading each clip's media at its cut and letting the last go, and gives what the
 // frame shows, for lib/video.ts to paint. Play steps through the frames it is late for without painting them, so
 // videos stay on time. Only the first step may start a clip part way in (Play from a block, `partWay`).
