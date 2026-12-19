@@ -10,6 +10,8 @@ it gives Export the file to save through `out`.
 
 ## Rules and pitfalls
 
+- The video plays with the site's plain player bar under the stage (PX-2, `PlayerBar`); a cue's click still seeks
+  and plays the same element, and the bar follows it.
 - The video never leaves the computer: `hearVideo` (lib/hear.ts) decodes its sound and hears it in pieces in the
   speech worker. The page is left mid-hearing: it stops after the piece it is on.
 - Kept in this browser (the user's choice B), in IndexedDB `p2p-script-studio-subtitles`, by script folder, file name

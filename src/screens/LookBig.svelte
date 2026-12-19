@@ -83,7 +83,10 @@
     {:else if preview.kind === 'pdf' || preview.kind === 'docx'}
       <img class="page" src={preview.url} alt="" />
     {:else if preview.kind === 'video'}
-      <MediaPlayer url={preview.url} poster={preview.still} controls autoplay label={name} />
+      <div class="film">
+        <MediaPlayer url={preview.url} poster={preview.still} bare autoplay label={name} onMedia={(m) => (sound = m)} />
+        <div class="sound">{#await import('./PlayerBar.svelte') then { default: PlayerBar }}<PlayerBar media={sound} label={name} />{/await}</div>
+      </div>
     {:else if preview.kind === 'splat'}
       <span class="splat"><SplatStill fill url={preview.url} {name} width={960} height={540} /></span>
     {:else if preview.kind === 'audio'}
@@ -104,6 +107,9 @@
   .splat { width: min(100%, 960px); aspect-ratio: 16 / 9; border-radius: var(--radius-l); overflow: hidden; }
   .big img, .big :global(video) { max-width: 100%; max-height: 100%; border-radius: var(--radius-l); object-fit: contain; background: var(--ink); }
   .big .page { background: var(--white); }
+  .film { display: flex; flex-direction: column; align-items: center; gap: 12px; min-width: min(420px, 100%); max-width: 100%; min-height: 0; }
+  .film :global(video) { max-height: calc(100vh - 180px); }
+  .film .sound { width: 100%; }
   .sound { width: min(520px, 100%); box-sizing: border-box; padding: 12px 16px; border-radius: var(--radius-xl); background: var(--ground); }
   .text { max-width: 640px; max-height: 100%; overflow: auto; padding: 16px 20px; border-radius: var(--radius-l); background: var(--white); color: var(--ink);
     font-size: var(--text-m); }

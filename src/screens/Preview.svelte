@@ -71,16 +71,21 @@
     {#if Number.isFinite(preview.duration)}<span class="length">{clock(editedLength(edit, preview.duration))}</span>{/if}
   </div>
 {:else if preview.kind === 'video'}
-  <div class="video">
+  <div class="film">
+    <div class="video">
+      {#if started}
+        <MediaPlayer url={preview.url} bare autoplay label={name} onMedia={(m) => (media = m)} onError={onFail} />
+      {:else}
+        <!-- The still from the start (AP-39): the player is only made when ▶ is pressed. -->
+        <img src={preview.still} alt="" />
+        <button type="button" class="play-over" aria-label="Play {name} here" onclick={() => (started = true)}>
+          <span class="disc"><Icon of={IcPlay} size={16} on class="on-dark" /></span>
+        </button>
+        {#if Number.isFinite(preview.duration)}<span class="length">{clock(preview.duration)}</span>{/if}
+      {/if}
+    </div>
     {#if started}
-      <MediaPlayer url={preview.url} controls autoplay label={name} onError={onFail} />
-    {:else}
-      <!-- The still from the start (AP-39): the player is only made when ▶ is pressed. -->
-      <img src={preview.still} alt="" />
-      <button type="button" class="play-over" aria-label="Play {name} here" onclick={() => (started = true)}>
-        <span class="disc"><Icon of={IcPlay} size={16} on class="on-dark" /></span>
-      </button>
-      {#if Number.isFinite(preview.duration)}<span class="length">{clock(preview.duration)}</span>{/if}
+      <div class="film-bar">{#await import('./PlayerBar.svelte') then { default: PlayerBar }}<PlayerBar {media} label={name} />{:catch}{onFail()}{/await}</div>
     {/if}
   </div>
 {:else if preview.kind === 'audio'}
@@ -108,6 +113,8 @@
   .pdf img { display: block; height: 112px; border: 1px solid var(--line-strong); border-radius: var(--radius-s); background: var(--white); box-shadow: var(--shadow-1); }
   .video { position: relative; max-width: 100%; border: 1px solid var(--line); border-radius: var(--radius-m); overflow: hidden; background: var(--black); line-height: 0; }
   .video :global(video), .video img { display: block; max-width: 100%; width: 213px; max-height: 120px; object-fit: contain; }
+  .film { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; max-width: 100%; }
+  .film-bar { width: 213px; max-width: 100%; }
   .video.edited { width: 213px; height: 120px; }
   .badges { position: absolute; left: 5px; bottom: 5px; right: 52px; display: flex; flex-wrap: wrap-reverse; gap: 3px; pointer-events: none; }
   .badges span { padding: 1px 5px; border-radius: var(--radius-s); background: var(--ink-a72); color: var(--white); font-size: var(--text-xs); line-height: 1.4; white-space: nowrap; }

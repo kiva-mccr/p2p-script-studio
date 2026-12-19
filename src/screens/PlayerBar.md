@@ -3,10 +3,11 @@
 The site's own player bar (Kiva 2026-12-19, mock-up https://claude.ai/artifact/R59gep4XXmDkUHaQ7t4CBC, option D, picked
 player by player): the take's blue ▶ pill showing where it is, a bar with a round handle to drag or click (a blue dot
 in the handle while paused), the length, and mute. A sound's bar is its waveform (`wave`), drawn by wavesurfer.js
-with the played part in blue; a video's is a plain line (the video step, still to come).
+with the played part in blue; a video's is a plain line under the picture (PX-2).
 
 - **Used by:** `screens/VoicePreview.svelte` (Export > Voice-over), `Preview.svelte` (a sound in Images and files),
-  `LookBig.svelte` (a sound shown big). **Tests:** `tests/e2e/playerbar.spec.ts`, `previews.spec.ts`, `voice.spec.ts`,
+  `LookBig.svelte` (a sound or video shown big), `VideoPreview.svelte` (Export > Video's saved video),
+  `Subtitles.svelte` (Export > Subtitles' video); `Preview.svelte` also for a video in Images and files. **Tests:** `tests/e2e/playerbar.spec.ts`, `previews.spec.ts`, `voice.spec.ts`,
   `tests/unit/waveturn.test.ts`.
 - **Tour:** none.
 

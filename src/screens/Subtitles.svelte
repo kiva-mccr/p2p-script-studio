@@ -19,6 +19,7 @@
   import { dialogueWords, type TimeBlock, type Words } from '../lib/timeline';
   import { browserStore } from '../lib/versioncache';
   import MediaPlayer from './MediaPlayer.svelte';
+  import PlayerBar from './PlayerBar.svelte';
   import { combine, cueText, cut, fromTimeline, speed, subtitleFile, textOf, toLines, type Cue, type How, type Piece, type Use } from '../lib/subtitles';
 
   // inTime: the script laid out in time and each row's length (Export's session), null until the takes are read.
@@ -185,9 +186,10 @@
     {#if progress === null}<button class="link" onclick={() => picker?.click()}>Change video</button>{/if}</p>
   <div class="stage">
     <!-- svelte-ignore a11y_media_has_caption (the subtitles being made are drawn over it) -->
-    <MediaPlayer {url} controls preload="metadata" bind:time onMedia={(m) => (player = m)} />
+    <MediaPlayer {url} bare preload="metadata" bind:time onMedia={(m) => (player = m)} />
     {#if kept && atTime >= 0}<div class="sub" data-hide>{shown[atTime].lines.join('\n')}</div>{/if}
   </div>
+  <div class="film-bar"><PlayerBar media={player} label={video.name} /></div>
   {#if progress !== null}
     <div class="bar" role="progressbar" aria-label="Hearing the video" aria-valuenow={Math.round(progress * 100)}><div style:width="{progress * 100}%"></div></div>
     <p class="caption">Hearing the video… {Math.round(progress * 100)}%. The first time on this computer the speech model downloads once (about 150 MB).</p>
@@ -276,6 +278,7 @@
   .drop .help { max-width: 52ch; font-size: var(--text-m); color: var(--muted); }
   .link { margin-left: 8px; padding: 0; border: 0; background: none; color: var(--accent); font-size: var(--text-m); }
   .stage { position: relative; background: var(--black); border-radius: var(--radius-l); overflow: hidden; }
+  .film-bar { margin-top: 8px; }
   .stage :global(video) { display: block; width: 100%; max-height: 50vh; }
   .sub { position: absolute; left: 50%; bottom: 56px; transform: translateX(-50%); max-width: 92%; padding: 4px 10px; border-radius: var(--radius-s);
     background: var(--black-a78); color: var(--white); font-size: var(--text-3xl); line-height: 1.35; text-align: center; white-space: pre; pointer-events: none; }

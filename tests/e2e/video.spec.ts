@@ -225,7 +225,13 @@ test('Save video makes a video as long as the timeline, with sound, and plays it
   const sound = (await input.getPrimaryAudioTrack())!;
   expect(Math.abs((await sound.computeDuration()) - length)).toBeLessThan(1.5);
   expect(['aac', 'opus']).toContain(sound.codec);
-  await expect(page.getByRole('region', { name: 'Preview' }).locator('video')).toBeVisible(); // the made video, ready to play
+  const preview = page.getByRole('region', { name: 'Preview' });
+  await expect(preview.locator('video')).toBeVisible(); // the made video, ready to play
+  // With the site's plain player bar under it (PX-2, Kiva 2026-12-19), not the browser's controls.
+  await expect(preview.locator('video')).not.toHaveAttribute('controls');
+  await expect(preview.getByRole('slider', { name: 'Where in the video' })).toBeVisible();
+  await preview.getByRole('button', { name: 'Play the video' }).click();
+  await expect.poll(() => preview.locator('video').evaluate((v: HTMLVideoElement) => v.currentTime)).toBeGreaterThan(0);
 });
 
 test('Play draws the video live from the block picked, with the time moving, until Stop (Kiva 2026-12-19)', async ({ page }) => {

@@ -111,15 +111,22 @@ test('each kind of file gets its preview in Images & files', async ({ page }) =>
   await expect(page.getByRole('button', { name: 'end-card.pptx · PowerPoint, 1 KB' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'broken.mp4 · MP4, 1 KB' })).toBeVisible();
 
-  // A video shows a still from its start, and no player until ▶ (AP-39); ▶ plays it right in the cell with the
-  // player's own controls.
+  // A video shows a still from its start, and no player until ▶ (AP-39); ▶ plays it right in the cell, with the
+  // site's player bar under the picture (a plain bar, no waveform: PX-2, Kiva 2026-12-19), not the browser's controls.
   const video = page.locator('video[aria-label="clip.webm"]');
   const still = page.locator('.video img');
   await expect.poll(() => still.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
   await expect(page.locator('video')).toHaveCount(0);
   await page.getByRole('button', { name: 'Play clip.webm here' }).click();
-  await expect(video).toHaveAttribute('controls');
+  await expect(video).not.toHaveAttribute('controls');
   await expect.poll(() => video.evaluate((v: HTMLVideoElement) => v.currentTime)).toBeGreaterThan(0);
+  const filmBar = page.locator('.film-bar');
+  await expect(filmBar.getByRole('slider', { name: 'Where in clip.webm' })).toBeVisible();
+  await expect(filmBar.locator('.wave')).toHaveCount(0);
+  // Paused, the bar's ▶ plays it again (watched by its play event: the clip is short and may end before a look).
+  await video.evaluate((v: HTMLVideoElement) => (v.pause(), v.addEventListener('play', () => (v.dataset.played = 'yes'), { once: true })));
+  await filmBar.getByRole('button', { name: 'Play clip.webm' }).click();
+  await expect(video).toHaveAttribute('data-played', 'yes');
 
   // Sound: the player bar with its length, that plays, pauses, and comes back to Play at the end.
   const sound = page.locator('.sound');
@@ -354,9 +361,30 @@ test('a sound shown big plays by itself with the player bar', async ({ page }) =
   await expect(big).toBeVisible();
   await expect(page.getByRole('dialog', { name: 'birdsong.wav shown big' })).toBeVisible();
   await page.keyboard.press('Home');
+  // The sound is one second long, so it can end before a check sees "Pause": listen for its play event instead.
+  await big.locator('audio').evaluate((a: HTMLAudioElement) => a.addEventListener('play', () => (a.dataset.played = 'yes'), { once: true }));
   await page.keyboard.press(' ');
-  await expect(big.getByRole('button', { name: 'Pause birdsong.wav' })).toBeVisible();
+  await expect(big.locator('audio')).toHaveAttribute('data-played', 'yes');
   await expect(big).toBeVisible();
+});
+
+test('a video shown big plays by itself with the plain player bar under it (PX-2)', async ({ page }) => {
+  await openPreviews(page);
+  await page.getByRole('button', { name: /^Assets/ }).click();
+  await page.getByRole('region', { name: 'Assets' }).getByRole('button', { name: 'clip.webm' }).click();
+  const big = page.getByRole('dialog', { name: 'clip.webm shown big' });
+  const video = big.locator('video');
+  await expect(video).not.toHaveAttribute('controls');
+  await expect(big.getByRole('slider', { name: 'Where in clip.webm' })).toBeVisible();
+  await expect(big.locator('.wave')).toHaveCount(0); // a video's bar is a plain line
+  await expect.poll(() => video.evaluate((v: HTMLVideoElement) => v.currentTime)).toBeGreaterThan(0);
+  // The bar sits under the picture, as wide as it.
+  const [pic, bar] = [await video.boundingBox(), await big.locator('.player').boundingBox()];
+  expect(bar!.y).toBeGreaterThanOrEqual(pic!.y + pic!.height);
+  await big.getByRole('slider').focus();
+  await page.keyboard.press('Home');
+  await expect.poll(() => video.evaluate((v: HTMLVideoElement) => v.currentTime)).toBeLessThan(1);
+  await expect(big).toBeVisible(); // Home stayed the bar's
 });
 
 test('starting one preview pauses the one playing (AU-13)', async ({ page }) => {
