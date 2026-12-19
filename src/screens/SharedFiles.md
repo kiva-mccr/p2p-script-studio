@@ -12,7 +12,11 @@ listed, a click on a file shows it big (it opened a new tab before AS-17), and a
 The tiles themselves are `screens/FileTile.svelte`, and their pictures, lengths and skims `lib/tilepics.svelte.ts`
 (AS-37: shared with the Assets tab); the pitfalls below about thumbnails and skims are kept there too.
 
-- **Used by:** `screens/FilesCell.svelte`, `screens/List.svelte`, `screens/QuickAdd.svelte`, `screens/TimelineTracks.svelte` (the inset track's Add, `one`). **Tests:** `tests/e2e/shared.spec.ts`.
+Drawn `inline` (AS-37c, Kiva's pick 2026-12-19) it is part of the Assets tab under "Every script", not a window: it
+only browses, this script's own files first ("In this script", no link on that heading), its top line without a
+title, and Find doesn't take the cursor. `onClose` there goes back to This script.
+
+- **Used by:** `screens/Assets.svelte` (inline), `screens/FilesCell.svelte`, `screens/List.svelte`, `screens/QuickAdd.svelte`, `screens/TimelineTracks.svelte` (the inset track's Add, `one`). **Tests:** `tests/e2e/shared.spec.ts`.
 - **Tour:** none.
 
 ## Rules and pitfalls
