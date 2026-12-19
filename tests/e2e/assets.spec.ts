@@ -257,3 +257,28 @@ test('Every script shows every script\'s files in the tab, this script\'s first,
   await every.getByRole('link', { name: 'Trailer' }).click(); // a script's name opens that script
   await expect(page.getByRole('navigation', { name: 'Breadcrumb' })).toContainText('Trailer');
 });
+
+// YT-2b (Kiva's yes, 2026-12-19): a published video's thumbnail that no row has (uploaded on Export › Published video)
+// gets a tile of its own, marked Thumbnail, which shows it big; a row's picture chosen as the thumbnail doesn't.
+test('a thumbnail in no row has its own tile, marked Thumbnail', async ({ page }) => {
+  await setUp(page, '#/Episode%2003', { ...FILES, 'Episode 03/assets/video cover.svg': SVG, 'Episode 03/video.md': '---\nthumbnail: assets/video cover.svg\n---\n' });
+  await expect(page.getByLabel('Dialogue, row 1')).toBeVisible();
+  await page.getByRole('button', { name: /^Assets/ }).click();
+  const thumb = page.getByRole('group', { name: 'Thumbnail' });
+  await expect(thumb.locator('.tile .name')).toHaveText('video cover.svg');
+  await expect(thumb.locator('.tile .uses')).toHaveText('Thumbnail');
+  await expect(page.getByRole('region', { name: 'Not used in any row' }).getByText('video cover.svg')).toHaveCount(0);
+  await thumb.locator('.tile').first().click();
+  await expect(page.getByRole('dialog')).toContainText('Thumbnail');
+  await page.keyboard.press('Escape');
+  await page.getByRole('region', { name: 'Assets' }).getByRole('textbox', { name: 'Find' }).fill('leaf');
+  await expect(thumb).toHaveCount(0);
+});
+
+test('a row picture chosen as the thumbnail gets no second tile', async ({ page }) => {
+  await setUp(page, '#/Episode%2003', { ...FILES, 'Episode 03/video.md': '---\nthumbnail: assets/leaf-closeup.jpg\n---\n' });
+  await expect(page.getByLabel('Dialogue, row 1')).toBeVisible();
+  await page.getByRole('button', { name: /^Assets/ }).click();
+  await expect(page.locator(TILE_NAMES).first()).toBeVisible();
+  await expect(page.getByRole('group', { name: 'Thumbnail' })).toHaveCount(0);
+});
