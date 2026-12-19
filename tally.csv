@@ -251,3 +251,4 @@ date,commit,pr,files,lines,functions,tokens_k,sensors,title
 2026-12-19,e0c9f4c,939,521,47389,8762,1132,105,"PX-2: the site's plain player bar under every video (Export Video and Subtitles, Images and files, the big view)"
 2026-12-19,258d011,940,521,47392,8764,1132,105,"KP-87: no page scroll bar beside the timeline while it fills the window (Full, Big preview, Storyboard)"
 2026-12-19,44e470d,941,521,47411,8768,1133,105,"TR-3: the tour's card off tall parts, rows clear of the column heads, no slide to the corner, Assets cards for the asset browser"
+2026-12-19,c51a677,942,521,47412,8769,1133,105,"KP-88: a picked clip on top has no handles or outline on the preview outside its time"
