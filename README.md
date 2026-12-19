@@ -1,6 +1,6 @@
 # Script Studio: steps, what shipped, and the numbers
 
-Written on every merge to main (newest: PR 942, 2026-12-19). The numbers are in [tally.csv](tally.csv) (the app's size) and [index.csv](index.csv) (the speed session).
+Written on every merge to main (newest: PR 945, 2026-12-19). The numbers are in [tally.csv](tally.csv) (the app's size) and [index.csv](index.csv) (the speed session).
 
 ## Steps
 
@@ -23,6 +23,7 @@ A step drops off once a merged PR names its ID.
 
 ## Merged
 
+- 2026-12-19 · [PR 945](https://github.com/kiva-mccr/p2p-script-studio/pull/945): YT-2b: the uploaded thumbnail has its own tile in Assets, marked Thumbnail
 - 2026-12-19 · [PR 942](https://github.com/kiva-mccr/p2p-script-studio/pull/942): KP-88: a picked clip on top has no handles or outline on the preview outside its time
 - 2026-12-19 · [PR 941](https://github.com/kiva-mccr/p2p-script-studio/pull/941): TR-3: the tour's card off tall parts, rows clear of the column heads, no slide to the corner, Assets cards for the asset browser
 - 2026-12-19 · [PR 940](https://github.com/kiva-mccr/p2p-script-studio/pull/940): KP-87: no page scroll bar beside the timeline while it fills the window (Full, Big preview, Storyboard)
@@ -62,7 +63,6 @@ A step drops off once a merged PR names its ID.
 - 2026-12-18 · [PR 901](https://github.com/kiva-mccr/p2p-script-studio/pull/901): Stitches: a typed gap and halfway through a silent row (SW-4)
 - 2026-12-18 · [PR 898](https://github.com/kiva-mccr/p2p-script-studio/pull/898): Site crawl: menus over the Undo toast, link chips at 1024, disabled buttons look it, focus after New script; KP-77..84 logged
 - 2026-12-18 · [PR 897](https://github.com/kiva-mccr/p2p-script-studio/pull/897): Flaky tests: feedback drawer outline compares like with like; timeline blend counts drawings
-- 2026-12-18 · [PR 896](https://github.com/kiva-mccr/p2p-script-studio/pull/896): Condense: printed page, start over, takes, History replies, wiki file lines in one place each
 
 ## The app's size
 
