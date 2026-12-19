@@ -38,7 +38,14 @@ test('the preview shows the tracks, what the zip holds and how to open it; the s
   await openExport(page);
   const preview = page.getByRole('region', { name: 'Preview' });
   await expect(preview.getByText('How Photosynthesis Works.zip · 1920 × 1080 · 30 fps')).toBeVisible();
+  // Subtitles are ticked by default (EX-35): a C1 track, the .srt in the list and their steps in Opening it.
+  await expect(page.getByLabel('Dialogue as captions (.srt)')).toBeChecked();
+  await expect(preview.locator('.name')).toHaveText(['Sections', 'Marks', 'V1', 'A1', 'C1']);
+  await expect(preview.getByText('Subtitles in Resolve: File › Import › Subtitle…')).toBeVisible();
+  await expect(preview.getByText('Subtitles in Premiere: drag the .srt into the Project panel')).toBeVisible();
+  await page.getByLabel('Dialogue as captions (.srt)').uncheck();
   await expect(preview.locator('.name')).toHaveText(['Sections', 'Marks', 'V1', 'A1']);
+  await expect(preview.getByText(/^Subtitles in /)).toHaveCount(0);
   await expect(preview.locator('.section')).toHaveText(['Intro', 'Inside the leaf', 'Wrap-up']);
   await expect(preview.locator('.pin')).toHaveCount(5);
   await expect(preview.locator('.clip.take')).toHaveCount(5);
@@ -96,7 +103,7 @@ test('the preview zooms in and scrolls sideways in its box; names show only wher
   }
 
   // Clips leave a gap between them; takes are solid, in turn lighter and darker.
-  const clips = await preview.locator('.clip:not(.take)').evaluateAll((els) => els.map((e) => e.getBoundingClientRect()).map((r) => [r.left, r.right]));
+  const clips = await preview.locator('.clip:not(.take, .words)').evaluateAll((els) => els.map((e) => e.getBoundingClientRect()).map((r) => [r.left, r.right]));
   for (let i = 1; i < clips.length; i++) expect(clips[i][0] - clips[i - 1][1]).toBeGreaterThanOrEqual(0.5);
   const shades = await preview.locator('.clip.take').evaluateAll((els) => els.map((e) => getComputedStyle(e).backgroundImage + ' ' + getComputedStyle(e).backgroundColor));
   expect(shades[0]).toBe('none rgb(231, 244, 236)');
@@ -129,6 +136,23 @@ test("a zip that can't be made says so in the page, with its details to copy", a
   await page.getByRole('button', { name: 'Save .zip' }).click();
   await expect(page.getByRole('alert').filter({ hasText: "The .zip couldn't be made." })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Copy details' })).toBeVisible();
+});
+
+test('a browser that kept subtitles unticked from before has them ticked once, then keeps the choice (EX-35)', async ({ page }) => {
+  await page.addInitScript(() => {
+    if (!sessionStorage.getItem('seeded')) {
+      localStorage.setItem('export-edit', JSON.stringify({ captions: false, fps: '25' }));
+      sessionStorage.setItem('seeded', '1');
+    }
+  });
+  await openExport(page);
+  await expect(page.getByLabel('Dialogue as captions (.srt)')).toBeChecked();
+  await expect(page.getByLabel('25')).toBeChecked(); // the other kept choices stay
+  await page.getByLabel('Dialogue as captions (.srt)').uncheck();
+  await page.reload();
+  await page.getByRole('button', { name: 'Export / Share' }).click();
+  await page.getByRole('button', { name: 'Resolve / Premiere (.zip)' }).click();
+  await expect(page.getByLabel('Dialogue as captions (.srt)')).not.toBeChecked();
 });
 
 test('Save .zip gives the XML, the media (takes as WAV, .svg as PNG, cards, the collage) and the captions', async ({ page }) => {
