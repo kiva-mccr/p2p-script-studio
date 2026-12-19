@@ -11,6 +11,10 @@ which highlight a quote goes in (`look`); `quotesOf` turns comments into the wor
 
 ## Rules and pitfalls
 
+- Where two marks in different highlights share words (ME-2: two people's colours, lib/markcolours.md), `paint` cuts
+  the lower `rank` away from the higher's words (newest comment, the one being read above all), since the browser
+  would draw whichever highlight was set first. Highlights a paint no longer uses are taken away, and `stop()` takes
+  away every one it set, the people's colours too.
 - `under(cell, x, y)` is the quotes under the mouse (RV-29): it makes a Range for the moment, since a StaticRange
   has no place on the page.
 
