@@ -340,7 +340,11 @@ test('a sound in Images and files plays with the player bar: waveform, handle, k
   await sound.getByRole('button', { name: 'Mute' }).click();
   expect(await audio.evaluate((a: HTMLAudioElement) => a.muted)).toBe(true);
   await expect(sound.getByRole('button', { name: 'Sound on' })).toHaveAttribute('aria-pressed', 'true');
-  await expect(handle).toHaveClass(/paused/, { timeout: 5000 }); // played to its end
+  // Its end shows paused again. Taken there with End: under CI's load the sound played at about a twentieth of its
+  // speed, so waiting for its one second to run out took over five.
+  await handle.focus();
+  await page.keyboard.press('End');
+  await expect(handle).toHaveClass(/paused/);
 });
 
 test('a sound shown big plays by itself with the player bar', async ({ page }) => {
