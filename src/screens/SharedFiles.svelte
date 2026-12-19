@@ -8,25 +8,23 @@
   // script's own files first, then the files and links of every other script, newest edited first; kind chips and Find
   // (AS-16a: typos forgiven, the rows' words too) narrow it; one or more are ticked (numbered in the order picked) and added to the row in that order.
   // Without onAdd it only browses (the script list's Files, AS-1b): every script, a file opens, a script's name opens it.
-  import { fileKind, isPicture, kindName } from '../lib/filekinds';
+  import { kindName } from '../lib/filekinds';
   import { assetFile } from '../lib/folder';
   import { openFile } from '../lib/openfile';
   import { routeHash } from '../lib/route';
   import { copyShared, scriptFiles, sharedFiles, wikiGroup, type SharedFile, type SharedScript } from '../lib/shared';
   import { addWikiFile } from '../lib/wiki';
-  import { makePreview } from '../lib/preview';
-  import { nearest, skimOf, type Skim } from '../lib/skims';
+  import { TilePics, type TileFile } from '../lib/tilepics.svelte';
   import { clock } from '../lib/time';
   import { thumbKey } from '../lib/thumbs';
   import Spin from './Spin.svelte';
   import KindChips from './KindChips.svelte';
   import LookBig from './LookBig.svelte';
   import IconButton from './IconButton.svelte';
-  import Maximize2 from '@lucide/svelte/icons/maximize-2';
+  import FileTile from './FileTile.svelte';
   import LayoutGrid from '@lucide/svelte/icons/layout-grid';
   import List from '@lucide/svelte/icons/list';
   import { tabGrid } from '../lib/tabgrid';
-  import SoundWave from './SoundWave.svelte';
   import FileList, { type Line } from './FileList.svelte';
   import { factsOf, type Facts } from '../lib/fileinfo';
   import { eachAtOnce } from '../lib/atonce';
@@ -129,10 +127,10 @@
     const todo = flat.filter((p) => p.file.kind === 'path' && !factsAsked.has(keyOf(p)));
     todo.forEach((p) => factsAsked.add(keyOf(p)));
     void eachAtOnce(todo, async (p) => {
-      if (closed) return;
+      if (pics.closed) return;
       const file = await folderOf(p.group).then((d) => assetFile(d, p.file.target)).catch(() => null);
       const got = file && (await factsOf(file, p.file.name));
-      if (got && !closed) facts = { ...facts, [keyOf(p)]: got };
+      if (got && !pics.closed) facts = { ...facts, [keyOf(p)]: got };
     }, 4);
   });
   const keyOf = (p: Pick) => `${p.group.folder}\n${p.file.kind}\n${p.file.target}`;
@@ -145,7 +143,6 @@
   }
   const withKey = (k: string, run: (p: Pick) => void) => { const p = byKey.get(k); if (p) run(p); };
   let adding = $state(false);
-  let previews = $state<Record<string, string>>({});
   let find = $state<HTMLInputElement>();
 
   let others = $state<SharedScript[]>([]); // the other scripts read so far, shown as they come (PF-21)
@@ -171,96 +168,20 @@
     );
     return () => {
       gone = true;
-      made.forEach((url) => URL.revokeObjectURL(url));
-      made.clear();
-      asked.clear();
-      files.clear(); // the stills themselves stay kept (lib/skims.ts); only this window's drawing of them stops
-      lastSkim.clear();
-      heard.clear();
-      closed = true;
-      unhear.forEach((stop) => stop());
-      unhear.length = 0;
+      pics.close();
     };
   });
 
-  // Thumbnails (PF-21): made only when a tile comes into view, from the picture's small copy kept in this browser
-  // (lib/thumbs.ts), never the full photo drawn small. Blob URLs revoked when the window closes.
-  const made = new Map<string, string>();
-  const asked = new Set<string>();
-  function seen(g: SharedScript, f: SharedFile) {
-    return (tile: HTMLElement) => {
-      if (f.kind !== 'path' || !(isPicture(f.name) || fileKind(f.name) === 'video' || fileKind(f.name) === 'word')) return;
-      const key = `${g.folder}/${f.target}`;
-      const watch = new IntersectionObserver(([entry]) => {
-        if (!entry.isIntersecting || asked.has(key)) return;
-        asked.add(key);
-        watch.disconnect();
-        void (async () => {
-          const file = await assetFile(await folderOf(g), f.target).catch(() => null);
-          const preview = file && (await makePreview(file, f.target, thumbKey(g.wiki ? 'wiki' : g.here && dir ? dir.name : g.folder, f.target)));
-          if (!preview || !('url' in preview)) return;
-          // A video shows its still (kept like a picture's copy, PB-9) and its length; its own URL isn't needed.
-          const url = preview.kind === 'video' ? (URL.revokeObjectURL(preview.url), preview.still) : preview.url;
-          if (!asked.has(key)) return URL.revokeObjectURL(url); // closed meanwhile
-          made.set(key, url);
-          previews = { ...previews, [key]: url };
-          if (preview.kind === 'video' && Number.isFinite(preview.duration)) lengths = { ...lengths, [key]: preview.duration };
-        })();
-      });
-      watch.observe(tile);
-      return () => watch.disconnect();
-    };
-  }
-
-  // Skimming a video (Kiva's pick B, 2026-12-11): the pointer across its picture shows the moment at that point,
-  // from SKIM small stills made in a worker (lib/skims.ts: the one under the pointer first, kept while the app is open,
-  // AS-14b), with a thin bar for where it is. Until the moment itself comes, the nearest one that has. Pointer off:
-  // the still again. Without WebCodecs it only shows the still.
-  const SKIM = 10;
-  let lengths = $state<Record<string, number>>({});
-  // This window's look-up of each video's file, and the skim it last drew. The skim itself is asked of `skimOf` at each
-  // move (KP-28): one kept here outlived its stills once 24 newer videos were skimmed, and drew closed pictures.
-  const files = new Map<string, Promise<File | null>>();
-  const lastSkim = new Map<string, Skim>();
-  const heard = new Set<Skim>(); // the skims this window hears `changed` from
-  const unhear: (() => void)[] = [];
-  let closed = false;
-  let skimming = $state<{ key: string; at: number; drawn: boolean } | null>(null);
-  function skim(g: SharedScript, f: SharedFile, e: PointerEvent) {
-    const key = `${g.folder}/${f.target}`, seconds = lengths[key];
-    if (!seconds) return;
-    const pic = e.currentTarget as HTMLElement, box = pic.getBoundingClientRect();
-    const at = Math.min(1, Math.max(0, (e.clientX - box.left) / box.width));
-    skimming = { key, at, drawn: skimming?.key === key && skimming.drawn };
-    const canvas = pic.querySelector('canvas');
-    const draw = (s: Skim) => {
-      if (skimming?.key !== key || !canvas) return;
-      const still = nearest(s, Math.min(SKIM - 1, Math.floor(skimming.at * SKIM)));
-      if (!still) return;
-      canvas.width = Math.round(box.width * devicePixelRatio);
-      canvas.height = Math.round(box.height * devicePixelRatio);
-      // Cropped to fill, as the still's object-fit: cover.
-      const scale = Math.max(canvas.width / still.width, canvas.height / still.height), w = still.width * scale, h = still.height * scale;
-      canvas.getContext('2d')?.drawImage(still, (canvas.width - w) / 2, (canvas.height - h) / 2, w, h);
-      skimming.drawn = true;
-    };
-    if (lastSkim.get(key)?.failed) return; // no stills from this video: the still alone, until the window opens again
-    let file = files.get(key);
-    if (!file) files.set(key, (file = folderOf(g).then((d) => assetFile(d, f.target)).catch(() => null)));
-    const width = Math.min(480, Math.round(box.width * devicePixelRatio)), first = Math.min(SKIM - 1, Math.floor(at * SKIM));
-    void file.then((file) => {
-      if (!file || closed) return;
-      const s = skimOf(`${key}:${file.size}:${file.lastModified}`, file, seconds, SKIM, width, first);
-      lastSkim.set(key, s);
-      if (!heard.has(s)) {
-        // Each still as it comes is drawn if the pointer is still on this video, until the window closes.
-        heard.add(s);
-        const redraw = () => draw(s);
-        s.changed.add(redraw);
-        unhear.push(() => s.changed.delete(redraw));
-      }
-      draw(s);
-    });
+  // The tiles' pictures, lengths and skims (lib/tilepics.svelte.ts), let go when the window closes.
+  const pics = new TilePics();
+  const lengths = $derived(pics.lengths);
+  const tiles = new Map<string, TileFile>(); // one per file while the window is open, so a tile keeps its own
+  function tileOf(g: SharedScript, f: SharedFile): TileFile {
+    const key = `${g.folder}/${f.target}`;
+    let tile = tiles.get(key);
+    if (!tile) tiles.set(key, (tile = { key, name: f.name, kind: f.kind, path: f.target, thumb: thumbKey(g.wiki ? 'wiki' : g.here && dir ? dir.name : g.folder, f.target),
+      read: () => folderOf(g).then((d) => assetFile(d, f.target)) }));
+    return tile;
   }
 
   // A file as the chips see it: the wiki's files are in no row, but not "Not in any row" either (no row could use them).
@@ -291,17 +212,6 @@
     if (!f.uses) return 'Not in any row';
     if (g.here) return `${f.rows.length === 1 ? 'Row' : 'Rows'} ${f.rows.join(', ')}`;
     return `In ${f.uses} ${f.uses === 1 ? 'row' : 'rows'}`;
-  }
-
-  function thumb(g: SharedScript, f: SharedFile): string {
-    if (f.kind === 'link') return ''; // never a picture on another site (SE-1)
-    return previews[`${g.folder}/${f.target}`] ?? '';
-  }
-
-  function kindOf(f: SharedFile): string {
-    if (f.kind === 'link') return 'Link ↗';
-    const dot = f.name.lastIndexOf('.');
-    return dot > 0 ? f.name.slice(dot + 1).toUpperCase() : 'File';
   }
 
   // Browsing: opens a file (as Write does) or a link in a new tab.
@@ -388,32 +298,10 @@
           <h3>{#if onAdd || g.wiki}{@render title(g)}{:else}<a href={routeHash([g.folder])} onclick={onClose}>{@render title(g)}</a>{/if}{#if !g.here && !g.wiki}{' '}<span>· {g.status === 'in review' ? 'In review' : g.status[0].toUpperCase() + g.status.slice(1)}</span>{/if}</h3>
           <div class="grid">
             {#each g.files as f (f.kind + f.target)}
-              {@const src = thumb(g, f)}
-              {@const key = `${g.folder}/${f.target}`}
-              {@const seconds = lengths[key]}
-              {@const sound = f.kind === 'path' && fileKind(f.name) === 'audio'}
-              {@const place = onAdd ? placeOf(g, f) : -1}
-              <div class="cell" {@attach acts(fileActs({ group: g, file: f }))}>
-              <button {@attach seen(g, f)} class="tile" class:on={place >= 0} aria-pressed={onAdd ? place >= 0 : undefined}
+              {@const place = onAdd ? placeOf(g, f) : undefined}
+              <FileTile {pics} file={tileOf(g, f)} uses={usesOf(g, f)} {place} actsOf={acts(fileActs({ group: g, file: f }))}
                 onclick={(e) => (onAdd ? toggle(g, f, e) : (look = { group: g, file: f }))} ondblclick={() => (look = { group: g, file: f })}
-                onkeydown={(e) => tileKey(e, g, f)}>
-                {#if onAdd}<span class="tick" aria-hidden="true">{place >= 0 ? place + 1 : ''}</span>{/if}
-                <!-- svelte-ignore a11y_no_static_element_interactions (skimming is a look, the tile itself is the button) -->
-                <span class="pic" onpointermove={seconds && !sound ? (e) => skim(g, f, e) : undefined} onpointerleave={() => skimming?.key === key && (skimming = null)}>
-                  {#if sound}<SoundWave read={() => folderOf(g).then((d) => assetFile(d, f.target))} onLength={(s) => (lengths = { ...lengths, [key]: s })} />
-                  {:else if src}<img {src} alt="" onerror={(e) => ((e.currentTarget as HTMLElement).hidden = true)} />{:else}{kindOf(f)}{/if}
-                  {#if seconds && sound}<span class="length">{clock(seconds)}</span>
-                  {:else if seconds}
-                    <canvas class="skim" class:on={skimming?.key === key && skimming.drawn} aria-hidden="true"></canvas>
-                    {#if skimming?.key === key}<span class="bar" style:width="{skimming.at * 100}%"></span>{/if}
-                    <span class="length">{clock(seconds)}</span>
-                  {/if}
-                </span>
-                <span class="name" title={f.name} data-hide>{f.name}</span>
-                <span class="uses">{usesOf(g, f)}</span>
-              </button>
-              {#if onAdd}<IconButton class="see" icon={Maximize2} label="See it big" keyName="Space" tabindex={-1} data-tabster={'{"focusable":{"excludeFromMover":true}}'} onclick={() => (look = { group: g, file: f })} />{/if}
-              </div>
+                onkeydown={(e) => tileKey(e, g, f)} onSee={onAdd ? () => (look = { group: g, file: f }) : undefined} />
             {/each}
           </div>
         </section>
@@ -461,32 +349,7 @@
   h3 a:hover { color: var(--accent); }
   h3 span { font-weight: 400; text-transform: none; letter-spacing: 0; }
   .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 10px; }
-  .tile { position: relative; display: flex; flex-direction: column; gap: 6px; min-width: 0; padding: 8px; border: 1px solid var(--line); border-radius: var(--radius-l);
-    background: var(--white); text-align: left; font-size: var(--text-m); color: var(--ink); }
-  .tile:hover { border-color: var(--line-strong); }
-  .cell { position: relative; display: flex; min-width: 0; }
-  .cell .tile { flex: 1; }
-  /* See it big (AS-16b, an icon since AS-17): over the picture's top left, shown on the pointer or the keyboard's tile. */
-  .cell :global(.see) { position: absolute; top: 12px; left: 12px; z-index: 1; width: 28px; height: 28px; border: 0; border-radius: var(--radius-m);
-    background: var(--badge); color: var(--ground); opacity: 0; }
-  .cell:hover :global(.see), .cell:focus-within :global(.see) { opacity: 1; }
-  .tile.on { border: 2px solid var(--accent); padding: 7px; background: var(--accent-tint); }
-  /* The tick (the user's pick A, 2026-12-11): an empty ring on every tile, filled and numbered once picked. */
-  .tick { position: absolute; top: 12px; right: 12px; z-index: 1; display: flex; align-items: center; justify-content: center;
-    width: 22px; height: 22px; box-sizing: border-box; border: 2px solid var(--ground); border-radius: var(--round); background: var(--ground);
-    box-shadow: 0 0 0 1px var(--line-strong); font-size: var(--text-s); font-weight: 600; color: var(--ground); }
-  .tile.on .tick { top: 11px; right: 11px; background: var(--accent); box-shadow: none; }
   .clear { margin-left: 8px; padding: 0; border: 0; background: none; font: inherit; color: var(--accent); cursor: pointer; }
-  .pic { position: relative; display: flex; align-items: center; justify-content: center; height: 72px; border-radius: var(--radius-s); background: var(--tray);
-    overflow: hidden; font-size: var(--text-s); font-weight: 600; color: var(--ink-2); }
-  .pic img { width: 100%; height: 100%; object-fit: cover; }
-  .skim { position: absolute; inset: 0; width: 100%; height: 100%; visibility: hidden; }
-  .skim.on { visibility: visible; }
-  .bar { position: absolute; left: 0; bottom: 0; height: 3px; background: var(--accent); }
-  .length { position: absolute; z-index: 1; right: 4px; bottom: 4px; pointer-events: none; padding: 1px 5px; border-radius: var(--radius-s); background: var(--badge);
-    font-size: var(--text-xs); font-weight: 600; color: var(--ground); font-variant-numeric: tabular-nums; }
-  .name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 500; }
-  .uses { font-size: var(--text-s); color: var(--muted); }
   .foot { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 20px; border-top: 1px solid var(--tray);
     font-size: var(--text-m); color: var(--muted); }
   .foot > span:first-child { flex: 1; }
