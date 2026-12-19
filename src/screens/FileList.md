@@ -5,7 +5,7 @@ every file shown on one line, with its kind, length, pixels and file size as col
 and the rows using it. A heading sorts by it on a click and reverses on the next (TanStack Table's sorting); until
 one is clicked, the grid's order (this script, then the others).
 
-- **Used by:** `screens/SharedFiles.svelte`. **Tests:** `tests/e2e/shared.spec.ts`.
+- **Used by:** `screens/SharedFiles.svelte`, `screens/Assets.svelte` (AS-37b). **Tests:** `tests/e2e/shared.spec.ts`, `tests/e2e/assets.spec.ts`.
 - **Tour:** none.
 
 ## Rules and pitfalls
@@ -16,3 +16,6 @@ one is clicked, the grid's order (this script, then the others).
   smallest first on its first click; a file without the fact (a link's pixels) is always last.
 - The name's button is the line's "tile" (class `tile`), so Space, Enter, double-click and Ctrl+A act as on the grid.
 - A fact still being read is an empty cell, never "0".
+- For the Assets tab (AS-37b): `rowsOf` and `onJump` add a last column, Rows, each number a button to that row (not
+  sorted: no heading button); `editing` and `edit` draw a name box in place of one line's name (Rename). A line with
+  no `uses` shows only `from` under its name.

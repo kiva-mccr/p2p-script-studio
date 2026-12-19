@@ -1,6 +1,6 @@
 // What the asset browser's tiles show of their files (AS-37, moved out of Reuse a file so the Assets tab draws the
 // same tiles): each picture's thumbnail, made when its tile comes into view; a video's still, length and skim.
-import { fileKind, isPicture } from './filekinds';
+import { fileKind, isPicture, type FileKind } from './filekinds';
 import { makePreview } from './preview';
 import { nearest, skimOf, type Skim } from './skims';
 
@@ -30,11 +30,18 @@ export class TilePics {
   #lastSkim = new Map<string, Skim>();
   #heard = new Set<Skim>(); // the skims this screen hears `changed` from
   #unhear: (() => void)[] = [];
+  #more: FileKind[];
+
+  /** `more`: kinds that get a picture besides photos, videos and Word files (the Assets tab: a TIFF, a PDF's page 1). */
+  constructor(more: FileKind[] = []) {
+    this.#more = more;
+  }
 
   /** For a tile's element: makes its picture the first time it comes into view. */
   seen(f: TileFile) {
     return (tile: HTMLElement) => {
-      if (f.kind !== 'path' || !(isPicture(f.name) || fileKind(f.name) === 'video' || fileKind(f.name) === 'word')) return;
+      const kind = fileKind(f.name);
+      if (f.kind !== 'path' || !(isPicture(f.name) || kind === 'video' || kind === 'word' || (kind && this.#more.includes(kind)))) return;
       const key = f.key;
       const watch = new IntersectionObserver(([entry]) => {
         if (!entry.isIntersecting || this.#asked.has(key)) return;

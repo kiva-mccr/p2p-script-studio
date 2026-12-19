@@ -5,7 +5,7 @@ it. A video's picture skims under the pointer and shows its length, a sound show
 (`SoundWave.svelte`), anything else its kind in letters. What the pictures are comes from the screen's `TilePics`
 (lib/tilepics.svelte.md).
 
-- **Used by:** `screens/SharedFiles.svelte`. **Tests:** `tests/e2e/shared.spec.ts`.
+- **Used by:** `screens/SharedFiles.svelte`, `screens/Assets.svelte`. **Tests:** `tests/e2e/shared.spec.ts`, `tests/e2e/assets.spec.ts`.
 - **Tour:** none.
 
 ## Rules and pitfalls
