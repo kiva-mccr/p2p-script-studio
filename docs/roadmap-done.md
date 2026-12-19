@@ -370,6 +370,12 @@ stay in ROADMAP.md; a step ticked there later moves here in the same way.
   "Row by row" over "Same percentage down": scrolling the file or the look puts the other at the same row, the same
   share through it (lib/together.ts; the file is drawn in `fountainPieces`, one per scene). No library matches by row.
 
+- [x] **EX-35** Subtitle steps in the Resolve / Premiere directions (asked by the user, 2026-12-19: "in the resolve
+  directions could it include importing subtitles"). Mock-up https://claude.ai/artifact/KgmkdiNtdK3QidMkuvet3C; the
+  user picked "Tick it by default": "Dialogue as captions (.srt)" starts ticked (a browser that kept it off is ticked
+  once, `export-edit-srt`), and Opening it and How to open.txt give the subtitle step for Resolve and Premiere.
+  Text only, no library.
+
 ## Phase 5: later (asked by the user; mock-ups agreed before any of these is built)
 
 - [x] **HI-2** A graph view of the changes: versions as a timeline or tree, showing who changed what and where two
@@ -919,6 +925,12 @@ stay in ROADMAP.md; a step ticked there later moves here in the same way.
     twice): the top bar's pill reads "Published · Dec 10 · Working line", and on the list the chip reads
     "Published · Shorter cut" when the video was made from a named branch. Another branch cannot publish until that
     one is unpublished. The lock is in the page (lib/lock.svelte.md), and anyone can Unpublish.
+  - [x] **YT-2** Upload a thumbnail (Kiva asked 2026-12-19 why the window couldn't; mock-up
+    https://claude.ai/artifact/CBG97LZGN882YNwEiMLsob, Kiva's pick "First tile in the grid" and Go): Choose the
+    thumbnail's first tile is "Upload a picture…" (or a picture dropped on the window): taken through `usable` (a
+    HEIC becomes a JPEG), copied into the script's assets/ in no row, and chosen; it works on a locked script too.
+    Anything a browser can't show as a picture is refused with a note. A chosen picture in no row heads the grid. The
+    Assets tab's "Not used in any row" leaves out video.md's thumbnail, so it is never cleared out by mistake.
 - [x] **AU-1** Recording audio for each line: record the dialogue of a row in the browser, kept beside the script
   in its folder, played back from the row (a scratch read before the real voice-over). Mock-up: board 13, redrawn
   as the user asked (a plain mic in the user's style between the row number and the dialogue, grey with no take,
@@ -3774,6 +3786,12 @@ mutation testing (Stryker: too slow for every pull request), ESLint for import r
   length set, one cut at a time), six stitches (words, a row's end, halfway through a silent row, another clip with a
   gap), a clip that repeats, a collage set by hand, links in Images and files, every text mark and a chemistry
   equation; the History tells how the sources arrived. `build.test.ts` holds it (`sourced`).
+- [x] **BX-18b** The graphics move and the clip features double up (Kiva 2026-12-19: "WE CAN USE MANIM?? ... OMG
+  THATS AMAZING"): the title, the whole loop and the end card are drawn by Manim (MIT, a build tool only;
+  `scenes.py`), two 3D captures are made in code (`splats.py`: a globe wrapped in NASA's Cloudy Earth map with a
+  camera move from Africa to the Americas, and a water molecule lying on its side in its file and turned over in
+  its row), two storm photos are saved on their sides and turned back, a second clip repeats, and two clips on top
+  are sped to fit their turn. `build.test.ts` holds each by its line.
 - [x] **HI-12** The History ring is you (Kiva's ask and picks 2026-12-17 18:49Z, mock-up
   https://claude.ai/artifact/2bg557ydwQABomdJaFmQLA): the yellow ring dragged onto an open line's newest save takes you
   into that line (on History; typing saved first), so Write, Review and Assets show it; onto an older save, they show

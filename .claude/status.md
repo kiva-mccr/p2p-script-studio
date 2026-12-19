@@ -8,10 +8,17 @@ history is in git (`git log -- .claude/status.md`).
 - ME-2 is done (Kiva's picks and Go 2026-12-19 01:46Z): each person's comment marks in Write and Review take the
   colour they picked in Settings › You (tint and line; newest wins shared words; a card's quote line too); no pick
   keeps the yellow (lib/markcolours.ts). Not seen: Edge on Windows. Today's yellow line is 2.0:1 (under 3:1), left as it is.
+- YT-2 is done (Kiva's pick "First tile in the grid" and Go 2026-12-19 01:32Z): Choose the thumbnail on Export ›
+  Published video has an "Upload a picture…" tile (and takes a dropped picture); the upload sits in assets/ in no
+  row, and "Not used in any row" leaves video.md's thumbnail out. Not seen: Windows' file picker or a drop from
+  Explorer for real.
+- EX-35 is done (Kiva's pick and Go 2026-12-19 01:23Z): Resolve / Premiere's subtitles start ticked, and Opening it
+  and How to open.txt give the subtitle import steps for both apps.
 - BX-18a is done (Kiva's picks and Go 2026-12-19 00:58Z): the big example is "Where Does the Rain Go?", 31 rows,
   every figure cited to a real NASA, USGS or NOAA page (26 sources, quotes copied from the pages), pictures credited,
-  the History rewritten to tell it; `build.test.ts`'s `sourced` holds it. Next: BX-18b (Manim graphics, 3D captures),
-  BX-18c (review extras, plugins, "Try everything", the upright Short), BX-18d (the every-feature build check).
+  the History rewritten to tell it; `build.test.ts`'s `sourced` holds it. BX-18b is done too: Manim draws the title,
+  the loop and the end card, and two 3D captures are made in code. Next: BX-18c (review extras, plugins, "Try
+  everything", the upright Short), BX-18d (the every-feature build check).
 - EX-34 is done (Kiva's pick "Row by row" and Go 2026-12-19 00:49Z): Export > Fountain's file and look scroll
   together, each at its own pace, staying on the same row (lib/together.ts).
 - AS-37 is done (Kiva's picks and Go 2026-12-19 00:46Z): the Assets tab as an asset browser. AS-37a is done (the

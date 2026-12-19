@@ -201,7 +201,7 @@
 {/snippet}
 
 {#if picking}
-  <ThumbnailPick {script} {dir} chosen={video.thumbnail} onPick={(path) => ((page.video.thumbnail = path), page.changed())} onClose={() => (picking = false)} />
+  <ThumbnailPick {script} {dir} chosen={video.thumbnail} onPick={(path) => ((page.video.thumbnail = path), void page.save())} onClose={() => (picking = false)} />
 {/if}
 
 <style>

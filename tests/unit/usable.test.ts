@@ -31,7 +31,7 @@ describe('a file as every browser shows it', () => {
   });
   // rules/folder.md: every place a person's own file enters the folder asks `usable`.
   it('each place a person’s file comes in calls usable', () => {
-    for (const place of ['src/screens/FilesCell.svelte', 'src/screens/TimelinePanel.svelte', 'src/screens/WikiPage.svelte', 'src/lib/comments.ts', 'src/lib/sources.svelte.ts'])
+    for (const place of ['src/screens/FilesCell.svelte', 'src/screens/ThumbnailPick.svelte', 'src/screens/TimelinePanel.svelte', 'src/screens/WikiPage.svelte', 'src/lib/comments.ts', 'src/lib/sources.svelte.ts'])
       expect(readFileSync(place, 'utf8'), place).toMatch(/await usable\(/);
     expect(readFileSync('src/lib/portrait.ts', 'utf8')).toMatch(/await shown\(/);
     for (const copier of ['src/lib/folder.ts', 'src/lib/wiki.ts']) expect(readFileSync(copier, 'utf8'), copier).not.toMatch(/usable/);
