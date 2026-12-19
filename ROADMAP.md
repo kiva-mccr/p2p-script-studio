@@ -726,9 +726,6 @@ Settings › You; older work follows a new name; the picture is centred, and can
 (the wheel too) with the rest of the photo and thirds lines showing; any colour, with a real picker
 (svelte-awesome-color-picker, picked from three shown working beside Zag's and Pickr).
 
-- [ ] **ME-2** (idea, unranked, not asked): a person's comments marked in the script in their colour, in place of
-  the one yellow. It would change a signal colour (tokens.css), so it needs its own mock-up.
-
 ### From the GitHub issues and the user's overnight asks (2026-12-16; unranked, nothing built)
 
 Plans and Claude's picks: /mnt/project-files/overnight-1216/decisions-issues.md. Bugs from the same issues are

@@ -10,6 +10,7 @@
   import type { Attachment, Field, Note, Thread } from '../lib/comments';
   import { grow } from '../lib/slide';
   import { ago } from '../lib/when';
+  import { who } from '../lib/who.svelte';
   import AttachBox from './AttachBox.svelte';
   import Attached from './Attached.svelte';
   import Spin from './Spin.svelte';
@@ -219,7 +220,7 @@
     <p class="was leaving-note"><span class="was-head">Resolves when you leave this cell:</span> <s data-hide>{leaving[0]}</s>{#if leaving[1]}{' → '}<span data-hide>{leaving[1]}</span>{/if}</p>
   {:else if gone && !t.decision && !t.gone && !t.change}<p class="quiet">On text that has since changed: “<span data-hide>{t.comment.quote}</span>”</p>{/if}
   {#if editing === t.comment.id}
-    {#if t.comment.quote}<blockquote data-hide>{t.comment.quote}</blockquote>{/if}
+    {#if t.comment.quote}<blockquote data-hide style:border-left-color={who.line(t.comment.who) || null}>{t.comment.quote}</blockquote>{/if}
     {@render editor(t.comment, suggestion ? 'Replace with' : 'Edit comment')}
   {:else if suggestion}
     <p class="text">Replace “<span class="old" data-hide>{t.comment.quote}</span>” with “<span class="new" data-hide>{t.comment.replace}</span>”.</p>

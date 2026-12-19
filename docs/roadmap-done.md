@@ -3407,6 +3407,16 @@ mutation testing (Stryker: too slow for every pull request), ESLint for import r
   nothing the list knows (no extension, or `.dat`) is looked at inside with file-type, so a JPEG called `photo` gets
   its picture. Nothing else looks different. `filekinds.test.ts` fails on a new extension list anywhere else.
 
+- [x] **ME-2** Each person's comments in their colour (2026-12-19; mock-up https://claude.ai/artifact/LxtFxn2MpVhjRLcNPq77J6).
+  The words a comment is on, in Write and Review, take a light tint of the colour its writer picked in Settings ›
+  You and a line in that colour (the user's pick: tint and line, not yellow with a coloured line); the comment being
+  read is stronger, as before. Where two people's comments share words, the newest is drawn there (the user's pick),
+  the card picked above all. A card's quote (while editing, and in History) has its line in the same colour (the
+  user's pick). No pick keeps the yellow: a dot's colour taken from a name doesn't count. The contrast floor holds
+  for any colour (pale ones get a stronger tint and a darkened line; tests/unit/contrast.test.ts). Found on the
+  way: today's yellow line (--comment-line, 2.0:1) is under 3:1 and not in the test; left as it is, sent to the
+  roadmap's Known problems.
+
 ### Licences and credits (asked by the user, 2026-12-13: "what does LGPL do to the project… Do we include credit where needed?")
 
 - [x] **LI-1** A licences list (Kiva's Go on the card, 2026-12-13): the site and the sealed file had no licence
