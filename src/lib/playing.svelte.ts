@@ -3,6 +3,7 @@
 import { untrack } from 'svelte';
 import { readClipLengths } from './cliplength.svelte';
 import { floor } from './floor';
+import { feedback } from './help.svelte';
 import { bring, watchScroll } from './followrow';
 import { Player, plan } from './play.svelte';
 import { speaking } from './readtime.svelte';
@@ -113,6 +114,15 @@ export class Playing {
       if (!script || !dir || !this.can) return null;
       return { dir, steps: this.#planned, takes: this.voice.takes };
     };
+    // The tour's "Watching it play" card (TR-5) plays the script from the top with its sound off, and stops it when the
+    // card goes; the sound is as it was. With reduced motion nothing starts.
+    $effect(() => {
+      if (feedback.tour !== 'play' || !this.can || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      const was = untrack(() => playback.muted);
+      playback.muted = true;
+      untrack(() => (this.player.stop(), this.player.playPause()));
+      return () => untrack(() => (this.player.stop(), (playback.muted = was)));
+    });
     // Scrolling yourself while it plays stops the page following the row (UX-12, board 74); a button goes back.
     $effect(() => watchScroll(this.player));
     $effect(() => {

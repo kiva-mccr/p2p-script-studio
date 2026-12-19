@@ -10,6 +10,9 @@ addresses, hearing new takes for their word times, the keys (Space, Esc) and "Ba
 
 ## Rules and pitfalls
 
+- TR-5: `feedback.tour === 'play'` (the tour's Watching it play card) plays from the top with `playback.muted` set
+  for now (not kept: `setMuted` would keep it) and stops on leaving, the sound as it was. Not with reduced motion.
+
 - Made while the Editor is being set up, never later: its effects belong to that screen and end with it.
 - The screen's values come in as getters, not one function returning them all: each effect must follow only what it
   reads. One function made the videos' effect run again on every change of tab (found while moving it).

@@ -187,6 +187,9 @@
   // clicks, and a sample Feedback box opens beside the row, then the step waits. With reduced motion, the end at once.
   let demo = $state<DOMRect | null>(null);
   let demoPart = $state<Part | null>(null);
+  // TR-5 (Kiva's ask): the sample box shows the real picture of the row, words covered, as it would be sent.
+  let demoRow = $state.raw<Element | null>(null);
+  let demoShot = $state<string | null>(null);
   let stage = $state<'start' | 'move' | 'click' | 'open'>('start');
   const showing = $derived(feedback.tour === 'feedback' && mode === 'off');
   $effect(() => {
@@ -195,6 +198,7 @@
     const place = () => untrack(() => {
       const row = row0?.isConnected ? row0 : rowOnScreen();
       demo = row?.getBoundingClientRect() ?? null;
+      demoRow = row ?? null;
       demoPart ??= row ? describe(row, location.hash) : null;
     });
     place();
@@ -207,8 +211,14 @@
       removeEventListener('scroll', place, true);
       removeEventListener('resize', place);
       timers.forEach(clearTimeout);
-      demo = demoPart = null;
+      demo = demoPart = demoRow = null;
     };
+  });
+  $effect(() => {
+    if (stage !== 'open' || !demoRow) return;
+    let url = '', live = true;
+    makePictures(demoRow).covered.then((blob) => void (live && (demoShot = url = URL.createObjectURL(blob))), () => {});
+    return () => ((live = false), url && URL.revokeObjectURL(url), (demoShot = null));
   });
   // The pointer starts on the strip, and lands on the row's first words.
   const pointer = $derived(!demo ? null : stage === 'start' ? { x: innerWidth / 2 - 80, y: innerHeight - 64 }
@@ -371,7 +381,7 @@
     {@render ring(demo, true, stage === 'start' || stage === 'move')}
     {#if pointer}
       <svg class="pointer" class:clicking={stage === 'click'} class:moving={stage !== 'start'} aria-hidden="true" width="22" height="26" viewBox="0 0 22 26"
-        style:left="{pointer.x}px" style:top="{pointer.y}px"><path d="M2 2 L2 20 L7 15.5 L10.5 23.5 L14 22 L10.5 14 L17 14 Z" fill="#141414" stroke="#fff" stroke-width="1.6" stroke-linejoin="round" /></svg>
+        style:left="{pointer.x}px" style:top="{pointer.y}px"><path d="M2 2 L2 20 L7 15.5 L10.5 23.5 L14 22 L10.5 14 L17 14 Z" stroke="#fff" stroke-width="1.6" stroke-linejoin="round" /></svg>
     {/if}
     <!-- A sample of the box that opens on a click: inert, nothing in it works. -->
     <section class="panel demo" class:shown={stage === 'open'} inert data-tour-avoid aria-label="Feedback, a sample" style={demoStyle} bind:offsetWidth={demoW} bind:offsetHeight={demoH}>
@@ -380,8 +390,9 @@
         <p class="typed">The play button is hard to see on my screen. Could it be bigger?</p>
       </div>
       <div class="extras">
-        <!-- The picture, the script's words covered with grey bars. -->
-        <div class="picture covered" aria-hidden="true"><span></span><span></span><span class="short"></span></div>
+        <!-- The row's picture, its words covered (grey bars until it is made). -->
+        {#if demoShot}<div class="picture shot" aria-hidden="true"><img src={demoShot} alt="" /></div>
+        {:else}<div class="picture covered" aria-hidden="true"><span></span><span></span><span class="short"></span></div>{/if}
         <div class="ticks">
           <label><input type="checkbox" checked /> Add a picture of this part</label>
           <label><input type="checkbox" checked /> Cover the script's words and names</label>
@@ -462,6 +473,8 @@
   .pointer { position: fixed; z-index: calc(var(--z-feedback) + 2); pointer-events: none; filter: drop-shadow(0 1px 2px var(--black-a30)); }
   .pointer.moving { transition: left 0.9s cubic-bezier(0.4, 0, 0.2, 1), top 0.9s cubic-bezier(0.4, 0, 0.2, 1), transform 0.15s; }
   .pointer.clicking { transform: scale(0.85); }
+  .pointer path { fill: var(--flag-mark); } /* the orange of Feedback's outline (TR-5) */
+  .picture.shot img { display: block; max-width: 100%; max-height: 140px; }
   .typed { margin: 0; min-height: 66px; padding: 8px 10px; border: 1px solid var(--line-strong); border-radius: var(--radius-l); font-size: var(--text-l); line-height: 1.5; color: var(--ink); }
   .panel.demo { opacity: 0; transform: translateY(6px); transition: opacity 0.2s, transform 0.2s; }
   .panel.demo.shown { opacity: 1; transform: none; }

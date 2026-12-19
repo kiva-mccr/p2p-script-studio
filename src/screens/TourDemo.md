@@ -10,6 +10,12 @@ opens, and the card's ↻ Again plays it once more. What each gesture shows is m
 
 ## Rules and pitfalls
 
+- TR-5: fold is the one demo that acts on the page: it clicks the page's own ‹ and `unfold` clicks its › when the
+  demo ends or plays again (the effect's clean-up). It isn't played again as its part moves (folding moves it, and
+  it would loop). The ⋯ menu is a drawing with menu.css's classes, not the Bits UI menu: an open one takes the
+  pointer from the whole page (`pointer-events: none` on body), and the card's buttons with it.
+- The dropped file's chip is made in lib/tourdemo.ts, so its style is `:global(.dropped)` under `.demo`.
+
 - It never touches the script or the page's own parts: no selection is made, no row or file moved, no zoom changed.
   Everything is drawn in the tour's layer, `inert` and hidden from screen readers; tour.spec holds the page to be as
   it was after a demo, played twice.

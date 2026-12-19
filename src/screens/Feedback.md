@@ -10,6 +10,9 @@ blur the script's words, say which script), Open on GitHub, Copy instead, Cancel
 
 ## Rules and pitfalls
 
+- TR-5: the tour's sample box takes the row's covered picture with `makePictures` once the box opens (grey bars until
+  it is made), and frees its address when the step goes. The sample pointer is the outline's orange (`--flag-mark`).
+
 - The sealed app (SE-10) opens no website: only Copy, and no GitHub line.
 
 - While picking, clicks, presses and keys are caught on `window` in the capture phase, before the page's own

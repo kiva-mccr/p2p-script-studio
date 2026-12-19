@@ -348,7 +348,7 @@ test('a later part missing when its step comes is left out, and the count drops'
 
 // TR-2: a card that explains a gesture shows it. A ghost pointer acts it out once on a copy drawn over the page (never
 // on the script), ↻ Again plays it once more, and with reduced motion its end is shown still, with nothing moving.
-const END: Record<Demo, string[]> = { select: ['.words', '.box'], hold: ['.copy'], drag: ['.copy'], wheel: ['.window'] };
+const END: Record<Demo, string[]> = { select: ['.words', '.box'], hold: ['.copy'], drag: ['.copy'], wheel: ['.window'], menu: ['.act-menu'], drop: ['.copy'], fold: ['.spot'] };
 
 // Shows the card that carries a gesture's demo: in Review's tour, or in Meet the helpers.
 async function toDemo(page: Page, demo: Demo) {
@@ -411,8 +411,52 @@ for (const demo of DEMOS) {
     await page.keyboard.press('Escape');
     await expect(page.locator('.demo')).toHaveCount(0);
     expect(await pageNow(page)).toEqual({ ...before, zoom: demo === 'wheel' ? expect.any(String) : before.zoom }); // the drawer folds again
+    // Fold presses the page's own ‹ (TR-5): the column is open again once the card has gone.
+    await expect(page.locator('main button.unfold')).toHaveCount(0);
   });
 }
+
+// TR-5 (Kiva's asks): the comment box ends with a comment typed in it, its line blinking; the ⋯ menu lists the row's
+// own actions; the folded column's › is marked while the card shows.
+test('the comment is typed in the box, its line blinking', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  const select = await toDemo(page, 'select');
+  await expect(select.locator('.field')).toHaveText('Could this be said more simply?');
+  await expect(select.locator('.caret')).toBeVisible();
+});
+
+test('the fold folds the page\'s own column and marks its ›', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  const fold = await toDemo(page, 'fold');
+  await expect(fold.locator('.spot')).toBeVisible();
+  await expect(page.locator('main button.unfold[aria-label="Show On screen"]')).toBeVisible();
+  await card(page).getByRole('button', { name: 'Next' }).click();
+  await expect(page.locator('main button.unfold')).toHaveCount(0);
+});
+
+test('the ⋯ opens a drawing of the row\'s own menu', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  const menu = await toDemo(page, 'menu');
+  await expect(menu.locator('.act-menu .act').first()).toBeVisible();
+  expect(await menu.locator('.act-menu .act').count()).toBeGreaterThan(2);
+});
+
+// TR-5 (Kiva: "Watching it play doesn't show it's playing"): the card plays the script with the sound off, and the
+// player stops and the sound is as it was once the card goes.
+test('Watching it play plays the script without sound, and stops after', async ({ page }) => {
+  await openExample(page);
+  const at = TOURS.write.findIndex((s) => s.title === 'Watching it play');
+  await expect(card(page)).toContainText('Write · 1 of');
+  for (let i = 0; i < at; i++) await card(page).getByRole('button', { name: 'Next' }).click();
+  await expect(card(page).getByRole('heading', { name: 'Watching it play' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Pause the script' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Sound on' })).toBeVisible();
+  await card(page).getByRole('button', { name: 'Next' }).click();
+  await expect(page.getByRole('button', { name: 'Play the script' })).toBeVisible();
+  // …and the Feedback mode card's sample box shows the row's real picture, words covered (TR-5).
+  while (!(await card(page).getByRole('heading', { name: 'Feedback mode' }).isVisible())) await card(page).getByRole('button', { name: 'Next' }).click();
+  await expect(page.locator('.panel.demo .picture.shot img')).toBeVisible();
+});
 
 test.describe('with reduced motion', () => {
   test.use({ contextOptions: { reducedMotion: 'reduce' } });

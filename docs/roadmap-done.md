@@ -3878,3 +3878,9 @@ in it while paused), the length and mute. Sounds show their waveform as the bar,
   script is); Settings › Helpers has a Meet the helpers button (the user's ask). Join's card shows History itself,
   its filled dot ringed, and the replies card shows a picture of the script list's replies (RepliesPeek: the tour
   can't open the list without leaving the script); the helpers end back on Write.
+- [x] **TR-5** More cards act it out (2026-12-19, the user's asks). Watching it play plays the script from the top with
+  the sound off and stops when the card goes (the sound as it was; not with reduced motion). Feedback mode's pointer is
+  Feedback's orange and its sample box shows the row's real picture, words covered. Select text types a comment in the
+  box, its line blinking. Fold a column presses the page's own ‹ (On screen) and opens it again when the card goes.
+  The ⋯ card opens a drawing of the first row's own menu. Drop files brings a file in from the window's edge into the
+  ringed cell. Only the fold and the play touch the page; the rest are copies.

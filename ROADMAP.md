@@ -769,11 +769,9 @@ check) are done: docs/roadmap-done.md.
 
 ### The tour and Meet the helpers fixed (the user, 2026-12-18/19: "the tour has issues too", the list in the thread; Go "thats it, go fix" 2026-12-19 22:38Z; mock-ups https://claude.ai/artifact/Kfj47HoWRGsdrPZ9bNfmNi and https://claude.ai/artifact/H8JH5CmRQUiDvhrkgAy5SG)
 
-TR-3 (the card off a tall part, rows clear of the column heads, no slide to the corner, new words) and TR-4 (the tours
-from the ? menu and Settings, the helpers on your own script) are done: docs/roadmap-done.md.
-- [ ] **TR-5** More cards act it out: Watching it play plays (sound off), Feedback mode picks a row and its picture
-  comes up, Select text types a comment with its line blinking, Fold a column folds, ⋯ opens its menu, Drop files
-  drops one. On the real page, put back after.
+TR-3 (the card off a tall part, rows clear of the column heads, no slide to the corner, new words), TR-4 (the tours
+from the ? menu and Settings, the helpers on your own script) and TR-5 (more cards act it out) are done:
+docs/roadmap-done.md.
 - [ ] **TR-6** History's tour shows the graph: the dots and lines, the "You are here" ring, Split off.
 
 ## Last (the user's order: these wait until everything above is done)
