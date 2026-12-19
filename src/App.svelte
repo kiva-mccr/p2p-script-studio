@@ -28,7 +28,7 @@
   import SealedUpdate from './screens/SealedUpdate.svelte';
   import SealedUpdated from './screens/SealedUpdated.svelte';
   import NewVersion from './screens/NewVersion.svelte';
-  import { big as bigAsk, example as exampleAsk, meet, update } from './lib/help.svelte';
+  import { big as bigAsk, example as exampleAsk, meet, tours, update } from './lib/help.svelte';
   import { bigReady, openBig, removeBig, startOverBig } from './lib/bigexample';
   import { who } from './lib/who.svelte';
   import { nowNamed } from './lib/renamed';
@@ -280,6 +280,14 @@
   async function meetHelpers() {
     if ((example && route.length) || (await atExampleScript())) meet.asked = true;
   }
+
+  // TR-4: the ? menu's and Settings' Take the tour / Meet the helpers. The helpers play on the open script, the
+  // example's or the team's (the user's pick); with none open, as from the welcome.
+  let toured = { ...tours };
+  $effect(() => {
+    const now = { ...tours };
+    untrack(() => void (now.tour !== toured.tour ? takeTour() : now.helpers !== toured.helpers && (route.length && (example || screen === 'open') ? (meet.asked = true) : meetHelpers()), (toured = now)));
+  });
 
   // The example opens if it isn't, at its script; false in the big example, whose list stays.
   async function atExampleScript(): Promise<boolean> {

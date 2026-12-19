@@ -3873,3 +3873,8 @@ in it while paused), the length and mute. Sounds show their waveform as the bar,
   no size yet (the side panel turning to the Wiki) keeps the ring still: it slid to the page's corner and back between
   Write's cards 5 and 6. A small part in a row keeps the card off the rest of its row where there is room. New words:
   Assets' cards for the asset browser (AS-37), its last card's "blue strip", Saved's line under the script's name.
+- [x] **TR-4** The tours from anywhere (2026-12-19). The ? menu has Take the tour (it opens the example, as before) and
+  Meet the helpers, which plays on the script that is open, the team's too (the user's pick; the example only when no
+  script is); Settings › Helpers has a Meet the helpers button (the user's ask). Join's card shows History itself,
+  its filled dot ringed, and the replies card shows a picture of the script list's replies (RepliesPeek: the tour
+  can't open the list without leaving the script); the helpers end back on Write.

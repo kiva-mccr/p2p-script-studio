@@ -2,6 +2,7 @@
   import Icon from './Icon.svelte';
   import IcArrowDown from '@lucide/svelte/icons/arrow-down';
   import IcArrowUp from '@lucide/svelte/icons/arrow-up';
+  import { meet } from '../lib/help.svelte';
   import { asking } from '../lib/lessons.svelte';
   import LessonSave from './LessonSave.svelte';
   import { opens } from '../lib/opening.svelte';
@@ -1076,7 +1077,7 @@
 {#if script && dir && !clash && (mode === 'write' || (mode === 'review' && !locked))}
   <Planning {dir} locked={held} looks={session.looks} docks={side} count={noted.read ? noted.open.length : null} comments={mode === 'write' ? comments : undefined} wiki={mode === 'write' ? wikiPanel : undefined} plugins={mode === 'write' && plugs.tabs.length ? pluginsPanel : undefined} />
 {/if}
-{#if tour !== undefined && script && dir && !clash && !printing && !exporting}{#await tourScreen() then { default: Tour }}<Tour tab={mode} again={tour} onTab={switchMode} />{:catch}{/await}{/if}
+{#if (tour !== undefined || meet.asked || meet.playing) && script && dir && !clash && !printing && !exporting}{#await tourScreen() then { default: Tour }}<Tour tab={mode} again={tour} onTab={switchMode} />{:catch}{/await}{/if}
 {#snippet wikiPanel()}{#await wikiScreen() then { default: Wiki }}<Wiki root={folder} me={name} />{:catch}{/await}{/snippet}
 {#snippet pluginsPanel()}<PluginTab plugged={plugs} />{/snippet}
 {#if plugs.managing}{#await pluginsScreen() then { default: Plugins }}<Plugins plugged={plugs} onOpen={openPlugin} onClose={() => (plugs.managing = false)} />{:catch}{/await}{/if}

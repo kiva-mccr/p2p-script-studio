@@ -23,3 +23,6 @@ Download sealed (SE-10), and For IT (SE-8, here and in the sealed app) and Licen
   away closes only `open`, so the tour keeps it shown until the step is left.
 - See the example only raises `example.asked` (`lib/help.svelte.ts`); App opens it, dropping the script's address
   first, or the example would try to open your script's path inside itself.
+- Take the tour and Meet the helpers (TR-4, the user's ask 2026-12-19) set `tours` (lib/help.svelte.ts); App.svelte
+  opens the example for the tour, and plays the helpers on the script that is open (the user's pick), the example only
+  when none is.

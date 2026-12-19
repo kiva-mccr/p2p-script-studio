@@ -1,5 +1,6 @@
 import { expect, test, type Page } from './base';
 import { MEET } from '../toursteps';
+import { EXAMPLE, setUp } from './folder';
 
 // HP-9: Meet the helpers, the tour's optional last part (screens/Tour.md): one card per helper that is on, each sign
 // ringed, ending on Settings › Helpers; from a tour's last card and the welcome.
@@ -180,4 +181,42 @@ test.describe('on the first open', () => {
     await expect(card(page)).toHaveCount(0);
     expect(await page.evaluate(() => localStorage.getItem('tour-skipped'))).toBeNull();
   });
+});
+
+// TR-4 (the user's pick): the ? menu's Meet the helpers plays on the script that is open, the team's too; Join's card
+// shows History itself and the replies card a picture of the list; Settings › Helpers plays them again; the ? menu's
+// Take the tour opens the example.
+test.describe('in the team\'s folder', () => {
+  test.use(knobs({ name: 'local-folder', value: 'skipped' }));
+  test('the ? menu plays the helpers on your own script, Settings plays them again, and Take the tour opens the example', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await setUp(page, '#/Ep', { 'Ep/script.md': EXAMPLE.replace('status: in review', 'status: draft') });
+  await expect(page.getByLabel('Dialogue, row 1')).toBeVisible();
+  const help = async (item: string) => {
+    await page.getByRole('button', { name: 'Help and version' }).click();
+    await page.getByRole('menuitem', { name: item }).click();
+  };
+  await help('Meet the helpers');
+  await expect(card(page)).toContainText(`Helpers · 1 of ${ON.length}`);
+  await expect(bar(page)).toHaveCount(0); // still the team's script, not the example
+  const join = ON.findIndex((step) => step.helper === 'join');
+  for (let i = 0; i < join; i++) await page.keyboard.press('ArrowRight');
+  await expect(card(page).getByRole('heading', { name: 'Join versions in History' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'History', exact: true })).toHaveAttribute('aria-current', 'page');
+  await expect(page.locator('.signs .base.tour-on')).toBeInViewport();
+  await page.keyboard.press('ArrowRight');
+  await expect(card(page).getByRole('heading', { name: 'Where replies to you show' })).toBeVisible();
+  await expect(card(page).locator('.peek .replies')).toBeVisible(); // a picture: inert, hidden from screen readers
+  await expect(page.getByRole('button', { name: /^Write/ }).first()).toHaveAttribute('aria-current', 'page');
+  await card(page).getByRole('button', { name: 'Finish' }).click();
+  await expect(section(page, 'Helpers')).toHaveAttribute('aria-current', 'true');
+  await settings(page).getByRole('button', { name: 'Meet the helpers' }).click();
+  await expect(settings(page)).toHaveCount(0);
+  await expect(card(page)).toContainText(`Helpers · 1 of ${ON.length}`);
+  await page.keyboard.press('Escape');
+  await expect(card(page)).toHaveCount(0);
+  await help('Take the tour');
+  await expect(card(page)).toContainText('Write · 1 of');
+  await expect(bar(page)).toBeVisible();
+});
 });
