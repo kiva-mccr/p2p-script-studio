@@ -247,3 +247,4 @@ date,commit,pr,files,lines,functions,tokens_k,sensors,title
 2026-12-19,d7e8fc7,938,518,46985,8700,1123,105,"ME-2: each person's comments marked in their own colour"
 2026-12-19,fa85c2d,936,519,47128,8722,1126,105,"EX-36: Play the video preview live before saving"
 2026-12-19,b25e56f,932,519,47236,8739,1128,105,"ME-3: people's pictures in Credits"
+2026-12-19,801bd96,933,521,47369,8759,1131,105,"PX-1: the site's own player bar for sounds"
