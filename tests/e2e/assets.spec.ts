@@ -229,3 +229,31 @@ test('a click on a file\'s tile shows it big, with the files before and after, a
   await expect(page.locator('body')).toHaveAttribute('data-opened', /^https:\/\//);
   await expect(page.getByRole('dialog')).toHaveCount(0);
 });
+
+// AS-37c (Kiva's pick 2026-12-19, "A switch in the tab"): Every script draws every script's files in the tab itself,
+// as the script list's Files window does, this script's first; This script goes back to the tab's own browser.
+test('Every script shows every script\'s files in the tab, this script\'s first, and This script goes back', async ({ page }) => {
+  const trailer = '---\ntitle: Trailer\n---\n';
+  await setUp(page, '#/Episode%2003', { ...FILES, 'Trailer/script.md': trailer, 'Trailer/assets/cloud.svg': SVG });
+  await page.getByRole('button', { name: /^Assets/ }).click();
+  const assets = page.getByRole('region', { name: 'Assets' });
+  const scope = assets.getByRole('group', { name: 'Whose files' });
+  await expect(scope.getByRole('button', { name: 'This script' })).toHaveAttribute('aria-pressed', 'true');
+  await scope.getByRole('button', { name: 'Every script' }).click();
+  const every = assets.getByRole('region', { name: 'Files in every script' });
+  await expect(every.locator('h3')).toHaveText(['In this script', 'Trailer · Draft']);
+  await expect(every.locator('.sum')).toHaveText('10 files in 2 scripts');
+  await expect(page.getByRole('dialog')).toHaveCount(0); // in the page, not a window
+  await expect(assets.getByRole('region', { name: 'Needs doing' })).toHaveCount(0); // this script's own to-do is under This script
+  await every.getByRole('button', { name: /cloud\.svg/ }).click();
+  await expect(page.getByRole('dialog', { name: 'cloud.svg shown big' }).locator('img')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await every.getByRole('group', { name: 'Kind' }).getByRole('button', { name: /^Sound/ }).click();
+  await expect(every.locator('.tile .name')).toHaveText(['music-bed.mp3']);
+  await scope.getByRole('button', { name: 'This script' }).click();
+  await expect(every).toHaveCount(0);
+  await expect(assets.locator(TILE_NAMES)).toHaveCount(9);
+  await scope.getByRole('button', { name: 'Every script' }).click();
+  await every.getByRole('link', { name: 'Trailer' }).click(); // a script's name opens that script
+  await expect(page.getByRole('navigation', { name: 'Breadcrumb' })).toContainText('Trailer');
+});
