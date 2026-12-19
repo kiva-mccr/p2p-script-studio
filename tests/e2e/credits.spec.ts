@@ -183,13 +183,16 @@ test('credits show each person’s dot, and a picture can be added for someone w
   const ana = { ...jo, id: 'ana00001', name: 'Ana', role: 'Writer', who: 'Ana', picture: own };
   await setUp(page, '#/Trailer', {
     ...FILES,
-    'Trailer/script.md': `---\ntitle: Trailer\ncredits: [{"id":"jo000001","name":"Jo","role":"Editor"},{"id":"ana00001","name":"Ana","role":"Writer"}]\n---\n\n${row}`,
+    'Trailer/script.md': `---\ntitle: Trailer\ncredits: [{"id":"jo000001","name":"Jo","role":"Editor"},{"id":"ana00001","name":"Ana","role":"Writer"},{"id":"sam00001","name":"Sam","role":"Narrator"}]\n---\n\n${row}`,
     [`${PEOPLE}/20261110T100000Z_ana00001_aaaaaaaa.json`]: JSON.stringify(ana),
+    // You (Sam), with a picture of your own: still yours to change from here.
+    [`${PEOPLE}/20261110T100000Z_sam00001_aaaaaaaa.json`]: JSON.stringify({ ...ana, id: 'sam00001', name: 'Sam', who: 'Sam' }),
   });
   await expect(page.getByLabel('Dialogue, row 1')).toBeVisible();
   const box = await openCredits(page);
-  await expect(box.locator('.credit .person-dot')).toHaveCount(2);
-  await expect(box.locator('.credit .person-dot img')).toHaveCount(1); // Ana's own
+  await expect(box.locator('.credit .person-dot')).toHaveCount(3);
+  await expect(box.locator('.credit .person-dot img')).toHaveCount(2); // Ana's own and yours
+  await expect(box.getByRole('button', { name: 'Change a picture of Sam' })).toBeVisible();
   await expect(box.getByRole('button', { name: /picture of Ana/ })).toHaveCount(0);
   await expect(box.getByTitle("Ana's own picture: only they can change it")).toBeVisible();
 
@@ -208,14 +211,14 @@ test('credits show each person’s dot, and a picture can be added for someone w
   const newestJo = async () => (await readJsonFiles(page, PEOPLE)).filter((p) => p.id === 'jo000001').sort((a, b) => String(a.when).localeCompare(String(b.when))).at(-1);
   await expect.poll(async () => (await newestJo())?.pictureBy).toBe('Sam');
   expect(String((await newestJo())?.picture)).toMatch(/^data:image\/jpeg;base64,/);
-  await expect(box.locator('.credit .person-dot img')).toHaveCount(2);
+  await expect(box.locator('.credit .person-dot img')).toHaveCount(3);
   await expect(box.getByRole('button', { name: 'Change a picture of Jo' })).toBeVisible();
   await expect(box.getByRole('button', { name: 'Place it…' })).toBeVisible();
 
   // A helper's picture can be taken away again: Jo's letter comes back.
   await box.getByRole('button', { name: 'Remove', exact: true }).click();
   await expect.poll(async () => (await newestJo())?.picture).toBeUndefined();
-  await expect(box.locator('.credit .person-dot img')).toHaveCount(1);
+  await expect(box.locator('.credit .person-dot img')).toHaveCount(2);
   // Ana's own picture was never written over.
   expect((await readJsonFiles(page, PEOPLE)).filter((p) => p.id === 'ana00001')).toHaveLength(1);
 });

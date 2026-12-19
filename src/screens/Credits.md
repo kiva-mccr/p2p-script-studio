@@ -23,6 +23,6 @@ a usual role) or adds someone new; Contact details opens `Contact.svelte`. Each 
   name are renamed with it. A name another credit has, or "Narrator", is refused with a message and the box put back;
   emptied, that person's rows go back to the narrator.
 - Pictures (ME-3): only a person with no picture, or one a helper added, has a dot that is a button
-  (`canHelpPicture`, lib/people.md); an own picture's dot has a title saying only they can change it. The save reads
+  (`canHelpPicture`, lib/people.md), and you always do (your own credit: the picture is then yours, found in review); an own picture's dot has a title saying only they can change it. The save reads
   the folder afresh (`helpPicture`), so one chosen meanwhile stays, said in words. `who.refresh()` after a save, so
   the dot changes everywhere. The photo is read once (lib/portrait.md); Place it… is there while it is in hand.

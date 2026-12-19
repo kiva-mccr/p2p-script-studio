@@ -160,6 +160,9 @@
     return () => void (address && URL.revokeObjectURL(address));
   });
 
+  // Yours to change: someone else's with none or a helper's, and always your own.
+  const mayPicture = (person: Person) => canHelpPicture(person) || person.name.trim().toLowerCase() === me.trim().toLowerCase();
+
   function togglePicture(id: string) {
     picturing = picturing === id ? '' : id;
     placing = false;
@@ -230,7 +233,7 @@
         {@const name = person?.name ?? credit.name}
         <div class="credit">
           <div class="who">
-            {#if person && canHelpPicture(person)}
+            {#if person && mayPicture(person)}
               <button class="dot" aria-expanded={picturing === person.id} aria-label="{person.picture ? 'Change' : 'Add'} a picture of {name}"
                 title={person.picture ? `Change ${name}'s picture` : `Add a picture of ${name}`} onclick={() => togglePicture(person.id)}><PersonDot {name} /></button>
             {:else}
@@ -257,7 +260,7 @@
             <button class="remove" aria-label="Remove {credit.name}" title="Remove from the credits" onclick={() => remove(credit.id)}><Icon of={IcX} /></button>
           </div>
         </div>
-        {#if picturing === credit.id && person && canHelpPicture(person)}
+        {#if picturing === credit.id && person && mayPicture(person)}
           <div class="picture">
             <div class="set">
               <button class="outline small" disabled={busy} onclick={() => chooser?.click()}>Choose a picture…</button>
@@ -265,7 +268,7 @@
                 onchange={(e) => (chosen(person.id, e.currentTarget.files?.[0]), (e.currentTarget.value = ''))} />
               {#if photo?.id === person.id && person.picture}<button class="outline small" aria-expanded={placing} onclick={() => (placing = !placing)}>Place it…</button>{/if}
               {#if person.picture}<button class="link" disabled={busy} onclick={() => ((photo = null), (placing = false), keepPicture(person.id, ''))}>Remove</button>{/if}
-              <span class="help">Everyone on the team sees it. If {name} chooses their own in Settings, theirs takes its place.</span>
+              <span class="help">Everyone on the team sees it. A picture someone chooses for themselves in Settings takes its place.</span>
             </div>
             {#if unread}<Notice --notice-margin="10px 0 0">{unread}</Notice>{/if}
             {#if placing && photo?.id === person.id}

@@ -158,6 +158,12 @@ describe('pictures added for someone else', () => {
     const lee = await savePerson(root, { name: 'Lee', ...blank }, 'Kiva', new Date('2026-12-19T01:07:00Z'));
     await helpPicture(root, lee.id, pic('G'), 'Kiva', new Date('2026-12-19T01:08:00Z'));
     expect(await helpPicture(root, lee.id, '', 'Kiva', new Date('2026-12-19T01:09:00Z'))).not.toHaveProperty('picture');
+
+    // Your own picture from Credits is yours: you can change it again, nobody else can.
+    const kiva = await savePerson(root, { name: 'Kiva', ...blank }, 'Kiva', new Date('2026-12-19T01:10:00Z'));
+    expect(await helpPicture(root, kiva.id, pic('H'), 'Kiva', new Date('2026-12-19T01:11:00Z'))).not.toHaveProperty('pictureBy');
+    expect(await helpPicture(root, kiva.id, pic('I'), 'Kiva', new Date('2026-12-19T01:12:00Z'))).toMatchObject({ picture: pic('I') });
+    expect(await helpPicture(root, kiva.id, pic('J'), 'Sam', new Date('2026-12-19T01:13:00Z'))).toBe(false);
   });
 
   it('a pictureBy without a picture, or with one that is no picture, is dropped', async () => {

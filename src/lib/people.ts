@@ -64,12 +64,12 @@ function extras({ colour, was, picture, pictureBy }: { colour?: unknown; was?: u
  * help, not override"). */
 export const canHelpPicture = (person: Pick<Person, 'picture' | 'pictureBy'>): boolean => !person.picture || !!person.pictureBy;
 
-/** Adds, changes or ('' ) removes the picture of someone else, from Credits. Read afresh first: a picture the person
+/** Adds, changes or ('' ) removes the picture of someone else, from Credits (your own too: then it is yours, as from Settings › You). Read afresh first: a picture the person
  * has chosen for themselves meanwhile is never replaced, and false says so. Returns the person as saved otherwise. */
 export async function helpPicture(root: FileSystemDirectoryHandle, id: string, picture: string, by: string, now = new Date()): Promise<Person | false> {
   const person = (await listPeople(root)).find((p) => p.id === id);
-  if (!person || !canHelpPicture(person)) return false;
-  const own = person.name.trim().toLowerCase() === by.trim().toLowerCase(); // your own picture, set from Credits
+  const own = !!person && person.name.trim().toLowerCase() === by.trim().toLowerCase(); // your own picture, set from Credits
+  if (!person || (!own && !canHelpPicture(person))) return false;
   return savePerson(root, { ...person, picture: picture || undefined, pictureBy: picture && !own ? by : undefined }, by, now, false, true);
 }
 

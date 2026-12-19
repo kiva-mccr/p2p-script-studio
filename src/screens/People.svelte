@@ -6,7 +6,7 @@
   // People (AP-31, board 50): everyone in the folder and how to reach them, from the script list's People button, so
   // nobody has to open a script to find someone. A name opens their contact details and the scripts that credit
   // them; someone no script credits can be taken out of the list. People are added from a script's Credits.
-  import { creditedOn, linkedinUrl, listPeople, removePerson, savePerson, type CreditedScript, type Person } from '../lib/people';
+  import { canHelpPicture, creditedOn, linkedinUrl, listPeople, removePerson, savePerson, type CreditedScript, type Person } from '../lib/people';
   import { undo } from '../lib/undo.svelte';
   import UndoMessage from './UndoMessage.svelte';
   import { routeHash } from '../lib/route';
@@ -115,9 +115,9 @@
                   {#each scripts as info, i (info.path.join('/'))}{i ? ', ' : ' '}<a href={routeHash(info.path)}><span data-hide>{info.title}</span></a>{/each}
                 </p>
               {:else}
-                <!-- Someone who changed their name or picked a colour (ME-1) stays: removing them would undo the rename for everyone. -->
+                <!-- Someone who changed their name, picked a colour or chose their own picture (ME-1) stays: removing them would undo it for everyone. A picture a helper added (ME-3) doesn't keep them. -->
                 <p class="credited">No script credits <span data-hide>{person.name}</span>.
-                  {#if !person.was?.length && !person.colour && !person.picture}<button class="link" onclick={() => remove(person)}>Remove from the folder</button>{/if}</p>
+                  {#if !person.was?.length && !person.colour && canHelpPicture(person)}<button class="link" onclick={() => remove(person)}>Remove from the folder</button>{/if}</p>
               {/if}
             </div>
           {/if}
