@@ -6,6 +6,6 @@ link: https://gpm.nasa.gov/education/water-cycle
 date: 2024
 ---
 
-> Water vapour from plants (transpiration) adds to what evaporates from the oceans.
+> The water falling on land collects in rivers and lakes, soil, and porous layers of rock, and much of it flows back into the oceans, where it will once more evaporate.
 
 The plain-language explainer the episode follows.

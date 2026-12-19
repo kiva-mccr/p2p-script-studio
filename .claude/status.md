@@ -5,6 +5,10 @@ step is ticked in ROADMAP.md (search by its ID), not listed here. Rewritten shor
 history is in git (`git log -- .claude/status.md`).
 
 ## Now
+- BX-18a is done (Kiva's picks and Go 2026-12-19 00:58Z): the big example is "Where Does the Rain Go?", 31 rows,
+  every figure cited to a real NASA, USGS or NOAA page (26 sources, quotes copied from the pages), pictures credited,
+  the History rewritten to tell it; `build.test.ts`'s `sourced` holds it. Next: BX-18b (Manim graphics, 3D captures),
+  BX-18c (review extras, plugins, "Try everything", the upright Short), BX-18d (the every-feature build check).
 - EX-34 is done (Kiva's pick "Row by row" and Go 2026-12-19 00:49Z): Export > Fountain's file and look scroll
   together, each at its own pace, staying on the same row (lib/together.ts).
 - AS-37 is building (Kiva's picks and Go 2026-12-19 00:46Z): the Assets tab as an asset browser. AS-37a is done (the
