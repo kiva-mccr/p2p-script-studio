@@ -59,3 +59,34 @@ for key, first, last, job, colour in [('rhea', 'Rhea', 'Vance', 'Hydrologist', '
     d.text((200, 155), last, font=font(38), fill='#141414', anchor='lm')
     d.text((200, 205), job, font=font(28), fill='#5f5f5f', anchor='lm')
     tag.save(os.path.join(out, f'{key}-name-tag.png'), optimize=True)
+
+# For Review and Settings (BX-18c), beside assets/ in review/ (build.test.ts reads them; no row names them): a small
+# drawn picture for each made-up person, and two frames of the video with a reviewer's drawing on them, named as the
+# app names a frame it hands to a drawing plugin ("frame 2.4 s into row 11.png").
+import subprocess
+review = os.path.join(sys.argv[1], 'review')
+os.makedirs(review, exist_ok=True)
+PEOPLE = {'Kiva': '#2a5bd7', 'Sam': '#b45309', 'Ana': '#0f766e', 'Leo': '#9d174d', 'Maya': '#6d28d9', 'Jordan': '#4d7c0f',
+          'Rhea Vance': '#6a3fb5', 'Owen Tate': '#1b6b3e'}
+for name, colour in PEOPLE.items():
+    face = Image.new('RGB', (96, 96), '#e9eef6')
+    d = ImageDraw.Draw(face)
+    person(d, 48, 34, 16, colour)
+    d.text((48, 84), name[0], font=font(18), fill='#ffffff', anchor='mm')
+    face.save(os.path.join(review, f'{name}.png'), optimize=True)
+
+def frame(clip, at, name, mark):
+    """One frame of a clip, 1280 wide, with a red ring and a word drawn on it as a reviewer would in a drawing plugin."""
+    to = os.path.join(review, name)
+    subprocess.run(['ffmpeg', '-hide_banner', '-loglevel', 'error', '-y', '-ss', str(at), '-i', os.path.join(out, clip), '-frames:v', '1',
+                    '-vf', 'scale=1280:720', to], check=True)
+    shot = Image.open(to).convert('RGB')
+    d = ImageDraw.Draw(shot)
+    x, y, r, word = mark
+    d.ellipse((x - r, y - r, x + r, y + r), outline='#e03131', width=8)
+    d.line((x + r + 150, y - r - 60, x + r * 0.75, y - r * 0.75), fill='#e03131', width=8)
+    d.text((x + r + 160, y - r - 70), word, font=font(40), fill='#e03131', anchor='lm')
+    shot.save(to, optimize=True)
+
+frame('harvey-swirl.webm', 2.4, 'frame 2.4 s into row 11.png', (640, 360, 120, 'the eye'))
+frame('columbia-glacier.mp4', 6, 'frame 3 s into row 24.png', (700, 300, 90, 'the ice front'))

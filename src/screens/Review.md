@@ -37,6 +37,8 @@ shared with Write's Comments tab (RV-13). Approve / Send back (RV-3) are in `Hea
 - Images & files shows names, as Write does, so a quote there is of the name.
 - Cells show formatting (`lib/format.ts`), so a quote is of the text as it reads, marks taken out. Quotes are
   marked with CSS highlights (`CSS.highlights`, Chrome and Edge), not by changing the page; tests read them there.
+  Each writer's in their own colour once they picked one (ME-2, lib/markcolours.md: `comment-c…`), else `comment`;
+  where two share words the newest is drawn, the card picked above all. Write marks its comments the same way.
   Their colours are in `app.css`, shared with Write (RV-13).
 - Accepting goes through `Editor.svelte` (`onApply`): the quote is replaced in Write's text, then saved as usual. It
   only works if the quote is there as typed (not across formatting marks); otherwise a message, nothing changed.

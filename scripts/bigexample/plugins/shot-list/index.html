@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Shot list</title>
+<style>
+  body { font: 14px/1.5 system-ui, sans-serif; margin: 24px; color: #141414; }
+  table { border-collapse: collapse; width: 100%; } td, th { border-bottom: 1px solid #ddd; padding: 6px 8px; text-align: left; vertical-align: top; }
+  small { color: #5f5f5f; }
+</style>
+<h1 style="font-size:18px">Shot list</h1>
+<p><small>Made for the big example (MIT). What is on screen in each row, as a list for the camera crew to print.</small></p>
+<table><thead><tr><th>Row</th><th>On screen</th></tr></thead><tbody id="shots"></tbody></table>
+<script>
+  (async () => {
+    const { rows } = await studio.words();
+    const body = document.getElementById('shots');
+    for (const row of rows) {
+      const line = body.insertRow();
+      line.insertCell().textContent = row.n;
+      line.insertCell().textContent = row.onScreen || '(nothing written)';
+    }
+  })();
+</script>
+</html>

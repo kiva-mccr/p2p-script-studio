@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Plain words</title>
+<style>
+  body { font: 14px/1.5 system-ui, sans-serif; margin: 16px; color: #141414; }
+  li { margin: 8px 0; } button { font: inherit; padding: 4px 10px; } small { color: #5f5f5f; }
+</style>
+<h1 style="font-size:16px">Plain words</h1>
+<p><small>Made for the big example (MIT). Finds long words in what is said and offers a shorter one as a suggestion in Comments.</small></p>
+<ul id="found"></ul>
+<script>
+  // Long word, shorter word. The suggestion goes to Comments in this plugin's name, to accept or reject.
+  const SHORTER = { 'precipitation': 'rain and snow', 'condensation': 'clouding', 'evaporation': 'drying up', 'remember': 'think', 'actually': 'really' };
+  (async () => {
+    const list = document.getElementById('found');
+    const { rows } = await studio.words();
+    for (const row of rows) {
+      for (const [long, short] of Object.entries(SHORTER)) {
+        const at = row.dialogue.toLowerCase().indexOf(long);
+        if (at < 0) continue;
+        const quote = row.dialogue.slice(at, at + long.length);
+        const item = document.createElement('li');
+        const button = document.createElement('button');
+        button.textContent = 'Suggest';
+        button.onclick = async () => {
+          try { await studio.suggest({ row: row.id, quote, replace: short, why: 'A shorter word.' }); button.textContent = 'Suggested'; button.disabled = true; }
+          catch (e) { button.textContent = String(e.message || e); }
+        };
+        item.append(`Row ${row.n}: "${quote}" could be "${short}" `, button);
+        list.append(item);
+      }
+    }
+    if (!list.children.length) list.innerHTML = '<li>Nothing long found.</li>';
+  })();
+</script>
+</html>

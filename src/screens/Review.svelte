@@ -28,6 +28,8 @@
   import { plain } from '../lib/format';
   import { nextOf } from '../lib/quotehit';
   import { QuoteMarks, quotesOf } from '../lib/quotemarks';
+  import { markName } from '../lib/markcolours';
+  import { who } from '../lib/who.svelte';
   import { reviewRows } from '../lib/rowwindow.svelte';
   const { heightOf, isFar, near, rowsAre } = reviewRows;
   import { parseVersion, type Row, type Script } from '../lib/script';
@@ -289,11 +291,13 @@
   // comment's, the folded ones lighter. Kept per cell by Write's own helper (AR-1, lib/quotemarks.md), so a key in
   // the comment box or a card picked finds no quote again.
   const cell = (table: HTMLElement, row: string, field: Field) => table.querySelector<HTMLElement>(`[data-row="${row}"][data-field="${field}"]`);
-  const kinds = $derived(new Map(open.map((t) => [t.comment.id, t.comment.kind])));
+  const said = $derived(new Map(open.map((t) => [t.comment.id, t.comment])));
+  // Each writer's comments in their colour (ME-2); where two share words, the newest is drawn, the one picked above all.
   const quotes = new QuoteMarks(() => table, () => quotesOf(open), {
     cell,
-    name: (id) => (id === active ? 'comment-on' : kinds.get(id) === 'suggestion' ? 'suggestion' : 'comment'),
+    name: (id) => (id !== active && said.get(id)?.kind === 'suggestion' ? 'suggestion' : markName(who.pick(said.get(id)?.who ?? ''), id === active)),
     names: ['comment', 'comment-on', 'suggestion'],
+    rank: (id) => (id === active ? Infinity : Date.parse(said.get(id)?.when ?? '') || 0),
   });
   const draftWords = $derived(drafts.map((d) => `${d.id}\n${d.row}\n${d.field}\n${d.quote}`).join('\n\n'));
   const draftQuotes = new QuoteMarks(() => table, () => drafts.map((d) => ({ id: d.id, row: d.row, field: d.field, quote: d.quote })), {
@@ -311,7 +315,7 @@
     tick().then(() => draftQuotes.now());
   });
   $effect(() => {
-    void [active, openDraft];
+    void [active, openDraft, who.people]; // the card picked, a draft opened, someone's colour read or changed
     untrack(() => both.forEach((q) => q.paint()));
   });
   $effect(() => () => both.forEach((q) => q.stop()));

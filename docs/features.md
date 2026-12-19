@@ -72,7 +72,7 @@ Status: a first working version. What it does today:
   a ghost pointer acts it out once on a copy over the page (selecting words to comment, holding a row to move it, dragging a file
   to another row, the wheel zooming the timeline), never changing the script, and ↻ Again on the card plays it once more; with
   your computer set to reduce motion, the gesture's end is shown still instead. The strip stays at the top of the window as you scroll.
-- **The big example:** a long episode with real NASA footage ("Where Does the Rain Go?", 31 rows) that uses every feature at once, for finding bugs in
+- **The big example:** a long episode with real NASA footage ("Where Does the Rain Go?", 31 rows, with an upright published Short, two small plugins and a wiki tick list, "Try everything", of the tools to try on it) that uses every feature at once, for finding bugs in
   playback and the export, every figure cited to a real NASA, USGS or NOAA page and every NASA picture credited (26 sources in its wiki), including an interview where Ana asks two experts (several speakers, each with their own voice, name tag and clips on top), with the small photosynthesis example beside it as a second script: Settings › Big example gets it into the browser (about 150 MB), with its progress, then Open
   glows until clicked; Start over (with Undo) and Remove. Once it is in, See the example opens it instead of the small one. In the sealed download, download `big-example.zip` from the repo's Releases ("Big example"), unzip it and
   open the **Water Cycle** folder (scripts/bigexample/build.md).
