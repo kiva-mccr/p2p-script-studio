@@ -24,6 +24,8 @@
   import { bring } from '../lib/followrow';
   import { plain } from '../lib/format';
   import { QuoteMarks, quotesOf } from '../lib/quotemarks';
+  import { markName } from '../lib/markcolours';
+  import { who } from '../lib/who.svelte';
   import { SpokenMark } from '../lib/spoken';
   import type { Marks } from '../lib/visit';
   import type { Words } from '../lib/started';
@@ -289,10 +291,12 @@
   const talkRow = $derived(talk.find((t) => t.comment.id === talking)?.comment.row ?? '');
   // Typing redoes only the fields that changed, once it pauses (PF-5, `lib/quotemarks.ts`).
   // Put aside (TS-1), it marks nothing: Review's quotes use the same highlights.
+  const said = $derived(new Map(talk.map((t) => [t.comment.id, t.comment])));
   const quotes = new QuoteMarks(() => (shown ? table : undefined), () => quotesOf(talk), {
     cell: (table, row, field) => (field === 'files' ? null : table.querySelector(`[data-row="${row}"] .${field === 'on_screen' ? 'screen' : 'dialogue'} .shown`)),
-    name: (id) => (id === talking ? 'comment-on' : 'comment'),
+    name: (id) => markName(who.pick(said.get(id)?.who ?? ''), id === talking), // each writer's colour (ME-2)
     names: ['comment', 'comment-on'],
+    rank: (id) => (id === talking ? Infinity : Date.parse(said.get(id)?.when ?? '') || 0),
   });
   const rowsById = $derived(sense('write: rowsById', () => new Map(script.blocks.flatMap((b) => (b.type === 'row' ? [[b.id, b] as const] : [])))));
   $effect(() => {
@@ -312,7 +316,7 @@
     untrack(() => quotes.soon(100));
   });
   $effect(() => {
-    void talking;
+    void [talking, who.people]; // the comment being read, someone's colour read or changed
     if (shown) untrack(() => quotes.paint());
   });
   $effect(() => () => quotes.stop());

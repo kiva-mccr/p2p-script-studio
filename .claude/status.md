@@ -5,6 +5,9 @@ step is ticked in ROADMAP.md (search by its ID), not listed here. Rewritten shor
 history is in git (`git log -- .claude/status.md`).
 
 ## Now
+- ME-2 is done (Kiva's picks and Go 2026-12-19 01:46Z): each person's comment marks in Write and Review take the
+  colour they picked in Settings › You (tint and line; newest wins shared words; a card's quote line too); no pick
+  keeps the yellow (lib/markcolours.ts). Not seen: Edge on Windows. Today's yellow line is 2.0:1 (under 3:1), left as it is.
 - YT-2 is done (Kiva's pick "First tile in the grid" and Go 2026-12-19 01:32Z): Choose the thumbnail on Export ›
   Published video has an "Upload a picture…" tile (and takes a dropped picture); the upload sits in assets/ in no
   row, and "Not used in any row" leaves video.md's thumbnail out. Not seen: Windows' file picker or a drop from

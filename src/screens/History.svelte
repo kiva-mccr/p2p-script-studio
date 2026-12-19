@@ -28,6 +28,7 @@
   import { cellKey, placeComments, stateParts } from '../lib/historycomments';
   import { parseVersion, rows, writeScript } from '../lib/script';
   import { at } from '../lib/when';
+  import { who } from '../lib/who.svelte';
   import Attached from './Attached.svelte';
   import FilePreviews from './FilePreviews.svelte';
   import { filesNotIn, shownFiles } from '../lib/shown';
@@ -551,7 +552,7 @@
             <p class="text">Replace “<span class="was" data-hide>{t.comment.quote}</span>” with “<span class="is" data-hide>{t.comment.replace}</span>”.</p>
             {#if t.comment.text}<p class="text why"><b>Why:</b> <span data-hide>{t.comment.text}</span></p>{/if}
           {:else}
-            {#if t.comment.quote}<blockquote data-hide>{t.comment.quote}</blockquote>{/if}
+            {#if t.comment.quote}<blockquote data-hide style:border-left-color={who.line(t.comment.who) || null}>{t.comment.quote}</blockquote>{/if}
             {#if t.comment.text}<p class="text" data-hide>{t.comment.text}</p>{/if}
             {#if t.comment.files?.length}<Attached {dir} files={t.comment.files} />{/if}
           {/if}
