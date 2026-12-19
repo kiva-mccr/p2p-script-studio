@@ -16,4 +16,4 @@ built folder, and how often), as a tool with a bold line on the wiki's "Try ever
 - Giving a feature a place in the example's content changes `scripts/bigexample/`, so it builds a new release.
 - The comments' proofs match the files as the app writes them (`"kind": "flag"`, with the space).
 - Not shown yet, though the content could: a quick fix and an approval in the History, a row with two takes, a file
-  missing on purpose (ROADMAP.md, BX-19).
+  missing on purpose (ROADMAP.md, BX-19). Sketch is in since 2026-12-19.

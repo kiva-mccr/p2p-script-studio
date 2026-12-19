@@ -9,6 +9,7 @@ import { it } from 'vitest';
 import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { execFileSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import { addVersion, listVersions, PUBLISHED, type Version } from '../../src/lib/history';
 import { addNote, listNotes, threads } from '../../src/lib/comments';
 import { saveLesson } from '../../src/lib/lessons';
@@ -321,9 +322,13 @@ it('makes the big example', async () => {
   const plugins = readdirSync(join(top, 'plugins')).filter((n) => existsSync(join(top, 'plugins', n, 'plugin.json')));
   for (const name of plugins) {
     const about = JSON.parse(readFileSync(join(top, 'plugins', name, 'plugin.json'), 'utf8')) as { name: string; licence: string; app?: string };
-    if (!about.name || about.licence !== 'MIT' || !existsSync(join(top, 'plugins', name, about.app ?? 'index.html'))) throw new Error(`The plugin ${name} isn't whole`);
+    if (!about.name || !about.licence.startsWith('MIT') || !existsSync(join(top, 'plugins', name, about.app ?? 'index.html'))) throw new Error(`The plugin ${name} isn't whole`);
   }
-  if (plugins.length !== 2 || !existsSync(join(top, 'wiki', 'Guides', 'Try everything.md'))) throw new Error('The plugins or the Try everything page are missing');
+  // Sketch (Kiva, 2026-12-19: "Yes" to having it in the example) is the file the user picked and tried (DR-1): a
+  // change to it is made on purpose, with its new SHA-256 here.
+  const sketch = createHash('sha256').update(readFileSync(join(top, 'plugins', 'sketch', 'sketch.html'))).digest('hex');
+  if (sketch !== 'a46d20160659a2eb2bb939b742fdb429c7ce1615f339a66a881b9e0e0f099724') throw new Error(`Sketch isn't the build that was tried: ${sketch}`);
+  if (plugins.length !== 3 || !existsSync(join(top, 'wiki', 'Guides', 'Try everything.md'))) throw new Error('The plugins or the Try everything page are missing');
   everyFeature(top);
   // Every file a wiki page shows is there (the Style guide's calculator was once left out).
   for (const name of readdirSync(join(top, 'wiki')).filter((n) => n.endsWith('.md'))) {

@@ -3873,6 +3873,7 @@ in it while paused), the length and mute. Sounds show their waveform as the bar,
   no size yet (the side panel turning to the Wiki) keeps the ring still: it slid to the page's corner and back between
   Write's cards 5 and 6. A small part in a row keeps the card off the rest of its row where there is room. New words:
   Assets' cards for the asset browser (AS-37), its last card's "blue strip", Saved's line under the script's name.
+
 - [x] **TR-4** The tours from anywhere (2026-12-19). The ? menu has Take the tour (it opens the example, as before) and
   Meet the helpers, which plays on the script that is open, the team's too (the user's pick; the example only when no
   script is); Settings › Helpers has a Meet the helpers button (the user's ask). Join's card shows History itself,
@@ -3887,3 +3888,12 @@ in it while paused), the length and mute. Sounds show their waveform as the bar,
 - [x] **TR-6** History's tour shows the drawing (2026-12-19, the user: "the tour of history doesn't even include the
   graph"). It starts on the timeline of saves (dots, lines for branches, r and w pills), then the yellow ring (click a dot
   to look, drag the ring onto one to go there; "You are here"), and ends on Split Off. Seven cards in all.
+
+### More examples, each one kind of work in depth (Kiva 2026-12-19: "All four, cheapest first", "Inside the two we have", "Go, but make sure that it isn't complete ai slop wording"; concepts https://claude.ai/artifact/Th6tbf5KSiv6KdbsC8YHnR)
+
+- [x] **BX-20** A script caught mid-review, as a second script in the example: "Why Is the Sea Salty?" (14 rows,
+  words only), Maya's first script on its second round. Six suggestions (two accepted, one rejected with a reason,
+  three open, one that would put accepted words back), six comments (three resolved, two kept as lessons, two
+  linking to a row), three flags (two "Needs a source"), a History with two split-off lines (Leo's joined and
+  closed, Kiva's one-minute cut open), a plan with tick boxes, and two real USGS sources summed up in the wiki
+  (`lib/examplesalt.ts`, docs/example/Episode 04). The big example gets it with its next release.

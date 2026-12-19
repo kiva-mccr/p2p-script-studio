@@ -16,6 +16,9 @@ history is in git (`git log -- .claude/status.md`).
 - TR-3 is done (Kiva's list and Go 2026-12-19 22:38Z, pick A 22:40Z): on a small window a tall part is ringed at its top
   with the card under it; rows clear the column heads; no ring slide to the corner (Write 5 to 6); Assets' cards fit the
   asset browser. Next: TR-4 (? menu, Meet the helpers on your own script), TR-5 (animations), TR-6 (History graph).
+- BX-20 is done (Kiva's picks and Go 2026-12-19 22:53Z: all four new examples, cheapest first, inside the two
+  examples, wording that doesn't read as AI-written): "Why Is the Sea Salty?", a script mid-review, is the example's
+  second script (lib/examplesalt.ts). Next: BX-21 (π in Manim), BX-22 (five Shorts), BX-23 (old maps).
 - KP-87 is done (Kiva's Go 2026-12-19 19:30Z): in Full, Big preview and Storyboard the page's own scroll bar no
   longer sits beside the timeline's; the page behind is held still. Not seen: Windows' real scroll bars.
 - PX-1 and PX-2 are done (Kiva's picks and Go 2026-12-19 01:17Z): every player in the site has the site's own bar
@@ -41,7 +44,7 @@ history is in git (`git log -- .claude/status.md`).
   the loop and the end card, and two 3D captures are made in code. BX-18c too: Review's extras, two plugins, the
   "Try everything" page and the upright, published Short. BX-18d holds it: every entry of docs/features.md has a place in
   `scripts/bigexample/features.ts`, checked by the example's build and by a unit test on every PR (a new feature needs
-  its place in the same PR). The gaps it found are BX-19, for Kiva to rank.
+  its place in the same PR). The gaps it found are BX-19, for Kiva to rank. Sketch is in the example's `plugins/` (Kiva's "Yes", 2026-12-19).
 - EX-34 is done (Kiva's pick "Row by row" and Go 2026-12-19 00:49Z): Export > Fountain's file and look scroll
   together, each at its own pace, staying on the same row (lib/together.ts).
 - AS-37 is done (Kiva's picks and Go 2026-12-19 00:46Z): the Assets tab as an asset browser. AS-37a is done (the

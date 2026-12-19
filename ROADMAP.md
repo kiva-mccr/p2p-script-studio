@@ -764,14 +764,24 @@ project files, gaussian-splat/plan.md.
 BX-18a (the story, the sources and the citations) BX-18b (moving graphics, 3D captures), BX-18c (Review's extras, plugins, the Short) and BX-18d (the every-feature
 check) are done: docs/roadmap-done.md.
 - [ ] **BX-19** (idea, for Kiva to rank) The last gaps the every-feature list found in the big example: a quick fix
-  and an approval (ap1) in its History, a row with two takes, a file missing on purpose, and Sketch in its
-  `plugins/` (3.9 MB, kept with the project's files, not in this repo: Kiva to say whether it should be).
+  and an approval (ap1) in its History, a row with two takes, and a file missing on purpose. (Sketch is in its `plugins/` since Kiva's
+  "Yes" of 2026-12-19.)
 
 ### The tour and Meet the helpers fixed (the user, 2026-12-18/19: "the tour has issues too", the list in the thread; Go "thats it, go fix" 2026-12-19 22:38Z; mock-ups https://claude.ai/artifact/Kfj47HoWRGsdrPZ9bNfmNi and https://claude.ai/artifact/H8JH5CmRQUiDvhrkgAy5SG)
 
 TR-3 (the card off a tall part, rows clear of the column heads, no slide to the corner, new words), TR-4 (the tours
 from the ? menu and Settings, the helpers on your own script), TR-5 (more cards act it out) and TR-6 (History's tour
 shows the drawing) are done: docs/roadmap-done.md.
+
+### More examples, each one kind of work in depth (Kiva 2026-12-19: "All four, cheapest first", "Inside the two we have", "Go, but make sure that it isn't complete ai slop wording"; concepts https://claude.ai/artifact/Th6tbf5KSiv6KdbsC8YHnR)
+
+BX-20 (the script mid-review, "Why Is the Sea Salty?") is done: docs/roadmap-done.md.
+- [ ] **BX-21** "Why Does π Turn Up in Every Circle?": a maths lesson drawn in code (Manim), about 12 rows, two
+  voices, equations, loops, Sketch drawings, two wiki calculators. In the big example's download.
+- [ ] **BX-22** "One-Minute Sky": five upright Shorts from one template, each at a different stage (draft, in
+  review, sent back, published, archived), sharing an intro, an outro and a logo.
+- [ ] **BX-23** "Who Drew the First Map of the World?": old public-domain maps and documents, cropped and turned,
+  every picture credited and every date cited. Needs the picture sites allowed in the build container.
 
 ## Last (the user's order: these wait until everything above is done)
 
