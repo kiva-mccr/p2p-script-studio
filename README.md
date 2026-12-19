@@ -1,6 +1,6 @@
 # Script Studio: steps, what shipped, and the numbers
 
-Written on every merge to main (newest: PR 935, 2026-12-19). The numbers are in [tally.csv](tally.csv) (the app's size) and [index.csv](index.csv) (the speed session).
+Written on every merge to main (newest: PR 934, 2026-12-19). The numbers are in [tally.csv](tally.csv) (the app's size) and [index.csv](index.csv) (the speed session).
 
 ## Steps
 
@@ -23,6 +23,7 @@ A step drops off once a merged PR names its ID.
 
 ## Merged
 
+- 2026-12-19 · [PR 934](https://github.com/kiva-mccr/p2p-script-studio/pull/934): YT-2: upload a thumbnail for the published video
 - 2026-12-19 · [PR 935](https://github.com/kiva-mccr/p2p-script-studio/pull/935): BX-18b: the big example's graphics move (Manim title, loop, end card) and two 3D captures made in code
 - 2026-12-19 · [PR 930](https://github.com/kiva-mccr/p2p-script-studio/pull/930): EX-35: subtitle import steps in the Resolve / Premiere directions
 - 2026-12-19 · [PR 931](https://github.com/kiva-mccr/p2p-script-studio/pull/931): AS-37c: This script / Every script in the Assets tab
@@ -62,7 +63,6 @@ A step drops off once a merged PR names its ID.
 - 2026-12-18 · [PR 889](https://github.com/kiva-mccr/p2p-script-studio/pull/889): PL-3: add a plugin from one zip
 - 2026-12-18 · [PR 884](https://github.com/kiva-mccr/p2p-script-studio/pull/884): BX-14: the big example interviews two experts (Ask an expert)
 - 2026-12-18 · [PR 888](https://github.com/kiva-mccr/p2p-script-studio/pull/888): IM-3: Copy link to this row, opening Review at that row by its id
-- 2026-12-18 · [PR 887](https://github.com/kiva-mccr/p2p-script-studio/pull/887): DR-1: Sketch (Excalidraw) drawing plugin docs; full screen button on plugin windows
 
 ## The app's size
 
