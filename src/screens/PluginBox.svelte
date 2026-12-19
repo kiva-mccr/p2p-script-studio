@@ -6,6 +6,8 @@
   import { connect, WindowMessenger, type Connection } from 'penpal';
   import { loadPlugin, type Ask } from '../lib/plugins';
   import { madeFile } from '../lib/madefile';
+  import { tooBig } from '../lib/comments';
+  import { clock } from '../lib/time';
   import type { Plugged } from '../lib/plugged.svelte';
 
   // One plugin running (PL-1a, lib/plugins.md): someone else's HTML app, in the locked box (public/sandbox.html,
@@ -113,7 +115,10 @@
   // What a plugin posts is not trusted: only a name and a Blob of a size the folder can take are kept, and only the
   // newest, so a plugin can't pile up offers.
   // The offer keeps the row it was made for: a file handed from another row meanwhile doesn't move it there.
-  let made = $state.raw<{ file: File; row: string; n: number } | null>(null);
+  // DR-2: made from a frame of the preview (`frame`: its file's name and its moment), it can go on a comment instead.
+  // Only a PNG a comment can take (50 MB) is offered for one: it goes under the frame's .png name.
+  const isPng = (file: File) => file.type === 'image/png' || /\.png$/i.test(file.name);
+  let made = $state.raw<{ file: File; row: string; n: number; frame?: { name: string; at: number } } | null>(null);
   let saving = $state(false);
   let saved = $state<{ line: string; n: number } | null>(null);
   // Save can't be pressed for a moment after an offer shows or changes: the offer pushes the app down the page, and
@@ -124,7 +129,7 @@
     const { name, blob } = (d ?? {}) as { name?: unknown; blob?: unknown };
     const file = saving ? null : madeFile(name, blob);
     if (!file) return;
-    made = { file, row: hand?.row ?? '', n: hand?.n ?? 0 };
+    made = { file, row: hand?.row ?? '', n: hand?.n ?? 0, frame: hand?.frame === undefined || !isPng(file) || tooBig(file) ? undefined : { name: hand.file.name, at: hand.frame } };
     saved = null;
     settled = false;
     clearTimeout(settle);
@@ -140,6 +145,16 @@
     if (line) ((saved = { line: line.replace(/^assets\//, ''), n: row ? n : 0 }), (made = null));
     // Why it wasn't kept is a notice on the page, which full screen hides (DR-1): full screen is left to show it.
     else if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+  }
+  // DR-2: the drawing goes into a new comment's box on its row, under the frame's own name (which holds its moment,
+  // lib/framegrab.ts), and a plugin in a window closes: the comment box is behind it.
+  function comment() {
+    if (!made?.frame || saving || !settled) return;
+    const { file, row, frame } = made;
+    made = null;
+    if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+    if (plugged.win === id) (plugged.win = ''), (plugged.hand = null);
+    plugged.commenter(row, new File([file], frame.name, { type: file.type || 'image/png' }), frame.at);
   }
 </script>
 
@@ -164,13 +179,14 @@
     </Notice>
   {:else}
     {#if hand}
-      <p class="handed"><span>Working on <b data-hide>{hand.file.name}</b>, from row {hand.n}</span>
+      <p class="handed"><span>Working on {#if hand.frame === undefined}<b data-hide>{hand.file.name}</b>{:else}<b>the frame at {clock(hand.frame)}</b>{/if}, from row {hand.n}</span>
         <button class="link small" onclick={() => frame?.contentWindow?.postMessage({ file: hand.file }, '*')}>Hand it over again</button></p>
     {/if}
     {#if made}
       <Notice kind="note" row --notice-margin="8px 12px">
         <p>It made <b data-hide>{made.file.name}</b>.</p>
-        <button class="dark small" class:busy={saving} disabled={saving || !settled} onclick={save}>{#if saving}<Spin /> Saving…{:else}Save as a new file{made.row ? ` on row ${made.n}` : ''}{/if}</button>
+        {#if made.frame}<button class="dark small" disabled={saving || !settled} onclick={comment}>Add to a comment on row {made.n}</button>{/if}
+        <button class="{made.frame ? 'outline' : 'dark'} small" class:busy={saving} disabled={saving || !settled} onclick={save}>{#if saving}<Spin /> Saving…{:else}Save as a new file{made.row ? ` on row ${made.n}` : ''}{/if}</button>
         <button class="link small" onclick={() => (made = null)}>Discard</button>
       </Notice>
     {:else if saved}

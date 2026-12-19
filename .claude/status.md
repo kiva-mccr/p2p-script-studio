@@ -5,6 +5,10 @@ step is ticked in ROADMAP.md (search by its ID), not listed here. Rewritten shor
 history is in git (`git log -- .claude/status.md`).
 
 ## Now
+- DR-2 is done (Kiva's picks and Go 2026-12-18 22:43Z): a pencil on the timeline preview's bar hands the frame to a
+  drawing plugin (Sketch); its Save can go to a new comment's box in Review, and the comment shows the moment again
+  (lib/framegrab.ts, lib/framedraw.svelte.ts, docs/plugins.md). Not seen: a real video's frame, an upright video,
+  a real stylus (docs/known-gaps.md). DR-3 (moving drawings) waits on Kiva's ranking.
 - Collage frames dragged on the preview no longer lag or flicker (Kiva's Go 2026-12-18 22:51Z): the picture's layer
   is kept while a place moves and on the drop (the drag comes to PreviewShot as `moving`, out of its layer key), and a collage on its first layout follows
   the drag too. Kiva's stuck inset border and handles after a drag: not reproduced, details asked.

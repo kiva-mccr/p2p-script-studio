@@ -14,6 +14,11 @@ that can be grabbed are `PreviewBoxes.svelte` (`grabs`, `grabbed`, `onGrab`, `on
 
 ## Rules and pitfalls
 
+- DR-2 (Kiva's pick: the pencil on the bar): `draws` are the plugins added, `onDraw` the pencil's doing, given the
+  picture's element (`.screen`, without the bar) to copy. One plugin: a plain button; several: AddMenu's list
+  ("Draw in Sketch"). The bar's look is put on AddMenu's button from here (`.pbar :global(button)`). With the pencil
+  the docked bar shows the time without the total (not drawn, rather than hidden: tests read `.pbar span`), and the upright docked bar's buttons are 22 px: five
+  buttons at 26 px ran 18 px past its 140 px. The card of words is marked `data-frame-words` for the copy.
 - The speaker before ▶ (AU-16, the user's pick: here only) mutes the script (`setMuted`, lib/speed.svelte.md); red
   while muted (`aria-pressed`). Big and upright bars use narrower buttons and gaps so the big preview's ✕ fits at its 200 px least
   (a 202 px wide one had no room for the time and cut ✕ off); the

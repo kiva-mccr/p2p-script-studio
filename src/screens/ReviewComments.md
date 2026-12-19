@@ -10,6 +10,8 @@ or Suggest a change, files through `AttachBox.svelte`), "Open · n" with the sor
 
 ## Rules and pitfalls
 
+- DR-2: `start`'s `filled` opens the box with words and files already in it (a drawing made on a frame of the
+  preview). It is a draft like any other: kept in this browser with its file, folded when another box opens.
 - The comment's box and its reason are live Markdown (LM-3, `MarkdownBox`, `live`); a suggestion's new words are a
   plain textarea (`area`); `box.focus()` picks the one showing. CodeMirror is fetched as this screen is made, and a box
   made later takes the focus itself (`takeFocus`, false while words are still selected).

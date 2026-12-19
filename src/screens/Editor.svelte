@@ -185,6 +185,10 @@
   plugs.keeper = (row, made, from) => keepFile(row, made, from, true);
   plugs.newest = async (name) => (dir ? newestAsset(dir, name) : '');
   plugs.swapper = (old, made) => swapFile(old, made);
+  // DR-2: a drawing made on a frame of the preview goes to Review, into a new comment's box on its row (Review takes
+  // it once it is there: `onDrawn`).
+  let drawn = $state.raw<{ row: string; text: string; file: File } | null>(null);
+  plugs.commenter = (row, made, at) => ((drawn = { row, text: `At ${clock(at)}: `, file: made }), void switchMode('review'));
   // A plugin that asked for them (PL-1c) reads the words as they read on the page, and its suggestion is one more
   // in Comments, in its name: nothing of the script changes until a person accepts it there.
   const rowWords = () => sense('editor: rowWords', () => (script ? rows(script).map((r, i) => ({ id: r.id, n: i + 1, dialogue: plain(r.dialogue), onScreen: plain(r.onScreen) })) : []));
@@ -1023,7 +1027,7 @@
   {:else if script && dir && mode === 'review'}
     {#if elsewhere}<ReviewElsewhere out={elsewhere} here={branchNamed} onGo={reviewThere} />{/if}
     {#if showVisit && marks}{@render visitBar(marks)}{/if}
-    {#await reviewScreen() then { default: Review }}<Review {dir} root={folder} {ringed} onUnring={() => (ringed = '')} title={title ?? ''} {script} {notes} notesRead={noted.read} ends={noted.ends} {flagged} me={name} {sent} {sentAt} {reviewedAt} visit={reviewedAt ? null : marks} {voice} {player} {canPlay} onPlayFrom={play} onNotice={(m) => (notice = m)} onAdd={noteHere} onApply={apply} onCaption={setCaption} onPrintBoard={printBoard} past={() => listVersions(dir!).then((v) => ofBranch(v, file.branch))} />{:catch}{/await}
+    {#await reviewScreen() then { default: Review }}<Review {dir} root={folder} {drawn} onDrawn={() => (drawn = null)} {ringed} onUnring={() => (ringed = '')} title={title ?? ''} {script} {notes} notesRead={noted.read} ends={noted.ends} {flagged} me={name} {sent} {sentAt} {reviewedAt} visit={reviewedAt ? null : marks} {voice} {player} {canPlay} onPlayFrom={play} onNotice={(m) => (notice = m)} onAdd={noteHere} onApply={apply} onCaption={setCaption} onPrintBoard={printBoard} past={() => listVersions(dir!).then((v) => ofBranch(v, file.branch))} />{:catch}{/await}
   {:else if script && dir && mode === 'assets'}
     <Assets bind:script={() => script!, keepScript} {dir} root={folder} folderName={path[0]} missing={lostFiles} onFiles={checkFiles} checked={filesChecked} onJump={jump} onNotice={(m) => (notice = m)} onChange={changed} onApart={() => file.apart()} onUndo={offer} />
   {:else if script && dir && mode === 'history'}

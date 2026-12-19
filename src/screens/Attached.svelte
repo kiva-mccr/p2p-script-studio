@@ -5,7 +5,10 @@
   import IcPlus from '@lucide/svelte/icons/plus';
   import Notice from './Notice.svelte';
   import { type Attachment } from '../lib/comments';
-  import { sizeText } from '../lib/time';
+  import { clock, sizeText } from '../lib/time';
+  import { frameMoment } from '../lib/framegrab';
+  import { moments } from '../lib/moment.svelte';
+  import IcPlay from '@lucide/svelte/icons/play';
   import { assetFile, isCopyOf } from '../lib/folder';
   import { openFile } from '../lib/openfile';
   import { makePreview, revokePreview, type Preview as Made } from '../lib/preview';
@@ -15,9 +18,12 @@
   // mock-up 41: pictures, PDF, video, sound, text), others as a chip with the size. Clicking opens one in a new tab.
   // use (Write only, RV-12): "Use in script" under each file copies it into the comment's row; row is that row's
   // number and Files lines, so a file already copied there shows "In row N" instead.
-  let { dir, files, use }: {
+  // row (DR-2): the comment's row. A file that is a frame of the preview (named by its moment, lib/framegrab.ts) gets
+  // "Show 0:12": the timeline's playhead goes to that moment of the row, wherever the row starts now.
+  let { dir, files, use, row = '' }: {
     dir: FileSystemDirectoryHandle;
     files: Attachment[];
+    row?: string;
     use?: { row: number; lines: string[]; add: (item: Attachment) => Promise<boolean> };
   } = $props();
 
@@ -42,6 +48,11 @@
     })();
     return () => void (gone = true);
   });
+
+  function momentOf(item: Attachment): { into: number; at: number } | null {
+    const into = frameMoment(item.name), start = row ? moments.at?.startOf(row) : undefined;
+    return into === null || start === undefined ? null : { into, at: start + into };
+  }
 
   async function add(item: Attachment) {
     if (!use || copying) return;
@@ -86,6 +97,7 @@
       <div class="previewed">
         <Preview {preview} name={item.name} onOpen={() => open(item)} onFail={() => (previews = { ...previews, [item.path]: null })} />
         <button type="button" class="under" title="Open {item.name}" onclick={() => open(item)}><span data-hide>{item.name}</span> · {sizeText(item.size)}</button>
+        {@render moment(item)}
         {@render using(item)}
       </div>
     {:else}
@@ -100,6 +112,11 @@
   {/each}
 </div>
 {#if problem}<Notice>{problem}</Notice>{/if}
+
+{#snippet moment(item: Attachment)}
+  {@const m = momentOf(item)}
+  {#if m}<button type="button" class="link small moment" onclick={() => moments.at?.show(row, m.into)}><Icon of={IcPlay} size={12} />Show {clock(m.at)}</button>{/if}
+{/snippet}
 
 {#snippet using(item: Attachment)}
   {#if use && inRow[item.path]}
@@ -130,5 +147,6 @@
   .use { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 0 10px; border: 1px solid var(--line-strong);
     border-radius: var(--radius-l); background: var(--white); color: var(--ink); font-size: var(--text-m); }
   .use:hover { border-color: var(--accent); color: var(--accent); }
+  .moment { display: inline-flex; align-items: center; gap: 4px; }
   .in-row { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; font-size: var(--text-m); color: var(--added); }
 </style>

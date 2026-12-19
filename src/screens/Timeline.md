@@ -13,6 +13,8 @@ a waveform (a dashed "no take" bar for read time). A click picks a block: its ro
 
 ## Rules and pitfalls
 
+- DR-2: the preview's pencil and "Show 0:12" are lib/framedraw.svelte.ts (made here, read its note); the plugins it
+  offers are the ones added (`plugging.at.all`), in Write and Review alike.
 - Filling the window (Full, Big preview, Storyboard), a click on the bar or its blue arrow goes back to the drawer
   (Kiva 2026-12-18: it did nothing there); in the drawer it folds and unfolds. Fold itself shows only in the drawer.
 - "Loading videos for smooth playing" sits inside the bar's button, beside the length (KP-44 B), so View, zoom and

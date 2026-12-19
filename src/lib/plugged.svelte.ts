@@ -5,8 +5,9 @@ import type { Plugin, RowWords, Show } from './plugins';
 import { keep, recall } from './remember';
 
 type Agreed = { mark: string; name: string; show: Show };
-/** A file of a row, handed to a plugin (PL-1b): `row` is the row's id, `n` its number, `seq` counts the hand-overs. */
-export type Handed = { id: string; file: File; row: string; n: number; seq: number };
+/** A file of a row, handed to a plugin (PL-1b): `row` is the row's id, `n` its number, `seq` counts the hand-overs.
+ * `frame` (DR-2): it is the preview's picture of that moment (seconds on the script's clock), named by `frameName`. */
+export type Handed = { id: string; file: File; row: string; n: number; seq: number; frame?: number };
 
 function kept(key: string): Record<string, Agreed> {
   const good: Record<string, Agreed> = {};
@@ -38,6 +39,9 @@ export class Plugged {
    * on a row or just in the script's folder ('' for no row). Never over a file that is there. */
   shower: (id: string) => void = () => {};
   keeper: (row: string, file: File, from: string) => Promise<string> = async () => ''; // its Files line, '' when not kept
+  /** Set by the Editor (DR-2): a drawing a plugin made on a frame of the preview, put in a new comment's box on that
+   * row in Review, the moment (`at`, on the script's clock) typed first. Nothing is written until the comment is added. */
+  commenter: (row: string, file: File, at: number) => void = () => {};
   /** Set by the Editor (WK-1, a picture a wiki calculator made): the newest file of that name in the script's own
    * files ('' when none), and a made file kept as a new one with every row that showed `old` showing it instead:
    * its Files line and those rows' numbers, or null when it wasn't kept. */
@@ -76,8 +80,8 @@ export class Plugged {
   }
 
   /** Opens a plugin and hands it one file of a row, as if dropped on it. */
-  handOver(id: string, file: File, row: string, n: number) {
-    this.hand = { id, file, row, n, seq: (this.hand?.seq ?? 0) + 1 };
+  handOver(id: string, file: File, row: string, n: number, frame?: number) {
+    this.hand = { id, file, row, n, seq: (this.hand?.seq ?? 0) + 1, frame };
     this.shower(id);
   }
 

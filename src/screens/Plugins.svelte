@@ -152,7 +152,7 @@
         <details class="licence"><summary>Read the licence</summary><pre data-hide>{asking.licence}</pre></details>
       {/if}
       {#if pending}<p>From <span data-hide>{pending.zip.zip}</span>: {pending.zip.files.length} {pending.zip.files.length === 1 ? 'file goes' : 'files go'} in <b>{PLUGINS_DIR}/</b> when you allow it, and it runs <span data-hide>{p.app}</span>.</p>{/if}
-      <p>It opens as a {p.show}. It is handed only a file you choose (a row's file, then “Open in <span data-hide>{p.name}</span>”), and a file it makes is saved only when you press Save as a new file.</p>
+      <p>It opens as a {p.show}. It is handed only what you choose (a row's file, then “Open in <span data-hide>{p.name}</span>”; or the preview's picture, with its pencil), and a file it makes is saved only when you press Save as a new file, or add it to a comment.</p>
       {#if p.asks.length}
         <p>It asks to:</p>
         <ul>
