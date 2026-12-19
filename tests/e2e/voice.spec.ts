@@ -472,9 +472,15 @@ test('Export > Voice-over shows each take\'s waveform and lights the row being h
   await expect(rows.nth(0).locator('.wave path')).toHaveAttribute('d', /^M[\d.]+ [\d.]+V/);
   await expect(rows.nth(1).locator('.wave path')).toHaveAttribute('d', 'M0 20H100');
   await expect(page.getByLabel('Preview').locator('li.lit')).toHaveCount(0);
+  // The site's player bar, not the browser's controls (Kiva 2026-12-19): the ▶ pill and the waveform as its bar.
+  const bar = page.getByLabel('Preview').locator('.player');
+  await expect(bar.getByRole('button', { name: 'Play the voice-over' })).toBeVisible();
+  await expect(bar.locator('.wave.drawn')).toBeAttached();
+  await expect(page.getByLabel('Preview').locator('audio')).not.toHaveAttribute('controls');
   await rows.nth(2).getByRole('button').click();
   await expect(rows.nth(2)).toHaveClass(/lit/);
   await expect(rows.nth(2).locator('.wave .played')).toBeVisible();
+  await expect(bar.getByRole('button', { name: 'Pause the voice-over' })).toBeVisible(); // the bar follows a row's click
   await expect(page.getByLabel('Preview').locator('li.lit')).toHaveCount(1);
   await rows.nth(0).getByRole('button').click();
   await expect(rows.nth(0)).toHaveClass(/lit/);

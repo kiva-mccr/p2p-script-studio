@@ -1,34 +1,10 @@
-<script lang="ts" module>
-  // At most two sounds worked out at once: each is read whole and decoded (the fresh-eyes review: a grid of music beds
-  // on the network drive all decoding together).
-  const AT_ONCE = 2;
-  let running = 0;
-  const waiting: (() => void)[] = [];
-  /** Waits for a free turn to work out a waveform; `done` frees it. */
-  function turn(): Promise<() => void> {
-    return new Promise((go) => {
-      const start = () => {
-        running++;
-        let freed = false;
-        go(() => {
-          if (freed) return;
-          freed = true;
-          running--;
-          waiting.shift()?.();
-        });
-      };
-      if (running < AT_ONCE) start();
-      else waiting.push(start);
-    });
-  }
-</script>
-
 <script lang="ts">
   // A sound file's tile picture in Reuse a file (AS-16d, Kiva 2026-12-13: "sound waveforms for sure"): its waveform,
   // drawn by wavesurfer.js once the tile comes into view, playing through the one player (MediaPlayer). The pointer
   // resting on it plays from that point, moving it jumps there (the Hover plugin shows the line and the time), and
   // leaving stops it.
   import MediaPlayer from './MediaPlayer.svelte';
+  import { waveTurn } from '../lib/waveturn';
   import type WaveSurfer from 'wavesurfer.js';
 
   let { read, onLength }: { read: () => Promise<File | null>; onLength: (seconds: number) => void } = $props();
@@ -60,7 +36,7 @@
     if (!url || !media || !box) return;
     const into = box, element = media, from = url;
     let gone = false, made: WaveSurfer | undefined, free = () => {};
-    void turn().then((done) => {
+    void waveTurn().then((done) => {
       free = done;
       if (gone) return done();
       return Promise.all([import('wavesurfer.js'), import('wavesurfer.js/plugins/hover')]).then(([{ default: WS }, { default: Hover }]) => {

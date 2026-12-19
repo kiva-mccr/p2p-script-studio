@@ -16,3 +16,5 @@ waveform fills in blue up to the playhead. Click a row to hear the file from the
 - The filled part is a second copy of the waveform clipped with `clip-path: inset(…)` in a style attribute, which the
   policy allows (lib/csp.md); no <style> tags are made.
 - Scrolling into view is `block: 'nearest'`, only when the lit row changes while playing, so a paused list stays put.
+- The joined file plays with the site's player bar (`PlayerBar`, its waveform as the bar; Kiva's pick 2026-12-19),
+  not the browser's controls. A row's click still moves the element; the bar follows the element's own events.

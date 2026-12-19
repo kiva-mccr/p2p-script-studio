@@ -6,6 +6,7 @@
   import type { Clip } from '../lib/voiceexport';
   import { wavePath } from '../lib/waveform';
   import MediaPlayer from './MediaPlayer.svelte';
+  import PlayerBar from './PlayerBar.svelte';
 
   // rows: the script's rows. lined: the clips in the file, in order. sound: the file's URL.
   let { rows, lined, gap, rate, sound }: { rows: Row[]; lined: Clip[]; gap: number; rate: number; sound: string } = $props();
@@ -43,7 +44,8 @@
 </script>
 
 <div class="voice">
-  <MediaPlayer kind="audio" url={sound} controls bind:time={now} bind:on={playing} onMedia={(m) => (audio = m)} />
+  <MediaPlayer kind="audio" url={sound} bind:time={now} bind:on={playing} onMedia={(m) => (audio = m)} />
+  <div class="bar"><PlayerBar media={audio} label="the voice-over" wave={sound} /></div>
   <ol bind:this={list}>
     {#each rows as row, r (row.id)}
       {@const i = lined.findIndex((c) => c.row === r + 1)}
@@ -81,7 +83,7 @@
 
 <style>
   .voice { border: 1px solid var(--line); border-radius: var(--radius-xl); overflow: hidden; }
-  .voice > :global(audio) { display: block; box-sizing: border-box; width: 100%; padding: 12px 16px; border-bottom: 1px solid var(--line); }
+  .bar { padding: 12px 16px; border-bottom: 1px solid var(--line); }
   ol { margin: 0; padding: 8px; list-style: none; font-size: var(--text-m); }
   li { display: grid; grid-template-columns: 32px minmax(0, 1fr) auto 120px 48px; gap: 12px; align-items: center; padding: 0 8px; border-radius: var(--radius-m); }
   li > :last-child { text-align: right; }

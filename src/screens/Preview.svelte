@@ -1,6 +1,5 @@
 <script lang="ts">
   import Icon from './Icon.svelte';
-  import IcPause from '@lucide/svelte/icons/pause';
   import IcPlay from '@lucide/svelte/icons/play';
   import { type Preview } from '../lib/preview';
   import { clock } from '../lib/time';
@@ -33,20 +32,6 @@
 
   let media = $state<HTMLMediaElement>();
   let started = $state(false);
-  let playing = $state(false);
-  let duration = $state(NaN);
-  let time = $state(0);
-
-  function play() {
-    started = true;
-    void media?.play().catch(() => {});
-  }
-
-  function seek(event: MouseEvent) {
-    if (!media || !Number.isFinite(duration)) return;
-    const box = (event.currentTarget as HTMLElement).getBoundingClientRect();
-    media.currentTime = ((event.clientX - box.left) / box.width) * duration;
-  }
 </script>
 
 {#if part && (preview.kind === 'image' || preview.kind === 'tif')}
@@ -100,18 +85,9 @@
   </div>
 {:else if preview.kind === 'audio'}
   <div class="sound">
-    <MediaPlayer kind="audio" url={preview.url} preload="metadata" bind:time bind:on={playing} bind:length={duration} onMedia={(m) => (media = m)} onError={onFail} />
-    <button type="button" class="round" aria-label="{playing ? 'Pause' : 'Play'} {name}"
-      onclick={() => (playing ? media?.pause() : play())}>
-      {#if playing}
-        <Icon of={IcPause} size={12} on class="on-dark" />
-      {:else}
-        <Icon of={IcPlay} size={12} on class="on-dark" />
-      {/if}
-    </button>
-    <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
-    <span class="bar" onclick={seek}><span style:width="{Number.isFinite(duration) && duration ? (time / duration) * 100 : 0}%"></span></span>
-    <span class="time">{started ? `${clock(time)} / ${clock(duration)}` : clock(duration)}</span>
+    <MediaPlayer kind="audio" url={preview.url} preload="metadata" onMedia={(m) => (media = m)} onError={onFail} />
+    <!-- Fetched with the first sound: its slider isn't in the start-up download (npm run size). -->
+    {#await import('./PlayerBar.svelte') then { default: PlayerBar }}<PlayerBar {media} label={name} wave={preview.url} />{:catch}{onFail()}{/await}
   </div>
 {:else if preview.kind === 'text' || preview.kind === 'word'}
   <button type="button" class="lines" class:mono={preview.kind === 'text'} aria-label="Open {name}" onclick={onOpen}>
@@ -140,12 +116,8 @@
   .disc { display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: var(--round); }
   .play-over:hover .disc { background: var(--ink-a90); }
   .length { position: absolute; right: 6px; bottom: 6px; padding: 2px 6px; border-radius: var(--radius-s); font-size: var(--text-s); line-height: 1.4; }
-  .sound { display: flex; align-items: center; gap: 8px; width: 220px; max-width: 100%; box-sizing: border-box; padding: 4px 10px 4px 4px;
-    border: 1px solid var(--line); border-radius: var(--radius-2xl); background: var(--surface); font-size: var(--text-s); color: var(--ink-2); }
-  .round { flex: none; display: flex; align-items: center; justify-content: center; width: 32px; height: 32px; padding: 0; border: 0; border-radius: var(--round); background: var(--accent); }
-  .bar { flex: 1; height: 4px; border-radius: var(--radius-s); background: var(--line-strong); cursor: pointer; }
-  .bar span { display: block; height: 4px; border-radius: var(--radius-s); background: var(--accent); }
-  .time { flex: none; font-variant-numeric: tabular-nums; }
+  .sound { width: 280px; max-width: 100%; height: 38px; box-sizing: border-box; padding: 4px 6px 4px 4px; border: 1px solid var(--line); border-radius: var(--radius-2xl);
+    background: var(--surface); }
   .lines { display: flex; flex-direction: column; width: 100%; max-width: 260px; box-sizing: border-box; padding: 8px 10px; border: 1px solid var(--line);
     border-radius: var(--radius-m); background: var(--white); text-align: left; font-size: var(--text-s); line-height: 1.5; color: var(--ink-2); }
   .lines.mono .line { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; }

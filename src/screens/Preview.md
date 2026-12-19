@@ -1,8 +1,8 @@
 # `src/screens/Preview.svelte`
 
 One file's preview (AP-19, mock-up 41), made by `lib/preview.ts`: a picture (also a TIFF), a PDF's or Word file's (EX-32) page 1 with
-"Page 1 of N", a video with ▶ and its length that plays in place with the browser's controls, a slim sound player
-(play/pause, a bar to click, the time), or the first lines of a text file (or a Word file that can't be drawn) under its kind.
+"Page 1 of N", a video with ▶ and its length that plays in place with the browser's controls, a sound's player bar
+(`PlayerBar` with its waveform, Kiva's pick 2026-12-19), or the first lines of a text file (or a Word file that can't be drawn) under its kind.
 
 - **Used by:** `screens/FilesCell.svelte`, `Attached.svelte`, `FilePreviews.svelte` (Review, History). **Tests:** `tests/e2e/previews.spec.ts`, `attach.spec.ts`.
 - **Tour:** none.
@@ -22,3 +22,5 @@ One file's preview (AP-19, mock-up 41), made by `lib/preview.ts`: a picture (als
   The small copy is at most 240 px tall, so a small part of a large photo is soft on the tile (the timeline is sharp).
 - A splat (GS-1) is drawn from `edit.view` by `SplatStill` at 213 × 120, with a 3D tag.
 - A splat with a camera move (GS-2) is tagged "3D · moves"; the tile shows its start view.
+- A sound's box is a fixed 38 px high: the player bar comes a moment later (fetched with the first sound), and the row
+  shouldn't grow under it.

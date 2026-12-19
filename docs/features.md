@@ -106,7 +106,7 @@ Status: a first working version. What it does today:
   date time.png"). A file being added shows at once as a tile with its first frame and a bar while it copies; × stops it.
   The script list's Files button shows the files of every script, to browse; a click on one shows it big.
   Files show a small preview: a picture (also .tif, and a PDF's or Word file's first page as it looks, with its page count), a video that plays
-  in place, a slim player for sound, or the first lines of a text, Markdown or CSV file (or of a Word file that can't be drawn, such as an old .doc). Other kinds
+  in place, a sound's player (the ▶ pill, its waveform as the bar with a handle to drag, its length and mute), or the first lines of a text, Markdown or CSV file (or of a Word file that can't be drawn, such as an old .doc). Other kinds
   (PowerPoint, zip…) show their kind and size. A file with a preview has no name below it: hovering the preview
   fades its name and × in over its bottom, so the row keeps its height. Click a preview or a name to open the file. Review
   shows the same previews, each with its name over it on hover as in Write (a name can still be selected to comment
@@ -476,7 +476,8 @@ Status: a first working version. What it does today:
   seconds, then kept on the page and tried every 10 seconds until it goes in; the page says when it has.
   The top bar shows the takes' length and the whole script's length beside the save status ("0:14/2:05").
   Export > Voice-over joins every row's take, in row order, into one file for the edit: an .mp3 by default (made in
-  the browser, about a tenth the size), or a .wav for full quality. Its preview plays the file and lists the rows,
+  the browser, about a tenth the size), or a .wav for full quality. Its preview plays the file with the site's own player (▶ and where it is, the whole file's waveform
+  with a handle to drag or move with the arrow keys, a blue dot in it while paused, the length and mute) and lists the rows,
   each with its take's waveform; the row being heard lights up as it plays (click one to hear it from there).
   Settings add half a second between takes, or silence for rows with no take (as long as their read time).
   ⋯ > Settings picks the microphone takes are recorded with (remembered in this browser). The computer's own default

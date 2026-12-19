@@ -3636,6 +3636,15 @@ mutation testing (Stryker: too slow for every pull request), ESLint for import r
   said offers "Halfway through row N" as a spot while an end is picked or dragged (`from halfway through row a1`; the
   file also reads `30% through row`). Stitches without a gap read and write as before.
 
+### The player bar (the user, 2026-12-19: "style the audio player bar in the exports… like in our own ui format")
+
+Every player in the site gets the site's own bar instead of the browser's controls, picked player by player (mock-up
+https://claude.ai/artifact/R59gep4XXmDkUHaQ7t4CBC, option D): the take's ▶ pill, a round handle to drag (a blue dot
+in it while paused), the length and mute. Sounds show their waveform as the bar, videos a plain line under the picture.
+
+- [x] **PX-1** Sounds: Export > Voice-over, a sound in Images and files, a sound shown big (screens/PlayerBar.svelte;
+  Bits UI's Slider, wavesurfer.js).
+
 ## Last (the user's order: these wait until everything above is done)
 
 - [x] **AS-1** A shared asset browser between scripts (asked by the user): browse and reuse the files of every

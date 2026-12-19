@@ -342,6 +342,9 @@ test('each tab keeps your place: Write, Review and back lands where you were (UX
   await page.getByRole('button', { name: /^Review/ }).click();
   await expect(page.getByRole('button', { name: /^Review/ })).toHaveAttribute('aria-current', 'page');
   await expect.poll(() => page.evaluate(() => scrollY)).toBe(0); // Review opens at its top the first time
+  // The wheel is one go: wait until Review is drawn long enough to scroll (under load it came while the page was still
+  // a screen high, and scrolled nothing; one run in 24 at eight workers, on main too).
+  await expect.poll(() => page.evaluate(() => document.documentElement.scrollHeight - innerHeight)).toBeGreaterThan(300);
   await page.mouse.wheel(0, 300);
   await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(200);
   const review = await page.evaluate(() => scrollY);

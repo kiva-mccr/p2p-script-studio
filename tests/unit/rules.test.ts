@@ -75,8 +75,8 @@ describe('standing rules', () => {
     // which the thing's own list (acts) also holds. SpellMenu (SP-1) picks a word's fix: a text box keeps the browser's
     // right-click menu, so it lists no actions.
     // RowLink (RL-1) takes only Bits UI's LinkPreview: a hover card showing a row, no menu. Planning (KP-79) takes only
-    // its Toolbar: the list buttons over the box, no menu.
-    expect(using(/from 'bits-ui'/, ['src/screens/ActMenu.svelte', 'src/screens/SpeakerList.svelte', 'src/screens/IconButton.svelte', 'src/screens/AddMenu.svelte', 'src/screens/SpellMenu.svelte', 'src/screens/RowLink.svelte', 'src/screens/Planning.svelte']), 'a menu of its own: give the thing a list (acts) instead').toEqual([]);
+    // its Toolbar: the list buttons over the box, no menu. PlayerBar takes only its Slider: the handle, no menu.
+    expect(using(/from 'bits-ui'/, ['src/screens/PlayerBar.svelte', 'src/screens/ActMenu.svelte', 'src/screens/SpeakerList.svelte', 'src/screens/IconButton.svelte', 'src/screens/AddMenu.svelte', 'src/screens/SpellMenu.svelte', 'src/screens/RowLink.svelte', 'src/screens/Planning.svelte']), 'a menu of its own: give the thing a list (acts) instead').toEqual([]);
   });
 
   it('a box that should take the cursor uses {@attach focusNow}, never autofocus (KP-76, KP-83, lib/focusnow.md)', () => {

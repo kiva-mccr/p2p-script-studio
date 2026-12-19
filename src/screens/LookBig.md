@@ -31,3 +31,5 @@ it; the ↗ icon opens the file itself in a new tab.
   over the windows, so it is not inside its window in the page: tests find it on the page.
 - The name and the file's words are the person's: `data-hide`.
 - A splat (GS-1) shows its first view, 16:9 (`SplatStill`, `fill`): its file is no picture.
+- A sound plays with the player bar (`PlayerBar`, with its waveform) on a white box, and starts by itself (`autoplay`),
+  as the browser's controls did (Kiva's pick 2026-12-19). A video keeps the browser's controls until the video step.
