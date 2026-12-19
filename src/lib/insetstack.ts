@@ -23,7 +23,8 @@ export const playsHigh = (i: Pick<Inset, 'corner' | 'size' | 'box'>): boolean =>
 // The script's stack: its lines (bottom first, as `placeOrder`), and for each place its line, its band and its step in
 // the band (0 nearest the tile's edge; steps go round after `STEPS`, so a crowded band never runs off the tile).
 // AS-29: the place the preview outlines: its key and place, and the clip pointed at or picked (null: a picked line).
-export type Outline = { key: string; place: Pick<Inset, 'corner' | 'size' | 'box'>; clip: string | null };
+// `hover`: the clip is under the pointer (its outline shows even when off show); else it is the one picked.
+export type Outline = { key: string; place: Pick<Inset, 'corner' | 'size' | 'box'>; clip: string | null; hover?: boolean };
 export type StackLine = { key: string; words: string; place: Pick<Inset, 'corner' | 'size' | 'box'> };
 export type StackPlace = { line: number; high: boolean; step: number };
 const STEPS = 3;

@@ -261,7 +261,8 @@
   });
   $effect(() => { void selected; untrack(() => grabbed.startsWith('place:') && (grabbed = '')); });
   const collage = $derived(pickedCollage(byId.get(selected), laid.blocks.find((x) => x.id === selected), head.now?.id, upright));
-  const grabs = $derived(readOnly || player.on ? [] : grabsOf(collage, host.insets, pointed, lit).map((g) => ({ ...g, acts: grabActs(g.key) })));
+  const outlined = $derived(pointed?.clip && !pointed.hover && !host.insets.some((n) => `${n.clip.id}/${n.clip.n}` === pointed!.clip) ? null : pointed);
+  const grabs = $derived(readOnly || player.on ? [] : grabsOf(collage, host.insets, outlined, lit).map((g) => ({ ...g, acts: grabActs(g.key) })));
   const grab = (key: string, c = host.insets.find((n) => placeKey(n.clip) === key)?.clip) =>
     void ((grabbed = key), key.startsWith('place:') ? (place = Number(key.slice(6))) : c && (insetPicked = `${c.id}/${c.n}`));
   function moveGrab(key: string, box: FreeBox) {
@@ -402,7 +403,7 @@
 <!-- The preview while playing (#226, board 85): docked in the open drawer, right of the tracks; folded, above the
      drawer's right end; big, floating where it was left. -->
 {#snippet preview(docked: boolean)}
-  <TimelinePreview insets={host.insets} coming={host.coming} {pointed} {grabs} {grabbed} onGrab={grab} onPlace={moveGrab} onHover={(key) => (lit = key.startsWith('place:') ? Number(key.slice(6)) : -1)} paths={host.showing.paths} edits={host.showing.edits} boxes={host.showing.boxes} at={host.onScreen.at} ats={host.onScreen.ats} next={host.upcoming} urls={playUrls} card={host.showing.card} placeholder={head.now?.kind === 'placeholder'} tag={host.showing.tag} said={host.words} title={host.title}
+  <TimelinePreview insets={host.insets} coming={host.coming} pointed={outlined} {grabs} {grabbed} onGrab={grab} onPlace={moveGrab} onHover={(key) => (lit = key.startsWith('place:') ? Number(key.slice(6)) : -1)} paths={host.showing.paths} edits={host.showing.edits} boxes={host.showing.boxes} at={host.onScreen.at} ats={host.onScreen.ats} next={host.upcoming} urls={playUrls} card={host.showing.card} placeholder={head.now?.kind === 'placeholder'} tag={host.showing.tag} said={host.words} title={host.title}
     time={head.headTime} total={player.started ? player.total : total} on={player.on} onPlay={() => player.playPause()} draws={plugging.at?.all ?? []} onDraw={pencil} {upright} {docked} drawer={drawerH} end={() => section?.getBoundingClientRect().right ?? innerWidth} bind:big={() => big && !shownAs.filling, (v) => (big = v)} filling={shownAs.filling} onClose={() => showPreview(false)} />
 {/snippet}
 
