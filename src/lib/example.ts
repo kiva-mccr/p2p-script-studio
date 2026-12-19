@@ -9,7 +9,7 @@ import { addNote, listNotes, threads } from './comments';
 import { parseVersion, type Row } from './script';
 import { newId, writeBackNote } from './backnotes';
 import { writeEditing } from './editing';
-import { addVersion, type Version } from './history';
+import { addVersion, ARCHIVED, type Version } from './history';
 import { creditData, savePerson, type Credit } from './people';
 import { writePlan } from './planning';
 import { memFolder } from './memfolder';
@@ -283,6 +283,34 @@ export async function fillScripts(folder: FileSystemDirectoryHandle, people: Cre
   // A template to start new scripts from (AP-15), crediting who usually works on one.
   const template = await folder.getDirectoryHandle(TEMPLATE, { create: true });
   await writeFile(template, 'script.md', credited(raw(TEMPLATE, 'script.md'), people.filter((p) => ['Kiva', 'Ana'].includes(p.name))));
+  await fillArchived(folder, people);
+}
+
+// Two scripts put away (AP-80, BX-17: Kiva 2026-12-19, "where archive in example"), so the list's archive icon shows
+// in both examples: Kiva's first draft, archived as a draft, and Sam's episode, archived while in review (r1), so
+// Unarchive puts back a different status in each. History is written as the app writes it (saving.svelte.ts `shelve`).
+export const ARCHIVED_SCRIPTS = ['Episode 01 - How Seeds Sprout', 'Episode 02 - How Bees Make Honey'];
+async function fillArchived(folder: FileSystemDirectoryHandle, people: Credit[]) {
+  const stories: { who: string; saves: string[]; sent?: string; archived: string; was: string }[] = [
+    { who: 'Kiva', saves: ['2026-10-05T10:00:00Z', '2026-10-06T09:30:00Z'], archived: '2026-10-20T16:00:00Z', was: 'draft' },
+    { who: 'Sam', saves: ['2026-10-12T11:00:00Z'], sent: '2026-10-13T14:00:00Z', archived: '2026-10-27T10:15:00Z', was: 'in review' },
+  ];
+  for (const [i, name] of ARCHIVED_SCRIPTS.entries()) {
+    const { who, saves, sent, archived, was } = stories[i];
+    const text = credited(raw(name, 'script.md'), people.filter((p) => p.name === who));
+    const as = (status: string) => text.replace('status: archived', `status: ${status}`);
+    // Every save adds rows, so no dot repeats the one before (BX-15): the first save is the hook alone.
+    const hook = (t: string) => t.slice(0, t.indexOf('# The idea')).trimEnd() + '\n';
+    const dir = await folder.getDirectoryHandle(name, { create: true });
+    let last: Version | null = null;
+    for (const [n, when] of saves.entries()) {
+      const draft = as('draft');
+      last = await addVersion(dir, { parents: last ? [last.id] : [], who, kind: 'edit', text: n < saves.length - 1 ? hook(draft) : draft }, new Date(when));
+    }
+    if (sent) last = await addVersion(dir, { parents: [last!.id], who, kind: 'review', text: as('in review'), note: 'Sent for review', official: true, series: 'r' }, new Date(sent));
+    await addVersion(dir, { parents: [last!.id], who, kind: 'review', text, note: ARCHIVED, was }, new Date(archived));
+    await writeFile(dir, 'script.md', text);
+  }
 }
 
 // The open script may be writing a file in the example just then (its 30 s "here" or a History entry): removing a
