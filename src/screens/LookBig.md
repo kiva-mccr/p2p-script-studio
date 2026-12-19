@@ -33,4 +33,5 @@ it; the ↗ icon opens the file itself in a new tab.
 - A splat (GS-1) shows its first view, 16:9 (`SplatStill`, `fill`): its file is no picture.
 - A sound plays with the player bar (`PlayerBar`, with its waveform) on a white box, and starts by itself (`autoplay`),
   as the browser's controls did (Kiva's pick 2026-12-19). A video plays by itself with a plain bar under the picture, in the same white box (PX-2); the picture's height
-  leaves room for it (`calc(100vh - 180px)`).
+  leaves room for it (`calc(100vh - 180px)`). The bar's full-screen button takes the picture and the bar (`.film`,
+  PX-3); in full screen Esc is the browser's, to leave it, and doesn't close the view.

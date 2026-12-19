@@ -3648,6 +3648,9 @@ in it while paused), the length and mute. Sounds show their waveform as the bar,
   Bits UI's Slider, wavesurfer.js).
 - [x] **PX-2** Videos, a plain bar under the picture: Export > Video's preview, Export > Subtitles, a video in Images
   and files, a video shown big (MediaPlayer's `bare` replaces `controls`: no browser controls are left in the site).
+- [x] **PX-3** Full screen back on the video bars (Kiva's pick 2026-12-19, mock-up
+  https://claude.ai/artifact/DdFhZgwc8iLS26VJCbzGwU): a last button, F and a double-click; not on the small video in
+  Images and files.
 
 ## Last (the user's order: these wait until everything above is done)
 

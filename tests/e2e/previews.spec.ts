@@ -340,7 +340,11 @@ test('a sound in Images and files plays with the player bar: waveform, handle, k
   await sound.getByRole('button', { name: 'Mute' }).click();
   expect(await audio.evaluate((a: HTMLAudioElement) => a.muted)).toBe(true);
   await expect(sound.getByRole('button', { name: 'Sound on' })).toHaveAttribute('aria-pressed', 'true');
-  await expect(handle).toHaveClass(/paused/, { timeout: 5000 }); // played to its end
+  // Its end shows paused again. Taken there with End: under CI's load the sound played at about a twentieth of its
+  // speed, so waiting for its one second to run out took over five.
+  await handle.focus();
+  await page.keyboard.press('End');
+  await expect(handle).toHaveClass(/paused/);
 });
 
 test('a sound shown big plays by itself with the player bar', async ({ page }) => {
@@ -385,6 +389,42 @@ test('a video shown big plays by itself with the plain player bar under it (PX-2
   await page.keyboard.press('Home');
   await expect.poll(() => video.evaluate((v: HTMLVideoElement) => v.currentTime)).toBeLessThan(1);
   await expect(big).toBeVisible(); // Home stayed the bar's
+});
+
+test('a video shown big goes full screen from its bar, F or a double-click, and back (PX-3)', async ({ page }) => {
+  await openPreviews(page);
+  // Not on the small video in Images and files (Kiva's pick: too narrow; shown big it has the button).
+  await page.getByRole('button', { name: 'Play clip.webm here' }).click();
+  await expect(page.locator('.film-bar').getByRole('slider')).toBeVisible();
+  await expect(page.locator('.film-bar').getByRole('button', { name: 'Full screen' })).toHaveCount(0);
+  await page.getByRole('button', { name: /^Assets/ }).click();
+  await page.getByRole('region', { name: 'Assets' }).getByRole('button', { name: 'clip.webm' }).click();
+  const big = page.getByRole('dialog', { name: 'clip.webm shown big' });
+  const full = () => page.evaluate(() => document.fullscreenElement?.className ?? '');
+  await big.getByRole('button', { name: 'Full screen' }).click();
+  await expect.poll(full).toContain('film');
+  await expect(big.getByRole('button', { name: 'Leave full screen' })).toBeVisible();
+  // The picture fills the screen; the bar floats over its bottom.
+  const [pic, bar, view] = [await big.locator('video').boundingBox(), await big.locator('.player').boundingBox(), page.viewportSize()!];
+  expect(pic!.width).toBe(view.width);
+  expect(pic!.height).toBe(view.height);
+  expect(bar!.y + bar!.height).toBeGreaterThan(view.height - 80);
+  // Playing with the mouse at rest, the bar fades after two seconds; a move brings it back.
+  await big.locator('video').evaluate((v: HTMLVideoElement) => ((v.loop = true), v.play()));
+  await page.mouse.move(view.width / 2, view.height / 2);
+  await expect(big.locator('.film')).toHaveClass(/idle/, { timeout: 4000 });
+  await page.mouse.move(view.width / 2 + 40, view.height / 2);
+  await expect(big.locator('.film')).not.toHaveClass(/idle/);
+  await big.locator('video').evaluate((v: HTMLVideoElement) => ((v.loop = false), v.pause()));
+  await big.getByRole('slider').focus();
+  await page.keyboard.press('f');
+  await expect.poll(full).toBe('');
+  await expect(big).toBeVisible();
+  await big.locator('video').dblclick();
+  await expect.poll(full).toContain('film');
+  await big.getByRole('button', { name: 'Leave full screen' }).click();
+  await expect.poll(full).toBe('');
+  await expect(big).toBeVisible();
 });
 
 test('starting one preview pauses the one playing (AU-13)', async ({ page }) => {

@@ -44,6 +44,7 @@
   let current = $state(-1);
   let time = $state(0);
   let player = $state<HTMLMediaElement>();
+  let watch = $state<HTMLElement>(); // the video, its subtitle and its bar: what goes full screen
   let picker = $state<HTMLInputElement>();
   let gone = false;
   $effect(() => () => {
@@ -184,12 +185,14 @@
 {:else if fromVideo && video}
   <p class="caption"><span data-hide>{video.name}</span>{kept ? ` · ${shown.length} subtitles from ${all.length} rows` : ''}
     {#if progress === null}<button class="link" onclick={() => picker?.click()}>Change video</button>{/if}</p>
+  <div class="watch" bind:this={watch}>
   <div class="stage">
     <!-- svelte-ignore a11y_media_has_caption (the subtitles being made are drawn over it) -->
     <MediaPlayer {url} bare preload="metadata" bind:time onMedia={(m) => (player = m)} />
     {#if kept && atTime >= 0}<div class="sub" data-hide>{shown[atTime].lines.join('\n')}</div>{/if}
   </div>
-  <div class="film-bar"><PlayerBar media={player} label={video.name} /></div>
+  <div class="film-bar"><PlayerBar media={player} label={video.name} full={watch} /></div>
+  </div>
   {#if progress !== null}
     <div class="bar" role="progressbar" aria-label="Hearing the video" aria-valuenow={Math.round(progress * 100)}><div style:width="{progress * 100}%"></div></div>
     <p class="caption">Hearing the video… {Math.round(progress * 100)}%. The first time on this computer the speech model downloads once (about 150 MB).</p>
@@ -280,6 +283,7 @@
   .stage { position: relative; background: var(--black); border-radius: var(--radius-l); overflow: hidden; }
   .film-bar { margin-top: 8px; }
   .stage :global(video) { display: block; width: 100%; max-height: 50vh; }
+  .watch:fullscreen .sub { position: fixed; z-index: 1; bottom: 96px; font-size: var(--text-7xl); }
   .sub { position: absolute; left: 50%; bottom: 56px; transform: translateX(-50%); max-width: 92%; padding: 4px 10px; border-radius: var(--radius-s);
     background: var(--black-a78); color: var(--white); font-size: var(--text-3xl); line-height: 1.35; text-align: center; white-space: pre; pointer-events: none; }
   .bar { height: 8px; margin: 10px 0 6px; border-radius: var(--pill); background: var(--tray); overflow: hidden; }
