@@ -581,3 +581,6 @@ drive (SMB) rather than OneDrive: where a line says "real OneDrive", read "the r
   marks (the stylesheet made for them, under the site's policy), with three made-up people.
 - Upload a thumbnail (YT-2) on Windows: the file picker and a picture dropped from Explorer onto Choose the thumbnail
   were only seen in test Chromium (a made-up picture set on the hidden input, a made-up drop).
+- The sea salt example's two sources (BX-20, 2026-12-19) are real USGS pages whose figures (35 parts per thousand,
+  sodium and chloride over 90 percent, a layer more than 500 feet thick) were checked only through a web search's
+  summary of them: the pages themselves refused the build container (403). They are summed up, never quoted.

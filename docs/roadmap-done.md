@@ -3857,3 +3857,12 @@ in it while paused), the length and mute. Sounds show their waveform as the bar,
 - [x] **UX-19** Never the browser's right-click menu, only with Shift (issue #847; the user's pick "Never",
   2026-12-17): a text box gets the app's own Cut, Copy, Paste and Select all (our spell check already opens on a
   click), words picked on the page get Copy, and a place with no menu gets none. Paste asks for clipboard leave once.
+
+### More examples, each one kind of work in depth (Kiva 2026-12-19: "All four, cheapest first", "Inside the two we have", "Go, but make sure that it isn't complete ai slop wording"; concepts https://claude.ai/artifact/Th6tbf5KSiv6KdbsC8YHnR)
+
+- [x] **BX-20** A script caught mid-review, as a second script in the example: "Why Is the Sea Salty?" (14 rows,
+  words only), Maya's first script on its second round. Six suggestions (two accepted, one rejected with a reason,
+  three open, one that would put accepted words back), six comments (three resolved, two kept as lessons, two
+  linking to a row), three flags (two "Needs a source"), a History with two split-off lines (Leo's joined and
+  closed, Kiva's one-minute cut open), a plan with tick boxes, and two real USGS sources summed up in the wiki
+  (`lib/examplesalt.ts`, docs/example/Episode 04). The big example gets it with its next release.

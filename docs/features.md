@@ -64,6 +64,8 @@ Status: a first working version. What it does today:
   tick boxes, credits with six made-up people's contacts, a template, a small wiki (three pages, one in a folder with a
   picture, two sources, a calculator and a major version) that rows cite (a source, a page, a picture's credit), an
   old photo no row uses, and a History with a send back)
+  A second script beside it, "Why Is the Sea Salty?", is caught in the middle of its second review: suggestions
+  accepted, rejected and still open, reviewers who disagree, flags, two lines split off in History and one joined back.
   to click around in first; your changes stay in this browser, Start over puts it back as new, and the – folds the
   offer to one line for good. Inside it, a short guided tour shows each tab the first time you open it, the timeline
   included (its drawer opens for that step and folds again after), the side panel's Planning and Comments, the Wiki (its tab opens for that step), Assets' files no row uses, and Write's ends by opening the ? menu and showing

@@ -767,6 +767,16 @@ check) are done: docs/roadmap-done.md.
   and an approval (ap1) in its History, a row with two takes, a file missing on purpose, and Sketch in its
   `plugins/` (3.9 MB, kept with the project's files, not in this repo: Kiva to say whether it should be).
 
+### More examples, each one kind of work in depth (Kiva 2026-12-19: "All four, cheapest first", "Inside the two we have", "Go, but make sure that it isn't complete ai slop wording"; concepts https://claude.ai/artifact/Th6tbf5KSiv6KdbsC8YHnR)
+
+BX-20 (the script mid-review, "Why Is the Sea Salty?") is done: docs/roadmap-done.md.
+- [ ] **BX-21** "Why Does π Turn Up in Every Circle?": a maths lesson drawn in code (Manim), about 12 rows, two
+  voices, equations, loops, Sketch drawings, two wiki calculators. In the big example's download.
+- [ ] **BX-22** "One-Minute Sky": five upright Shorts from one template, each at a different stage (draft, in
+  review, sent back, published, archived), sharing an intro, an outro and a logo.
+- [ ] **BX-23** "Who Drew the First Map of the World?": old public-domain maps and documents, cropped and turned,
+  every picture credited and every date cited. Needs the picture sites allowed in the build container.
+
 ## Last (the user's order: these wait until everything above is done)
 
 - [-] **CC-2** Update the script to match the video (CC-1's choice C; the user: "maybe", 2026-12-02): offer the

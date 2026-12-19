@@ -5,6 +5,9 @@ step is ticked in ROADMAP.md (search by its ID), not listed here. Rewritten shor
 history is in git (`git log -- .claude/status.md`).
 
 ## Now
+- BX-20 is done (Kiva's picks and Go 2026-12-19 22:53Z: all four new examples, cheapest first, inside the two
+  examples, wording that doesn't read as AI-written): "Why Is the Sea Salty?", a script mid-review, is the example's
+  second script (lib/examplesalt.ts). Next: BX-21 (π in Manim), BX-22 (five Shorts), BX-23 (old maps).
 - KP-87 is done (Kiva's Go 2026-12-19 19:30Z): in Full, Big preview and Storyboard the page's own scroll bar no
   longer sits beside the timeline's; the page behind is held still. Not seen: Windows' real scroll bars.
 - PX-1 and PX-2 are done (Kiva's picks and Go 2026-12-19 01:17Z): every player in the site has the site's own bar
