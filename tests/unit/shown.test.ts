@@ -72,7 +72,7 @@ describe('the one door', () => {
       'src/lib/naming.ts',
       'src/lib/replace.svelte.ts',
       'src/lib/shown.ts',
-      'src/screens/Assets.svelte',
+      'src/screens/AssetNeeds.svelte',
       'src/screens/FilesCell.svelte',
     ]);
   });

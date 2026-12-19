@@ -18,6 +18,10 @@ describe('the asset browser\'s chips and Find (AS-16a)', () => {
     expect(fits('unused', { kind: 'path', name: 'a.jpg', uses: 2 })).toBe(false);
     expect(fits('unused', { kind: 'path', name: 'a.jpg' })).toBe(false); // not known: not listed as unused
     expect(fits('all', { kind: 'words', name: 'to film' })).toBe(true);
+    // AS-37b: what is missing or still to find, whatever its kind.
+    expect(fits('needs', { kind: 'words', name: 'to film', needs: true })).toBe(true);
+    expect(fits('needs', { kind: 'path', name: 'a.jpg', needs: true })).toBe(true);
+    expect(fits('needs', { kind: 'path', name: 'a.jpg' })).toBe(false);
     expect(fits('sound', { kind: 'path', name: 'b.mp3' })).toBe(true);
   });
 

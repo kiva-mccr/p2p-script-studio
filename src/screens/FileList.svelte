@@ -11,10 +11,14 @@
   import { createTable, createSortedRowModel, rowSortingFeature, tableFeatures, type Row } from '@tanstack/svelte-table';
   import { bytesText } from '../lib/fileinfo';
   import { clock } from '../lib/time';
+  import type { Snippet } from 'svelte';
 
-  let { lines, onClick, onDouble, onKey, actsOf }: {
+  // `rowsOf` and `onJump` (the Assets tab, AS-37b): a last column of row numbers, each a button to that row.
+  // `editing` and `edit`: the line with that key shows `edit` (a name box) in place of its name.
+  let { lines, onClick, onDouble, onKey, actsOf, rowsOf, onJump, editing, edit }: {
     lines: Line[]; onClick: (key: string, e: MouseEvent) => void; onDouble: (key: string) => void;
     onKey: (key: string, e: KeyboardEvent) => void; actsOf: (key: string) => (node: Element) => () => void;
+    rowsOf?: (key: string) => number[]; onJump?: (row: number) => void; editing?: string; edit?: Snippet<[string]>;
   } = $props();
 
   const features = tableFeatures({ rowSortingFeature, sortedRowModel: createSortedRowModel() });
@@ -50,6 +54,7 @@
           <button onclick={header.column.getToggleSortingHandler()}>{header.column.columnDef.header}{#if sorted}<span aria-hidden="true">{sorted === 'asc' ? ' ▲' : ' ▼'}</span>{/if}</button>
         </th>
       {/each}
+      {#if rowsOf}<th class="rows">Rows</th>{/if}
     </tr>
   </thead>
   <tbody>
@@ -58,15 +63,18 @@
       {@const f = l.facts}
       <tr class:on={l.place > 0} data-key={l.key} {@attach actsOf(l.key)}>
         <td class="name">
+          {#if edit && editing === l.key}{@render edit(l.key)}{:else}
           <button class="tile" aria-pressed={l.place >= 0 ? l.place > 0 : undefined} onclick={(e) => onClick(l.key, e)} ondblclick={() => onDouble(l.key)} onkeydown={(e) => onKey(l.key, e)}>
             {#if l.place >= 0}<span class="tick" aria-hidden="true">{l.place || ''}</span>{/if}
-            <span class="words"><span class="file" title={l.name} data-hide>{l.name}</span><span class="uses">{#if l.own}{l.from}{:else}<span data-hide>{l.from}</span>{/if} · {l.uses}</span></span>
+            <span class="words"><span class="file" title={l.name} data-hide>{l.name}</span><span class="uses">{#if l.own}{l.from}{:else}<span data-hide>{l.from}</span>{/if}{l.from && l.uses ? ' · ' : ''}{l.uses}</span></span>
           </button>
+          {/if}
         </td>
         <td>{l.kind}</td>
         <td class="n">{f?.seconds ? clock(f.seconds) : ''}</td>
         <td class="n">{f?.width && f.height ? `${f.width} × ${f.height}` : ''}</td>
         <td class="n">{f?.bytes !== undefined ? bytesText(f.bytes) : ''}</td>
+        {#if rowsOf}<td class="rows">{#each rowsOf(l.key) as n (n)}<button class="jump" data-tour="assets-jump" onclick={() => onJump?.(n)}>Row {n}</button>{/each}</td>{/if}
       </tr>
     {/each}
   </tbody>
@@ -80,6 +88,9 @@
   th button:hover { color: var(--ink); }
   th.length, th.pixels, th.file { text-align: right; }
   td { padding: 0 10px; border-bottom: 1px solid var(--tray); white-space: nowrap; color: var(--ink-2); }
+  th.rows { padding: 8px 10px; font-size: var(--text-s); font-weight: 600; color: var(--muted); }
+  .jump { min-height: 28px; padding: 0 6px; border: 0; border-radius: var(--radius-m); background: none; color: var(--accent); font-size: var(--text-m); white-space: nowrap; }
+  .jump:hover { background: var(--accent-tint); }
   td.n { text-align: right; font-variant-numeric: tabular-nums; }
   td.name { width: 100%; max-width: 0; padding: 0; }
   tr.on td { background: var(--accent-tint); }

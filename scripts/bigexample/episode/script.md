@@ -1,5 +1,5 @@
 ---
-title: How the Water Cycle Works
+title: Where Does the Rain Go?
 status: in review
 authors: [Kiva, Sam]
 preview text: dialogue, on screen
@@ -10,17 +10,31 @@ layers: [at 6% 6% size 34%, top left small, top right small]
 
 ## 1 <!-- id: wc1aa -->
 Dialogue:
-Every drop of water on Earth has been on a journey older than the dinosaurs.
+Every drop of water on Earth has been on a journey older than the dinosaurs [@nasa-earth-observatory-water].
 
 On screen:
 The planet from the space station, clouds sliding past.
 
 Files:
-- assets/earth-from-orbit-4k.mp4 (edit: 0:10 to 0:14.31)
+- assets/earth-from-orbit-4k.mp4 (edit: 0:10 to 0:14.31) [@nasa-earth-4k]
 
-## 2 <!-- id: wc2bb -->
+## 2 <!-- id: wcn02 -->
 Dialogue:
-It moves between the sea, the sky, the land and back again, and it never really runs out.
+There is a lot of it: about 1.4 billion cubic kilometres. But more than 96 percent of that is salty ocean [@usgs-how-much-water].
+
+On screen:
+The whole planet, turning. Caption: **1,386,000,000 km³** of water, *96.5%* of it in the oceans. The sunlit sea slides into the corner on "salty".
+
+Files:
+- assets/earth-from-orbit-4k.mp4 (edit: 0:15 to 0:22.48) [@nasa-earth-4k]
+- A 3D capture of the Earth to fly round (to find: Maya)
+- assets/sunglint.jpg (timeline)
+
+Timeline: place on top right small: assets/sunglint.jpg from 5 s for 3 s from "salty" to row end
+
+## 3 <!-- id: wc2bb -->
+Dialogue:
+It moves between the sea, the sky, the land and back again, and it never really runs out [@nasa-water-cycle].
 
 On screen:
 One big, two small: the sea, then a river meeting the ocean on "land"; mist; a raindrop.
@@ -33,35 +47,37 @@ Files:
 
 Timeline: layout big and two small, place shares: assets/sunglint.jpg then assets/amazon-mouths.jpg at "land", place shares: assets/misty-forest.webm, place shares: assets/raindrop.mp4
 
-## 3 <!-- id: wc3cc -->
+## 4 <!-- id: wc3cc -->
 Dialogue:
-Scientists call this journey the water cycle.
 
 On screen:
-Title: **The Water Cycle**, over a misty lake, sped up to fit the line.
+Title: **The Water Cycle**, over a misty lake, sped up to fit the four seconds of music. Nobody speaks.
 
 Files:
-- assets/winter-lake.mp4 (edit: to 0:04, fit row)
+- assets/winter-lake.mp4 (edit: to 0:08, fit row)
+- assets/music-bed.mp3
 - Title card animation (to find: Maya)
+
+Timeline: lasts 4 s
 
 # Evaporation
 
-## 4 <!-- id: wc4dd -->
+## 5 <!-- id: wc4dd -->
 Dialogue:
-It starts with the sun. Sunlight warms the ocean, and water at the surface turns into an invisible gas called water vapour.
+It starts with the sun [@usgs-water-cycle]. Sunlight warms the ocean, and water at the surface floats up as water vapour, which you can't see.
 
 On screen:
 Sunlight on the sea, sped up, with the sun rising in the corner.
 
 Files:
-- assets/surf-on-the-beach.mp4 (edit: 0:00.5 to 0:11.6, 1.5×)
+- assets/surf-on-the-beach.mp4 (edit: 0:00.5 to 0:11.6, 1.5×) [@nasa-olympex-broll]
 - assets/sunrise-over-clouds.jpg (timeline)
 
 Timeline: place on top right small: assets/sunrise-over-clouds.jpg from 0.7 s for 2.3 s from "sun" to "ocean"
 
-## 5 <!-- id: wc5ee -->
+## 6 <!-- id: wc5ee -->
 Dialogue:
-Every day, the sun lifts more than a thousand cubic kilometres of water into the air.
+About nine tenths of the moisture in the air rose from oceans, seas, lakes and rivers [@usgs-evaporation].
 
 On screen:
 The bright sea, cropped close.
@@ -69,7 +85,7 @@ The bright sea, cropped close.
 Files:
 - assets/surf-on-the-beach.mp4 (edit: to 0:03, crop 10% 25% 80% 45%)
 
-## 6 <!-- id: wc6ff -->
+## 7 <!-- id: wc6ff -->
 Dialogue:
 It's as if the rain were falling upwards, one tiny molecule at a time.
 
@@ -79,9 +95,20 @@ A raindrop played backwards, rising.
 Files:
 - assets/raindrop.mp4 (edit: 0:02 to 0:06.15, muted, reversed)
 
-## 7 <!-- id: wc7gg -->
+## 8 <!-- id: wcn08 -->
 Dialogue:
-Plants add to it too, breathing water out through their leaves [@nasa-water-cycle].
+Each one is a single molecule of water: two atoms of hydrogen and one of oxygen.
+
+On screen:
+The formula, large: $\ce{H2O}$. *Two* hydrogen, **one** oxygen, written the way the style guide asks [@wiki/Style guide].
+
+Files:
+- assets/raindrop.mp4 (edit: 0:10 to 0:15.17, muted)
+- A 3D model of a water molecule (to find: Maya)
+
+## 9 <!-- id: wc7gg -->
+Dialogue:
+Plants add the other tenth [@usgs-atmosphere], drawing water up from the soil and breathing it out through their leaves [@usgs-evapotranspiration].
 
 On screen:
 Diagram: vapour rising from the sea and from the trees.
@@ -89,38 +116,39 @@ Diagram: vapour rising from the sea and from the trees.
 Files:
 - assets/water-vapour.svg
 - assets/handout.pdf
+- [Evapotranspiration and the Water Cycle](https://www.usgs.gov/special-topics/water-science-school/science/evapotranspiration-and-water-cycle)
 
 # Condensation
 
-## 8 <!-- id: wc8hh -->
+## 10 <!-- id: wc8hh -->
 Dialogue:
-As the vapour rises, the air around it gets colder.
+As the vapour rises, the air around it gets colder [@usgs-condensation].
 
 On screen:
 One big, two small: a tall shot of the forest, clouds over the hills, thunderheads from orbit.
 
 Files:
-- assets/forest-upright.mp4
+- assets/forest-upright.mp4 [@nasa-olympex-broll]
 - assets/clouds-over-forest.mp4
-- assets/thunderheads.jpg
+- assets/thunderheads.jpg [@nasa-thunderheads-photo]
 
 Timeline: layout big and two small, place shares: assets/forest-upright.mp4, place shares: assets/clouds-over-forest.mp4, place shares: assets/thunderheads.jpg
 
-## 9 <!-- id: wc9ii -->
+## 11 <!-- id: wc9ii -->
 Dialogue:
-Cold air can't hold as much vapour, so it turns back into tiny droplets, and the droplets crowd together into clouds.
+Cold air can't hold as much vapour, so it turns back into tiny droplets, and the droplets crowd together into clouds. It takes millions of them to make a single raindrop [@usgs-precipitation].
 
 On screen:
 A storm's rain bands swirling, seen by satellite, with two clips on top, one over the other: thunderheads, and clouds forming over the hills.
 
 Files:
-- assets/harvey-swirl.webm (edit: to 0:10.85, 2×)
+- assets/harvey-swirl.webm (edit: to 0:12.91, 1.25×)
 - assets/thunderheads.jpg (timeline)
 - assets/clouds-over-forest.mp4 (edit: to 0:04, muted) (timeline)
 
 Timeline: place on top left small: assets/thunderheads.jpg from 0.5 s for 5 s, place on top at 6% 6% size 34%: assets/clouds-over-forest.mp4 from 2 s for 4 s
 
-## 10 <!-- id: wc10j -->
+## 12 <!-- id: wc10j -->
 Speaker: Ana
 
 Dialogue:
@@ -130,18 +158,28 @@ On screen:
 Looking out through one of the Cupola's windows, straightened.
 
 Files:
-- assets/cupola-windows.mp4 (edit: to 0:06.5, flatten 66% 15% 78% 25% 77% 54% 63% 47%)
+- assets/cupola-windows.mp4 (edit: to 0:06.5, flatten 66% 15% 78% 25% 77% 54% 63% 47%) [@nasa-cupola-photo]
 
 Timeline: clip runs
 
+## 13 <!-- id: wcn13 -->
+Dialogue:
+A cloud looks weightless. But a small fair-weather cloud can hold about 500 tonnes of water [@usgs-cloud-weight].
+
+On screen:
+Clouds over the hills: the same three seconds, again and again. Caption: <u>500 tonnes</u>.
+
+Files:
+- assets/clouds-over-forest.mp4 (edit: 0:05 to 0:08, repeats)
+
 # Precipitation
 
-## 11 <!-- id: wc11k -->
+## 14 <!-- id: wc11k -->
 Dialogue:
 When the droplets grow too heavy, they fall as rain, or as snow when it's cold enough.
 
 On screen:
-Snow three ways, all slowed down: falling, cleared from a road, at sunset.
+Snow three ways, all slowed down: falling, cleared from a road, at sunset. The word for it is in the glossary [@wiki/Glossary].
 
 Files:
 - assets/snow-on-the-sign.webm (edit: 0.5×)
@@ -150,29 +188,20 @@ Files:
 
 Timeline: collage
 
-## 12 <!-- id: wc12m -->
+## 15 <!-- id: wc12m -->
 Dialogue:
-A single hurricane can drop more water than a whole country uses in a year.
+One hurricane, Harvey, dropped more than a metre and a half of rain near Nederland, Texas [@nhc-harvey-report].
 
 On screen:
-Hurricane Harvey's rainfall over Texas, measured from space, with the balance: $P = E + R + \Delta S$
+Hurricane Harvey's rainfall over Texas, measured from space [@harvey-gpm], with the balance $P = E + R + \Delta S$ and the record: $\pu{1.54 m}$.
 
 Files:
 - assets/harvey-rainfall.mp4 (edit: 4×)
+- [Hurricane Harvey: the full report](https://www.nhc.noaa.gov/data/tcr/AL092017_Harvey.pdf)
 
 Timeline: clip stops
 
-## 13 <!-- id: wc13n -->
-Dialogue:
-Here is the raw camera file from the drop animation.
-
-On screen:
-The original camera file (it won't play in a browser).
-
-Files:
-- assets/raindrop-camera-original.mov
-
-## 14 <!-- id: wc14p -->
+## 16 <!-- id: wc14p -->
 Dialogue:
 From above, a storm is a spiral of cloud. Look for the eye at its centre, then Milton, seen through the station's window.
 
@@ -180,15 +209,38 @@ On screen:
 Three photos one after another: Helene, then closer in on its eye, then Milton.
 
 Files:
-- assets/helene-1.jpg
-- assets/helene-2.jpg (edit: crop 25% 20% 50% 60%)
-- assets/milton-through-the-window.jpg
+- assets/helene-1.jpg [@nasa-helene-photo]
+- assets/helene-2.jpg (edit: crop 25% 20% 50% 60%) [@nasa-helene-photo]
+- assets/milton-through-the-window.jpg [@nasa-milton-photo]
 
 Timeline: cuts at "eye" "Milton"
 
+## 17 <!-- id: wcn17 -->
+Dialogue:
+
+On screen:
+A week of rain and snow around the world, seen by satellites [@nasa-water-cycle], then the storm clouds it fell from. Nobody speaks: the words are on the screen.
+
+Files:
+- assets/rain-around-the-world.mp4 (edit: 0:05 to 0:07.5) [@nasa-week-of-rain]
+- assets/thunderheads.jpg [@nasa-thunderheads-photo]
+- assets/sunrise-over-clouds.jpg (timeline)
+
+Timeline: lasts 5 s, place fills: assets/rain-around-the-world.mp4 then assets/thunderheads.jpg at 2.5 s, place on top left small: assets/sunrise-over-clouds.jpg from 2.5 s for 2 s from halfway through its row
+
+## 18 <!-- id: wc13n -->
+Dialogue:
+
+On screen:
+The raindrop close-up as the camera saved it (it won't play in a browser until it is converted).
+
+Files:
+- assets/raindrop-camera-original.mov
+- A converted copy of the raindrop close-up (to film: Jordan)
+
 # Ask an expert
 
-## 15 <!-- id: wcx1a -->
+## 19 <!-- id: wcx1a -->
 Dialogue:
 To find out where all that rain ends up, we asked two people who study it for a living.
 
@@ -196,9 +248,10 @@ On screen:
 A week of rain and snow around the world, seen by satellites. Title: Ask an expert.
 
 Files:
-- assets/rain-around-the-world.mp4 (edit: to 0:04.44)
+- assets/rain-around-the-world.mp4 (edit: to 0:04.44) [@nasa-week-of-rain]
+- [A Week in the Life of Rain](https://images.nasa.gov/details/GSFC_20150331_GPM_m11829_LifeOfRain)
 
-## 16 <!-- id: wcx2b -->
+## 20 <!-- id: wcx2b -->
 Speaker: Ana
 
 Dialogue:
@@ -213,53 +266,68 @@ Files:
 
 Timeline: collage
 
-## 17 <!-- id: wcx3c -->
+## 21 <!-- id: wcx3c -->
 Speaker: Rhea
 
 Dialogue:
-Most of it never reaches a river straight away. It soaks into the soil, and the plants drink a good share of it back up.
+Some of it never reaches a river. It soaks into the soil, and the plants drink a good share of it back up [@usgs-infiltration].
 
 On screen:
 The forest from the hill, Rhea's name tag in one corner and mist rising off the trees in the other.
 
 Files:
-- assets/forest-canopy.mp4 (edit: to 0:06.76)
+- assets/forest-canopy.mp4 (edit: to 0:05.82)
 - assets/rhea-name-tag.png (timeline)
 - assets/misty-forest.webm (edit: to 0:03, muted) (timeline)
 
-Timeline: place on top right small: assets/rhea-name-tag.png for 6.6 s, place on top left small: assets/misty-forest.webm from 3.5 s for 3 s
+Timeline: place on top right small: assets/rhea-name-tag.png for 5.7 s, place on top left small: assets/misty-forest.webm from 2.5 s for 3 s
 
-## 18 <!-- id: wcx4d -->
+## 22 <!-- id: wcx4d -->
 Speaker: Owen
 
 Dialogue:
-What's left trickles down slowly. It can come out of a spring years later, or join a river like this one.
+What's left sinks deeper. It can come out of a spring within days [@usgs-springs], or stay down there for thousands of years [@usgs-groundwater-flow].
 
 On screen:
 The Mississippi winding through its floodplain, from the space station, Owen's name tag in one corner and a raindrop in the other.
 
 Files:
-- assets/mississippi-from-orbit.jpg
+- assets/mississippi-from-orbit.jpg [@nasa-mississippi-photo]
 - assets/owen-name-tag.png (timeline)
 - assets/raindrop.mp4 (edit: 0:05 to 0:08, muted) (timeline)
 
-Timeline: place on top right small: assets/owen-name-tag.png for 6.5 s, place on top left small: assets/raindrop.mp4 from 0.5 s for 3 s
+Timeline: place on top right small: assets/owen-name-tag.png for 6.4 s, place on top left small: assets/raindrop.mp4 from 0.5 s for 3 s
+
+## 23 <!-- id: wcn23 -->
+Speaker: Rhea
+
+Dialogue:
+And none of it is ever really lost. It only moves.
+
+On screen:
+Both experts again, side by side. *Nothing is lost.*
+
+Files:
+- assets/rhea-card.png
+- assets/owen-card.png
+
+Timeline: collage, then hold 1 s
 
 # Collection
 
-## 19 <!-- id: wc15q -->
+## 24 <!-- id: wc15q -->
 Dialogue:
-Some of the snow stays for centuries, packed into glaciers that slowly flow towards the sea.
+More than two thirds of all fresh water is locked in ice [@usgs-ice], in glaciers that slowly flow towards the sea.
 
 On screen:
 Columbia Glacier shrinking from 1986 to 2011, sped up and cropped.
 
 Files:
-- assets/columbia-glacier.mp4 (edit: to 0:10.06, crop 5% 10% 90% 80%, 2×)
+- assets/columbia-glacier.mp4 (edit: to 0:12, crop 5% 10% 90% 80%, 2×) [@nasa-columbia-glacier]
 - assets/field-notes.docx
 - assets/lesson-slides.pptx
 
-## 20 <!-- id: wc16r -->
+## 25 <!-- id: wc16r -->
 Dialogue:
 The rest runs downhill, through forests and streams, and back into rivers. Listen to the wind.
 
@@ -272,11 +340,11 @@ Files:
 
 Timeline: clip waits
 
-## 21 <!-- id: wc17s -->
+## 26 <!-- id: wc17s -->
 Speaker: Ana
 
 Dialogue:
-And some soaks into the ground, where it can stay hidden for thousands of years as groundwater.
+Almost a third hides underground [@usgs-groundwater-storage], where it can stay for thousands of years as groundwater [@usgs-groundwater-flow].
 
 On screen:
 Cutaway drawing of the ground with water in the rocks.
@@ -287,9 +355,23 @@ Files:
 
 Timeline: then placeholder 3 s "Drone shot of a well"
 
+## 27 <!-- id: wcn27 -->
+Dialogue:
+And the sky? At any moment it holds about 13,000 cubic kilometres of water: a thousandth of one percent of the total [@usgs-atmosphere].
+
+On screen:
+Two pictures placed by hand: the sky, small; the sea, large. Caption: ~~a lot~~ a tiny share.
+
+Files:
+- assets/sunrise-over-clouds.jpg
+- assets/sunglint.jpg
+- [The Atmosphere and the Water Cycle](https://www.usgs.gov/special-topics/water-science-school/science/atmosphere-and-water-cycle)
+
+Timeline: place shares at 4% 8% size 30%: assets/sunrise-over-clouds.jpg, place shares at 38% 20% size 58%: assets/sunglint.jpg
+
 # Wrap-up
 
-## 22 <!-- id: wc18t -->
+## 28 <!-- id: wc18t -->
 Dialogue:
 Evaporation, condensation, precipitation, collection: four steps, all happening right now, all at once.
 
@@ -304,7 +386,24 @@ Files:
 
 Timeline: collage
 
-## 23 <!-- id: wc19u -->
+## 29 <!-- id: wcn29 -->
+Dialogue:
+Sea to sky. Sky to cloud. Cloud to rain. Rain to sea. The sun and gravity keep it all moving [@usgs-water-cycle].
+
+On screen:
+The whole loop as one drawing, with a picture of each step arriving in its own corner on its word.
+
+Files:
+- assets/water-vapour.svg
+- Loop diagram animation (to find: Maya)
+- assets/sunrise-over-clouds.jpg (timeline)
+- assets/thunderheads.jpg (timeline)
+- assets/raindrop.mp4 (edit: 0:12 to 0:15, muted) (timeline)
+- assets/sunglint.jpg (timeline)
+
+Timeline: place on top left small: assets/sunrise-over-clouds.jpg from 1 s for 2 s from "sky", place on top right small: assets/thunderheads.jpg from 2.5 s for 2 s from "cloud", place on bottom right small: assets/raindrop.mp4 from 4 s for 2 s from "rain", place on bottom left small: assets/sunglint.jpg from 5.5 s for 2 s from 0.2 s after end of assets/raindrop.mp4
+
+## 30 <!-- id: wc19u -->
 Dialogue:
 So the next time it rains, remember: that water has been everywhere.
 
@@ -317,3 +416,18 @@ Files:
 - assets/coast.webm (edit: to 0:01.25) (timeline)
 
 Timeline: then hold 2 s
+
+## 31 <!-- id: wcn31 -->
+Speaker: Ana
+
+Dialogue:
+The rain that fell on your great-grandparents a hundred years ago might be falling on you today [@nasa-earth-observatory-water]. So where has your glass of water been?
+
+On screen:
+End card: **Where has your glass of water been?**
+
+Files:
+- assets/sunrise-over-clouds.jpg
+- End card animation (to find: Maya)
+
+Timeline: then placeholder 4 s "Credits"
