@@ -241,3 +241,4 @@ date,commit,pr,files,lines,functions,tokens_k,sensors,title
 2026-12-19,341b2d6,929,517,46814,8665,1118,105,"BX-18a: the big example retold and sourced (31 rows, 26 sources, every figure cited)"
 2026-12-19,abd3a65,931,517,46832,8667,1119,105,"AS-37c: This script / Every script in the Assets tab"
 2026-12-19,2aab609,930,517,46840,8667,1119,105,"EX-35: subtitle import steps in the Resolve / Premiere directions"
+2026-12-19,d5079e9,935,517,46840,8667,1119,105,"BX-18b: the big example's graphics move (Manim title, loop, end card) and two 3D captures made in code"
