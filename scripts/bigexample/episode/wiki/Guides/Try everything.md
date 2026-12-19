@@ -26,9 +26,10 @@ these off. Everything you change stays in this browser.
 ## Working with files and windows
 
 - [ ] **Use as**: in row 21, make the mist the row's picture, then a clip on top again.
+- [ ] **Phone photos**: drop a photo straight from an iPhone (.heic) on any row. It is converted as it comes in.
 - [ ] **Several files at once**: Add in any row, Reuse a file, and pick files from the other scripts in this folder.
 - [ ] **Side panels on both sides**: drag the Wiki tab to the left and keep Comments on the right.
-- [ ] **History as a map**: open History and zoom into 5 December, where Maya's branch joins the working line.
+- [ ] **History's timeline moves like a map**: open History and zoom into 5 December, where Maya's branch joins the working line.
 - [ ] **Plugins**: ⋯ › Plugins lists Plain words and Shot list from this folder's `plugins/`. Add one and run it.
 
 Each number here was checked against its page: see the [[Glossary]] and the sources the script cites.

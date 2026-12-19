@@ -764,13 +764,11 @@ project files, gaussian-splat/plan.md.
 
 ### The big example reworked (the user, 2026-12-19: "I don't see enough citations in the big example it just generally needs a rework... to make a good video that uses every feature and more than once"; storyboard https://claude.ai/artifact/WLZ86DeLViGMBMieDtxvJ6, Go 2026-12-19 00:58Z)
 
-BX-18a (the story, the sources and the citations) BX-18b (moving graphics, 3D captures) and BX-18c (Review's extras, plugins, the Short) are done: docs/roadmap-done.md.
-- [ ] **BX-18d** A build check that holds the list of every entry in docs/features.md (in the example's content, a
-  tool with a line on "Try everything", or not for an example): a feature that loses its place, or a new entry nobody
-  listed, stops the example's build. Left over from BX-18c for the same step, each found missing when the list was
-  drawn up: a quick fix and an approval (ap1) in the History, a row with two takes, a file missing on purpose, a
-  phone photo (.heic converted, .jfif), a second calculator in the wiki. Sketch (3.9 MB, kept with the project's
-  files, not in this repo) is not in the example's `plugins/`: ask Kiva whether it should be.
+BX-18a (the story, the sources and the citations) BX-18b (moving graphics, 3D captures), BX-18c (Review's extras, plugins, the Short) and BX-18d (the every-feature
+check) are done: docs/roadmap-done.md.
+- [ ] **BX-19** (idea, for Kiva to rank) The last gaps the every-feature list found in the big example: a quick fix
+  and an approval (ap1) in its History, a row with two takes, a file missing on purpose, and Sketch in its
+  `plugins/` (3.9 MB, kept with the project's files, not in this repo: Kiva to say whether it should be).
 
 ## Last (the user's order: these wait until everything above is done)
 

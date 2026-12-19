@@ -3789,6 +3789,12 @@ mutation testing (Stryker: too slow for every pull request), ESLint for import r
   the wiki page Guides/Try everything (a tick list of the tools a file can't show, each with the row to try it on),
   and a third script: "Where Does the Rain Go? (Short)", upright, published, locked, with its video page. Not in:
   Sketch (not in this repo), and the leftovers listed under BX-18d.
+- [x] **BX-18d** Every feature has its place (Kiva 2026-12-19: "we need to actually use every feature"):
+  `scripts/bigexample/features.ts` lists all 76 entries of docs/features.md as shown in the example's content (38,
+  each with what must be found in the built folder and how often), a tool with a line on "Try everything" (20), or
+  the website's own (18). The example's build throws when a feature loses its place, and
+  `tests/unit/bigexample-features.test.ts` fails any pull request that adds a feature without giving it one. A
+  second wiki calculator (rain to litres) and Phone photos' line came with it. The gaps it found are BX-19.
 
 ### From the GitHub issues of 2026-12-17 (unranked; mock-ups first)
 

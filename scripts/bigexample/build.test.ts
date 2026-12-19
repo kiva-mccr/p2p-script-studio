@@ -22,6 +22,7 @@ import { saveVersion } from '../../src/lib/wiki';
 import { ARCHIVED_SCRIPTS, edited, fillScripts, savesBefore, SCRIPT as SMALL } from '../../src/lib/example';
 import { writeFile } from '../../src/lib/files';
 import { diskFolder } from './diskfolder';
+import { featureNames, PLACES } from './features';
 import { parseScript, parseVersion, readFileRef, rows, type Row, type Script } from '../../src/lib/script';
 import { clipBars, editedClip, layout, type Clip } from '../../src/lib/timeline';
 
@@ -323,6 +324,7 @@ it('makes the big example', async () => {
     if (!about.name || about.licence !== 'MIT' || !existsSync(join(top, 'plugins', name, about.app ?? 'index.html'))) throw new Error(`The plugin ${name} isn't whole`);
   }
   if (plugins.length !== 2 || !existsSync(join(top, 'wiki', 'Guides', 'Try everything.md'))) throw new Error('The plugins or the Try everything page are missing');
+  everyFeature(top);
   // Every file a wiki page shows is there (the Style guide's calculator was once left out).
   for (const name of readdirSync(join(top, 'wiki')).filter((n) => n.endsWith('.md'))) {
     for (const [, shown] of readFileSync(join(top, 'wiki', name), 'utf8').matchAll(/!\[\[([^\]]+)\]\]/g)) {
@@ -453,4 +455,33 @@ async function splitVersion(dir: FileSystemDirectoryHandle, branch: string): Pro
 
 function count(path: string): number {
   return readdirSync(path).reduce((n, name) => n + (statSync(join(path, name)).isDirectory() ? count(join(path, name)) : 1), 0);
+}
+
+// Every entry of docs/features.md has its place (BX-18d, features.ts): in the example's content, as often as its proof
+// asks; as a bold line on the wiki's "Try everything" page; or named as the website's own.
+function everyFeature(top: string) {
+  const names = featureNames(readFileSync(join(HERE, '..', '..', 'docs', 'features.md'), 'utf8'));
+  const unplaced = names.filter((n) => !PLACES[n]);
+  const gone = Object.keys(PLACES).filter((n) => !names.includes(n));
+  if (unplaced.length) throw new Error(`docs/features.md has entries the big example gives no place (scripts/bigexample/features.ts): ${unplaced.join(', ')}`);
+  if (gone.length) throw new Error(`scripts/bigexample/features.ts names features docs/features.md no longer has: ${gone.join(', ')}`);
+  const comments = join(top, SCRIPT, '.studio', 'comments');
+  const texts: Record<string, string> = {
+    script: readFileSync(join(top, SCRIPT, 'script.md'), 'utf8'),
+    short: readFileSync(join(top, SHORT, 'script.md'), 'utf8'),
+    comments: (readdirSync(comments, { recursive: true }) as string[]).filter((n) => n.endsWith('.json')).map((n) => readFileSync(join(comments, n), 'utf8')).join('\n'),
+  };
+  const tools = readFileSync(join(top, 'wiki', 'Guides', 'Try everything.md'), 'utf8');
+  const short: string[] = [];
+  for (const [name, place] of Object.entries(PLACES)) {
+    if (place.where === 'tool' && !tools.includes(`**${name}**`)) short.push(`${name}: no line on "Try everything"`);
+    if (place.where !== 'example') continue;
+    for (const proof of place.shows) {
+      const found = proof.in.startsWith('files:')
+        ? (existsSync(join(top, proof.in.slice(6))) ? readdirSync(join(top, proof.in.slice(6))).filter((n) => proof.has.test(n)).length : 0)
+        : (texts[proof.in].match(proof.has) ?? []).length;
+      if (found < proof.times) short.push(`${name}: ${proof.has} found ${found} times in ${proof.in}, ${proof.times} expected`);
+    }
+  }
+  if (short.length) throw new Error(`The big example no longer shows every feature:\n${short.join('\n')}`);
 }
