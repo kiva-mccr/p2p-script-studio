@@ -5,6 +5,10 @@ step is ticked in ROADMAP.md (search by its ID), not listed here. Rewritten shor
 history is in git (`git log -- .claude/status.md`).
 
 ## Now
+- BX-18a is done (Kiva's picks and Go 2026-12-19 00:58Z): the big example is "Where Does the Rain Go?", 31 rows,
+  every figure cited to a real NASA, USGS or NOAA page (26 sources, quotes copied from the pages), pictures credited,
+  the History rewritten to tell it; `build.test.ts`'s `sourced` holds it. Next: BX-18b (Manim graphics, 3D captures),
+  BX-18c (review extras, plugins, "Try everything", the upright Short), BX-18d (the every-feature build check).
 - DR-2 is done (Kiva's picks and Go 2026-12-18 22:43Z): a pencil on the timeline preview's bar hands the frame to a
   drawing plugin (Sketch); its Save can go to a new comment's box in Review, and the comment shows the moment again
   (lib/framegrab.ts, lib/framedraw.svelte.ts, docs/plugins.md). Not seen: a real video's frame, an upright video,

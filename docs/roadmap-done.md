@@ -3740,6 +3740,13 @@ mutation testing (Stryker: too slow for every pull request), ESLint for import r
   Sam's Shorter cut takes out row 13, then row 21; the working line slows row 9 (a tick), fixes row 12, joins only
   Maya's row 4 and closes her branch, rewords row 23 and sends r2. `build.test.ts` fails if any save repeats the one
   before; the saves are made by `savesBefore` (lib/example.ts), shared with the small example. Opus.
+- [x] **BX-18a** The big example retold and sourced (Kiva 2026-12-19: "I don't see enough citations... a good video
+  that uses every feature and more than once"; Go 00:58Z): "Where Does the Rain Go?", 31 rows (8 new), every figure
+  cited to a real page (26 sources in the wiki, each quote copied from its page that day; 24 citations in the words,
+  two of them wiki pages, and 14 picture credits), figures no page backs reworded, three silent rows (one with its
+  length set, one cut at a time), six stitches (words, a row's end, halfway through a silent row, another clip with a
+  gap), a clip that repeats, a collage set by hand, links in Images and files, every text mark and a chemistry
+  equation; the History tells how the sources arrived. `build.test.ts` holds it (`sourced`).
 - [x] **HI-12** The History ring is you (Kiva's ask and picks 2026-12-17 18:49Z, mock-up
   https://claude.ai/artifact/2bg557ydwQABomdJaFmQLA): the yellow ring dragged onto an open line's newest save takes you
   into that line (on History; typing saved first), so Write, Review and Assets show it; onto an older save, they show

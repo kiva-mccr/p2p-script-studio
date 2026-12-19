@@ -25,6 +25,7 @@ import { clipBars, editedClip, layout, type Clip } from '../../src/lib/timeline'
 
 const HERE = dirname(new URL(import.meta.url).pathname);
 const SCRIPT = 'Episode 07 - How the Water Cycle Works';
+const ROWS = 31;
 const PEOPLE = [
   { name: 'Kiva', role: 'Writer and narrator', email: 'kiva@example.org' },
   { name: 'Sam', role: 'Writer', email: 'sam@example.org' },
@@ -71,29 +72,46 @@ it('makes the big example', async () => {
   await writePlan(dir, readFileSync(join(HERE, 'episode', 'plan.md'), 'utf8'));
   await saveVersion(folder, 'Glossary', readFileSync(join(top, 'wiki', 'Glossary.md'), 'utf8').replace(/- \*\*Collection[^\n]*\n/, ''), 'Ana', at('2026-11-26T10:00:00Z'));
 
-  // The History (BX-15b, Kiva 2026-12-18: "how they would during a real script building process. Like a lot of these
-  // dots don't actually differ"): a real fortnight. Kiva writes the first half over two days and Sam the rest; Sam
-  // sends it (r1), Ana sends it back, two branches each do real work (Maya's simpler words, Sam's shorter cut), and the
-  // working line slows row 9, fixes row 12, joins Maya's row 4 and closes her branch, rewords row 23 and sends r2.
+  // The History (BX-15b, Kiva 2026-12-18: "how they would during a real script building process"; BX-18, 2026-12-19:
+  // "I don't see enough citations"): a real fortnight, read backwards from the script as it is now (`episode/script.md`
+  // is the newest version). Kiva writes the first half over two days and Sam the rest; Sam sends it (r1) with no
+  // sources yet, Ana sends it back asking for them, two branches each do real work (Maya's simpler words, Sam's
+  // shorter cut), and the working line slows row 11, rewords rows 6 and 15 to what the sources say, cites everything
+  // in two passes, joins Maya's row 5 and closes her branch, adds Leo's closing question (row 31) and sends r2.
   // Every save changes rows; saves on the rows the dot before changed fold into it, as real ones do.
-  // `sent` (r1) still has the older words in rows 12 and 23, which Sam changes after the send back.
-  const sent = edited(credited, [['more water than a whole country uses in a year', 'more water than some countries use in a year'],
-    ['So the next time it rains', 'Next time it rains']]);
-  const before = savesBefore(draft(sent), [
+  const kidsWords: [string, string][] = [['floats up as water vapour, which you can\'t see', 'turns into an invisible gas called water vapour']];
+  const noCites = (text: string, from = '') => {
+    const at = from ? text.indexOf(from) : 0;
+    if (at < 0) throw new Error(`The big example's script no longer has "${from}"`);
+    return text.slice(0, at) + text.slice(at).replace(/ ?\[@[^\]\n]+\]/g, '');
+  };
+  const newest = draft(credited);
+  const withQuestion = newest;
+  const joinedText = swap(withQuestion, withQuestion.slice(withQuestion.indexOf('## 31 <!-- id: wcn31 -->')), '').trimEnd() + '\n';
+  const cited = edited(joinedText, kidsWords);
+  const halfCited = noCites(cited, '# Ask an expert');
+  const reworded = noCites(cited);
+  const row15 = swap(reworded, 'One hurricane, Harvey, dropped more than a metre and a half of rain near Nederland, Texas.',
+    'A single hurricane can drop more water than a whole country uses in a year.');
+  const row6 = swap(row15, 'About nine tenths of the moisture in the air rose from oceans, seas, lakes and rivers.',
+    'Every day, the sun lifts more than a thousand cubic kilometres of water into the air.');
+  const first = swap(row6, 'harvey-swirl.webm (edit: to 0:12.91, 1.25×)', 'harvey-swirl.webm (edit: to 0:12.91, 2×)');
+  const sent = first.replace('status: draft', 'status: in review');
+  const before = savesBefore(first, [
     { when: '2026-11-28T15:00:00Z', undo: [['more than a thousand cubic kilometres', 'about a thousand cubic kilometres']] },
-    // A tick: only how the video looks (row 9's storm sped up, which Ana finds too fast).
-    { when: '2026-11-28T11:20:00Z', undo: [['harvey-swirl.webm (edit: to 0:10.85, 2×)', 'harvey-swirl.webm (edit: to 0:10.85)']] },
+    // A tick: only how the video looks (row 11's storm sped up, which Ana finds too fast).
+    { when: '2026-11-28T11:20:00Z', undo: [['harvey-swirl.webm (edit: to 0:12.91, 2×)', 'harvey-swirl.webm (edit: to 0:12.91)']] },
     { when: '2026-11-27T16:40:00Z', cut: '# Wrap-up' },
     { when: '2026-11-27T15:10:00Z', cut: '# Collection' },
     { when: '2026-11-27T11:00:00Z', cut: '# Ask an expert' },
     { when: '2026-11-26T16:00:00Z', undo: [['a journey older than the dinosaurs', 'a journey millions of years long']] },
-    { when: '2026-11-26T10:15:00Z', cut: '## 13 <!-- id: wc13n -->' },
+    { when: '2026-11-26T10:15:00Z', cut: '## 17 <!-- id: wcn17 -->' },
     { when: '2026-11-26T09:30:00Z', cut: '# Precipitation' },
     { when: '2026-11-25T16:30:00Z', undo: [['so it turns back into tiny droplets, and the droplets crowd together into clouds.', 'so it turns back into clouds.']] },
     { when: '2026-11-25T16:20:00Z', cut: '# Condensation' },
-    { when: '2026-11-25T11:00:00Z', cut: '## 5 <!-- id: wc5ee -->' },
+    { when: '2026-11-25T11:00:00Z', cut: '## 6 <!-- id: wc5ee -->' },
     { when: '2026-11-25T10:38:00Z', undo: [['It starts with the sun. Sunlight warms', 'Sunlight warms']] },
-    { when: '2026-11-25T10:30:00Z', cut: '## 3 <!-- id: wc3cc -->' },
+    { when: '2026-11-25T10:30:00Z', cut: '## 4 <!-- id: wc3cc -->' },
     { when: '2026-11-25T09:00:00Z' },
   ], 'big example');
   let last: Version | null = null;
@@ -101,57 +119,66 @@ it('makes the big example', async () => {
     last = await addVersion(dir, { parents: last ? [last.id] : [], who: save.when < '2026-11-27' ? 'Kiva' : 'Sam', kind: 'edit', text: save.text }, at(save.when));
   }
   const send1 = await addVersion(dir, { parents: [last!.id], who: 'Sam', kind: 'review', text: sent, note: 'Sent for review',
-    message: 'First full cut with the NASA footage. Is row 9 too fast at 2×?', official: true, series: 'r' }, at('2026-11-29T10:00:00Z'));
+    message: 'First full cut with the NASA footage. Is row 11 too fast at 2×?', official: true, series: 'r' }, at('2026-11-29T10:00:00Z'));
   const fast = await addNote(dir, { kind: 'comment', who: 'Ana', row: 'wc9ii', field: 'on_screen', quote: 'swirling',
     text: 'At 2× this is hard to follow.' }, at('2026-11-29T13:00:00Z'));
+  const figure = await addNote(dir, { kind: 'comment', who: 'Ana', row: 'wc5ee', field: 'dialogue', quote: 'more than a thousand cubic kilometres',
+    text: 'Where is this figure from? I can\'t find it. **Every number needs a source** before this goes out.' }, at('2026-11-29T13:05:00Z'));
   await addNote(dir, { kind: 'comment', who: 'Leo', row: 'wc1aa', field: 'dialogue', quote: 'older than the dinosaurs',
     text: 'My class loved this line.' }, at('2026-11-29T14:00:00Z'));
+  const quiz = await addNote(dir, { kind: 'comment', who: 'Leo', row: 'wc19u', field: 'dialogue', quote: '',
+    text: 'Could we end on a question for the class?' }, at('2026-11-29T14:10:00Z'));
   const leos = await writeBackNote(dir, { id: newId(), by: 'Leo', who: 'Leo', made: '2026-11-30T08:00:00.000Z',
-    text: 'Rows 11 and 22 are a lot to take in at once, but **students liked them**.' }, at('2026-11-30T08:00:00Z'));
-  const back = await addVersion(dir, { parents: [send1.id], who: 'Ana', kind: 'review', text: draft(sent), note: 'Sent back to writer',
-    message: 'Row 9 is too fast, and please check the figures in rows 5 and 12.', notes: [{ id: leos.id, by: leos.by, made: leos.made, text: leos.text }] },
+    text: 'Rows 14 and 28 are a lot to take in at once, but **students liked them**.' }, at('2026-11-30T08:00:00Z'));
+  const back = await addVersion(dir, { parents: [send1.id], who: 'Ana', kind: 'review', text: first, note: 'Sent back to writer',
+    message: 'Row 11 is too fast, and nothing is sourced yet: please cite every figure, starting with rows 6 and 15.', notes: [{ id: leos.id, by: leos.by, made: leos.made, text: leos.text }] },
   at('2026-11-30T09:00:00Z'));
 
-  // Two branches from the send back: Maya's simpler words for younger viewers (row 4, then rows 2 and 6), and Sam's
-  // shorter cut (row 13 out, then row 21).
+  // Two branches from the send back: Maya's simpler words for younger viewers (row 5, then rows 3 and 7), and Sam's
+  // shorter cut (the camera original out, then the sky's share).
   const kids = await splitOff(dir, "Kids' version", 'Maya', back, at('2026-12-01T10:00:00Z'));
-  const kidsWords: [string, string][] = [['turns into an invisible gas called water vapour', 'floats up as water vapour, which you can\'t see']];
+  const kidsBack: [string, string][] = kidsWords.map(([simple, plain]) => [plain, simple]);
   const kidsDir = (await branchFolder(dir, kids.id))!;
   let kidsEdit = await splitVersion(dir, kids.id);
-  let kidsText = draft(sent);
-  for (const [when, words] of [['2026-12-02T11:00:00Z', kidsWords], ['2026-12-02T14:30:00Z', [['and it never really runs out', 'and it never runs out'],
+  let kidsText = first;
+  for (const [when, words] of [['2026-12-02T11:00:00Z', kidsBack], ['2026-12-02T14:30:00Z', [['and it never really runs out', 'and it never runs out'],
     ["It's as if the rain were falling upwards", "It's like rain falling upwards"]]]] as [string, [string, string][]][]) {
     kidsText = edited(kidsText, words);
     kidsEdit = await addVersion(dir, { parents: [kidsEdit.id], who: 'Maya', kind: 'edit', text: kidsText, branch: kids.id }, at(when));
   }
   await writeFile(kidsDir, 'script.md', kidsText);
   const short = await splitOff(dir, 'Shorter cut', 'Sam', back, at('2026-12-02T15:00:00Z'));
-  const noRow13 = draft(sent).replace(/## \d+ <!-- id: wc13n -->[^]*?(?=## \d+ <!-- id: wc14p)/, '');
-  const shortText = noRow13.replace(/## \d+ <!-- id: wc17s -->[^]*?(?=# Wrap-up)/, '');
+  const noCamera = first.replace(/## \d+ <!-- id: wc13n -->[^]*?(?=# Ask an expert)/, '');
+  const shortText = noCamera.replace(/## \d+ <!-- id: wcn27 -->[^]*?(?=# Wrap-up)/, '');
+  if (noCamera === first || shortText === noCamera) throw new Error('The Shorter cut no longer cuts two rows');
   let shortEdit = await splitVersion(dir, short.id);
-  for (const [when, text] of [['2026-12-03T09:00:00Z', noRow13], ['2026-12-03T09:25:00Z', shortText]]) {
+  for (const [when, text] of [['2026-12-03T09:00:00Z', noCamera], ['2026-12-03T09:25:00Z', shortText]]) {
     shortEdit = await addVersion(dir, { parents: [shortEdit.id], who: 'Sam', kind: 'edit', text, branch: short.id }, at(when));
   }
   await writeFile((await branchFolder(dir, short.id))!, 'script.md', shortText);
 
-  // Back on the working line: row 9 slowed (a tick), row 12's figure fixed, Maya's row 4 joined in (only that row) and
-  // her branch closed, row 23 reworded, then the second send.
-  const slowed = swap(draft(sent), 'harvey-swirl.webm (edit: to 0:10.85, 2×)', 'harvey-swirl.webm (edit: to 0:10.85, 1.5×)');
-  const v9 = await addVersion(dir, { parents: [back.id], who: 'Sam', kind: 'edit', text: slowed }, at('2026-12-04T10:00:00Z'));
-  await addNote(dir, { kind: 'reply', who: 'Sam', about: fast.id, text: 'Slowed to 1.5×.' }, at('2026-12-04T10:05:00Z'));
+  // Back on the working line: row 11 slowed (a tick), rows 6 and 15 reworded to what the sources say, every figure
+  // cited in two passes, Maya's row 5 joined in (only that row) and her branch closed, Leo's question added, then the
+  // second send.
+  const v9 = await addVersion(dir, { parents: [back.id], who: 'Sam', kind: 'edit', text: row6 }, at('2026-12-04T10:00:00Z'));
+  await addNote(dir, { kind: 'reply', who: 'Sam', about: fast.id, text: 'Slowed to 1.25×.' }, at('2026-12-04T10:05:00Z'));
   await addNote(dir, { kind: 'resolve', who: 'Sam', about: fast.id }, at('2026-12-04T10:06:00Z'));
-  const checked = swap(slowed, 'more water than some countries use in a year', 'more water than a whole country uses in a year');
-  const v10 = await addVersion(dir, { parents: [v9.id], who: 'Sam', kind: 'edit', text: checked }, at('2026-12-04T15:00:00Z'));
-  const joinedText = edited(checked, kidsWords);
-  const joined = await addVersion(dir, { parents: [v10.id, kidsEdit.id], who: 'Sam', kind: 'merge', note: 'Joined lines', text: joinedText },
-    at('2026-12-05T10:00:00Z'));
-  await closeBranch(dir, kids, true, at('2026-12-05T10:00:01Z'));
-  // Row 4's take was read before the join, so it shows as Outdated, like row 17's.
-  const reworded = swap(joinedText, 'Next time it rains', 'So the next time it rains');
-  const v12 = await addVersion(dir, { parents: [joined.id], who: 'Sam', kind: 'edit', text: reworded }, at('2026-12-06T16:00:00Z'));
-  const final = reworded.replace('status: draft', 'status: in review');
-  await addVersion(dir, { parents: [v12.id], who: 'Sam', kind: 'review', text: final, note: 'Sent for review',
-    message: 'Row 9 slowed, the kids\' wording joined into row 4. The well shot is still to film.', official: true, series: 'r' },
+  const v10 = await addVersion(dir, { parents: [v9.id], who: 'Sam', kind: 'edit', text: row15 }, at('2026-12-04T11:00:00Z'));
+  await addNote(dir, { kind: 'reply', who: 'Sam', about: figure.id, text: 'I couldn\'t find it either. Reworded to what USGS says, and cited.' }, at('2026-12-04T11:05:00Z'));
+  await addNote(dir, { kind: 'resolve', who: 'Sam', about: figure.id }, at('2026-12-04T11:06:00Z'));
+  const v11 = await addVersion(dir, { parents: [v10.id], who: 'Sam', kind: 'edit', text: reworded }, at('2026-12-04T15:00:00Z'));
+  const v12 = await addVersion(dir, { parents: [v11.id], who: 'Sam', kind: 'edit', text: halfCited }, at('2026-12-05T09:30:00Z'));
+  const v13 = await addVersion(dir, { parents: [v12.id], who: 'Kiva', kind: 'edit', text: cited }, at('2026-12-05T14:00:00Z'));
+  const joined = await addVersion(dir, { parents: [v13.id, kidsEdit.id], who: 'Sam', kind: 'merge', note: 'Joined lines', text: joinedText },
+    at('2026-12-05T16:00:00Z'));
+  await closeBranch(dir, kids, true, at('2026-12-05T16:00:01Z'));
+  // Row 5's take was read before the join, so it shows as Outdated, like row 26's (takes.py's OLDER).
+  const v15 = await addVersion(dir, { parents: [joined.id], who: 'Sam', kind: 'edit', text: withQuestion }, at('2026-12-06T16:00:00Z'));
+  await addNote(dir, { kind: 'reply', who: 'Sam', about: quiz.id, text: 'Added as row 31, in Ana\'s voice.' }, at('2026-12-06T16:05:00Z'));
+  await addNote(dir, { kind: 'resolve', who: 'Sam', about: quiz.id }, at('2026-12-06T16:06:00Z'));
+  const final = credited;
+  await addVersion(dir, { parents: [v15.id], who: 'Sam', kind: 'review', text: final, note: 'Sent for review',
+    message: 'Every figure is cited now and every NASA picture credited. Row 11 slowed, the kids\' wording joined into row 5, Leo\'s question is row 31. The well shot is still to film.', official: true, series: 'r' },
   at('2026-12-07T09:00:00Z'));
   // Every save changes something: no dot in History repeats the one before.
   const saved = await listVersions(dir);
@@ -161,23 +188,23 @@ it('makes the big example', async () => {
   }
 
   // This round's comments: one of each kind, on several rows.
-  await addNote(dir, { kind: 'suggestion', who: 'Ana', row: 'wc5ee', field: 'dialogue', quote: 'more than a thousand', replace: 'about 1,400',
-    text: 'NASA gives about 1,400 km³ a day.' }, at('2026-12-07T13:00:00Z'));
+  await addNote(dir, { kind: 'suggestion', who: 'Ana', row: 'wc15q', field: 'dialogue', quote: 'More than two thirds', replace: 'About 69 percent',
+    text: 'USGS gives 68.7 percent. Say the number?' }, at('2026-12-07T13:00:00Z'));
   const photo = new File([readFileSync(join(dirPath, 'assets', 'thunderheads.jpg'))], 'better-cloud-photo.jpg', { type: 'image/jpeg' });
   await addNote(dir, { kind: 'comment', who: 'Ana', row: 'wc8hh', field: 'on_screen', quote: 'thunderheads from orbit',
     text: 'This one might read better at this size.' }, at('2026-12-07T13:10:00Z'), [photo]);
-  const quiz = await addNote(dir, { kind: 'comment', who: 'Leo', row: 'wc19u', field: 'dialogue', quote: '',
-    text: 'Could we end on a question for the class?' }, at('2026-12-07T14:00:00Z'));
-  await addNote(dir, { kind: 'reply', who: 'Sam', about: quiz.id, text: 'Next episode.' }, at('2026-12-07T14:20:00Z'));
-  await addNote(dir, { kind: 'hold', who: 'Sam', about: quiz.id }, at('2026-12-07T14:21:00Z'));
+  const chart = await addNote(dir, { kind: 'comment', who: 'Leo', row: 'wcn27', field: 'on_screen', quote: 'a tiny share',
+    text: 'Could this be a bar chart the class can read off?' }, at('2026-12-07T14:00:00Z'));
+  await addNote(dir, { kind: 'reply', who: 'Sam', about: chart.id, text: 'Next episode.' }, at('2026-12-07T14:20:00Z'));
+  await addNote(dir, { kind: 'hold', who: 'Sam', about: chart.id }, at('2026-12-07T14:21:00Z'));
   await addNote(dir, { kind: 'comment', who: 'Jordan', row: 'wc17s', field: 'files', quote: '',
     text: 'Waiting for a dry morning to fly the drone over the well.' }, at('2026-12-07T15:00:00Z'));
   await addNote(dir, { kind: 'comment', who: 'Maya', row: 'wc13n', field: 'on_screen', quote: "it won't play",
     text: 'This is the camera original on purpose, to check the "can\'t play" label.' }, at('2026-12-07T15:30:00Z'));
-  await addNote(dir, { kind: 'flag', who: 'Ana', row: 'wc5ee', text: 'Needs a source' }, at('2026-12-07T13:01:00Z'));
+  await addNote(dir, { kind: 'flag', who: 'Ana', row: 'wcn08', text: 'Needs a source' }, at('2026-12-07T13:01:00Z'));
   await addNote(dir, { kind: 'flag', who: 'Sam', row: 'wc17s', text: 'Well shot still to film.' }, at('2026-12-07T09:05:00Z'));
   await writeBackNote(dir, { id: newId(), by: 'Ana', who: 'Ana', made: '2026-12-08T10:00:00.000Z',
-    text: 'Science checks out apart from row 5.' }, at('2026-12-08T10:00:00Z'));
+    text: 'Every figure checks out against its source now. Row 8 still wants one.' }, at('2026-12-08T10:00:00Z'));
   await writeEditing(dir, { v: 1, who: 'Leo', since: '2026-12-08T08:00:00.000Z', seen: '2026-12-08T08:30:00.000Z', last_written: '', left: '2026-12-08T08:30:00.000Z' });
   await writeEditing(dir, { v: 1, who: 'Ana', since: '2026-12-08T09:30:00.000Z', seen: '2026-12-08T10:05:00.000Z', last_written: '', left: '2026-12-08T10:05:00.000Z' });
   await writeFile(dir, 'script.md', final);
@@ -210,7 +237,8 @@ it('makes the big example', async () => {
   }
   // Every row is read, and every file a row names is there.
   const read = rows(parseScript(final));
-  if (read.length !== 23) throw new Error(`23 rows expected, ${read.length} read`);
+  if (read.length !== ROWS) throw new Error(`${ROWS} rows expected, ${read.length} read`);
+  sourced(read, join(top, 'wiki'));
   interview(read);
   let named = 0;
   for (const row of read) {
@@ -248,9 +276,14 @@ function clipsInView(script: Script, dirPath: string) {
     if (!seconds.has(path)) seconds.set(path, Number(execFileSync('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', join(dirPath, path)]).toString()));
     return seconds.get(path);
   };
-  const take = (id: string) => JSON.parse(readFileSync(join(dirPath, 'voice', `row-${id}.json`), 'utf8')).seconds as number;
+  // A row with nothing said has no take: it lasts what its Timeline line says (`lasts 4 s`), or the app's 3 s.
+  const take = (row: { id: string; timeline?: string }) => {
+    const file = join(dirPath, 'voice', `row-${row.id}.json`);
+    if (existsSync(file)) return { seconds: JSON.parse(readFileSync(file, 'utf8')).seconds as number, take: true };
+    return { seconds: Number(/lasts (\d+(?:\.\d+)?) s/.exec(row.timeline ?? '')?.[1] ?? 3), take: false };
+  };
   const timeline = (id: string) => rows(script).find((r) => r.id === id)?.timeline ?? '';
-  const { blocks } = layout(script, (row) => ({ seconds: take(row.id), take: true }), clip);
+  const { blocks } = layout(script, take, clip);
   for (const b of blocks) {
     if (!b.covered) continue;
     if (b.covered.from !== RUNS_ON || b.covered.seconds > RUN_ON || b.covered.seconds >= b.seconds - 0.001) {
@@ -264,6 +297,8 @@ function clipsInView(script: Script, dirPath: string) {
     for (const shot of b.shots) {
       const seconds = editedClip(row, shot.path, clip);
       if (seconds === undefined || seconds >= shot.seconds - FROZEN) continue;
+      // A clip that repeats (AS-21) is shorter than its turn on purpose: it plays again, it doesn't stand still.
+      if (row.files.some((l) => l.includes(shot.path) && /\(edit: [^)]*repeats/.test(l))) continue;
       if (b.id === ENDS_EARLY) early = true;
       else throw new Error(`${b.id}'s ${shot.path} plays ${seconds.toFixed(2)} s of its ${shot.seconds.toFixed(2)} s, then stands still: lengthen or slow it`);
     }
@@ -282,6 +317,34 @@ function interview(read: ReturnType<typeof rows>) {
   for (const id of ['wcx3c', 'wcx4d']) {
     const on = (read.find((row) => row.id === id)?.timeline ?? '').match(/place on top/g)?.length ?? 0;
     if (on < 2) throw new Error(`${id} has ${on} clips on top: the interview shows two at once`);
+  }
+}
+
+// Sourced (BX-18, Kiva 2026-12-19: "I don't see enough citations"): every figure said or shown is cited, every source
+// cited is in the wiki with a link and the words that back it, and the pictures carry their credits. Row 8 is the one
+// left without on purpose: its "Needs a source" flag shows what an uncited row looks like.
+const CITES = 24;
+const CREDITS = 12;
+function sourced(read: ReturnType<typeof rows>, wiki: string) {
+  const tags = (text: string) => [...text.matchAll(/\[@([^\]\n]+)\]/g)].map((m) => m[1]);
+  const said = read.flatMap((row) => tags(`${row.dialogue}\n${row.onScreen}`));
+  const credits = read.flatMap((row) => row.files.flatMap(tags));
+  if (said.length < CITES) throw new Error(`Only ${said.length} citations in the words: ${CITES} expected`);
+  if (credits.length < CREDITS) throw new Error(`Only ${credits.length} picture credits: ${CREDITS} expected`);
+  for (const key of new Set([...said, ...credits])) {
+    if (key.startsWith('wiki/')) {
+      if (!existsSync(join(wiki, `${key.slice(5)}.md`))) throw new Error(`[@${key}] names a wiki page that isn't there`);
+      continue;
+    }
+    const file = join(wiki, 'sources', `${key}.md`);
+    if (!existsSync(file)) throw new Error(`[@${key}] names a source that isn't in wiki/sources`);
+    const text = readFileSync(file, 'utf8');
+    if (!/^link: https:\/\//m.test(text)) throw new Error(`The source ${key} has no link`);
+  }
+  // A figure in the dialogue (a number, or a share in words) sits in a row that cites something.
+  for (const row of read) {
+    const figure = /\d|percent|tenth|third|million|billion|thousand/.test(row.dialogue.replace(/\[@[^\]]+\]/g, ''));
+    if (figure && !tags(`${row.dialogue}\n${row.onScreen}`).length) throw new Error(`Row ${row.id} says a figure and cites nothing`);
   }
 }
 

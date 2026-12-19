@@ -750,6 +750,22 @@ project files, gaussian-splat/plan.md.
 - [x] **GS-4** Turn it over (Kiva 2026-12-18): a splat captured on its side or upside down can be turned a quarter
   turn about any of its three axes in the Edit window; the turn is kept in the edit with the view.
 
+### The big example reworked (the user, 2026-12-19: "I don't see enough citations in the big example it just generally needs a rework... to make a good video that uses every feature and more than once"; storyboard https://claude.ai/artifact/WLZ86DeLViGMBMieDtxvJ6, Go 2026-12-19 00:58Z)
+
+BX-18a (the story, the sources and the citations) is done: docs/roadmap-done.md.
+- [ ] **BX-18b** The graphics move and the clip features double up: the title, the loop diagram and the end card drawn
+  by Manim (MIT; prove it installs on the build machine first, else still cards), two 3D captures made in code (the
+  Earth with a camera move, a water molecule turned over), a found loop that repeats, two photos saved on their side
+  and turned, a clip that fits its turn.
+- [ ] **BX-18c** Review and the folder: four suggestions (accepted, rejected, open, one that puts words back), two
+  comments with a drawing on a frame, two saved as lessons, two with a row link, a quick fix during review, a
+  `plugins/` folder (Sketch and a small suggester), a picture and colour for each made-up person, a wiki page "Try
+  everything" (a tick list: each tool and the row to try it on), and a third script: a 30 s upright Short, published
+  with its video page.
+- [ ] **BX-18d** A build check that holds the list of every entry in docs/features.md (in the example's content, a
+  tool with a line on "Try everything", or not for an example): a feature that loses its place, or a new entry nobody
+  listed, stops the example's build.
+
 ## Last (the user's order: these wait until everything above is done)
 
 - [-] **CC-2** Update the script to match the video (CC-1's choice C; the user: "maybe", 2026-12-02): offer the

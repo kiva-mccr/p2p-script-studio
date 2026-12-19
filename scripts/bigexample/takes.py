@@ -1,7 +1,7 @@
 # The big example's voice-over takes (BX-1): one per row, read by a made-up voice (Kokoro 1.0 int8, Apache 2.0, as for
 # the small example): af_heart is the narrator (Kiva), bf_emma is Ana, af_bella and am_michael are Rhea and Owen,
-# the made-up hydrologist and soil scientist the "Ask an expert" rows interview (Jordan recorded them). Row 21's take was read from an older line, so the app shows it
-# as Outdated.
+# the made-up hydrologist and soil scientist the "Ask an expert" rows interview (Jordan recorded them). Rows 5's and 26's takes were read from
+# older lines (OLDER), so the app shows them as Outdated. A row with nothing said gets no take.
 #   python3 scripts/bigexample/takes.py <folder> <kokoro.onnx> <voices.bin>     (needs kokoro-onnx and soundfile)
 import sys, os, re, json, subprocess, tempfile
 import soundfile as sf
@@ -13,12 +13,15 @@ kokoro = Kokoro(model, voices)
 os.makedirs(os.path.join(folder, 'voice'), exist_ok=True)
 # Each speaker's voice, and who recorded their takes. No Speaker line: the narrator.
 VOICES = {None: ('af_heart', 'Kiva'), 'Ana': ('bf_emma', 'Ana'), 'Rhea': ('af_bella', 'Jordan'), 'Owen': ('am_michael', 'Jordan')}
-OLDER = {'wc17s': 'And some soaks into the ground as groundwater.'}
+OLDER = {'wc17s': 'And some soaks into the ground as groundwater.',
+         'wc4dd': 'It starts with the sun. Sunlight warms the ocean, and water at the surface turns into an invisible gas called water vapour.'}
 at = 1796000000000  # 2026-11-29, a fixed time so the takes come out the same each run
 for n, row in enumerate(re.findall(r'^## \d+ <!-- id: (\w+) -->\n(.*?)(?=^## |\Z)', text, re.S | re.M)):
     rid, body = row
-    said = re.search(r'Dialogue:\n(.*?)\n\n', body, re.S).group(1).strip()
+    said = re.search(r'Dialogue:\n(.*?)\n+On screen:', body, re.S).group(1).strip()
     said = re.sub(r'\s*\[@[^\]]+\]', '', said)
+    if not said:
+        continue  # a silent row (the title, the montage, the camera original): no take
     speaker = (re.search(r'^Speaker: (\w+)', body, re.M) or [None, None])[1]
     voice, by = VOICES[speaker]
     read = OLDER.get(rid, said)
