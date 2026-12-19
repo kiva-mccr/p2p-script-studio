@@ -7,6 +7,10 @@ history is in git (`git log -- .claude/status.md`).
 ## Now
 - ME-3 is done (Kiva's picks and Go 2026-12-19 01:19Z): Credits shows each person's dot; a click on it adds or changes a
   picture for someone with none or with a helper's (`pictureBy`), never over their own (lib/people.md).
+- YT-2 is done (Kiva's pick "First tile in the grid" and Go 2026-12-19 01:32Z): Choose the thumbnail on Export ›
+  Published video has an "Upload a picture…" tile (and takes a dropped picture); the upload sits in assets/ in no
+  row, and "Not used in any row" leaves video.md's thumbnail out. Not seen: Windows' file picker or a drop from
+  Explorer for real.
 - EX-35 is done (Kiva's pick and Go 2026-12-19 01:23Z): Resolve / Premiere's subtitles start ticked, and Opening it
   and How to open.txt give the subtitle import steps for both apps.
 - BX-18a is done (Kiva's picks and Go 2026-12-19 00:58Z): the big example is "Where Does the Rain Go?", 31 rows,

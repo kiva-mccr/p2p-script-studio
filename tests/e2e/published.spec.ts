@@ -1,6 +1,6 @@
 import { expect, test, type Page } from './base';
 import { readFileSync } from 'node:fs';
-import { bmp, readFile, readJsonFiles, setUp } from './folder';
+import { bmp, listFiles, readFile, readJsonFiles, setUp } from './folder';
 
 // YT-1: Export › Published video. The video's title, description, thumbnail and link are kept beside the script as
 // video.md, saved as typed; Publish moves the status to Published by hand and writes History's entry.
@@ -60,7 +60,7 @@ test('chapters, credits, the thumbnail and the copy icons', async ({ page, conte
   // The thumbnail is one of the script's own pictures.
   await page.getByRole('button', { name: 'Choose…' }).click();
   const pick = page.getByRole('dialog');
-  await expect(pick.getByRole('button')).toHaveCount(4); // ×, and the script's three pictures (.jpg, .svg, .png): no video, sound or document
+  await expect(pick.getByRole('button')).toHaveCount(5); // ×, Upload a picture…, and the script's three pictures (.jpg, .svg, .png): no video, sound or document
   await pick.getByRole('button', { name: 'leaf-closeup.jpg' }).click();
   await expect(page.getByLabel('How it will read').locator('img')).toBeVisible();
   await expect.poll(() => video(page)).toContain('thumbnail: assets/leaf-closeup.jpg');
@@ -68,6 +68,40 @@ test('chapters, credits, the thumbnail and the copy icons', async ({ page, conte
   // Subtitles, as Export › Subtitles last made them (here: from the timeline).
   const [file] = await Promise.all([page.waitForEvent('download'), page.getByText('Subtitles', { exact: true }).locator('..').getByRole('button', { name: 'Save…' }).click()]);
   expect(file.suggestedFilename()).toBe('How Photosynthesis Works.srt');
+});
+
+// YT-2: a picture from this computer, in no row, is copied into assets/ and chosen; the Assets tab never offers it
+// for clearing out. Anything a browser can't show as a picture stays out.
+test('a thumbnail uploaded from this computer is copied in, chosen and kept off Not used in any row', async ({ page }) => {
+  await open(page, { 'Episode 03/assets/old-unused.png': picture });
+  await page.getByRole('button', { name: 'Choose…' }).click();
+  const pick = page.getByRole('dialog');
+  const upload = pick.getByRole('button', { name: 'Upload a picture…' });
+  await expect(upload).toBeVisible();
+  // Dropped from Explorer onto the window, as the button would.
+  const dropped = await page.evaluateHandle(() => {
+    const data = new DataTransfer();
+    data.items.add(new File(['x'], 'notes.txt', { type: 'text/plain' }));
+    return data;
+  });
+  await pick.getByRole('group', { name: 'Pictures' }).dispatchEvent('drop', { dataTransfer: dropped });
+  await expect(pick.getByRole('status')).toContainText("notes.txt isn't a picture a browser can show.");
+  expect(await listFiles(page, 'Episode 03/assets')).not.toContain('notes.txt');
+  await pick.locator('input[type=file]').setInputFiles({ name: 'Video Cover.bmp', mimeType: 'image/bmp', buffer: bmp(320, 180) });
+  await expect(pick).toHaveCount(0);
+  await expect(page.getByLabel('How it will read').locator('img')).toBeVisible();
+  await expect.poll(() => video(page)).toContain('thumbnail: assets/Video Cover.bmp');
+  expect(await listFiles(page, 'Episode 03/assets')).toContain('Video Cover.bmp');
+  // It is in the window next time, first and chosen, though no row has it.
+  await page.getByRole('button', { name: 'Choose…' }).click();
+  await expect(pick.getByRole('button', { name: 'Video Cover.bmp' })).toHaveAttribute('aria-pressed', 'true');
+  await page.keyboard.press('Escape');
+
+  await page.getByRole('button', { name: 'Back to the script' }).click();
+  await page.getByRole('button', { name: /^Assets/ }).click();
+  const prune = page.getByRole('region', { name: 'Not used in any row' });
+  await expect(prune.getByText('old-unused.png')).toBeVisible();
+  await expect(prune.getByText('Video Cover.bmp')).toHaveCount(0);
 });
 
 test('Publish waits for a link, moves the status by hand, and Unpublish puts it back', async ({ page }) => {
