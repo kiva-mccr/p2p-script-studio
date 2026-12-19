@@ -254,3 +254,4 @@ date,commit,pr,files,lines,functions,tokens_k,sensors,title
 2026-12-19,c51a677,942,521,47412,8769,1133,105,"KP-88: a picked clip on top has no handles or outline on the preview outside its time"
 2026-12-19,d3701bb,945,521,47429,8777,1134,105,"YT-2b: the uploaded thumbnail has its own tile in Assets, marked Thumbnail"
 2026-12-19,f2ce32a,943,522,47475,8787,1135,105,"TR-4: Take the tour and Meet the helpers in the ? menu, Meet the helpers in Settings, helpers on any script, Join on History, replies with a picture"
+2026-12-19,37430db,946,522,47475,8787,1135,105,"BX-18e: Sketch, the drawing plugin, comes with the big example"
