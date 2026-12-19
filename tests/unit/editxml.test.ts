@@ -215,7 +215,8 @@ describe('toSrt', () => {
   it('times each row\'s dialogue like the timeline', () => {
     expect(toSrt(made({ captions: true }).captions)).toBe(
       '1\n00:00:00,000 --> 00:00:04,000\nEvery leaf is a tiny factory.\n\n2\n00:00:06,000 --> 00:00:11,000\nSun, water and air.\n\n3\n00:00:14,000 --> 00:00:16,000\nAnd the leftover?\n');
-    expect(made().captions).toEqual([]);
+    expect(made({ captions: false }).captions).toEqual([]);
+    expect(EDIT.captions).toBe(true); // EX-35: the subtitles go in the zip unless unticked
   });
 });
 
@@ -343,7 +344,8 @@ describe('howToOpen', () => {
   it('gives the Resolve and Premiere steps for the zip, the captions only when there are some', () => {
     const text = howToOpen('Leaves', true);
     expect(text).toContain('File > Import > Timeline..., pick "Leaves.xml"');
-    expect(text).toContain('pick "Leaves.srt"');
+    expect(text).toContain('File > Import > Subtitle..., pick "Leaves.srt", then drag it from the Media Pool onto the timeline.');
+    expect(text).toContain('3. Subtitles: drag "Leaves.srt" into the Project panel'); // Premiere's step (EX-35)
     expect(text).toContain('\r\n');
     expect(howToOpen('Leaves', false)).not.toContain('.srt');
   });

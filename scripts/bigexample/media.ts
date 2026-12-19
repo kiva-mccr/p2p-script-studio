@@ -31,6 +31,8 @@ const SOURCES: Record<string, Source> = {
   sunrise: { id: 'iss073e0028091', title: 'An orbital sunrise breaks above the clouds', kind: 'image' },
   // For "Ask an expert" (2026-12-18): the opening globe of the GPM film (NASA's own data, before any stock footage).
   rain: { id: 'GSFC_20150331_GPM_m11829_LifeOfRain', title: 'A Week in the Life of Rain', kind: 'video' },
+  // For the globe to fly round (BX-18b): a flat map of the whole Earth (Mollweide), 13 years of MODIS cloud cover.
+  cloudy: { id: 'cloudy-earth_16810027983_o', title: 'Cloudy Earth', kind: 'image' },
   mississippi: { id: 'iss073e0880658', title: 'The Mississippi River separates Arkansas from Mississippi', kind: 'image' },
 };
 
@@ -74,11 +76,13 @@ const PHOTOS: Photo[] = [
   { file: 'amazon-mouths.jpg', from: 'amazon', what: 'as published' },
   { file: 'sunglint.jpg', from: 'sunglint', what: 'as published' },
   { file: 'thunderheads.jpg', from: 'thunderheads', what: 'as published' },
-  { file: 'helene-1.jpg', from: 'helene1', what: 'as published' },
+  // Two saved on their sides (BX-18b), as a phone does: their rows turn them back (`turned left`, `turned right`).
+  { file: 'helene-1.jpg', from: 'helene1', what: 'saved on its side (turned right)', encode: ['-vf', 'transpose=1'] },
   { file: 'helene-2.jpg', from: 'helene2', what: 'as published' },
-  { file: 'milton-through-the-window.jpg', from: 'milton', what: 'as published' },
+  { file: 'milton-through-the-window.jpg', from: 'milton', what: 'saved on its side (turned left)', encode: ['-vf', 'transpose=2'] },
   { file: 'sunrise-over-clouds.jpg', from: 'sunrise', what: 'as published' },
   { file: 'mississippi-from-orbit.jpg', from: 'mississippi', what: 'as published' },
+  { file: 'cloudy-earth.jpg', from: 'cloudy', what: 'as published; also wrapped round the globe in cloudy-earth.ply' },
 ];
 
 // A video made from a photo: a slow push-in on the Cupola's windows, seen at an angle, for the flatten edit.
@@ -138,7 +142,7 @@ async function main(out: string) {
   }
   for (const p of PHOTOS) {
     const to = join(assets, p.file);
-    if (!existsSync(to)) ff('-i', await photo(SOURCES[p.from]), '-q:v', '3', to);
+    if (!existsSync(to)) ff('-i', await photo(SOURCES[p.from]), ...(p.encode ?? []), '-q:v', '3', to);
   }
   for (const c of STILL_CLIPS) {
     const to = join(assets, c.file);
@@ -173,7 +177,9 @@ ${lines.join('\n')}
 ## Made for the example
 
 The drawings, the handout, the notes, the slides and the music bed were made for the example (the music bed is the
-small example's). They are free to use like the app itself.
+small example's), and so were the moving graphics (\`title.webm\`, \`water-loop.webm\`, \`end-card.webm\`, drawn with
+Manim, MIT) and the two 3D captures (\`cloudy-earth.ply\`, NASA's Cloudy Earth map wrapped round a ball, and
+\`water-molecule.ply\`). They are free to use like the app itself.
 `);
 }
 

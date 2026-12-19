@@ -143,7 +143,9 @@
     <div class="box">
       <h3>Opening it</h3>
       <p class="help"><b>Resolve:</b> unzip, drag the media folder into the Media Pool, then File › Import › Timeline… and pick the .xml. If a clip shows offline, relink it to the media folder.</p>
+      {#if plan.captions.length}<p class="help"><b>Subtitles in Resolve:</b> File › Import › Subtitle…, pick the .srt, then drag it from the Media Pool onto the timeline.</p>{/if}
       <p class="help"><b>Premiere Pro:</b> unzip, then File › Import… and pick the .xml. If it asks where the media is, point to the media folder once.</p>
+      {#if plan.captions.length}<p class="help"><b>Subtitles in Premiere:</b> drag the .srt into the Project panel, then onto the timeline, and press OK to make a caption track.</p>{/if}
       <p class="help">The zip's "How to open.txt" has the same steps.</p>
       {#each plan.links as l, i (i)}
         <Notice kind="note" --notice-margin="6px 0 0">Row {l.row}'s link (<span data-hide>{l.label}</span>) isn't in the zip: it's named in row {l.row}'s marker.</Notice>
