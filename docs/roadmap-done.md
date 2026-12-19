@@ -364,6 +364,12 @@ stay in ROADMAP.md; a step ticked there later moves here in the same way.
   between takes. Rows with no take are left out, and the page says how many. Built without a mock-up. Open question
   from the user, to talk through: .wav or .mp3? (WAV is what editors take without loss; MP3 is about a tenth of
   the size but needs an encoder in the app.)
+
+- [x] **EX-34** Fountain's two previews scroll together (asked by the user, 2026-12-19: "have them scroll together
+  in unison with their format speeds"). Mock-up https://claude.ai/artifact/RDTZCeNnd8bMdYwQgScZtT; the user picked
+  "Row by row" over "Same percentage down": scrolling the file or the look puts the other at the same row, the same
+  share through it (lib/together.ts; the file is drawn in `fountainPieces`, one per scene). No library matches by row.
+
 ## Phase 5: later (asked by the user; mock-ups agreed before any of these is built)
 
 - [x] **HI-2** A graph view of the changes: versions as a timeline or tree, showing who changed what and where two
