@@ -17,6 +17,8 @@ its values as getters (screens.md: a job is a class in its own file).
 - Leaving the drawer unfolds it; back in the drawer, the script shows the playhead's row (a hold's or placeholder's
   `after`), a frame later, once the drawer is back at the foot of the page.
 - Not remembered: a script opens in the drawer.
+- Filling, the page behind is held still and its bar goes (KP-87, Kiva: "just distracting"): app.css's
+  `html:has(.timeline.full)`, and `set` calls glide's `redrawBars()`, since nothing else tells the page's bar.
 - Keys (lib/keys.md): ` (`Backquote`, read by its place, under Esc; Premiere's "fill the screen" key) steps Drawer →
   Full → Big preview → Storyboard, never while typing in a box or with Ctrl, ⌘ or Alt. Esc is a layer only while filling, so a menu
   or window opened since (a newer layer) hears it first. Both are heard only while the Timeline's section is on

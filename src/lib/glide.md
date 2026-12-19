@@ -25,6 +25,9 @@ are still the browser's.
   `html`), and `html` gets its room back as `padding-right` (measured on a box made to have a bar), so nothing moves
   sideways (main.md). Its track is fixed at the window's edge, z-index 15: under the windows' backdrops (20). Under a
   window whose own bar sits in the same place (Settings, scrolled) it hides.
+- The page's bar goes while `html`'s overflow is `hidden` (app.css: a window open, the timeline filling the window,
+  KP-87), so no bar that can't scroll sits over a layer. A change no size or list shows (the timeline's layout) calls
+  `redrawBars()`.
 - Fixed boxes with `inset: 0` (the backdrops) now reach the window's edge: they cover the page's bar's room too.
 - Feedback (lib/feedback.ts): a press on a box's bar picks it ("Scroll bar"); the page's bar (`.glide-page`) still
   scrolls while picking; Feedback's own panel's bar carries `data-feedback-ui`.
