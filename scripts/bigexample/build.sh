@@ -10,6 +10,8 @@ node --experimental-strip-types --no-warnings "$here/media.ts" "$work"
 python3 -m venv "$work/.venv"
 "$work/.venv/bin/pip" install -q -r "$here/requirements.txt"
 "$work/.venv/bin/python" "$here/made.py" "$work"
+"$work/.venv/bin/python" "$here/splats.py" "$work"
+"$work/.venv/bin/python" "$here/scenes.py" "$work"
 # The voice (Kokoro 1.0, int8, Apache 2.0), checked against the files the first zip was made with.
 model="$work/kokoro-v1.0.int8.onnx"; voices="$work/voices-v1.0.bin"
 base=https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0

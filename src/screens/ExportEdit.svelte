@@ -9,6 +9,7 @@
   import { kept } from '../lib/exportkept.svelte';
   import type { ExportSession } from '../lib/exportsession.svelte';
   import { problem } from '../lib/problems';
+  import { keep, recall } from '../lib/remember';
   import type { Script } from '../lib/script';
   import EditPreview from './EditPreview.svelte';
   import ExportFrame from './ExportFrame.svelte';
@@ -21,6 +22,12 @@
   session.needTakes();
 
   let how = $state(kept('export-edit', EDIT));
+  // Subtitles became ticked by default (EX-35, 2026-12-19): an older browser's kept "off" is ticked once, then kept.
+  if (recall('export-edit-srt') !== 'on') {
+    // svelte-ignore state_referenced_locally (set once, before the screen draws)
+    how.captions = true;
+    keep('export-edit-srt', 'on');
+  }
   const edited = $derived(session.laid ? plan(script, session.laid, how, undefined, clipSeconds) : null);
   // Save stays greyed while a Custom box (#217) holds something that isn't a size or a rate.
   const ready = $derived(!!editFrame(how) && !!editFps(how));

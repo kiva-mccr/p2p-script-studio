@@ -257,7 +257,11 @@ it('makes the big example', async () => {
   // Today's clip features stay in (BX-13b): a named layout with two pictures taking turns in one place, clips on top in
   // three places ordered as layers, a clip sped to fit its row, a cropped photo and a clip stitched to words (SW-1).
   for (const want of ['layout big and two small, place shares: assets/sunglint.jpg then ', 'place on top right small: ',
-    'place on top at 6% 6% size 34%: ', 'layers: [', ', fit row)', 'helene-2.jpg (edit: crop ', 'from "sun" to "ocean"']) {
+    'place on top at 6% 6% size 34%: ', 'layers: [', 'helene-2.jpg (edit: crop ', 'from "sun" to "ocean"',
+    // BX-18b: the drawn title, loop and end card (scenes.py), two 3D captures with a camera move, one turned over
+    // (splats.py), two photos saved on their sides and turned back, and clips on top sped to fit their turn.
+    'assets/title.webm', 'assets/water-loop.webm (edit: fit row)', 'assets/end-card.webm', 'cloudy-earth.ply (edit: view turn 0° tilt 10° away 3.2 at 0 0 0, moving to ',
+    ', upright x 90°)', 'helene-1.jpg (edit: turned left)', 'milton-through-the-window.jpg (edit: turned right)', ', fit turn) (timeline)']) {
     if (!final.includes(want)) throw new Error(`The big example no longer shows "${want}"`);
   }
   console.log(`Made ${top}: ${count(top)} files`);
@@ -328,7 +332,7 @@ function interview(read: ReturnType<typeof rows>) {
 // cited is in the wiki with a link and the words that back it, and the pictures carry their credits. Row 8 is the one
 // left without on purpose: its "Needs a source" flag shows what an uncited row looks like.
 const CITES = 24;
-const CREDITS = 12;
+const CREDITS = 13;
 function sourced(read: ReturnType<typeof rows>, wiki: string) {
   const tags = (text: string) => [...text.matchAll(/\[@([^\]\n]+)\]/g)].map((m) => m[1]);
   const said = read.flatMap((row) => tags(`${row.dialogue}\n${row.onScreen}`));

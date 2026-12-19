@@ -11,6 +11,9 @@ chosen, your own (#217) included, or null while a Custom box isn't one.
 
 ## Rules and pitfalls
 
+- `howToOpen` and the preview's Opening it (screens/EditPreview.svelte) give the same steps, the subtitle ones
+  (EX-35) only when the .srt is in the zip. Resolve's: File > Import > Subtitle, then drag from the Media Pool;
+  Premiere's: drag the .srt to the Project panel, then the timeline (from guides, never seen in Premiere).
 - The inset tracks follow the script's `layers` (AS-29b, `readLayers(script.front)`), as the preview does.
 - A clip on top's edit is lib/stitched.ts `topEdit` (SW-1), as the preview's: a fitted stitch's pace comes from it.
 - A collage on its own tracks (`stacked`) or an inset puts each picture in its box (lib/collage.ts) with Basic

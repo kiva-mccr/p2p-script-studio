@@ -370,6 +370,12 @@ stay in ROADMAP.md; a step ticked there later moves here in the same way.
   "Row by row" over "Same percentage down": scrolling the file or the look puts the other at the same row, the same
   share through it (lib/together.ts; the file is drawn in `fountainPieces`, one per scene). No library matches by row.
 
+- [x] **EX-35** Subtitle steps in the Resolve / Premiere directions (asked by the user, 2026-12-19: "in the resolve
+  directions could it include importing subtitles"). Mock-up https://claude.ai/artifact/KgmkdiNtdK3QidMkuvet3C; the
+  user picked "Tick it by default": "Dialogue as captions (.srt)" starts ticked (a browser that kept it off is ticked
+  once, `export-edit-srt`), and Opening it and How to open.txt give the subtitle step for Resolve and Premiere.
+  Text only, no library.
+
 ## Phase 5: later (asked by the user; mock-ups agreed before any of these is built)
 
 - [x] **HI-2** A graph view of the changes: versions as a timeline or tree, showing who changed what and where two
@@ -3770,6 +3776,12 @@ mutation testing (Stryker: too slow for every pull request), ESLint for import r
   length set, one cut at a time), six stitches (words, a row's end, halfway through a silent row, another clip with a
   gap), a clip that repeats, a collage set by hand, links in Images and files, every text mark and a chemistry
   equation; the History tells how the sources arrived. `build.test.ts` holds it (`sourced`).
+- [x] **BX-18b** The graphics move and the clip features double up (Kiva 2026-12-19: "WE CAN USE MANIM?? ... OMG
+  THATS AMAZING"): the title, the whole loop and the end card are drawn by Manim (MIT, a build tool only;
+  `scenes.py`), two 3D captures are made in code (`splats.py`: a globe wrapped in NASA's Cloudy Earth map with a
+  camera move from Africa to the Americas, and a water molecule lying on its side in its file and turned over in
+  its row), two storm photos are saved on their sides and turned back, a second clip repeats, and two clips on top
+  are sped to fit their turn. `build.test.ts` holds each by its line.
 - [x] **HI-12** The History ring is you (Kiva's ask and picks 2026-12-17 18:49Z, mock-up
   https://claude.ai/artifact/2bg557ydwQABomdJaFmQLA): the yellow ring dragged onto an open line's newest save takes you
   into that line (on History; typing saved first), so Write, Review and Assets show it; onto an older save, they show

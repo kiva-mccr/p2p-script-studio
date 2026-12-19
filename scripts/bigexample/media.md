@@ -18,3 +18,6 @@ at 720p or 1080p, one ProRes .mov, the 4K clip copied as filmed), and `CREDITS.m
 - Every encoded clip has a key frame every second (`keyframes.ts`, BX-11): a reversed clip decodes from the key frame
   before its end, so libx264's default (one in 250 frames) left the snowplough waiting for all 240 frames (PB-26).
   A clip whose gap is over 1.1 s stops the build and is deleted, like a shot cut.
+- BX-18b: a photo may carry `encode` (ffmpeg arguments). Two are saved on their sides with it (`transpose`), as a
+  phone saves them, so their rows show the turn edit; `cloudy-earth.jpg` is the flat map `splats.py` wraps round the
+  globe.
