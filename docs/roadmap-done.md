@@ -370,6 +370,12 @@ stay in ROADMAP.md; a step ticked there later moves here in the same way.
   "Row by row" over "Same percentage down": scrolling the file or the look puts the other at the same row, the same
   share through it (lib/together.ts; the file is drawn in `fountainPieces`, one per scene). No library matches by row.
 
+- [x] **EX-35** Subtitle steps in the Resolve / Premiere directions (asked by the user, 2026-12-19: "in the resolve
+  directions could it include importing subtitles"). Mock-up https://claude.ai/artifact/KgmkdiNtdK3QidMkuvet3C; the
+  user picked "Tick it by default": "Dialogue as captions (.srt)" starts ticked (a browser that kept it off is ticked
+  once, `export-edit-srt`), and Opening it and How to open.txt give the subtitle step for Resolve and Premiere.
+  Text only, no library.
+
 ## Phase 5: later (asked by the user; mock-ups agreed before any of these is built)
 
 - [x] **HI-2** A graph view of the changes: versions as a timeline or tree, showing who changed what and where two

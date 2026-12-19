@@ -9,6 +9,8 @@ markers and captions (`plan`, lib/editxml.md), drawn by `EditPreview.svelte`, an
 
 ## Rules and pitfalls
 
+- Subtitles start ticked (EX-35, 2026-12-19). Settings are kept whole, so a browser that saved them before kept
+  `captions: false`: `export-edit-srt` ticks it once, then the person's choice is kept again.
 - The plan is redrawn as the settings change; the media are only made on Save .zip.
 - Save stays greyed while a Custom box isn't a size or rate (`editFrame`, `editFps`; `FrameChoices.svelte`, #217), and
   while a zip is being made.

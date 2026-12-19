@@ -5,6 +5,8 @@ step is ticked in ROADMAP.md (search by its ID), not listed here. Rewritten shor
 history is in git (`git log -- .claude/status.md`).
 
 ## Now
+- EX-35 is done (Kiva's pick and Go 2026-12-19 01:23Z): Resolve / Premiere's subtitles start ticked, and Opening it
+  and How to open.txt give the subtitle import steps for both apps.
 - BX-18a is done (Kiva's picks and Go 2026-12-19 00:58Z): the big example is "Where Does the Rain Go?", 31 rows,
   every figure cited to a real NASA, USGS or NOAA page (26 sources, quotes copied from the pages), pictures credited,
   the History rewritten to tell it; `build.test.ts`'s `sourced` holds it. Next: BX-18b (Manim graphics, 3D captures),
