@@ -228,6 +228,36 @@ test('Save video makes a video as long as the timeline, with sound, and plays it
   await expect(page.getByRole('region', { name: 'Preview' }).locator('video')).toBeVisible(); // the made video, ready to play
 });
 
+test('Play draws the video live from the block picked, with the time moving, until Stop (Kiva 2026-12-19)', async ({ page }) => {
+  await openVideo(page);
+  const preview = page.getByRole('region', { name: 'Preview' });
+  const clips = preview.locator('.clip');
+  await clips.nth(1).click();
+  const start = await clips.nth(1).getAttribute('title');
+  const from = start!.match(/^(\d+:\d\d)/)![1];
+  await preview.getByRole('button', { name: `Play from ${from}` }).click();
+  const status = preview.getByRole('status').filter({ hasText: 'Playing' });
+  await expect(status).toBeVisible();
+  const seconds = async () => { const [m, s] = (await status.textContent())!.match(/Playing · (\d+):(\d\d)/)!.slice(1).map(Number); return m * 60 + s; };
+  const [m0, s0] = from.split(':').map(Number);
+  await expect.poll(seconds, { timeout: 10_000 }).toBeGreaterThan(m0 * 60 + s0); // it plays on from the block, not from the start
+  const drawn = () => preview.locator('canvas').evaluate((c: HTMLCanvasElement) => c.toDataURL());
+  const before = await drawn();
+  await expect.poll(drawn, { timeout: 15_000 }).not.toBe(before); // the picture moves on (the next block, or the words lit)
+  await expect(preview.locator('video')).toHaveCount(0); // drawn on the canvas, its sound in the one player
+  await expect(preview.locator('audio')).toHaveCount(1);
+  await status.getByRole('button', { name: 'Stop' }).click();
+  await expect(status).toHaveCount(0);
+  await expect(preview.locator('audio')).toHaveCount(0);
+  await expect(preview.getByRole('button', { name: /^Play from / })).toBeVisible();
+  // A click on a block while playing stops it too, and shows that block.
+  await preview.getByRole('button', { name: /^Play from / }).click();
+  await expect(status).toBeVisible();
+  await clips.nth(0).click();
+  await expect(status).toHaveCount(0);
+  await expect(clips.nth(0)).toHaveAttribute('aria-pressed', 'true');
+});
+
 // Real Chrome says yes to AAC (test Chromium says no), and an encoder that says yes can still fail on its first frame.
 // Each format is tried on a few frames first, so a failing one is passed over for the next.
 test('an encoder that says yes but fails is passed over: the video is still an MP4, with Opus sound', async ({ page }) => {

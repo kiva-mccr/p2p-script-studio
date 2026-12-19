@@ -2,14 +2,16 @@
   // The video export's preview (SB-3, board 70): one moment of the video, drawn by the same code that makes the file
   // (lib/video.ts `frame`), with the picture track's clips underneath to pick the moment. Once a video is made, it
   // plays here; a click on a clip goes back to the stills. While making: the progress and Cancel (AU-13: Stop is only for playing).
+  import { untrack } from 'svelte';
   import type { Plan } from '../lib/editxml';
   import { assetFile } from '../lib/folder';
   import { makePreview, revokePreview } from '../lib/preview';
   import { clock } from '../lib/time';
   import type { Shape } from '../lib/timeline';
-  import { frame, megabytes, videoBits, videoFps, videoFrame, type VideoHow } from '../lib/video';
+  import { frame, itemAt, liveSound, megabytes, playLive, videoBits, videoFps, videoFrame, type Live, type VideoHow } from '../lib/video';
   import type { VideoText } from '../lib/videotext';
   import MediaPlayer from './MediaPlayer.svelte';
+  import PlayIcon from './PlayIcon.svelte';
 
   let { plan, dir, shape, how, text, name, made, progress, onStop }: {
     plan: Plan; text: VideoText | null; dir: FileSystemDirectoryHandle; shape: Shape; how: VideoHow; name: string;
@@ -80,7 +82,7 @@
   let canvas = $state<HTMLCanvasElement>();
   $effect(() => {
     const item = items[shown];
-    if (!canvas || !item || (made && watching)) return;
+    if (!canvas || !item || (made && watching) || playing) return; // after Play, the still comes back
     canvas.width = Math.round(size.width / 3);
     canvas.height = Math.round(size.height / 3);
     // A moment just inside the clip, so a subtitle that starts with it shows (with its first word lit, if heard).
@@ -89,9 +91,61 @@
   });
 
   function pick(i: number) {
+    stop();
     at = i;
     watching = false;
   }
+
+  // Play (EX-34, Kiva's pick 2026-12-19): the video drawn live on the canvas as it plays (lib/video.ts `playLive`),
+  // following its sound (`liveSound`) in the one player, from the block picked. It stops at the end, on Stop, on a
+  // click on a block, when another sound starts (the player is paused) and when anything it draws changes.
+  let live = $state.raw<Live | null>(null); // raw: a proxy of it would never be the one ending
+  let sound = $state<string | null>(null); // the sound's object URL while playing
+  let starting = $state(false); // the sound being mixed
+  let now = $state(0); // the moment drawn while playing
+  let run = 0;
+  const playing = $derived(starting || !!sound);
+  async function play() {
+    const item = items[shown];
+    if (!canvas || !item) return;
+    stop();
+    const me = ++run;
+    now = item.start;
+    starting = true;
+    const blob = await liveSound(dir, plan, how).catch(() => null);
+    if (me !== run) return;
+    starting = false;
+    if (blob) sound = URL.createObjectURL(blob);
+  }
+  function heard(el: HTMLMediaElement) {
+    const from = now, c = canvas;
+    if (!c) return stop();
+    el.currentTime = from;
+    el.onplaying = () => {
+      if (live || !sound) return;
+      c.width = Math.round(size.width / 3);
+      c.height = Math.round(size.height / 3);
+      live = playLive(dir, plan, how, text, c, from, () => el.currentTime, (t) => {
+        now = t;
+        const i = itemAt(items, t);
+        if (i >= 0) at = i;
+      });
+    };
+    el.onpause = stop; // Stop, the end, or another sound starting
+    el.play().catch(stop);
+  }
+  function stop() {
+    run++;
+    starting = false;
+    live?.stop();
+    live = null;
+    if (sound) URL.revokeObjectURL(sound);
+    sound = null;
+  }
+  $effect(() => {
+    void [plan, how, text, size, made];
+    return () => untrack(stop);
+  });
 </script>
 
 <p class="caption"><span data-hide>{name}</span>.{made && !made.mp4 ? 'webm' : 'mp4'} · {size.width} × {size.height} · {fpsName} fps · {clock(plan.total)} · about {megabytes(plan.total, videoBits(how, size))} MB</p>
@@ -100,9 +154,14 @@
     {#if made && watching}
       <MediaPlayer url={made.url} controls />
     {:else}
-      <canvas bind:this={canvas} aria-label="Preview of the video at {clock(items[shown]?.start ?? 0)}"></canvas>
+      <canvas bind:this={canvas} aria-label="Preview of the video at {clock(playing ? now : items[shown]?.start ?? 0)}"></canvas>
+      {#if items.length && !playing}<button class="play" aria-label="Play from {clock(items[shown]?.start ?? 0)}" title="Play from here, drawn as the video will be" onclick={play}><PlayIcon size={22} /></button>{/if}
     {/if}
   </div>
+  {#if playing}
+    <div class="playing" role="status"><span>{starting ? 'Getting the sound ready…' : `Playing · ${clock(now)} / ${clock(plan.total)}`}</span><button class="outline" onclick={stop}><PlayIcon pause /> Stop</button></div>
+    {#if sound}<MediaPlayer kind="audio" url={sound} onMedia={heard} onEnded={stop} />{/if}
+  {/if}
   <div class="clips">
     {#each items as item, i (item.start + item.name)}
       {@const source = plan.media.get(item.name)}
@@ -127,7 +186,7 @@
 
 <style>
   .box { display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 16px; border: 1px solid var(--line); border-radius: var(--radius-xl); }
-  .screen { background: var(--black); border-radius: var(--radius-m); overflow: hidden; } /* sized by the frame's shape: at most 720 wide, 427 high */
+  .screen { position: relative; background: var(--black); border-radius: var(--radius-m); overflow: hidden; } /* sized by the frame's shape: at most 720 wide, 427 high */
   canvas, .screen :global(video) { display: block; width: 100%; height: 100%; }
   /* Many clips (#220): each is a size container, so a narrow one shows its picture alone, a sliver drops it, then its padding; a clip too narrow
      for its own border can't push past the row's ends (overflow-x: clip, which keeps focus rings above and below). */
@@ -143,6 +202,11 @@
   @container (max-width: 12px) { .in { padding: 0; } }
   .clip.card { border: 1px dashed var(--faint); background: var(--line); color: var(--ink-2); }
   .clip[aria-pressed='true'] { border: 2px solid var(--accent); background: var(--accent-tint-strong); }
+  /* Play (drawn live): a round white ▶ in the middle of the still; while playing, the time and Stop under it. */
+  .play { position: absolute; inset: 0; margin: auto; width: 56px; height: 56px; padding: 0 0 0 4px; border: 0; border-radius: var(--round); background: var(--white); box-shadow: var(--shadow-1); color: var(--ink); display: grid; place-items: center; }
+  .play:hover { background: var(--white); }
+  .playing { display: flex; align-items: center; justify-content: center; gap: 12px; width: 100%; font-size: var(--text-s); color: var(--muted); }
+  .playing button { min-height: 32px; padding: 0 12px; display: inline-flex; align-items: center; gap: 6px; }
   .help { margin: 0; width: 100%; font-size: var(--text-s); color: var(--muted); }
   .making { display: flex; flex-direction: column; gap: 8px; margin-top: 16px; padding: 14px 16px; border: 1px solid var(--line); border-radius: var(--radius-xl); font-size: var(--text-m); }
   .line { display: flex; align-items: center; gap: 12px; }

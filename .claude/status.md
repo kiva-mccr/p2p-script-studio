@@ -5,6 +5,10 @@ step is ticked in ROADMAP.md (search by its ID), not listed here. Rewritten shor
 history is in git (`git log -- .claude/status.md`).
 
 ## Now
+- EX-34 is done (Kiva's picks and Go 2026-12-19 01:21Z): ▶ on Export › Video's preview plays the video live, drawn
+  by the file's own frame code (lib/reel.ts `Reel`, shared with `makeVideo`), with its sound, from the block picked.
+  Not seen: a long 4K script on the work PC (how often it skips). The player-bar restyle (thread "Style the export
+  audio player") touches VideoPreview next.
 - BX-16 is done (Kiva's Go 2026-12-19 00:09Z): once the big example is in this browser, See the example and Try it
   with an example open it; Remove in Settings brings the small one back. BX-17 (two archived episodes in each
   example, so the list's archive icon shows) is next.

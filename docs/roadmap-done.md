@@ -3522,6 +3522,12 @@ mutation testing (Stryker: too slow for every pull request), ESLint for import r
   and draws each later page as it scrolls near (Kiva: page 1 instantly, then more as you scroll). docx-preview
   (Apache-2.0) draws the file in the locked box (lib/wordpage.md), handed over as text; JSZip taken as MIT. A file it
   can't draw (an old .doc, a damaged one) and the sealed app keep the first lines of text.
+- [x] **EX-34** Play the video preview before saving (Kiva, 2026-12-19: "in video mp4 why can't u play it?"; mock-up
+  https://claude.ai/artifact/FmYrXVeSNnVVXBwyGA2fCY). Kiva picked a Play button, drawn live as it plays (over a quick
+  small copy made first). ▶ on Export › Video's still plays from the block picked, with the file's own sound mix (a
+  WAV in the one player), through the same frame code as the file (lib/reel.ts `Reel`, out of lib/video.ts, now
+  shared by `makeVideo` and `playLive`); a frame it is late for is stepped through, not drawn. Stop, a click on a block, another sound starting or a changed setting
+  ends it. No new library.
 - [x] **DR-1** A plugin for a free, open-source, HTML-based drawing tool (the user, 2026-12-16), e.g. to sketch
   storyboard panes; through the plugin system (PL-1). Done 2026-12-18: the user picked Excalidraw 0.18 (MIT) over
   Klecks and miniPaint (tldraw out: watermark licence) and asked for full screen and stylus support. "Sketch" is built

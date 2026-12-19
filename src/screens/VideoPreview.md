@@ -10,6 +10,13 @@ one sound (lib/onesound.ts).
 
 ## Rules and pitfalls
 
+- EX-34 Play (Kiva's pick, drawn live): ▶ on the still plays from the block picked (`playLive`, lib/video.md) on the
+  same canvas, at a third of the frame; "Playing · time / total" and Stop sit under it, and the block being played is
+  the one pressed. Its sound (`liveSound`, the file's mix as a WAV) plays in a bare `MediaPlayer kind="audio"`, and the
+  picture follows that element's time. The element pausing (Stop, the end, another sound taking its turn) ends it, as
+  do a click on a block and any change to the plan, the settings, the text or a newly made video. `live` is `$state.raw`: a proxy of the player never equalled the
+  one ending, so Stop left "Playing" up (found by the e2e test).
+
 - The canvas is drawn at a third of the frame's size, so picking is quick; cards and captions scale with it.
 - The moment shown is half a second into the clip (or its middle), so a caption that starts with the clip shows.
 - A video clip shows its first frame here (the file plays it).
