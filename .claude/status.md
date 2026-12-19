@@ -10,8 +10,9 @@ history is in git (`git log -- .claude/status.md`).
 - BX-18a is done (Kiva's picks and Go 2026-12-19 00:58Z): the big example is "Where Does the Rain Go?", 31 rows,
   every figure cited to a real NASA, USGS or NOAA page (26 sources, quotes copied from the pages), pictures credited,
   the History rewritten to tell it; `build.test.ts`'s `sourced` holds it. BX-18b is done too: Manim draws the title,
-  the loop and the end card, and two 3D captures are made in code. Next: BX-18c (review extras, plugins, "Try
-  everything", the upright Short), BX-18d (the every-feature build check).
+  the loop and the end card, and two 3D captures are made in code. BX-18c too: Review's extras, two plugins, the
+  "Try everything" page and the upright, published Short. Next: BX-18d (the every-feature build check, and the
+  leftovers listed with it in ROADMAP.md).
 - EX-34 is done (Kiva's pick "Row by row" and Go 2026-12-19 00:49Z): Export > Fountain's file and look scroll
   together, each at its own pace, staying on the same row (lib/together.ts).
 - AS-37 is done (Kiva's picks and Go 2026-12-19 00:46Z): the Assets tab as an asset browser. AS-37a is done (the

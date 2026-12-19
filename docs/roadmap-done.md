@@ -3782,6 +3782,13 @@ mutation testing (Stryker: too slow for every pull request), ESLint for import r
   it read-only under an amber bar with Split Off from here and Go to newest. Only the ring is carried, the dot stays
   (Kiva). "You are here" follows; Back to where I am became Back to my newest save. With dots lit for a join, the
   drag only moves the base, as before; a click in the list still only looks.
+- [x] **BX-18c** Review and the folder (Kiva's pick "Add the upright Short", 2026-12-19): four suggestions (one
+  accepted, one rejected that would put older words back, one open, one from a plugin), two comments with a drawing
+  on a frame of the video, two with a link to another row, two kept as lessons, a colour and a drawn picture for each
+  made-up person, `plugins/` with two small plugins made for the example (Plain words suggests, Shot list lists),
+  the wiki page Guides/Try everything (a tick list of the tools a file can't show, each with the row to try it on),
+  and a third script: "Where Does the Rain Go? (Short)", upright, published, locked, with its video page. Not in:
+  Sketch (not in this repo), and the leftovers listed under BX-18d.
 
 ### From the GitHub issues of 2026-12-17 (unranked; mock-ups first)
 
