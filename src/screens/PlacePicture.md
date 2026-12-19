@@ -5,7 +5,7 @@ they want by zooming in", "zoom using the scroll wheel", "show the rest of it an
 photo shows, dimmed outside the circle that is kept, with thirds lines; drag to move, the wheel or the slider to
 zoom, Centre again, then Keep it like this.
 
-- **Used by:** `screens/YouSettings.svelte` (a dynamic import, the only one). **Tests:** `tests/e2e/you.spec.ts`.
+- **Used by:** `screens/YouSettings.svelte` and `screens/Credits.svelte` (dynamic imports only). **Tests:** `tests/e2e/you.spec.ts`.
 - **Tour:** none.
 
 ## Rules and pitfalls

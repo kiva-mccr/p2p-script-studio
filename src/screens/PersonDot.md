@@ -2,10 +2,10 @@
 
 A person's dot (ME-1, the user's pick 2026-12-12): their picture ringed by their colour (ME-1b), or the
 first letter of their name in a circle of it,
-beside their name in comment cards, History, the People list, the top bar and Settings › You. Three sizes
+beside their name in comment cards, Credits, History, the People list, the top bar and Settings › You. Three sizes
 (`s` 18, `m` 22, `l` 56 pixels).
 
-- **Used by:** `screens/CommentCard.svelte`, `History.svelte`, `People.svelte`, `Presence.svelte`,
+- **Used by:** `screens/CommentCard.svelte`, `Credits.svelte`, `History.svelte`, `People.svelte`, `Presence.svelte`,
   `YouSettings.svelte`, `WhoAreYou.svelte`. **Tests:** `tests/e2e/you.spec.ts`.
 - **Tour:** none.
 

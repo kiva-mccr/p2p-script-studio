@@ -5,6 +5,8 @@ step is ticked in ROADMAP.md (search by its ID), not listed here. Rewritten shor
 history is in git (`git log -- .claude/status.md`).
 
 ## Now
+- ME-3 is done (Kiva's picks and Go 2026-12-19 01:19Z): Credits shows each person's dot; a click on it adds or changes a
+  picture for someone with none or with a helper's (`pictureBy`), never over their own (lib/people.md).
 - EX-34 is done (Kiva's pick "Row by row" and Go 2026-12-19 00:49Z): Export > Fountain's file and look scroll
   together, each at its own pace, staying on the same row (lib/together.ts).
 - AS-37 is building (Kiva's picks and Go 2026-12-19 00:46Z): the Assets tab as an asset browser. AS-37a is done (the

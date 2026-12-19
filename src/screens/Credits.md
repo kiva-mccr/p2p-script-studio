@@ -2,7 +2,8 @@
 
 The Credits window (AP-31, board 50), opened from ⋯ in a script: who worked on it, each with a blurb on what they
 did on this script; + Add a person picks from the folder's people (the script's writers first; Find matches a name or
-a usual role) or adds someone new; Contact details opens `Contact.svelte`.
+a usual role) or adds someone new; Contact details opens `Contact.svelte`. Each credit shows the person's dot
+(`PersonDot`); a click on it adds or changes a picture for someone else (ME-3), with `PlacePicture.svelte` to place it.
 
 - **Used by:** `screens/Editor.svelte` (mounted at its top level, like Print). **Tests:** `tests/e2e/credits.spec.ts`.
 - **Tour:** none.
@@ -21,3 +22,7 @@ a usual role) or adds someone new; Contact details opens `Contact.svelte`.
 - "Speaks as" (#221) is saved on leaving the box (Enter too), not on each key, since the rows that name the old short
   name are renamed with it. A name another credit has, or "Narrator", is refused with a message and the box put back;
   emptied, that person's rows go back to the narrator.
+- Pictures (ME-3): only a person with no picture, or one a helper added, has a dot that is a button
+  (`canHelpPicture`, lib/people.md); an own picture's dot has a title saying only they can change it. The save reads
+  the folder afresh (`helpPicture`), so one chosen meanwhile stays, said in words. `who.refresh()` after a save, so
+  the dot changes everywhere. The photo is read once (lib/portrait.md); Place it… is there while it is in hand.

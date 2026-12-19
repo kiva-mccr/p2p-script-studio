@@ -1,7 +1,7 @@
 <script lang="ts">
   // Settings › You (ME-1): your name, and your colour: one of eight set ones or any colour. Both are kept in the
   // team's folder (lib/who.svelte.md), so everyone sees them. A new name loads the page again (the App does).
-  import { portrait, Unread, working, type Area } from '../lib/portrait';
+  import { PHOTO_KINDS, portrait, unreadWords as said, working, type Area } from '../lib/portrait';
   import { COLOURS, who } from '../lib/who.svelte';
   import Notice from './Notice.svelte';
   import PersonDot from './PersonDot.svelte';
@@ -25,16 +25,6 @@
     return () => void (address && URL.revokeObjectURL(address));
   });
 
-  // What the file chooser shows: the kinds of picture this browser opens (the user, 2026-12-13: "when uploading only
-  // display what it can deal with"), and an iPhone's HEIC, which is converted. What a file is comes from what is
-  // inside it, so one with another ending still works.
-  const OPENS = '.jpg,.jpeg,.jfif,.png,.webp,.gif,.bmp,.avif,.heic,.heif';
-  const WHY = {
-    heic: "That HEIC photo (an iPhone's own format) couldn't be converted. Export or share it as a JPEG and choose that.",
-    gone: "That file couldn't be opened. If it is on a phone or still syncing, copy it to this computer first, then choose it again.",
-    not: "That file couldn't be read as a picture.",
-  };
-  const said = (error: unknown) => WHY[error instanceof Unread ? error.why : 'not'];
 
   // A photo is kept at once, its middle square: placing it is there for whoever wants to.
   async function chosen(file: File | undefined) {
@@ -110,7 +100,7 @@
   <PersonDot name={who.me} size="l" {colour} />
   <div class="set">
     <button class="outline any" disabled={busy} onclick={() => picker?.click()}>Choose a picture…</button>
-    <input type="file" accept={OPENS} hidden aria-label="A photo of you" bind:this={picker} onchange={(e) => (chosen(e.currentTarget.files?.[0]), (e.currentTarget.value = ''))} />
+    <input type="file" accept={PHOTO_KINDS} hidden aria-label="A photo of you" bind:this={picker} onchange={(e) => (chosen(e.currentTarget.files?.[0]), (e.currentTarget.value = ''))} />
     {#if photo && who.picture(who.me)}<button class="outline any" aria-expanded={placing} onclick={() => (placing = !placing)}>Place it…</button>{/if}
     {#if who.picture(who.me)}<button class="link" disabled={busy} onclick={() => ((photo = null), (placing = false), (unread = ''), keep({ picture: '' }))}>Remove</button>{/if}
   </div>

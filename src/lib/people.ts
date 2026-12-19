@@ -10,8 +10,9 @@ import { shelf } from './records';
 
 // `colour` (ME-1): the person's own pick for their dot, a set colour's number ("1" to "8", lib/who.svelte.ts) or
 // any colour ("#2a5bd7"); '' until they pick. `was`: the names they had before, oldest first (lib/renamed.md).
-// `picture`: their own small square picture, as a data: address (lib/portrait.ts).
-export type Person = { id: string; name: string; role: string; email: string; linkedin: string; colour?: string; was?: string[]; picture?: string };
+// `picture`: their small square picture, as a data: address (lib/portrait.ts). `pictureBy`: who added it for them from
+// Credits, a helper; none when the picture is the person's own (Settings › You), which no helper replaces.
+export type Person = { id: string; name: string; role: string; email: string; linkedin: string; colour?: string; was?: string[]; picture?: string; pictureBy?: string };
 // One credit on a script. `name` is kept too, so the script reads on its own (exports, a text editor). `as` (#221):
 // the short name they speak rows under in this script ("Ana"), or left out for someone who doesn't speak.
 export type Credit = { id: string; name: string; role: string; as?: string };
@@ -26,7 +27,7 @@ export async function listPeople(root: FileSystemDirectoryHandle): Promise<Perso
   for (const entry of entries.sort((a, b) => a.when.localeCompare(b.when))) newest.set(entry.id, entry);
   return [...newest.values()]
     .filter((e) => !e.removed)
-    .map(({ id, name, role, email, linkedin, colour, was, picture }) => ({ id, name, role: role ?? '', email: email ?? '', linkedin: linkedin ?? '', ...extras({ colour, was, picture }) }))
+    .map(({ id, name, role, email, linkedin, colour, was, picture, pictureBy }) => ({ id, name, role: role ?? '', email: email ?? '', linkedin: linkedin ?? '', ...extras({ colour, was, picture, pictureBy }) }))
     .sort((a, b) => a.name.localeCompare(b.name));
 }
 
@@ -36,7 +37,7 @@ export async function listPeople(root: FileSystemDirectoryHandle): Promise<Perso
 export async function savePerson(root: FileSystemDirectoryHandle, person: Omit<Person, 'id'> & { id?: string }, who: string,
   now = new Date(), removed = false, own = false): Promise<Person> {
   const theirs = !own && person.id ? (await listPeople(root).catch(() => [])).find((p) => p.id === person.id) : undefined;
-  if (theirs) person = { ...person, name: theirs.name, colour: theirs.colour, was: theirs.was, picture: theirs.picture };
+  if (theirs) person = { ...person, name: theirs.name, colour: theirs.colour, was: theirs.was, picture: theirs.picture, pictureBy: theirs.pictureBy };
   const saved: Person = { id: person.id || randomId(), name: person.name.trim(), role: person.role.trim(), email: person.email.trim(),
     linkedin: person.linkedin.trim(), ...extras(person) };
   const entry: Entry = { v: 1, ...saved, who, when: now.toISOString(), ...(removed ? { removed: true } : {}) };
@@ -51,10 +52,25 @@ export async function savePerson(root: FileSystemDirectoryHandle, person: Omit<P
 const PICTURE = /^data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+/]+=*$/;
 /** Whether this is a picture a person can have: a data: address of at most 60,000 letters. */
 export const isPicture = (picture: unknown): picture is string => typeof picture === 'string' && picture.length <= 60_000 && PICTURE.test(picture);
-function extras({ colour, was, picture }: { colour?: unknown; was?: unknown; picture?: unknown }): Pick<Person, 'colour' | 'was' | 'picture'> {
+function extras({ colour, was, picture, pictureBy }: { colour?: unknown; was?: unknown; picture?: unknown; pictureBy?: unknown }): Pick<Person, 'colour' | 'was' | 'picture' | 'pictureBy'> {
   const names = Array.isArray(was) ? was.filter((n): n is string => typeof n === 'string' && !!n.trim()) : [];
+  const helped = isPicture(picture) && typeof pictureBy === 'string' && pictureBy.trim();
   return { ...(typeof colour === 'string' && /^(?:[1-8]|#[0-9a-f]{6})$/i.test(colour) ? { colour: colour.toLowerCase() } : {}), ...(names.length ? { was: names } : {}),
-    ...(isPicture(picture) ? { picture } : {}) };
+    ...(isPicture(picture) ? { picture } : {}), ...(helped ? { pictureBy: pictureBy.trim() } : {}) };
+}
+
+/** Whether someone else may add or change this person's picture: they have none, or a helper added it. A picture
+ * the person chose for themselves (no `pictureBy`) is theirs alone (the user, 2026-12-19: "it should only work to
+ * help, not override"). */
+export const canHelpPicture = (person: Pick<Person, 'picture' | 'pictureBy'>): boolean => !person.picture || !!person.pictureBy;
+
+/** Adds, changes or ('' ) removes the picture of someone else, from Credits. Read afresh first: a picture the person
+ * has chosen for themselves meanwhile is never replaced, and false says so. Returns the person as saved otherwise. */
+export async function helpPicture(root: FileSystemDirectoryHandle, id: string, picture: string, by: string, now = new Date()): Promise<Person | false> {
+  const person = (await listPeople(root)).find((p) => p.id === id);
+  if (!person || !canHelpPicture(person)) return false;
+  const own = person.name.trim().toLowerCase() === by.trim().toLowerCase(); // your own picture, set from Credits
+  return savePerson(root, { ...person, picture: picture || undefined, pictureBy: picture && !own ? by : undefined }, by, now, false, true);
 }
 
 // Takes a person out of the folder's list (only offered once no script credits them).

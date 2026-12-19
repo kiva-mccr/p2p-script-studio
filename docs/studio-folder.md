@@ -55,6 +55,8 @@ the name its writer had that day, and the app shows them under the name the pers
 is never read as another person's earlier name. A person who chose a picture has `"picture"` too: a small square
 (128 pixels, a JPEG of about 5 KB) written into the file as a `data:image/jpeg;base64,…` address. The photo it was
 made from is never copied anywhere. Anything else in that field (a web address, an SVG, over 60,000 letters) is ignored.
+A picture added for someone else from Credits (ME-3) has `"pictureBy"`, the name of who added it. A picture without it
+is the person's own (Settings › You): nobody else replaces it, and their own picture drops `pictureBy`.
 
 The newest file about a person counts. `"removed": true` takes them out of the list (only offered once no script
 credits them). A script's credits (who, and a blurb on what they did) are in its own `script.md`.

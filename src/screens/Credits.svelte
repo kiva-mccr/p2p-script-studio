@@ -10,7 +10,10 @@
   // people kept once for the folder (lib/people.ts) and add a short blurb on what each did on this script. Contact
   // details are the folder's, so a change shows in every script. Changing the credits changes the script's front
   // matter, saved like any edit (onChange).
-  import { creditedOn, listPeople, readCredits, savePerson, shortName, writeCredits, contactLine, type Credit, type Person } from '../lib/people';
+  import { canHelpPicture, creditedOn, helpPicture, listPeople, readCredits, savePerson, shortName, writeCredits, contactLine, type Credit, type Person } from '../lib/people';
+  import { PHOTO_KINDS, portrait, unreadWords, working, type Area } from '../lib/portrait';
+  import { who } from '../lib/who.svelte';
+  import PersonDot from './PersonDot.svelte';
   import { frontList, rows, type Script } from '../lib/script';
   import Contact from './Contact.svelte';
   import Window from './Window.svelte';
@@ -134,12 +137,78 @@
 
   function remove(id: string) {
     if (editing === id) editing = '';
+    if (picturing === id) picturing = '';
     set(credits.filter((c) => c.id !== id));
   }
 
   function saved(person: Person) {
     people = people.map((p) => (p.id === person.id ? person : p));
     editing = '';
+  }
+
+  // A picture for someone who has none, or a helper's to change (the user, 2026-12-19: "it should only work to help,
+  // not override"): a click on their dot opens Choose a picture… under their row. A picture they chose themselves is
+  // theirs alone (lib/people.ts canHelpPicture), and its dot isn't a button.
+  let picturing = $state(''); // the person whose picture row is open
+  let photo = $state<{ id: string; copy: Blob; address: string } | null>(null); // the photo chosen this visit, for placing
+  let placing = $state(false);
+  let unread = $state(''); // why the last try gave no picture, in words
+  let busy = $state(false);
+  let chooser = $state<HTMLInputElement>();
+  $effect(() => {
+    const address = photo?.address;
+    return () => void (address && URL.revokeObjectURL(address));
+  });
+
+  function togglePicture(id: string) {
+    picturing = picturing === id ? '' : id;
+    placing = false;
+    unread = '';
+  }
+
+  async function chosen(id: string, file: File | undefined) {
+    if (!file) return;
+    unread = '';
+    placing = false;
+    try {
+      const copy = await working(file);
+      const picture = await portrait(copy);
+      photo = { id, copy, address: URL.createObjectURL(copy) };
+      await keepPicture(id, picture);
+    } catch (e) {
+      unread = unreadWords(e);
+    }
+  }
+
+  async function placed(area: Area) {
+    if (!photo) return;
+    try {
+      if (await keepPicture(photo.id, await portrait(photo.copy, area))) placing = false;
+    } catch (e) {
+      unread = unreadWords(e);
+    }
+  }
+
+  // '' takes a helper's picture away. Read afresh first: someone who chose their own meanwhile keeps it.
+  async function keepPicture(id: string, picture: string): Promise<boolean> {
+    busy = true;
+    unread = '';
+    try {
+      const saved = await helpPicture(root, id, picture, me);
+      if (!saved) {
+        people = await listPeople(root);
+        unread = 'They have just chosen a picture of their own, so it stays.';
+        return false;
+      }
+      people = people.map((p) => (p.id === id ? saved : p));
+      await who.refresh();
+      return true;
+    } catch {
+      unread = "Couldn't save to the team's folder. Check the folder is reachable and try again.";
+      return false;
+    } finally {
+      busy = false;
+    }
   }
 
   // Open contact details are saved on closing too, so nothing typed is lost.
@@ -158,10 +227,19 @@
       {#if error}<Notice details={error} --notice-margin="12px 0 0">{error}</Notice>{/if}
       {#each credits as credit (credit.id)}
         {@const person = byId.get(credit.id)}
+        {@const name = person?.name ?? credit.name}
         <div class="credit">
           <div class="who">
-            <b data-hide>{person?.name ?? credit.name}</b>
-            <span>{#if person}{#if contactLine(person)}<span data-hide>{contactLine(person)}</span>{:else}No contact details yet{/if}{/if}</span>
+            {#if person && canHelpPicture(person)}
+              <button class="dot" aria-expanded={picturing === person.id} aria-label="{person.picture ? 'Change' : 'Add'} a picture of {name}"
+                title={person.picture ? `Change ${name}'s picture` : `Add a picture of ${name}`} onclick={() => togglePicture(person.id)}><PersonDot {name} /></button>
+            {:else}
+              <span class="dot" title={person?.picture ? `${name}'s own picture: only they can change it` : undefined}><PersonDot {name} /></span>
+            {/if}
+            <div class="named">
+              <b data-hide>{name}</b>
+              <span>{#if person}{#if contactLine(person)}<span data-hide>{contactLine(person)}</span>{:else}No contact details yet{/if}{/if}</span>
+            </div>
           </div>
           <label class="blurb">On this script
             <input value={credit.role} placeholder="What they did, or their role" aria-label="What {credit.name} did on this script"
@@ -179,6 +257,28 @@
             <button class="remove" aria-label="Remove {credit.name}" title="Remove from the credits" onclick={() => remove(credit.id)}><Icon of={IcX} /></button>
           </div>
         </div>
+        {#if picturing === credit.id && person && canHelpPicture(person)}
+          <div class="picture">
+            <div class="set">
+              <button class="outline small" disabled={busy} onclick={() => chooser?.click()}>Choose a picture…</button>
+              <input type="file" accept={PHOTO_KINDS} hidden aria-label="A photo of {name}" bind:this={chooser}
+                onchange={(e) => (chosen(person.id, e.currentTarget.files?.[0]), (e.currentTarget.value = ''))} />
+              {#if photo?.id === person.id && person.picture}<button class="outline small" aria-expanded={placing} onclick={() => (placing = !placing)}>Place it…</button>{/if}
+              {#if person.picture}<button class="link" disabled={busy} onclick={() => ((photo = null), (placing = false), keepPicture(person.id, ''))}>Remove</button>{/if}
+              <span class="help">Everyone on the team sees it. If {name} chooses their own in Settings, theirs takes its place.</span>
+            </div>
+            {#if unread}<Notice --notice-margin="10px 0 0">{unread}</Notice>{/if}
+            {#if placing && photo?.id === person.id}
+              {#await import('./PlacePicture.svelte')}
+                <p class="help">Opening the photo…</p>
+              {:then { default: PlacePicture }}
+                <PlacePicture photo={photo.address} {busy} onKeep={placed} onClose={() => (placing = false)} />
+              {:catch}
+                <Notice --notice-margin="10px 0 0">The placing view couldn't be fetched. Check the connection and press Place it again.</Notice>
+              {/await}
+            {/if}
+          </div>
+        {/if}
         {#if editing === credit.id && person}
           <div class="details"><Contact bind:this={contact} {root} {person} {me} uses={scripts(person.id)} onSaved={saved} /></div>
         {/if}
@@ -223,9 +323,16 @@
   .count { flex: 1; font-size: var(--text-m); color: var(--muted); }
   .remove:hover { background: var(--tray); }
   .body { padding: 8px 20px 20px; }
-  .credit { display: grid; grid-template-columns: minmax(0, 180px) minmax(0, 1fr) minmax(0, 130px) auto; gap: 14px; align-items: end; padding: 12px 0;
+  .credit { display: grid; grid-template-columns: minmax(0, 220px) minmax(0, 1fr) minmax(0, 130px) auto; gap: 14px; align-items: end; padding: 12px 0;
     border-bottom: 1px solid var(--tray); }
-  .who { min-width: 0; align-self: center; }
+  .who { display: flex; align-items: center; gap: 10px; min-width: 0; align-self: center; }
+  .named { min-width: 0; }
+  .dot { display: grid; place-items: center; flex: none; width: 40px; height: 40px; padding: 0; border: 0; border-radius: var(--round); background: none; }
+  .dot :global(.person-dot) { width: 36px; height: 36px; font-size: var(--text-4xl); }
+  button.dot:hover, button.dot[aria-expanded='true'] { background: var(--tray); }
+  .picture { padding: 0 0 12px 50px; border-bottom: 1px solid var(--tray); }
+  .picture .set { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .picture .help { font-size: var(--text-s); color: var(--muted); }
   .who b { display: block; font-size: var(--text-l); font-weight: 600; }
   .who span { display: block; margin-top: 3px; font-size: var(--text-s); color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .blurb { display: flex; flex-direction: column; gap: 4px; font-size: var(--text-s); color: var(--muted); }

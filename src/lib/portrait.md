@@ -5,7 +5,8 @@ shrunk here to a 128 px JPEG, and kept as a data: address in their file among th
 reads the chosen file once into a smaller upright copy in memory; `portrait(copy)` keeps its middle square,
 `portrait(copy, area)` the part they placed (`screens/PlacePicture.svelte`).
 
-- **Used by:** `screens/YouSettings.svelte`. **Tests:** `tests/e2e/you.spec.ts`.
+- **Used by:** `screens/YouSettings.svelte`, `screens/Credits.svelte` (a picture for someone else, ME-3). **Tests:**
+  `tests/e2e/you.spec.ts`, `tests/e2e/credits.spec.ts`.
 
 ## Rules and pitfalls
 
@@ -18,7 +19,7 @@ reads the chosen file once into a smaller upright copy in memory; `portrait(copy
 - What the file is, and the conversion of an iPhone's HEIC, are `shown`'s (lib/usable.md, FT-2): the same helper
   every file that comes into the folder goes through.
 - `Unread` says why no picture came: `gone` (the bytes couldn't be read), `heic` (couldn't be converted), `not`.
-  The screen puts each in words.
+  `unreadWords` puts each in words; `PHOTO_KINDS` is what the file choosers offer.
 - A see-through PNG is drawn on white: JPEG has no see-through.
 - About 5 KB a picture. `isPicture` (lib/people.ts) drops anything over 60,000 letters or not a JPEG, PNG or WebP
   data: address when the people are read: the file is anyone's to edit.
