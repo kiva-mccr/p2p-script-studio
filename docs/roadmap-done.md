@@ -3745,6 +3745,11 @@ in it while paused), the length and mute. Sounds show their waveform as the bar,
   grew with each step of a page being read and drawn (487, 307, 376, 846, 1142 px in a tenth of a second) and shrank
   on going back. It is now as tall as the screen allows, list and page alike, scrolling inside; the page's title is
   the list's from the first frame, not its file's name. `wiki.spec` "keeps one size".
+- [x] **KP-87** Done 2026-12-19 (Kiva: "this scroll bar for the script and not the timeline is just distracting in
+  the views that don't have the script visible"; Go on the plan card): in Full, Big preview and Storyboard the page's
+  own bar (lib/glide.ts, z-index 15) was drawn over the timeline's right edge. While the timeline fills the window the
+  page is held still (app.css, as behind a window) and the page's bar goes; back in the Drawer both return.
+  `timelinelayout.spec` "the script behind has no scrollbar".
 - [x] **HI-11** Comments carried on Split Off and a closing join (issue #780, the rest; Kiva's picks and Go
   2026-12-16 23:43Z): Split Off brings the open comments, suggestions and flags of the line it split from, marked
   "from …" (resolved ones stay behind); a join that closes a branch folds its other open comments under Open in the

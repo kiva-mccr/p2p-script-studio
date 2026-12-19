@@ -8,6 +8,9 @@ html { scrollbar-gutter: stable; scroll-padding-top: var(--bar-h, var(--example-
 body { margin: 0; }
 /* While a window is open the page behind it stays still (PW-1, lib/held.md): only the window's own lists scroll. */
 html:has(dialog[open], [role="dialog"][aria-modal="true"]) { overflow: hidden; }
+/* So does the script while the timeline fills the window (Full, Big preview, Storyboard); the page's bar
+   (lib/glide.ts) goes with it (Kiva 2026-12-19: "just distracting" beside the timeline's own). */
+html:has(.timeline.full) { overflow: hidden; }
 
 /* An equation that can't be read keeps its code, with a red wavy line (EQ-1, lib/equations.ts); Review adds why. */
 .math.bad { text-decoration: underline wavy var(--danger); text-underline-offset: 3px; }

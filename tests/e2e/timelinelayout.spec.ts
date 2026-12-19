@@ -60,6 +60,36 @@ for (const name of ['Full', 'Big preview', 'Storyboard']) {
   });
 }
 
+// Kiva 2026-12-19: the script's own scrollbar showed beside the timeline while the script was hidden.
+for (const name of ['Full', 'Big preview', 'Storyboard']) {
+  test(`in ${name}, the script behind has no scrollbar and stays still`, async ({ page, studio }) => {
+    await studio.openExample();
+    const t = timeline(page);
+    await expect(t.getByRole('button', { name: /^Row 1 · / })).toBeVisible();
+    const bar = page.locator('.glide-track.glide-page.glide-y');
+    const html = () => page.evaluate(() => getComputedStyle(document.documentElement).overflowY);
+    expect(await html()).toBe('visible');
+    await page.evaluate(() => scrollTo(0, 200));
+    await expect(bar).toBeVisible();
+    expect(await page.evaluate(() => scrollY)).toBeGreaterThan(0);
+    await layoutButton(page, name).click();
+    await expect.poll(() => fills(page)).toBe(true);
+    expect(await html()).toBe('hidden');
+    await expect(bar).toBeHidden();
+    // The keys and the wheel no longer scroll the script behind.
+    const y = await page.evaluate(() => scrollY);
+    await page.keyboard.press('End');
+    await page.mouse.move(5, 5);
+    await page.mouse.wheel(0, 600);
+    expect(await page.evaluate(() => scrollY)).toBe(y);
+    // Back in the drawer the page scrolls again (to the playhead's row, as before).
+    await layoutButton(page, 'Drawer').click();
+    await expect.poll(() => fills(page)).toBe(false);
+    expect(await html()).toBe('visible');
+    await expect(bar).toBeVisible();
+  });
+}
+
 test('the ` key steps through the layouts, never while typing; Esc goes back, after a menu on top', async ({ page, studio }) => {
   await studio.openExample();
   const t = timeline(page);

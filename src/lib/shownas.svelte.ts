@@ -1,6 +1,7 @@
 // How the timeline is shown (TL-1, Kiva's picks 2026-12-17): the drawer, the whole window with the preview beside the
 // tracks (`full`), or the whole window with a big preview above them (`big`); BD-2 (Kiva's pick 2026-12-18): or the
 // storyboard filling the window (`board`). See shownas.svelte.md.
+import { redrawBars } from './glide';
 import { keys } from './keys';
 import type { TimeBlock } from './timeline';
 
@@ -27,6 +28,7 @@ export class ShownAs {
   set = (to: Layout) => {
     if (to === this.is) return;
     this.is = to;
+    redrawBars(); // the page's bar goes while filling (app.css holds the page still), and comes back
     if (to !== 'drawer') return this.#at.unfold();
     const now = this.#at.now, id = now?.kind === 'row' ? now.id : now?.after;
     if (id) requestAnimationFrame(() => this.#at.onShow?.(id));

@@ -73,7 +73,8 @@ class Bar {
   draw() {
     const el = this.el, y = this.axis === 'y', t = this.track.style;
     const css = getComputedStyle(this.page ? document.documentElement : el);
-    const can = this.content > this.view + 1 && (this.page || scrolls(y ? css.overflowY : css.overflowX));
+    // The page's bar goes while the page is held still (app.css: a window open, the timeline filling the window).
+    const can = this.content > this.view + 1 && (this.page ? (y ? css.overflowY : css.overflowX) !== 'hidden' : scrolls(y ? css.overflowY : css.overflowX));
     if (!can || !el.isConnected) { t.display = 'none'; return; }
     t.display = '';
     if (this.page) { // the page's bar: at the window's edge, in the room `attach` keeps for it
@@ -167,6 +168,8 @@ class Bar {
 }
 
 const drawn = new Set<() => void>(); // every bar on screen, redrawn when one comes or goes
+/** Redraws every bar, after a change no size or list shows (the timeline filling the window holds the page still). */
+export const redrawBars = () => drawn.forEach((d) => d());
 
 // How wide the browser's own scroll bars are here (0 where they float over the page), from a box made to have one.
 function barWidth(): number {
