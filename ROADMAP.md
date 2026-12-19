@@ -762,11 +762,7 @@ project files, gaussian-splat/plan.md.
 
 ### The big example reworked (the user, 2026-12-19: "I don't see enough citations in the big example it just generally needs a rework... to make a good video that uses every feature and more than once"; storyboard https://claude.ai/artifact/WLZ86DeLViGMBMieDtxvJ6, Go 2026-12-19 00:58Z)
 
-BX-18a (the story, the sources and the citations) is done: docs/roadmap-done.md.
-- [ ] **BX-18b** The graphics move and the clip features double up: the title, the loop diagram and the end card drawn
-  by Manim (MIT; prove it installs on the build machine first, else still cards), two 3D captures made in code (the
-  Earth with a camera move, a water molecule turned over), a found loop that repeats, two photos saved on their side
-  and turned, a clip that fits its turn.
+BX-18a (the story, the sources and the citations) and BX-18b (moving graphics, 3D captures) are done: docs/roadmap-done.md.
 - [ ] **BX-18c** Review and the folder: four suggestions (accepted, rejected, open, one that puts words back), two
   comments with a drawing on a frame, two saved as lessons, two with a row link, a quick fix during review, a
   `plugins/` folder (Sketch and a small suggester), a picture and colour for each made-up person, a wiki page "Try
