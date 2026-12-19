@@ -21,7 +21,7 @@ from `docs/example/`, and its History, comments and visits are written by the ap
 
 - Review, plugins and the Short (BX-18c): `made.py` also writes `review/` beside `assets/` (a drawn picture per
   person, two frames with a reviewer's drawing, named as the app names a frame); `plugins/` here is copied whole
-  (two small plugins made for the example; Sketch is not in the repo); `short/` is the upright, published Short. Its
+  (two small plugins made for the example, and Sketch: the 3.9 MB build Kiva tried, in the repo since Kiva's "Yes" of 2026-12-19, its SHA-256 held by `build.test.ts`; its source is in the project's files, `drawing-plugin/source`); `short/` is the upright, published Short. Its
   rows must say word for word what the episode's rows with the same ids say, because their takes are copied
   (`build.test.ts` throws otherwise), and it takes no row whose take is outdated on purpose (row 5). `vitest.config.ts`
   carries Svelte's plugin since lessons were saved here: without it, a `.svelte.ts` file the app's code imports fails

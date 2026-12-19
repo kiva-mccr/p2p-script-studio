@@ -35,7 +35,7 @@ history is in git (`git log -- .claude/status.md`).
   the loop and the end card, and two 3D captures are made in code. BX-18c too: Review's extras, two plugins, the
   "Try everything" page and the upright, published Short. BX-18d holds it: every entry of docs/features.md has a place in
   `scripts/bigexample/features.ts`, checked by the example's build and by a unit test on every PR (a new feature needs
-  its place in the same PR). The gaps it found are BX-19, for Kiva to rank.
+  its place in the same PR). The gaps it found are BX-19, for Kiva to rank. Sketch is in the example's `plugins/` (Kiva's "Yes", 2026-12-19).
 - EX-34 is done (Kiva's pick "Row by row" and Go 2026-12-19 00:49Z): Export > Fountain's file and look scroll
   together, each at its own pace, staying on the same row (lib/together.ts).
 - AS-37 is done (Kiva's picks and Go 2026-12-19 00:46Z): the Assets tab as an asset browser. AS-37a is done (the

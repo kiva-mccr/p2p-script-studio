@@ -764,8 +764,8 @@ project files, gaussian-splat/plan.md.
 BX-18a (the story, the sources and the citations) BX-18b (moving graphics, 3D captures), BX-18c (Review's extras, plugins, the Short) and BX-18d (the every-feature
 check) are done: docs/roadmap-done.md.
 - [ ] **BX-19** (idea, for Kiva to rank) The last gaps the every-feature list found in the big example: a quick fix
-  and an approval (ap1) in its History, a row with two takes, a file missing on purpose, and Sketch in its
-  `plugins/` (3.9 MB, kept with the project's files, not in this repo: Kiva to say whether it should be).
+  and an approval (ap1) in its History, a row with two takes, and a file missing on purpose. (Sketch is in its `plugins/` since Kiva's
+  "Yes" of 2026-12-19.)
 
 ### The tour and Meet the helpers fixed (the user, 2026-12-18/19: "the tour has issues too", the list in the thread; Go "thats it, go fix" 2026-12-19 22:38Z; mock-ups https://claude.ai/artifact/Kfj47HoWRGsdrPZ9bNfmNi and https://claude.ai/artifact/H8JH5CmRQUiDvhrkgAy5SG)
 

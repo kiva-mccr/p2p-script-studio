@@ -135,9 +135,9 @@ The site does this, never the plugin: the locked box isn't allowed to take the s
 
 Sketch is [Excalidraw](https://github.com/excalidraw/excalidraw) 0.18 (MIT), picked by the user on 2026-12-18 over
 Klecks and miniPaint (tldraw's licence needs a watermark). Boxes, arrows, text and a pen in a hand-drawn look, for
-sketching storyboard panes. It is not in this repo (scripts and their tools live in the shared folder): the built
-plugin, its source and its test are in the project's files, as `sketch/` (the app and plugin.json) to put in
-`plugins/`.
+sketching storyboard panes. The built plugin comes with the big example, in its `plugins/` folder (Kiva, 2026-12-19;
+the files are `scripts/bigexample/plugins/sketch/` here): copy that `sketch` folder into your own `plugins/`. Its
+source and its test are in the project's files.
 
 - A row's picture opened in Sketch fills a 16:9 pane; draw on top. Its own Save makes `<picture> sketch.png`, the pane
   only, which the site offers as a new file on the row. The PNG carries the drawing inside it: opened in Sketch again,
