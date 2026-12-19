@@ -232,3 +232,4 @@ date,commit,pr,files,lines,functions,tokens_k,sensors,title
 2026-12-18,37820e9,920,509,46464,8571,1105,105,"Wiki window keeps one size while a page opens (KP-86)"
 2026-12-18,f2f4891,921,509,46464,8571,1106,105,"Timeline arrow goes back to the drawer outside the drawer"
 2026-12-18,6cbb723,922,509,46471,8573,1106,105,"Smooth dragging of collage frames on the preview"
+2026-12-19,d097054,923,513,46672,8625,1113,105,"DR-2: draw on a frame of the video as a review note"

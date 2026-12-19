@@ -1,6 +1,6 @@
 # Script Studio: steps, what shipped, and the numbers
 
-Written on every merge to main (newest: PR 922, 2026-12-18). The numbers are in [tally.csv](tally.csv) (the app's size) and [index.csv](index.csv) (the speed session).
+Written on every merge to main (newest: PR 923, 2026-12-19). The numbers are in [tally.csv](tally.csv) (the app's size) and [index.csv](index.csv) (the speed session).
 
 ## Steps
 
@@ -23,6 +23,7 @@ A step drops off once a merged PR names its ID.
 
 ## Merged
 
+- 2026-12-19 · [PR 923](https://github.com/kiva-mccr/p2p-script-studio/pull/923): DR-2: draw on a frame of the video as a review note
 - 2026-12-18 · [PR 922](https://github.com/kiva-mccr/p2p-script-studio/pull/922): Smooth dragging of collage frames on the preview
 - 2026-12-18 · [PR 921](https://github.com/kiva-mccr/p2p-script-studio/pull/921): Timeline arrow goes back to the drawer outside the drawer
 - 2026-12-18 · [PR 920](https://github.com/kiva-mccr/p2p-script-studio/pull/920): Wiki window keeps one size while a page opens (KP-86)
@@ -62,7 +63,6 @@ A step drops off once a merged PR names its ID.
 - 2026-12-17 · [PR 878](https://github.com/kiva-mccr/p2p-script-studio/pull/878): An Archived script status: little icon on the list, read-only until Unarchive (AP-80)
 - 2026-12-17 · [PR 877](https://github.com/kiva-mccr/p2p-script-studio/pull/877): The big example shows today's clip features (BX-13b)
 - 2026-12-17 · [PR 862](https://github.com/kiva-mccr/p2p-script-studio/pull/862): Wiki page tools as a pair of helpers: Add menu and ⋯ (WK-2)
-- 2026-12-17 · [PR 875](https://github.com/kiva-mccr/p2p-script-studio/pull/875): The small example shows today's clip features and a saved lesson (BX-13a)
 
 ## The app's size
 
