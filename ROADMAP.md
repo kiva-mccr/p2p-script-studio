@@ -109,7 +109,7 @@ live site. Ranked by how much they could hurt; the user picks which to fix (mock
 Mock-ups agreed by the user (2026-11-15): board 72 (Undo toasts, but the × in Outdated stays as it is), 73, 74, 75.
 Fixes with no new look (UX-3, 5, 6, 8, 9) need no board.
 
-- [ ] **AS-37** The Assets tab as an asset browser (Kiva, 2026-12-19: "Assets just generally needs a way to browse the
+- [x] **AS-37** The Assets tab as an asset browser (Kiva, 2026-12-19: "Assets just generally needs a way to browse the
   assets using an asset browser... Tab needs updating"; mock-up https://claude.ai/artifact/5xcYFcs9XK9MWVszpzke9f;
   Kiva's picks: tiles first, what needs doing in a band on top, a This script / Every script switch in the tab).
   No new library: the parts are Reuse a file's.
@@ -118,7 +118,9 @@ Fixes with no new look (UX-3, 5, 6, 8, 9) need no board.
   - [x] **AS-37b** The Assets tab draws them (screens/Assets.svelte, AssetNeeds.svelte): tiles first or a list
     (remembered), what needs doing in a band on top with a "Needs doing" chip, row numbers on each tile, arrow keys,
     Add / Find it…, Order, Rename and "Not used in any row" kept. A row's words show under a file in the list only.
-  - [ ] **AS-37c** This script / Every script in the tab.
+  - [x] **AS-37c** This script / Every script in the tab (Kiva's pick: a switch in the tab): Every script draws the
+    script list's Files browser in the page (screens/SharedFiles.svelte, `inline`), this script's files first; it
+    starts on This script each time.
 - [x] **AS-16** The asset browser up to modern editors (Kiva, 2026-12-13: "make sure it has all the features someone
   would expect from a modern editor"). Mock-up https://claude.ai/artifact/AFXYLLyV5izy86qxVaK93S; Kiva's picks: all
   four steps, one PR each; no tile sizes (Grid / List only); no Sort menu, List's headings sort; no details pane, the

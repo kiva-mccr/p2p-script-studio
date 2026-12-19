@@ -41,8 +41,10 @@
   // onAdd gets its name (links are left out: a page links with Markdown).
   // `addAs` (Kiva 2026-12-16): what files added to a row become, given the lines they'd get; with it the footer has "Add as", which
   // starts on it and can be changed (Sequence, Collage, On top), and onAdd gets the choice.
-  let { root, here = '', dir, row = 0, where = '', one = false, wiki = false, addAs, onAdd, onClose }: {
-    root: FileSystemDirectoryHandle; here?: string; dir?: FileSystemDirectoryHandle; row?: number; where?: string; one?: boolean; wiki?: boolean;
+  // `inline` (AS-37c, Kiva's pick 2026-12-19): drawn in the Assets tab under "Every script", not as a window; it only
+  // browses, with this script's own files first.
+  let { root, here = '', dir, row = 0, where = '', one = false, wiki = false, inline = false, addAs, onAdd, onClose }: {
+    root: FileSystemDirectoryHandle; here?: string; dir?: FileSystemDirectoryHandle; row?: number; where?: string; one?: boolean; wiki?: boolean; inline?: boolean;
     addAs?: (lines: string[]) => AddAs; onAdd?: (added: { line: string; from: string }[], as?: AddAs) => void; onClose: () => void;
   } = $props();
   opens('window: Shared files', () => !!groups);
@@ -149,9 +151,9 @@
   let looking = $state(true); // still reading the other scripts
   $effect(() => {
     let gone = false;
-    find?.focus();
+    if (!inline) find?.focus();
     // Adding to a row, this script's own files come first (#262), shown without waiting for the other scripts.
-    const mine = onAdd && dir ? scriptFiles(dir).catch(() => []) : Promise.resolve([]);
+    const mine = (onAdd || inline) && dir ? scriptFiles(dir).catch(() => []) : Promise.resolve([]);
     const theWiki = wikiGroup(root).catch(() => null);
     const show = async () => {
       const own = await mine, wikiFiles = await theWiki;
@@ -271,12 +273,13 @@
   }
 </script>
 
-<Window labelledby="shared-title" width={860} {onClose}>
-  {#snippet top()}
-      <h2 id="shared-title">{onAdd ? 'Reuse a file' : 'Files in every script and the wiki'}</h2>
+{#snippet top()}
+      {#if !inline}<h2 id="shared-title">{onAdd ? 'Reuse a file' : 'Files in every script and the wiki'}</h2>{/if}
       <span class="sum">{#if groups && !looking}{count} {count === 1 ? 'file' : 'files'} in {groups.length} {groups.length === 1 ? 'script' : 'scripts'}{/if}</span>
       <label class="find">Find <input bind:this={find} bind:value={query} placeholder="name or words in its rows" /></label>
-  {/snippet}
+{/snippet}
+
+{#snippet inner()}
     {#if groups?.length}<div class="kinds"><KindChips items={everyFile.map(({ g, f }) => kinded(g, f))} bind:value={chip} unused />
       <span class="views" role="group" aria-label="View">{#each [['grid', 'Grid', LayoutGrid], ['list', 'List', List]] as const as [v, name, icon] (v)}<IconButton {icon} label={name} aria-pressed={view === v} onclick={() => (view = v)} />{/each}</span></div>{/if}
     <!-- svelte-ignore a11y_no_static_element_interactions (Ctrl+A ticks every file shown; the tiles are the buttons) -->
@@ -295,7 +298,7 @@
       {/if}
       {#each view === 'grid' ? shown : [] as g (g.folder)}
         <section aria-label={g.title}>
-          <h3>{#if onAdd || g.wiki}{@render title(g)}{:else}<a href={routeHash([g.folder])} onclick={onClose}>{@render title(g)}</a>{/if}{#if !g.here && !g.wiki}{' '}<span>· {g.status === 'in review' ? 'In review' : g.status[0].toUpperCase() + g.status.slice(1)}</span>{/if}</h3>
+          <h3>{#if onAdd || g.wiki || g.here}{@render title(g)}{:else}<a href={routeHash([g.folder])} onclick={onClose}>{@render title(g)}</a>{/if}{#if !g.here && !g.wiki}{' '}<span>· {g.status === 'in review' ? 'In review' : g.status[0].toUpperCase() + g.status.slice(1)}</span>{/if}</h3>
           <div class="grid">
             {#each g.files as f (f.kind + f.target)}
               {@const place = onAdd ? placeOf(g, f) : undefined}
@@ -325,7 +328,13 @@
         read={() => (lf.kind === 'link' ? Promise.resolve(null) : folderOf(lg).then((d) => assetFile(d, lf.target)))}
         canStep={(by) => !!inOrder()[inOrder().findIndex((p) => same(p, lg, lf)) + by]} onOpen={() => open(lg, lf)} onStep={step} onClose={unlook} />
     {/if}
-</Window>
+{/snippet}
+
+{#if inline}
+  <section class="inline" aria-label="Files in every script"><div class="bar">{@render top()}</div>{@render inner()}</section>
+{:else}
+  <Window labelledby="shared-title" width={860} {onClose} {top}>{@render inner()}</Window>
+{/if}
 
 
 <!-- A script's title is covered in Feedback's picture; "In this script" is the app's. -->
@@ -342,6 +351,10 @@
   .find input { width: 230px; min-height: 36px; box-sizing: border-box; padding: 0 10px; border: 1px solid var(--line-strong); border-radius: var(--radius-m);
     font: inherit; font-size: var(--text-m); color: var(--ink); }
   .body { max-height: 60vh; overflow: auto; padding: 4px 20px 16px; }
+  /* In the Assets tab (AS-37c): part of the page, which scrolls. */
+  .inline .bar { display: flex; align-items: center; gap: 12px; margin-bottom: 4px; }
+  .inline .body { max-height: none; overflow: visible; padding: 4px 0 16px; }
+  .inline .kinds, .inline .foot { padding-left: 0; padding-right: 0; }
   .more { display: flex; align-items: center; gap: 8px; }
   .empty { margin: 16px 0; font-size: var(--text-l); color: var(--muted); }
   h3 { margin: 16px 0 8px; font-size: var(--text-s); font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }

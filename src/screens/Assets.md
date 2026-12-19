@@ -14,6 +14,10 @@ that row in Write; a click on a file shows it big (AS-17), a link opens the link
 
 ## Rules and pitfalls
 
+- This script / Every script (AS-37c, Kiva's pick 2026-12-19: a switch in the tab): Every script draws
+  `SharedFiles` `inline` in place of the tab's own browser, band, hint and unused files, with its own Find, chips and
+  Tiles / List. Not remembered: the tab opens on This script, where its to-do is.
+
 - The tiles are `here` (in the folder or linked); what `needs` doing is only in the band, in both orders and both
   views. The chips and Find (AS-16a, screens/KindChips.md, lib/browse.md) narrow both, matched by `assetKey`; the
   "Needs doing" chip leaves only the band. The counts at the top stay whole.

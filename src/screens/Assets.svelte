@@ -29,6 +29,7 @@
   import LookBig from './LookBig.svelte';
   import { findIn, fits, type Chip } from '../lib/browse';
   import AssetNeeds from './AssetNeeds.svelte';
+  import SharedFiles from './SharedFiles.svelte';
   import FileTile from './FileTile.svelte';
   import FileList, { type Line } from './FileList.svelte';
   import IconButton from './IconButton.svelte';
@@ -59,6 +60,9 @@
   const words = $derived(new Map(rows.map((r) => [r.n, r.excerpt])));
   // AS-16a (Kiva's picks, 2026-12-13): the kind chips and Find (typos forgiven, lib/browse.ts) narrow the tiles, by a
   // file's name, its link or note, and the words of the rows using it. `all` and the counts at the top stay whole.
+  // AS-37c (Kiva's pick 2026-12-19, "A switch in the tab"): Every script draws every script's files here
+  // (SharedFiles, as the script list's Files window does), this script's first. It starts on This script each time.
+  let every = $state(false);
   let query = $state('');
   let chip = $state<Chip>('all');
   const needs = (a: Asset) => a.kind === 'words' || (a.kind === 'path' && missing.has(a.target));
@@ -206,8 +210,13 @@
     {#if unnamed.length}
       {#if !lock.on}<button class="primary name-files" onclick={() => (naming = unnamed.map((a) => ({ path: a.target, rows: a.rows })))}>Name files one by one · {unnamed.length}</button>{/if}
     {/if}
-    {#if all.length}<label class="find">Find <input bind:value={query} placeholder="name or words in its rows" /></label>{/if}
+    <span class="scope" role="group" aria-label="Whose files">{#each [[false, 'This script'], [true, 'Every script']] as const as [v, name] (name)}<button aria-pressed={every === v} onclick={() => (every = v)}>{name}</button>{/each}</span>
+    {#if all.length && !every}<label class="find">Find <input bind:value={query} placeholder="name or words in its rows" /></label>{/if}
   </div>
+
+  {#if every}
+    <SharedFiles {root} here={folderName} {dir} inline onClose={() => (every = false)} />
+  {:else}
 
   {#if all.length}
     <div class="narrow">
@@ -245,6 +254,7 @@
   {/if}
   <p class="hint help">A row number goes to that row in Write; a click on a file shows it big. Links are listed but not checked online.</p>
   <Prune {script} {dir} {onUndo} {onNotice} />
+  {/if}
 </section>
 
 {#if look}
@@ -267,6 +277,9 @@
   .find { display: flex; align-items: center; gap: 6px; font-size: var(--text-m); color: var(--muted); }
   .find input { width: 230px; min-height: 36px; box-sizing: border-box; padding: 0 10px; border: 1px solid var(--line-strong);
     border-radius: var(--radius-m); font: inherit; font-size: var(--text-m); color: var(--ink); }
+  .scope { display: flex; border: 1px solid var(--line-strong); border-radius: var(--radius-m); overflow: hidden; }
+  .scope button { min-height: 34px; padding: 0 11px; border: 0; background: none; font-size: var(--text-m); color: var(--muted); white-space: nowrap; }
+  .scope button[aria-pressed='true'] { background: var(--tray); color: var(--ink); font-weight: 600; }
   .views { display: flex; border: 1px solid var(--line-strong); border-radius: var(--radius-m); overflow: hidden; }
   .views :global(button) { min-width: 36px; min-height: 34px; border: 0; background: none; color: var(--muted); }
   .views :global(button[aria-pressed='true']) { background: var(--tray); color: var(--ink); }
