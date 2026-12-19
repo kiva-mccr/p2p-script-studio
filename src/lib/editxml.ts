@@ -392,8 +392,7 @@ ${markers}
 `;
 }
 
-// "How to open.txt" in the zip: the steps, beside the .xml, for whoever unzips it (seen working in real Resolve,
-// 2026-12-17; Premiere's never seen). Windows line ends, so Notepad shows the lines.
+// "How to open.txt" in the zip, beside the .xml (Resolve's seen working 2026-12-17; Premiere's never). Windows line ends.
 export function howToOpen(name: string, captions: boolean): string {
   return [
     `How to open "${name}"`,
