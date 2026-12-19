@@ -2,7 +2,8 @@
 // hears them (lib/whisper.ts), written into its JSON, so the big example opens with nothing to hear (every take was
 // heard on first opening, one after another, while it played). The model is the app's pinned Whisper, read from the
 // files site (src/lib/filesite.md) and checked against models.lock.json.
-//   node --experimental-strip-types --no-warnings scripts/bigexample/words.ts <folder>    (needs ffmpeg)
+// A second folder of takes (the π lesson's, BX-21) can be named after it; the model is kept in the first.
+//   node --experimental-strip-types --no-warnings scripts/bigexample/words.ts <folder> [takes folder]    (needs ffmpeg)
 import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
@@ -32,7 +33,7 @@ env.localModelPath = models + '/';
 const hear = (await (pipeline as (...a: unknown[]) => Promise<unknown>)('automatic-speech-recognition', WHISPER, { dtype: WHISPER_DTYPE, device: 'cpu' })) as
   (audio: Float32Array, options: object) => Promise<WhisperOut | WhisperOut[]>;
 
-const voice = join(folder, 'voice');
+const voice = process.argv[3] ?? join(folder, 'voice');
 for (const name of readdirSync(voice).filter((n) => /^row-\w+\.webm$/.test(n)).sort()) {
   // At 16 kHz, one channel, as the app decodes a take for hearing (lib/hear.ts).
   const raw = execFileSync('ffmpeg', ['-hide_banner', '-loglevel', 'error', '-i', join(voice, name), '-ac', '1', '-ar', '16000', '-f', 'f32le', '-'], { maxBuffer: 1 << 28 });

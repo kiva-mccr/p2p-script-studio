@@ -25,13 +25,15 @@ import { writeFile } from '../../src/lib/files';
 import { diskFolder } from './diskfolder';
 import { featureNames, PLACES } from './features';
 import { parseScript, parseVersion, readFileRef, rows, type Row, type Script } from '../../src/lib/script';
-import { clipBars, editedClip, layout, type Clip } from '../../src/lib/timeline';
+import { changeChoices, clipBars, editedClip, layout, type Clip } from '../../src/lib/timeline';
 
 const HERE = dirname(new URL(import.meta.url).pathname);
 const SCRIPT = 'Episode 07 - How the Water Cycle Works';
 const ROWS = 31;
 // The upright Short (BX-18c, Kiva's pick 2026-12-19): five of the episode's rows, published, so its takes are theirs.
 const SHORT = 'Short - Where Does the Rain Go';
+// The maths lesson drawn in code (BX-21): pi.py's animations and sketches, Leo's and Maya's takes.
+const PI = 'Lesson - Why Does Pi Turn Up in Every Circle';
 const PEOPLE = [
   { name: 'Kiva', role: 'Writer and narrator', email: 'kiva@example.org' },
   { name: 'Sam', role: 'Writer', email: 'sam@example.org' },
@@ -302,6 +304,7 @@ it('makes the big example', async () => {
     link: parseVideo(video).link, was: 'draft' }, at(parseVideo(video).published));
   await writeFile(shortFolder, 'script.md', shortFinal);
   if (!/^shape: upright$/m.test(shortFinal) || !parseVideo(video).published) throw new Error('The Short is no longer upright and published');
+  await piLesson(out, top, folder, people);
   // Review's extras read back as the app reads them: of the four suggestions one is accepted, one rejected and two
   // open (one a plugin's); two comments carry a frame's picture; two link to a row; two lessons are kept.
   const all = threads(await listNotes(dir));
@@ -312,8 +315,8 @@ it('makes the big example', async () => {
   if (suggested.length !== 4 || suggested.filter((t) => t.resolved).length !== 2 || !suggested.some((t) => t.comment.who.endsWith('(plugin)'))) {
     throw new Error(`Suggestions: 4 expected with 2 decided and 1 from a plugin, ${suggested.length} read with ${suggested.filter((t) => t.resolved).length} decided`);
   }
-  // Three lessons: this episode's two and the photosynthesis episode's one.
-  if (frames.length !== 2 || linked.length !== 2 || lessons.length !== 3) throw new Error(`Review's extras: ${frames.length} frames, ${linked.length} row links, ${lessons.length} lessons (2, 2 and 3 expected)`);
+  // Five lessons: this episode's two, the photosynthesis episode's one and the sea salt script's two (BX-20).
+  if (frames.length !== 2 || linked.length !== 2 || lessons.length !== 5) throw new Error(`Review's extras: ${frames.length} frames, ${linked.length} row links, ${lessons.length} lessons (2, 2 and 5 expected)`);
   for (const t of linked) {
     const id = /\(#row\/(\w+)\)/.exec(t.comment.text!)![1];
     if (!episodeRows.some((r) => r.id === id)) throw new Error(`A comment links to row ${id}, which isn't there`);
@@ -363,6 +366,66 @@ it('makes the big example', async () => {
   }
   console.log(`Made ${top}: ${count(top)} files`);
 });
+
+// The π lesson (BX-21, Kiva's Go 2026-12-19: more examples, each one kind of work in depth): a maths lesson where every
+// picture is made in code (pi.py: six Manim animations, two of them loops, and two pencil sketches), two speakers, four
+// equations, two rows where nobody speaks, three clips on top stitched to spoken words, and a wiki page with two
+// calculators. Its text is `pi/`; its History is Leo's four mornings and a send for review with two notes waiting.
+async function piLesson(out: string, top: string, folder: FileSystemDirectoryHandle, people: Credit[]) {
+  const piPath = join(top, PI);
+  mkdirSync(piPath, { recursive: true });
+  for (const sub of ['assets', 'voice']) cpSync(join(out, 'pi', sub), join(piPath, sub), { recursive: true });
+  cpSync(join(HERE, 'pi', 'wiki'), join(top, 'wiki'), { recursive: true });
+  const speakers = people.filter((p) => ['Leo', 'Maya'].includes(p.name)).map((p) => ({ ...p, as: p.name }));
+  const final = readFileSync(join(HERE, 'pi', 'script.md'), 'utf8').replace(/^(authors: .*\n)/m, `$1credits: ${JSON.stringify(speakers.map(creditData))}\n`);
+  const dir = await folder.getDirectoryHandle(PI);
+  await writePlan(dir, readFileSync(join(HERE, 'pi', 'plan.md'), 'utf8'));
+  const asDraft = final.replace('status: in review', 'status: draft');
+  let last: Version | null = null;
+  for (const save of savesBefore(asDraft, [
+    { when: '2026-12-17T09:40:00Z', undo: [[' [@wiki/Pi by hand]', '']] },
+    { when: '2026-12-16T16:10:00Z', cut: '# How much of it' },
+    { when: '2026-12-16T15:30:00Z', undo: [['Everything else is the same sentence said another way.', 'The rest is algebra.']] },
+    { when: '2026-12-15T10:20:00Z', cut: '# Use it' },
+    { when: '2026-12-14T11:00:00Z', cut: '# Measure it' },
+    { when: '2026-12-14T10:30:00Z' },
+  ], 'π lesson')) {
+    last = await addVersion(dir, { parents: last ? [last.id] : [], who: 'Leo', kind: 'edit', text: save.text }, at(save.when));
+  }
+  await addVersion(dir, { parents: [last!.id], who: 'Leo', kind: 'review', text: final, note: 'Sent for review',
+    message: 'Maya drew everything in code, so nothing here needs a licence. Is row 9 long enough without anyone talking?', official: true, series: 'r' }, at('2026-12-17T10:00:00Z'));
+  await addNote(dir, { kind: 'comment', who: 'Ana', row: 'pi9wd', field: 'on_screen', quote: 'something very close to a rectangle',
+    text: 'Seven seconds is right. I needed all of it the first time through.' }, at('2026-12-17T14:10:00Z'));
+  await addNote(dir, { kind: 'suggestion', who: 'Kiva', row: 'pi6sz', field: 'dialogue', quote: 'a little more than three times the way across', replace: 'a bit more than three times the way across',
+    text: 'Maya says "a bit" in the row before. Same word, so it sounds like you are answering her.' }, at('2026-12-17T15:30:00Z'));
+  await writeFile(dir, 'script.md', final);
+
+  const lesson = rows(parseScript(final));
+  const said = (row: Row) => row.dialogue.replace(/\s*\[@[^\]]+\]/g, '').trim();
+  for (const row of lesson) {
+    // Every Timeline line is one the app reads whole and writes back the same.
+    if (row.timeline && changeChoices(row, () => {}) !== row.timeline) throw new Error(`The π lesson's row ${row.id}: the app writes its Timeline line differently`);
+    for (const line of row.files.filter((l) => l.startsWith('assets/'))) {
+      if (!existsSync(join(piPath, readFileRef(line).target))) throw new Error(`The π lesson's row ${row.id} names ${line}, which isn't there`);
+    }
+    const take = join(piPath, 'voice', `row-${row.id}.json`);
+    if (!said(row)) {
+      if (existsSync(take) || !/lasts \d+ s/.test(row.timeline)) throw new Error(`The π lesson's silent row ${row.id} needs a length and no take`);
+      continue;
+    }
+    const heard = JSON.parse(readFileSync(take, 'utf8')) as { text: string; words?: unknown[] };
+    if (heard.text !== said(row) || !heard.words?.length) throw new Error(`The π lesson's row ${row.id}: its take is of other words, or was never heard`);
+  }
+  const count = (has: RegExp) => (final.match(has) ?? []).length;
+  const page = readFileSync(join(top, 'wiki', 'Pi by hand.md'), 'utf8');
+  const shows: [string, number, number][] = [['rows', lesson.length, 12], ['speakers', new Set(lesson.map((r) => r.speaker).filter(Boolean)).size, 2],
+    ['animations', readdirSync(join(piPath, 'assets')).filter((n) => n.endsWith('.webm')).length, 6], ['sketches', readdirSync(join(piPath, 'assets')).filter((n) => n.endsWith('-sketch.png')).length, 2],
+    ['equations', count(/\$[^$\n]+\$/g), 4], ['loops', count(/repeats\)/g), 6], ['silent rows', count(/^Timeline: lasts \d+ s$/gm), 2],
+    ['stitches to a word', count(/^Timeline: .* from "\w+" to /gm), 3], ['calculators', (page.match(/!\[\[[^\]]+\.html\]\]/g) ?? []).length, 2]];
+  for (const [what, found, want] of shows) if (found !== want) throw new Error(`The π lesson: ${want} ${what} expected, ${found} found`);
+  for (const [, shown] of page.matchAll(/!\[\[([^\]]+)\]\]/g)) if (!existsSync(join(top, 'wiki', shown))) throw new Error(`Pi by hand shows ${shown}, which isn't there`);
+  if (!existsSync(join(top, 'wiki', 'sources', 'nasa-jpl-pi-digits.md'))) throw new Error('The π lesson cites a source that is not in the wiki');
+}
 
 // Every row shows its own pictures (Kiva, 2026-12-10: clips running on "under next" hid most rows): no clip covers
 // a whole row or a hold, and only row 10's runs on, by at most RUN_ON s; row 12's is cut and row 20 waits, so all three

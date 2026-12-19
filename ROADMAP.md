@@ -777,9 +777,7 @@ from the ? menu and Settings, the helpers on your own script) are done: docs/roa
 - [ ] **TR-6** History's tour shows the graph: the dots and lines, the "You are here" ring, Split off.
 ### More examples, each one kind of work in depth (Kiva 2026-12-19: "All four, cheapest first", "Inside the two we have", "Go, but make sure that it isn't complete ai slop wording"; concepts https://claude.ai/artifact/Th6tbf5KSiv6KdbsC8YHnR)
 
-BX-20 (the script mid-review, "Why Is the Sea Salty?") is done: docs/roadmap-done.md.
-- [ ] **BX-21** "Why Does π Turn Up in Every Circle?": a maths lesson drawn in code (Manim), about 12 rows, two
-  voices, equations, loops, Sketch drawings, two wiki calculators. In the big example's download.
+BX-20 (the script mid-review, "Why Is the Sea Salty?") and BX-21 (the π lesson drawn in code) are done: docs/roadmap-done.md.
 - [ ] **BX-22** "One-Minute Sky": five upright Shorts from one template, each at a different stage (draft, in
   review, sent back, published, archived), sharing an intro, an outro and a logo.
 - [ ] **BX-23** "Who Drew the First Map of the World?": old public-domain maps and documents, cropped and turned,
