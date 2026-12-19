@@ -1,6 +1,6 @@
 # Script Studio: steps, what shipped, and the numbers
 
-Written on every merge to main (newest: PR 940, 2026-12-19). The numbers are in [tally.csv](tally.csv) (the app's size) and [index.csv](index.csv) (the speed session).
+Written on every merge to main (newest: PR 941, 2026-12-19). The numbers are in [tally.csv](tally.csv) (the app's size) and [index.csv](index.csv) (the speed session).
 
 ## Steps
 
@@ -23,6 +23,7 @@ A step drops off once a merged PR names its ID.
 
 ## Merged
 
+- 2026-12-19 · [PR 941](https://github.com/kiva-mccr/p2p-script-studio/pull/941): TR-3: the tour's card off tall parts, rows clear of the column heads, no slide to the corner, Assets cards for the asset browser
 - 2026-12-19 · [PR 940](https://github.com/kiva-mccr/p2p-script-studio/pull/940): KP-87: no page scroll bar beside the timeline while it fills the window (Full, Big preview, Storyboard)
 - 2026-12-19 · [PR 939](https://github.com/kiva-mccr/p2p-script-studio/pull/939): PX-2: the site's plain player bar under every video (Export Video and Subtitles, Images and files, the big view)
 - 2026-12-19 · [PR 933](https://github.com/kiva-mccr/p2p-script-studio/pull/933): PX-1: the site's own player bar for sounds
@@ -62,7 +63,6 @@ A step drops off once a merged PR names its ID.
 - 2026-12-18 · [PR 897](https://github.com/kiva-mccr/p2p-script-studio/pull/897): Flaky tests: feedback drawer outline compares like with like; timeline blend counts drawings
 - 2026-12-18 · [PR 896](https://github.com/kiva-mccr/p2p-script-studio/pull/896): Condense: printed page, start over, takes, History replies, wiki file lines in one place each
 - 2026-12-18 · [PR 893](https://github.com/kiva-mccr/p2p-script-studio/pull/893): Fix row links (cut short, spent, branch), wiki page links in sources, plugin full screen Esc
-- 2026-12-18 · [PR 895](https://github.com/kiva-mccr/p2p-script-studio/pull/895): FT-1: one shared list of file kinds; .jfif and nameless pictures get previews
 
 ## The app's size
 
