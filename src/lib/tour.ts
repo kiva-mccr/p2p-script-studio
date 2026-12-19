@@ -41,7 +41,7 @@ export const YOUR_TURN: Record<Tab, string> = {
   write: 'Press Play to watch the timeline play along, or try anything: nothing leaves this browser, and Start over puts the example back. Review, History and Assets each have a short tour too.',
   review: 'Try a comment or a suggestion, then see it from the writer\'s side in Write.',
   history: 'Change a word in Write, then come back here to see it as a new version.',
-  assets: 'That is the tour. Take the tour, in the blue strip, plays a tab\'s tour again.',
+  assets: 'That is the tour. Take the tour, in the strip at the top, plays a tab\'s tour again; Meet the helpers shows the small signs.',
 };
 
 const SKIPPED = 'tour-skipped';

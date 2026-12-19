@@ -5,6 +5,9 @@ step is ticked in ROADMAP.md (search by its ID), not listed here. Rewritten shor
 history is in git (`git log -- .claude/status.md`).
 
 ## Now
+- TR-3 is done (Kiva's list and Go 2026-12-19 22:38Z, pick A 22:40Z): on a small window a tall part is ringed at its top
+  with the card under it; rows clear the column heads; no ring slide to the corner (Write 5 to 6); Assets' cards fit the
+  asset browser. Next: TR-4 (? menu, Meet the helpers on your own script), TR-5 (animations), TR-6 (History graph).
 - KP-87 is done (Kiva's Go 2026-12-19 19:30Z): in Full, Big preview and Storyboard the page's own scroll bar no
   longer sits beside the timeline's; the page behind is held still. Not seen: Windows' real scroll bars.
 - PX-1 and PX-2 are done (Kiva's picks and Go 2026-12-19 01:17Z): every player in the site has the site's own bar

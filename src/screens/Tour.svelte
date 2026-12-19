@@ -142,7 +142,7 @@
     if (!playing) return;
     let last = '';
     let frame = requestAnimationFrame(function follow() {
-      if (shown.length) {
+      if (shown.length && box().width) {
         const r = box();
         // What the card keeps clear of counts too: Feedback's strip and sample box come in and settle after the outline.
         const near = [...document.querySelectorAll('[data-tour-clear], [data-tour-avoid]')].map((el) => {
@@ -281,6 +281,13 @@
     const top = inBar ? 0 : parseFloat(pad.scrollPaddingTop) || 0;
     const bottom = innerHeight - (inBar ? 0 : parseFloat(pad.scrollPaddingBottom) || 0);
     if (r.top < top || r.bottom > bottom) shown[0].scrollIntoView({ block: r.height > (bottom - top) * 0.6 ? 'start' : 'nearest' });
+    // The column heads stay up under the top bar too (marked data-tour-over): a row scrolled to the bar's foot had its
+    // first line under them (Kiva's picture, 2026-12-19), so it goes down by what still covers it.
+    if (inBar) return;
+    const over = Math.max(top, ...[...document.querySelectorAll('[data-tour-over]')].filter((el) => !el.contains(shown[0]))
+      .map((el) => el.getBoundingClientRect()).filter((b) => b.height && b.top < innerHeight / 2).map((b) => b.bottom));
+    const now = box().top;
+    if (now < over) scrollBy({ top: now - over - 4, behavior: 'instant' });
   }
 
   // Puts the ring round the part and the card beside it: below, above, right or left, whichever fits, else inside.
@@ -294,6 +301,9 @@
       return;
     }
     const r = box();
+    // A part with no size yet (the side panel redrawing as it turns to the Wiki) keeps the ring where it was: its box
+    // read as the page's corner, and the ring slid there and back between two steps (Kiva, 2026-12-19).
+    if (!r.width && !r.height) return;
     // The ring stays inside the window, so all of it shows: the timeline's drawer touches the window's foot, and its
     // ring's lower edge was drawn off screen (issue #208).
     // Feedback mode's step lights its orange outline itself, edge to edge: a padded hole left a white band round it.
@@ -312,7 +322,11 @@
     const right = r.right + PAD + GAP;
     const left = r.left - PAD - GAP - w;
     // The places that fit, in this order; one over a part marked data-tour-avoid (Feedback's sample box) is passed over.
-    const avoid = [...document.querySelectorAll('[data-tour-avoid]')].map((el) => el.getBoundingClientRect());
+    // A small part inside a row (the microphone, a helper's sign) keeps the card off the rest of its row: below the
+    // microphone it covered the very line it was about.
+    const row = shown[0].closest('[data-row]');
+    const own = row && row !== shown[0] && !shown[0].contains(row) ? [row.getBoundingClientRect()] : [];
+    const avoid = [...[...document.querySelectorAll('[data-tour-avoid]')].map((el) => el.getBoundingClientRect()), ...own];
     const clear = (c: { x: number; y: number }) => avoid.every((a) => c.x + w <= a.left || c.x >= a.right || c.y + h <= a.top || c.y >= a.bottom);
     const fits = [
       below + h <= floor && { x: fitX(r.left), y: below },
@@ -322,7 +336,21 @@
     ].filter((c): c is { x: number; y: number } => !!c);
     // Nowhere beside the part is clear (a demo plays across the row its sign is in): under what is kept clear, or over it.
     const beyond = avoid.flatMap((a) => [a.bottom + GAP, a.top - GAP - h]).filter((y) => y >= EDGE && y + h <= floor).map((y) => ({ x: fitX(r.left), y }));
-    card = fits.find(clear) ?? beyond.find(clear) ?? fits[0] ?? { x: innerWidth - w - EDGE, y: innerHeight - h - EDGE };
+    const free = fits.find(clear) ?? beyond.find(clear);
+    if (free) {
+      card = free;
+      // Under what a demo keeps clear, the card can still fall on a tall part's foot: the ring stops above it.
+      if (free.y > hole.y + 80 && free.y < hole.y + hole.h) hole = { ...hole, h: free.y - GAP - hole.y };
+      return;
+    }
+    // A part too tall to leave room beside it in a small window (a whole row): the ring takes its top only and the card
+    // goes under that (Kiva's pick A, 2026-12-19); it used to sit on the part in the window's corner.
+    const cut = floor - h - GAP;
+    if (!fits.length && cut - hole.y >= 80) {
+      hole = { ...hole, h: Math.min(hole.h, cut - hole.y) };
+      return void (card = { x: fitX(r.left), y: hole.y + hole.h + GAP });
+    }
+    card = fits[0] ?? { x: innerWidth - w - EDGE, y: innerHeight - h - EDGE };
   }
 
   function next() {

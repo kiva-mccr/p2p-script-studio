@@ -2,9 +2,9 @@
   import { tourStep } from '../lib/tour';
 
   // This part's own cards in the guided tour (TR-1, lib/tour.md): the tour is made of what the screens declare.
-  tourStep('assets', 10, { target: 'assets-list', title: 'Everything the video needs', text: 'Every file, link and "still to find" note in the script, grouped by what needs doing.' });
-  tourStep('assets', 20, { target: 'assets-jump', title: 'Go to the row', text: 'A row number takes you to that row in Write. A name shows the file big, or opens the link.' });
-  tourStep('assets', 30, { target: 'assets-order', title: 'Two ways to list', text: 'By what needs doing, or row by row under the section names.' });
+  tourStep('assets', 10, { target: 'assets-list', title: 'Everything the video needs', text: 'Every file and link in the script, as tiles; what still needs doing (to find, missing) sits in a band above them. Click a tile to see it big.' });
+  tourStep('assets', 20, { target: 'assets-jump', title: 'Go to the row', text: 'A row number on a tile takes you to that row in Write.' });
+  tourStep('assets', 30, { target: 'assets-order', title: 'Order, tiles or a list', text: 'Order by what needs doing, or row by row under the section names; Tiles and List beside it switch the view. Every script, at the top, shows the files of all your scripts.' });
 </script>
 
 <script lang="ts">
