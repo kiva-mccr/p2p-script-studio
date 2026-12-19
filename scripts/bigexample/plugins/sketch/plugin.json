@@ -1,0 +1,7 @@
+{
+  "name": "Sketch",
+  "licence": "MIT (Excalidraw 0.18.1, React 19)",
+  "source": "https://github.com/excalidraw/excalidraw",
+  "show": "window",
+  "app": "sketch.html"
+}
