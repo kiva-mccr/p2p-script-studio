@@ -5,6 +5,9 @@ step is ticked in ROADMAP.md (search by its ID), not listed here. Rewritten shor
 history is in git (`git log -- .claude/status.md`).
 
 ## Now
+- AS-37 is building (Kiva's picks and Go 2026-12-19 00:46Z): the Assets tab as an asset browser. AS-37a is done (the
+  tiles are one shared part, screens/FileTile.svelte and lib/tilepics.svelte.ts, nothing visible changed); AS-37b (the
+  tab draws them) is next, then AS-37c (This script / Every script).
 - BX-16 is done (Kiva's Go 2026-12-19 00:09Z): once the big example is in this browser, See the example and Try it
   with an example open it; Remove in Settings brings the small one back. BX-17 is done too: both examples have
   two archived scripts behind the list's archive icon (the big example's from a new release).
