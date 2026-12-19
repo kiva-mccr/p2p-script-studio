@@ -324,9 +324,11 @@ test('a sound in Images and files plays with the player bar: waveform, handle, k
   await expect(handle).not.toHaveClass(/paused/);
   await page.getByRole('button', { name: 'Pause birdsong.wav' }).click();
   // Space on the handle plays the sound, not the script (the Editor's Space skips the bar's handle).
+  // The sound is one second long, so it can end before a check sees "Pause": listen for its play event instead.
+  await audio.evaluate((a: HTMLAudioElement) => a.addEventListener('play', () => (a.dataset.played = 'yes'), { once: true }));
   await handle.focus();
   await page.keyboard.press(' ');
-  await expect(page.getByRole('button', { name: 'Pause birdsong.wav' })).toBeVisible();
+  await expect(audio).toHaveAttribute('data-played', 'yes');
   await expect(page.getByRole('button', { name: 'Play the script' })).toBeVisible(); // the script's player didn't start
   await sound.getByRole('button', { name: 'Mute' }).click();
   expect(await audio.evaluate((a: HTMLAudioElement) => a.muted)).toBe(true);
