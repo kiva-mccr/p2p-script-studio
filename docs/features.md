@@ -649,7 +649,9 @@ Status: a first working version. What it does today:
   Reuse a file narrow it, and "Needs doing" leaves only the band. A click on a file shows it big, as in Reuse a
   file, with ← and → through the files; an icon there opens it in a new tab. The arrow keys move across the tiles,
   Space shows one big. F2 on a file, or Rename on its right-click menu, renames it in the folder and in every row
-  that uses it (Ctrl+Z takes it back).
+  that uses it (Ctrl+Z takes it back). This script / Every script at the top switches to every script's files (and
+  the wiki's), this script's first, as the script list's Files shows them: a click shows a file big, a script's
+  name opens that script.
   Each shot still to find or film can be given to one or more people: + Who picks from the folder's people (Credits)
   or takes a name typed in, × takes someone off. Saved in the script's Files line (`(to find: Ana, Sam)`), so it
   saves, merges and shows in History like any edit.
