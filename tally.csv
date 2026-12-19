@@ -237,3 +237,4 @@ date,commit,pr,files,lines,functions,tokens_k,sensors,title
 2026-12-19,463b2c4,925,513,46705,8630,1114,105,"BX-17: two archived scripts in both examples"
 2026-12-19,cd909f8,926,515,46742,8633,1115,105,"AS-37a: the asset browser's tiles as one shared part"
 2026-12-19,8413c81,927,516,46810,8649,1117,105,"EX-34: Fountain's two previews scroll together, row by row"
+2026-12-19,751f3ba,928,517,46814,8665,1118,105,"AS-37b: the Assets tab as an asset browser"
