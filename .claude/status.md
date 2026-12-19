@@ -9,6 +9,12 @@ history is in git (`git log -- .claude/status.md`).
   every figure cited to a real NASA, USGS or NOAA page (26 sources, quotes copied from the pages), pictures credited,
   the History rewritten to tell it; `build.test.ts`'s `sourced` holds it. Next: BX-18b (Manim graphics, 3D captures),
   BX-18c (review extras, plugins, "Try everything", the upright Short), BX-18d (the every-feature build check).
+- AS-37 is building (Kiva's picks and Go 2026-12-19 00:46Z): the Assets tab as an asset browser. AS-37a is done (the
+  tiles are one shared part, screens/FileTile.svelte and lib/tilepics.svelte.ts, nothing visible changed); AS-37b (the
+  tab draws them) is next, then AS-37c (This script / Every script).
+- BX-16 is done (Kiva's Go 2026-12-19 00:09Z): once the big example is in this browser, See the example and Try it
+  with an example open it; Remove in Settings brings the small one back. BX-17 is done too: both examples have
+  two archived scripts behind the list's archive icon (the big example's from a new release).
 - DR-2 is done (Kiva's picks and Go 2026-12-18 22:43Z): a pencil on the timeline preview's bar hands the frame to a
   drawing plugin (Sketch); its Save can go to a new comment's box in Review, and the comment shows the moment again
   (lib/framegrab.ts, lib/framedraw.svelte.ts, docs/plugins.md). Not seen: a real video's frame, an upright video,

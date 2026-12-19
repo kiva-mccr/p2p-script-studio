@@ -10,7 +10,7 @@ const ROOM = 400;
 const CEILINGS: Record<string, number> = {
   'src/screens/Editor.svelte': 1114, // DR-2: a drawing made on a frame goes to Review's comment box; 1110 for IM-2: a row found on the list opens Write with Find; 1092 for PR 893, 1090 for IM-3, 1070 for AP-80
   'src/screens/List.svelte': 425, // IM-2: the search box's state, its line and its empty state (its logic is ListFind.svelte)
-  'src/App.svelte': 405, // IM-2: a link from the list's search, read like IM-3's row link
+  'src/App.svelte': 416, // BX-16: See the example opens the big example once it is here
   'src/screens/EditClip.svelte': 950,
   'src/screens/Write.svelte': 800,
   'src/screens/History.svelte': 780,
@@ -26,7 +26,6 @@ const CEILINGS: Record<string, number> = {
   'src/screens/WriteRow.svelte': 540,
   'src/screens/TimelineTracks.svelte': 558, // TL-1: where the docked preview sits when the timeline fills the window; SW-1b: stitches made and let go
   'src/screens/InsetStack.svelte': 465, // SW-1b (+review fixes): an end clicked or dragged onto a stitch spot (the drawing is StitchLayer.svelte)
-  'src/screens/SharedFiles.svelte': 530,
   'src/lib/livemd.ts': 530,
   'src/screens/Tour.svelte': 510,
   'src/screens/Review.svelte': 480,

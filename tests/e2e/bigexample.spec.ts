@@ -110,3 +110,28 @@ test('Start over while the big example is closed shows its progress, stays in Se
   await section.getByRole('button', { name: 'Open', exact: true }).click();
   await expect(page.getByText('Big example.')).toBeVisible();
 });
+
+// BX-16 (Kiva 2026-12-19): once the big example is all in this browser, See the example and the first screen's Try it
+// with an example open it in place of the small one. Removed, or its folder gone, they open the small one again.
+test('once the big example is in this browser, See the example and Open the example open it', async ({ page }) => {
+  await website(page);
+  await page.goto('./');
+  await page.getByRole('button', { name: 'Open the example' }).click();
+  await page.getByText('How Photosynthesis Works').click();
+  await settings(page);
+  const section = page.locator('#settings-big');
+  await section.getByRole('button', { name: 'Get the big example' }).click();
+  await expect(section.getByRole('button', { name: 'Open', exact: true })).toBeVisible();
+  await expect(page.getByText('Example script.')).toBeVisible(); // getting it still doesn't jump into it
+  await page.keyboard.press('Escape');
+  await page.getByRole('button', { name: 'Open your scripts folder' }).click();
+  await page.getByRole('button', { name: 'Open the example' }).click();
+  await expect(page.getByText('Big example.')).toBeVisible();
+  await expect(page.getByText('How the Water Cycle Works')).toBeVisible();
+
+  // Its folder gone (the browser's storage cleared): the small one opens.
+  await page.getByRole('button', { name: 'Open your scripts folder' }).click();
+  await page.evaluate(async () => (await navigator.storage.getDirectory()).removeEntry('Big example', { recursive: true }));
+  await page.getByRole('button', { name: 'Open the example' }).click();
+  await expect(page.getByText('Example script.')).toBeVisible();
+});

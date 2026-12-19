@@ -3740,6 +3740,17 @@ mutation testing (Stryker: too slow for every pull request), ESLint for import r
   Sam's Shorter cut takes out row 13, then row 21; the working line slows row 9 (a tick), fixes row 12, joins only
   Maya's row 4 and closes her branch, rewords row 23 and sends r2. `build.test.ts` fails if any save repeats the one
   before; the saves are made by `savesBefore` (lib/example.ts), shared with the small example. Opus.
+- [x] **BX-16** Once the big example is all in this browser, See the example (? menu) and Try it with an example
+  (first screen) open it in place of the small one (Kiva 2026-12-19 00:06Z: "once someone has the big example, it
+  should autoload in the example tab"; picks and go 00:09Z on mock-up https://claude.ai/artifact/LV6CqFN848FASqS3iCwoLz).
+  No way back to the small one but Remove in Settings › Big example (Kiva: "they can just use remove big example").
+  Getting it still doesn't jump into it (BX-6); the tour and Meet the helpers keep the small example. Its folder gone
+  (storage cleared), the small one opens. Opus.
+- [x] **BX-17** Both examples have two archived scripts behind the list's archive icon (Kiva 2026-12-19 00:07Z: "also
+  where archive in example"; go 00:09Z): Kiva's "How Seeds Sprout", archived as a draft, and Sam's "How Bees Make
+  Honey", archived while in review (r1), each with History's Archived entry, so Unarchive puts back a draft in one and
+  In review in the other. Made by `fillArchived` in lib/example.ts (docs/example/Episode 01, 02), which `fillScripts`
+  runs, so the big example gets them too (a new release); `build.test.ts` fails if either isn't archived. Opus.
 - [x] **BX-18a** The big example retold and sourced (Kiva 2026-12-19: "I don't see enough citations... a good video
   that uses every feature and more than once"; Go 00:58Z): "Where Does the Rain Go?", 31 rows (8 new), every figure
   cited to a real page (26 sources in the wiki, each quote copied from its page that day; 24 citations in the words,

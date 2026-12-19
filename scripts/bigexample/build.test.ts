@@ -17,7 +17,7 @@ import { creditData, savePerson, type Credit } from '../../src/lib/people';
 import { writePlan } from '../../src/lib/planning';
 import { branchFolder, closeBranch, splitOff } from '../../src/lib/branches';
 import { saveVersion } from '../../src/lib/wiki';
-import { edited, fillScripts, savesBefore, SCRIPT as SMALL } from '../../src/lib/example';
+import { ARCHIVED_SCRIPTS, edited, fillScripts, savesBefore, SCRIPT as SMALL } from '../../src/lib/example';
 import { writeFile } from '../../src/lib/files';
 import { diskFolder } from './diskfolder';
 import { parseScript, readFileRef, rows, type Script } from '../../src/lib/script';
@@ -229,6 +229,10 @@ it('makes the big example', async () => {
     }
   }
   if ((await listVersions(await folder.getDirectoryHandle(SMALL))).length < 4) throw new Error('The photosynthesis episode has no History');
+  // Two archived scripts come with it (BX-17, Kiva 2026-12-19), so the list's archive icon shows in the big example too.
+  for (const name of ARCHIVED_SCRIPTS) {
+    if (!/^status: archived$/m.test(readFileSync(join(top, name, 'script.md'), 'utf8'))) throw new Error(`${name} isn't archived`);
+  }
   // Every file a wiki page shows is there (the Style guide's calculator was once left out).
   for (const name of readdirSync(join(top, 'wiki')).filter((n) => n.endsWith('.md'))) {
     for (const [, shown] of readFileSync(join(top, 'wiki', name), 'utf8').matchAll(/!\[\[([^\]]+)\]\]/g)) {

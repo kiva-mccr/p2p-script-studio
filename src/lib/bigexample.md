@@ -3,7 +3,8 @@
 The big example (BX-2): the water-cycle episode built by `scripts/bigexample/` (BX-1), fetched from the app's own
 site into the browser's private storage as a folder called "Big example". The deploy puts the newest release's files
 at `big-example/<tag>/<n>`, numbered, with their real paths in `big-example/files.json` (`lib/bigfiles.md`). Get
-(with progress and Cancel), Open, Start over (with progress and Undo) and Remove.
+(with progress and Cancel), Open, Start over (with progress and Undo) and Remove. Once it is all in, See the example
+opens it in place of the small one (BX-16, `seeExample` in App.svelte) until it is removed.
 
 - **Used by:** `App.svelte`, `screens/BigSettings.svelte`. **Tests:** `tests/e2e/bigexample.spec.ts`.
 
