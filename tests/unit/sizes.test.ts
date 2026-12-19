@@ -10,6 +10,7 @@ const ROOM = 400;
 const CEILINGS: Record<string, number> = {
   'src/screens/Editor.svelte': 1114, // DR-2: a drawing made on a frame goes to Review's comment box; 1110 for IM-2: a row found on the list opens Write with Find; 1092 for PR 893, 1090 for IM-3, 1070 for AP-80
   'src/screens/List.svelte': 425, // IM-2: the search box's state, its line and its empty state (its logic is ListFind.svelte)
+  'src/screens/CommentCard.svelte': 401, // ME-2: a quote's line in its writer's colour (one import, the people)
   'src/App.svelte': 416, // BX-16: See the example opens the big example once it is here
   'src/screens/EditClip.svelte': 950,
   'src/screens/Write.svelte': 800,

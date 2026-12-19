@@ -1,0 +1,8 @@
+{
+  "name": "Shot list",
+  "licence": "MIT",
+  "show": "window",
+  "asks": [
+    "words"
+  ]
+}

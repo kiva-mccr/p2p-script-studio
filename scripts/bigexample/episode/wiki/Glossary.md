@@ -7,3 +7,9 @@
 - **Collection**: water gathering in oceans, lakes, rivers, glaciers and underground.
 
 See the [[Style guide]] for how to write units like km³.
+
+## How much water is a millimetre of rain?
+
+A millimetre of rain on one square metre is one litre. Slide it up to Harvey's record, 1,540 mm:
+
+![[rain-volume.html]]

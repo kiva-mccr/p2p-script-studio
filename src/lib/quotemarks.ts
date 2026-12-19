@@ -19,6 +19,9 @@ type Look = {
   cell: (table: HTMLElement, row: string, field: Quote['field']) => HTMLElement | null;
   name: (id: string) => string;
   names: string[];
+  // Where marks in different highlights share words, the higher is drawn there (ME-2: the newest comment, the one
+  // being read above all); without it, the later in the list.
+  rank?: (id: string) => number;
 };
 
 export class QuoteMarks {
@@ -26,6 +29,7 @@ export class QuoteMarks {
   #cells = new Map<HTMLElement, Field>(); // the same, by the drawn text
   #timer: ReturnType<typeof setTimeout> | undefined;
   #stopped = false;
+  #painted = new Set<string>(); // the highlights set last time, the people's colours among them (ME-2)
   #table: () => HTMLElement | undefined;
   #list: () => Quote[];
   #look: Look;
@@ -48,12 +52,25 @@ export class QuoteMarks {
     this.#timer = setTimeout(() => this.#build(), wait);
   }
 
-  // Each mark into its highlight again (the one being read changed), with the marks already found.
+  // Each mark into its highlight again (the one being read changed), with the marks already found. Where two
+  // comments in different highlights share words (ME-2: two people's colours), the higher `rank` is drawn there: the
+  // browser would pick by when each highlight was first set, so the lower one is cut away from it.
   paint() {
     if (this.#stopped) return;
+    const rank = this.#look.rank ?? ((listed) => (id: string) => listed.get(id) ?? -1)(new Map(this.#list().map((q, i) => [q.id, i])));
     const marks = new Map<string, StaticRange[]>(this.#look.names.map((name) => [name, []]));
-    for (const field of this.#fields.values()) for (const [id, range] of field.marks) marks.get(this.#look.name(id))?.push(range);
+    for (const field of this.#fields.values()) {
+      const ids = [...field.marks.keys()].sort((a, b) => rank(a) - rank(b));
+      ids.forEach((id, i) => {
+        const name = this.#look.name(id);
+        let pieces = [field.marks.get(id)!];
+        for (const later of ids.slice(i + 1)) if (this.#look.name(later) !== name) pieces = pieces.flatMap((piece) => cut(piece, field.marks.get(later)!));
+        marks.set(name, [...(marks.get(name) ?? []), ...pieces]);
+      });
+    }
+    for (const name of this.#painted) if (!marks.has(name)) CSS.highlights.delete(name);
     for (const [name, ranges] of marks) CSS.highlights.set(name, new Highlight(...ranges));
+    this.#painted = new Set(marks.keys());
   }
 
   // The quotes whose marked words are under a point (a mouse event's clientX, clientY) in a field's drawn text.
@@ -76,7 +93,8 @@ export class QuoteMarks {
     clearTimeout(this.#timer);
     this.#fields.clear();
     this.#cells.clear();
-    this.#look.names.forEach((name) => CSS.highlights.delete(name));
+    new Set([...this.#look.names, ...this.#painted]).forEach((name) => CSS.highlights.delete(name));
+    this.#painted.clear();
   }
 
   #build() {
@@ -112,4 +130,23 @@ export class QuoteMarks {
     this.#cells = cells;
     this.paint();
   }
+}
+
+// Where one point in the page is against another: below 0 before it, 0 the same, above 0 after it.
+function where(node: Node, offset: number, other: Node, otherOffset: number): number {
+  const at = document.createRange();
+  at.setStart(node, offset);
+  return -at.comparePoint(other, otherOffset);
+}
+
+// A mark with the words of another taken out of it: itself if they don't meet, else what is left before and after.
+function cut(mark: StaticRange, out: StaticRange): StaticRange[] {
+  if (!mark.startContainer.isConnected || !out.startContainer.isConnected) return [mark];
+  if (where(mark.endContainer, mark.endOffset, out.startContainer, out.startOffset) <= 0) return [mark];
+  if (where(mark.startContainer, mark.startOffset, out.endContainer, out.endOffset) >= 0) return [mark];
+  const left = where(mark.startContainer, mark.startOffset, out.startContainer, out.startOffset) < 0
+    ? [new StaticRange({ startContainer: mark.startContainer, startOffset: mark.startOffset, endContainer: out.startContainer, endOffset: out.startOffset })] : [];
+  const right = where(out.endContainer, out.endOffset, mark.endContainer, mark.endOffset) < 0
+    ? [new StaticRange({ startContainer: out.endContainer, startOffset: out.endOffset, endContainer: mark.endContainer, endOffset: mark.endOffset })] : [];
+  return [...left, ...right];
 }

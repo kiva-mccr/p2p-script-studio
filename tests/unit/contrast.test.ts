@@ -3,6 +3,7 @@ import { execSync } from 'node:child_process';
 import { describe, expect, test } from 'vitest';
 import { colord, extend } from 'colord';
 import a11y from 'colord/plugins/a11y';
+import { paints } from '../../src/lib/markcolours';
 
 // IM-5: the contrast floor (WCAG 2.2). Words need 4.5:1 on what they sit on; icons, control edges and anything else
 // that must be seen to be used need 3:1 (1.4.11). The colours live in tokens.css (UI-1), so the floor is held there,
@@ -60,5 +61,23 @@ describe('the contrast floor (IM-5)', () => {
       }
     }
     expect(faint, 'a colour under 3:1 (darken it to --faint or stronger, or list a dark screen in ON_DARK)').toEqual([]);
+  });
+});
+
+// ME-2: a person's comments are marked in their colour. Whatever colour they picked (the eight set ones, or any from
+// the picker, pale ones too), the words on the mark reach 4.5:1 and the line under them 3:1 on the page. Checked with
+// colord, not the app's own sums.
+describe("each person's comment marks (ME-2)", () => {
+  const SET = Array.from({ length: 8 }, (_, i) => token(`person-${i + 1}`)!);
+  const steps = ['00', '33', '66', '99', 'cc', 'ff'];
+  const ANY = steps.flatMap((r) => steps.flatMap((g) => steps.map((b) => `#${r}${g}${b}`)));
+  test.each([...SET, '#ffee00', '#9ad9c6', ...ANY])('%s', (colour) => {
+    const p = paints(colour);
+    expect(colord(token('ink')!).contrast(p.tint), 'words on the mark').toBeGreaterThanOrEqual(4.5);
+    expect(colord(token('ink')!).contrast(p.on), 'words on the mark being read').toBeGreaterThanOrEqual(4.5);
+    expect(colord(p.line).contrast(token('ground')!), 'the line under the words').toBeGreaterThanOrEqual(3);
+  });
+  test('a set colour is dark enough to be its own line', () => {
+    for (const colour of SET) expect(paints(colour).line).toBe(colour); // dark enough as they are
   });
 });

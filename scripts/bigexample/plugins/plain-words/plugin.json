@@ -1,0 +1,10 @@
+{
+  "name": "Plain words",
+  "licence": "MIT",
+  "show": "tab",
+  "app": "checker.html",
+  "asks": [
+    "words",
+    "suggest"
+  ]
+}

@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<style>
+  body { margin: 0; padding: 16px 18px; font: 14px/1.5 system-ui, sans-serif; color: #141414; }
+  label { display: block; margin-bottom: 10px; }
+  input { width: 100%; accent-color: #2a5bd7; }
+  output { font-size: 28px; font-weight: 600; }
+</style>
+</head>
+<body>
+<label>Rain: <b id="rain-shown">10</b> mm<input id="rain" type="range" min="1" max="1540" step="1" value="10"></label>
+<label>Ground it falls on: <b id="area-shown">100</b> m²<input id="area" type="range" min="1" max="10000" step="1" value="100"></label>
+<output id="litres">1,000 litres</output>
+<script>
+  // A millimetre of rain on a square metre is a litre of water.
+  const rain = document.getElementById('rain');
+  const area = document.getElementById('area');
+  function show() {
+    document.getElementById('rain-shown').textContent = rain.value;
+    document.getElementById('area-shown').textContent = area.value;
+    document.getElementById('litres').textContent = (rain.value * area.value).toLocaleString('en') + ' litres';
+  }
+  rain.addEventListener('input', show);
+  area.addEventListener('input', show);
+  show();
+</script>
+</body>
+</html>

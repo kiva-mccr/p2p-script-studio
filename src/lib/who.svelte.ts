@@ -3,6 +3,7 @@
 // writer has today. Read from `.studio/people/` (lib/people.ts) when a folder opens; the last read is kept in this
 // browser, so the names are right from the first record read on the next visit.
 
+import { luminance, markLine } from './markcolours';
 import { isPicture, listPeople, savePerson, type Person } from './people';
 import { cleanName, keep, recall } from './remember';
 import { nowNamed, setRenamed, wasMet } from './renamed';
@@ -29,19 +30,10 @@ function fromName(name: string): string {
   return String((sum % COLOURS.length) + 1);
 }
 
-// Whether a colour of the person's own needs dark letters on it (its relative luminance, as WCAG works it out).
-function pale(hex: string): boolean {
-  const part = (at: number) => {
-    const v = parseInt(hex.slice(at, at + 2), 16) / 255;
-    return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
-  };
-  return 0.2126 * part(1) + 0.7152 * part(3) + 0.0722 * part(5) > 0.4;
-}
-
 /** How a colour is drawn: the dot's fill and the letter's colour on it. */
 export function drawn(colour: string): { fill: string; ink: string } {
   if (!colour.startsWith('#')) return { fill: `var(--person-${colour})`, ink: 'var(--on-dark)' };
-  return { fill: colour, ink: pale(colour) ? 'var(--ink)' : 'var(--on-dark)' };
+  return { fill: colour, ink: luminance(colour) > 0.4 ? 'var(--ink)' : 'var(--on-dark)' };
 }
 
 class Who {
@@ -83,6 +75,17 @@ class Who {
   colour(name: string): string {
     const now = nowNamed(name);
     return this.people.find((p) => key(p.name) === key(now))?.colour || fromName(now);
+  }
+
+  /** The colour the person a record names picked themselves, or '' (no pick: their comments stay yellow, ME-2). */
+  pick(name: string): string {
+    const now = nowNamed(name);
+    return this.people.find((p) => key(p.name) === key(now))?.colour ?? '';
+  }
+
+  /** The line on the left of a quote from the person a record names: their colour, or '' for the yellow (ME-2). */
+  line(name: string): string {
+    return markLine(this.pick(name));
   }
 
   /** The picture of the person a record names (a data: address), or '' for their letter. Never kept in the browser:

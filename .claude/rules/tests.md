@@ -106,3 +106,5 @@ look at the files can hold it (`tests/unit/rules.test.ts`).
 - `locator.screenshot()` rounds the box out: an element at a fractional top comes out a pixel taller (32 or 33 as a
   scroll lands). To compare it with a crop of another picture, take `page.screenshot({ clip: await el.boundingBox() })`
   instead (feedback.spec's drawer outline test read 7 to 29 against about 2, 2026-12-18).
+- A new entry in docs/features.md needs its place in the big example in the same pull request
+  (`scripts/bigexample/features.ts`; `tests/unit/bigexample-features.test.ts` fails without one, BX-18d).
