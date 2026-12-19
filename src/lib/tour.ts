@@ -13,10 +13,12 @@ export type Tab = 'write' | 'review' | 'history' | 'assets';
 // marked part; dots, the ⋯ held on the first row for the step; drop, every Images & files cell lit as if a file were
 // dragged over the page.
 // demo (TR-2): the gesture a ghost pointer acts out on a copy drawn over the page while the card shows (lib/tourdemo.ts).
+// tab (TR-4): a helper's card shown on another tab (Join on History's timeline); the next card goes back to Write.
+// peek (TR-4): a picture in the card of a page the tour can't open (the script list's replies, RepliesPeek.svelte).
 export const DEMOS = ['select', 'hold', 'drag', 'wheel'] as const;
 export type Demo = (typeof DEMOS)[number];
 export type Step = { target?: string; title: string; text: string; unfold?: true; show?: 'menu' | 'feedback'; wiki?: true;
-  helper?: Helper; sign?: string; dots?: true; drop?: true; demo?: Demo };
+  helper?: Helper; sign?: string; dots?: true; drop?: true; demo?: Demo; tab?: Tab; peek?: 'replies' };
 
 export const TABS: Record<Tab, string> = { write: 'Write', review: 'Review', history: 'History', assets: 'Assets' };
 

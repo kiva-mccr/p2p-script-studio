@@ -118,7 +118,7 @@
             {:else if id === 'voice'}<VoiceSettings />
             {:else if id === 'citations'}<CiteSettings root={root!} />
             {:else if id === 'shortcuts'}<Shortcuts />
-            {:else if id === 'helpers'}<HelperSettings />
+            {:else if id === 'helpers'}<HelperSettings {onClose} />
             {:else if id === 'computer'}<ComputerSettings team={root} />
             {:else if id === 'sensors'}<SensorSettings />
             {:else if id === 'big'}<BigSettings />

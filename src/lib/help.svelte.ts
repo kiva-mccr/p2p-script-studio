@@ -7,8 +7,14 @@ export const feedback = $state<{ asked: number; tour: 'menu' | 'feedback' | null
 export const settingsAsk = $state<{ helper: string | null }>({ helper: null });
 
 // Meet the helpers (HP-9), the tour's last part: `asked` is set by the welcome and taken by the
-// tour once its screen is there (Tour.svelte); `dots` is the thing the ⋯ is held on while its card shows (ActMenu).
-export const meet = $state<{ asked: boolean; dots: Element | null }>({ asked: false, dots: null });
+// tour once its screen is there (Tour.svelte); `dots` is the thing the ⋯ is held on while its card shows (ActMenu);
+// `playing` while its cards show, so a script outside the example keeps the tour's screen (Editor.svelte).
+export const meet = $state<{ asked: boolean; dots: Element | null; playing: boolean }>({ asked: false, dots: null, playing: false });
+
+// Take the tour and Meet the helpers in the ? menu, and Meet the helpers in Settings › Helpers (TR-4): App.svelte
+// watches each count. The tour opens the example; the helpers play on the script that is open, the example's or not
+// (the user's pick, 2026-12-19), and open the example only when no script is.
+export const tours = $state<{ tour: number; helpers: number }>({ tour: 0, helpers: 0 });
 
 // See the example in the ? menu (issue #239, board 87): App.svelte watches `asked` and opens the example, and sets
 // `open` while it is shown, which hides the item.
