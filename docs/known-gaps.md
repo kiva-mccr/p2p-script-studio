@@ -567,6 +567,8 @@ drive (SMB) rather than OneDrive: where a line says "real OneDrive", read "the r
   are unseen.
 - Repeat (AS-21) in real DaVinci Resolve and Premiere: only the XML (the clip placed again per round) was checked.
   Find a loop was timed only on made-up test clips: how long a long 4K video takes on the work PC is not known.
+- Play in Export › Video's preview (EX-36, 2026-12-19): drawn live, seen only with the small example in test
+  Chromium (no H.264 decoding there); how often a long 4K script skips frames on the work PC, and its sound in Edge, unseen.
 - The Assets tab as an asset browser (AS-37b, 2026-12-19): seen only in headless Chromium with the example's small
   files. Not seen: real photos, long videos (the skim) and sound (the waveform) in the tab on Windows in Chrome and
   Edge, a script with hundreds of files, and the tiles' width on a small laptop screen.

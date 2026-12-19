@@ -5,6 +5,10 @@ step is ticked in ROADMAP.md (search by its ID), not listed here. Rewritten shor
 history is in git (`git log -- .claude/status.md`).
 
 ## Now
+- EX-36 is done (Kiva's picks and Go 2026-12-19 01:21Z): ▶ on Export › Video's preview plays the video live, drawn
+  by the file's own frame code (lib/reel.ts `Reel`, shared with `makeVideo`), with its sound, from the block picked.
+  Not seen: a long 4K script on the work PC (how often it skips). The player-bar restyle (thread "Style the export
+  audio player") touches VideoPreview next.
 - ME-2 is done (Kiva's picks and Go 2026-12-19 01:46Z): each person's comment marks in Write and Review take the
   colour they picked in Settings › You (tint and line; newest wins shared words; a card's quote line too); no pick
   keeps the yellow (lib/markcolours.ts). Not seen: Edge on Windows. Today's yellow line is 2.0:1 (under 3:1), left as it is.

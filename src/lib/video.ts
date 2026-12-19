@@ -5,24 +5,24 @@
 
 import { readFile } from './read';
 
-import { isSplat, isVideo } from './filekinds';
-import type { Fps, Plan, Source, Item } from './editxml';
+import type { Fps, Plan } from './editxml';
 import { OWN, frameRate, readFps, readSide, type Own } from './framing';
 import { assetFile } from './folder';
-import { card, collage, fit, free, picture, type Drawable } from './editmedia';
+import { card, collage, fit, free, type Drawable } from './editmedia';
 import { cleaned, decoder, readTake } from './voiceexport';
 import { subdir } from './dirs';
-import { looped, sourceTime, speedOf, type ClipEdit } from './clipedit';
-import { viewBetween } from './splatview';
+import { speedOf, type ClipEdit } from './clipedit';
 import { stretch } from './stretch';
-import { cropped } from './warp';
 import type { Shape } from './timeline';
-import type { Box } from './collage';
 import { textAt, type TextNow, type Tone, type VideoText } from './videotext';
 import { partsText, type Part } from './caption';
 import { plainTex } from './plaintex';
 import { texPictures, type TexPicture } from './texpicture';
 import { sensed } from './sense';
+import { wav } from './wav';
+import { Reel, itemAt, ready, type Frame, type Inset, type Ready, type Trouble } from './reel';
+
+export { between, itemAt } from './reel';
 
 type VideoSize = '720' | '1080';
 // The video's settings: its size (its shape comes from the script, unless a size of your own is set, #217) and frame
@@ -60,12 +60,6 @@ export function videoBits(how: VideoHow, frame: { width: number; height: number 
 export const megabytes = (seconds: number, bits: number) => Math.max(1, Math.round((seconds * (bits + AUDIO_BITS)) / 8 / 1e6));
 
 
-// The clip on the picture track at `t`, or -1 (before the first, after the last, or a gap).
-export function itemAt(items: Item[], t: number): number {
-  for (let i = items.length - 1; i >= 0; i--) if (items[i].start <= t + 1e-6) return t < items[i].start + items[i].seconds - 1e-6 ? i : -1;
-  return -1;
-}
-
 // Text wrapped to `room` pixels, at most `most` lines (the last cut with …).
 export function wrap(text: string, room: number, measure: (s: string) => number, most = 3): string[] {
   const lines: string[] = [];
@@ -76,192 +70,6 @@ export function wrap(text: string, room: number, measure: (s: string) => number,
   }
   if (lines.length > most) return [...lines.slice(0, most - 1), `${lines[most - 1]}…`];
   return lines;
-}
-
-// What a clip shows, ready to draw: pictures (one, or a collage's, whose videos play: `videos`), a card, or a video
-// playing.
-type Playing = { kind: 'video'; next: (local: number) => Promise<CanvasImageSource | null>; done: () => void };
-type Ready =
-  | { kind: 'pics'; pics: (Drawable | null)[]; collage: boolean; videos?: (Playing | null)[]; boxes?: Box[] }
-  | { kind: 'card'; text: string; find?: string[] }
-  | Playing;
-// What went wrong reading the media: files that can't be read (`missing`), and videos the browser can't decode, so
-// they show still, or as a card with their name if not even a still can be had (`stills`).
-type Trouble = { missing: Set<string>; stills: Set<string> };
-
-// Reads a clip's media from the folder. A file that can't be read is a card with its name (and named in `missing`).
-async function ready(dir: FileSystemDirectoryHandle, source: Source, item: Item, playing: boolean, trouble: Trouble, fps = 30, most = { width: 1920, height: 1920 }): Promise<Ready> {
-  // (A video that won't decode is named in `stills` alone, even when it falls back to a card.)
-  const lost = (path: string): Ready => (trouble.stills.has(path) || trouble.missing.add(path), { kind: 'card', text: path.split('/').at(-1) || path });
-  const one = async (path: string, last = false, edit?: ClipEdit) => {
-    const file = await assetFile(dir, path).catch(() => null);
-    if (!file) return null;
-    return await picture(file, path, last, edit, most).catch(() => null); // a picture with its turn and crop (AS-6)
-  };
-  // A video played frame by frame, or null (with its path in `stills` when the file is there but won't decode).
-  const play = async (path: string, clip: Item): Promise<Playing | null> => {
-    const file = await assetFile(dir, path).catch(() => null);
-    if (!file) return null;
-    const video = await playVideo(file, clip, fps, most).catch(() => null);
-    if (!video) trouble.stills.add(path);
-    return video;
-  };
-  switch (source.kind) {
-    case 'card':
-      return { kind: 'card', text: source.text, find: source.find };
-    case 'collage': {
-      // Each video in it plays with its edit (`clips`: cut, speed, backwards, crop, fitted to its turn), as the
-      // timeline's preview plays it, from its start or from where it was when this stretch began (`into`: a place
-      // whose pictures take turns, AS-12, or a start covered by an earlier row's clip); a still stands in until its
-      // first frame.
-      const on = (i: number): Item => ({ ...item, edit: item.clips?.[i] ?? undefined, into: [item.into?.[i] ?? 0] });
-      const videos = await Promise.all(source.paths.map((path, i) => (playing && isVideo(path) ? play(path, on(i)) : null)));
-      const pics = await Promise.all(source.paths.map((path, i) => (videos[i] ? null : one(path, false, source.edits?.[i] ?? undefined))));
-      source.paths.forEach((path, i) => !pics[i] && !videos[i] && !trouble.stills.has(path) && trouble.missing.add(path));
-      return { kind: 'pics', pics, collage: true, videos: videos.some(Boolean) ? videos : undefined, boxes: source.boxes };
-    }
-    case 'last': {
-      const pic = await one(source.path, true, source.edit);
-      return pic ? { kind: 'pics', pics: [pic], collage: false } : lost(source.path);
-    }
-    case 'png': {
-      if (playing && isSplat(source.path)) {
-        const shot = await playSplat(dir, source.path, item, item.edit ?? source.edit, most).catch(() => null);
-        if (shot) return shot;
-      }
-      const pic = await one(source.path, false, source.edit);
-      return pic ? { kind: 'pics', pics: [pic], collage: false } : lost(source.path);
-    }
-    case 'copy': {
-      if (source.video && playing) {
-        const video = await play(source.path, item);
-        if (video) return video;
-      }
-      const pic = await one(source.path, false, item.edit);
-      return pic ? { kind: 'pics', pics: [pic], collage: false } : lost(source.path);
-    }
-    case 'take':
-      return { kind: 'card', text: '' };
-  }
-}
-
-// A video's frames in order, decoded as the clip plays; past its end it stays on its last frame (or, AS-21, starts
-// its cut again when it `repeats`). An edit (AS-5) picks
-// which of the file's frames (the cut, the speed, backwards) and crops each one. Slowed down, a moment between two of
-// the file's frames is the two mixed by how far it is between them (`between`), so no frame is shown twice.
-async function playVideo(file: File, item: Item, fps: number, most: { width: number; height: number }): Promise<Playing> {
-  const { Input, BlobSource, ALL_FORMATS, CanvasSink } = await import('mediabunny');
-  const input = new Input({ source: new BlobSource(file), formats: ALL_FORMATS });
-  // Any read that fails before playing lets the input go (CR-12 review): only the caller's fallback is left.
-  const ready = async () => {
-    const track = await input.getPrimaryVideoTrack();
-    if (!track || !(await track.canDecode())) throw new Error('video');
-    const end = Math.max(0, (await track.computeDuration()) - 0.001);
-    // The file's frame length, when slowed: each moment asks for its frame and the one after.
-    const step = item.edit && speedOf(item.edit, end) < 1 ? 1 / ((await track.computePacketStats(60)).averagePacketRate || 30) : 0;
-    return { track, end, step };
-  };
-  const { track, end, step } = await ready().catch((e) => {
-    input.dispose();
-    throw e;
-  });
-  const sink = new CanvasSink(track, { poolSize: 2 });
-  const count = Math.ceil(item.seconds * fps);
-  const edit = item.edit ?? null;
-  const into = item.into?.[0] ?? 0; // already played when the item starts (lib/editxml.ts `into`)
-  const at = (f: number) => Math.min(edit ? sourceTime(edit, end, looped(edit, end, into + f / fps)) : into + f / fps, end); // AS-21: round again if it repeats
-  const times = function* () {
-    for (let f = 0; f < count; f++) {
-      yield at(f);
-      if (step) yield Math.min(at(f) + step, end);
-    }
-  };
-  const crop = edit?.crop;
-  const out = crop ? document.createElement('canvas') : undefined;
-  const mixed = step ? document.createElement('canvas') : undefined;
-  const frames = sink.canvasesAtTimestamps(times());
-  let f = 0;
-  let last: CanvasImageSource | null = null;
-  return {
-    kind: 'video',
-    async next() {
-      const one = await frames.next();
-      const two = step && !one.done ? await frames.next() : null;
-      const now = at(f++);
-      if (!one.done && one.value) {
-        let c = one.value.canvas as HTMLCanvasElement;
-        const after = two && !two.done ? two.value : null;
-        const w = after ? between(now, one.value.timestamp, after.timestamp) : 0;
-        if (mixed && after && w > 0.01) {
-          if (mixed.width !== c.width || mixed.height !== c.height) [mixed.width, mixed.height] = [c.width, c.height];
-          const g = mixed.getContext('2d', { alpha: false })!;
-          g.drawImage(c, 0, 0);
-          g.globalAlpha = w;
-          g.drawImage(after.canvas, 0, 0, c.width, c.height);
-          g.globalAlpha = 1;
-          c = mixed;
-        }
-        last = crop ? cropped(c, c.width, c.height, crop, most, out) : c;
-      }
-      return last;
-    },
-    done() {
-      void frames.return(undefined);
-      input.dispose();
-    },
-  };
-}
-
-// GS-3: a Gaussian splat drawn live a frame at a time, at the size it fills (its place's box, else the frame: a still
-// picture was 16:9, cut or barred in any other shape), from its view, gliding to its end view over its turn (`slot`,
-// as the preview: a hold after it holds the end view), from where it is when the item starts (`into`). Spark sorts the
-// splats again for each view (`settled`), so each frame is whole. A frame it can't draw (an error, the graphics card
-// taking the canvas back) is its still picture from then on (review).
-async function playSplat(dir: FileSystemDirectoryHandle, path: string, item: Item, edit: ClipEdit | undefined, most: { width: number; height: number }): Promise<Playing> {
-  const file = await assetFile(dir, path);
-  if (!file) throw new Error('missing');
-  const { SplatStage } = await import('./splat');
-  const url = URL.createObjectURL(file);
-  const canvas = document.createElement('canvas');
-  const stage = new SplatStage(canvas, true, undefined, false);
-  const done = () => (stage.destroy(), URL.revokeObjectURL(url));
-  try {
-    await stage.load(url, path);
-  } catch (e) {
-    done();
-    throw e;
-  }
-  const b = item.box;
-  const width = Math.max(2, Math.round(b ? b.w * most.width : most.width)), height = Math.max(2, Math.round(b ? b.h * most.height : most.height));
-  stage.size(width, height);
-  const from = edit?.view ?? stage.first, to = edit?.end;
-  const long = edit?.slot ?? item.seconds, into = item.into?.[0] ?? 0;
-  let drawn: number | null = null; // how far through the move the canvas shows
-  let still: CanvasImageSource | null | undefined; // the still picture, once a frame couldn't be drawn
-  return {
-    kind: 'video',
-    async next(local) {
-      if (still !== undefined) return still;
-      const k = to && from && long > 0 ? Math.min(1, Math.max(0, (into + local) / long)) : 0;
-      if (k === drawn) return canvas; // a still view, or held at the end: drawn once
-      try {
-        stage.look(to && from ? viewBetween(from, to, k) : from);
-        await stage.settled();
-        if (stage.lost) throw new Error('The graphics card took the picture back');
-      } catch {
-        still = await picture(file, path, false, edit, { width, height }).catch(() => null);
-        return still;
-      }
-      drawn = k;
-      return canvas;
-    },
-    done,
-  };
-}
-
-// How far `t` is from frame `a` to the next frame `b` (0 to 1; 0 when they're the same frame).
-export function between(t: number, a: number, b: number): number {
-  return b > a ? Math.min(1, Math.max(0, (t - a) / (b - a))) : 0;
 }
 
 // Draws one frame: the clip's picture fitted on black (a card on grey), then the text (EX-30).
@@ -285,7 +93,6 @@ function paint(g: CanvasRenderingContext2D, width: number, height: number, look:
 
 // AS-22: an inset clip in its box (lib/collage.ts `insetBox`): black behind it, the picture fitted inside, a thin white
 // edge, as the timeline's preview draws it. A file that can't be read is its grey card with its name.
-type Inset = { look: Ready | null; shot: CanvasImageSource | null; box: Box };
 function drawInset(g: CanvasRenderingContext2D, width: number, height: number, { look, shot, box }: Inset) {
   if (!look) return;
   const [x, y, w, h] = [box.x * width, box.y * height, box.w * width, box.h * height].map(Math.round);
@@ -577,6 +384,54 @@ const breathe = (): Promise<number> =>
     port.port2.postMessage(null);
   });
 
+// Play in the preview (EX-36, Kiva's pick 2026-12-19: drawn live as it plays, rather than a quick copy first): the
+// file's own frames (lib/reel.ts) drawn on `canvas` at its size, following `clock` (the file's sound, `liveSound`,
+// playing in the one player). A frame it is late for is stepped through but not drawn, so a heavy shot skips rather
+// than slows. `onTime` gets each moment drawn; it draws until `stop`.
+export type Live = { stop: () => void };
+export function playLive(dir: FileSystemDirectoryHandle, p: Plan, how: VideoHow, text: VideoText | null, canvas: HTMLCanvasElement, from: number,
+  clock: () => number, onTime: (t: number) => void): Live {
+  const fps = videoFps(how) ?? 30;
+  const size = { width: canvas.width, height: canvas.height };
+  const g = canvas.getContext('2d', { alpha: false })!;
+  const fresh = () => new Reel(dir, p, { missing: new Set(), stills: new Set() }, fps, size);
+  let reel = fresh();
+  let over = false;
+  void (async () => {
+    const pics = await titlePictures(text, size.width, size.height);
+    const last = Math.max(0, Math.round(p.total * fps) - 1);
+    let f = Math.round(from * fps) - 1;
+    while (!over && f < last) {
+      const due = Math.min(last, Math.max(f + 1, Math.floor(clock() * fps)));
+      // Far behind (a heavy cut, the tab hidden): start the reel again at the clock, rather than decode every frame missed.
+      if (due - f > LATE * fps) {
+        reel.close();
+        reel = fresh();
+        f = due - 1;
+      }
+      while (!over && f < due) {
+        const frame = await reel.step(++f / fps);
+        if (f === due && !over) draw(g, size, frame, text, f / fps, pics);
+      }
+      if (!over) onTime(f / fps);
+      // Ahead of the sound (a light shot draws fast): wait for the clock to reach the next frame.
+      while (!over && Math.floor(clock() * fps) <= f && f < last) await new Promise(requestAnimationFrame);
+    }
+  })().catch(() => {}); // a clip that fails mid-way leaves the last frame drawn; the sound plays on
+  return { stop: () => ((over = true), reel.close()) };
+}
+const LATE = 1; // seconds behind the sound before Play starts its reel again at the sound's time
+
+// The file's sound (the voice-over, and videos' own if asked) as a WAV, for Play to play in the one player.
+export async function liveSound(dir: FileSystemDirectoryHandle, p: Plan, how: VideoHow): Promise<Blob> {
+  return new Blob([wav(await mix(dir, p, how.sound), RATE)], { type: 'audio/wav' });
+}
+
+// Paints what the reel gives for moment `t`.
+function draw(g: CanvasRenderingContext2D, size: { width: number; height: number }, f: Frame, text: VideoText | null, t: number, pics: Pics) {
+  paint(g, size.width, size.height, f.look, f.shot, text && textAt(text, t), pics, f.shots, f.insets);
+}
+
 // `stills`: videos the browser couldn't decode (a phone's HEVC, say), shown as their first frame.
 export type Made = { video: Blob; mp4: boolean; missing: string[]; stills: string[] };
 
@@ -601,53 +456,22 @@ async function makeVideoNow(dir: FileSystemDirectoryHandle, p: Plan, how: VideoH
   output.addVideoTrack(picture, { frameRate: fps });
   output.addAudioTrack(sound);
   const trouble: Trouble = { missing: new Set(), stills: new Set() };
-  const items = p.video[0] ?? [];
   const samples = await mix(dir, p, how.sound);
+  const reel = new Reel(dir, p, trouble, fps, { width, height });
   const pics = await titlePictures(text, width, height);
   await output.start();
   const frames = Math.max(1, Math.round(p.total * fps));
-  let current = -1;
-  let look: Ready | null = null;
-  const done = (l: Ready | null) => {
-    if (l?.kind === 'video') l.done();
-    if (l?.kind === 'pics') {
-      l.pics.forEach((pic) => pic && free(pic));
-      l.videos?.forEach((v) => v?.done());
-    }
-  };
-  const letGo = () => (done(look), (look = null));
-  // AS-22: each inset track's clip of the moment (AS-25: a track for each place), read and played as the picture track's are.
-  const overs = (p.insets ?? []).map((items) => ({ items, now: -1, look: null as Ready | null }));
-  const letGoOver = (o?: (typeof overs)[number]) => { for (const x of o ? [o] : overs) { done(x.look); x.look = null; } };
   let sent = 0; // seconds of sound given to the encoder, kept about a second ahead of the picture
   let breath = performance.now();
   try {
     for (let f = 0; f < frames; f++) {
       if (stopped()) {
+        reel.close();
         await output.cancel();
         return null;
       }
       const t = f / fps;
-      const i = itemAt(items, t);
-      if (i !== current) {
-        letGo();
-        current = i;
-        if (i >= 0) look = await ready(dir, p.media.get(items[i].name)!, items[i], true, trouble, fps, { width, height });
-      }
-      const local = i >= 0 ? t - items[i].start : 0;
-      const shot = look?.kind === 'video' ? await look.next(local) : null;
-      const shots = look?.kind === 'pics' && look.videos ? await Promise.all(look.videos.map((v) => v?.next(local) ?? null)) : undefined;
-      const drawn: Inset[] = [];
-      for (const o of overs) {
-        const j = itemAt(o.items, t);
-        if (j !== o.now) {
-          letGoOver(o);
-          o.now = j;
-          if (j >= 0) o.look = await ready(dir, p.media.get(o.items[j].name)!, o.items[j], true, trouble, fps, { width, height });
-        }
-        if (o.look) drawn.push({ look: o.look, shot: o.look.kind === 'video' ? await o.look.next(t - o.items[j].start) : null, box: o.items[j].box! });
-      }
-      paint(g, width, height, look, shot, text && textAt(text, t), pics, shots, drawn);
+      draw(g, { width, height }, await reel.step(t), text, t, pics);
       await picture.add(t, 1 / fps);
       while (sent < Math.min(p.total, t + 1)) {
         const from = Math.round(sent * RATE);
@@ -661,12 +485,10 @@ async function makeVideoNow(dir: FileSystemDirectoryHandle, p: Plan, how: VideoH
       if (f % 15 === 0) progress(f / frames);
       if (performance.now() - breath > BREATH) breath = await breathe();
     }
-    letGo();
-    letGoOver();
+    reel.close();
     await output.finalize();
   } catch (e) {
-    letGo();
-    letGoOver();
+    reel.close();
     if (output.state !== 'canceled' && output.state !== 'finalized') await output.cancel().catch(() => {});
     throw e;
   }
