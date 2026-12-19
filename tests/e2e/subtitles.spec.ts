@@ -55,6 +55,11 @@ test('a dropped video is heard, spelled as the script, its differences shown and
   await expect(page.locator('.stage video')).not.toHaveAttribute('controls');
   await expect(page.locator('.film-bar').getByRole('slider', { name: /^Where in / })).toBeVisible();
   await expect(page.locator('.film-bar .wave')).toHaveCount(0);
+  // Full screen takes the video, its subtitle and its bar (PX-3).
+  await page.locator('.film-bar').getByRole('button', { name: 'Full screen' }).click();
+  await expect.poll(() => page.evaluate(() => document.fullscreenElement?.className ?? '')).toContain('watch');
+  await page.locator('.film-bar').getByRole('button', { name: 'Leave full screen' }).click();
+  await expect.poll(() => page.evaluate(() => document.fullscreenElement?.className ?? '')).toBe('');
   // The misheard words spelled as the script, the said ones kept, each a chip.
   await expect(list(page)).toContainText('packed with chlorophyll,');
   await expect(list(page)).toContainText("Every leaf you've ever seen");

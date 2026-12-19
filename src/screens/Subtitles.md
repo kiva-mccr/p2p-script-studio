@@ -10,6 +10,7 @@ it gives Export the file to save through `out`.
 
 ## Rules and pitfalls
 
+- Full screen (PX-3) takes `.watch`: the video, the subtitle drawn over it (bigger, fixed near the bottom) and its bar.
 - The video plays with the site's plain player bar under the stage (PX-2, `PlayerBar`); a cue's click still seeks
   and plays the same element, and the bar follows it.
 - The video never leaves the computer: `hearVideo` (lib/hear.ts) decodes its sound and hears it in pieces in the

@@ -27,7 +27,8 @@
   // A Word file (EX-32): its page 1 made big, kept when its preview was first made, and the file for the later pages.
   let word = $state<{ file: File; url: string; pages: number } | null>(null);
   let box = $state<HTMLElement>();
-  let sound = $state<HTMLMediaElement>(); // a sound's element, played by the player bar
+  let sound = $state<HTMLMediaElement>();
+  let filmBox = $state<HTMLElement>(); // a video and its bar: what goes full screen // a sound's element, played by the player bar
   $effect(() => {
     let gone = false, made: Preview | null = null, big = '';
     preview = null;
@@ -49,7 +50,8 @@
   });
   $effect(() => box?.focus()); // the view itself, so Space closes and the arrows flip
   // Esc closes only this (lib/keys.md: the newest layer hears it first), never the window or the screen under it.
-  $effect(() => keys.on({ Escape: () => (onClose(), true) }));
+  // In full screen (a video's bar, PX-3) Esc is the browser's, to leave it: the view stays open.
+  $effect(() => keys.on({ Escape: () => (document.fullscreenElement ? true : (onClose(), true)) }));
 
   function key(e: KeyboardEvent) {
     const own = e.target instanceof HTMLMediaElement || (e.target as Element).closest?.('.player'); // a player and its bar
@@ -83,9 +85,9 @@
     {:else if preview.kind === 'pdf' || preview.kind === 'docx'}
       <img class="page" src={preview.url} alt="" />
     {:else if preview.kind === 'video'}
-      <div class="film">
+      <div class="film" bind:this={filmBox}>
         <MediaPlayer url={preview.url} poster={preview.still} bare autoplay label={name} onMedia={(m) => (sound = m)} />
-        <div class="sound">{#await import('./PlayerBar.svelte') then { default: PlayerBar }}<PlayerBar media={sound} label={name} />{/await}</div>
+        <div class="sound">{#await import('./PlayerBar.svelte') then { default: PlayerBar }}<PlayerBar media={sound} label={name} full={filmBox} />{/await}</div>
       </div>
     {:else if preview.kind === 'splat'}
       <span class="splat"><SplatStill fill url={preview.url} {name} width={960} height={540} /></span>

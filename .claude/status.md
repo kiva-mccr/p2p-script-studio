@@ -16,6 +16,7 @@ history is in git (`git log -- .claude/status.md`).
   (screens/PlayerBar.svelte): ▶ pill, bar, handle, length, mute. Sounds (Export > Voice-over, Images and files, the
   big view) show their waveform as the bar; videos (Export > Video's saved video and Subtitles, Images and files, the
   big view) a plain line under the picture. No browser controls are left (MediaPlayer `bare`).
+  PX-3: full screen is back on the video bars (button, F, double-click), not on the small video in Images and files.
 - EX-36 is done (Kiva's picks and Go 2026-12-19 01:21Z): ▶ on Export › Video's preview plays the video live, drawn
   by the file's own frame code (lib/reel.ts `Reel`, shared with `makeVideo`), with its sound, from the block picked.
   Not seen: a long 4K script on the work PC (how often it skips). The player-bar restyle (thread "Style the export

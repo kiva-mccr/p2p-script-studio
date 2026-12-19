@@ -570,7 +570,7 @@ drive (SMB) rather than OneDrive: where a line says "real OneDrive", read "the r
 - Repeat (AS-21) in real DaVinci Resolve and Premiere: only the XML (the clip placed again per round) was checked.
   Find a loop was timed only on made-up test clips: how long a long 4K video takes on the work PC is not known.
 - The player bar (PX-1, PX-2, 2026-12-19): seen only in test Chromium with made-up WAVs and short WebM clips;
-  videos lost the browser's full-screen button (not asked for); not heard, not tried on Edge,
+  full screen (PX-3) seen only in headless Chromium: not on a real screen, a second monitor or Edge; not heard, not tried on Edge,
   Windows or with a long music bed on the shared drive (the waveform reads the whole file first).
 - Play in Export › Video's preview (EX-36, 2026-12-19): drawn live, seen only with the small example in test
   Chromium (no H.264 decoding there); how often a long 4K script skips frames on the work PC, and its sound in Edge, unseen.
