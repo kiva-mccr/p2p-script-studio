@@ -3922,3 +3922,11 @@ in it while paused), the length and mute. Sounds show their waveform as the bar,
   every spoken row; the first three have takes (about 28 s each) and one more clip on top stitched to a word. Every
   picture is drawn in code (18 Manim scenes), every fact cites one of six real NASA Science pages.
   `scripts/bigexample/sky.py`, `sky/`, `skySeries` in build.test.ts.
+- [x] **BX-23** A film made of documents, in the big example: "Who Drew the First Map of the World?" (16 rows, about
+  2:25, approved). Twelve world maps from al-Idrisi (1154, in a copy of about 1325) to a school atlas of 1840, as
+  thirteen scans from the Library of Congress. Every picture is credited to its catalogue record and every date
+  cited to it (twelve sources, quotes copied from the records). Seven crops (one close enough to read the word
+  "America" on the 1507 map), two maps turned upside down with one edit copied to the other, a scan replaced by a
+  sharper one (the History keeps the swap), three collages, two pictures in a corner stitched to a word, a PDF, a
+  Word file, three links. Ana's fact check cut a claim the record doesn't make; the comment and the cut are in
+  Review and History. `scripts/bigexample/maps.py`, `maps/`, `oldMaps` in build.test.ts.

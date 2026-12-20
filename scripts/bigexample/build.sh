@@ -14,6 +14,7 @@ python3 -m venv "$work/.venv"
 "$work/.venv/bin/python" "$here/scenes.py" "$work"
 "$work/.venv/bin/python" "$here/pi.py" "$work"
 "$work/.venv/bin/python" "$here/sky.py" "$work"
+"$work/.venv/bin/python" "$here/maps.py" "$work"
 # The voice (Kokoro 1.0, int8, Apache 2.0), checked against the files the first zip was made with.
 model="$work/kokoro-v1.0.int8.onnx"; voices="$work/voices-v1.0.bin"
 base=https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0
@@ -26,11 +27,14 @@ SUMS
 "$work/.venv/bin/python" "$here/takes.py" "$work" "$model" "$voices"
 "$work/.venv/bin/python" "$here/takes.py" "$work/pi" "$model" "$voices" "$here/pi/script.md"
 # One-Minute Sky (BX-22): takes for the three episodes that got as far as recording.
+# The old maps episode (BX-23), recorded on 14 December, after the fact check.
+"$work/.venv/bin/python" "$here/takes.py" "$work/maps" "$model" "$voices" "$here/maps/script.md" 1797260400000
 sky=(0 1796727600000 1797330120000 1797420600000)   # 8, 15 and 16 December, each just before its send
 for n in 1 2 3; do "$work/.venv/bin/python" "$here/takes.py" "$work/sky/$n" "$model" "$voices" "$here/sky/$n/script.md" "${sky[$n]}"; done
 # Each take heard now (PB-16), with the app's pinned Whisper, so the big example opens with nothing to hear.
 node --experimental-strip-types --no-warnings "$here/words.ts" "$work"
 node --experimental-strip-types --no-warnings "$here/words.ts" "$work" "$work/pi/voice"
+node --experimental-strip-types --no-warnings "$here/words.ts" "$work" "$work/maps/voice"
 for n in 1 2 3; do node --experimental-strip-types --no-warnings "$here/words.ts" "$work" "$work/sky/$n/voice"; done
 BIG_EXAMPLE="$work" npx vitest run -c "$here/vitest.config.ts"
 cd "$work" && rm -f big-example.zip
