@@ -19,6 +19,15 @@ from `docs/example/`, and its History, comments and visits are written by the ap
 
 ## Rules and pitfalls
 
+- The π lesson (BX-21, Kiva's Go 2026-12-19: more examples, each one kind of work in depth): `pi/` holds its script,
+  plan and wiki page ("Pi by hand", two calculators, one real source); `pi.py` makes every picture (six Manim
+  animations, two that end where they start so `repeats` is seamless, and two pencil sketches drawn with Pillow, not
+  saved from Sketch); `takes.py` and `words.ts` run a second time on `pi/script.md` into `<work>/pi/voice` (Leo is
+  bm_george, Maya af_sarah); `piLesson` in `build.test.ts` writes the folder and throws if a count falls. A clip on
+  top is stitched to a word as Whisper heard it ("NASA" was heard as "NASA's", so row 11 stitches to "spacecraft"):
+  after rewording a row, read its take's JSON before naming a word. A row with nothing in Files shows its On screen
+  text on the timeline, raw LaTeX and all: give an equation's row a picture.
+
 - Review, plugins and the Short (BX-18c): `made.py` also writes `review/` beside `assets/` (a drawn picture per
   person, two frames with a reviewer's drawing, named as the app names a frame); `plugins/` here is copied whole
   (two small plugins made for the example, and Sketch: the 3.9 MB build Kiva tried, in the repo since Kiva's "Yes" of 2026-12-19, its SHA-256 held by `build.test.ts`; its source is in the project's files, `drawing-plugin/source`); `short/` is the upright, published Short. Its

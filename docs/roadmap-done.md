@@ -3900,3 +3900,9 @@ in it while paused), the length and mute. Sounds show their waveform as the bar,
   linking to a row), three flags (two "Needs a source"), a History with two split-off lines (Leo's joined and
   closed, Kiva's one-minute cut open), a plan with tick boxes, and two real USGS sources summed up in the wiki
   (`lib/examplesalt.ts`, docs/example/Episode 04). The big example gets it with its next release.
+- [x] **BX-21** A maths lesson drawn in code, in the big example: "Why Does π Turn Up in Every Circle?" (12 rows,
+  about 1:13, 2.3 MB). Six Manim animations (two seamless loops), two pencil sketches, four equations, two speakers
+  with a take on every spoken row, two rows where nobody speaks, three clips on top stitched to spoken words, two
+  clips sped to fit their rows, and a wiki page "Pi by hand" with two calculators and one real source (JPL on how
+  many digits of π it uses). `scripts/bigexample/pi.py`, `pi/`, `piLesson` in build.test.ts. The same release
+  brings the sea salt script (BX-20) into the big example.
