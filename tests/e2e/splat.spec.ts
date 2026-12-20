@@ -7,8 +7,10 @@ import { colourAt, readFile, setUp } from './folder';
 // Files line), and the timeline's block and playing preview draw that view. The splat is made here: a red ball on
 // the left and a blue ball on the right, so a view from behind swaps them.
 
-function splat(): string {
-  const props = ['x', 'y', 'z', 'f_dc_0', 'f_dc_1', 'f_dc_2', 'opacity', 'scale_0', 'scale_1', 'scale_2', 'rot_0', 'rot_1', 'rot_2', 'rot_3'];
+// `sh`: with a real capture's colour by direction (spherical harmonics, degree 1: `f_rest_*`), all nought here.
+function splat(sh = false): string {
+  const rest = sh ? Array.from({ length: 9 }, (_, i) => `f_rest_${i}`) : [];
+  const props = ['x', 'y', 'z', 'f_dc_0', 'f_dc_1', 'f_dc_2', ...rest, 'opacity', 'scale_0', 'scale_1', 'scale_2', 'rot_0', 'rot_1', 'rot_2', 'rot_3'];
   const n = 3000;
   const head = `ply\nformat binary_little_endian 1.0\nelement vertex ${n}\n${props.map((p) => `property float ${p}`).join('\n')}\nend_header\n`;
   const body = Buffer.alloc(n * props.length * 4);
@@ -19,7 +21,7 @@ function splat(): string {
     const red = i % 2 === 0, a = r() * Math.PI * 2, b = Math.acos(2 * r() - 1), d = 0.6 * Math.cbrt(r());
     const colour = red ? [0.9, 0.1, 0.1] : [0.1, 0.2, 0.9];
     const v = [(red ? -1 : 1) + d * Math.sin(b) * Math.cos(a), d * Math.cos(b), d * Math.sin(b) * Math.sin(a),
-      ...colour.map((c) => (c - 0.5) / C), 6, Math.log(0.06), Math.log(0.06), Math.log(0.06), 1, 0, 0, 0];
+      ...colour.map((c) => (c - 0.5) / C), ...rest.map(() => 0), 6, Math.log(0.06), Math.log(0.06), Math.log(0.06), 1, 0, 0, 0];
     for (const f of v) (body.writeFloatLE(f, o), (o += 4));
   }
   return 'base64:' + Buffer.concat([Buffer.from(head), body]).toString('base64');
@@ -236,4 +238,60 @@ test('a splat on its side or upside down is turned over a quarter at a time, kep
   await window.getByRole('button', { name: 'Done' }).click();
   await saved(page).toMatch(/- assets\/balls\.ply \(edit: view turn 0° tilt 15° away [\d.]+ at [-\d. ]+, upright z 180°\)\n/);
   await expect.poll(() => sides(page, cell.locator('.splat[data-splat="drawn"]')), { timeout: 15000 }).toBe('blue,red');
+});
+
+test('a capture with colour by direction draws in its window, on its tile and in the preview, also after a move', async ({ page }) => {
+  // Every place that drew it shared its colour data, and the first to let go threw it away: the others went black.
+  await page.addInitScript(() => localStorage.setItem('timeline-open', '1'));
+  await setUp(page, '#/Splat', { 'Splat/script.md': SCRIPT, 'Splat/assets/balls.ply': splat(true) });
+  const cell = page.getByRole('group', { name: 'Images and files, row 1' });
+  await expect.poll(() => sides(page, cell.locator('.splat[data-splat="drawn"]')), { timeout: 30000 }).toBe('red,blue');
+  await cell.locator('.splat').click();
+  const window = page.getByRole('dialog', { name: /Edit balls\.ply/ });
+  await expect(window.getByText('Drag to look around')).toBeVisible({ timeout: 30000 });
+  await expect.poll(() => sides(page, window.locator('canvas')), { timeout: 15000 }).toBe('red,blue');
+  await window.getByRole('button', { name: 'Turn around it' }).click();
+  await window.getByRole('button', { name: 'Done' }).click();
+  await saved(page).toContain(', moving to turn 90°');
+  // The tile draws the start view again; the preview draws it too.
+  await expect.poll(() => sides(page, cell.locator('.splat[data-splat="drawn"]')), { timeout: 30000 }).toBe('red,blue');
+  const timeline = page.getByRole('region', { name: 'Timeline' });
+  await timeline.getByRole('button', { name: /^Row 1 · / }).click();
+  await expect(timeline.locator('.preview .layer[data-ready] canvas.splat')).toHaveCount(1, { timeout: 30000 });
+  await expect.poll(() => sides(page, timeline.locator('.preview .screen')), { timeout: 15000 }).toBe('red,blue');
+});
+
+test('a splat still being read says so on its tile and in the preview; Export › Video shows its view and name', async ({ page }) => {
+  // three.js and Spark held back: nothing can be drawn until they come.
+  let release = () => {};
+  const held = new Promise<void>((go) => (release = go));
+  await page.route(/\/assets\/splat-[^/]*\.js$/, async (r) => (await held, r.continue()));
+  await page.addInitScript(() => localStorage.setItem('timeline-open', '1'));
+  await setUp(page, '#/Splat', { 'Splat/script.md': SCRIPT.replace('balls.ply', 'balls.ply (edit: view turn 180° tilt 0° away 4 at 0 0 0)'), 'Splat/assets/balls.ply': splat() });
+  const cell = page.getByRole('group', { name: 'Images and files, row 1' });
+  await expect(cell.locator('.splat .tag')).toHaveText('Reading the splat…', { timeout: 30000 });
+  const timeline = page.getByRole('region', { name: 'Timeline' });
+  await timeline.getByRole('button', { name: /^Row 1 · / }).click();
+  await expect(timeline.locator('.preview .layer[data-ready] .reading')).toHaveText('Reading the splat…', { timeout: 30000 });
+  release();
+  await expect(cell.locator('.splat[data-splat="drawn"] .tag')).toHaveText('3D', { timeout: 30000 });
+  await expect(timeline.locator('.preview .reading')).toHaveCount(0, { timeout: 30000 });
+  await expect.poll(() => sides(page, timeline.locator('.preview .screen')), { timeout: 15000 }).toBe('blue,red');
+
+  await page.getByRole('button', { name: 'Export / Share' }).click();
+  await page.getByRole('button', { name: 'Video (.mp4)' }).click();
+  const block = page.locator('.clips .clip').filter({ hasText: 'balls.ply' });
+  await expect(block).not.toContainText('edited');
+  await expect.poll(() => sides(page, block.locator('img.thumb')), { timeout: 30000 }).toBe('blue,red');
+});
+
+test('a splat that can\'t be drawn says so in the preview, never plain black', async ({ page }) => {
+  // A splat's header with its body cut short: Spark can't unpack it.
+  const whole = Buffer.from(splat().slice('base64:'.length), 'base64');
+  const cut = whole.subarray(0, whole.indexOf('end_header\n') + 'end_header\n'.length + 40);
+  await page.addInitScript(() => localStorage.setItem('timeline-open', '1'));
+  await setUp(page, '#/Splat', { 'Splat/script.md': SCRIPT, 'Splat/assets/balls.ply': 'base64:' + cut.toString('base64') });
+  const timeline = page.getByRole('region', { name: 'Timeline' });
+  await timeline.getByRole('button', { name: /^Row 1 · / }).click();
+  await expect(timeline.locator('.preview .layer[data-ready] .reading')).toHaveText('This splat can’t be drawn here.', { timeout: 30000 });
 });

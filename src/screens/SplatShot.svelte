@@ -9,9 +9,10 @@
   // GS-2: with an `end`, the camera glides from `view` to `end` over `seconds` (its turn in the row): `at` seconds into
   // it, and on by its own clock, stopping at the end view while `playing` (times `rate`), as a clip keeps to the script's. `at` undefined (the
   // shot going out, or the script played to its end): where it last was.
-  let { url, name, view = null, end = null, seconds = 0, at, playing = false, rate = 1, onCanvas, onReady }: {
+  // onFail (KP-89): it can't be drawn (the file, or the graphics card took the canvas back), before its onReady.
+  let { url, name, view = null, end = null, seconds = 0, at, playing = false, rate = 1, onCanvas, onReady, onFail }: {
     url: string; name: string; view?: SplatView | null; end?: SplatView | null; seconds?: number; at?: number; playing?: boolean; rate?: number;
-    onCanvas: (c: HTMLCanvasElement) => void; onReady: () => void;
+    onCanvas: (c: HTMLCanvasElement) => void; onReady: () => void; onFail?: () => void;
   } = $props();
 
   let canvas = $state<HTMLCanvasElement>();
@@ -32,8 +33,9 @@
       if (gone) return;
       stage.look(viewNow(last));
       await stage.settled();
+      if (stage.lost) throw new Error('The graphics card took the canvas back');
       if (!gone) (onCanvas(canvas!), onReady());
-    }).catch(() => !gone && onReady());
+    }).catch(() => !gone && (onFail?.(), onReady()));
     return () => ((gone = true), sizer.disconnect());
   });
   onDestroy(() => stage?.destroy());

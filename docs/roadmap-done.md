@@ -3760,6 +3760,13 @@ in it while paused), the length and mute. Sounds show their waveform as the bar,
   tracks kept its box, corner dots and dashed outline on the preview, still draggable, after the playhead left its
   time. Now both go while it is off show and come back when the playhead returns; it stays picked, its panel open.
   Pointing at a clip still outlines it, and an empty line's place is still dragged. `inset.spec` "outside its time".
+- [x] **KP-89** Done 2026-12-19 (Kiva: "the gaussian splat is showing in the editor but not in the preview", "part
+  of it is after you add an animation", "it takes a long time to read a splat"; Go on the plan card): a real capture
+  carries colour by direction (`f_rest_*`), and every stage drawing it shared Spark's `extra`, whose textures the first
+  stage let go threw away: the Edit window, then the tile and preview after a move, drew black. Each stage now has an
+  `extra` of its own (lib/splat.ts). Until its first picture the tile and the preview say "Reading the splat…", as the
+  Edit window did; Export › Video's blocks show a splat's view and its own name (not "-edited.png"). Reading Kiva's file
+  took ~0.2 s: no speed-up made. `splat.spec` "colour by direction", "still being read".
 - [x] **HI-11** Comments carried on Split Off and a closing join (issue #780, the rest; Kiva's picks and Go
   2026-12-16 23:43Z): Split Off brings the open comments, suggestions and flags of the line it split from, marked
   "from …" (resolved ones stay behind); a join that closes a branch folds its other open comments under Open in the

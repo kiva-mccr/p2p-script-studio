@@ -561,6 +561,10 @@ drive (SMB) rather than OneDrive: where a line says "real OneDrive", read "the r
   only on the made-up splat turned half a turn (never on a real capture). GS-3: the saved video's moves were checked by their frames' sizes
   in the file (moving frames ~4 kB, held ones ~60 B), never watched; the Export page's still preview and the
   storyboard still show the start view at 16:9, and a splat in a collage stays still in the video.
+- KP-89 (2026-12-19): Kiva's own capture (a 10 MB .ply of 43,000 splats with colour by direction) now draws in the
+  Edit window, tile, preview and the saved video in test Chromium (its MP4 frames were looked at), but the fix was not
+  yet seen on Kiva's computer (Lydia, Chrome, a real graphics card). Reading the file takes ~0.2 s; the wait is the
+  drawing, timed only without a graphics card.
 - Search every script (IM-2) on the real network drive with a full folder: the first word typed reads every script.md
   (four at a time); only made-up folders of three scripts were tried. How long that first look takes there is unknown.
 - Word pages (EX-32): drawn only from made-up Word files and the example's glucose-notes.docx in test Chromium on

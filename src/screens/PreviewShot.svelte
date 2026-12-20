@@ -1,5 +1,6 @@
 <script lang="ts">
   import { untrack } from 'svelte';
+  import { SvelteSet } from 'svelte/reactivity';
   import { isSplat, isVideo } from '../lib/filekinds';
   import SplatShot from './SplatShot.svelte';
   import { playback } from '../lib/speed.svelte';
@@ -179,6 +180,11 @@
     void staged.then((s) => s && slot?.isConnected && s.video(slot, id, video as HTMLVideoElement | HTMLCanvasElement, edit?.crop, speedOf(edit ?? null, video instanceof HTMLMediaElement ? video.duration : undefined)));
   }
 
+  // A splat still being read and sorted (until SplatShot's onReady): its layer shows after a second anyway, so it says
+  // so rather than stay black.
+  const splatsIn = new SvelteSet<string>();
+  const splatsLost = new SvelteSet<string>(); // couldn't be drawn: says so, never plain black
+
   // A video is ready when the player says so (its first frame is there; an edited one has sought to its cut's
   // start), or after a second at most.
   const counted = new Set<string>();
@@ -205,7 +211,9 @@
         <!-- GS-1: a splat drawn live from the row's view, copied by the stage as a clip's frames are. -->
         <span class="cut" style={spot} use:late={[layer.id, path]}><SplatShot url={layer.urls[path]} name={path} view={layer.edits[path]?.view ?? null}
           end={layer.edits[path]?.end ?? null} seconds={(layer.key === key ? edits : layer.edits)[path]?.slot ?? 0} at={layer.ahead ? layer.ats?.[i] ?? layer.at : layer.key === key ? ats?.[i] ?? at : undefined}
-          playing={!layer.ahead && playing} rate={playback.rate} onCanvas={(c) => seen(layer.id, path, c)} onReady={() => readyFor(layer.id, path)} /></span>
+          playing={!layer.ahead && playing} rate={playback.rate} onCanvas={(c) => seen(layer.id, path, c)} onReady={() => (splatsIn.add(`${layer.id}\n${path}`), readyFor(layer.id, path))} onFail={() => splatsLost.add(`${layer.id}\n${path}`)} /></span>
+        {#if splatsLost.has(`${layer.id}\n${path}`)}<span class="vid reading" style={spot}>This splat can’t be drawn here.</span>
+        {:else if !splatsIn.has(`${layer.id}\n${path}`)}<span class="vid reading" style={spot}>Reading the splat…</span>{/if}
       {:else if isVideo(path) && layer.urls[path]}
         <span class="cut" style={spot} use:late={[layer.id, path]}><MediaPlayer url={layer.urls[path]} edit={layer.edits[path] ?? null} follow={!layer.edits[path]} at={layer.ahead ? layer.ats?.[i] ?? layer.at : layer.key === key ? ats?.[i] ?? at : undefined} start={layer.edits[path] ? (layer.ahead ? layer.ats?.[i] : ats?.[i]) : undefined} playing={!layer.ahead && playing} rate={playback.rate} muted warm name={path} onReady={() => readyFor(layer.id, path)} onMedia={(v) => seen(layer.id, path, v)} onFrames={(c) => seen(layer.id, path, c)} /></span>
       {:else if layer.urls[path] && stage !== false && !/\.gif$/i.test(path)}
@@ -241,5 +249,6 @@
   .gl .layer { background: none; animation: none; }
   .gl .cut, .pic { opacity: 0; }
   .gl .layer:not([data-ready]) :is(.vid, img) { visibility: hidden; }
+  .reading { position: absolute; inset: 0; }
   .vid { display: flex; align-items: flex-end; box-sizing: border-box; padding: 4px; background: var(--ink-2); color: var(--tray); font-size: var(--text-xs); overflow: hidden; white-space: nowrap; }
 </style>

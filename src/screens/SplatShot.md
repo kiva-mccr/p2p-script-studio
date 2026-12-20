@@ -11,6 +11,8 @@ the preview's stage (lib/shotstage.ts) copies as it does a reversed clip's frame
 - `onCanvas` hands the canvas to the stage only once its first whole picture is drawn (`settled`), then `onReady`:
   the shot's layer comes to the top only then, as a video's does on its first frame. A file that can't be read
   calls `onReady` alone, so the shot isn't held up (the 1 s fallback would come anyway).
+- KP-89: one that can't be drawn (a damaged file, or the graphics card took the canvas back) calls `onFail` first,
+  so the preview says so rather than show black.
 - Its canvas keeps its picture (`kept`): the stage copies it in its own frame, after the browser may have shown it.
 - Where the browser has no WebGL for Pixi the layers show as themselves, and so does this canvas.
 - GS-2: with an `end` and `seconds` (its turn, `slot`), the view is the move's at `at`, and on by its own clock

@@ -9,6 +9,8 @@ A Gaussian splat as a picture of one view (GS-1), with a "3D" tag: the tile in a
 ## Rules and pitfalls
 
 - `data-splat` says `drawing` or `drawn`: tests wait for `drawn` before reading its colours.
+- Until its first picture the tag says "Reading the splat…" (KP-89: a big capture took a while, black); a file that
+  can't be drawn goes back to its tag, and the tile's owner shows its chip.
 - Drawn again when the URL, the view or the size changes; the old picture is freed when the new one is there.
 - A file that can't be drawn calls `onFail` (FilesCell then shows its chip with kind and size).
 - `fill` (a clip on top in the preview, LookBig): its box's size, no tag. `onDrawn` once drawn or failed.

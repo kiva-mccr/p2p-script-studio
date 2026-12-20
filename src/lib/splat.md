@@ -15,6 +15,10 @@ Drawing a Gaussian splat (GS-1) with Spark 2.4 (MIT, World Labs, https://sparkjs
 - A file is read and unpacked once per blob URL (`take`/`give`, counted), and each stage draws its own copy of the
   unpacked splats: what is on the graphics card belongs to one WebGL context, and a second canvas drawing the first
   one's `PackedSplats` drew nothing (found in splat.spec).
+- Each copy gets its own `extra` holding only the arrays (`sh1`, `sh2`, `sh3`: a real capture's colour by direction,
+  `f_rest_*` in a .ply). Spark keeps its textures in `extra` and `dispose` throws them away, so a shared `extra`
+  left every other stage black once one was let go: the Edit window, then the tile and preview after a move (Kiva's
+  capture, 2026-12-19). Test splats carry `f_rest_*` for this (splat.spec).
 - Spark finishes loading and sorts only while frames are drawn, so a stage draws every frame while it lives
   (`setAnimationLoop`). A picture is taken only once `settled` says every splat is in and sorted for the view
   (`activeSplats`, `sorting`): after the first `update` alone the tile was black about one time in three.

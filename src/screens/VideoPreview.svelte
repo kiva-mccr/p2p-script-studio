@@ -4,6 +4,7 @@
   // plays here; a click on a clip goes back to the stills. While making: the progress and Cancel (AU-13: Stop is only for playing).
   import { untrack } from 'svelte';
   import type { Plan } from '../lib/editxml';
+  import { isSplat } from '../lib/filekinds';
   import { assetFile } from '../lib/folder';
   import { makePreview, revokePreview } from '../lib/preview';
   import { clock } from '../lib/time';
@@ -43,6 +44,7 @@
     const source = plan.media.get(n);
     if (source?.kind === 'card') return source.text;
     if (source?.kind === 'collage') return 'Collage';
+    if (source?.kind === 'png' && isSplat(source.path)) return source.path.split('/').at(-1) ?? n; // not its "-edited.png"
     return n;
   };
 
@@ -59,6 +61,7 @@
   $effect(() => {
     const list = thumbPaths ? thumbPaths.split('\n') : [];
     let gone = false;
+    const stop = new AbortController(); // a splat's picture not begun is never drawn once the files change or it goes
     const made: string[] = [];
     (async () => {
       for (const path of list) {
@@ -66,6 +69,16 @@
         if (gone) return;
         const preview = file && (await makePreview(file, path));
         if (gone) return revokePreview(preview);
+        if (preview?.kind === 'splat') {
+          // A splat (GS-1): its view on the first clip that shows it, drawn small; the file's own URL is let go.
+          const url = await splatThumb(preview.url, path, stop.signal);
+          revokePreview(preview);
+          if (gone) return void (url && URL.revokeObjectURL(url));
+          if (!url) continue;
+          made.push(url);
+          thumbs = { ...thumbs, [path]: url };
+          continue;
+        }
         const url = preview?.kind === 'video' ? preview.still : preview?.kind === 'image' || preview?.kind === 'tif' ? preview.url : undefined;
         if (preview?.kind === 'video') URL.revokeObjectURL(preview.url); // only the still is used
         else if (preview && !url) revokePreview(preview);
@@ -76,10 +89,18 @@
     })();
     return () => {
       gone = true;
+      stop.abort();
       made.forEach((u) => URL.revokeObjectURL(u));
       thumbs = {};
     };
   });
+
+  async function splatThumb(url: string, path: string, stop: AbortSignal): Promise<string | undefined> {
+    const source = [...plan.media.values()].find((m) => m.kind === 'png' && m.path === path);
+    const view = source?.kind === 'png' ? source.edit?.view ?? null : null;
+    const { splatStill } = await import('../lib/splat');
+    return splatStill(url, path, view, 80, 45, stop).then((blob) => URL.createObjectURL(blob), () => undefined);
+  }
 
   // Drawn small (a third of the frame) so it's quick; cards and text scale with it.
   let canvas = $state<HTMLCanvasElement>();

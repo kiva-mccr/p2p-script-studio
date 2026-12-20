@@ -5,6 +5,8 @@ step is ticked in ROADMAP.md (search by its ID), not listed here. Rewritten shor
 history is in git (`git log -- .claude/status.md`).
 
 ## Now
+- KP-89 is done (Kiva's Go 2026-12-20 00:20Z): splats with colour by direction (real captures) no longer go black in
+  the Edit window, tile and preview; "Reading the splat…" while one loads; Export › Video's splat blocks show it.
 - TR-5 is done (Kiva's asks 2026-12-19, Go 22:38Z): Watching it play plays (sound off), Feedback's picture is real,
   the comment types, Fold folds the real column and opens it again, the ⋯ menu shows, a file drops in.
 - TR-6 is done: History's tour starts on the drawing (the timeline of saves, the yellow ring) and ends on Split Off.
