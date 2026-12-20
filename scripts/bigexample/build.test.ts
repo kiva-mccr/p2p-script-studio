@@ -35,6 +35,8 @@ const SHORT = 'Short - Where Does the Rain Go';
 // The maths lesson drawn in code (BX-21): pi.py's animations and sketches, Leo's and Maya's takes.
 const PI = 'Lesson - Why Does Pi Turn Up in Every Circle';
 // One-Minute Sky (BX-22): five upright Shorts started from one template, each at a different stage (sky.py, sky/).
+// The old maps episode (BX-23): thirteen Library of Congress scans, every one credited (maps.py, maps/).
+const MAPS = 'Episode 08 - Who Drew the First Map of the World';
 const SKY_TEMPLATE = 'Template - One-Minute Sky';
 const SKY = ['Sky 1 - Why Is the Sky Blue', 'Sky 2 - Why Does the Moon Change Shape', 'Sky 3 - Why Are Sunsets Red', 'Sky 4 - Why Do Stars Twinkle',
   'Sky 5 - Does the Moon Get Bigger at the Horizon'];
@@ -310,6 +312,7 @@ it('makes the big example', async () => {
   if (!/^shape: upright$/m.test(shortFinal) || !parseVideo(video).published) throw new Error('The Short is no longer upright and published');
   await piLesson(out, top, folder, people);
   await skySeries(out, top, folder, people);
+  await oldMaps(out, top, folder, people);
   // Review's extras read back as the app reads them: of the four suggestions one is accepted, one rejected and two
   // open (one a plugin's); two comments carry a frame's picture; two link to a row; two lessons are kept.
   const all = threads(await listNotes(dir));
@@ -554,6 +557,85 @@ async function skySeries(out: string, top: string, folder: FileSystemDirectoryHa
   // every spoken row that is written, and one more clip on top in each of the first three.
   if (takes !== 15 || outdated !== 1 || onTop < 26) throw new Error(`One-Minute Sky: ${takes} takes, ${outdated} outdated, ${onTop} clips on top (15, 1 and 26 expected)`);
   if (!parseVideo(video).published || !existsSync(join(top, SKY[0], parseVideo(video).thumbnail ?? ''))) throw new Error('Sky 1 is no longer published with a thumbnail');
+}
+
+// The old maps episode (BX-23, Kiva's Go 2026-12-19: more examples, each one kind of work in depth): a film made of
+// documents. Twelve world maps from 1325 to 1840 as thirteen scans, every picture credited to its Library of Congress
+// record and every date cited to it; crops, two maps turned upside down (one edit copied to the other), a scan
+// replaced by a sharper one, three collages, two pictures in a corner, a PDF, a Word file and three links. It is
+// approved: Ana's fact check cut a claim no record backs, and the History keeps that.
+async function oldMaps(out: string, top: string, folder: FileSystemDirectoryHandle, people: Credit[]) {
+  const mapsPath = join(top, MAPS);
+  mkdirSync(mapsPath, { recursive: true });
+  for (const sub of ['assets', 'voice']) cpSync(join(out, 'maps', sub), join(mapsPath, sub), { recursive: true });
+  cpSync(join(HERE, 'maps', 'wiki'), join(top, 'wiki'), { recursive: true });
+  const team = people.filter((p) => ['Kiva', 'Ana'].includes(p.name));
+  const final = readFileSync(join(HERE, 'maps', 'script.md'), 'utf8').replace(/^(authors: .*\n)/m, `$1credits: ${JSON.stringify(team.map(creditData))}\n`);
+  const dir = await folder.getDirectoryHandle(MAPS);
+  await writePlan(dir, readFileSync(join(HERE, 'maps', 'plan.md'), 'utf8'));
+  const as = (text: string, status: string) => text.replace(/^status: .*$/m, `status: ${status}`);
+  // Read backwards from the script as approved: before Ana's check row 12 credited people the record doesn't name,
+  // and before that every row used the first, small scan of the 1507 map.
+  const checked = as(final, 'draft');
+  const claimed = edited(checked, [['Matteo Ricci\'s map of 1602 was the first in Chinese to show the Americas.',
+    'In 1602 Matteo Ricci and his Chinese colleagues printed the first map in Chinese to show the Americas.']], 'old maps');
+  const small = claimed.replaceAll('assets/waldseemuller-1507.jpg', 'assets/waldseemuller-1507-small.jpg');
+  let v: Version | null = null;
+  for (const save of savesBefore(small, [{ when: '2026-12-12T15:00:00Z', cut: '# The answer' }, { when: '2026-12-12T11:00:00Z', cut: '# Copies of copies' },
+    { when: '2026-12-11T16:00:00Z', cut: '# Meanwhile' }, { when: '2026-12-11T10:00:00Z', cut: '# Ptolemy' }, { when: '2026-12-10T14:00:00Z' }], 'old maps')) {
+    v = await addVersion(dir, { parents: v ? [v.id] : [], who: 'Kiva', kind: 'edit', text: save.text }, at(save.when));
+  }
+  v = await addVersion(dir, { parents: [v!.id], who: 'Kiva', kind: 'edit', text: claimed }, at('2026-12-13T09:20:00Z'));
+  v = await addVersion(dir, { parents: [v.id], who: 'Kiva', kind: 'review', text: as(claimed, 'in review'), note: 'Sent for review',
+    message: 'Ana: every date and every "first" should be in that map\'s record. Tell me where one isn\'t.', official: true, series: 'r' }, at('2026-12-13T09:30:00Z'));
+  const colleagues = await addNote(dir, { kind: 'comment', who: 'Ana', row: 'mp12r', field: 'dialogue', quote: 'and his Chinese colleagues',
+    text: 'True as far as I know, but the record names only Ricci and it is the one source we cite for this map. Cut it or bring a second source.' }, at('2026-12-14T10:05:00Z'));
+  const habit = await addNote(dir, { kind: 'comment', who: 'Ana', row: 'mp9ds', field: 'dialogue', quote: 'North at the top is a habit we picked up.',
+    text: 'This sentence is ours, not the record\'s. I\'m fine with it as the narrator talking. Flagging it so nobody thinks it\'s cited.' }, at('2026-12-14T10:12:00Z'));
+  v = await addVersion(dir, { parents: [v.id], who: 'Kiva', kind: 'edit', text: checked }, at('2026-12-14T14:20:00Z'));
+  await addNote(dir, { kind: 'reply', who: 'Kiva', about: colleagues.id, text: 'Cut. One record per map was the rule, and I broke it.' }, at('2026-12-14T14:21:00Z'));
+  await addNote(dir, { kind: 'resolve', who: 'Kiva', about: colleagues.id }, at('2026-12-14T14:21:30Z'));
+  await addNote(dir, { kind: 'reply', who: 'Kiva', about: habit.id, text: 'Keeping it, and I moved the citation in front of it so it reads as mine.' }, at('2026-12-14T14:25:00Z'));
+  await addNote(dir, { kind: 'resolve', who: 'Ana', about: habit.id }, at('2026-12-15T09:02:00Z'));
+  v = await addVersion(dir, { parents: [v.id], who: 'Kiva', kind: 'review', text: as(final, 'in review'), note: 'Sent for review',
+    message: 'Row 12 cut back to what the record says. Takes re-recorded.', official: true, series: 'r' }, at('2026-12-14T15:30:00Z'));
+  await addVersion(dir, { parents: [v.id], who: 'Ana', kind: 'review', text: final, note: 'Approved', official: true, series: 'ap', was: 'in review' }, at('2026-12-15T09:05:00Z'));
+  await writeFile(dir, 'script.md', final);
+
+  const episode = rows(parseScript(final));
+  const said = (row: Row) => row.dialogue.replace(/\s*\[@[^\]]+\]/g, '').trim();
+  const pictures = new Set<string>();
+  for (const row of episode) {
+    if (row.timeline && changeChoices(row, () => {}) !== row.timeline) throw new Error(`Old maps, row ${row.id}: the app writes its Timeline line "${changeChoices(row, () => {})}"`);
+    for (const line of row.files.filter((l) => l.startsWith('assets/'))) {
+      const { target } = readFileRef(line);
+      if (!existsSync(join(mapsPath, target))) throw new Error(`Old maps, row ${row.id} names ${target}, which isn't there`);
+      if (!target.endsWith('.jpg')) continue;
+      pictures.add(target);
+      // Every picture is credited to its record.
+      if (!/\[@loc-[\w-]+\]/.test(line)) throw new Error(`Old maps, row ${row.id}: ${target} has no credit`);
+    }
+    for (const [, key] of (row.dialogue + ' ' + row.files.join(' ')).matchAll(/\[@([^\]]+)\]/g)) {
+      if (!existsSync(join(top, 'wiki', 'sources', `${key}.md`))) throw new Error(`Old maps, row ${row.id} cites ${key}, which isn't in the wiki`);
+    }
+    // Every date said is cited.
+    if (/\b1[0-9]{3}\b/.test(said(row)) && !/\[@loc-/.test(row.dialogue)) throw new Error(`Old maps, row ${row.id} says a year and cites nothing`);
+    const heard = JSON.parse(readFileSync(join(mapsPath, 'voice', `row-${row.id}.json`), 'utf8')) as { text: string; words?: [string][] };
+    if (heard.text !== said(row) || !heard.words?.length) throw new Error(`Old maps, row ${row.id}: its take is of other words, or was never heard`);
+    for (const [, word] of row.timeline.matchAll(/(?:from|to|at) "([^"]+)"/g)) {
+      if (!heard.words.some(([w]) => w.toLowerCase().replace(/[^\w']/g, '') === word.toLowerCase())) throw new Error(`Old maps, row ${row.id} names the word "${word}", which its take doesn't say`);
+    }
+  }
+  const count = (has: RegExp) => (final.match(has) ?? []).length;
+  const turn = 'turned upside down, crop 3% 5% 94% 90%';
+  const shows: [string, number, number][] = [['rows', episode.length, 16], ['scans', pictures.size, 13], ['crops', count(/\(edit: [^)]*crop /g), 7],
+    ['pictures turned with one edit', final.split(turn).length - 1, 2], ['collages', count(/^Timeline: (layout [\w ]+, )?place shares: .*, place shares: /gm), 3], ['pictures in a corner', count(/place on top/g), 2],
+    ['documents', count(/^- assets\/[\w-]+\.(pdf|docx)$/gm), 2], ['links', count(/^- \[[^\]]+\]\(https:\/\/www\.loc\.gov\/item\/\w+\/\)$/gm), 3],
+    ['sources', readdirSync(join(HERE, 'maps', 'wiki', 'sources')).length, 12]];
+  for (const [what, found, want] of shows) if (found !== want) throw new Error(`Old maps: ${want} ${what} expected, ${found} found`);
+  // The scan that was replaced is still in the folder, as Replace leaves it, and the History still names it.
+  if (!existsSync(join(mapsPath, 'assets', 'waldseemuller-1507-small.jpg')) || final.includes('-small.jpg') || !small.includes('-small.jpg')) throw new Error('Old maps: the replaced scan is gone');
+  if (!/^status: approved$/m.test(final)) throw new Error('Old maps is no longer approved');
 }
 
 // Every row shows its own pictures (Kiva, 2026-12-10: clips running on "under next" hid most rows): no clip covers

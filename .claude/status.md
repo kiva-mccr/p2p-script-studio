@@ -22,7 +22,8 @@ history is in git (`git log -- .claude/status.md`).
   examples, wording that doesn't read as AI-written): "Why Is the Sea Salty?", a script mid-review, is the example's
   second script (lib/examplesalt.ts). BX-21 is done too: the π lesson drawn in code is in the big example
   (scripts/bigexample/pi.py, pi/). BX-22 is done as well: One-Minute Sky, five upright Shorts from one template, each at a
-  different stage (scripts/bigexample/sky.py, sky/). Next: BX-23 (old maps; needs the picture sites allowed).
+  different stage (scripts/bigexample/sky.py, sky/). BX-23 is done too: the old maps episode, thirteen Library of
+  Congress scans, every picture credited (scripts/bigexample/maps.py, maps/). All four new examples are in.
 - KP-87 is done (Kiva's Go 2026-12-19 19:30Z): in Full, Big preview and Storyboard the page's own scroll bar no
   longer sits beside the timeline's; the page behind is held still. Not seen: Windows' real scroll bars.
 - PX-1 and PX-2 are done (Kiva's picks and Go 2026-12-19 01:17Z): every player in the site has the site's own bar

@@ -19,6 +19,17 @@ from `docs/example/`, and its History, comments and visits are written by the ap
 
 ## Rules and pitfalls
 
+- The old maps episode (BX-23, Kiva's Go 2026-12-19; Kiva allowed www.loc.gov and tile.loc.gov on 2026-12-20): `maps/`
+  holds "Who Drew the First Map of the World?" (16 rows, approved), its plan and twelve sources, one per Library of
+  Congress record, their quotes copied from the records' own text on 2026-12-20. `maps.py` fetches thirteen scans from
+  the Library's image server at a set width (and stops the build if one doesn't come whole), and makes the timeline
+  PDF and the scan notes (Word). Nothing is said that a record doesn't say: change a date or a "first" only with the
+  record open. `oldMaps` in `build.test.ts` throws if a picture loses its credit, a year its citation, or a count
+  falls. Learnt: the app writes a collage as `place shares: a, place shares: b` (`layout three columns, ` in front
+  for three), and the test prints the app's own line when ours differs; the same file twice in one row's Files broke
+  the page (duplicate key), so a picture shown as drawn and then turned needs two rows; Wikimedia Commons still
+  answers this container with 429.
+
 - One-Minute Sky (BX-22, Kiva's Go 2026-12-19): `sky/` holds a template and five upright Shorts started from it, each
   at a different stage (1 published with `video.md`, 2 in review, 3 sent back, 4 half written, 5 archived), and six
   real NASA Science pages as sources, their quotes copied on 2026-12-20. `sky.py` draws everything (18 Manim scenes at
