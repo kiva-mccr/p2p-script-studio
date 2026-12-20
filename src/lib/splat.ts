@@ -80,10 +80,12 @@ export class SplatStage {
     const read = await take(url, name);
     if (this.gone) return give(url);
     // Its own copy for this canvas: what's on the graphics card belongs to one WebGL context (shared, a second
-    // canvas drew nothing). The unpacked splats themselves are shared.
+    // canvas drew nothing). The unpacked splats themselves are shared. Its colour by direction (`extra`, a real capture's
+    // spherical harmonics) gets an `extra` of its own: Spark keeps each stage's textures in it, and a stage let go
+    // disposed them for every other stage, which then drew black (Kiva's own capture, 2026-12-19).
     let mesh: SplatMesh;
     try {
-      const splats = new PackedSplats({ packedArray: read.packedArray!, numSplats: read.numSplats, extra: read.extra, splatEncoding: read.splatEncoding });
+      const splats = new PackedSplats({ packedArray: read.packedArray!, numSplats: read.numSplats, extra: { sh1: read.extra.sh1, sh2: read.extra.sh2, sh3: read.extra.sh3 }, splatEncoding: read.splatEncoding });
       mesh = new SplatMesh({ packedSplats: splats });
       await mesh.initialized;
     } catch (e) {

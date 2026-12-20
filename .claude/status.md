@@ -5,6 +5,8 @@ step is ticked in ROADMAP.md (search by its ID), not listed here. Rewritten shor
 history is in git (`git log -- .claude/status.md`).
 
 ## Now
+- KP-89 is done (Kiva's Go 2026-12-20 00:20Z): splats with colour by direction (real captures) no longer go black in
+  the Edit window, tile and preview; "Reading the splat…" while one loads; Export › Video's splat blocks show it.
 - TR-4 is done (Kiva's Go and pick 2026-12-19 22:40Z): Take the tour and Meet the helpers in the ? menu, Meet the helpers in
   Settings › Helpers; the helpers play on any open script; Join's card on History, the replies card with a picture.
 - YT-2b is done (Kiva's yes 2026-12-19 23:08Z): a thumbnail in no row has its own tile in Assets, marked Thumbnail.

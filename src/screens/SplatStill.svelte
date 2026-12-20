@@ -12,6 +12,7 @@
   } = $props();
 
   let src = $state('');
+  let failed = $state(false);
   const key = $derived(`${url}\n${JSON.stringify(view)}\n${width}x${height}`);
   $effect(() => {
     void key;
@@ -25,7 +26,7 @@
           if (src) URL.revokeObjectURL(src);
           src = URL.createObjectURL(blob);
         })
-        .catch(() => !gone() && onFail?.())
+        .catch(() => !gone() && ((failed = true), onFail?.()))
         .finally(() => !gone() && onDrawn?.());
     });
     return () => stop.abort(); // a picture not yet begun is never drawn (scrolled past)
@@ -35,7 +36,8 @@
 
 <span class="splat" class:fill style:width={fill ? undefined : `${width}px`} style:height={fill ? undefined : `${height}px`} data-splat={src ? 'drawn' : 'drawing'}>
   {#if src}<img {src} alt="" />{/if}
-  {#if !fill}<span class="tag">{tag}</span>{/if}
+  <!-- Until its first picture: "Reading the splat…", as the Edit window says (a big capture takes a while). -->
+  {#if !fill}<span class="tag">{src || failed ? tag : 'Reading the splat…'}</span>{/if}
 </span>
 
 <style>

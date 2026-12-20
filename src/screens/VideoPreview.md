@@ -10,6 +10,8 @@ one sound (lib/onesound.ts).
 
 ## Rules and pitfalls
 
+- A splat's block (KP-89) is labelled with its own file name, not the "-edited.png" the Resolve/Premiere export
+  gives it, and its thumbnail is its view on the first clip that shows it, drawn small by `splatStill`.
 - The saved video plays with the site's plain player bar under it (PX-2, `PlayerBar`), not the browser's controls;
   Play's own sound (EX-36) is a bare `MediaPlayer` with no bar, and Stop stays the outline button.
 - EX-36 Play (Kiva's pick, drawn live): ▶ on the still plays from the block picked (`playLive`, lib/video.md) on the
