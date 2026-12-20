@@ -7,17 +7,19 @@ import { keep, recall } from './remember';
 
 export type Tab = 'write' | 'review' | 'history' | 'assets';
 // unfold: the timeline's drawer opens for the step and folds again after it, if it was folded (Tour.svelte).
-// show: the ? menu held open, or Feedback mode shown in use, for the step only (issue #202, lib/help.svelte.ts).
+// show: the ? menu held open, Feedback mode shown in use, or the script played without sound (TR-5), for the step only
+// (issue #202, lib/help.svelte.ts).
 // wiki: the side panel shows its Wiki tab for the step, and goes back as it was after it (Planning.svelte).
 // The helpers part (HP-9) adds: helper, whose card it is; sign, a selector for the helper's sign, ringed in place of a
 // marked part; dots, the ⋯ held on the first row for the step; drop, every Images & files cell lit as if a file were
 // dragged over the page.
-// demo (TR-2): the gesture a ghost pointer acts out on a copy drawn over the page while the card shows (lib/tourdemo.ts).
+// demo (TR-2): the gesture a ghost pointer acts out on a copy drawn over the page while the card shows (lib/tourdemo.ts);
+// fold (TR-5) presses the page's own ‹ and opens the column again when the card goes.
 // tab (TR-4): a helper's card shown on another tab (Join on History's timeline); the next card goes back to Write.
 // peek (TR-4): a picture in the card of a page the tour can't open (the script list's replies, RepliesPeek.svelte).
-export const DEMOS = ['select', 'hold', 'drag', 'wheel'] as const;
+export const DEMOS = ['select', 'hold', 'drag', 'wheel', 'menu', 'drop', 'fold'] as const;
 export type Demo = (typeof DEMOS)[number];
-export type Step = { target?: string; title: string; text: string; unfold?: true; show?: 'menu' | 'feedback'; wiki?: true;
+export type Step = { target?: string; title: string; text: string; unfold?: true; show?: 'menu' | 'feedback' | 'play'; wiki?: true;
   helper?: Helper; sign?: string; dots?: true; drop?: true; demo?: Demo; tab?: Tab; peek?: 'replies' };
 
 export const TABS: Record<Tab, string> = { write: 'Write', review: 'Review', history: 'History', assets: 'Assets' };

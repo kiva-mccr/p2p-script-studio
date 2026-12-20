@@ -5,6 +5,9 @@ step is ticked in ROADMAP.md (search by its ID), not listed here. Rewritten shor
 history is in git (`git log -- .claude/status.md`).
 
 ## Now
+- TR-5 is done (Kiva's asks 2026-12-19, Go 22:38Z): Watching it play plays (sound off), Feedback's picture is real,
+  the comment types, Fold folds the real column and opens it again, the ⋯ menu shows, a file drops in.
+- TR-6 is done: History's tour starts on the drawing (the timeline of saves, the yellow ring) and ends on Split Off.
 - TR-4 is done (Kiva's Go and pick 2026-12-19 22:40Z): Take the tour and Meet the helpers in the ? menu, Meet the helpers in
   Settings › Helpers; the helpers play on any open script; Join's card on History, the replies card with a picture.
 - YT-2b is done (Kiva's yes 2026-12-19 23:08Z): a thumbnail in no row has its own tile in Assets, marked Thumbnail.

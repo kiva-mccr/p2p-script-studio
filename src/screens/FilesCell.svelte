@@ -5,7 +5,7 @@
   tourStep('write', 30, { target: 'files', title: 'Pictures and files', text: 'Drop a file here, paste a link, note something still to find, or pick a file from another script. Click one to preview it; ✎ Edit on a video cuts, speeds up or crops it.' });
   tourStep('helpers', 10, { helper: 'pencils', sign: '.pencil', title: 'A pencil means you can rename', text: 'Double-click any name with a pencil beside it to edit it. The pencil is only the sign: double-click works without it.' });
   tourStep('helpers', 50, { helper: 'grip', sign: '.file-grip', demo: 'drag', title: 'Drag a file to another row', text: 'The grip on a file says it can be dragged to another row to use it there too. The rows that can take it light up.' });
-  tourStep('helpers', 60, { helper: 'drop-cells', target: 'files', drop: true, title: 'Drop files on a row', text: 'Drag a file from your computer over the page: every Images & files cell lights with “Drop here”.' });
+  tourStep('helpers', 60, { helper: 'drop-cells', target: 'files', drop: true, demo: 'drop', title: 'Drop files on a row', text: 'Drag a file from your computer over the page: every Images & files cell lights with “Drop here”. Let go on one and the file is in that row.' });
 </script>
 
 <script lang="ts">
