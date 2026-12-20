@@ -10,7 +10,7 @@ import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statS
 import { dirname, join } from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { addVersion, listVersions, PUBLISHED, type Version } from '../../src/lib/history';
+import { addVersion, ARCHIVED, listVersions, PUBLISHED, type Version } from '../../src/lib/history';
 import { addNote, listNotes, threads } from '../../src/lib/comments';
 import { saveLesson } from '../../src/lib/lessons';
 import { parseVideo } from '../../src/lib/published';
@@ -34,6 +34,10 @@ const ROWS = 31;
 const SHORT = 'Short - Where Does the Rain Go';
 // The maths lesson drawn in code (BX-21): pi.py's animations and sketches, Leo's and Maya's takes.
 const PI = 'Lesson - Why Does Pi Turn Up in Every Circle';
+// One-Minute Sky (BX-22): five upright Shorts started from one template, each at a different stage (sky.py, sky/).
+const SKY_TEMPLATE = 'Template - One-Minute Sky';
+const SKY = ['Sky 1 - Why Is the Sky Blue', 'Sky 2 - Why Does the Moon Change Shape', 'Sky 3 - Why Are Sunsets Red', 'Sky 4 - Why Do Stars Twinkle',
+  'Sky 5 - Does the Moon Get Bigger at the Horizon'];
 const PEOPLE = [
   { name: 'Kiva', role: 'Writer and narrator', email: 'kiva@example.org' },
   { name: 'Sam', role: 'Writer', email: 'sam@example.org' },
@@ -305,6 +309,7 @@ it('makes the big example', async () => {
   await writeFile(shortFolder, 'script.md', shortFinal);
   if (!/^shape: upright$/m.test(shortFinal) || !parseVideo(video).published) throw new Error('The Short is no longer upright and published');
   await piLesson(out, top, folder, people);
+  await skySeries(out, top, folder, people);
   // Review's extras read back as the app reads them: of the four suggestions one is accepted, one rejected and two
   // open (one a plugin's); two comments carry a frame's picture; two link to a row; two lessons are kept.
   const all = threads(await listNotes(dir));
@@ -425,6 +430,130 @@ async function piLesson(out: string, top: string, folder: FileSystemDirectoryHan
   for (const [what, found, want] of shows) if (found !== want) throw new Error(`The π lesson: ${want} ${what} expected, ${found} found`);
   for (const [, shown] of page.matchAll(/!\[\[([^\]]+)\]\]/g)) if (!existsSync(join(top, 'wiki', shown))) throw new Error(`Pi by hand shows ${shown}, which isn't there`);
   if (!existsSync(join(top, 'wiki', 'sources', 'nasa-jpl-pi-digits.md'))) throw new Error('The π lesson cites a source that is not in the wiki');
+}
+
+// One-Minute Sky (BX-22, Kiva's Go 2026-12-19: more examples, each one kind of work in depth): a series. Five upright
+// Shorts started from one template, each at a different stage: published, in review, sent back, half written and
+// archived. Every picture is drawn in code (sky.py); the intro, the outro and the logo are the same three files in
+// every script, as Reuse a file copies them; the first three have takes, the draft and the archived one have none.
+async function skySeries(out: string, top: string, folder: FileSystemDirectoryHandle, people: Credit[]) {
+  cpSync(join(HERE, 'sky', 'wiki'), join(top, 'wiki'), { recursive: true });
+  const team = people.filter((p) => ['Kiva', 'Maya', 'Ana', 'Leo'].includes(p.name));
+  const shared = ['assets/sky-logo.png', 'assets/sky-intro.webm', 'assets/sky-outro.webm'];
+  const texts: string[] = [];
+  for (const [n, name] of [SKY_TEMPLATE, ...SKY].entries()) {
+    const text = readFileSync(join(HERE, 'sky', n ? String(n) : 'template', 'script.md'), 'utf8')
+      .replace(/^(authors: .*\n)/m, `$1credits: ${JSON.stringify(team.map(creditData))}\n`);
+    texts.push(text);
+    mkdirSync(join(top, name, 'assets'), { recursive: true });
+    const named = rows(parseScript(text)).flatMap((row) => row.files.filter((l) => l.startsWith('assets/')).map((l) => readFileRef(l).target));
+    for (const target of new Set([...shared, ...named])) cpSync(join(out, 'sky', target), join(top, name, target));
+    if (n >= 1 && n <= 3) cpSync(join(out, 'sky', String(n), 'voice'), join(top, name, 'voice'), { recursive: true });
+  }
+  const dirs = await Promise.all([SKY_TEMPLATE, ...SKY].map((name) => folder.getDirectoryHandle(name)));
+  const as = (text: string, status: string) => text.replace(/^status: .*$/m, `status: ${status}`);
+  const saves = async (dir: FileSystemDirectoryHandle, last: string, before: Parameters<typeof savesBefore>[1], what: string) => {
+    let v: Version | null = null;
+    for (const save of savesBefore(last, before, what)) v = await addVersion(dir, { parents: v ? [v.id] : [], who: 'Kiva', kind: 'edit', text: save.text }, at(save.when));
+    return v!;
+  };
+  await writeFile(dirs[0], 'script.md', texts[0]);
+
+  // 1, published: written in a morning, sent, approved by Ana the next day, out on the Friday.
+  const [, blue, moon, sunset, twinkle, illusion] = texts;
+  let v = await saves(dirs[1], as(blue, 'draft'), [{ when: '2026-12-08T11:00:00Z', cut: '# Outro' }, { when: '2026-12-08T10:15:00Z', cut: '# Three beats' },
+    { when: '2026-12-08T09:30:00Z' }], 'sky 1');
+  v = await addVersion(dirs[1], { parents: [v.id], who: 'Kiva', kind: 'review', text: as(blue, 'in review'), note: 'Sent for review',
+    message: 'First one of the series. Is "scatters" a word a ten-year-old has?', official: true, series: 'r' }, at('2026-12-08T11:10:00Z'));
+  const scatters = await addNote(dirs[1], { kind: 'comment', who: 'Ana', row: 'bl4sc', field: 'dialogue', quote: 'scatters',
+    text: 'They have it from marbles and from spilling things. Keep it.' }, at('2026-12-09T09:20:00Z'));
+  await addNote(dirs[1], { kind: 'resolve', who: 'Kiva', about: scatters.id }, at('2026-12-09T09:45:00Z'));
+  v = await addVersion(dirs[1], { parents: [v.id], who: 'Ana', kind: 'review', text: as(blue, 'approved'), note: 'Approved', official: true, series: 'ap', was: 'in review' },
+    at('2026-12-09T09:30:00Z'));
+  const video = readFileSync(join(HERE, 'sky', '1', 'video.md'), 'utf8');
+  cpSync(join(HERE, 'sky', '1', 'video.md'), join(top, SKY[0], 'video.md'));
+  cpSync(join(out, 'sky', 'assets', 'blue-thumbnail.png'), join(top, SKY[0], 'assets', 'blue-thumbnail.png'));
+  await addVersion(dirs[1], { parents: [v.id], who: 'Kiva', kind: 'review', text: blue, note: PUBLISHED, official: true, series: 'p', link: parseVideo(video).link, was: 'approved' },
+    at(parseVideo(video).published));
+  await writeFile(dirs[1], 'script.md', blue);
+
+  // 2, in review (r1): two notes waiting, one of them answered and still open.
+  v = await saves(dirs[2], as(moon, 'draft'), [{ when: '2026-12-15T10:20:00Z', undo: [['It\'s pointing at the Sun, even after the Sun has set.', 'It points at the Sun.']] },
+    { when: '2026-12-14T16:00:00Z', cut: '# Outro' }, { when: '2026-12-14T15:10:00Z', cut: '## 4 <!-- id: mn4hf -->' }], 'sky 2');
+  await addVersion(dirs[2], { parents: [v.id], who: 'Kiva', kind: 'review', text: moon, note: 'Sent for review',
+    message: 'Row 5 is long for a Short. Tell me if it drags.', official: true, series: 'r' }, at('2026-12-15T10:30:00Z'));
+  const month = await addNote(dirs[2], { kind: 'comment', who: 'Ana', row: 'mn5or', field: 'dialogue', quote: 'about once a month',
+    text: 'One trip round is 27.3 days and new Moon to new Moon is 29.5. You give the right number for the phases, but "once a month" straight before it will get us letters.' },
+    at('2026-12-15T14:05:00Z'));
+  await addNote(dirs[2], { kind: 'reply', who: 'Kiva', about: month.id, text: 'I\'d rather take the letters than say two numbers in one breath. Leaving it unless Leo minds.' }, at('2026-12-15T16:40:00Z'));
+  await addNote(dirs[2], { kind: 'suggestion', who: 'Leo', row: 'mn1hk', field: 'dialogue', quote: 'Nothing is covering it at all.', replace: 'Nothing is covering it.',
+    text: 'It lands harder without "at all".' }, at('2026-12-16T08:50:00Z'));
+  await writeFile(dirs[2], 'script.md', moon);
+
+  // 3, sent back: Ana wanted a reason in row 6, not a joke. Kiva rewrote it, so its take is of the old line.
+  const joke = edited(sunset, [['On Mars it goes the other way. The dust there lets blue light through more easily, so the sunsets are blue. [@nasa-mars-sunsets]',
+    'On Mars it\'s the other way round: red sky, blue sunset. Mars is just backwards.']], 'sky 3');
+  v = await saves(dirs[3], joke, [{ when: '2026-12-16T11:30:00Z', cut: '# Outro' }, { when: '2026-12-16T10:00:00Z', cut: '## 4 <!-- id: ss4bl -->' }], 'sky 3');
+  v = await addVersion(dirs[3], { parents: [v.id], who: 'Kiva', kind: 'review', text: as(joke, 'in review'), note: 'Sent for review', official: true, series: 'r' },
+    at('2026-12-16T11:40:00Z'));
+  v = await addVersion(dirs[3], { parents: [v.id], who: 'Ana', kind: 'review', text: joke, note: 'Sent back to writer',
+    message: 'Row 6: "Mars is just backwards" is a joke, not a reason, and someone will quote it back at us. NASA\'s Mars page says the dust lets the blue through. Say that. Row 4 is the best row in the series so far.' },
+    at('2026-12-17T09:15:00Z'));
+  await addVersion(dirs[3], { parents: [v.id], who: 'Kiva', kind: 'edit', text: sunset }, at('2026-12-18T10:05:00Z'));
+  await writeFile(dirs[3], 'script.md', sunset);
+
+  // 4, a draft half written: three rows done, one a note to self with a picture still to find, two as the template left them.
+  await saves(dirs[4], twinkle, [{ when: '2026-12-19T09:50:00Z', undo: [['Planets don\'t twinkle, or hardly. Why? Ana says it\'s because a planet is a tiny disc and a star is a point. Find a page that says so before writing this line.',
+    'What happens because of it.']] }, { when: '2026-12-18T15:30:00Z' }], 'sky 4');
+  await addNote(dirs[4], { kind: 'flag', who: 'Kiva', row: 'tw4pl', text: 'Needs a source' }, at('2026-12-19T09:52:00Z'));
+  await writeFile(dirs[4], 'script.md', twinkle);
+
+  // 5, archived as a draft: written, never recorded, put away with the reason in a comment.
+  v = await saves(dirs[5], as(illusion, 'draft'), [{ when: '2026-12-13T11:20:00Z', cut: '# Outro' }, { when: '2026-12-12T14:00:00Z', cut: '# Three beats' }], 'sky 5');
+  await addNote(dirs[5], { kind: 'comment', who: 'Kiva', row: 'mi5br', field: 'dialogue', quote: 'there is still no explanation that everyone accepts',
+    text: 'Putting this one away. The honest ending is "nobody knows", and a minute isn\'t long enough to make that feel like an answer. It could be a ten-minute episode.' },
+    at('2026-12-16T15:55:00Z'));
+  await addVersion(dirs[5], { parents: [v.id], who: 'Kiva', kind: 'review', text: illusion, note: ARCHIVED, was: 'draft' }, at('2026-12-16T16:00:00Z'));
+  await writeFile(dirs[5], 'script.md', illusion);
+
+  // What the series must keep showing.
+  const said = (row: Row) => row.dialogue.replace(/\s*\[@[^\]]+\]/g, '').trim();
+  const want = ['draft', 'published', 'in review', 'draft', 'draft', 'archived'];
+  let takes = 0, outdated = 0, onTop = 0;
+  for (const [n, name] of [SKY_TEMPLATE, ...SKY].entries()) {
+    const script = parseScript(readFileSync(join(top, name, 'script.md'), 'utf8'));
+    const text = texts[n];
+    if (!new RegExp(`^status: ${want[n]}$`, 'm').test(text) || !/^shape: upright$/m.test(text)) throw new Error(`${name}: ${want[n]} and upright expected`);
+    if (rows(script).length !== 6) throw new Error(`${name}: 6 rows expected, as the template has`);
+    for (const file of shared) if (!existsSync(join(top, name, file))) throw new Error(`${name} lacks ${file}, which every script of the series has`);
+    for (const row of rows(script)) {
+      if (row.timeline && changeChoices(row, () => {}) !== row.timeline) throw new Error(`${name}, row ${row.id}: the app writes its Timeline line differently`);
+      onTop += (row.timeline.match(/place on top/g) ?? []).length;
+      for (const line of row.files.filter((l) => l.startsWith('assets/'))) {
+        if (!existsSync(join(top, name, readFileRef(line).target))) throw new Error(`${name}, row ${row.id} names ${line}, which isn't there`);
+      }
+      for (const [, key] of (row.dialogue + row.files.join(' ')).matchAll(/\[@([^\]]+)\]/g)) {
+        if (!existsSync(join(top, 'wiki', 'sources', `${key}.md`))) throw new Error(`${name}, row ${row.id} cites ${key}, which isn't in the wiki`);
+      }
+      const take = join(top, name, 'voice', `row-${row.id}.json`);
+      if (n < 1 || n > 3 || !said(row)) {
+        if (existsSync(take)) throw new Error(`${name}, row ${row.id} has a take it shouldn't`);
+        continue;
+      }
+      const heard = JSON.parse(readFileSync(take, 'utf8')) as { text: string; words?: unknown[] };
+      if (!heard.words?.length) throw new Error(`${name}, row ${row.id}: its take was never heard`);
+      takes++;
+      if (heard.text !== said(row)) outdated++;
+      // A stitch names a word as Whisper heard it ("day side" came back as "dayside").
+      for (const [, word] of row.timeline.matchAll(/(?:from|to) "([^"]+)"/g)) {
+        if (!(heard.words as [string][]).some(([w]) => w.toLowerCase().replace(/[^\w']/g, '') === word.toLowerCase())) throw new Error(`${name}, row ${row.id} stitches to "${word}", which its take doesn't say`);
+      }
+    }
+  }
+  // Fifteen takes (five spoken rows in each of three), one of them of a line since rewritten; a logo in a corner of
+  // every spoken row that is written, and one more clip on top in each of the first three.
+  if (takes !== 15 || outdated !== 1 || onTop < 26) throw new Error(`One-Minute Sky: ${takes} takes, ${outdated} outdated, ${onTop} clips on top (15, 1 and 26 expected)`);
+  if (!parseVideo(video).published || !existsSync(join(top, SKY[0], parseVideo(video).thumbnail ?? ''))) throw new Error('Sky 1 is no longer published with a thumbnail');
 }
 
 // Every row shows its own pictures (Kiva, 2026-12-10: clips running on "under next" hid most rows): no clip covers
