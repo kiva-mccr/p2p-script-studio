@@ -24,7 +24,8 @@
     fitTo?: (path: string) => { seconds: number } | null; // a clip's turn in its row, for one fitted to it (AS-20)
   } = $props();
 
-  const refs = $derived(files.filter((f) => f.ref.kind === 'path'));
+  // A path listed twice previews once (KP-90): pictures are keyed by path here.
+  const refs = $derived(files.filter((f, i) => f.ref.kind === 'path' && files.findIndex((g) => g.ref.kind === 'path' && g.ref.target === f.ref.target) === i));
   let shown = $state(false);
   let previews = $state<Record<string, Made | null>>({});
   // Kept by path while their line is here, so a new line makes only its own (as FilesCell's `made`).

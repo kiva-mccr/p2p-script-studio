@@ -85,9 +85,9 @@
 </script>
 
 {#if __SEALED__}
-  <p class="hint">One long episode with real footage that uses every feature, for checking playback and export.</p>
+  <p class="hint">Twelve scripts with real footage that between them use every feature, for checking playback and export.</p>
   <ol>
-    <li>Download <a href="{REPO}/releases?q=big-example" target="_blank" rel="noreferrer">big-example.zip from GitHub</a> (about 145 MB).</li>
+    <li>Download <a href="{REPO}/releases?q=big-example" target="_blank" rel="noreferrer">big-example.zip from GitHub</a> (about 210 MB).</li>
     <li>Unzip it anywhere on this computer.</li>
     <li>Open the unzipped <b>Water Cycle</b> folder, as you would your scripts folder.</li>
   </ol>
@@ -116,7 +116,7 @@
   {/if}
   {#if failed}<Notice --notice-margin="8px 0 0">{failed}</Notice>{/if}
 {:else}
-  <p class="hint">One long episode with real footage that uses every feature, for checking playback and export. About 145 MB, kept in this browser.</p>
+  <p class="hint">Twelve scripts with real footage that between them use every feature, for checking playback and export. About 210 MB, kept in this browser.</p>
   <p class="row"><button class="dark" onclick={get}>Get the big example</button></p>
   {#if failed}<Notice --notice-margin="8px 0 0">{failed}</Notice>{/if}
 {/if}

@@ -10,7 +10,9 @@ The storyboard's pictures (BD-1): `storyStill` gives a frame's picture as a blob
   edit's cut, speed and direction (`sourceTime`), cropped as edited (`picturePart`); a last frame (a hold after a
   video) is asked for with `at` = Infinity. Without WebCodecs it falls back to the video's kept still (its first frame).
 - A picture, TIFF or PDF goes through `makePreview` with `thumbKey`, so its small copy is kept in this browser
-  (rules/media.md); a turn or crop (AS-6) is drawn from that copy.
+  (rules/media.md). A turn or crop (AS-6) is cut from the file itself (`createImageBitmap`), never from that copy:
+  a tight crop of the 640 px copy was blurry in the frames (KP-91, the old maps example). Only a file the browser
+  can't open (TIFF, PDF, HEIC) is cut from its copy.
 - `onLength` hears a video's edited length (Print's play mark, EX-31), from the decode or the kept still's length.
 - The caller revokes the URLs.
 - A splat (GS-1) is drawn from its row's view by `splatStill` (lib/splat.ts), 16:9: never its file as a picture.

@@ -33,6 +33,8 @@ The video's shape (SB-3) is the front matter's `shape: upright`, else wide (`sha
 
 ## Rules and pitfalls
 
+- `pictureFiles` lists a path listed twice once, at its first line (KP-90): every picture is named by its path (places,
+  the Timeline line, the preview's layers), so a second copy threw Svelte's each_key_duplicate and Write went blank.
 - AS-29b layers: the places' stacking order is the front matter's `layers: [...]`, front first (`readLayers`, `withLayers`, `placeFrom`). Everything that stacks places goes through `placeOrder(insets, layers)` (lib/onscreen.ts `insetsAt`, lib/editxml.ts, lib/insetstack.ts): a new place that stacks them passes the script's layers, or the preview, the MP4 and the XML disagree. A place not listed goes in front of the listed ones; with no line, first used is at the back (as before).
 - `layout` keeps each row's own part (its choices, pictures and shots) with the row (CR-3, `lib/rowmemo.ts`, `placed`)
   and only adds the rows up; it copies the shots it hands out, since it lengthens the last one. Something new a row's

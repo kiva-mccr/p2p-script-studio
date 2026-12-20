@@ -181,11 +181,11 @@ function writeRow(row: Row, c: Choices): string {
   return [writeChoices(left), ...parts, ...runs.map(topPart), tail].filter(Boolean).join(', ');
 }
 
-
-// The pictures a row can show: its Files paths that are images, videos or splats (GS-1, drawn from their view), in order.
+// The pictures a row can show: its Files paths that are images, videos or splats (GS-1, drawn from their view), in order;
+// a path listed twice once, at its first line (KP-90: pictures are named by path, a copy blanked Write, timeline.md).
 export function pictureFiles(row: Row): { path: string; timelineOnly: boolean; video: boolean }[] {
   return shown(row)
-    .files.filter(({ ref }) => ref.kind === 'path' && (isPicture(ref.target) || isVideo(ref.target) || isSplat(ref.target)))
+    .files.filter(({ ref }, i, all) => ref.kind === 'path' && (isPicture(ref.target) || isVideo(ref.target) || isSplat(ref.target)) && all.findIndex((f) => f.ref.kind === 'path' && f.ref.target === ref.target) === i)
     .map(({ ref, timeline }) => ({ path: ref.target, timelineOnly: timeline, video: isVideo(ref.target) }));
 }
 
