@@ -3913,3 +3913,12 @@ in it while paused), the length and mute. Sounds show their waveform as the bar,
   clips sped to fit their rows, and a wiki page "Pi by hand" with two calculators and one real source (JPL on how
   many digits of π it uses). `scripts/bigexample/pi.py`, `pi/`, `piLesson` in build.test.ts. The same release
   brings the sea salt script (BX-20) into the big example.
+- [x] **BX-22** A series, in the big example: "One-Minute Sky", five upright Shorts started from one template, each
+  at a different stage. Why Is the Sky Blue? is published (approved, a video page with chapters and a thumbnail);
+  Why Does the Moon Change Shape? is in review with a suggestion and a comment the writer disagrees with; Why Are
+  Sunsets Red? was sent back with a note, and the row rewritten since has an outdated take; Why Do Stars Twinkle? is
+  half written (a note to self, a picture to find, two rows as the template left them); Does the Moon Get Bigger at
+  the Horizon? is archived with the reason in a comment. All share an intro, an outro and a logo held in a corner of
+  every spoken row; the first three have takes (about 28 s each) and one more clip on top stitched to a word. Every
+  picture is drawn in code (18 Manim scenes), every fact cites one of six real NASA Science pages.
+  `scripts/bigexample/sky.py`, `sky/`, `skySeries` in build.test.ts.

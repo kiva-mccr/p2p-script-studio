@@ -588,6 +588,9 @@ drive (SMB) rather than OneDrive: where a line says "real OneDrive", read "the r
 - The sea salt example's two sources (BX-20, 2026-12-19) are real USGS pages whose figures (35 parts per thousand,
   sodium and chloride over 90 percent, a layer more than 500 feet thick) were checked only through a web search's
   summary of them: the pages themselves refused the build container (403). They are summed up, never quoted.
+- One-Minute Sky (BX-22, 2026-12-20): seen in test Chromium from a build made in the container (the list, Write,
+  Review, the timeline with the logo on top, the send-back note, the outdated take). Not played through with sound,
+  not exported as an upright video, and the takes run about 28 s an episode, not a minute.
 - The π lesson (BX-21, 2026-12-19): seen in test Chromium from a build made in the container (its rows, tiles and the
   timeline's drawer); its playback, the stitched clips on top and the loops' seams were not watched playing, and
   nothing was seen in Chrome or Edge on Windows. The JPL quote was read from a web search's snippet of the page.

@@ -775,9 +775,8 @@ shows the drawing) are done: docs/roadmap-done.md.
 
 ### More examples, each one kind of work in depth (Kiva 2026-12-19: "All four, cheapest first", "Inside the two we have", "Go, but make sure that it isn't complete ai slop wording"; concepts https://claude.ai/artifact/Th6tbf5KSiv6KdbsC8YHnR)
 
-BX-20 (the script mid-review, "Why Is the Sea Salty?") and BX-21 (the π lesson drawn in code) are done: docs/roadmap-done.md.
-- [ ] **BX-22** "One-Minute Sky": five upright Shorts from one template, each at a different stage (draft, in
-  review, sent back, published, archived), sharing an intro, an outro and a logo.
+BX-20 (the script mid-review, "Why Is the Sea Salty?"), BX-21 (the π lesson drawn in code) and BX-22 (One-Minute Sky, five
+upright Shorts from one template) are done: docs/roadmap-done.md.
 - [ ] **BX-23** "Who Drew the First Map of the World?": old public-domain maps and documents, cropped and turned,
   every picture credited and every date cited. Needs the picture sites allowed in the build container.
 

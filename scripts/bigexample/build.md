@@ -19,6 +19,17 @@ from `docs/example/`, and its History, comments and visits are written by the ap
 
 ## Rules and pitfalls
 
+- One-Minute Sky (BX-22, Kiva's Go 2026-12-19): `sky/` holds a template and five upright Shorts started from it, each
+  at a different stage (1 published with `video.md`, 2 in review, 3 sent back, 4 half written, 5 archived), and six
+  real NASA Science pages as sources, their quotes copied on 2026-12-20. `sky.py` draws everything (18 Manim scenes at
+  720 x 1280, the logo and the thumbnail with Pillow); the intro, the outro and the logo are copied into every script,
+  as Reuse a file does. `takes.py` and `words.ts` run for 1 to 3 only, each with the time its takes were made (before
+  its send); 3's row 6 is in OLDER, so it shows Outdated after the send back. `skySeries` in `build.test.ts` writes
+  the folders and throws if a status, a shared file, a take or a stitched word goes. Learnt: a clip on top's box keeps
+  the frame's shape, so the logo is upright too (a square one got black bars); a picture on top lasts 3 s unless it
+  is stitched (`for 3 s from row start to row end`); Whisper hears "day side" as "dayside", so stitch to another word;
+  a loop whose first frame is empty (a new Moon) looks like a broken tile.
+
 - The π lesson (BX-21, Kiva's Go 2026-12-19: more examples, each one kind of work in depth): `pi/` holds its script,
   plan and wiki page ("Pi by hand", two calculators, one real source); `pi.py` makes every picture (six Manim
   animations, two that end where they start so `repeats` is seamless, and two pencil sketches drawn with Pillow, not
