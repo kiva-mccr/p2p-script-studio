@@ -155,3 +155,34 @@ test('PB-18: a clip set playing is asked for its next frame as it starts, and it
   expect(asked.some((t) => t >= started[0] && t - started[0] < 20)).toBe(true);
   expect((await named(page, 'picture: stand'))[0].data).toMatchObject({ kind: 'video', after: 'play' });
 });
+
+// KP-90: the same picture listed twice in one row's Files threw Svelte's each_key_duplicate and Write went blank;
+// now it shows once on the timeline, in every layout, in Review and on the storyboard.
+test('a picture listed twice in one row shows once, and nothing breaks', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  await page.addInitScript(() => localStorage.setItem('timeline-open', '1'));
+  const twice = SCRIPT.replace('- assets/clip.webm', '- assets/photo.bmp\n- assets/photo.bmp');
+  await setUp(page, '#/Clip', { 'Clip/script.md': twice, 'Clip/assets/photo.bmp': 'base64:' + bmp(300, 200).toString('base64') });
+  await expect(page.getByLabel('Dialogue, row 1')).toBeVisible();
+  for (const layout of ['Full', 'Big preview', 'Storyboard', 'Drawer']) {
+    await page.getByRole('group', { name: 'Timeline layout' }).getByRole('button', { name: layout, exact: true }).click();
+    if (layout === 'Storyboard') await expect(page.getByTestId('storyboard').getByRole('figure')).toHaveCount(2);
+  }
+  await page.getByRole('button', { name: 'Review', exact: true }).click();
+  await expect(page.getByText('And now a photo of the same leaf.')).toBeVisible();
+  expect(errors).toEqual([]);
+});
+
+// KP-91: a tight crop of a big picture is cut from the file itself on the storyboard, not from its 640 px preview,
+// so it stays sharp (a fifth of 2,000 px is 400 px; from the preview it was 128 px blown up).
+test('a tight crop on the storyboard is cut from the whole picture', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('timeline-open', '1'));
+  const cropped = SCRIPT.replace('- assets/clip.webm', '- assets/scan.bmp (edit: crop 40% 40% 20% 20%)');
+  await setUp(page, '#/Clip', { 'Clip/script.md': cropped, 'Clip/assets/scan.bmp': 'base64:' + bmp(2000, 1500).toString('base64') });
+  await expect(page.getByLabel('Dialogue, row 1')).toBeVisible();
+  await page.getByRole('group', { name: 'Timeline layout' }).getByRole('button', { name: 'Storyboard', exact: true }).click();
+  const img = page.getByTestId('storyboard').locator('img[alt="scan.bmp"]');
+  await expect(img).toBeVisible();
+  await expect.poll(() => img.evaluate((i: HTMLImageElement) => i.naturalWidth)).toBe(400);
+});

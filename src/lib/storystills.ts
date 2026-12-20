@@ -29,6 +29,17 @@ export async function storyStill(dir: FileSystemDirectoryHandle, pic: Pic, onLen
     const frame = got?.frames[0];
     if (frame) return blobUrl(picturePart(frame, frame.width, frame.height, pic.edit, MOST) ?? frame);
   }
+  if (!pic.video && (pic.edit?.turn || pic.edit?.crop)) {
+    // A picture turned or cropped (AS-6): cut from the file itself, so a tight crop stays sharp (KP-91: cut from the
+    // 640 px preview, a crop of a fifth of a scan was 128 px blown up). A file the browser can't open (TIFF, PDF,
+    // HEIC) is cut from its preview below.
+    const whole = await createImageBitmap(file).catch(() => null);
+    if (whole) {
+      const part = picturePart(whole, whole.width, whole.height, pic.edit, MOST);
+      whole.close();
+      if (part) return blobUrl(part);
+    }
+  }
   const preview = await makePreview(file, pic.path, thumbKey(dir.name, pic.path)).catch(() => null);
   if (!preview || !('url' in preview)) return null;
   const url = preview.kind === 'video' ? preview.still : preview.url;
@@ -37,7 +48,7 @@ export async function storyStill(dir: FileSystemDirectoryHandle, pic: Pic, onLen
     if (Number.isFinite(preview.duration)) onLength?.(editedLength(pic.edit, preview.duration));
   }
   if (pic.video || (!pic.edit?.turn && !pic.edit?.crop)) return url;
-  // A picture turned or cropped (AS-6): drawn so, from its preview.
+  // A picture turned or cropped that the browser can't open itself: drawn so, from its preview.
   try {
     const img = new Image();
     img.src = url;

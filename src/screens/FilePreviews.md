@@ -12,6 +12,7 @@ shows them under a Files change, only for files put in (in colour) or taken out 
 ## Rules and pitfalls
 
 - Takes `ShownFile`s (lib/shown.md), never Files lines: only the editors read those (`shown.test.ts`).
+- A path listed twice previews once (KP-90): pictures are keyed by path, and a second copy threw each_key_duplicate.
 - The names stay as text in Review's cell (laid over their pictures since RV-34), so a reviewer can still select one to comment on or suggest a
   change; nothing here takes the place of the cell.
 - Only files with a preview show; a sound is left out (its slim player would sit apart from its name), as is a file

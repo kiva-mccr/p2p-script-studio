@@ -3767,6 +3767,15 @@ in it while paused), the length and mute. Sounds show their waveform as the bar,
   `extra` of its own (lib/splat.ts). Until its first picture the tile and the preview say "Reading the splat…", as the
   Edit window did; Export › Video's blocks show a splat's view and its own name (not "-edited.png"). Reading Kiva's file
   took ~0.2 s: no speed-up made. `splat.spec` "colour by direction", "still being read".
+- [x] **KP-90** Done 2026-12-20 (found building the old maps example; Kiva's Go "yeah go and fix those issues"): the
+  same picture listed twice in one row's Files threw Svelte's each_key_duplicate and Write went blank (Review too). A
+  path listed twice now shows once, at its first line (`pictureFiles` in lib/timeline.ts, FilePreviews); the Files
+  text keeps both lines. `pictures.spec` "listed twice", `timeline.test` pictureFiles.
+- [x] **KP-91** Done 2026-12-20 (same Go): a tightly cropped picture was blurry in the Storyboard's frames (old maps rows
+  2 and 6): the crop was cut from the 640 px preview. A turned or cropped picture is now cut from the file itself
+  (lib/storystills.ts); a TIFF, PDF or HEIC still from its preview. Print's pictures share it. `pictures.spec` "tight crop".
+- [x] **KP-92** Done 2026-12-20 (same Go): Settings › Big example said "One long episode… About 145 MB"; it is twelve
+  scripts, about 210 MB (release big-example-75d9917f's zip is 222,378,958 bytes).
 - [x] **HI-11** Comments carried on Split Off and a closing join (issue #780, the rest; Kiva's picks and Go
   2026-12-16 23:43Z): Split Off brings the open comments, suggestions and flags of the line it split from, marked
   "from …" (resolved ones stay behind); a join that closes a branch folds its other open comments under Open in the

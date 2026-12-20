@@ -513,3 +513,10 @@ describe('moving a cut to a time (AS-28)', () => {
     expect(cutLines([0, 1, 1.6, 3], [1], 1)).toEqual([null, 'time', 0, null]);
   });
 });
+
+describe('pictureFiles', () => {
+  it('shows a path listed twice in one row once, at its first line (KP-90)', () => {
+    const row = rows(parseScript('# A\n\n## 1 <!-- id: aaaaa -->\nDialogue:\nHi.\n\nFiles:\n- assets/a.png\n- assets/b.png\n- assets/a.png\n'))[0];
+    expect(pictureFiles(row).map((f) => f.path)).toEqual(['assets/a.png', 'assets/b.png']);
+  });
+});
