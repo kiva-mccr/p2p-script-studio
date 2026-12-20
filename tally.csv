@@ -258,3 +258,4 @@ date,commit,pr,files,lines,functions,tokens_k,sensors,title
 2026-12-19,b7a8634,944,523,47614,8798,1139,105,"BX-20: a script caught mid-review in the example (Why Is the Sea Salty?)"
 2026-12-19,f96f4d7,947,523,47682,8811,1141,105,"PX-3: full screen back on the video player bars"
 2026-12-20,5c3107e,948,523,47781,8828,1143,105,"TR-5 + TR-6: more tour cards act it out; History's tour shows the graph"
+2026-12-20,123c47c,949,523,47781,8828,1143,105,"BX-21: a maths lesson drawn in code in the big example (Why Does π Turn Up in Every Circle?)"
