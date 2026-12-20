@@ -1,6 +1,7 @@
 // The ? menu (SB-5, board 77) asks Feedback mode (AP-48) to start: Feedback.svelte watches `asked`.
-// tour: what the tour's step shows (issue #202): 'menu' holds the ? menu open, 'feedback' shows Feedback mode in use.
-export const feedback = $state<{ asked: number; tour: 'menu' | 'feedback' | null }>({ asked: 0, tour: null });
+// tour: what the tour's step shows (issue #202): 'menu' holds the ? menu open, 'feedback' shows Feedback mode in use,
+// 'play' plays the script with its sound off (TR-5, lib/playing.svelte.ts).
+export const feedback = $state<{ asked: number; tour: 'menu' | 'feedback' | 'play' | null }>({ asked: 0, tour: null });
 
 // "Turn this helper off…" on a helper's intro (HP-8): the open screen's Settings (Header, List) opens at Helpers with
 // that helper lit, and clears it when Settings closes. 'all' (the end of Meet the helpers, HP-9) lights none.

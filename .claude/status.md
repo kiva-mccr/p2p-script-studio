@@ -7,6 +7,9 @@ history is in git (`git log -- .claude/status.md`).
 ## Now
 - KP-89 is done (Kiva's Go 2026-12-20 00:20Z): splats with colour by direction (real captures) no longer go black in
   the Edit window, tile and preview; "Reading the splat…" while one loads; Export › Video's splat blocks show it.
+- TR-5 is done (Kiva's asks 2026-12-19, Go 22:38Z): Watching it play plays (sound off), Feedback's picture is real,
+  the comment types, Fold folds the real column and opens it again, the ⋯ menu shows, a file drops in.
+- TR-6 is done: History's tour starts on the drawing (the timeline of saves, the yellow ring) and ends on Split Off.
 - TR-4 is done (Kiva's Go and pick 2026-12-19 22:40Z): Take the tour and Meet the helpers in the ? menu, Meet the helpers in
   Settings › Helpers; the helpers play on any open script; Join's card on History, the replies card with a picture.
 - YT-2b is done (Kiva's yes 2026-12-19 23:08Z): a thumbnail in no row has its own tile in Assets, marked Thumbnail.
@@ -15,12 +18,17 @@ history is in git (`git log -- .claude/status.md`).
 - TR-3 is done (Kiva's list and Go 2026-12-19 22:38Z, pick A 22:40Z): on a small window a tall part is ringed at its top
   with the card under it; rows clear the column heads; no ring slide to the corner (Write 5 to 6); Assets' cards fit the
   asset browser. Next: TR-4 (? menu, Meet the helpers on your own script), TR-5 (animations), TR-6 (History graph).
+- BX-20 is done (Kiva's picks and Go 2026-12-19 22:53Z: all four new examples, cheapest first, inside the two
+  examples, wording that doesn't read as AI-written): "Why Is the Sea Salty?", a script mid-review, is the example's
+  second script (lib/examplesalt.ts). BX-21 is done too: the π lesson drawn in code is in the big example
+  (scripts/bigexample/pi.py, pi/). Next: BX-22 (five Shorts), BX-23 (old maps).
 - KP-87 is done (Kiva's Go 2026-12-19 19:30Z): in Full, Big preview and Storyboard the page's own scroll bar no
   longer sits beside the timeline's; the page behind is held still. Not seen: Windows' real scroll bars.
 - PX-1 and PX-2 are done (Kiva's picks and Go 2026-12-19 01:17Z): every player in the site has the site's own bar
   (screens/PlayerBar.svelte): ▶ pill, bar, handle, length, mute. Sounds (Export > Voice-over, Images and files, the
   big view) show their waveform as the bar; videos (Export > Video's saved video and Subtitles, Images and files, the
   big view) a plain line under the picture. No browser controls are left (MediaPlayer `bare`).
+  PX-3: full screen is back on the video bars (button, F, double-click), not on the small video in Images and files.
 - EX-36 is done (Kiva's picks and Go 2026-12-19 01:21Z): ▶ on Export › Video's preview plays the video live, drawn
   by the file's own frame code (lib/reel.ts `Reel`, shared with `makeVideo`), with its sound, from the block picked.
   Not seen: a long 4K script on the work PC (how often it skips). The player-bar restyle (thread "Style the export

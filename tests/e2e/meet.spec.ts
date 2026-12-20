@@ -1,5 +1,5 @@
 import { expect, test, type Page } from './base';
-import { MEET } from '../toursteps';
+import { MEET, TOURS } from '../toursteps';
 import { EXAMPLE, setUp } from './folder';
 
 // HP-9: Meet the helpers, the tour's optional last part (screens/Tour.md): one card per helper that is on, each sign
@@ -17,13 +17,13 @@ async function openExample(page: Page) {
 const card = (page: Page) => page.getByRole('dialog', { name: 'Tour' });
 const settings = (page: Page) => page.getByRole('dialog', { name: 'Settings' });
 const bar = (page: Page) => page.locator('.example');
-// Meet the helpers from a tour's last card: History's tour is the shortest (the example's bar lost its link, KP-77).
+// Meet the helpers from a tour's last card: History's tour (the example's bar lost its link, KP-77).
 async function meetHelpers(page: Page) {
   await page.getByRole('button', { name: 'History', exact: true }).click();
   await expect(page.getByRole('button', { name: 'History', exact: true })).toHaveAttribute('aria-current', 'page');
   await bar(page).getByRole('button', { name: 'Take the tour' }).click();
-  await expect(card(page)).toContainText('History · 1 of 3');
-  for (let i = 0; i < 3; i++) await page.keyboard.press('ArrowRight');
+  await expect(card(page)).toContainText(`History · 1 of ${TOURS.history.length}`);
+  for (let i = 0; i < TOURS.history.length; i++) await page.keyboard.press('ArrowRight');
   await card(page).getByRole('button', { name: 'Meet the helpers' }).click();
 }
 const met = (page: Page) => page.evaluate(() => (localStorage.getItem('helpers-met') ?? '').split(' ').filter(Boolean));
@@ -84,8 +84,8 @@ test('a tour\'s last card offers it; Back on the first helper returns to that ca
   await page.getByRole('button', { name: 'Skip tour' }).click();
   await page.getByRole('button', { name: 'History', exact: true }).click();
   await bar(page).getByRole('button', { name: 'Take the tour' }).click();
-  await expect(card(page)).toContainText('History · 1 of 3');
-  for (let i = 0; i < 3; i++) await page.keyboard.press('ArrowRight');
+  await expect(card(page)).toContainText(`History · 1 of ${TOURS.history.length}`);
+  for (let i = 0; i < TOURS.history.length; i++) await page.keyboard.press('ArrowRight');
   await expect(card(page).getByRole('heading', { name: 'Your turn' })).toBeVisible();
   await expect(card(page).getByRole('button')).toHaveText(['Meet the helpers', 'Back', 'Start playing']);
   await card(page).getByRole('button', { name: 'Meet the helpers' }).click();

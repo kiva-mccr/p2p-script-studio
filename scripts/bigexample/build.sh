@@ -12,6 +12,7 @@ python3 -m venv "$work/.venv"
 "$work/.venv/bin/python" "$here/made.py" "$work"
 "$work/.venv/bin/python" "$here/splats.py" "$work"
 "$work/.venv/bin/python" "$here/scenes.py" "$work"
+"$work/.venv/bin/python" "$here/pi.py" "$work"
 # The voice (Kokoro 1.0, int8, Apache 2.0), checked against the files the first zip was made with.
 model="$work/kokoro-v1.0.int8.onnx"; voices="$work/voices-v1.0.bin"
 base=https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0
@@ -22,8 +23,10 @@ sha256sum -c - <<SUMS
 bca610b8308e8d99f32e6fe4197e7ec01679264efed0cac9140fe9c29f1fbf7d  $voices
 SUMS
 "$work/.venv/bin/python" "$here/takes.py" "$work" "$model" "$voices"
+"$work/.venv/bin/python" "$here/takes.py" "$work/pi" "$model" "$voices" "$here/pi/script.md"
 # Each take heard now (PB-16), with the app's pinned Whisper, so the big example opens with nothing to hear.
 node --experimental-strip-types --no-warnings "$here/words.ts" "$work"
+node --experimental-strip-types --no-warnings "$here/words.ts" "$work" "$work/pi/voice"
 BIG_EXAMPLE="$work" npx vitest run -c "$here/vitest.config.ts"
 cd "$work" && rm -f big-example.zip
 find "Water Cycle" -exec touch -d 2026-12-09T00:00:00Z {} +

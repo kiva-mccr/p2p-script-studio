@@ -14,6 +14,7 @@ one sound (lib/onesound.ts).
   gives it, and its thumbnail is its view on the first clip that shows it, drawn small by `splatStill`.
   A picture not begun when the files change or the page goes is never drawn (`stop`): pictures are made one at a
   time, and the tiles' would wait behind it.
+- Full screen (PX-3) takes `.watch`, the picture and its bar, not the blocks under it (they would show over it).
 - The saved video plays with the site's plain player bar under it (PX-2, `PlayerBar`), not the browser's controls;
   Play's own sound (EX-36) is a bare `MediaPlayer` with no bar, and Stop stays the outline button.
 - EX-36 Play (Kiva's pick, drawn live): ▶ on the still plays from the block picked (`playLive`, lib/video.md) on the

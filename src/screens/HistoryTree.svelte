@@ -3,6 +3,9 @@
 
   // Meet the helpers' card for joining (HP-9), shown on History itself (TR-4, the user: "helpers 7 and 8 both don't show
   // you the pages they are on"): Tour.svelte loads this file when the helpers part starts, so the card is counted.
+  // History's own tour starts with the drawing (TR-6, the user: "the tour of history doesn't even include the graph").
+  tourStep('history', 4, { target: 'tree', title: 'The timeline of saves', text: 'Every save is a dot, oldest on the left. A line of its own is a branch: a copy split off to try something. Pills like r1 and w1 are sends for review and official versions.' });
+  tourStep('history', 6, { target: 'ring', title: 'The yellow ring', text: 'The ring is the version you\'re looking at. Click a dot to look at it; drag the ring onto a dot to go there and work from it. "You are here" marks your own newest save.' });
   tourStep('helpers', 90, { helper: 'join', tab: 'history', sign: '.signs .base', title: 'Join versions in History', text: 'The filled dot grows under the pointer: drag it onto another version to join the two.' });
 </script>
 
@@ -195,7 +198,7 @@
 
 <svelte:window onpointermove={drag ? move : undefined} onpointerup={drag ? drop : undefined} onpointercancel={() => (drag = null)} />
 
-<section class="tree" aria-label="Timeline">
+<section class="tree" aria-label="Timeline" data-tour="tree">
   {@render bar()}
   <div class="view" bind:clientWidth={width} style:height="{tall}px" {@attach pan.attach}
     onfocusin={(e) => (e.target as Element).matches(':focus-visible') && pan.show(e.target as Element)}>
@@ -253,7 +256,7 @@
         {@const on = litIn(k) !== undefined}
         {@const color = cut.tree.branches.find((b) => b.id === node.b)!.color}
         <button class="dot" class:lit={on} class:base={k === base} class:over={drag?.over === k && k !== base} data-dot={k}
-          aria-label="Version: {title(at(k))}{saves[k].length > 1 ? ` · ${saves[k].length} saves` : ''}" aria-pressed={on} aria-current={k === base ? 'true' : undefined}
+          aria-label="Version: {title(at(k))}{saves[k].length > 1 ? ` · ${saves[k].length} saves` : ''}" aria-pressed={on} aria-current={k === base ? 'true' : undefined} data-tour={k === base ? 'ring' : undefined}
           style:left="{dot.x - dot.half}px" style:top="{dot.y - 22}px" style:width="{dot.half * 2}px" style:--dot={color}
           onpointerenter={() => (peek = k)} onpointerleave={() => peek === k && (peek = -1)}
           onfocus={() => (peek = k)} onblur={() => peek === k && (peek = -1)}

@@ -2,7 +2,7 @@
   import { tourStep } from '../lib/tour';
 
   // This part's own cards in the guided tour (TR-1, lib/tour.md): the tour is made of what the screens declare.
-  tourStep('helpers', 20, { helper: 'dots', sign: '.act-dots', dots: true, title: '⋯ means there is a menu', text: 'Right-click a row, a file, a timeline block or a comment for its actions and keys. The ⋯ opens the same menu.' });
+  tourStep('helpers', 20, { helper: 'dots', sign: '.act-dots', dots: true, demo: 'menu', title: '⋯ means there is a menu', text: 'Right-click a row, a file, a timeline block or a comment for its actions and keys. The ⋯ opens the same menu.' });
 </script>
 
 <script lang="ts">

@@ -3648,6 +3648,9 @@ in it while paused), the length and mute. Sounds show their waveform as the bar,
   Bits UI's Slider, wavesurfer.js).
 - [x] **PX-2** Videos, a plain bar under the picture: Export > Video's preview, Export > Subtitles, a video in Images
   and files, a video shown big (MediaPlayer's `bare` replaces `controls`: no browser controls are left in the site).
+- [x] **PX-3** Full screen back on the video bars (Kiva's pick 2026-12-19, mock-up
+  https://claude.ai/artifact/DdFhZgwc8iLS26VJCbzGwU): a last button, F and a double-click; not on the small video in
+  Images and files.
 
 ## Last (the user's order: these wait until everything above is done)
 
@@ -3880,8 +3883,33 @@ in it while paused), the length and mute. Sounds show their waveform as the bar,
   no size yet (the side panel turning to the Wiki) keeps the ring still: it slid to the page's corner and back between
   Write's cards 5 and 6. A small part in a row keeps the card off the rest of its row where there is room. New words:
   Assets' cards for the asset browser (AS-37), its last card's "blue strip", Saved's line under the script's name.
+
 - [x] **TR-4** The tours from anywhere (2026-12-19). The ? menu has Take the tour (it opens the example, as before) and
   Meet the helpers, which plays on the script that is open, the team's too (the user's pick; the example only when no
   script is); Settings › Helpers has a Meet the helpers button (the user's ask). Join's card shows History itself,
   its filled dot ringed, and the replies card shows a picture of the script list's replies (RepliesPeek: the tour
   can't open the list without leaving the script); the helpers end back on Write.
+- [x] **TR-5** More cards act it out (2026-12-19, the user's asks). Watching it play plays the script from the top with
+  the sound off and stops when the card goes (the sound as it was; not with reduced motion). Feedback mode's pointer is
+  Feedback's orange and its sample box shows the row's real picture, words covered. Select text types a comment in the
+  box, its line blinking. Fold a column presses the page's own ‹ (On screen) and opens it again when the card goes.
+  The ⋯ card opens a drawing of the first row's own menu. Drop files brings a file in from the window's edge into the
+  ringed cell. Only the fold and the play touch the page; the rest are copies.
+- [x] **TR-6** History's tour shows the drawing (2026-12-19, the user: "the tour of history doesn't even include the
+  graph"). It starts on the timeline of saves (dots, lines for branches, r and w pills), then the yellow ring (click a dot
+  to look, drag the ring onto one to go there; "You are here"), and ends on Split Off. Six cards in all.
+
+### More examples, each one kind of work in depth (Kiva 2026-12-19: "All four, cheapest first", "Inside the two we have", "Go, but make sure that it isn't complete ai slop wording"; concepts https://claude.ai/artifact/Th6tbf5KSiv6KdbsC8YHnR)
+
+- [x] **BX-20** A script caught mid-review, as a second script in the example: "Why Is the Sea Salty?" (14 rows,
+  words only), Maya's first script on its second round. Six suggestions (two accepted, one rejected with a reason,
+  three open, one that would put accepted words back), six comments (three resolved, two kept as lessons, two
+  linking to a row), three flags (two "Needs a source"), a History with two split-off lines (Leo's joined and
+  closed, Kiva's one-minute cut open), a plan with tick boxes, and two real USGS sources summed up in the wiki
+  (`lib/examplesalt.ts`, docs/example/Episode 04). The big example gets it with its next release.
+- [x] **BX-21** A maths lesson drawn in code, in the big example: "Why Does π Turn Up in Every Circle?" (12 rows,
+  about 1:13, 2.3 MB). Six Manim animations (two seamless loops), two pencil sketches, four equations, two speakers
+  with a take on every spoken row, two rows where nobody speaks, three clips on top stitched to spoken words, two
+  clips sped to fit their rows, and a wiki page "Pi by hand" with two calculators and one real source (JPL on how
+  many digits of π it uses). `scripts/bigexample/pi.py`, `pi/`, `piLesson` in build.test.ts. The same release
+  brings the sea salt script (BX-20) into the big example.

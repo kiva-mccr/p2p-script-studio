@@ -8,14 +8,20 @@
   import type WaveSurfer from 'wavesurfer.js';
   import IcVolume2 from '@lucide/svelte/icons/volume-2';
   import IcVolumeX from '@lucide/svelte/icons/volume-x';
+  import IcMaximize from '@lucide/svelte/icons/maximize';
+  import IcMinimize from '@lucide/svelte/icons/minimize';
   import Icon from './Icon.svelte';
   import PlayIcon from './PlayIcon.svelte';
+  import { keys } from '../lib/keys';
   import { clock } from '../lib/time';
   import { waveTurn } from '../lib/waveturn';
 
   // media: the element to play. label: what is played, for the buttons' names. wave: the file's URL, to draw its
-  // waveform as the bar (sounds only). autoplay: start once the element can play.
-  let { media, label, wave = '', autoplay = false }: { media: HTMLMediaElement | undefined; label: string; wave?: string; autoplay?: boolean } = $props();
+  // waveform as the bar (sounds only). autoplay: start once the element can play. full: the box holding the video and
+  // this bar, put in full screen by the bar's last button, F or a double-click on the picture (Kiva 2026-12-19).
+  let { media, label, wave = '', autoplay = false, full }: {
+    media: HTMLMediaElement | undefined; label: string; wave?: string; autoplay?: boolean; full?: HTMLElement;
+  } = $props();
 
   let time = $state(0);
   let length = $state(NaN);
@@ -23,6 +29,8 @@
   let muted = $state(false);
   let box = $state<HTMLElement>();
   let drawn = $state(false);
+  let filling = $state(false); // `full` is in full screen
+  let idle = $state(false); // in full screen, the mouse has rested: the bar fades
 
   // The element's own events keep the bar in step, whoever plays it (this bar, a row's click, another player's turn).
   $effect(() => {
@@ -135,6 +143,51 @@
   function mute() {
     if (media) media.muted = !media.muted;
   }
+  // Full screen: the browser's own (Fullscreen API) on the box. While in it, the bar fades after two seconds with the
+  // mouse at rest and playing, and comes back when it moves.
+  const IDLE_MS = 2000;
+  $effect(() => {
+    const box = full;
+    if (!box) return;
+    box.classList.add('player-full');
+    let timer = 0;
+    const rest = () => {
+      idle = false;
+      clearTimeout(timer);
+      if (filling) timer = window.setTimeout(() => (idle = !!media && !media.paused), IDLE_MS);
+    };
+    const changed = () => { filling = document.fullscreenElement === box; rest(); };
+    const typing = (t: EventTarget | null) => t instanceof HTMLElement && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName));
+    // F, as a layer of lib/keys.ts while the box is shown ("f" alone also hears Ctrl+F: that one stays the browser's).
+    const unkey = keys.on({
+      f: (e) => {
+        if (e.ctrlKey || e.metaKey || e.altKey || typing(e.target)) return false;
+        e.preventDefault();
+        fill();
+        return true;
+      },
+    }, { within: () => box });
+    const double = () => fill();
+    document.addEventListener('fullscreenchange', changed);
+    box.addEventListener('mousemove', rest);
+    media?.addEventListener('dblclick', double);
+    return () => {
+      clearTimeout(timer);
+      box.classList.remove('player-full');
+      document.removeEventListener('fullscreenchange', changed);
+      box.removeEventListener('mousemove', rest);
+      unkey();
+      media?.removeEventListener('dblclick', double);
+    };
+  });
+  $effect(() => {
+    if (full) full.classList.toggle('idle', idle && filling);
+  });
+  function fill() {
+    if (!full) return;
+    if (document.fullscreenElement === full) void document.exitFullscreen().catch(() => {});
+    else void full.requestFullscreen().catch(() => {});
+  }
 </script>
 
 <div class="player">
@@ -153,6 +206,9 @@
   </Slider.Root>
   <span class="length">{known ? clock(length) : '–'}</span>
   <button type="button" class="mute" aria-pressed={muted} aria-label={muted ? 'Sound on' : 'Mute'} title={muted ? 'Sound on' : 'Mute'} onclick={mute}><Icon of={muted ? IcVolumeX : IcVolume2} size={16} /></button>
+  {#if full}
+    <button type="button" class="mute" aria-label={filling ? 'Leave full screen' : 'Full screen'} title={filling ? 'Leave full screen (Esc)' : 'Full screen (F)'} onclick={fill}><Icon of={filling ? IcMinimize : IcMaximize} size={16} /></button>
+  {/if}
 </div>
 
 <style>
@@ -174,5 +230,13 @@
   .mute { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; padding: 0;
     border: 0; border-radius: var(--radius-l); background: none; color: var(--muted); cursor: pointer; }
   .mute:hover { background: var(--tray); }
-  @media (prefers-reduced-motion: reduce) { .wave { transition: none; } }
+  /* Full screen: the picture fills the screen on black; the bar floats along the bottom on a white strip. */
+  :global(.player-full:fullscreen) { background: var(--black); }
+  :global(.player-full:fullscreen video) { position: fixed; inset: 0; z-index: 0; width: 100vw; height: 100vh; max-width: none; max-height: none;
+    border-radius: 0; object-fit: contain; background: var(--black); }
+  :global(.player-full:fullscreen) .player { position: fixed; left: 24px; right: 24px; bottom: 20px; z-index: 2; padding: 10px 16px;
+    border-radius: var(--radius-xl); background: var(--ground); transition: opacity 0.3s; }
+  :global(.player-full.idle:fullscreen) { cursor: none; }
+  :global(.player-full.idle:fullscreen) .player { opacity: 0; }
+  @media (prefers-reduced-motion: reduce) { .wave, :global(.player-full:fullscreen) .player { transition: none; } }
 </style>

@@ -574,7 +574,7 @@ drive (SMB) rather than OneDrive: where a line says "real OneDrive", read "the r
 - Repeat (AS-21) in real DaVinci Resolve and Premiere: only the XML (the clip placed again per round) was checked.
   Find a loop was timed only on made-up test clips: how long a long 4K video takes on the work PC is not known.
 - The player bar (PX-1, PX-2, 2026-12-19): seen only in test Chromium with made-up WAVs and short WebM clips;
-  videos lost the browser's full-screen button (not asked for); not heard, not tried on Edge,
+  full screen (PX-3) seen only in headless Chromium: not on a real screen, a second monitor or Edge; not heard, not tried on Edge,
   Windows or with a long music bed on the shared drive (the waveform reads the whole file first).
 - Play in Export › Video's preview (EX-36, 2026-12-19): drawn live, seen only with the small example in test
   Chromium (no H.264 decoding there); how often a long 4K script skips frames on the work PC, and its sound in Edge, unseen.
@@ -585,3 +585,10 @@ drive (SMB) rather than OneDrive: where a line says "real OneDrive", read "the r
   marks (the stylesheet made for them, under the site's policy), with three made-up people.
 - Upload a thumbnail (YT-2) on Windows: the file picker and a picture dropped from Explorer onto Choose the thumbnail
   were only seen in test Chromium (a made-up picture set on the hidden input, a made-up drop).
+- The sea salt example's two sources (BX-20, 2026-12-19) are real USGS pages whose figures (35 parts per thousand,
+  sodium and chloride over 90 percent, a layer more than 500 feet thick) were checked only through a web search's
+  summary of them: the pages themselves refused the build container (403). They are summed up, never quoted.
+- The π lesson (BX-21, 2026-12-19): seen in test Chromium from a build made in the container (its rows, tiles and the
+  timeline's drawer); its playback, the stitched clips on top and the loops' seams were not watched playing, and
+  nothing was seen in Chrome or Edge on Windows. The JPL quote was read from a web search's snippet of the page.
+

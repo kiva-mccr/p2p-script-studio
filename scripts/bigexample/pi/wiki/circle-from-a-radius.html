@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<style>
+  body { margin: 0; padding: 16px 18px; font: 14px/1.5 system-ui, sans-serif; color: #141414; }
+  label { display: block; margin-bottom: 10px; }
+  input { width: 100%; accent-color: #2a5bd7; }
+  output { display: block; font-size: 22px; font-weight: 600; }
+</style>
+</head>
+<body>
+<label>Radius: <b id="r-shown">5.0</b> cm<input id="r" type="range" min="0.5" max="50" step="0.5" value="5"></label>
+<output id="round">Round: 31.4 cm</output>
+<output id="area">Area: 78.5 cm²</output>
+<script>
+  const r = document.getElementById('r');
+  function show() {
+    const v = Number(r.value);
+    document.getElementById('r-shown').textContent = v.toFixed(1);
+    document.getElementById('round').textContent = 'Round: ' + (2 * Math.PI * v).toFixed(1) + ' cm';
+    document.getElementById('area').textContent = 'Area: ' + (Math.PI * v * v).toFixed(1) + ' cm²';
+  }
+  r.addEventListener('input', show);
+  show();
+</script>
+</body>
+</html>

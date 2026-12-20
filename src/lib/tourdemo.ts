@@ -1,6 +1,9 @@
 // The tour's gesture demos (TR-2): what a ghost pointer acts out for a card, measured from the page as it is now.
-// Nothing here touches the script or the page's own parts: the thing carried is a copy, drawn by TourDemo.svelte.
+// Nothing here touches the script, and only fold touches the page (TR-5: its own ‹, opened again when the card goes):
+// the rest is a copy, drawn by TourDemo.svelte.
 
+import { thingAt } from './acts';
+import { show } from './shortcuts.svelte';
 import type { Demo } from './tour';
 
 type Point = { x: number; y: number };
@@ -16,6 +19,9 @@ export type Scene = {
   copy?: { node: HTMLElement; box: Box; small: number }; // hold, drag: the copy carried, and how small it ends
   lit?: Box[]; // drag: the cells that would take the file
   zoom?: { node: HTMLElement; box: Box; left: number }; // wheel: the timeline's tracks, in their window
+  typed?: string; // select (TR-5): the comment typed in the box once it opens
+  menu?: { x: number; y: number; items: ({ name: string; key: string; danger?: boolean } | '-')[] }; // menu: the ⋯'s list, as drawn
+  fold?: { button: HTMLElement; name: string }; // fold: the page's own ‹ pressed, and the column's name, to open it again
 };
 
 const boxOf = (el: Element | Range): Box => {
@@ -89,7 +95,8 @@ function select(part: Element): Scene | null {
   if (!words) return null;
   const y = words.y + words.h * 0.6;
   const box = { x: Math.min(words.x, innerWidth - 256), y: words.y + words.h + 10, w: 240, h: 122 };
-  return { from: { x: words.x - 30, y: y + 44 }, press: { x: words.x, y }, end: { x: words.x + words.w, y }, ms: 600, keep: around(words, box), words, quote: range.toString(), box };
+  return { from: { x: words.x - 30, y: y + 44 }, press: { x: words.x, y }, end: { x: words.x + words.w, y }, ms: 600, keep: around(words, box), words, quote: range.toString(), box,
+    typed: 'Could this be said more simply?' };
 }
 
 // Hold a row to move it: the top of the row, lifted and carried a little way down.
@@ -137,7 +144,49 @@ function wheel(part: Element): Scene | null {
   return { from: { x: press.x + 30, y: box.y - 40 }, press, end: press, ms: 1200, keep: box, source: tracks, zoom: { node, box, left: window.scrollLeft } };
 }
 
-const PLANS: Record<Demo, (part: Element) => Scene | null> = { select, hold, drag, wheel };
+// ⋯ means there is a menu (TR-5): the pointer clicks the ⋯ held on the first row, and that row's menu opens under it,
+// drawn as the real one is (menu.css) with the row's own actions; nothing in it works.
+function menu(part: Element): Scene | null {
+  const row = document.querySelector('[data-tour="row"]');
+  const list = row && thingAt(row)?.list;
+  if (!list) return null;
+  const dots = boxOf(part);
+  const items = list.map((a) => (a === '-' ? a : { name: a.name, key: a.key ? show(a.key) : '', danger: a.danger }));
+  const w = 260, h = items.reduce((sum, a) => sum + (a === '-' ? 9 : 36), 14);
+  const x = Math.max(8, Math.min(dots.x, innerWidth - w - 8));
+  const y = dots.y + dots.h + 2 + h < innerHeight ? dots.y + dots.h + 2 : Math.max(8, dots.y - h - 2);
+  const press = { x: dots.x + dots.w / 2, y: dots.y + dots.h / 2 };
+  return { from: { x: press.x - 70, y: press.y + 60 }, press, end: press, ms: 100, keep: around(dots, { x, y, w, h }), menu: { x, y, items } };
+}
+
+// Drop files on a row (TR-5): a file comes in from the window's right edge, over the lit cells, and lands in the
+// ringed one.
+function drop(part: Element): Scene | null {
+  const cell = seen(boxOf(part));
+  if (cell.h < 24) return null;
+  const node = document.createElement('div');
+  node.className = 'dropped';
+  node.innerHTML = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="9" cy="9" r="2" fill="currentColor"/><path d="M21 15l-5-5L5 21" fill="none" stroke="currentColor" stroke-width="2"/></svg><span>photo.jpg</span>';
+  const press = { x: innerWidth - 40, y: Math.max(cell.y - 40, 60) };
+  const box = { x: press.x - 16, y: press.y - 16, w: 120, h: 34 };
+  const end = { x: cell.x + 40, y: cell.y + Math.min(cell.h / 2, 36) };
+  const landed = { x: end.x - 16, y: end.y - 16, w: 120, h: 34 };
+  return { from: { x: innerWidth + 20, y: press.y + 30 }, press, end, ms: 1300, keep: around(cell, landed), copy: { node, box, small: 1 } };
+}
+
+// Fold a column (TR-5): the pointer presses the page's own ‹ on On screen (or the last column that has one), and the
+// column folds; TourDemo.svelte opens it again when the card goes.
+function fold(part: Element): Scene | null {
+  const buttons = [...part.querySelectorAll<HTMLElement>('button.fold')];
+  const button = buttons.find((b) => b.ariaLabel?.includes('On screen')) ?? buttons.at(-1);
+  const name = button?.ariaLabel?.match(/^Fold (.+) away$/)?.[1];
+  if (!button || !name) return null;
+  const at = boxOf(button);
+  const press = { x: at.x + at.w / 2, y: at.y + at.h / 2 };
+  return { from: { x: press.x + 60, y: press.y + 80 }, press, end: press, ms: 100, keep: { x: at.x - 40, y: at.y - 8, w: at.w + 80, h: at.h + 90 }, fold: { button, name } };
+}
+
+const PLANS: Record<Demo, (part: Element) => Scene | null> = { select, hold, drag, wheel, menu, drop, fold };
 
 /** What a card's demo shows, measured now; null when the page hasn't what it needs (the card stays words only). */
 export function planDemo(demo: Demo, part: Element): Scene | null {

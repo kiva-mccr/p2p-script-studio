@@ -84,3 +84,6 @@ Start over and its Undo, and whether the offer on the first-time screen is folde
   on the same rows as the one before folds into its dot. The saves between r1 and r2 (Ana's send back with Leo's note)
   are folded in the Versions list under "N changes since r1". `savesBefore` and `edited` also make the big
   example's History (BX-15b, scripts/bigexample/build.test.ts): keep them free of anything only a browser has.
+- Since BX-20 (2026-12-19) `fillScripts` ends by making a fourth script, "Why Is the Sea Salty?", mid-review
+  (`lib/examplesalt.md`, loaded with `import()` to stay out of the start download): the list has two live scripts,
+  the wiki four sources and two more lessons.

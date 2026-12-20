@@ -10,6 +10,9 @@ drag and wheel.
 
 ## Rules and pitfalls
 
+- TR-5: menu reads the first row's actions through `thingAt` (lib/acts.ts), as the real ⋯ does, and draws names and
+  keys only; nothing in the list is run. fold returns the page's own button; TourDemo.svelte presses and undoes it.
+
 - A new gesture: its name in `DEMOS` (lib/tour.ts), its function in `PLANS` here (the types fail without), and a
   card that asks for it. It only reads the page (`getBoundingClientRect`, a `Range` for words): it never selects,
   focuses, scrolls or changes anything.

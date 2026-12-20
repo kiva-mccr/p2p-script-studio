@@ -230,6 +230,7 @@ test('Save video makes a video as long as the timeline, with sound, and plays it
   // With the site's plain player bar under it (PX-2, Kiva 2026-12-19), not the browser's controls.
   await expect(preview.locator('video')).not.toHaveAttribute('controls');
   await expect(preview.getByRole('slider', { name: 'Where in the video' })).toBeVisible();
+  await expect(preview.getByRole('button', { name: 'Full screen' })).toBeVisible(); // PX-3
   await preview.getByRole('button', { name: 'Play the video' }).click();
   await expect.poll(() => preview.locator('video').evaluate((v: HTMLVideoElement) => v.currentTime)).toBeGreaterThan(0);
 });
