@@ -284,3 +284,14 @@ test('a splat still being read says so on its tile and in the preview; Export �
   await expect(block).not.toContainText('edited');
   await expect.poll(() => sides(page, block.locator('img.thumb')), { timeout: 30000 }).toBe('blue,red');
 });
+
+test('a splat that can\'t be drawn says so in the preview, never plain black', async ({ page }) => {
+  // A splat's header with its body cut short: Spark can't unpack it.
+  const whole = Buffer.from(splat().slice('base64:'.length), 'base64');
+  const cut = whole.subarray(0, whole.indexOf('end_header\n') + 'end_header\n'.length + 40);
+  await page.addInitScript(() => localStorage.setItem('timeline-open', '1'));
+  await setUp(page, '#/Splat', { 'Splat/script.md': SCRIPT, 'Splat/assets/balls.ply': 'base64:' + cut.toString('base64') });
+  const timeline = page.getByRole('region', { name: 'Timeline' });
+  await timeline.getByRole('button', { name: /^Row 1 · / }).click();
+  await expect(timeline.locator('.preview .layer[data-ready] .reading')).toHaveText('This splat can’t be drawn here.', { timeout: 30000 });
+});

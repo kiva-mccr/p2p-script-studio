@@ -60,6 +60,7 @@
   $effect(() => {
     const list = thumbPaths ? thumbPaths.split('\n') : [];
     let gone = false;
+    const stop = new AbortController(); // a splat's picture not begun is never drawn once the files change or it goes
     const made: string[] = [];
     (async () => {
       for (const path of list) {
@@ -69,7 +70,7 @@
         if (gone) return revokePreview(preview);
         if (preview?.kind === 'splat') {
           // A splat (GS-1): its view on the first clip that shows it, drawn small; the file's own URL is let go.
-          const url = await splatThumb(preview.url, path);
+          const url = await splatThumb(preview.url, path, stop.signal);
           revokePreview(preview);
           if (gone) return void (url && URL.revokeObjectURL(url));
           if (!url) continue;
@@ -87,16 +88,17 @@
     })();
     return () => {
       gone = true;
+      stop.abort();
       made.forEach((u) => URL.revokeObjectURL(u));
       thumbs = {};
     };
   });
 
-  async function splatThumb(url: string, path: string): Promise<string | undefined> {
+  async function splatThumb(url: string, path: string, stop: AbortSignal): Promise<string | undefined> {
     const source = [...plan.media.values()].find((m) => m.kind === 'png' && m.path === path);
     const view = source?.kind === 'png' ? source.edit?.view ?? null : null;
     const { splatStill } = await import('../lib/splat');
-    return splatStill(url, path, view, 80, 45).then((blob) => URL.createObjectURL(blob), () => undefined);
+    return splatStill(url, path, view, 80, 45, stop).then((blob) => URL.createObjectURL(blob), () => undefined);
   }
 
   // Drawn small (a third of the frame) so it's quick; cards and text scale with it.

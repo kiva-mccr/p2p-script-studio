@@ -10,6 +10,7 @@ moment, a collage's all, or a hold's last picture. Its own file so Timeline.svel
 
 - KP-89: a splat's layer shows after a second whether or not it is drawn, so until SplatShot's `onReady` a
   "Reading the splat…" chip (`.reading`, a `.vid`) stands over it rather than black.
+  One that can't be drawn (`onFail`) says "This splat can’t be drawn here.", as the Edit window does.
 - PB-11: the pictures are drawn on one canvas by `lib/shotstage.ts` (Pixi.js; read its note). The layers here stay
   in the page as place-holders: they lay the pictures out (`.pic` for a photo, `.cut` for a video) and play the
   videos through `MediaPlayer`, unseen (`.gl`), and the stage draws each picture in its place-holder's box. Everything

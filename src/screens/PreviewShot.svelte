@@ -183,6 +183,7 @@
   // A splat still being read and sorted (until SplatShot's onReady): its layer shows after a second anyway, so it says
   // so rather than stay black.
   const splatsIn = new SvelteSet<string>();
+  const splatsLost = new SvelteSet<string>(); // couldn't be drawn: says so, never plain black
 
   // A video is ready when the player says so (its first frame is there; an edited one has sought to its cut's
   // start), or after a second at most.
@@ -210,8 +211,9 @@
         <!-- GS-1: a splat drawn live from the row's view, copied by the stage as a clip's frames are. -->
         <span class="cut" style={spot} use:late={[layer.id, path]}><SplatShot url={layer.urls[path]} name={path} view={layer.edits[path]?.view ?? null}
           end={layer.edits[path]?.end ?? null} seconds={(layer.key === key ? edits : layer.edits)[path]?.slot ?? 0} at={layer.ahead ? layer.ats?.[i] ?? layer.at : layer.key === key ? ats?.[i] ?? at : undefined}
-          playing={!layer.ahead && playing} rate={playback.rate} onCanvas={(c) => seen(layer.id, path, c)} onReady={() => (splatsIn.add(`${layer.id}\n${path}`), readyFor(layer.id, path))} /></span>
-        {#if !splatsIn.has(`${layer.id}\n${path}`)}<span class="vid reading" style={spot}>Reading the splat…</span>{/if}
+          playing={!layer.ahead && playing} rate={playback.rate} onCanvas={(c) => seen(layer.id, path, c)} onReady={() => (splatsIn.add(`${layer.id}\n${path}`), readyFor(layer.id, path))} onFail={() => splatsLost.add(`${layer.id}\n${path}`)} /></span>
+        {#if splatsLost.has(`${layer.id}\n${path}`)}<span class="vid reading" style={spot}>This splat can’t be drawn here.</span>
+        {:else if !splatsIn.has(`${layer.id}\n${path}`)}<span class="vid reading" style={spot}>Reading the splat…</span>{/if}
       {:else if isVideo(path) && layer.urls[path]}
         <span class="cut" style={spot} use:late={[layer.id, path]}><MediaPlayer url={layer.urls[path]} edit={layer.edits[path] ?? null} follow={!layer.edits[path]} at={layer.ahead ? layer.ats?.[i] ?? layer.at : layer.key === key ? ats?.[i] ?? at : undefined} start={layer.edits[path] ? (layer.ahead ? layer.ats?.[i] : ats?.[i]) : undefined} playing={!layer.ahead && playing} rate={playback.rate} muted warm name={path} onReady={() => readyFor(layer.id, path)} onMedia={(v) => seen(layer.id, path, v)} onFrames={(c) => seen(layer.id, path, c)} /></span>
       {:else if layer.urls[path] && stage !== false && !/\.gif$/i.test(path)}
