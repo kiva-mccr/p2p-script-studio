@@ -1,6 +1,6 @@
 # Script Studio: steps, what shipped, and the numbers
 
-Written on every merge to main (newest: PR 952, 2026-12-20). The numbers are in [tally.csv](tally.csv) (the app's size) and [index.csv](index.csv) (the speed session).
+Written on every merge to main (newest: PR 953, 2026-12-20). The numbers are in [tally.csv](tally.csv) (the app's size) and [index.csv](index.csv) (the speed session).
 
 ## Steps
 
@@ -23,6 +23,7 @@ A step drops off once a merged PR names its ID.
 
 ## Merged
 
+- 2026-12-20 · [PR 953](https://github.com/kiva-mccr/p2p-script-studio/pull/953): KP-90..92: a picture listed twice no longer blanks Write; tight crops sharp on the storyboard; Big example text
 - 2026-12-20 · [PR 952](https://github.com/kiva-mccr/p2p-script-studio/pull/952): BX-23: the old maps episode in the big example (Who Drew the First Map of the World?)
 - 2026-12-20 · [PR 951](https://github.com/kiva-mccr/p2p-script-studio/pull/951): BX-22: One-Minute Sky, five upright Shorts from one template, in the big example
 - 2026-12-20 · [PR 950](https://github.com/kiva-mccr/p2p-script-studio/pull/950): KP-89: splats with colour by direction no longer go black
@@ -62,7 +63,6 @@ A step drops off once a merged PR names its ID.
 - 2026-12-18 · [PR 916](https://github.com/kiva-mccr/p2p-script-studio/pull/916): Windows opened far down a script open on screen: test and notes (AP-36)
 - 2026-12-18 · [PR 915](https://github.com/kiva-mccr/p2p-script-studio/pull/915): GS-4: turn a splat over a quarter at a time about any axis
 - 2026-12-18 · [PR 913](https://github.com/kiva-mccr/p2p-script-studio/pull/913): AS-21: Find a loop in a video, and Repeat to fill its row
-- 2026-12-18 · [PR 914](https://github.com/kiva-mccr/p2p-script-studio/pull/914): The big example's History looks like real work (BX-15b)
 
 ## The app's size
 
