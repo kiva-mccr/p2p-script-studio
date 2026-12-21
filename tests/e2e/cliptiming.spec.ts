@@ -1,4 +1,4 @@
-import { expect, test, type Locator, type Page } from './base';
+import { expect, test, type Locator, type Page, toFull } from './base';
 import { readFile, setUp, webm } from './folder';
 
 // Clip unification step 4 (Kiva's pick 2026-12-16): a clip on top's timing, Speed | Length | Fit its turn. Fit its
@@ -32,6 +32,7 @@ const script = (page: Page) => expect.poll(() => readFile(page, 'Inset/script.md
 const stack = (page: Page) => timeline(page).locator('[data-open]');
 async function opened(page: Page, clip: Locator) {
   await clip.click();
+  await toFull(page); // TL-2d: a clip picked in the drawer stays there; its lines and panel are in Full
   await expect(stack(page)).toHaveAttribute('data-open', 'true');
   await clip.hover();
   await clip.click();
