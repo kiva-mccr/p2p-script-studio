@@ -19,3 +19,6 @@ most 1,000) and in IndexedDB (`p2p-script-studio-thumbs`) for the next ones. Not
 - `used` is written at most once a day per copy; one not used for 30 days is dropped by a sweep once per visit.
 - Storage refused (a private window): nothing is kept and pictures are read as before.
 - A new IndexedDB database goes in For IT (`lib/forit.ts`), as this one does.
+- AS-38b: the size of a small copy (`TALL`, `WIDE`, `fits`) and the making of one (`shrink`, `canvasBlob`) live here,
+  so lib/boxpicture.ts (fetched only when needed) shares them with lib/preview.ts without an import loop
+  (`npm run imports` refuses one).

@@ -6,8 +6,9 @@ history is in git (`git log -- .claude/status.md`).
 
 ## Now
 - AS-38 a thumbnail for every asset (Kiva's picks and Go 2026-12-21 13:43Z, mock-up
-  https://claude.ai/artifact/1LxH1kUyg6FSSYhqAeC5Lp): AS-38a is done (PDF/TIFF in Reuse a file, kind icons and
-  labels, ProRes length). Next: AS-38b (PowerPoint, splat, web page), then AS-38c (HEIC, Photoshop, Keynote, AI, text).
+  https://claude.ai/artifact/1LxH1kUyg6FSSYhqAeC5Lp): AS-38a (PDF/TIFF in Reuse a file, kind icons and labels, ProRes
+  length) and AS-38b (PowerPoint slide 1, splat start view, web page) are done. Next: AS-38c (HEIC, Photoshop,
+  Keynote, AI, text).
 - TS-4 is done (Kiva's Go 2026-12-21 13:32Z): pictures are made once and shared by every view (lib/madepics.ts,
   quick-lru); switching Write, Review, Assets, History and opening the Storyboard again shows them at once.
 - TL-2 calmer timeline layouts (Kiva's picks and Go 2026-12-21 13:30Z, mock-up

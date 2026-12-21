@@ -13,7 +13,7 @@ const SKIM = 10;
 
 // The kinds a tile draws a picture of (Kiva, 2026-12-21: "all assets should have a thumbnail if possible"): the same in
 // the Assets tab and Reuse a file. Anything else shows its kind's icon and name (screens/FileTile.svelte).
-const PICTURED: FileKind[] = ['image', 'tif', 'video', 'word', 'pdf'];
+const PICTURED: FileKind[] = ['image', 'tif', 'video', 'word', 'pdf', 'slides', 'page', 'splat'];
 
 export class TilePics {
   /** Each tile's picture (a blob URL), by its key, once made. */
@@ -49,6 +49,12 @@ export class TilePics {
         watch.disconnect();
         void (async () => {
           const file = await f.read().catch(() => null);
+          if (kind === 'splat') {
+            // A 3D splat (AS-38b): its start view drawn once by Spark, shared, never freed here.
+            const still = file && (await (await import('./splat')).splatThumb(file, f.path, f.thumb).catch(() => null));
+            if (still && this.#asked.has(key)) this.previews = { ...this.previews, [key]: still };
+            return;
+          }
           const preview = file && (await makePreview(file, f.path, f.thumb));
           if (!preview || !('url' in preview)) {
             // A video the browser can't decode (Apple ProRes): its icon, with its length read from the file's header.

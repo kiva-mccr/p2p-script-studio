@@ -41,3 +41,6 @@ Drawing a Gaussian splat (GS-1) with Spark 2.4 (MIT, World Labs, https://sparkjs
   (lib/shotstage.ts copies it on each `frame` event, as a reversed clip's canvas).
 - A file Spark can't read (a .ply that is a mesh, a damaged file) throws from `load`: the screens show its chip or
   say it can't be drawn, never an error.
+- `splatThumb` (AS-38b): a splat's start view for an asset browser's tile, 640 × 360, made once and shared
+  (lib/madepics.ts). Here, not in lib/storystills.ts, so lib/tilepics.svelte.ts reaches it with `import()` and the
+  start-up download stays under its ceiling.

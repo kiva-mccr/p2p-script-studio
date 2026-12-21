@@ -53,3 +53,6 @@ with its page count; the first 3 lines of a text file, or of a Word file that ca
   files (each is a box of its own, too heavy for the background).
 - A first Word preview takes a second or two (the box, the library, the picture) and shows nothing until then; after
   that it comes from the kept copy.
+- AS-38b: a PowerPoint (`slides`, "Slide 1 of N") and a web page (`page`) are drawn in the locked box by
+  lib/boxpicture.ts, fetched only then; their small copy is kept like a Word page's. A PowerPoint the reader can't
+  draw shows the picture PowerPoint saved inside it, if any.

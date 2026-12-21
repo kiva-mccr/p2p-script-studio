@@ -68,7 +68,7 @@
 <!-- svelte-ignore a11y_no_noninteractive_element_interactions, a11y_click_events_have_key_events (its keys: ← → flip, Space and Esc close; a press beside the file closes too) -->
 <div class="look" role="dialog" aria-modal="true" aria-label="{name} shown big" tabindex="-1" bind:this={box} {@attach toBody} onkeydown={key}
   onclick={(e) => (e.target === e.currentTarget || (e.target as Element).classList.contains('big')) && onClose()}>
-  <p class="cap"><b data-hide>{name}</b>{about ? ` · ${about}` : ''}{#if preview && preview !== 'none' && preview.kind === 'pdf'}{` · page 1 of ${preview.pages}`}{:else if word}{` · ${word.pages} ${word.pages === 1 ? 'page' : 'pages'}`}{/if}</p>
+  <p class="cap"><b data-hide>{name}</b>{about ? ` · ${about}` : ''}{#if preview && preview !== 'none' && (preview.kind === 'pdf' || preview.kind === 'slides')}{` · ${preview.kind === 'pdf' ? 'page' : 'slide'} 1 of ${preview.pages}`}{:else if word}{` · ${word.pages} ${word.pages === 1 ? 'page' : 'pages'}`}{/if}</p>
   <IconButton class="look-btn ext" icon={ExternalLink} label="Open in a new tab" onclick={onOpen} />
   <IconButton class="look-btn close" icon={X} label="Close" keyName="Esc" onclick={onClose} />
   {#if canStep(-1)}<IconButton class="look-btn prev" icon={ChevronLeft} label="Previous" keyName="←" side="top" onclick={() => onStep(-1)} />{/if}
@@ -78,11 +78,11 @@
       <span class="wait">Opening…</span>
     {:else if preview === 'none'}
       <span class="kind">{kindName(name)}</span>
-    {:else if preview.kind === 'image' || preview.kind === 'tif'}
+    {:else if preview.kind === 'image' || preview.kind === 'tif' || preview.kind === 'page'}
       <img src={preview.url} alt="" />
     {:else if word}
       {#key word}<WordPages file={word.file} first={word.url} pages={word.pages} />{/key}
-    {:else if preview.kind === 'pdf' || preview.kind === 'docx'}
+    {:else if preview.kind === 'pdf' || preview.kind === 'docx' || preview.kind === 'slides'}
       <img class="page" src={preview.url} alt="" />
     {:else if preview.kind === 'video'}
       <div class="film" bind:this={filmBox}>

@@ -49,3 +49,28 @@ function remember(key: string, kept: Kept) {
   memory.set(key, kept);
   if (memory.size > 1000) memory.delete(memory.keys().next().value!);
 }
+
+// AP-39: previews are shown at most 120 px tall, so they are made at most twice that (sharp on a hi-dpi screen) and
+// 640 px wide. A camera photo shown as itself made Chrome unpack all 12 megapixels each time it came on screen:
+// scrolling fell to a few frames a second and showed blank patches. Here, with the copies, so every maker of a small
+// copy (lib/preview.ts, lib/boxpicture.ts) shares them.
+const TALL = 240;
+export const WIDE = 640;
+/** Whether a picture this size is small enough to be shown as itself. */
+export const fits = (w: number, h: number) => h <= TALL && w <= WIDE;
+
+export function canvasBlob(canvas: HTMLCanvasElement, type = 'image/png'): Promise<Blob> {
+  return new Promise((resolve, reject) => canvas.toBlob((blob) => (blob ? resolve(blob) : reject(new Error('no picture'))), type, 0.85));
+}
+
+/** A small copy (WebP) of a picture `w` × `h`, at most `most` in size. */
+export async function shrink(source: ImageBitmap | HTMLCanvasElement | HTMLVideoElement, w: number, h: number, most = { tall: TALL, wide: WIDE }): Promise<Blob> {
+  const scale = Math.min(1, most.tall / h, most.wide / w);
+  const canvas = document.createElement('canvas');
+  canvas.width = Math.max(1, Math.round(w * scale));
+  canvas.height = Math.max(1, Math.round(h * scale));
+  const small = await createImageBitmap(source, { resizeWidth: canvas.width, resizeHeight: canvas.height, resizeQuality: 'high' });
+  canvas.getContext('2d')!.drawImage(small, 0, 0);
+  small.close();
+  return canvasBlob(canvas, 'image/webp');
+}

@@ -14,7 +14,9 @@ describe('the one list of file kinds (FT-1)', () => {
     expect(fileKind('notes.md')).toBe('text');
     expect(fileKind('facts.csv')).toBe('text');
     expect(fileKind('expert-notes.docx')).toBe('word');
-    expect(fileKind('end-card.pptx')).toBeNull();
+    expect(fileKind('end-card.pptx')).toBe('slides');
+    expect(fileKind('old-deck.ppt')).toBeNull();
+    expect(fileKind('quiz.html')).toBe('page');
     expect(fileKind('old.doc')).toBeNull();
   });
 
