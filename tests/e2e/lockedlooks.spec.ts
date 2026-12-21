@@ -64,8 +64,9 @@ test('windows on top of each other look as they did: the big preview, Reuse a fi
   await timeline(page).getByRole('button', { name: 'Make the preview big' }).click();
   await expect(page.locator('.preview.big')).toBeVisible();
   await shot(page, page, 'locked-windows-big-preview');
-  // Opened from the timeline (row 2's picture line Add, #845/#846), as layers.spec does.
-  await timeline(page).getByRole('button', { name: 'Add a picture to row 2' }).click();
+  // Opened from the script's row, by the keyboard: the big preview floats over the row's Files (TL-2c: the
+  // timeline's own Add is in Full, where the preview doesn't float).
+  await page.getByRole('button', { name: "Add to row 1's files" }).press('Enter');
   await page.getByRole('menuitem', { name: 'Reuse a file…' }).click();
   const box = page.getByRole('dialog', { name: 'Reuse a file' });
   await expect(box.getByRole('button', { name: /tall\.bmp/ }).first()).toBeVisible();
