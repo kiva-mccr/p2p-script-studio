@@ -270,3 +270,4 @@ date,commit,pr,files,lines,functions,tokens_k,sensors,title
 2026-12-21,cd61fb4,958,525,48009,8865,1151,105,"AS-38b: PowerPoint, web page and 3D splat thumbnails"
 2026-12-21,52cae32,959,526,48045,8869,1152,105,"AS-38c: HEIC, Photoshop, Keynote, Illustrator and text thumbnails"
 2026-12-21,024f99f,960,526,48034,8871,1152,105,"TL-2c: the drawer only follows along; changing a clip happens in Full"
+2026-12-21,d95261b,961,526,48033,8869,1152,105,"TL-2d: a clip on top clicked in the drawer stays in the drawer"
