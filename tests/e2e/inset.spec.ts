@@ -32,12 +32,13 @@ test.beforeEach(({ page }) => page.addInitScript(() => localStorage.getItem('tim
 const timeline = (page: Page) => page.getByRole('region', { name: 'Timeline' });
 const script = (page: Page) => expect.poll(() => readFile(page, 'Inset/script.md'), { timeout: 15000 });
 // AS-26: the clips lie on the Pictures track as thin strips; a click on one in the drawer (AS-29: never pointing alone)
-// picks it and opens Full (TL-2c), where the stack is open, a line for each place. Go there, let the strip come to rest
+// picks it, and Full (TL-2c, by the drawer's "Change it in Full", TL-2d) has the stack open, a line for each place. Go there, let the strip come to rest
 // on its line, and click it again so nothing is picked, as the tests start from.
 const stack = (page: Page) => timeline(page).locator('[data-open]');
 const layout = (page: Page, name: string) => timeline(page).getByRole('group', { name: 'Timeline layout' }).getByRole('button', { name, exact: true });
 async function opened(page: Page, clip: Locator) {
   await clip.click();
+  await toFull(page);
   await expect(stack(page)).toHaveAttribute('data-open', 'true');
   // Rising to its line takes 0.18 s: once it is there (a full line's height), pointed at where it is. A hover while it
   // rose could scroll the drawer's body to reach it.
@@ -232,6 +233,7 @@ test('a clip on top clicked on the preview opens its panel; a click away lets it
   await page.mouse.click(ruler!.x + (2 / (21 * 60 / 160)) * ruler!.width, ruler!.y + ruler!.height / 2);
   const grab = page.locator('.screen [data-grab="top left small"]');
   await grab.click();
+  await toFull(page); // TL-2d: a clip picked in the drawer stays there; its lines and panel are in Full
   await expect(t.getByRole('group', { name: 'Spot' }).getByRole('button', { name: 'Top left' })).toHaveAttribute('aria-pressed', 'true');
   await expect(grab.locator('[data-handle]')).toHaveCount(5);
   const s = (await page.locator('.screen:has([data-grab])').boundingBox())!;
@@ -247,6 +249,7 @@ test('a picked clip on top loses its handles and outline while the playhead is o
   await page.mouse.click(r.x + (2 / (21 * 60 / 160)) * r.width, r.y + r.height / 2);
   const grab = page.locator('.screen [data-grab="top left small"]');
   await grab.click();
+  await toFull(page); // TL-2d: a clip picked in the drawer stays there; its lines and panel are in Full
   await expect(grab.locator('[data-handle]')).toHaveCount(5);
   const face = await box(strip(page, 'face')), now = await ruler(); // face.svg: from 1 s to 5 s
   await page.mouse.click(face.x + face.width + 30, now.y + now.height / 2); // past its end
@@ -315,12 +318,23 @@ test('the inset clips lie on the Pictures track as strips, high places along the
   await expect(t.getByRole('button', { name: /^Row 1 · / })).toHaveAttribute('aria-pressed', 'true');
 });
 
-test('a click on a strip in the drawer opens Full with it picked: a line for each place above the tiles (AS-26, TL-2c)', async ({ page }) => {
+test('a click on a strip in the drawer picks it there, and "Change it in Full" opens Full with it picked: a line for each place above the tiles (AS-26, TL-2c, TL-2d)', async ({ page }) => {
   await setUp(page, '#/Inset', manyFiles);
   const t = timeline(page);
   const row = t.getByRole('button', { name: /^Row 1 · / });
   await expect(stack(page)).toHaveAttribute('data-open', 'false');
+  // Kiva 2026-12-21: the click doesn't take you to Full; the drawer's line names the clip and offers the way.
   await strip(page, 'face').click();
+  await expect(strip(page, 'face')).toHaveAttribute('aria-pressed', 'true');
+  await expect(layout(page, 'Drawer')).toHaveAttribute('aria-pressed', 'true');
+  await expect(t.locator('.oneline b')).toHaveText('Clip on top · face.svg');
+  await expect(stack(page)).toHaveAttribute('data-open', 'false');
+  // Esc lets it go, still in the drawer; so does a click on a row's tile.
+  await page.keyboard.press('Escape');
+  await expect(strip(page, 'face')).toHaveAttribute('aria-pressed', 'false');
+  await expect(layout(page, 'Drawer')).toHaveAttribute('aria-pressed', 'true');
+  await strip(page, 'face').click();
+  await t.getByRole('button', { name: 'Change it in Full' }).click();
   await expect(layout(page, 'Full')).toHaveAttribute('aria-pressed', 'true');
   await expect(strip(page, 'face')).toHaveAttribute('aria-pressed', 'true');
   await expect(stack(page)).toHaveAttribute('data-open', 'true');
@@ -353,19 +367,22 @@ test.describe('on a touch screen', () => {
     await expect(stack(page)).toHaveAttribute('data-open', 'false');
     await strip(page, 'map').tap();
     await expect(strip(page, 'map')).toHaveAttribute('aria-pressed', 'true');
+    await toFull(page); // TL-2d: a clip picked in the drawer stays there; its lines and panel are in Full
     await expect(stack(page)).toHaveAttribute('data-open', 'true');
     await expect(timeline(page).getByText('Placed by hand').first()).toBeVisible();
   });
 });
 
-test('Enter on a strip in the drawer opens Full with it picked; in Review a strip opens Full and changes nothing (AS-26, TL-2c)', async ({ page }) => {
+test('Enter on a strip in the drawer picks it, and Full has it picked; in Review a strip opens Full and changes nothing (AS-26, TL-2c)', async ({ page }) => {
   await setUp(page, '#/Inset', manyFiles);
   const t = timeline(page);
   await strip(page, 'face').focus();
   // In the drawer the keys change nothing: the clip is where it was.
   await page.keyboard.press('ArrowRight');
   await page.keyboard.press('Enter');
-  await expect(layout(page, 'Full')).toHaveAttribute('aria-pressed', 'true');
+  await expect(strip(page, 'face')).toHaveAttribute('aria-pressed', 'true');
+  await expect(layout(page, 'Drawer')).toHaveAttribute('aria-pressed', 'true');
+  await toFull(page);
   await expect(strip(page, 'face')).toHaveAttribute('aria-pressed', 'true');
   await expect(stack(page)).toHaveAttribute('data-open', 'true');
   expect(await readFile(page, 'Inset/script.md')).toContain('inset assets/face.svg from 1 s for 4 s top left small');
@@ -459,6 +476,7 @@ test('pointing never opens anything; a picked clip is let go with Esc or a click
   await expect(layout(page, 'Drawer')).toHaveAttribute('aria-pressed', 'true');
   await expect(face).toHaveAttribute('title', /^face\.svg · 4 s · Top left · small: click to open$/);
   await face.click();
+  await toFull(page); // TL-2d: a clip picked in the drawer stays there; its lines and panel are in Full
   await expect(stack(page)).toHaveAttribute('data-open', 'true');
   await expect(face).toHaveAttribute('aria-pressed', 'true');
   await page.keyboard.press('Escape');
@@ -517,6 +535,7 @@ test('the timeline’s own controls leave the clip on top picked; a row’s tile
   const t = timeline(page), face = strip(page, 'face');
   await face.click();
   const open = async () => {
+    await toFull(page); // TL-2d: a clip picked in the drawer stays there; its lines and panel are in Full
     await expect(stack(page)).toHaveAttribute('data-open', 'true');
     await expect(face).toHaveAttribute('aria-pressed', 'true');
   };
@@ -601,6 +620,7 @@ test('a press on a closed strip that slips a few pixels only opens it, never mov
   await page.mouse.down();
   await page.mouse.move(s.x + s.width / 2 + 30, s.y - 60, { steps: 4 });
   await page.mouse.up();
+  await toFull(page); // TL-2d: a clip picked in the drawer stays there; its lines and panel are in Full
   await expect(stack(page)).toHaveAttribute('data-open', 'true');
   await page.waitForTimeout(500); // time itself is tested: nothing is written
   expect(await readFile(page, 'Inset/script.md')).toContain('inset assets/moon.svg for 1.5 s bottom left small');
@@ -626,6 +646,7 @@ test('the Now badge beside the playhead\'s dot picks a clip on show; pointing at
   await expect(page.locator('.screen [data-outline="away"]')).toBeVisible();
   await now.getByRole('button', { name: 'Pick moon.svg' }).click();
   await expect(strip(page, 'moon')).toHaveAttribute('aria-pressed', 'true');
+  await toFull(page); // TL-2d: a clip picked in the drawer stays there; its lines and panel are in Full
   await expect(stack(page)).toHaveAttribute('data-open', 'true');
   await expect(now).toHaveCount(0); // only while closed
   await expect(t.locator('.tracks > .head')).toHaveClass(/over/); // the playhead runs up through the open stack

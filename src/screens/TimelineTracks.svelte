@@ -385,8 +385,8 @@
         <!-- TL-2c (Kiva's pick 2026-12-21, "In Full only"): the drawer only follows along, at one height. What is
              picked gets one line; changing it happens in Full, a click away, with the same thing picked. -->
         {@const tops = block ? insets.filter((c) => c.id === block.id).length : 0}
-        <DrawerLine what={block ? `${block.kind === 'row' ? `Row ${numbers.get(block.id)}` : block.kind === 'hold' ? 'Hold' : 'Placeholder'} · ${secs(block.seconds)}` : ''} {tops} {onFull}
-          onPlay={block && canPlay ? () => onPlayFrom(block.kind === 'row' ? block.id : block.after) : null} />
+        <DrawerLine what={pickedInset ? `Clip on top · ${pickedInset.path.split('/').at(-1)}` : block ? `${block.kind === 'row' ? `Row ${numbers.get(block.id)}` : block.kind === 'hold' ? 'Hold' : 'Placeholder'} · ${secs(block.seconds)}` : ''} tops={pickedInset ? 0 : tops} {onFull}
+          onPlay={!pickedInset && block && canPlay ? () => onPlayFrom(block.kind === 'row' ? block.id : block.after) : null} />
       {:else}
       <!-- The panel's place keeps the tallest it has been while the drawer is open: a panel going, or a shorter one
            coming, never shrinks what the drawer's body scrolls over, so a body scrolled down to a panel doesn't spring

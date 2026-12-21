@@ -6,7 +6,8 @@ It wraps the Pictures track (`children`: the tracks' blocks lane). Each clip is 
 starts for as long as it shows, its still at its left end: along the top of the tile (under the row number) for a
 place high in the picture, along the bottom for one low, places in one band stepped 9 px apart (lib/insetstack.ts).
 In the drawer the strips only show (TL-2c, Kiva's pick 2026-12-21 "In Full only"; a strip's hover text names it, its
-length and place): a click (or tap, or Enter) on one picks it, and the Timeline goes to Full with it picked. Where the
+length and place): a click (or tap, or Enter) on one picks it, there in the drawer (TL-2d): the drawer's line names it and offers Full,
+and Esc or a press on a row's tile lets it go (`pickedHere` alone is enough for both, the stack not being open). Where the
 timeline fills the window (`always`: Full and Big preview) the stack is open, always (TL-2b, "Lines always there"): a
 room above the track holds a header (Clips on top, Add) and one 26 px line for each place in use (bottom line = first in
 `placeOrder`), named at its left ("Top left · small", "Placed by hand"), and each strip lies on its line as a full

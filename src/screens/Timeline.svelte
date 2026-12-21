@@ -260,8 +260,7 @@
     untrack(() => { if (c) grabbed = placeKey(c); else if (!grabbed.startsWith('place:')) grabbed = ''; });
   });
   $effect(() => { void selected; untrack(() => grabbed.startsWith('place:') && (grabbed = '')); });
-  // TL-2c: a clip on top is changed in Full. Picked from the drawer, the timeline goes there; back, it is let go (Timeline.md).
-  $effect(() => { if (insetPicked && untrack(() => shownAs.is) === 'drawer') shownAs.set('full'); });
+  // TL-2c/d: a clip on top is changed in Full. Picked in the drawer it stays there, its one line offering Full (Timeline.md); back from Full it is let go.
   $effect(() => { if (shownAs.is === 'drawer') untrack(() => ((insetPicked = ''), (pickedLine = ''))); });
   const collage = $derived(pickedCollage(byId.get(selected), laid.blocks.find((x) => x.id === selected), head.now?.id, upright));
   const outlined = $derived(pointed?.clip && !pointed.hover && !host.insets.some((n) => `${n.clip.id}/${n.clip.n}` === pointed!.clip) ? null : pointed);

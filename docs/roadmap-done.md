@@ -3978,3 +3978,7 @@ in it while paused), the length and mute. Sounds show their waveform as the bar,
   its box on the preview) opens Full with it picked, and back in the drawer it is let go. Esc in Full lets the clip
   go first (`letGo`, lib/shownas.svelte.ts); Esc in a clip's bar or end menu closes only the menu (it left Full too).
   The open-on-click stack and `lib/keepat.ts` are gone.
+- [x] **TL-2d** A clip on top clicked in the drawer no longer jumps to Full (Kiva 2026-12-21: "can it just have the
+  change it in full button show up not immediately take you to the full view"): it is picked there, the drawer's line
+  names it ("Clip on top · leaf.jpg") with "Change it in Full", and Esc or a click on a row's tile lets it go. In
+  Review a strip still opens Full (there is no line there).

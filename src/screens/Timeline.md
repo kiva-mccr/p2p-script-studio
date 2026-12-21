@@ -64,9 +64,10 @@ a waveform (a dashed "no take" bar for read time). A click picks a block: its ro
   after, only if it opened it (`byTour`); not remembered. Folding or opening by hand clears `byTour`.
 - The drawer only follows along (TL-2c, Kiva's pick 2026-12-21 "In Full only"): `.body` is as tall as its tracks and
   one line (at most half the screen, then it scrolls), in Write and Review alike, so Write keeps most of the window.
-  Changing a clip happens in Full: a clip on top picked from the drawer (its strip, a Now chip, its box on the
-  preview) sends the timeline there with it picked (an effect on `insetPicked`), and back in the drawer it and the
-  picked line are let go, or the next look at the drawer would bounce to Full. The tracks scroll inside `.body`, never
+  Changing a clip happens in Full: a clip on top picked in the drawer (its strip, a Now chip, its box on the
+  preview) stays picked there, and the drawer's line offers "Change it in Full" (TL-2d, Kiva 2026-12-21: no jump;
+  TL-2c had an effect on `insetPicked` that went to Full at once). Back in the drawer from Full, it and the picked
+  line are let go. The tracks scroll inside `.body`, never
   the section: overflow on the section would clip the preview above it. It was one fixed height before (half the
   screen, "Steady drawer", plus the open clips on top's room): a picked clip left about one and a half script rows.
 - `use:room` keeps the drawer's height as the page's `scroll-padding-bottom` (so `scrollIntoView` lands rows above

@@ -1,4 +1,4 @@
-import { expect, test, type Page } from './base';
+import { expect, test, type Page, toFull } from './base';
 import { readFile, setUp } from './folder';
 
 // Several files added at once (Kiva 2026-12-16): they join what the row is (an empty row or one picture: a collage, a
@@ -63,6 +63,7 @@ test('clips on top take several files at once, each in its own corner (Choose a 
   await setUp(page, '#/Trailer', { ...FILES, 'Trailer/script.md': `---\ntitle: Trailer\n---\n\n${row(['assets/sun.svg', 'assets/sun.svg (timeline)'])}\nTimeline: inset assets/sun.svg from 0 s for 1 s bottom right small\n` });
   const t = page.getByRole('region', { name: 'Timeline' });
   await t.getByRole('button', { name: /^Inset sun\.svg/ }).click();
+  await toFull(page); // TL-2d: a clip picked in the drawer stays there; its lines and panel are in Full
   await expect(t.locator('[data-open]')).toHaveAttribute('data-open', 'true');
   await t.getByRole('button', { name: 'Add a clip on top' }).click();
   const chooser = page.waitForEvent('filechooser');
