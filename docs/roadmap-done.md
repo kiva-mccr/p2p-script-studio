@@ -3563,6 +3563,12 @@ mutation testing (Stryker: too slow for every pull request), ESLint for import r
   and draws each later page as it scrolls near (Kiva: page 1 instantly, then more as you scroll). docx-preview
   (Apache-2.0) draws the file in the locked box (lib/wordpage.md), handed over as text; JSZip taken as MIT. A file it
   can't draw (an old .doc, a damaged one) and the sealed app keep the first lines of text.
+- [x] **EX-33 / AS-38a** PDF and TIFF thumbnails in Reuse a file, and an icon for the rest (Kiva, 2026-12-21: "all
+  assets in the asset browser should have a thumbnail"; picks and Go 13:43Z, the rest of AS-38 is in ROADMAP.md).
+  Reuse a file and Every script draw the same kinds as the Assets tab (lib/tilepics.svelte.ts `PICTURED`). A drawn
+  page carries its kind in a corner (PDF, Word, TIF). A file with no picture shows its kind's icon and name
+  (PowerPoint, Zip…) in place of its bare extension; a video no browser decodes (Apple ProRes) shows a film icon and
+  its length, read from the file's header (Mediabunny).
 - [x] **EX-36** Play the video preview before saving (Kiva, 2026-12-19: "in video mp4 why can't u play it?"; mock-up
   https://claude.ai/artifact/FmYrXVeSNnVVXBwyGA2fCY). Kiva picked a Play button, drawn live as it plays (over a quick
   small copy made first). ▶ on Export › Video's still plays from the block picked, with the file's own sound mix (a

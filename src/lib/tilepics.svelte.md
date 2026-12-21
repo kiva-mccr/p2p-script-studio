@@ -5,7 +5,7 @@ picture's thumbnail (made the first time its tile comes into view, `seen`), each
 the skim under the pointer (`skim`, `leave`). One per screen, closed with it (`close`).
 
 - **Used by:** `screens/SharedFiles.svelte`, `screens/Assets.svelte`, `screens/FileTile.svelte`. **Tests:** `tests/e2e/shared.spec.ts`,
-  `tests/e2e/previews.spec.ts` (the Assets tab's TIFF and PDF pictures: `more`).
+  `tests/e2e/previews.spec.ts` (TIFF and PDF pictures in both browsers; a ProRes-like video's icon and length).
 
 ## Rules and pitfalls
 
@@ -16,7 +16,9 @@ the skim under the pointer (`skim`, `leave`). One per screen, closed with it (`c
   lets them go through `revokePreview`, never `URL.revokeObjectURL` (that would blank them elsewhere).
 - The skim is asked of `skimOf` at every move (KP-28): one kept here outlived its stills once 24 newer videos were
   skimmed, and drew nothing. `close` never closes the stills (lib/skims.ts keeps them while the app is open).
-- `more` (AS-37b): kinds that get a picture besides photos, videos and Word files. The Assets tab asks for a TIFF and
-  a PDF's page 1; Reuse a file doesn't (EX-33 is still open).
+- `PICTURED` (Kiva 2026-12-21, "all assets should have a thumbnail"): the kinds drawn, the same in the Assets tab and
+  Reuse a file (the Assets tab alone had TIFF and PDF before, `more`). A kind added to `makePreview` goes here too.
+- A video that gives no still (a codec no browser decodes, Apple ProRes) still gets its length, from the file's header
+  (`videoLength`, lib/frames.ts): the tile shows its icon and length, and doesn't skim.
 - `closed` stays true: a screen that opens again makes a new `TilePics`.
 - `skim` reads the picture's box on a pointer move (never while the screen is being made).

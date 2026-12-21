@@ -70,7 +70,12 @@ const SCRIPT = `---\ntitle: Previews\nstatus: draft\n---\n\n# Files\n\n${[
   row(5, ['expert-notes.docx', 'label-text.txt']),
   row(6, ['end-card.pptx']),
   row(7, ['worksheet.docx']),
+  row(8, ['interview.mov', 'footage.zip']),
 ].join('\n')}`;
+
+// Two seconds of 16×16 red in Apple ProRes (made with ffmpeg's prores_ks), which no browser decodes.
+const PRORES =
+  'base64:AAAAFGZ0eXBxdCAgAAACAHF0ICAAAAAId2lkZQAAAXBtZGF0AAAAtGljcGYAlAAATGF2YwAQABCAAAICAkAAAwQHCQsNDg8/BwcLDA4PPz8JCw0ODz8/PwsLDQ4/Pz8/Cw0OPz8/Pz8NDj8/Pz8/Pw0/Pz8/Pz8/Pz8/Pz8/Pz8EBwkLDQ4PPwcHCwwODz8/CQsNDg8/Pz8LCw0OPz8/PwsNDj8/Pz8/DQ4/Pz8/Pz8NPz8/Pz8/Pz8/Pz8/Pz8/QAAAABgAATAADjAIAAMAAhl4wBT4DoIAAAAAtGljcGYAlAAATGF2YwAQABCAAAICAkAAAwQHCQsNDg8/BwcLDA4PPz8JCw0ODz8/PwsLDQ4/Pz8/Cw0OPz8/Pz8NDj8/Pz8/Pw0/Pz8/Pz8/Pz8/Pz8/Pz8EBwkLDQ4PPwcHCwwODz8/CQsNDg8/Pz8LCw0OPz8/PwsNDj8/Pz8/DQ4/Pz8/Pz8NPz8/Pz8/Pz8/Pz8/Pz8/QAAAABgAATAADjAIAAMAAhl4wBT4DoIAAAACwm1vb3YAAABsbXZoZAAAAAAAAAAAAAAAAAAAA+gAAAfQAAEAAAEAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAQAAAAAAAAAAAAAAAAAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAIAAAItdHJhawAAAFx0a2hkAAAAAwAAAAAAAAAAAAAAAQAAAAAAAAfQAAAAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAQAAAAAAAAAAAAAAAAAAQAAAAAAQAAAAEAAAAAAAJGVkdHMAAAAcZWxzdAAAAAAAAAABAAAH0AAAAAAAAQAAAAABpW1kaWEAAAAgbWRoZAAAAAAAAAAAAAAAAAAAQAAAAIAAf/8AAAAAAC1oZGxyAAAAAG1obHJ2aWRlAAAAAAAAAAAAAAAADFZpZGVvSGFuZGxlcgAAAVBtaW5mAAAAFHZtaGQAAAABAAAAAAAAAAAAAAAsaGRscgAAAABkaGxydXJsIAAAAAAAAAAAAAAAAAtEYXRhSGFuZGxlcgAAACRkaW5mAAAAHGRyZWYAAAAAAAAAAQAAAAx1cmwgAAAAAQAAAORzdGJsAAAAgHN0c2QAAAAAAAAAAQAAAHBhcGNvAAAAAAAAAAEAAAAARkZNUAAAAgAAAAIAABAAEABIAAAASAAAAAAAAAABF0xhdmM2MC4zMS4xMDIgcHJvcmVzX2tzAAAAAAAAAAAAGP//AAAACmZpZWwBAAAAABBwYXNwAAAAAQAAAAEAAAAYc3R0cwAAAAAAAAABAAAAAgAAQAAAAAAcc3RzYwAAAAAAAAABAAAAAQAAAAIAAAABAAAAFHN0c3oAAAAAAAAAtAAAAAIAAAAUc3RjbwAAAAAAAAABAAAAJAAAACF1ZHRhAAAAGalzd3IADVXETGF2ZjYwLjE2LjEwMA==';
 
 async function openPreviews(page: Page) {
   const video = await webm(page);
@@ -85,6 +90,8 @@ async function openPreviews(page: Page) {
     'Previews/assets/label-text.txt': 'IN: carbon dioxide + water\r\nOUT: glucose + oxygen\r\n',
     'Previews/assets/end-card.pptx': 'pptx',
     'Previews/assets/worksheet.docx': b64(wordFile([['Photosynthesis worksheet', 'Label the leaf.'], ['Teacher notes', 'Answers.']])),
+    'Previews/assets/interview.mov': PRORES,
+    'Previews/assets/footage.zip': 'zip',
   });
   await expect(page.getByLabel('Dialogue, row 1')).toBeVisible();
 }
@@ -250,6 +257,30 @@ test('the Assets tab shows thumbnails of TIFFs, PDFs, Word files and videos too'
   // expert-notes.docx has no parts a reader looks for); never a player (AP-39).
   await expect(list.locator('.files .tile img')).toHaveCount(4, { timeout: 20000 });
   await expect(list.locator('video')).toHaveCount(0);
+  // A drawn page carries its kind in a corner (Kiva's pick, 2026-12-21); a photo or a video's still doesn't.
+  const tile = (name: string) => list.locator('.files .tile').filter({ has: page.locator('.name', { hasText: name }) });
+  await expect(tile('storyboard.pdf').locator('.kind')).toHaveText('PDF');
+  await expect(tile('worksheet.docx').locator('.kind')).toHaveText('Word');
+  await expect(tile('clip.webm').locator('.kind')).toHaveCount(0);
+  // A file with no picture shows its kind's icon and name; a ProRes video, which no browser decodes, its length too.
+  await expect(tile('end-card.pptx').locator('.icon')).toHaveText('PowerPoint');
+  await expect(tile('footage.zip').locator('.icon')).toHaveText('Zip');
+  await expect(tile('interview.mov').locator('.icon')).toHaveText('MOV');
+  await expect(tile('interview.mov').locator('.length')).toHaveText('0:02');
+});
+
+// EX-33 (Kiva, 2026-12-21: "all assets in the asset browser should have a thumbnail"): Reuse a file's browser, here
+// as the Assets tab's Every script, draws the same pictures as the tab: a TIFF and a PDF's page 1 too.
+test('Every script and Reuse a file show PDF and TIFF pictures too', async ({ page }) => {
+  await openPreviews(page);
+  await page.getByRole('button', { name: /^Assets/ }).click();
+  const assets = page.getByRole('region', { name: 'Assets' });
+  await assets.getByRole('group', { name: 'Whose files' }).getByRole('button', { name: 'Every script' }).click();
+  const every = assets.getByRole('region', { name: 'Files in every script' });
+  for (const name of ['scan.tif', 'storyboard.pdf']) {
+    const img = every.locator('.tile').filter({ has: page.locator('.name', { hasText: name }) }).locator('img');
+    await expect.poll(() => img.evaluate((i: HTMLImageElement) => i.naturalWidth), { message: name, timeout: 20000 }).toBeGreaterThan(0);
+  }
 });
 
 // AP-39: a big picture is previewed from a small copy, at most 240 px tall (twice the 120 px it is shown at), so

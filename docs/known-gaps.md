@@ -601,3 +601,6 @@ drive (SMB) rather than OneDrive: where a line says "real OneDrive", read "the r
 
 - Shared pictures (TS-4, 2026-12-21): seen only in test Chromium with small made-up pictures; how much faster switching
   feels over the real shared drive, and memory use on a script with hundreds of pictures, were not checked.
+
+- Thumbnails for every asset (AS-38a, 2026-12-21): a ProRes .mov was a 16×16 one made with ffmpeg; a real camera's
+  ProRes or HEVC .mov on Windows (where Chrome may decode HEVC), and a PDF in Reuse a file on the shared drive, were not seen.
