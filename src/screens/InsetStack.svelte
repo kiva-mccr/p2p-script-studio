@@ -233,9 +233,7 @@
   // held or files are dragged over it.
   let shown = $state(false), focused = $state(false), adding = $state(false), dropping = $state<{ start: number | null; line: number } | null>(null);
   const pickedHere = $derived(insets.some((c) => keyOf(c) === picked));
-  // TL-2b (Kiva's pick 2026-12-21, "Lines always there"): where the timeline fills the window (`always`: Full and Big
-  // preview) the lines are part of the layout, so picking a clip moves nothing; a script with no clips on top yet
-  // shows the header alone, for its Add (not in Review, which has no Add).
+  // TL-2b: filling the window (`always`) the lines are part of the layout; with no clips yet, the header alone, for Add.
   const asked = $derived(shown || pickedHere || focused || adding || !!held || !!lifting || !!dropping || !!picking);
   const isOpen = $derived(always ? insets.length > 0 || !readOnly : insets.length > 0 && asked);
   $effect(() => { open = isOpen; });
@@ -249,9 +247,8 @@
     dropping = null;
     picking = null;
   }
-  // Esc: a drag is called off first, then the stack closes (keys go through lib/keys, AR-6). Always open (TL-2b), it
-  // has Esc only while something of its own is picked or held: the layer is then newer than the layout's own Esc
-  // (back to the drawer, lib/shownas.svelte.ts), which hears the next one.
+  // Esc: a drag is called off first, then the stack closes (lib/keys, AR-6). Always open, it has Esc only while
+  // something of its own is picked or held: its layer is then newer than the layout's own Esc (InsetStack.md).
   const escapes = $derived(isOpen && (!always || asked || !!pickedLine));
   $effect(() => {
     if (!escapes) return;
@@ -335,9 +332,7 @@
     const top = pics?.getBoundingClientRect().top;
     was = height;
     lift = height;
-    // Filling the window the room is the layout's own (TL-2b): nothing is scrolled to make up for it, nor on the
-    // way in or out of those layouts, where everything moves anyway.
-    const filled = always || wasAlways;
+    const filled = always || wasAlways; // TL-2b: filling the window, or on the way in or out, nothing is scrolled back
     wasAlways = always;
     if (filled) return;
     // From the next frame on (`lift` reaches the drawer a turn later than the room itself, through the tracks).
