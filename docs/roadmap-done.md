@@ -3939,3 +3939,8 @@ in it while paused), the length and mute. Sounds show their waveform as the bar,
   sharper one (the History keeps the swap), three collages, two pictures in a corner stitched to a word, a PDF, a
   Word file, three links. Ana's fact check cut a claim the record doesn't make; the comment and the cut are in
   Review and History. `scripts/bigexample/maps.py`, `maps/`, `oldMaps` in build.test.ts.
+
+### Calmer timeline layouts (Kiva, 2026-12-21: "make things less overwhelming and more discrete steps"; mock-up https://claude.ai/artifact/1RhDRnVkfkgNpnR4fFPhWA, picks and Go 2026-12-21 13:30Z)
+
+- [x] **TL-2a** The Storyboard layout spans the window's whole width (Kiva: "Storyboard needs to take up the horizontal
+  span", pick "Bigger frames"): the 1,240 px stop is gone, S/M/L stay 5/4/3 to a line, the frames grow.

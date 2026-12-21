@@ -79,6 +79,5 @@
   .page { flex: 1; min-height: 0; overflow: auto; overscroll-behavior: contain; padding: 16px; border: 1px solid var(--line); border-radius: var(--radius-l); background: var(--white); }
   /* The board's own title line is for the printed page; the bar above says what this is. */
   .page :global(.board > header) { display: none; }
-  .page :global(.board) { max-width: 1240px; margin: 0 auto; }
   .message { margin: 0; color: var(--muted); }
 </style>
