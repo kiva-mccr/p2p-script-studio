@@ -3575,6 +3575,12 @@ mutation testing (Stryker: too slow for every pull request), ESLint for import r
   saved one is often older than the slide (tools like python-pptx write a stock one). A .html shows how it looks at
   the top, drawn in the box with its scripts and inline handlers taken out (lib/boxpicture.ts). A splat's tile shows
   its start view (Spark). Each carries its kind in a corner.
+- [x] **AS-38c** HEIC, Photoshop, Keynote, Illustrator and text thumbnails (Kiva's pick 2026-12-21: "your six plus the
+  cheap ones"). A HEIC photo is made a JPEG (heic-to, already in) and a Photoshop file shows its flattened picture
+  (ag-psd, MIT; lib/madecopy.ts), both as TIFFs do. A Keynote file shows the picture of slide 1 it saves inside, an
+  Illustrator file its PDF part's page 1, a text or Markdown file its first lines as a little page. With AS-38a/b,
+  AS-38 (Kiva, 2026-12-21: "all assets in the asset browser should have a thumbnail if possible"; mock-up
+  https://claude.ai/artifact/1LxH1kUyg6FSSYhqAeC5Lp) is done.
 - [x] **EX-36** Play the video preview before saving (Kiva, 2026-12-19: "in video mp4 why can't u play it?"; mock-up
   https://claude.ai/artifact/FmYrXVeSNnVVXBwyGA2fCY). Kiva picked a Play button, drawn live as it plays (over a quick
   small copy made first). ▶ on Export › Video's still plays from the block picked, with the file's own sound mix (a

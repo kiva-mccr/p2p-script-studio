@@ -28,3 +28,5 @@ moves. `inside` is also what lib/usable.ts asks to find a HEIC.
   timeline shows one as its kept view draws it (lib/splat.md). A .ply that is a mesh, not a splat, can't be drawn: its chip.
 - AS-38b: `.pptx` is `slides` (slide 1 drawn) and `.html`/`.htm` a `page` (drawn with its scripts taken out), both in
   the locked box (lib/boxpicture.md); an old `.ppt` stays a chip. A web page never opens in a tab (it would run).
+- AS-38c: HEIC/HEIF and Photoshop are `tif` ("a picture the browser can't show itself", lib/madecopy.ts), an
+  Illustrator file is a `pdf` (its PDF part), a Keynote file `slides` (only the picture it saves of slide 1).

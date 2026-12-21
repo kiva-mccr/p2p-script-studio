@@ -24,3 +24,4 @@ the skim under the pointer (`skim`, `leave`). One per screen, closed with it (`c
 - `skim` reads the picture's box on a pointer move (never while the screen is being made).
 - A splat's tile (AS-38b) shows its start view from `splatThumb` (lib/splat.ts, `import()`ed), not its preview: a
   splat's preview is the file itself, drawn live, too heavy for a wall of tiles.
+- A text file (AS-38c) has no picture: its first lines go in `lines`, and the tile draws them as a little page.

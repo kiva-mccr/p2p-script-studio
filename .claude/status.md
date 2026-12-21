@@ -5,10 +5,8 @@ step is ticked in ROADMAP.md (search by its ID), not listed here. Rewritten shor
 history is in git (`git log -- .claude/status.md`).
 
 ## Now
-- AS-38 a thumbnail for every asset (Kiva's picks and Go 2026-12-21 13:43Z, mock-up
-  https://claude.ai/artifact/1LxH1kUyg6FSSYhqAeC5Lp): AS-38a (PDF/TIFF in Reuse a file, kind icons and labels, ProRes
-  length) and AS-38b (PowerPoint slide 1, splat start view, web page) are done. Next: AS-38c (HEIC, Photoshop,
-  Keynote, AI, text).
+- AS-38 a thumbnail for every asset is done (Kiva's picks and Go 2026-12-21 13:43Z, mock-up
+  https://claude.ai/artifact/1LxH1kUyg6FSSYhqAeC5Lp): every kind in the asset browser has a picture or its kind's icon.
 - TS-4 is done (Kiva's Go 2026-12-21 13:32Z): pictures are made once and shared by every view (lib/madepics.ts,
   quick-lru); switching Write, Review, Assets, History and opening the Storyboard again shows them at once.
 - TL-2 calmer timeline layouts (Kiva's picks and Go 2026-12-21 13:30Z, mock-up

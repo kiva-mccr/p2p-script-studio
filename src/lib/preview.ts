@@ -82,7 +82,7 @@ async function make(file: File, name: string, key?: string): Promise<Preview | n
   const kind = fileKind(name);
   try {
     if (kind === 'image' || kind === 'tif') {
-      const small = kind === 'image' ? await smallPicture(file, name) : await tifPicture(file);
+      const small = kind === 'image' ? await smallPicture(file, name) : /\.tiff?$/i.test(name) ? await tifPicture(file) : await (await import('./madecopy')).madeCopy(file, name); // AS-38c: HEIC, Photoshop
       if (key && small !== file) keepThumb(key, file, small);
       return { kind, url: URL.createObjectURL(small) };
     }

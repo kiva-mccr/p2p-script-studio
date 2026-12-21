@@ -50,13 +50,6 @@ and suggestions, keeps every version, and exports them for production.
   Risk: it can't be measured here (the models don't run in Claude's container), so every change needs Kiva's voice
   and computer, or it becomes guesswork.
 
-- [ ] **AS-38** A thumbnail for every asset (Kiva, 2026-12-21: "all assets in the asset browser should have a
-  thumbnail if possible, like for pdfs, pptx, ply, mov, docx, html"; mock-up
-  https://claude.ai/artifact/1LxH1kUyg6FSSYhqAeC5Lp; Kiva's picks and Go 13:43Z: her six kinds plus the cheap ones,
-  PowerPoint with no saved picture drawn by PptxViewJS, a small kind label on drawn pages). AS-38a and AS-38b are
-  done. Left: AS-38c HEIC (heic-to), Photoshop and Keynote (the picture saved inside), Illustrator (its PDF part),
-  text and Markdown (first lines as a page).
-
 ## Phase 5: later (asked by the user; mock-ups agreed before any of these is built)
 
 - [ ] **AU-6** Quiet the hum in the pauses of a take (a noise gate between words; suggested while fixing AU-4).

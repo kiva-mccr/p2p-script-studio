@@ -55,7 +55,7 @@
 {:else if preview.kind === 'pdf' || preview.kind === 'docx' || preview.kind === 'slides'}
   <button type="button" class="pdf" aria-label="Open {name}" onclick={onOpen}>
     <img src={preview.url} alt="" />
-    <span>{preview.kind === 'slides' ? 'Slide' : 'Page'} 1 of {preview.pages}</span>
+    <span>{preview.kind === 'slides' ? 'Slide' : 'Page'} 1{preview.pages ? ` of ${preview.pages}` : ''}</span>
   </button>
 {:else if preview.kind === 'video' && edit}
   <div class="video edited">

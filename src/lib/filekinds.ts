@@ -46,16 +46,18 @@ const LIST: Record<string, Entry> = {
   doc: { name: 'Word' },
   ppt: { name: 'PowerPoint' },
   pptx: { kind: 'slides', name: 'PowerPoint' }, // slide 1 drawn in the locked box (AS-38b, lib/boxpicture.ts)
-  key: { name: 'Keynote' },
+  key: { kind: 'slides', name: 'Keynote' }, // the picture of slide 1 Keynote saves inside it (lib/boxpicture.ts)
   xls: { name: 'Excel' },
   xlsx: { name: 'Excel' },
   zip: { name: 'Zip' },
   // A web page (AS-38b): drawn in the locked box with its scripts taken out; never opened in a tab (it would run).
   html: { kind: 'page', name: 'Web page' },
   htm: { kind: 'page', name: 'Web page' },
-  psd: { name: 'Photoshop' },
-  ai: { name: 'Illustrator' },
-  heic: { name: 'HEIC photo' },
+  psd: { kind: 'tif', name: 'Photoshop' },
+  ai: { kind: 'pdf', name: 'Illustrator' }, // saved with a PDF inside it ("Create PDF Compatible File", on by default)
+  // AS-38c: a picture no browser shows itself gets a small copy made, as a TIFF does (lib/madecopy.ts).
+  heic: { kind: 'tif', name: 'HEIC photo' },
+  heif: { kind: 'tif', name: 'HEIC photo' },
   // Gaussian splats (GS-1): drawn by Spark from a view kept on the row (lib/splat.ts). Never opened in a tab.
   spz: { kind: 'splat', name: '3D splat' },
   sog: { kind: 'splat', name: '3D splat' },
