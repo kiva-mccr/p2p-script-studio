@@ -599,3 +599,5 @@ drive (SMB) rather than OneDrive: where a line says "real OneDrive", read "the r
   timeline's drawer); its playback, the stitched clips on top and the loops' seams were not watched playing, and
   nothing was seen in Chrome or Edge on Windows. The JPL quote was read from a web search's snippet of the page.
 
+- Shared pictures (TS-4, 2026-12-21): seen only in test Chromium with small made-up pictures; how much faster switching
+  feels over the real shared drive, and memory use on a script with hundreds of pictures, were not checked.

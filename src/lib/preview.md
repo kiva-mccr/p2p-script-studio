@@ -17,7 +17,9 @@ with its page count; the first 3 lines of a text file, or of a Word file that ca
 - The kind comes from lib/filekinds.ts (FT-1); a name it doesn't know (none, or `.dat`) is looked at inside with
   file-type, so a JPEG called `photo` still gets its picture.
 - Anything that fails (a damaged file, a .pdf that isn't one) gives null: no preview, never an error.
-- The caller revokes each preview's URL (`revokePreview`) when done; a video's still too.
+- The caller revokes each preview's URL (`revokePreview`) when done; a video's still too. A preview made with a `key`
+  is made once and shared by every view (lib/madepics.md, Kiva 2026-12-21): `revokePreview` leaves it, and nothing may
+  `URL.revokeObjectURL` its URLs directly.
 - AP-39: pictures and TIFFs bigger than 240 × 640 px become a small WebP copy (`shrink`); SVG and GIF stay as they
   are. A video becomes a still from 0.1 s plus its length (`videoStill`, 15 s at most); the file's URL is kept for ▶.
   One the browser can't decode gives null. Camera photos shown as themselves made scrolling crawl.

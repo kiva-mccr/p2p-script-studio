@@ -83,7 +83,8 @@
         if (f.line in got) continue;
         let seconds: number | undefined;
         const url = await storyStill(dir, { path: f.ref.target, video: isVideo(f.ref.target), at: 0, edit: f.edit }, (s) => (seconds = s)).catch(() => null);
-        if (url && !keep((got[f.line] = { url, seconds }).url)) return;
+        if (gone) return; // the stills are shared (lib/storystills.ts): never revoked here
+        if (url) got[f.line] = { url, seconds };
       }
       stills = got;
       await Promise.resolve(); // let the images be drawn into the page

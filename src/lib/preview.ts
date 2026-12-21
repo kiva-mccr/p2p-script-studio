@@ -5,6 +5,7 @@
 import { fileKind, inside, kindName, unnamed } from './filekinds';
 import { stillAt } from './frames';
 import { quiet } from './quiet';
+import { isShared, madeOnce, stampOf } from './madepics';
 import { kind, sensed } from './sense';
 import { keepThumb, keptThumb, thumbKey } from './thumbs';
 
@@ -39,7 +40,11 @@ async function makePreviewNow(file: File, name = file.name, key?: string): Promi
     queue.shift()?.();
   }
 }
-export const makePreview = sensed('makePreview', makePreviewNow, (file, name) => ({ file: kind(name ?? file.name), bytes: file.size }));
+// With a `key`, made once and shared (lib/madepics.ts): every view showing that file gets the same preview, its URLs
+// never revoked by them (`revokePreview` leaves it).
+const sharedPreview = (file: File, name = file.name, key?: string) =>
+  key ? madeOnce(`preview:${key}@${stampOf(file)}`, () => makePreviewNow(file, name, key), freePreview) : makePreviewNow(file, name);
+export const makePreview = sensed('makePreview', sharedPreview, (file, name) => ({ file: kind(name ?? file.name), bytes: file.size }));
 
 // Kiva's idea (PF-21): on opening a script its pictures' small copies (and its videos' stills, PB-9) are made (or found) in the background, one at a
 // time, so the asset browser, the Assets tab and Write show them at once. Stops when `stop` aborts (the script is left).
@@ -97,7 +102,12 @@ async function make(file: File, name: string, key?: string): Promise<Preview | n
   return null;
 }
 
+// A shared preview (made with a `key`) is left alone: the store frees it (lib/madepics.ts).
 export function revokePreview(preview: Preview | null | undefined) {
+  if (!isShared(preview)) freePreview(preview);
+}
+
+function freePreview(preview: Preview | null | undefined) {
   if (preview && 'url' in preview) URL.revokeObjectURL(preview.url);
   if (preview?.kind === 'video') URL.revokeObjectURL(preview.still);
 }

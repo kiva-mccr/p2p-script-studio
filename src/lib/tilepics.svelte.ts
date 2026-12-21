@@ -1,7 +1,7 @@
 // What the asset browser's tiles show of their files (AS-37, moved out of Reuse a file so the Assets tab draws the
 // same tiles): each picture's thumbnail, made when its tile comes into view; a video's still, length and skim.
 import { fileKind, isPicture, type FileKind } from './filekinds';
-import { makePreview } from './preview';
+import { makePreview, revokePreview, type Preview } from './preview';
 import { nearest, skimOf, type Skim } from './skims';
 
 /** One file as a tile needs it. `key`: one per file among the tiles; `path`: its place in its script (assets/…);
@@ -21,8 +21,9 @@ export class TilePics {
   closed = false;
 
   // Thumbnails (PF-21): made only when a tile comes into view, from the picture's small copy kept in this browser
-  // (lib/thumbs.ts), never the full photo drawn small. Blob URLs revoked on `close`.
-  #made = new Map<string, string>();
+  // (lib/thumbs.ts), never the full photo drawn small, and shared with the other views (lib/madepics.ts). Let go on
+  // `close`.
+  #made = new Map<string, Preview>();
   #asked = new Set<string>();
   // This screen's look-up of each video's file, and the skim it last drew. The skim itself is asked of `skimOf` at each
   // move (KP-28): one kept here outlived its stills once 24 newer videos were skimmed, and drew closed pictures.
@@ -52,9 +53,9 @@ export class TilePics {
           const preview = file && (await makePreview(file, f.path, f.thumb));
           if (!preview || !('url' in preview)) return;
           // A video shows its still (kept like a picture's copy, PB-9) and its length; its own URL isn't needed.
-          const url = preview.kind === 'video' ? (URL.revokeObjectURL(preview.url), preview.still) : preview.url;
-          if (!this.#asked.has(key)) return URL.revokeObjectURL(url); // closed meanwhile
-          this.#made.set(key, url);
+          const url = preview.kind === 'video' ? preview.still : preview.url;
+          if (!this.#asked.has(key)) return revokePreview(preview); // closed meanwhile
+          this.#made.set(key, preview);
           this.previews = { ...this.previews, [key]: url };
           if (preview.kind === 'video' && Number.isFinite(preview.duration)) this.setLength(key, preview.duration);
         })();
@@ -116,7 +117,7 @@ export class TilePics {
 
   /** The screen closed: its pictures are let go. The stills themselves stay kept (lib/skims.ts). */
   close() {
-    this.#made.forEach((url) => URL.revokeObjectURL(url));
+    this.#made.forEach(revokePreview);
     this.#made.clear();
     this.#asked.clear();
     this.#files.clear();
