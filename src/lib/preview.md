@@ -56,3 +56,5 @@ with its page count; the first 3 lines of a text file, or of a Word file that ca
 - AS-38b: a PowerPoint (`slides`, "Slide 1 of N") and a web page (`page`) are drawn in the locked box by
   lib/boxpicture.ts, fetched only then; their small copy is kept like a Word page's. A PowerPoint the reader can't
   draw shows the picture PowerPoint saved inside it, if any.
+- AS-38c: a `tif` kind that isn't a TIFF (HEIC, Photoshop) gets its copy from lib/madecopy.ts, fetched only then. A
+  slide count of 0 means not known (a Keynote's or a saved picture alone): "Slide 1" with no "of N".

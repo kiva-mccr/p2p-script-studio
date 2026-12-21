@@ -13,11 +13,13 @@ const SKIM = 10;
 
 // The kinds a tile draws a picture of (Kiva, 2026-12-21: "all assets should have a thumbnail if possible"): the same in
 // the Assets tab and Reuse a file. Anything else shows its kind's icon and name (screens/FileTile.svelte).
-const PICTURED: FileKind[] = ['image', 'tif', 'video', 'word', 'pdf', 'slides', 'page', 'splat'];
+const PICTURED: FileKind[] = ['image', 'tif', 'video', 'word', 'pdf', 'slides', 'page', 'splat', 'text'];
 
 export class TilePics {
   /** Each tile's picture (a blob URL), by its key, once made. */
   previews = $state<Record<string, string>>({});
+  /** A text file's first lines (AS-38c), drawn on the tile as a little page; a Word file's too when it can't be drawn. */
+  lines = $state<Record<string, string[]>>({});
   /** Each video's or sound's length in seconds, once known. */
   lengths = $state<Record<string, number>>({});
   /** The video under the pointer: how far across (0 to 1), and whether its moment is drawn yet. */
@@ -56,6 +58,10 @@ export class TilePics {
             return;
           }
           const preview = file && (await makePreview(file, f.path, f.thumb));
+          if (preview && 'lines' in preview) {
+            if (this.#asked.has(key)) this.lines = { ...this.lines, [key]: preview.lines };
+            return;
+          }
           if (!preview || !('url' in preview)) {
             // A video the browser can't decode (Apple ProRes): its icon, with its length read from the file's header.
             const seconds = file && kind === 'video' ? await videoLength(file) : null;

@@ -58,6 +58,7 @@
     <span class="pic" onpointermove={seconds && src && !sound ? (e) => pics.skim(file, e) : undefined} onpointerleave={() => pics.leave(file.key)}>
       {#if sound}<SoundWave read={file.read} onLength={(s) => pics.setLength(file.key, s)} />
       {:else if src}<img {src} alt="" onerror={(e) => ((e.currentTarget as HTMLElement).hidden = true)} />{#if marked}<span class="kind">{label}</span>{/if}
+      {:else if pics.lines[file.key]}<span class="sheet" data-hide>{#each pics.lines[file.key] as line, i (i)}<span>{line}</span>{/each}</span><span class="kind">{label}</span>
       {:else}<span class="icon"><Icon size={22} strokeWidth={1.6} aria-hidden="true" />{label}</span>{/if}
       {#if seconds && (sound || !src)}<span class="length">{clock(seconds)}</span>
       {:else if seconds}
@@ -92,6 +93,12 @@
   .pic { position: relative; display: flex; align-items: center; justify-content: center; height: 72px; border-radius: var(--radius-s); background: var(--tray);
     overflow: hidden; font-size: var(--text-s); font-weight: 600; color: var(--ink-2); }
   .pic img { width: 100%; height: 100%; object-fit: cover; }
+  /* A text file's first lines as a little page (AS-38c): set at the smallest type size, then drawn at 60% like a
+     picture of the page (no type under 11px is set). */
+  .sheet { position: absolute; top: 6px; left: 50%; display: flex; flex-direction: column; gap: 2px; width: 170px; height: 140px; padding: 10px 12px;
+    overflow: hidden; background: var(--white); box-shadow: 0 0 0 1px var(--line); transform: translateX(-50%) scale(0.6); transform-origin: top center;
+    font-size: var(--text-xs); font-weight: 400; line-height: 1.3; color: var(--ink-2); }
+  .sheet span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .icon { display: flex; flex-direction: column; align-items: center; gap: 3px; color: var(--muted); }
   .kind { position: absolute; left: 4px; bottom: 4px; pointer-events: none; padding: 1px 5px; border-radius: var(--radius-s); background: var(--ground);
     box-shadow: 0 0 0 1px var(--line); font-size: var(--text-xs); font-weight: 600; color: var(--ink-2); }

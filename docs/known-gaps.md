@@ -607,3 +607,6 @@ drive (SMB) rather than OneDrive: where a line says "real OneDrive", read "the r
 - PowerPoint and web page thumbnails (AS-38b, 2026-12-21): seen with the example's small deck and made-up pages in
   test Chromium; real decks (charts are left blank, fonts are the computer's own), long pages, and a splat tile on a
   real graphics card were not seen.
+- HEIC, Photoshop, Keynote, Illustrator thumbnails (AS-38c, 2026-12-21): seen with a made-up HEIC, a tiny PSD written
+  by ag-psd, a zip standing in for a Keynote file and a bare PDF named .ai; real files from an iPhone, Photoshop,
+  Keynote and Illustrator were not seen.

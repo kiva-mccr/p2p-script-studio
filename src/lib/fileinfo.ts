@@ -19,7 +19,7 @@ export function factsOf(file: File, name = file.name): Promise<Facts> {
 
 async function read(file: File, name: string): Promise<Facts> {
   const facts: Facts = { bytes: file.size };
-  const kind = fileKind(name) ?? (/\.(heic|heif|psd|ico|tga)$/i.test(name) ? 'image' : null);
+  const kind = fileKind(name) ?? (/\.(ico|tga)$/i.test(name) ? 'image' : null);
   try {
     if (kind === 'image' || kind === 'tif') Object.assign(facts, await pictureSize(file));
     else if (kind === 'video' || kind === 'audio') Object.assign(facts, await mediaFacts(file));

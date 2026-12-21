@@ -13,13 +13,15 @@ type BoxPicture = { png: Blob; pages: number };
 // page (its scripts taken out), drawn in the locked box. What the box sends is only used once it decodes as a picture;
 // its small copy is kept with `key`, as a Word page's is.
 export async function boxed(file: File, kind: 'slides' | 'page', key?: string): Promise<Preview | null> {
-  const drawn = kind === 'slides' ? await slidePicture(file) : await pagePicture(file);
-  const png = drawn?.png ?? (kind === 'slides' ? await savedSlide(file) : null);
+  // A Keynote file (AS-38c) is only ever its saved picture: nothing here draws one.
+  const keynote = /\.key$/i.test(file.name);
+  const drawn = keynote ? null : kind === 'slides' ? await slidePicture(file) : await pagePicture(file);
+  const png = drawn?.png ?? (kind === 'slides' ? await savedSlide(file, keynote) : null);
   if (!png) return null;
   const bitmap = await createImageBitmap(png);
   try {
     const small = await shrink(bitmap, bitmap.width, bitmap.height);
-    const pages = drawn?.pages ?? 1;
+    const pages = drawn?.pages ?? 0; // 0: not known (a saved picture alone)
     if (key) keepThumb(key, file, small, { pages });
     return kind === 'slides' ? { kind, url: URL.createObjectURL(small), pages } : { kind, url: URL.createObjectURL(small) };
   } finally {
@@ -28,11 +30,15 @@ export async function boxed(file: File, kind: 'slides' | 'page', key?: string): 
 }
 
 // The small picture of slide 1 PowerPoint saves in a .pptx ("Save preview picture", on by default), when drawing it
-// failed. Often older than the slide (a known PowerPoint caching fault), so only the fallback.
-async function savedSlide(file: File): Promise<Blob | null> {
+// failed: often older than the slide (a known PowerPoint caching fault), so only the fallback. Keynote saves one too
+// (preview.jpg, QuickLook/Thumbnail.jpg in older files). Only that part of the zip is unpacked (fflate).
+const SAVED = { pptx: ['docProps/thumbnail.jpeg'], key: ['preview.jpg', 'QuickLook/Thumbnail.jpg'] };
+async function savedSlide(file: File, keynote: boolean): Promise<Blob | null> {
   try {
     const { unzipSync } = await import('fflate');
-    const name = 'docProps/thumbnail.jpeg', saved = unzipSync(new Uint8Array(await file.arrayBuffer()), { filter: (f) => f.name === name })[name];
+    const names = keynote ? SAVED.key : SAVED.pptx;
+    const found = unzipSync(new Uint8Array(await file.arrayBuffer()), { filter: (f) => names.includes(f.name) });
+    const saved = names.map((n) => found[n]).find(Boolean);
     return saved ? new Blob([saved as BlobPart], { type: 'image/jpeg' }) : null;
   } catch {
     return null;
