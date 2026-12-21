@@ -263,3 +263,4 @@ date,commit,pr,files,lines,functions,tokens_k,sensors,title
 2026-12-20,d6a9593,951,523,47808,8831,1144,105,"BX-22: One-Minute Sky, five upright Shorts from one template, in the big example"
 2026-12-20,061b06a,952,523,47808,8831,1144,105,"BX-23: the old maps episode in the big example (Who Drew the First Map of the World?)"
 2026-12-20,5cbb8f3,953,523,47816,8834,1145,105,"KP-90..92: a picture listed twice no longer blanks Write; tight crops sharp on the storyboard; Big example text"
+2026-12-21,8587caf,954,523,47815,8834,1145,105,"TL-2a: the Storyboard layout spans the window's whole width"
