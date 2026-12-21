@@ -2,12 +2,22 @@
   // One file as a tile of the asset browser (AS-37: moved out of Reuse a file, so the Assets tab draws the same):
   // its picture (a video skims under the pointer, a sound shows its waveform), its name and what uses it.
   import type { Snippet } from 'svelte';
-  import { fileKind } from '../lib/filekinds';
+  import { fileKind, kindName } from '../lib/filekinds';
   import { clock } from '../lib/time';
   import type { TileFile, TilePics } from '../lib/tilepics.svelte';
   import IconButton from './IconButton.svelte';
   import SoundWave from './SoundWave.svelte';
   import Maximize2 from '@lucide/svelte/icons/maximize-2';
+  import Box from '@lucide/svelte/icons/box';
+  import FileIcon from '@lucide/svelte/icons/file';
+  import FileArchive from '@lucide/svelte/icons/file-archive';
+  import FileText from '@lucide/svelte/icons/file-text';
+  import Film from '@lucide/svelte/icons/film';
+  import Globe from '@lucide/svelte/icons/globe';
+  import ImageIcon from '@lucide/svelte/icons/image';
+  import Link from '@lucide/svelte/icons/link';
+  import Presentation from '@lucide/svelte/icons/presentation';
+  import Sheet from '@lucide/svelte/icons/sheet';
 
   // `place`: its tick's place from 0, -1 unticked; left out where nothing is ticked. `onSee`: the See it big icon over
   // the picture (where a click ticks). `children`: drawn in the tile's cell, over the tile (the Assets tab's row numbers).
@@ -22,21 +32,34 @@
   const ticks = $derived(place !== undefined);
   const on = $derived((place ?? -1) >= 0);
 
-  function kindOf(f: TileFile): string {
-    if (f.kind === 'link') return 'Link ↗';
-    const dot = f.name.lastIndexOf('.');
-    return dot > 0 ? f.name.slice(dot + 1).toUpperCase() : 'File';
+  // A file with no picture (Kiva, 2026-12-21): its kind's icon and name, in place of the bare extension.
+  const label = $derived(file.kind === 'link' ? 'Link ↗' : kindName(file.name));
+  const Icon = $derived(file.kind === 'link' ? Link : iconOf(file.name));
+  function iconOf(name: string) {
+    const kind = fileKind(name), ext = /\.([a-z0-9]+)$/i.exec(name)?.[1].toLowerCase() ?? '';
+    if (kind === 'video') return Film;
+    if (kind === 'splat') return Box;
+    if (kind === 'image' || kind === 'tif' || ['heic', 'heif', 'psd', 'ai'].includes(ext)) return ImageIcon;
+    if (kind === 'pdf' || kind === 'word' || kind === 'text' || ext === 'doc') return FileText;
+    if (['ppt', 'pptx', 'key'].includes(ext)) return Presentation;
+    if (['xls', 'xlsx'].includes(ext)) return Sheet;
+    if (ext === 'zip') return FileArchive;
+    if (ext === 'html' || ext === 'htm') return Globe;
+    return FileIcon;
   }
+  // A drawn page (a PDF's, a Word file's) carries its kind in a corner, as white pages look alike (Kiva's pick).
+  const marked = $derived(!!src && !['image', 'video'].includes(fileKind(file.name) ?? ''));
 </script>
 
 <div class="cell" {@attach actsOf}>
   <button {@attach pics.seen(file)} class="tile" class:on aria-pressed={ticks ? on : undefined} {onclick} {ondblclick} {onkeydown}>
     {#if ticks}<span class="tick" aria-hidden="true">{on ? place! + 1 : ''}</span>{/if}
     <!-- svelte-ignore a11y_no_static_element_interactions (skimming is a look, the tile itself is the button) -->
-    <span class="pic" onpointermove={seconds && !sound ? (e) => pics.skim(file, e) : undefined} onpointerleave={() => pics.leave(file.key)}>
+    <span class="pic" onpointermove={seconds && src && !sound ? (e) => pics.skim(file, e) : undefined} onpointerleave={() => pics.leave(file.key)}>
       {#if sound}<SoundWave read={file.read} onLength={(s) => pics.setLength(file.key, s)} />
-      {:else if src}<img {src} alt="" onerror={(e) => ((e.currentTarget as HTMLElement).hidden = true)} />{:else}{kindOf(file)}{/if}
-      {#if seconds && sound}<span class="length">{clock(seconds)}</span>
+      {:else if src}<img {src} alt="" onerror={(e) => ((e.currentTarget as HTMLElement).hidden = true)} />{#if marked}<span class="kind">{label}</span>{/if}
+      {:else}<span class="icon"><Icon size={22} strokeWidth={1.6} aria-hidden="true" />{label}</span>{/if}
+      {#if seconds && (sound || !src)}<span class="length">{clock(seconds)}</span>
       {:else if seconds}
         <canvas class="skim" class:on={pics.skimming?.key === file.key && pics.skimming.drawn} aria-hidden="true"></canvas>
         {#if pics.skimming?.key === file.key}<span class="bar" style:width="{pics.skimming.at * 100}%"></span>{/if}
@@ -69,6 +92,9 @@
   .pic { position: relative; display: flex; align-items: center; justify-content: center; height: 72px; border-radius: var(--radius-s); background: var(--tray);
     overflow: hidden; font-size: var(--text-s); font-weight: 600; color: var(--ink-2); }
   .pic img { width: 100%; height: 100%; object-fit: cover; }
+  .icon { display: flex; flex-direction: column; align-items: center; gap: 3px; color: var(--muted); }
+  .kind { position: absolute; left: 4px; bottom: 4px; pointer-events: none; padding: 1px 5px; border-radius: var(--radius-s); background: var(--ground);
+    box-shadow: 0 0 0 1px var(--line); font-size: var(--text-xs); font-weight: 600; color: var(--ink-2); }
   .skim { position: absolute; inset: 0; width: 100%; height: 100%; visibility: hidden; }
   .skim.on { visibility: visible; }
   .bar { position: absolute; left: 0; bottom: 0; height: 3px; background: var(--accent); }

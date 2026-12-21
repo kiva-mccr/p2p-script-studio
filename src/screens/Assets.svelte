@@ -96,8 +96,7 @@
   });
 
   // The tiles (AS-37, screens/FileTile.md): their pictures, lengths and skims are this tab's `TilePics`, let go with it.
-  // A TIFF and a PDF's page 1 get a picture here too, as the tab's list had (AP-19).
-  const pics = new TilePics(['tif', 'pdf']);
+  const pics = new TilePics();
   onDestroy(() => pics.close());
   const tiles = new Map<string, TileFile>(); // one per file while the tab is open, so a tile keeps its own
   function tileOf(a: Asset): TileFile {

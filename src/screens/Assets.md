@@ -35,8 +35,8 @@ that row in Write; a click on a file shows it big (AS-17), a link opens the link
 - The List's facts (lib/fileinfo.md) are read only while it is shown, four files at a time, each once. Under a name
   are the words of its first row (#212, `from` in the line), the script's words: covered in Feedback.
 
-- A TIFF and a PDF's page 1 get a picture here (`new TilePics(['tif', 'pdf'])`), as the tab's list had (AP-19); Reuse
-  a file's tiles don't yet (EX-33).
+- Its tiles draw the same kinds as Reuse a file's (lib/tilepics.svelte.ts `PICTURED`; a TIFF and a PDF's page 1 since
+  AP-19, in Reuse a file too since EX-33).
 
 - See it big (AS-17, screens/LookBig.md): ← → go through the files as shown (`lookable`: each file once, links left
   out). The right-click menu has See it big, Open in a new tab, Rename and Go to row.

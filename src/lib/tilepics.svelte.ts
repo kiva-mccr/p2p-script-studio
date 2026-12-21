@@ -1,6 +1,7 @@
 // What the asset browser's tiles show of their files (AS-37, moved out of Reuse a file so the Assets tab draws the
 // same tiles): each picture's thumbnail, made when its tile comes into view; a video's still, length and skim.
-import { fileKind, isPicture, type FileKind } from './filekinds';
+import { fileKind, type FileKind } from './filekinds';
+import { videoLength } from './frames';
 import { makePreview, revokePreview, type Preview } from './preview';
 import { nearest, skimOf, type Skim } from './skims';
 
@@ -9,6 +10,10 @@ import { nearest, skimOf, type Skim } from './skims';
 export type TileFile = { key: string; name: string; kind: 'path' | 'link'; path: string; thumb: string; read: () => Promise<File | null> };
 
 const SKIM = 10;
+
+// The kinds a tile draws a picture of (Kiva, 2026-12-21: "all assets should have a thumbnail if possible"): the same in
+// the Assets tab and Reuse a file. Anything else shows its kind's icon and name (screens/FileTile.svelte).
+const PICTURED: FileKind[] = ['image', 'tif', 'video', 'word', 'pdf'];
 
 export class TilePics {
   /** Each tile's picture (a blob URL), by its key, once made. */
@@ -31,18 +36,12 @@ export class TilePics {
   #lastSkim = new Map<string, Skim>();
   #heard = new Set<Skim>(); // the skims this screen hears `changed` from
   #unhear: (() => void)[] = [];
-  #more: FileKind[];
-
-  /** `more`: kinds that get a picture besides photos, videos and Word files (the Assets tab: a TIFF, a PDF's page 1). */
-  constructor(more: FileKind[] = []) {
-    this.#more = more;
-  }
 
   /** For a tile's element: makes its picture the first time it comes into view. */
   seen(f: TileFile) {
     return (tile: HTMLElement) => {
       const kind = fileKind(f.name);
-      if (f.kind !== 'path' || !(isPicture(f.name) || kind === 'video' || kind === 'word' || (kind && this.#more.includes(kind)))) return;
+      if (f.kind !== 'path' || !kind || !PICTURED.includes(kind)) return;
       const key = f.key;
       const watch = new IntersectionObserver(([entry]) => {
         if (!entry.isIntersecting || this.#asked.has(key)) return;
@@ -51,7 +50,12 @@ export class TilePics {
         void (async () => {
           const file = await f.read().catch(() => null);
           const preview = file && (await makePreview(file, f.path, f.thumb));
-          if (!preview || !('url' in preview)) return;
+          if (!preview || !('url' in preview)) {
+            // A video the browser can't decode (Apple ProRes): its icon, with its length read from the file's header.
+            const seconds = file && kind === 'video' ? await videoLength(file) : null;
+            if (seconds && this.#asked.has(key)) this.setLength(key, seconds);
+            return;
+          }
           // A video shows its still (kept like a picture's copy, PB-9) and its length; its own URL isn't needed.
           const url = preview.kind === 'video' ? preview.still : preview.url;
           if (!this.#asked.has(key)) return revokePreview(preview); // closed meanwhile

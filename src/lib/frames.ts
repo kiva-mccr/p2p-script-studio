@@ -35,6 +35,21 @@ export async function framesAt(file: Blob, times: (duration: number) => number[]
   }
 }
 
+// A video's length from its file's header, even one no decoder here can draw (Apple ProRes); null if unreadable.
+export async function videoLength(file: Blob): Promise<number | null> {
+  let input: import('mediabunny').Input | undefined;
+  try {
+    const { Input, BlobSource, ALL_FORMATS } = await import('mediabunny');
+    input = new Input({ source: new BlobSource(file), formats: ALL_FORMATS });
+    const seconds = await input.computeDuration();
+    return Number.isFinite(seconds) && seconds > 0 ? seconds : null;
+  } catch {
+    return null;
+  } finally {
+    input?.dispose();
+  }
+}
+
 // One frame, and the video's length; null as for `framesAt`, or when no frame came.
 export async function frameAt(file: Blob, time: (duration: number) => number): Promise<{ frame: HTMLCanvasElement; duration: number } | null> {
   const got = await framesAt(file, (d) => [time(d)]);
