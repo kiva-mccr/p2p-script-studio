@@ -765,7 +765,13 @@ test("in the timeline's drawer scrolled down, the outline is round the part that
     return c.toDataURL();
   }, { src, at });
   // The button itself is there (a gap of about 2), not the blank drawer below the lanes (about 16 before the fix).
-  expect(await gap(page, crop, real)).toBeLessThan(8);
+  const off = await gap(page, crop, real);
+  if (off >= 8) { // CI's log prints *-actual.png (tests/screens/README.md): the two pictures and the whole one, to see what differs
+    const { writeFileSync } = await import('node:fs');
+    for (const [name, url] of [['crop', crop], ['real', real], ['whole', src]]) writeFileSync(test.info().outputPath(`feedback-drawer-${name}-actual.png`), Buffer.from(url.split(',')[1], 'base64'));
+    console.log('feedback drawer', JSON.stringify(at), await body.evaluate((b) => [b.scrollTop, b.scrollHeight, b.clientHeight]));
+  }
+  expect(off).toBeLessThan(8);
   await panel.getByRole('button', { name: 'Cancel' }).click();
   await page.keyboard.press('Escape');
 });
