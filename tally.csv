@@ -268,3 +268,4 @@ date,commit,pr,files,lines,functions,tokens_k,sensors,title
 2026-12-21,ccfa056,957,524,47881,8848,1147,105,"AS-38a: PDF and TIFF thumbnails in Reuse a file; kind icons and labels on tiles"
 2026-12-21,b465b8e,955,524,47888,8848,1147,105,"TL-2b: in Full and Big preview the lines for clips on top are always there"
 2026-12-21,cd61fb4,958,525,48009,8865,1151,105,"AS-38b: PowerPoint, web page and 3D splat thumbnails"
+2026-12-21,52cae32,959,526,48045,8869,1152,105,"AS-38c: HEIC, Photoshop, Keynote, Illustrator and text thumbnails"
