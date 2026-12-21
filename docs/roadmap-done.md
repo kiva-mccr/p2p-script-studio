@@ -3569,6 +3569,12 @@ mutation testing (Stryker: too slow for every pull request), ESLint for import r
   page carries its kind in a corner (PDF, Word, TIF). A file with no picture shows its kind's icon and name
   (PowerPoint, Zip…) in place of its bare extension; a video no browser decodes (Apple ProRes) shows a film icon and
   its length, read from the file's header (Mediabunny).
+- [x] **AS-38b** PowerPoint, 3D splat and web page thumbnails (Kiva's picks and Go 2026-12-21 13:43Z). A .pptx shows
+  slide 1 ("Slide 1 of N" in a row, big view and print), drawn by PptxViewJS (MIT) in the locked box; one it can't
+  draw shows the picture PowerPoint saved inside it. Drawing comes first, not the saved picture as the card said: the
+  saved one is often older than the slide (tools like python-pptx write a stock one). A .html shows how it looks at
+  the top, drawn in the box with its scripts and inline handlers taken out (lib/boxpicture.ts). A splat's tile shows
+  its start view (Spark). Each carries its kind in a corner.
 - [x] **EX-36** Play the video preview before saving (Kiva, 2026-12-19: "in video mp4 why can't u play it?"; mock-up
   https://claude.ai/artifact/FmYrXVeSNnVVXBwyGA2fCY). Kiva picked a Play button, drawn live as it plays (over a quick
   small copy made first). ▶ on Export › Video's still plays from the block picked, with the file's own sound mix (a

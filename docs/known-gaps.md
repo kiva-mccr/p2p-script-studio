@@ -604,3 +604,6 @@ drive (SMB) rather than OneDrive: where a line says "real OneDrive", read "the r
 
 - Thumbnails for every asset (AS-38a, 2026-12-21): a ProRes .mov was a 16×16 one made with ffmpeg; a real camera's
   ProRes or HEVC .mov on Windows (where Chrome may decode HEVC), and a PDF in Reuse a file on the shared drive, were not seen.
+- PowerPoint and web page thumbnails (AS-38b, 2026-12-21): seen with the example's small deck and made-up pages in
+  test Chromium; real decks (charts are left blank, fonts are the computer's own), long pages, and a splat tile on a
+  real graphics card were not seen.

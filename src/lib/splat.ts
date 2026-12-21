@@ -5,6 +5,7 @@
 import { PerspectiveCamera, Scene, WebGLRenderer } from 'three';
 import { PackedSplats, SparkRenderer, SplatMesh } from '@sparkjsdev/spark';
 import { eye, firstView, FOV, upOf, type SplatView, type Vec3 } from './splatview';
+import { madeOnce, stampOf } from './madepics';
 
 // A splat file read and unpacked once and kept while it's shown (a big one takes seconds), by its blob URL. Never
 // drawn itself: each stage draws a copy (`load`).
@@ -203,4 +204,19 @@ export function splatStill(url: string, name: string, view: SplatView | null, wi
   });
   line = run.catch(() => {});
   return run;
+}
+
+/** A splat's start view for an asset browser's tile (AS-38b), 640 × 360, made once and shared (lib/madepics.ts);
+ * `thumb` is its `thumbKey`. null when it can't be drawn. */
+export function splatThumb(file: File, name: string, thumb: string): Promise<string | null> {
+  return madeOnce(`splat tile:${thumb}@${stampOf(file)}`, async () => {
+    const url = URL.createObjectURL(file);
+    try {
+      return URL.createObjectURL(await splatStill(url, name, null, 640, 360));
+    } catch {
+      return null;
+    } finally {
+      URL.revokeObjectURL(url);
+    }
+  }, (still) => void (still && URL.revokeObjectURL(still)));
 }

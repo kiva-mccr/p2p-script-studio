@@ -18,7 +18,8 @@ look at the files can hold it (`tests/unit/rules.test.ts`).
   its headers come from a second Cloudflare rule (`SANDBOX_HEADERS`). Never `allow-same-origin` on that frame.
   What the box hands back (a download, a picture, WK-1) becomes a file only through `madeFile` (lib/madefile.md) and
   is only ever an offer: saved when a person presses a button, under a new name, never over a file. A picture the
-  app asks the box to draw for it (a Word page, EX-32, lib/wordpage.md) is shown only once `createImageBitmap`
+  app asks the box to draw for it (a Word page, EX-32, lib/wordpage.md; a PowerPoint's slide or a web page, AS-38b,
+  lib/boxpicture.md) is shown only once `createImageBitmap`
   decodes it, and never saved.
 - Plugins (PL-1, lib/plugins.md) run in the same box, only at the fingerprint agreed to. plugin.json is untrusted text
   (`readManifest` checks every field; shown as text only). The box can't switch off WebRTC (lib/sandbox.md): the app

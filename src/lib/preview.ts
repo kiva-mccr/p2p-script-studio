@@ -7,14 +7,14 @@ import { stillAt } from './frames';
 import { quiet } from './quiet';
 import { isShared, madeOnce, stampOf } from './madepics';
 import { kind, sensed } from './sense';
-import { keepThumb, keptThumb, thumbKey } from './thumbs';
+import { canvasBlob, fits, keepThumb, keptThumb, shrink, thumbKey, WIDE } from './thumbs';
 
 export type Preview =
-  | { kind: 'image' | 'tif'; url: string }
+  | { kind: 'image' | 'tif' | 'page'; url: string } // 'page': a web page drawn as it looks (AS-38b)
   | { kind: 'video'; url: string; still: string; duration: number }
   | { kind: 'audio'; url: string }
   | { kind: 'splat'; url: string } // the file itself: drawn from the row's view (GS-1, screens/SplatStill.svelte)
-  | { kind: 'pdf' | 'docx'; url: string; pages: number } // a PDF's or a Word file's page 1 (EX-32), and how many
+  | { kind: 'pdf' | 'docx' | 'slides'; url: string; pages: number } // a PDF's or a Word file's page 1 (EX-32), a PowerPoint's slide 1 (AS-38b), and how many
   | { kind: 'text' | 'word'; label: string; lines: string[]; more: boolean };
 
 // How many lines of a text or Word file are shown.
@@ -26,10 +26,10 @@ const LINES = 3;
 // (PF-21, lib/thumbs.ts): the next time it is made from the copy, without reading the file.
 async function makePreviewNow(file: File, name = file.name, key?: string): Promise<Preview | null> {
   const kind = fileKind(name);
-  if (key && (kind === 'image' || kind === 'tif' || kind === 'video' || kind === 'word')) {
+  if (key && (kind === 'image' || kind === 'tif' || kind === 'video' || kind === 'word' || kind === 'slides' || kind === 'page')) {
     const kept = await keptThumb(key, file);
-    if (kept && kind === 'word') return { kind: 'docx', url: URL.createObjectURL(kept.small), pages: kept.pages ?? 1 };
-    if (kept && (kind === 'image' || kind === 'tif')) return { kind, url: URL.createObjectURL(kept.small) };
+    if (kept && (kind === 'word' || kind === 'slides')) return { kind: kind === 'word' ? 'docx' : kind, url: URL.createObjectURL(kept.small), pages: kept.pages ?? 1 };
+    if (kept && (kind === 'image' || kind === 'tif' || kind === 'page')) return { kind, url: URL.createObjectURL(kept.small) };
     if (kept && kind === 'video') return { kind, url: URL.createObjectURL(file), still: URL.createObjectURL(kept.small), duration: kept.seconds ?? NaN };
   }
   await turn();
@@ -96,6 +96,7 @@ async function make(file: File, name: string, key?: string): Promise<Preview | n
     if (kind === 'text') return { kind, label: kindName(name), ...takeLines(await readStart(file)) };
     if (kind === 'word') return (await wordFirstPage(file, key)) ?? { kind, label: 'Word', ...takeLines(await wordText(new Uint8Array(await file.arrayBuffer()))) };
     if (kind === 'pdf') return { kind, ...(await pdfFirstPage(file)) };
+    if (kind === 'slides' || kind === 'page') return await (await import('./boxpicture')).boxed(file, kind, key); // AS-38b
   } catch {
     // Not really that kind of file, or damaged: no preview, only its chip.
   }
@@ -232,17 +233,8 @@ async function pdfFirstPage(file: File): Promise<{ url: string; pages: number }>
   }
 }
 
-function canvasBlob(canvas: HTMLCanvasElement, type = 'image/png'): Promise<Blob> {
-  return new Promise((resolve, reject) => canvas.toBlob((blob) => (blob ? resolve(blob) : reject(new Error('no picture'))), type, 0.85));
-}
 const canvasUrl = async (canvas: HTMLCanvasElement) => URL.createObjectURL(await canvasBlob(canvas));
 
-// AP-39: previews are shown at most 120 px tall, so they are made at most twice that (sharp on a hi-dpi screen) and
-// 640 px wide. A camera photo shown as itself made Chrome unpack all 12 megapixels each time it came on screen:
-// scrolling fell to a few frames a second and showed blank patches.
-const TALL = 240;
-const WIDE = 640;
-const fits = (w: number, h: number) => h <= TALL && w <= WIDE;
 
 // A small copy of a picture, or the file itself when it is small already. SVG and GIF (it may move) stay as they are.
 async function smallPicture(file: File, name: string): Promise<Blob> {
@@ -255,16 +247,6 @@ async function smallPicture(file: File, name: string): Promise<Blob> {
   }
 }
 
-async function shrink(source: ImageBitmap | HTMLCanvasElement | HTMLVideoElement, w: number, h: number, most = { tall: TALL, wide: WIDE }): Promise<Blob> {
-  const scale = Math.min(1, most.tall / h, most.wide / w);
-  const canvas = document.createElement('canvas');
-  canvas.width = Math.max(1, Math.round(w * scale));
-  canvas.height = Math.max(1, Math.round(h * scale));
-  const small = await createImageBitmap(source, { resizeWidth: canvas.width, resizeHeight: canvas.height, resizeQuality: 'high' });
-  canvas.getContext('2d')!.drawImage(small, 0, 0);
-  small.close();
-  return canvasBlob(canvas, 'image/webp');
-}
 
 // `take` (a still, a bitmap) of `video` right after `seeked`. On a busy page the sought frame may not be there yet,
 // and createImageBitmap then calls the video "not usable" (seen under load, 2026-12-10): `take` is tried again once

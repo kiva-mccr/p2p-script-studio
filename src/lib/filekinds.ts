@@ -1,7 +1,7 @@
 // What kind of file a name is (FT-1): the one list every screen asks, in place of the seven it had. A file whose name
 // says nothing this list knows (no extension, or one not here) is looked at inside by file-type (`inside`).
 
-export type FileKind = 'image' | 'tif' | 'video' | 'audio' | 'pdf' | 'text' | 'word' | 'splat';
+export type FileKind = 'image' | 'tif' | 'video' | 'audio' | 'pdf' | 'text' | 'word' | 'slides' | 'page' | 'splat';
 
 type Entry = {
   kind?: FileKind; // the preview it gets; none: only a chip
@@ -45,11 +45,14 @@ const LIST: Record<string, Entry> = {
   docx: { kind: 'word', name: 'Word' },
   doc: { name: 'Word' },
   ppt: { name: 'PowerPoint' },
-  pptx: { name: 'PowerPoint' },
+  pptx: { kind: 'slides', name: 'PowerPoint' }, // slide 1 drawn in the locked box (AS-38b, lib/boxpicture.ts)
   key: { name: 'Keynote' },
   xls: { name: 'Excel' },
   xlsx: { name: 'Excel' },
   zip: { name: 'Zip' },
+  // A web page (AS-38b): drawn in the locked box with its scripts taken out; never opened in a tab (it would run).
+  html: { kind: 'page', name: 'Web page' },
+  htm: { kind: 'page', name: 'Web page' },
   psd: { name: 'Photoshop' },
   ai: { name: 'Illustrator' },
   heic: { name: 'HEIC photo' },

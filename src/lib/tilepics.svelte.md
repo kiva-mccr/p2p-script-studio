@@ -22,3 +22,5 @@ the skim under the pointer (`skim`, `leave`). One per screen, closed with it (`c
   (`videoLength`, lib/frames.ts): the tile shows its icon and length, and doesn't skim.
 - `closed` stays true: a screen that opens again makes a new `TilePics`.
 - `skim` reads the picture's box on a pointer move (never while the screen is being made).
+- A splat's tile (AS-38b) shows its start view from `splatThumb` (lib/splat.ts, `import()`ed), not its preview: a
+  splat's preview is the file itself, drawn live, too heavy for a wall of tiles.

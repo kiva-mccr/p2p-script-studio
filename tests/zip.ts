@@ -2,12 +2,12 @@ import { deflateRawSync } from 'node:zlib';
 
 // A small zip for tests (a made-up .docx): each file stored, or packed with deflate. The CRC is left at 0, which
 // the app's reader doesn't check.
-export function makeZip(files: Record<string, string>, deflate = true): Buffer {
+export function makeZip(files: Record<string, string | Buffer>, deflate = true): Buffer {
   const locals: Buffer[] = [];
   const centrals: Buffer[] = [];
   let offset = 0;
   for (const [name, text] of Object.entries(files)) {
-    const raw = Buffer.from(text);
+    const raw = typeof text === 'string' ? Buffer.from(text) : text;
     const data = deflate ? deflateRawSync(raw) : raw;
     const nameBytes = Buffer.from(name);
     const local = Buffer.alloc(30);

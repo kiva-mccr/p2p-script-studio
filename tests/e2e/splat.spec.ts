@@ -295,3 +295,15 @@ test('a splat that can\'t be drawn says so in the preview, never plain black', a
   await timeline.getByRole('button', { name: /^Row 1 · / }).click();
   await expect(timeline.locator('.preview .layer[data-ready] .reading')).toHaveText('This splat can’t be drawn here.', { timeout: 30000 });
 });
+
+// AS-38b (Kiva, 2026-12-21: "all assets in the asset browser should have a thumbnail"): a splat's tile in the Assets
+// tab shows its start view, red on the left and blue on the right, with its kind in the corner.
+test('a splat\'s Assets tile shows its start view', async ({ page }) => {
+  await setUp(page, '#/Splat', { 'Splat/script.md': SCRIPT, 'Splat/assets/balls.ply': splat() });
+  await page.getByRole('button', { name: /^Assets/ }).click();
+  const tile = page.getByRole('region', { name: 'Assets' }).locator('.files .tile').filter({ hasText: 'balls.ply' });
+  const img = tile.locator('img');
+  await expect.poll(() => img.evaluate((i: HTMLImageElement) => i.naturalWidth), { timeout: 90_000 }).toBeGreaterThan(0);
+  await expect(tile.locator('.kind')).toHaveText('3D splat');
+  await expect.poll(() => sides(page, img)).toBe('red,blue');
+});

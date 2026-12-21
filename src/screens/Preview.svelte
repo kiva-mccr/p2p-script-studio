@@ -43,7 +43,7 @@
       onerror={(e) => ((e.currentTarget as HTMLElement).parentElement!.hidden = true)} />
     <span class="badges">{#each badges(edit) as b (b)}<span>{b}</span>{/each}</span>
   </button>
-{:else if preview.kind === 'image' || preview.kind === 'tif'}
+{:else if preview.kind === 'image' || preview.kind === 'tif' || preview.kind === 'page'}
   <button type="button" class="picture" aria-label="Open {name}" onclick={onOpen}>
     <img src={preview.url} alt="" onload={(e) => onWidth?.(e.currentTarget.clientWidth)} onerror={(e) => ((e.currentTarget as HTMLElement).parentElement!.hidden = true)} />
   </button>
@@ -52,10 +52,10 @@
   <button type="button" class="picture" aria-label="Open {name}" onclick={onOpen}>
     <SplatStill url={preview.url} {name} view={edit?.view ?? null} width={213} height={120} tag={edit?.end ? '3D · moves' : '3D'} {onFail} />
   </button>
-{:else if preview.kind === 'pdf' || preview.kind === 'docx'}
+{:else if preview.kind === 'pdf' || preview.kind === 'docx' || preview.kind === 'slides'}
   <button type="button" class="pdf" aria-label="Open {name}" onclick={onOpen}>
     <img src={preview.url} alt="" />
-    <span>Page 1 of {preview.pages}</span>
+    <span>{preview.kind === 'slides' ? 'Slide' : 'Page'} 1 of {preview.pages}</span>
   </button>
 {:else if preview.kind === 'video' && edit}
   <div class="video edited">

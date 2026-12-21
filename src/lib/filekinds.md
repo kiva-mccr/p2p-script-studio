@@ -26,3 +26,5 @@ moves. `inside` is also what lib/usable.ts asks to find a HEIC.
 - file-type is fetched only when a file is first looked inside, never on the app's first load (`npm run size`).
 - Gaussian splats (GS-1: .spz, .sog, .ply, .splat, .ksplat) are kind `splat` (`isSplat`): never opened in a tab; the
   timeline shows one as its kept view draws it (lib/splat.md). A .ply that is a mesh, not a splat, can't be drawn: its chip.
+- AS-38b: `.pptx` is `slides` (slide 1 drawn) and `.html`/`.htm` a `page` (drawn with its scripts taken out), both in
+  the locked box (lib/boxpicture.md); an old `.ppt` stays a chip. A web page never opens in a tab (it would run).

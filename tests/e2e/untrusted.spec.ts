@@ -72,7 +72,9 @@ async function planted(page: Page): Promise<string[]> {
           found.push(`<${el.localName} ${a.name}="${a.value}">`);
         }
       }
-      if (/^(iframe|object|embed|frame|base|form)$/.test(el.localName)) found.push(`<${el.localName}>`);
+      // The app's own locked box (lib/sandbox.md), which draws a web page's picture (AS-38b), is no planted frame.
+      const box = el.localName === 'iframe' && el.getAttribute('sandbox') === 'allow-scripts' && /\/sandbox\.html$/.test((el as HTMLIFrameElement).src);
+      if (/^(iframe|object|embed|frame|base|form)$/.test(el.localName) && !box) found.push(`<${el.localName}>`);
       if (el.localName === 'script' && !(el as HTMLScriptElement).src.startsWith(location.origin)) found.push('<script>');
     }
     if ((window as unknown as { pwned?: number }).pwned) found.push('window.pwned');
@@ -144,7 +146,7 @@ test('A page or SVG in the script folder downloads instead of opening as a page 
   await open(page);
   const tabs: Page[] = [];
   context.on('page', (p) => tabs.push(p));
-  for (const [button, name] of [[{ name: 'Open evil.svg' }, 'evil.svg'], [{ name: /^evil\.html/ }, 'evil.html']] as const) {
+  for (const [button, name] of [[{ name: 'Open evil.svg' }, 'evil.svg'], [{ name: 'Open evil.html' }, 'evil.html']] as const) {
     const download = page.waitForEvent('download');
     await page.getByRole('button', button).click();
     expect((await download).suggestedFilename()).toBe(name);
