@@ -1,6 +1,6 @@
 # Script Studio: steps, what shipped, and the numbers
 
-Written on every merge to main (newest: PR 959, 2026-12-21). The numbers are in [tally.csv](tally.csv) (the app's size) and [index.csv](index.csv) (the speed session).
+Written on every merge to main (newest: PR 960, 2026-12-21). The numbers are in [tally.csv](tally.csv) (the app's size) and [index.csv](index.csv) (the speed session).
 
 ## Steps
 
@@ -23,6 +23,7 @@ A step drops off once a merged PR names its ID.
 
 ## Merged
 
+- 2026-12-21 · [PR 960](https://github.com/kiva-mccr/p2p-script-studio/pull/960): TL-2c: the drawer only follows along; changing a clip happens in Full
 - 2026-12-21 · [PR 959](https://github.com/kiva-mccr/p2p-script-studio/pull/959): AS-38c: HEIC, Photoshop, Keynote, Illustrator and text thumbnails
 - 2026-12-21 · [PR 958](https://github.com/kiva-mccr/p2p-script-studio/pull/958): AS-38b: PowerPoint, web page and 3D splat thumbnails
 - 2026-12-21 · [PR 955](https://github.com/kiva-mccr/p2p-script-studio/pull/955): TL-2b: in Full and Big preview the lines for clips on top are always there
@@ -62,7 +63,6 @@ A step drops off once a merged PR names its ID.
 - 2026-12-19 · [PR 923](https://github.com/kiva-mccr/p2p-script-studio/pull/923): DR-2: draw on a frame of the video as a review note
 - 2026-12-18 · [PR 922](https://github.com/kiva-mccr/p2p-script-studio/pull/922): Smooth dragging of collage frames on the preview
 - 2026-12-18 · [PR 921](https://github.com/kiva-mccr/p2p-script-studio/pull/921): Timeline arrow goes back to the drawer outside the drawer
-- 2026-12-18 · [PR 920](https://github.com/kiva-mccr/p2p-script-studio/pull/920): Wiki window keeps one size while a page opens (KP-86)
 
 ## The app's size
 
