@@ -3971,3 +3971,10 @@ in it while paused), the length and mute. Sounds show their waveform as the bar,
   Close there; a script with none yet shows the room's header with Add; Esc lets the picked clip go, then goes back to
   the drawer. The settings box under the tracks already kept its place (the tallest it has been). The big preview
   keeps its size.
+- [x] **TL-2c** The drawer only follows along (Kiva's pick "In Full only"): it is as tall as its tracks and one line
+  (`DrawerLine.svelte`: what is picked, Play from here, "Change it in Full"), so the script keeps most of the window
+  (the drawer took half of it, and 86 px more with the clips on top open). The panel and the lines for clips on top
+  are in Full and Big preview only; a clip on top picked from the drawer (strip by click, Enter or Space, a Now chip,
+  its box on the preview) opens Full with it picked, and back in the drawer it is let go. Esc in Full lets the clip
+  go first (`letGo`, lib/shownas.svelte.ts); Esc in a clip's bar or end menu closes only the menu (it left Full too).
+  The open-on-click stack and `lib/keepat.ts` are gone.

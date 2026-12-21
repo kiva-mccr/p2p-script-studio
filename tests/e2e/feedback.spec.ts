@@ -1,6 +1,6 @@
 import { expect, test, type Locator, type Page } from './base';
 import { readFileSync } from 'node:fs';
-import { setUp } from './folder';
+import { setUp, still } from './folder';
 import { open } from './long';
 
 // Feedback mode (AP-48, board 71): click a part, write a note, and GitHub's new issue page opens filled in.
@@ -710,12 +710,15 @@ test('a picture that comes out blank is drawn again, then given up on (issue #77
 // picture showed the drawer from its top, so the orange outline sat 160 px above the "+ Add" that was clicked.
 test("in the timeline's drawer scrolled down, the outline is round the part that was clicked", async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem('timeline-open', '1'));
-  await page.setViewportSize({ width: 1280, height: 640 });
+  await page.setViewportSize({ width: 1280, height: 420 });
   await openScript(page);
   const t = page.getByRole('region', { name: 'Timeline' });
   await t.getByRole('button', { name: /^Row 2 · / }).click();
-  const add = t.locator('.pictures > .add button'); // the picture line's Add (#846: a dropdown in its .add box)
+  // The drawer's last button (TL-2c: the picked row's one line), reached by scrolling the drawer on a short window.
+  const add = t.getByRole('button', { name: 'Change it in Full' });
   const body = t.locator('.body');
+  await body.evaluate((b) => (b.scrollTop = b.scrollHeight));
+  await still(page); // the pick brings its row into view in the script: measure once the page rests
   await body.evaluate((b) => (b.scrollTop = b.scrollHeight));
   expect(await body.evaluate((b) => b.scrollTop)).toBeGreaterThan(40);
   await expect(add).toBeInViewport({ ratio: 1 });
@@ -730,6 +733,7 @@ test("in the timeline's drawer scrolled down, the outline is round the part that
     return gap(page, (real = 'data:image/png;base64,' + (await page.screenshot({ clip })).toString('base64')), white);
   }).toBeGreaterThan(3);
   await startFeedback(page);
+  await expect(add).toBeInViewport({ ratio: 1 }); // still where it was measured
   await add.click();
   const panel = page.getByRole('region', { name: 'Feedback' });
   await panel.getByLabel("Cover the script's words and names").uncheck();
@@ -761,7 +765,13 @@ test("in the timeline's drawer scrolled down, the outline is round the part that
     return c.toDataURL();
   }, { src, at });
   // The button itself is there (a gap of about 2), not the blank drawer below the lanes (about 16 before the fix).
-  expect(await gap(page, crop, real)).toBeLessThan(8);
+  const off = await gap(page, crop, real);
+  if (off >= 8) { // CI's log prints *-actual.png (tests/screens/README.md): the two pictures, to see what differs
+    const { writeFileSync } = await import('node:fs');
+    for (const [name, url] of [['crop', crop], ['real', real]]) writeFileSync(test.info().outputPath(`feedback-drawer-${name}-actual.png`), Buffer.from(url.split(',')[1], 'base64'));
+    console.log('feedback drawer', JSON.stringify(at), await body.evaluate((b) => [b.scrollTop, b.scrollHeight, b.clientHeight]));
+  }
+  expect(off).toBeLessThan(8);
   await panel.getByRole('button', { name: 'Cancel' }).click();
   await page.keyboard.press('Escape');
 });

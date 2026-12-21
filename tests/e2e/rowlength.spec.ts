@@ -1,4 +1,4 @@
-import { expect, test, type Page } from './base';
+import { expect, test, type Page, toFull } from './base';
 import { readFile, setUp } from './folder';
 
 // SB-30: a row's length set by hand from its voice-over box, and the script's length for every silent row.
@@ -64,6 +64,7 @@ test('a length on any row warns when it overrides the read time; Back to undoes 
   await pace.getByRole('button', { name: 'Longer by half a second' }).click();
   await pace.getByRole('button', { name: 'Longer by half a second' }).click();
   await expect(box(page, 1)).toHaveAccessibleName(/1 s longer than the read time/);
+  await toFull(page);
   await expect(t.locator('.panel')).toContainText('1 s longer than the read time');
   await t.locator('.panel').getByRole('button', { name: 'Back to its read time' }).click();
   await script(page).not.toContain('lasts');
@@ -77,6 +78,7 @@ test('"Use N s for every silent row" sets the script default in its front matter
   await box(page, 2).click();
   await t.getByRole('group', { name: 'Row length' }).getByRole('button', { name: 'Longer by half a second' }).click();
   await t.getByRole('group', { name: 'Row length' }).getByRole('button', { name: 'Longer by half a second' }).click();
+  await toFull(page);
   await t.locator('.panel').getByRole('button', { name: 'Use 4 s for every silent row' }).click();
   await script(page).toContain('silent rows: 4 s');
   // Row 2's own length is now the default, so it is dropped; row 3 follows the default.

@@ -1,4 +1,4 @@
-import { expect, test, type Locator, type Page } from './base';
+import { expect, test, type Locator, type Page, toFull } from './base';
 import { readFileSync } from 'node:fs';
 import { colourAt, readFile, readJsonFiles, setUp, webm } from './folder';
 
@@ -47,6 +47,7 @@ test('the timeline lays out the rows; a click lights up the row and opens its pi
   await expect(row2.getByText('Sequence · 2')).toBeVisible();
   await row2.click();
   await expect(page.locator('.row.lit').getByLabel('Dialogue, row 2')).toBeVisible();
+  await toFull(page);
   await expect(t.locator('.panel strong')).toHaveText(/^Row 2 · /);
   // AS-31b: a picture picked in the row's line; the bar under it says what it is.
   await t.getByRole('group', { name: 'The row’s pictures' }).getByRole('button', { name: /sun\.svg/ }).click();
@@ -67,7 +68,9 @@ test('rows with no dialogue get a placeholder length; an empty row is skipped; P
   await expect(t.getByText('no words · 3 s')).toBeVisible();
   await expect(page.getByTitle('Read time of the whole script')).toHaveText('0:11 read time'); // the top bar's whole length
   await t.getByRole('button', { name: /^Row 2 · / }).click();
+  await toFull(page);
   await expect(t.locator('.panel')).toContainText('a picture’s time (no dialogue)');
+  await page.keyboard.press('Escape'); // back to the drawer: Play is in the page's bar
   // One cursor (SB-25): the click put the playhead on row 2, paused; Play carries on from there.
   await page.getByRole('button', { name: 'Carry on playing the script' }).click();
   await expect(page.getByRole('button', { name: 'Pause the script' })).toBeVisible();
@@ -371,7 +374,7 @@ test("the preview's renderer is started ahead in a quiet moment and taken when t
   await expect(stage).not.toHaveAttribute('data-late', '1'); // the one made ahead, not a new one
 });
 
-test('a click on a block brings its row into view above the drawer, and the panel stays at hand', async ({ page }) => {
+test('a click on a block brings its row into view above the drawer, and its line stays at hand', async ({ page }) => {
   await setUp(page, '#/Episode%2003', files);
   const t = timeline(page);
   // The drawer sits at the bottom of the screen from the start, while the script is at its top.
@@ -381,11 +384,11 @@ test('a click on a block brings its row into view above the drawer, and the pane
   const last = t.getByRole('button', { name: /^Row \d+ · / }).last();
   const n = (await last.getAttribute('aria-label'))!.match(/^Row (\d+)/)![1];
   await last.click();
-  await expect(t.locator('.panel strong')).toHaveText(new RegExp(`^Row ${n} · `));
+  await expect(t.locator('.oneline b')).toHaveText(new RegExp(`^Row ${n} · `)); // TL-2c: the drawer's one line
   const dialogue = page.getByLabel(`Dialogue, row ${n}`);
   await expect(dialogue).toBeInViewport();
   await expect.poll(async () => (await dialogue.boundingBox())!.y + (await dialogue.boundingBox())!.height).toBeLessThanOrEqual((await t.boundingBox())!.y);
-  await expect(t.locator('.panel')).toBeInViewport();
+  await expect(t.getByRole('button', { name: 'Change it in Full' })).toBeInViewport();
   await expect(t.getByRole('button', { name: '↑ Go to the row' })).toHaveCount(0);
 });
 
@@ -423,6 +426,7 @@ test('pictures: collage, leave one out', async ({ page }) => {
   await setUp(page, '#/Episode%2003', files);
   const t = timeline(page);
   await t.getByRole('button', { name: /^Row 2 · / }).click();
+  await toFull(page);
   await t.getByRole('button', { name: 'Collage' }).click();
   await expect(t.getByRole('button', { name: /^Row 2 · / }).getByText('Collage')).toBeVisible();
   await saved(page).toContain('Timeline: place shares: assets/icons-ingredients.svg, place shares: assets/sun.svg\n'); // step 6: the place words
@@ -444,6 +448,7 @@ test('a collage of four is a 2×2 grid; on its spot card, a click on another pla
   await row2.click();
   const box = t.getByRole('group', { name: 'The collage’s places' });
   const spots = box.locator('[data-spot]');
+  await toFull(page);
   await expect(spots).toHaveCount(4);
   await box.scrollIntoViewIfNeeded();
   // Placed as in the frame: two on top, two below, side by side.
@@ -470,6 +475,7 @@ test('a collage: linked pictures share a place and take turns there; the line re
   const row2 = t.getByRole('button', { name: /^Row 2 · / });
   await row2.click();
   const spots = t.getByRole('group', { name: 'The collage’s places' }).locator('[data-spot]');
+  await toFull(page);
   await expect(spots).toHaveCount(3);
   const line = t.getByRole('group', { name: 'The row’s pictures' });
   // Link 2 and 3: two places, the second holding both.
@@ -498,13 +504,11 @@ test('a collage: linked pictures share a place and take turns there; the line re
   await page.mouse.up();
   await saved(page).toContain('- assets/icons-ingredients.svg\n- assets/sun.svg\n- assets/a.svg\n- assets/music-bed.mp3\n\nTimeline: place shares: assets/icons-ingredients.svg, place shares: assets/sun.svg then assets/a.svg at "water"\n');
   // The preview: the first place keeps its picture (blue) while the second goes from the sun (orange) to a (green).
-  const screen = page.locator('.preview.big .screen');
+  const screen = page.locator('.preview.docked .screen'); // Full's preview, beside the tracks
   const sides = async () => (await colourAt(page, screen, [[0.3, 0.5], [0.7, 0.5]])).map(([r, g, b]) => (b > 130 && r < 90 ? 'blue' : r > 150 && b < 70 ? 'orange' : g > 120 && r < 110 && b < 110 ? 'green' : 'other')).join();
-  await t.getByRole('button', { name: 'Make the preview big' }).click(); // floating: the panel under it scrolls the docked one away
   await expect.poll(sides).toBe('blue,orange');
   await t.getByRole('button', { name: 'Play from here' }).click();
   await expect.poll(sides, { timeout: 10000, intervals: [50] }).toBe('blue,green');
-  await page.keyboard.press('Escape');
   // The chain gives each its own place again.
   await line.getByRole('button', { name: 'Pictures 2 and 3 share a place: give each its own' }).click();
   await saved(page).not.toMatch(/same place| then /);
@@ -520,6 +524,7 @@ test('a collage: the chain between two pictures is a square button with a full-s
   const t = timeline(page);
   await t.getByRole('button', { name: /^Row 2 · / }).click();
   const line = t.getByRole('group', { name: 'The row’s pictures' });
+  await toFull(page);
   const size = async (of: import('@playwright/test').Locator) => { const b = (await of.boundingBox())!; return [Math.round(b.width), Math.round(b.height)]; };
   const open = line.getByRole('button', { name: 'Play picture 3 after picture 2, in the same place' });
   expect(await size(open)).toEqual([28, 28]);
@@ -544,6 +549,7 @@ test('a collage with a picture left out between two: + links its neighbours, and
   const t = timeline(page);
   await t.getByRole('button', { name: /^Row 2 · / }).click();
   const spots = t.getByRole('group', { name: 'The collage’s places' }).locator('[data-spot]');
+  await toFull(page);
   await expect(spots).toHaveCount(3);
   const line = t.getByRole('group', { name: 'The row’s pictures' });
   await expect(line.getByRole('button', { name: /^Picture 2: a\.svg/ })).toBeVisible();
@@ -576,6 +582,7 @@ test('the row’s picture line: carried into a place it joins, onto own place it
   const t = timeline(page);
   await t.getByRole('button', { name: /^Row 2 · / }).click();
   const line = t.getByRole('group', { name: 'The row’s pictures' });
+  await toFull(page);
   await expect(line.getByRole('group', { name: /^Place \d/ })).toHaveText([/^Place 1/, /^Place 2/, /^Place 3/]);
   const carry = async (what: import('@playwright/test').Locator, to: import('@playwright/test').Locator, dx = 0) => {
     await line.scrollIntoViewIfNeeded(); // the panel scrolls inside the drawer
@@ -612,6 +619,7 @@ test('the row’s picture line: Clips on top box takes a picture or a whole plac
   const t = timeline(page);
   await t.getByRole('button', { name: /^Row 2 · / }).click();
   const line = t.getByRole('group', { name: 'The row’s pictures' }), top = line.getByRole('group', { name: 'Clips on top' });
+  await toFull(page);
   await expect(top).toContainText('Drop a picture or a place’s name here');
   const carry = async (what: import('@playwright/test').Locator, to: import('@playwright/test').Locator, dx = 0) => {
     await line.scrollIntoViewIfNeeded(); // the panel scrolls inside the drawer
@@ -653,6 +661,7 @@ test('the row’s picture line: a whole place carried by its name moves between 
   const t = timeline(page);
   await t.getByRole('button', { name: /^Row 2 · / }).click();
   const line = t.getByRole('group', { name: 'The row’s pictures' });
+  await toFull(page);
   await expect(line.getByRole('group', { name: /^Place \d/ })).toHaveCount(3);
   await line.scrollIntoViewIfNeeded();
   const what = line.getByText('Place 3', { exact: true }), to = line.getByRole('group', { name: /^Place 1/ });
@@ -674,6 +683,7 @@ test('the row’s picture line wraps place by place, with ↳ at the start of ea
   const t = timeline(page);
   await t.getByRole('button', { name: /^Row 2 · / }).click();
   const line = t.getByRole('group', { name: 'The row’s pictures' });
+  await toFull(page);
   await expect(line.locator('.wrap')).not.toHaveCount(0);
   // A place never splits across lines: each box's chips share one unit's top.
   await expect.poll(async () => {
@@ -722,9 +732,11 @@ test('holds and placeholders: added from the panel, a bar in the script, changed
   await setUp(page, '#/Episode%2003', files);
   const t = timeline(page);
   await t.getByRole('button', { name: /^Row 2 · / }).click();
+  await toFull(page);
   await t.getByRole('button', { name: '+ Hold' }).click();
   await expect(t.getByRole('button', { name: /^Hold · 2 s/ })).toBeVisible();
   await saved(page).toContain('Timeline: then hold 2 s\n');
+  await page.keyboard.press('Escape'); // back to the drawer, the hold still picked: its bar is in the script
   // The bar in the script opens the same editing.
   const bar = page.getByRole('button', { name: 'Hold after row 2, 2 seconds' });
   await expect(bar).toHaveAttribute('aria-expanded', 'true'); // picked on the timeline, so open here too
@@ -736,7 +748,9 @@ test('holds and placeholders: added from the panel, a bar in the script, changed
   await saved(page).toContain('Timeline: then hold 2.5 s\n');
   // A placeholder after row 4, with its words.
   await t.getByRole('button', { name: /^Row 4 · / }).click();
+  await toFull(page);
   await t.getByRole('button', { name: '+ Placeholder' }).click();
+  await page.keyboard.press('Escape'); // the script's bars are behind Full
   await page.locator('.bar').last().getByLabel(/what goes here/).fill('Drone shot over a field');
   await saved(page).toContain('Timeline: then placeholder 3 s "Drone shot over a field"\n');
   // ✕ removes it at once; Undo puts it back.
@@ -894,6 +908,7 @@ test('cut on a word: a click on a word starts the next picture there', async ({ 
   const t = timeline(page);
   await t.getByRole('button', { name: /^Row 2 · / }).click();
   const words = t.getByRole('group', { name: 'Cut on a word' });
+  await toFull(page);
   await words.getByRole('button', { name: 'water,' }).click();
   await expect(words.getByRole('button', { name: 'water,' })).toHaveAttribute('aria-pressed', 'true');
   await saved(page).toContain('Timeline: place fills: assets/icons-ingredients.svg then assets/sun.svg at "water"\n');
@@ -919,6 +934,7 @@ test('cut on a repeated word: the cut stays on the one picked', async ({ page })
   const t = timeline(page);
   await t.getByRole('button', { name: /^Row 2 · / }).click();
   const words = t.getByRole('group', { name: 'Cut on a word' });
+  await toFull(page);
   await words.getByRole('button', { name: 'water,' }).nth(1).click();
   await saved(page).toContain('Timeline: place fills: assets/icons-ingredients.svg then assets/sun.svg at "water and"\n');
   await expect(words.getByRole('button', { name: 'water,' }).nth(1)).toHaveAttribute('aria-pressed', 'true');
@@ -946,6 +962,7 @@ test('playing from a picked block lights only the playing row (#335)', async ({ 
   await page.keyboard.press('Escape');
   await expect(page.locator('.row.lit')).toHaveCount(1);
   await expect(t.locator('.blk.on')).toHaveCount(1);
+  await toFull(page);
   await expect(t.locator('.panel')).toBeVisible();
 });
 
@@ -1541,6 +1558,7 @@ test('a clip longer than its row stops at its end, or runs on under the next row
   await expect(t.locator('.tail')).toHaveCount(0);
   await t.getByRole('button', { name: /^Row 1 · / }).click();
   const choice = t.getByRole('group', { name: 'The clip is longer than the row' });
+  await toFull(page);
   await expect(choice).toContainText(/clip\.webm is [\d.]+ s longer than this row/);
   await expect(choice.getByRole('button', { name: 'Stop at the row’s end' })).toHaveAttribute('aria-pressed', 'true');
   // A click on the bar offers the three choices there. Run on: written, and drawn on row 1's own tile, its bar
@@ -1610,6 +1628,7 @@ test('a clip that ends before its line is marked where it ends; a click on the h
   await hatch.scrollIntoViewIfNeeded(); // picking row 2 may scroll the tracks
   const box = (await hatch.boundingBox())!;
   await page.mouse.click(box.x + box.width / 2, box.y + 6); // the held part is only a picture: the tile under it hears it
+  await toFull(page);
   await expect(t.locator('.panel strong')).toHaveText(/^Row 1 · /);
   await mark.click();
   await expect(page.getByRole('menuitemradio', { name: 'Hold the last frame' })).toHaveAttribute('aria-checked', 'true');
@@ -1832,13 +1851,13 @@ test('the timeline stays put between playing and not, with one cursor, and spans
   await expect(page.getByRole('button', { name: 'Carry on playing the script' })).toBeVisible();
   await expect(page.locator('.row.here').getByLabel('Dialogue, row 4')).toBeVisible();
   await expect(t.getByRole('img', { name: /^Preview: Row 4/ })).toBeVisible();
-  await expect(t.locator('.panel strong')).toHaveText(/^Row 4 · /);
-  // Space on the block (it keeps the focus) plays instead of clicking it again; the panel and tracks stay put.
+  await expect(t.locator('.oneline b')).toHaveText(/^Row 4 · /);
+  // Space on the block (it keeps the focus) plays instead of clicking it again; its line and the tracks stay put.
   await row4.focus();
   await page.keyboard.press(' ');
   await expect(page.getByRole('button', { name: 'Pause the script' })).toBeVisible();
   await expect(row4).toHaveAttribute('aria-pressed', 'true'); // not clicked again
-  await expect(t.locator('.panel strong')).toHaveText(/^Row 4 · /);
+  await expect(t.locator('.oneline b')).toHaveText(/^Row 4 · /);
   expect((await t.locator('.scroll').boundingBox())!.width).toBe(tracks);
   // Playing, a click on another block jumps there and plays on.
   await t.getByRole('button', { name: /^Row 2 · / }).click();
@@ -2009,6 +2028,7 @@ test('cut at a time: a line in the sequence bar dragged or moved by key replaces
   await setUp(page, '#/Episode%2003', files);
   const t = timeline(page);
   await t.getByRole('button', { name: /^Row 2 · / }).click();
+  await toFull(page);
   await t.getByRole('group', { name: 'Cut on a word' }).getByRole('button', { name: 'water,' }).click();
   await saved(page).toContain('Timeline: place fills: assets/icons-ingredients.svg then assets/sun.svg at "water"\n');
   const bar = t.getByRole('group', { name: 'Cut at a time' });

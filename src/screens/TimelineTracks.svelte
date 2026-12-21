@@ -31,6 +31,7 @@
   import InsetStack from './InsetStack.svelte';
   import NowBadge from './NowBadge.svelte';
   import { showingAt, type Outline } from '../lib/insetstack';
+  import DrawerLine from './DrawerLine.svelte';
   import InsetPanel from './InsetPanel.svelte';
   import { fitsLine, gapLine, spotsOf, stitchLine, type Side } from '../lib/stitchspots';
   import type { Anchor } from '../lib/stitch';
@@ -56,13 +57,13 @@
   // the Timeline's) and the picked block's panel. The Timeline keeps what must outlive folding (zoom, the scroll, the
   // pictures and waveforms) and passes it in. `fit` sets the zoom the first time the tracks show (issue #243); the wheel zooms through `zoomBy` (lib/wheelzoom.md).
   let { insets, laid, byId, numbers, span, widen, zoom, zoomBy, fit, small, waves, dir, root, here, voice, player, canPlay, upright, head, scroll, docked,
-    selected = $bindable(), lift = $bindable(0), pacing = $bindable(), pointed = $bindable(null), pickedLine = $bindable(''), insetPicked = $bindable(''), place = $bindable(0), lit = $bindable(-1), layers, onLayers, readOnly, onTimeline, onFiles, onRemoveAfter, onShow, onComment, onStill, onPlayFrom, onNotice, onUndo, swapsFor = () => [], onSwap = () => {}, layout = 'drawer' }: {
+    selected = $bindable(), pacing = $bindable(), pointed = $bindable(null), pickedLine = $bindable(''), insetPicked = $bindable(''), place = $bindable(0), lit = $bindable(-1), layers, onLayers, readOnly, onTimeline, onFiles, onRemoveAfter, onShow, onComment, onStill, onPlayFrom, onNotice, onUndo, swapsFor = () => [], onSwap = () => {}, layout = 'drawer', onFull = () => {} }: {
     insets: InsetClip[]; laid: { blocks: TimeBlock[]; lanes: Lane[] }; byId: Map<string, Row>; numbers: Map<string, number>; span: number; widen: number; zoom: number; zoomBy: (f: number) => boolean;
     fit: (node: HTMLElement) => { destroy: () => void } | void; small: Record<string, string>; waves: Record<string, number[]>; dir: FileSystemDirectoryHandle; root?: FileSystemDirectoryHandle; here: string;
     voice: VoiceOver; player: Player; canPlay: boolean; upright: boolean; head: Playhead; scroll: TracksScroll; docked: Snippet;
-    selected: string; lift?: number; pacing: { id: string; seconds: number } | null; pointed?: Outline | null; pickedLine?: string; insetPicked?: string; place?: number; lit?: number; layers: string[]; onLayers: (keys: string[]) => void; readOnly: boolean; onTimeline: (id: string, line: string) => void; onFiles: (id: string, files: string[], line?: string) => void;
+    selected: string; pacing: { id: string; seconds: number } | null; pointed?: Outline | null; pickedLine?: string; insetPicked?: string; place?: number; lit?: number; layers: string[]; onLayers: (keys: string[]) => void; readOnly: boolean; onTimeline: (id: string, line: string) => void; onFiles: (id: string, files: string[], line?: string) => void;
     onRemoveAfter: (id: string) => void; onShow?: (id: string) => void; onComment?: (row: string) => void; onStill: (seconds: number) => void;
-    onPlayFrom: (id: string) => void; onNotice: (message: string) => void; onUndo?: (offer: Offer) => void; layout?: 'drawer' | 'full' | 'big';
+    onPlayFrom: (id: string) => void; onNotice: (message: string) => void; onUndo?: (offer: Offer) => void; layout?: 'drawer' | 'full' | 'big'; onFull?: () => void;
     swapsFor?: (id: string, who: Swapping) => Way[]; onSwap?: (id: string, who: Swapping, to: SwapTo, stay?: boolean) => void; // a clip's Use as (lib/swap.ts); stay: its row stays picked
   } = $props();
 
@@ -284,7 +285,7 @@
             {/each}
           </div>
           <!-- AS-26: the inset clips lie on the Pictures track and open upward into a line for each place (InsetStack.svelte). -->
-          <InsetStack {insets} {layers} {onLayers} {pct} {pxPer} {small} {readOnly} {snaps} end={ending} {spots} bind:picking={stitchPick} onStitch={stitchInset} lengthOf={(c) => (insetRow(c) && !insetEdit(insetRow(c)!, c.path)?.fit ? editedClip(insetRow(c)!, c.path, clipSeconds) : undefined)} bind:this={stackBox} bind:picked={insetPicked} bind:open={stackOpen} always={layout !== 'drawer'} bind:lift bind:pointed bind:pickedLine onPlace={moveInset} onTrim={trimInset} onDropFile={addInset} onDrop={dropIt} onAdd={addInsets} onReuse={() => (reusing = !!root)} onShow={(c) => onShow?.(c.id)} waysOf={(c) => swapsFor(c.id, { top: c.n })} onSwap={(c, to) => onSwap(c.id, { top: c.n }, to)}>
+          <InsetStack {insets} {layers} {onLayers} {pct} {pxPer} {small} {readOnly} {snaps} end={ending} {spots} bind:picking={stitchPick} onStitch={stitchInset} lengthOf={(c) => (insetRow(c) && !insetEdit(insetRow(c)!, c.path)?.fit ? editedClip(insetRow(c)!, c.path, clipSeconds) : undefined)} bind:this={stackBox} bind:picked={insetPicked} bind:open={stackOpen} always={layout !== 'drawer'} {onFull} bind:pointed bind:pickedLine onPlace={moveInset} onTrim={trimInset} onDropFile={addInset} onDrop={dropIt} onAdd={addInsets} onReuse={() => (reusing = !!root)} onShow={(c) => onShow?.(c.id)} waysOf={(c) => swapsFor(c.id, { top: c.n })} onSwap={(c, to) => onSwap(c.id, { top: c.n }, to)}>
           <div class="lane blocks">
             {#each laid.blocks as b (b.id)}
               {@const row = b.kind === 'row' ? byId.get(b.id) : undefined}
@@ -380,6 +381,12 @@
 
       {#if readOnly}
         <!-- In Review, only the tracks. Playing or not, the panel stays (SB-25). -->
+      {:else if layout === 'drawer'}
+        <!-- TL-2c (Kiva's pick 2026-12-21, "In Full only"): the drawer only follows along, at one height. What is
+             picked gets one line; changing it happens in Full, a click away, with the same thing picked. -->
+        {@const tops = block ? insets.filter((c) => c.id === block.id).length : 0}
+        <DrawerLine what={block ? `${block.kind === 'row' ? `Row ${numbers.get(block.id)}` : block.kind === 'hold' ? 'Hold' : 'Placeholder'} · ${secs(block.seconds)}` : ''} {tops} {onFull}
+          onPlay={block && canPlay ? () => onPlayFrom(block.kind === 'row' ? block.id : block.after) : null} />
       {:else}
       <!-- The panel's place keeps the tallest it has been while the drawer is open: a panel going, or a shorter one
            coming, never shrinks what the drawer's body scrolls over, so a body scrolled down to a panel doesn't spring

@@ -62,10 +62,13 @@ a waveform (a dashed "no take" bar for read time). A click picks a block: its ro
   folded. It replaced SB-2's Unpin / Pin and the old Hide (`timeline-hidden`, `timeline-unpinned` are no longer read).
 - The tour (SB-7) opens the drawer for its timeline step through the window's `tour-drawer` event and folds it again
   after, only if it opened it (`byTour`); not remembered. Folding or opening by hand clears `byTour`.
-- Open in Write, `.body` is one height (`.steady`, Kiva's "Steady drawer", 2026-12-16: half the screen with the
-  bar, plus `lift` while the clips on top are open), so nothing under the pointer moves as panels come and go; in
-  Review at most that. The tracks and panel scroll inside `.body`, never the section: overflow on
-  the section would clip the preview above it.
+- The drawer only follows along (TL-2c, Kiva's pick 2026-12-21 "In Full only"): `.body` is as tall as its tracks and
+  one line (at most half the screen, then it scrolls), in Write and Review alike, so Write keeps most of the window.
+  Changing a clip happens in Full: a clip on top picked from the drawer (its strip, a Now chip, its box on the
+  preview) sends the timeline there with it picked (an effect on `insetPicked`), and back in the drawer it and the
+  picked line are let go, or the next look at the drawer would bounce to Full. The tracks scroll inside `.body`, never
+  the section: overflow on the section would clip the preview above it. It was one fixed height before (half the
+  screen, "Steady drawer", plus the open clips on top's room): a picked clip left about one and a half script rows.
 - `use:room` keeps the drawer's height as the page's `scroll-padding-bottom` (so `scrollIntoView` lands rows above
   it) and as `--drawer`, which lifts Undo (App) and the messages (Editor) above it; code that scrolls only "when not in view" compares with `floor()` (`lib/floor.ts`), not `innerHeight`.
   It takes the height from the observer's entry and sets the page's styles only when it changed (AR-10d): reading

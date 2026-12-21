@@ -1,4 +1,4 @@
-import { expect, test as base } from '@playwright/test';
+import { expect, test as base, type Page } from '@playwright/test';
 import { FILES_SITE } from '../../src/lib/filesite';
 import { checkRounds, EXAMPLE, readsDone, setUp } from './folder';
 
@@ -58,3 +58,11 @@ export const test = base.extend<{ policyWatch: void; refusalsExpected: boolean; 
     { auto: true },
   ],
 });
+
+/** TL-2c: the drawer only follows along; a row or clip is changed in Full, where its panel is. Goes there (the pick
+ *  carries over) unless the timeline is there already. */
+export async function toFull(page: Page) {
+  const full = page.getByRole('region', { name: 'Timeline' }).getByRole('group', { name: 'Timeline layout' }).getByRole('button', { name: 'Full', exact: true });
+  if ((await full.getAttribute('aria-pressed')) !== 'true') await full.click();
+  await expect(full).toHaveAttribute('aria-pressed', 'true');
+}

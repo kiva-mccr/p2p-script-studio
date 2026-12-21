@@ -11,8 +11,9 @@ export const LAYOUTS: [Layout, string][] = [['drawer', 'Drawer'], ['full', 'Full
 const nextLayout = (now: Layout): Layout => LAYOUTS[(LAYOUTS.findIndex(([l]) => l === now) + 1) % LAYOUTS.length][0];
 
 // What it reads of the Timeline, as getters: the section (keys are heard only while it is on screen), whether there is
-// anything on it, the playhead's block, and how to unfold the drawer and show a row in the script.
-type Drawer = { section: HTMLElement | undefined; total: number; now: TimeBlock | undefined; unfold: () => void; onShow?: (id: string) => void };
+// anything on it, the playhead's block, how to unfold the drawer and show a row in the script, and `letGo`: lets a
+// picked clip on top or line go, true if there was one (Esc's first press while filling, TL-2c).
+type Drawer = { section: HTMLElement | undefined; total: number; now: TimeBlock | undefined; unfold: () => void; onShow?: (id: string) => void; letGo?: () => boolean };
 
 const typing = (t: EventTarget | null) => t instanceof Element && !!t.closest('input, textarea, select, [contenteditable]:not([contenteditable="false"])');
 
@@ -38,5 +39,5 @@ export class ShownAs {
   stepKey = () => keys.on({
     Backquote: (e) => !typing(e.target) && !e.ctrlKey && !e.metaKey && !e.altKey && !!this.#at.total && (this.set(nextLayout(this.is)), e.preventDefault(), true),
   }, { within: () => this.#at.section });
-  backKey = () => (this.filling ? keys.on({ Escape: () => (this.set('drawer'), true) }, { within: () => this.#at.section }) : undefined);
+  backKey = () => (this.filling ? keys.on({ Escape: () => (this.#at.letGo?.() || this.set('drawer'), true) }, { within: () => this.#at.section }) : undefined);
 }
