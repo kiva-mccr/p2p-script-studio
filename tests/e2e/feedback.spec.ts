@@ -1,6 +1,6 @@
 import { expect, test, type Locator, type Page } from './base';
 import { readFileSync } from 'node:fs';
-import { setUp } from './folder';
+import { setUp, still } from './folder';
 import { open } from './long';
 
 // Feedback mode (AP-48, board 71): click a part, write a note, and GitHub's new issue page opens filled in.
@@ -718,6 +718,8 @@ test("in the timeline's drawer scrolled down, the outline is round the part that
   const add = t.getByRole('button', { name: 'Change it in Full' });
   const body = t.locator('.body');
   await body.evaluate((b) => (b.scrollTop = b.scrollHeight));
+  await still(page); // the pick brings its row into view in the script: measure once the page rests
+  await body.evaluate((b) => (b.scrollTop = b.scrollHeight));
   expect(await body.evaluate((b) => b.scrollTop)).toBeGreaterThan(40);
   await expect(add).toBeInViewport({ ratio: 1 });
   // The button as the page shows it (taken again while the drawer is still settling and it comes out blank).
@@ -731,6 +733,7 @@ test("in the timeline's drawer scrolled down, the outline is round the part that
     return gap(page, (real = 'data:image/png;base64,' + (await page.screenshot({ clip })).toString('base64')), white);
   }).toBeGreaterThan(3);
   await startFeedback(page);
+  await expect(add).toBeInViewport({ ratio: 1 }); // still where it was measured
   await add.click();
   const panel = page.getByRole('region', { name: 'Feedback' });
   await panel.getByLabel("Cover the script's words and names").uncheck();
