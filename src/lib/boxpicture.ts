@@ -114,9 +114,16 @@ async function slidePicture(file: File): Promise<BoxPicture | null> {
 const PAGE = `
 (function () {
   var doc = new DOMParser().parseFromString(window.studioPage, 'text/html');
-  [].forEach.call(doc.querySelectorAll('script, noscript, base, meta[http-equiv], iframe, frame, object, embed'), function (el) { el.remove(); });
+  [].forEach.call(doc.querySelectorAll('script, noscript, base, link, meta[http-equiv], iframe, frame, object, embed'), function (el) { el.remove(); });
+  // Handlers go; so does every address the box would refuse (it reaches no network): only data: and blob: stay.
   [].forEach.call(doc.querySelectorAll('*'), function (el) {
-    [].slice.call(el.attributes).forEach(function (a) { if (/^on/i.test(a.name)) el.removeAttribute(a.name); });
+    [].slice.call(el.attributes).forEach(function (a) {
+      if (/^on/i.test(a.name) || (/^(src|srcset|href|poster|background|data|xlink:href)$/i.test(a.name) && !/^\\s*(data|blob):/i.test(a.value))) el.removeAttribute(a.name);
+    });
+  });
+  // A picture left with no address would be fetched as the box's own page by the snapshot: it goes.
+  [].forEach.call(doc.querySelectorAll('img, picture, video, audio, source, track, input[type=image]'), function (el) {
+    if (!el.hasAttribute('src') && !el.hasAttribute('poster') && !el.querySelector('[src]')) el.remove();
   });
   var fit = doc.createElement('style');
   fit.textContent = 'html{width:960px!important;height:540px!important;overflow:hidden!important}';

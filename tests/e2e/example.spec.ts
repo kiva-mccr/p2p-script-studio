@@ -114,7 +114,7 @@ test('the example shows every kind of file the app previews, and a take on every
   // Word: its page 1 as it looks (EX-32)
   await expect(page.getByRole('button', { name: 'Open glucose-notes.docx' })).toContainText(/Page 1 of \d/, { timeout: 20000 });
   await expect(page.getByText('Park shot list (made up)')).toBeVisible(); // text
-  await expect(page.getByText('· PowerPoint')).toBeVisible(); // a kind with no preview
+  await expect(page.getByRole('button', { name: 'Open lesson-slides.pptx' })).toContainText('Slide 1 of 1', { timeout: 20000 }); // AS-38b: its slide 1
   // Every row has a take, read from the current words, so none is Outdated and the whole script is recorded.
   // Kiva narrates; Ana is the second voice, on row 4 (#221).
   await expect(page.getByText(/wpm · Kiva/)).toHaveCount(4);

@@ -21,3 +21,8 @@ a PowerPoint's slide 1, drawn by PptxViewJS (MIT) on a canvas, and the slide cou
 - What the box sends back is used only once `createImageBitmap` decodes it (lib/preview.ts), never as sent.
 - Each picture waits at most 20 s (`WAIT`); the sealed app (file://) has no box, so there these files keep their icon.
 - lib/wordpage.ts draws Word files the same way but keeps its box open for later pages; this one closes at once.
+- A web page's addresses (`src`, `href`, …) other than data: and blob: are taken out, `<link>` too, and a picture
+  left with none is removed: the box would refuse them anyway, and each refusal is reported (e2e tests fail on any),
+  and the snapshot fetched an `<img>` with no address as the box's own page.
+- tests/e2e/untrusted.spec.ts's `planted` counts the app's own box (`sandbox="allow-scripts"`, /sandbox.html) as no
+  planted frame: it is there while a hostile page's picture is drawn.
