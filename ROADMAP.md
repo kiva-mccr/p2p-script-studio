@@ -785,9 +785,6 @@ upright Shorts from one template) and BX-23 (the old maps episode) are done: doc
 
 ### Calmer timeline layouts (Kiva, 2026-12-21: "make things less overwhelming and more discrete steps"; mock-up https://claude.ai/artifact/1RhDRnVkfkgNpnR4fFPhWA, picks and Go 2026-12-21 13:30Z)
 
-- [ ] **TL-2b** Full and Big preview: the lines for clips on top are always there (Kiva's pick "Lines always there"), so
-  picking one moves nothing (today the tiles drop 86 px in Full and the preview rises 86 px in Big preview); the
-  settings box under the tracks keeps one place and one height.
 - [ ] **TL-2c** The drawer only follows along (Kiva's pick "In Full only"): one short, fixed height in Write and
   Review; a picked tile shows one line with Play from here and "Change it in Full"; a clip on top clicked there opens
   Full with it picked. Today the drawer takes half the window and more once something is picked.

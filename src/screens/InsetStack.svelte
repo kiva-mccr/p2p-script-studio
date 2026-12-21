@@ -18,9 +18,9 @@
   // (`<row id>/<n>`); `pickedLine`: the chosen line; `open`: whether it is open (the tracks hide a tile's hover text
   // meanwhile); `pointed`: the place the preview outlines; `layers`: the script's, front first, changed by `onLayers`.
   type Place = Pick<Inset, 'corner' | 'size' | 'box'>;
-  let { insets, layers = [], pickedLine = $bindable(''), pct, pxPer, small, readOnly, picked = $bindable(), open = $bindable(false), lift = $bindable(0), pointed = $bindable(null), snaps = [], end, children,
+  let { insets, layers = [], pickedLine = $bindable(''), pct, pxPer, small, readOnly, picked = $bindable(), open = $bindable(false), always = false, lift = $bindable(0), pointed = $bindable(null), snaps = [], end, children,
     onPlace, onTrim, onDrop, onAdd, onReuse, onShow, onDropFile, onLayers, waysOf = () => [], onSwap = () => {}, spots = [], lengthOf = () => undefined, picking = $bindable(null), onStitch = () => {} }: {
-    insets: InsetClip[]; layers?: string[]; pct: (seconds: number) => number; pxPer: number; small: Record<string, string>; readOnly: boolean; picked: string; open?: boolean; lift?: number;
+    insets: InsetClip[]; layers?: string[]; pct: (seconds: number) => number; pxPer: number; small: Record<string, string>; readOnly: boolean; picked: string; open?: boolean; always?: boolean; lift?: number;
     pointed?: Outline | null; pickedLine?: string; snaps?: number[]; end: number; children: Snippet; onLayers: (keys: string[]) => void;
     onPlace: (clip: InsetClip, start: number, change: Partial<Inset>) => void; onTrim: (clip: InsetClip, seconds: number) => void; onDrop: (clip: InsetClip) => void;
     onAdd: (files: File[]) => void; onReuse: () => void; onShow: (clip: InsetClip) => void; onDropFile: (file: File, start: number, place: Place | null) => void;
@@ -233,7 +233,9 @@
   // held or files are dragged over it.
   let shown = $state(false), focused = $state(false), adding = $state(false), dropping = $state<{ start: number | null; line: number } | null>(null);
   const pickedHere = $derived(insets.some((c) => keyOf(c) === picked));
-  const isOpen = $derived(insets.length > 0 && (shown || pickedHere || focused || adding || !!held || !!lifting || !!dropping || !!picking));
+  // TL-2b: filling the window (`always`) the lines are part of the layout; with no clips yet, the header alone, for Add.
+  const asked = $derived(shown || pickedHere || focused || adding || !!held || !!lifting || !!dropping || !!picking);
+  const isOpen = $derived(always ? insets.length > 0 || !readOnly : insets.length > 0 && asked);
   $effect(() => { open = isOpen; });
   function close() {
     shown = false;
@@ -245,9 +247,11 @@
     dropping = null;
     picking = null;
   }
-  // Esc: a drag is called off first, then the stack closes (keys go through lib/keys, AR-6).
+  // Esc: a drag is called off first, then the stack closes (lib/keys, AR-6). Always open, it has Esc only while
+  // something of its own is picked or held: its layer is then newer than the layout's own Esc (InsetStack.md).
+  const escapes = $derived(isOpen && (!always || asked || !!pickedLine));
   $effect(() => {
-    if (!isOpen) return;
+    if (!escapes) return;
     return keys.on({ Escape: () => (held || lifting ? ((held = null), (lifting = null), true) : (close(), true)) });
   });
   // A press outside the timeline closes it, or on a row's tile (which picks that row instead): never the timeline's
@@ -322,12 +326,15 @@
   // less), never while the tracks are being made.
   let pics = $state<HTMLElement>();
   const height = $derived(isOpen ? room : 0);
-  let was = 0;
+  let was = 0, wasAlways = false;
   $effect.pre(() => {
     if (height === was) return;
     const top = pics?.getBoundingClientRect().top;
     was = height;
     lift = height;
+    const filled = always || wasAlways; // TL-2b: filling the window, or on the way in or out, nothing is scrolled back
+    wasAlways = always;
+    if (filled) return;
     // From the next frame on (`lift` reaches the drawer a turn later than the room itself, through the tracks).
     if (top !== undefined && pics) return keepAt(pics, top);
   });
@@ -353,8 +360,8 @@
       {/each}
       {#if lifting && Math.abs(lifting.dy) >= 4}<span class="slot" style:top="{room + lineTop(order.indexOf(lifting.key))}px"></span>{/if}
     {/if}
-    {#if insets.length}
-      <StackHead lines={stack.lines} {chosen} empty={!!chosen && emptyLine(chosen.key)} hidden={!isOpen} {readOnly} bind:adding
+    {#if insets.length || isOpen}
+      <StackHead lines={stack.lines} {chosen} empty={!!chosen && emptyLine(chosen.key)} hidden={!isOpen} {readOnly} {always} bind:adding
         onShift={shift} onDropEmpty={dropEmpty} {onAdd} {onReuse} onClose={close} />
     {/if}
   </div>

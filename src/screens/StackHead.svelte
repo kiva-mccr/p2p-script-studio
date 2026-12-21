@@ -9,8 +9,8 @@
   // The open stack's header (AS-29, InsetStack.svelte): the chosen line with ↑ ↓ (× when it holds no clips) at the
   // left; Add and × Close at the right (Pin went with the leave timer, Kiva's pick 2026-12-16; "+ Line placed by hand"
   // went on Kiva's ask, 2026-12-17).
-  let { lines, chosen, empty, hidden, readOnly, adding = $bindable(false), onShift, onDropEmpty, onAdd, onReuse, onClose }: {
-    lines: StackLine[]; chosen: StackLine | undefined; empty: boolean; hidden: boolean; readOnly: boolean; adding?: boolean;
+  let { lines, chosen, empty, hidden, readOnly, always = false, adding = $bindable(false), onShift, onDropEmpty, onAdd, onReuse, onClose }: {
+    lines: StackLine[]; chosen: StackLine | undefined; empty: boolean; hidden: boolean; readOnly: boolean; always?: boolean; adding?: boolean;
     onShift: (key: string, by: number) => void; onDropEmpty: (key: string) => void;
     onAdd: (files: File[]) => void; onReuse: () => void; onClose: () => void;
   } = $props();
@@ -32,7 +32,9 @@
     {/if}
     <span class="add"><InsetAdd what="a clip on top" {onAdd} {onReuse} bind:busy={adding} /></span>
   {/if}
-  <button class="tool" aria-label="Close the clips on top" title="Close (Esc)" onclick={onClose}><Icon of={IcX} /> Close</button>
+  <!-- TL-2b: always open (Full and Big preview) there is nothing to close; the room says what it is for. -->
+  {#if always}{#if !chosen}<span class="what left">Clips on top</span>{/if}
+  {:else}<button class="tool" aria-label="Close the clips on top" title="Close (Esc)" onclick={onClose}><Icon of={IcX} /> Close</button>{/if}
 </div>
 
 <style>
@@ -44,6 +46,7 @@
   .tool { flex: none; display: inline-flex; align-items: center; gap: 4px; height: 22px; padding: 0 8px; border: 1px solid var(--line-strong); border-radius: var(--radius-m); background: var(--white); color: var(--ink-2); font-size: var(--text-xs); font-weight: 600; }
   .chosen { display: inline-flex; align-items: center; gap: 1px; padding: 0 4px; border-radius: var(--radius-m); background: var(--surface); font-size: var(--text-xs); color: var(--ink-2); }
   .cname { padding: 0 4px; }
+  .what { order: -1; padding: 0 4px; font-size: var(--text-xs); color: var(--muted); }
   .step { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 18px; height: 20px; padding: 0; border: 0; border-radius: var(--radius-s); background: none; color: var(--muted); }
   .step:disabled { opacity: 0.3; }
 </style>

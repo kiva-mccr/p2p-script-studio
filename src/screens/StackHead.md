@@ -14,3 +14,4 @@ it holds no clips) at the left; Add (`InsetAdd`) and × Close at the right.
 - It stays on the page while the stack is closed, only hidden: Add's menu is drawn on `<body>` and its file comes back
   after the stack may have closed (`adding`, bound by the stack, keeps it open meanwhile).
 - The chosen line's buttons are here, not on the line's name: a clip at a line's start covers its name.
+- `always` (TL-2b, Full and Big preview): no Close; "Clips on top" at the left while no line is chosen.
