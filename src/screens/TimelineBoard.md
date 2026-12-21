@@ -18,3 +18,5 @@ moves the playhead there (the board stays), a double click or Enter goes to it (
 - Printing goes through the Editor (`onPrint`, the same `printBoard` as Export's), through Write or Review.
 - The Timeline keeps its tracks laid out under the board, hidden (`.timeline.board .body`): one timeline in every
   layout, so zoom, scroll and the picked block carry over, and the playhead moves under the board.
+- TL-2a (Kiva's pick 2026-12-21, "Bigger frames"): the board spans the page's whole width, however wide the window
+  (it stopped at 1,240 px before); S/M/L stay 5/4/3 to a line, so the frames grow.
