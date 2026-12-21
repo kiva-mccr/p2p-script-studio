@@ -103,3 +103,10 @@ Its header is `StackHead.svelte`; the Now badge (`NowBadge.svelte`) is drawn by 
 - The strips' sizes follow the Pictures track's 92 px height (`LANE`, TimelineTracks' `.lane.blocks`): change both.
 - Step 5: snaps with the timeline's one rule (lib/snaps.md): `NEAR_PX`, Alt exact, a dashed blue guide.
 - Use as (AS-31a, Kiva 2026-12-16, lib/swap.ts): a strip's right-click lists its "Use as: …" ways (`waysOf`, `onSwap`), the same list as its panel's Use as.
+- TL-2b (Kiva's pick 2026-12-21, "Lines always there"): `always` (the tracks give it in Full and Big preview) keeps the
+  room open whatever is picked: no Close in the header (StackHead says "Clips on top" instead), a script with no clips
+  on top shows the header alone with Add (not in Review), and nothing is scrolled to hold the tiles (`keepAt`), nor on
+  the way in or out of those layouts. Esc is the stack's only while something of its own is picked or held
+  (`escapes`): the layer is made then, so it is newer than the layout's own Esc (back to the drawer); registered as it
+  opened, the layout's Esc was the newer one and left the layout with the clip still picked. The big preview keeps
+  its size: taking the room off it made it smaller than Full's on a 720 px window.

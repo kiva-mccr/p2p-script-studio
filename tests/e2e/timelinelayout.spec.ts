@@ -173,3 +173,18 @@ for (const [kept, value] of [['timeline-preview', 'closed'], ['timeline-preview-
     expect(await page.evaluate((k) => localStorage.getItem(k), kept)).toBe(value);
   });
 }
+
+// TL-2b: a script with no clips on top yet keeps the room's header in Full, with its Add, so the first clip moves nothing.
+test('filling the window, a script with no clips on top shows the room with Add; the drawer shows none', async ({ page, studio }) => {
+  await studio.openExample();
+  const t = timeline(page), room = t.getByRole('group', { name: 'Clips on top' });
+  await expect(t.getByRole('button', { name: /^Row 1 · / })).toBeVisible();
+  await expect(room.getByRole('button', { name: 'Add' })).toBeHidden();
+  await layoutButton(page, 'Full').click();
+  await expect(room.getByText('Clips on top')).toBeVisible();
+  await expect(room.getByRole('button', { name: 'Add' })).toBeVisible();
+  // Esc is the layout's: nothing of the room's is picked.
+  await page.keyboard.press('Escape');
+  await expect(layoutButton(page, 'Drawer')).toHaveAttribute('aria-pressed', 'true');
+  await expect(room.getByRole('button', { name: 'Add' })).toBeHidden();
+});

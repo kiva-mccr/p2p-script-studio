@@ -646,6 +646,8 @@ Status: a first working version. What it does today:
   with a bigger preview beside the tracks or a big one above them; the ` key (under Esc) steps through them
   when you're not typing, and Esc goes back to the drawer. All three are the same timeline: the playhead, playing,
   zoom and the picked block carry over, and back in the drawer the script shows the playhead's row.
+  In Full and Big preview the lines for the clips on top are always there, above the tiles, with Add: picking a clip
+  moves nothing on the screen, and Esc lets the clip go first, then goes back to the drawer.
   **Storyboard:** the switch's fourth choice shows the storyboard (as Export / Share's, with the same ticks, S/M/L and
   Print…) filling the window from side to side, however wide, the frame under the playhead outlined. A click on a frame moves the playhead there; a
   double click (or Enter) goes to it: back to the drawer, its row picked in the script. The ` key steps through all four.

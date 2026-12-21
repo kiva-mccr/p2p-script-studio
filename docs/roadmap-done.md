@@ -3944,3 +3944,8 @@ in it while paused), the length and mute. Sounds show their waveform as the bar,
 
 - [x] **TL-2a** The Storyboard layout spans the window's whole width (Kiva: "Storyboard needs to take up the horizontal
   span", pick "Bigger frames"): the 1,240 px stop is gone, S/M/L stay 5/4/3 to a line, the frames grow.
+- [x] **TL-2b** Full and Big preview: the lines for clips on top are always there (Kiva's pick "Lines always there"), so
+  picking one moves nothing (the tiles dropped 86 px in Full and the preview rose 86 px in Big preview before). No
+  Close there; a script with none yet shows the room's header with Add; Esc lets the picked clip go, then goes back to
+  the drawer. The settings box under the tracks already kept its place (the tallest it has been). The big preview
+  keeps its size.

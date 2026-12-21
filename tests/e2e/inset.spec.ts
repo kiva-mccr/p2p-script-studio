@@ -827,3 +827,39 @@ test('the open lines keep their names at the left edge as the timeline scrolls, 
   const close = await box(t.getByRole('button', { name: 'Close the clips on top' }));
   expect(close.x + close.width).toBeLessThanOrEqual(view.x + view.width + 1);
 });
+
+// TL-2b (Kiva's pick 2026-12-21, "Lines always there"): filling the window, the lines for clips on top are part of the
+// layout: picking a clip moves neither the tiles, the ruler nor the preview (the tiles dropped 86 px in Full, the
+// preview rose 86 px in Big preview). There is no Close; Esc unpicks first, then goes back to the drawer, where the
+// lines are closed again.
+test('in Full and Big preview the lines for clips on top are always there, and picking a clip moves nothing', async ({ page }) => {
+  await setUp(page, '#/Inset', files);
+  const t = timeline(page), clip = strip(page, 'face');
+  const layoutButton = (name: string) => t.getByRole('group', { name: 'Timeline layout' }).getByRole('button', { name, exact: true });
+  const top = async (selector: string) => Math.round((await t.locator(selector).first().boundingBox())!.y);
+  await expect(t.getByRole('button', { name: /^Row 1 · / })).toBeVisible();
+  await expect(stack(page)).toHaveAttribute('data-open', 'false');
+  const tops = () => Promise.all(['.ruler', '.pics', '.preview.docked', '.slider'].map(top));
+  for (const layout of ['Full', 'Big preview']) {
+    await layoutButton(layout).click();
+    await expect(stack(page)).toHaveAttribute('data-open', 'true');
+    await expect(t.getByRole('group', { name: 'Clips on top' }).locator('.line').first()).toBeVisible();
+    await expect(t.getByRole('button', { name: 'Close the clips on top' })).toHaveCount(0);
+    await expect.poll(async () => Math.round((await clip.boundingBox())!.height)).toBe(24); // risen to its line
+    const before = await tops();
+    expect(before[2], `${layout}: the preview's top is on screen`).toBeGreaterThanOrEqual(0);
+    await clip.click();
+    await expect(clip).toHaveAttribute('aria-pressed', 'true');
+    await expect(t.getByLabel('Delay in seconds')).toBeVisible();
+    expect(await tops(), layout).toEqual(before);
+    // Esc: the clip first, the layout stays; the lines stay too.
+    await page.keyboard.press('Escape');
+    await expect(clip).toHaveAttribute('aria-pressed', 'false');
+    await expect(layoutButton(layout)).toHaveAttribute('aria-pressed', 'true');
+    await expect(stack(page)).toHaveAttribute('data-open', 'true');
+    expect(await tops(), `${layout} after Esc`).toEqual(before);
+  }
+  await page.keyboard.press('Escape');
+  await expect(layoutButton('Drawer')).toHaveAttribute('aria-pressed', 'true');
+  await expect(stack(page)).toHaveAttribute('data-open', 'false');
+});
