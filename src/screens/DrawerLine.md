@@ -13,3 +13,5 @@ with its length and how many clips sit on top, "Play from here", and "Change it 
 - One height whether or not something is picked, so picking a tile never moves the drawer or the script above it.
 - The buttons never wrap (`white-space: nowrap`): Feedback's picture of the page draws its words a hair wider on
   some computers (GitHub's runner), and "Change it in Full" came out on two lines there (feedback.spec, 2026-12-21).
+- A clip on top picked in the drawer shows as "Clip on top · name" with only "Change it in Full" (TL-2d): no Play
+  from here, no count.

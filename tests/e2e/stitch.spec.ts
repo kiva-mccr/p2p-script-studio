@@ -1,4 +1,4 @@
-import { expect, test, type Page } from './base';
+import { expect, test, type Page, toFull } from './base';
 import { readFile, setUp } from './folder';
 
 // SW-1b (stitches step 1, Kiva's go 2026-12-17 18:26Z): a clip on top's end clicked, then a word, a row's edge or
@@ -31,6 +31,7 @@ const script = (page: Page) => expect.poll(() => readFile(page, 'Stitch/script.m
 async function open(page: Page) {
   const clip = timeline(page).getByRole('button', { name: /^Inset face\.svg/ });
   await clip.click();
+  await toFull(page); // TL-2d: a clip picked in the drawer stays there; its lines and panel are in Full
   await expect(timeline(page).locator('[data-open]')).toHaveAttribute('data-open', 'true');
   await expect.poll(async () => Math.round((await clip.boundingBox())!.height)).toBe(24);
   return clip;

@@ -12,7 +12,8 @@ history is in git (`git log -- .claude/status.md`).
 - TL-2 calmer timeline layouts (Kiva's picks and Go 2026-12-21 13:30Z, mock-up
   https://claude.ai/artifact/1RhDRnVkfkgNpnR4fFPhWA): all three are done. TL-2a: the Storyboard layout spans the whole
   width. TL-2b: in Full and Big preview the lines for clips on top are always there, nothing moves. TL-2c: the drawer
-  only follows along (one line under its tracks); changing a clip happens in Full. KP-93 (Feedback's bar over the
+  only follows along (one line under its tracks); changing a clip happens in Full. TL-2d: a clip on top clicked in
+  the drawer stays picked there, the line offering "Change it in Full" (no jump). KP-93 (Feedback's bar over the
   short drawer's strip) waits for Kiva's ranking.
 - KP-90..92 are done (Kiva's Go 2026-12-20 18:28Z): a picture listed twice in a row no longer blanks Write; a
   tight crop is sharp on the storyboard (cut from the file); Settings › Big example says twelve scripts, ~210 MB.

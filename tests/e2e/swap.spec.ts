@@ -27,6 +27,7 @@ test('Use as on a clip on top makes it a place of the collage where it showed; a
   const t = timeline(page);
   const clip = t.getByRole('button', { name: /^Inset face\.svg/ });
   await clip.click();
+  await toFull(page); // TL-2d: a clip picked in the drawer stays there; its lines and panel are in Full
   await expect(t.locator('[data-open]')).toHaveAttribute('data-open', 'true');
   await clip.hover();
   await expect(clip).toHaveAttribute('aria-pressed', 'true');

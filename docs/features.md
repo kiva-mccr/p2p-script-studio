@@ -650,8 +650,9 @@ Status: a first working version. What it does today:
   moves nothing on the screen, and Esc lets the clip go first, then goes back to the drawer.
   The drawer itself only follows along, so the script keeps most of the window: a picked block gets one line there
   (what it is, how many clips sit on top, Play from here, "Change it in Full"), and everything that changes a row's
-  pictures, a hold, a placeholder or a clip on top is in Full and Big preview. A clip on top picked from the drawer
-  (its strip, by click or Enter, or its box on the preview) opens Full with it picked.
+  pictures, a hold, a placeholder or a clip on top is in Full and Big preview. A clip on top picked in the drawer
+  (its strip, by click or Enter, or its box on the preview) stays picked there: the line names it ("Clip on top ·
+  leaf.jpg") and "Change it in Full" opens Full with it picked; Esc or a click on a tile lets it go.
   **Storyboard:** the switch's fourth choice shows the storyboard (as Export / Share's, with the same ticks, S/M/L and
   Print…) filling the window from side to side, however wide, the frame under the playhead outlined. A click on a frame moves the playhead there; a
   double click (or Enter) goes to it: back to the drawer, its row picked in the script. The ` key steps through all four.

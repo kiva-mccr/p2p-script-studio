@@ -252,7 +252,7 @@
   // Esc: a drag is called off first, then what is picked is let go (keys go through lib/keys, AR-6). The stack has Esc
   // only while something of its own is picked or held: the layer is then newer than the layout's own Esc (back to the
   // drawer, lib/shownas.svelte.ts), which hears the next one.
-  const escapes = $derived(isOpen && (asked || !!pickedLine));
+  const escapes = $derived(pickedHere || (isOpen && (asked || !!pickedLine))); // pickedHere alone: a clip picked in the drawer (TL-2d)
   $effect(() => {
     if (!escapes) return;
     return keys.on({ Escape: () => (held || lifting ? ((held = null), (lifting = null), true) : (close(), true)) });
@@ -262,7 +262,7 @@
   // right-click list), a window (Reuse a file), nor the preview's boxes (`data-stack-keeps`). Not lib/outside.ts:
   // those are found by kind, not by one box.
   $effect(() => {
-    if (!isOpen) return;
+    if (!isOpen && !pickedHere) return;
     const away = (e: PointerEvent) => {
       const t = e.target as Element | null;
       if (!t?.closest || t.closest('.clip, [data-stack-keeps], [role="menu"], dialog, [role="dialog"]')) return;
