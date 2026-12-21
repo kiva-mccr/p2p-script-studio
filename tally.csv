@@ -265,3 +265,4 @@ date,commit,pr,files,lines,functions,tokens_k,sensors,title
 2026-12-20,5cbb8f3,953,523,47816,8834,1145,105,"KP-90..92: a picture listed twice no longer blanks Write; tight crops sharp on the storyboard; Big example text"
 2026-12-21,8587caf,954,523,47815,8834,1145,105,"TL-2a: the Storyboard layout spans the window's whole width"
 2026-12-21,4dd67cc,956,524,47842,8848,1146,105,"TS-4: pictures made once and shared by every view (quick-lru)"
+2026-12-21,ccfa056,957,524,47881,8848,1147,105,"AS-38a: PDF and TIFF thumbnails in Reuse a file; kind icons and labels on tiles"

@@ -1,6 +1,6 @@
 # Script Studio: steps, what shipped, and the numbers
 
-Written on every merge to main (newest: PR 956, 2026-12-21). The numbers are in [tally.csv](tally.csv) (the app's size) and [index.csv](index.csv) (the speed session).
+Written on every merge to main (newest: PR 957, 2026-12-21). The numbers are in [tally.csv](tally.csv) (the app's size) and [index.csv](index.csv) (the speed session).
 
 ## Steps
 
@@ -23,6 +23,7 @@ A step drops off once a merged PR names its ID.
 
 ## Merged
 
+- 2026-12-21 · [PR 957](https://github.com/kiva-mccr/p2p-script-studio/pull/957): AS-38a: PDF and TIFF thumbnails in Reuse a file; kind icons and labels on tiles
 - 2026-12-21 · [PR 956](https://github.com/kiva-mccr/p2p-script-studio/pull/956): TS-4: pictures made once and shared by every view (quick-lru)
 - 2026-12-21 · [PR 954](https://github.com/kiva-mccr/p2p-script-studio/pull/954): TL-2a: the Storyboard layout spans the window's whole width
 - 2026-12-20 · [PR 953](https://github.com/kiva-mccr/p2p-script-studio/pull/953): KP-90..92: a picture listed twice no longer blanks Write; tight crops sharp on the storyboard; Big example text
@@ -62,7 +63,6 @@ A step drops off once a merged PR names its ID.
 - 2026-12-18 · [PR 919](https://github.com/kiva-mccr/p2p-script-studio/pull/919): Comments: the round bar no longer squashed into a circle (app.css's round look on buttons only)
 - 2026-12-18 · [PR 918](https://github.com/kiva-mccr/p2p-script-studio/pull/918): Word big view: watch later pages only once page 1 is in (EX-32 flake)
 - 2026-12-18 · [PR 917](https://github.com/kiva-mccr/p2p-script-studio/pull/917): BD-2: the storyboard as the timeline's fourth layout
-- 2026-12-18 · [PR 916](https://github.com/kiva-mccr/p2p-script-studio/pull/916): Windows opened far down a script open on screen: test and notes (AP-36)
 
 ## The app's size
 
