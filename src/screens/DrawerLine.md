@@ -11,3 +11,5 @@ with its length and how many clips sit on top, "Play from here", and "Change it 
 - Kiva's pick "In Full only" (2026-12-21): the drawer only follows along. Nothing here changes a clip; the panel,
   the lines for clips on top and every setting are in Full and Big preview.
 - One height whether or not something is picked, so picking a tile never moves the drawer or the script above it.
+- The buttons never wrap (`white-space: nowrap`): Feedback's picture of the page draws its words a hair wider on
+  some computers (GitHub's runner), and "Change it in Full" came out on two lines there (feedback.spec, 2026-12-21).

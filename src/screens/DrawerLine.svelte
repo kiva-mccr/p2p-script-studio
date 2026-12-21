@@ -28,6 +28,6 @@
   .oneline { display: flex; align-items: center; gap: 8px; min-height: 40px; margin-top: 8px; padding: 4px 12px; box-sizing: border-box; border-radius: var(--radius-l); background: var(--surface); color: var(--muted); font-size: var(--text-s); }
   b { color: var(--ink); font-weight: 600; }
   .grow { flex: 1; }
-  button { flex: none; display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 0 12px; border: 1px solid var(--line-strong); border-radius: var(--radius-m); background: var(--white); color: var(--ink); font: inherit; font-weight: 600; }
+  button { flex: none; white-space: nowrap; display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 0 12px; border: 1px solid var(--line-strong); border-radius: var(--radius-m); background: var(--white); color: var(--ink); font: inherit; font-weight: 600; }
   .go { border-color: var(--accent); color: var(--accent); }
 </style>
