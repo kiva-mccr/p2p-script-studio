@@ -7,6 +7,9 @@ history is in git (`git log -- .claude/status.md`).
 ## Now
 - TS-4 is done (Kiva's Go 2026-12-21 13:32Z): pictures are made once and shared by every view (lib/madepics.ts,
   quick-lru); switching Write, Review, Assets, History and opening the Storyboard again shows them at once.
+- TL-2 calmer timeline layouts (Kiva's picks and Go 2026-12-21 13:30Z, mock-up
+  https://claude.ai/artifact/1RhDRnVkfkgNpnR4fFPhWA): TL-2a is done (the Storyboard layout spans the whole width).
+  Next: TL-2b (Full and Big preview: lines for clips on top always there), then TL-2c (the drawer only follows along).
 - KP-90..92 are done (Kiva's Go 2026-12-20 18:28Z): a picture listed twice in a row no longer blanks Write; a
   tight crop is sharp on the storyboard (cut from the file); Settings › Big example says twelve scripts, ~210 MB.
 - KP-89 is done (Kiva's Go 2026-12-20 00:20Z): splats with colour by direction (real captures) no longer go black in

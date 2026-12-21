@@ -90,3 +90,21 @@ test('the board\'s ticks and size are Export / Share\'s, and Print… prints it'
   await expect(page.getByRole('checkbox', { name: 'On screen' })).toBeChecked();
   await expect(page.getByRole('radio', { name: 'L' })).toBeChecked();
 });
+
+// TL-2a (Kiva's pick 2026-12-21, "Bigger frames"): on a wide window the frames reach both sides of the page; the count
+// to a line stays the size's (M = 4).
+test('on a wide window the board spans the whole width, the same frames to a line', async ({ page, studio }) => {
+  await page.setViewportSize({ width: 1920, height: 1000 });
+  await studio.openExample();
+  await openBoard(page);
+  const line = board(page).locator('.line').first();
+  await expect(line.getByRole('figure')).toHaveCount(4);
+  const edges = await board(page).evaluate((b) => {
+    const page = b.parentElement!.getBoundingClientRect(), style = getComputedStyle(b.parentElement!);
+    const figures = [...b.querySelector('.line')!.querySelectorAll('figure')].map((f) => f.getBoundingClientRect());
+    return { room: page.width - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight) - parseFloat(style.borderLeftWidth) - parseFloat(style.borderRightWidth),
+      board: b.getBoundingClientRect().width, right: page.right - figures.at(-1)!.right };
+  });
+  expect(Math.abs(edges.board - edges.room)).toBeLessThan(20); // the page's own scroll bar at most
+  expect(edges.right).toBeLessThan(40);
+});
