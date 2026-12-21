@@ -30,9 +30,9 @@
   let stills = $state<Record<string, string | null>>({});
 
   // Each picture once, one after another (a long script's frames would otherwise decode dozens of videos at once).
+  // The pictures are shared (lib/storystills.ts, lib/madepics.ts): opened again, each is there at once; never revoked here.
   onMount(() => {
     let gone = false;
-    const made: string[] = [];
     (async () => {
       const pics = untrack(() => frames).flatMap((f) => [...f.pics, ...f.onTop.map((o) => o.pic)]);
       for (const pic of pics) {
@@ -40,18 +40,13 @@
         if (gone) return;
         if (k in stills) continue;
         const url = await storyStill(dir, pic).catch(() => null);
-        // Closed while it was being made: freed, never kept (KP-65, as Print's KP-69).
-        if (gone) return void (url && URL.revokeObjectURL(url));
-        if (url) made.push(url);
+        if (gone) return; // closed while it was being made (KP-65): the store keeps it for next time
         stills[k] = url;
       }
       drawn = true;
       onReady();
     })();
-    return () => {
-      gone = true;
-      made.forEach((url) => URL.revokeObjectURL(url));
-    };
+    return () => void (gone = true);
   });
 
   // Landscape, with a footer, as Print's (lib/pagesheet.ts).

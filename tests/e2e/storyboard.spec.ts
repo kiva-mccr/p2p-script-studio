@@ -92,7 +92,7 @@ test('file names only when ticked, and a video frame is marked as a video', asyn
   await expect(two.locator('.file')).toHaveText('leaf-push-in.mp4');
 });
 
-test('the storyboard closed while its pictures are still being made keeps none of them (KP-65)', async ({ page }) => {
+test('the storyboard closed while its pictures are still being made keeps none of them once the script is left (KP-65)', async ({ page }) => {
   // Every blob URL made and freed (as print.spec's KP-69 test), counted once Write's own pictures are all made: no new
   // one for a second (under load they were still coming after a fixed wait, and were taken for the board's).
   type W = { made: string[]; freed: string[]; watching: boolean; last: number };
@@ -122,9 +122,12 @@ test('the storyboard closed while its pictures are still being made keeps none o
   // Still watching: what the closed board's loop makes after closing must be freed too. Done when none is made for 1 s.
   await page.waitForFunction(() => (window as unknown as W).made.length > 0, null, { timeout: 20000 });
   await quiet();
-  const kept = await page.evaluate(() => {
+  // Since 2026-12-21 the pictures made are shared (lib/madepics.ts) and kept for the next look; leaving the script
+  // frees every one.
+  await page.evaluate(() => (location.hash = '#/'));
+  await expect(page.getByLabel('Dialogue, row 1')).toHaveCount(0);
+  await expect.poll(() => page.evaluate(() => {
     const w = window as unknown as W;
     return w.made.filter((u) => !w.freed.includes(u)).length;
-  });
-  expect(kept).toBe(0);
+  })).toBe(0);
 });

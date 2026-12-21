@@ -30,8 +30,7 @@ export function readPictures(
       const preview = await makePreview(file, path, thumbKey(dir.name, path));
       if (gone) return revokePreview(preview);
       if (preview?.kind === 'video') {
-        URL.revokeObjectURL(preview.url); // only the still is used here
-        previews.push(preview);
+        previews.push(preview); // only the still is used here
         smalls[path] = preview.still;
       } else if (preview?.kind === 'image') {
         previews.push(preview);

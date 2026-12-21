@@ -25,6 +25,7 @@
   import { keep, recall } from '../lib/remember';
   import { takesSpeed } from '../lib/voice.svelte';
   import { addAsset, assetFile, newestAsset } from '../lib/folder';
+  import { forgetMade } from '../lib/madepics';
   import { warmThumbs } from '../lib/preview';
   import { share } from '../lib/share';
   import { shareLink, type Seek } from '../lib/route';
@@ -378,6 +379,7 @@
   onDestroy(() => {
     gone = true;
     warming.abort();
+    forgetMade(); // the script's shared pictures (lib/madepics.ts)
     forgetVideos();
     lookAt(mode);
     voice.onLate = undefined; // a kept take is still tried again after leaving, without a message

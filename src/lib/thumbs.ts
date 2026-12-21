@@ -4,6 +4,7 @@
 // same way (PB-9): making one took 1.4 to 1.9 s a video on Kiva's computer.
 
 import { dbName } from '../appname';
+import { stampOf } from './madepics';
 import { browserStore } from './versioncache';
 
 // stamp: the file's size and time, so a changed file is made again. used: the day it was last shown. seconds: a
@@ -19,8 +20,6 @@ let swept = false;
 
 /** The key of a picture: its script folder's name (or `wiki`) and its path in that folder. */
 export const thumbKey = (folder: string, path: string) => `${folder}/${path}`;
-
-const stampOf = (file: File) => `${file.size}:${file.lastModified}`;
 
 /** The kept small copy of `file` (and a video's length), or null when there is none or the file has changed since. */
 export async function keptThumb(key: string, file: File): Promise<({ small: Blob } & More) | null> {

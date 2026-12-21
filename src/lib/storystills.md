@@ -14,5 +14,6 @@ The storyboard's pictures (BD-1): `storyStill` gives a frame's picture as a blob
   a tight crop of the 640 px copy was blurry in the frames (KP-91, the old maps example). Only a file the browser
   can't open (TIFF, PDF, HEIC) is cut from its copy.
 - `onLength` hears a video's edited length (Print's play mark, EX-31), from the decode or the kept still's length.
-- The caller revokes the URLs.
+- Each frame is made once and shared (`madeOnce`, lib/madepics.md), keyed by file, stamp, moment and edit; the callers
+  never revoke the URLs. A frame that is the file's preview itself (`own: false`) is freed only by the preview's entry.
 - A splat (GS-1) is drawn from its row's view by `splatStill` (lib/splat.ts), 16:9: never its file as a picture.

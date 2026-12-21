@@ -12,5 +12,6 @@ video's still, both from `makePreview` with a `thumbKey` (PF-19, PF-21). Split o
   changing its files or leaving the script frees them. Folding doesn't (PB-9): Timeline starts it once open and keeps it.
 - `urls` is handed over file by file. The clean-up frees them, and Timeline then empties its `urls`, so the preview
   is never given a freed link. Videos play from `kept.urls` (PF-22, lib/videokeep.svelte.md), which win over these.
-- A video's preview URL is revoked at once: only its still is shown on a block (never a `<video>` per block, AP-39).
+- Only a video's still is shown on a block (never a `<video>` per block, AP-39). Previews are shared (lib/madepics.md):
+  let go through `revokePreview`, never `URL.revokeObjectURL`.
 - `small` is handed over after each picture, so blocks fill in as they're made rather than all at the end.

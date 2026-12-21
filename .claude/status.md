@@ -5,6 +5,8 @@ step is ticked in ROADMAP.md (search by its ID), not listed here. Rewritten shor
 history is in git (`git log -- .claude/status.md`).
 
 ## Now
+- TS-4 is done (Kiva's Go 2026-12-21 13:32Z): pictures are made once and shared by every view (lib/madepics.ts,
+  quick-lru); switching Write, Review, Assets, History and opening the Storyboard again shows them at once.
 - KP-90..92 are done (Kiva's Go 2026-12-20 18:28Z): a picture listed twice in a row no longer blanks Write; a
   tight crop is sharp on the storyboard (cut from the file); Settings › Big example says twelve scripts, ~210 MB.
 - KP-89 is done (Kiva's Go 2026-12-20 00:20Z): splats with colour by direction (real captures) no longer go black in

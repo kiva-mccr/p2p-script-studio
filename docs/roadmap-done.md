@@ -2761,6 +2761,10 @@ overnight according to your recommendations"); no library fits (Svelte has no ke
 - [x] **TS-3** Resting the pointer on a script in the list starts reading it (the user's pick, 2026-12-10;
   lib/readahead.md), and opening reads script.md once instead of twice. On a drive at 150 ms a call, opening went
   from 1.4 s to 1.0 s, 0.9 s after a rest.
+- [x] **TS-4** Pictures are made once and shared by every view (Kiva, 2026-12-21: "the reloading of assets between
+  views seems unoptimized", picked "Both of those", then Go; lib/madepics.md, quick-lru): back to Write from Review,
+  Assets or History, Assets again, and the Storyboard opened again show the same pictures, none read or decoded
+  again (each switch had made new ones, 0.2 to 0.5 s in the example). Freed when the script is left.
 
 ### The roadmap updates itself (asked by the user, 2026-12-11: "Has anyone built a tool to make roadmaps and history updates easily visible but take less context?" and "Can we also show values and charts?")
 
