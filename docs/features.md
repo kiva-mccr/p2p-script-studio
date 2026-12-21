@@ -607,7 +607,7 @@ Status: a first working version. What it does today:
   drag its box or use ◀ ▶ at its ends to scroll the timeline, and the script follows to the row in the middle; a section's name and length stay
   at the left while any of it is in view. It starts folded, and this
   browser remembers it for every script. Folded, scrolling down again once you're at the end of the script slides it
-  open, and scrolling up folds it again (opened with its bar, it stays open). Open, it takes at most about half the screen, and the script's last row
+  open, and scrolling up folds it again (opened with its bar, it stays open). Open, it is only as tall as its tracks and one line under them (at most half the screen on a short window), and the script's last row
   always clears it. Playing or not it looks the same: the playhead, the preview and the picked block's panel stay put, and only the playhead moves. Hover a block for its dialogue (its length is a hover on the timeline's total too); click it to move the playhead to its start (playing, it plays on from there), bring its row into view, light it up, and pick its
   pictures, switch Sequence or Collage (the row's pictures are one line, each place a box in its colour: click the grey chain between two boxes and the second place plays after the first in the same place, sharing the row's time or cut on a word, in the exported video and Resolve / Premiere too; the chain inside a box splits it again; drag a picture onto another to change the order, into a box to join that place, or onto "Drop here: own place"; click a picture to pick it, and the bar under the line says what it is, keeps it in or out of the timeline and has its Use as; at the end of the line, after a divider, the Clips on top box: drag a picture in to put it on top for its turn, a place's name to put the whole place on top, or a clip out into a place to bring it back; a wrapped line starts with ↳; each place has a number and colour; under Where, Size and Arrange, a place's spot card (click another
   place to swap them), its position and size by hand (S M L Full or a number), ready-made layouts (eight for two places, five for three)
@@ -648,6 +648,10 @@ Status: a first working version. What it does today:
   zoom and the picked block carry over, and back in the drawer the script shows the playhead's row.
   In Full and Big preview the lines for the clips on top are always there, above the tiles, with Add: picking a clip
   moves nothing on the screen, and Esc lets the clip go first, then goes back to the drawer.
+  The drawer itself only follows along, so the script keeps most of the window: a picked block gets one line there
+  (what it is, how many clips sit on top, Play from here, "Change it in Full"), and everything that changes a row's
+  pictures, a hold, a placeholder or a clip on top is in Full and Big preview. A clip on top picked from the drawer
+  (its strip, by click or Enter, or its box on the preview) opens Full with it picked.
   **Storyboard:** the switch's fourth choice shows the storyboard (as Export / Share's, with the same ticks, S/M/L and
   Print…) filling the window from side to side, however wide, the frame under the playhead outlined. A click on a frame moves the playhead there; a
   double click (or Enter) goes to it: back to the drawer, its row picked in the script. The ` key steps through all four.

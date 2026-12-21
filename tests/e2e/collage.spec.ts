@@ -1,4 +1,4 @@
-import { expect, test, type Page } from './base';
+import { expect, test, type Page, toFull } from './base';
 import { readFileSync } from 'node:fs';
 import { colourAt, readFile, readJsonFiles, setUp } from './folder';
 
@@ -22,16 +22,15 @@ test('a collage: a layout picked, a place sized and moved by hand, drawn so in t
   await t.getByRole('button', { name: /^Row 2 · / }).click();
   const places = t.getByRole('group', { name: 'The collage’s places' });
   const layouts = places.getByRole('group', { name: 'Layouts' });
+  await toFull(page);
   await expect(layouts.getByRole('button', { name: 'Side by side' })).toHaveAttribute('aria-pressed', 'true');
   await layouts.getByRole('button', { name: 'Big and small' }).click();
   await saved(page).toContain('Timeline: layout big and small, place shares: assets/icons-ingredients.svg, place shares: assets/sun.svg\n');
   await expect(places.locator('[data-spot]').nth(1)).toHaveAccessibleName(/^Place 2: sun\.svg\. Small/);
   // In the preview: the big place fills the top left, the small one sits right of it.
-  await t.getByRole('button', { name: 'Make the preview big' }).click();
-  const screen = page.locator('.preview.big .screen');
+  const screen = page.locator('.preview.docked .screen'); // Full's preview, beside the tracks
   const name = ([r, g, b]: number[]) => (b > 130 && r < 90 ? 'blue' : r > 150 && b < 70 ? 'orange' : r + g + b < 60 ? 'black' : 'other');
   await expect.poll(async () => (await colourAt(page, screen, [[0.3, 0.3], [0.85, 0.5], [0.85, 0.1]])).map(name).join()).toBe('blue,orange,black');
-  await page.keyboard.press('Escape');
   // Place 2 picked: L (kept inside the frame), then H 10 by hand. The spot card says so; the layout stays named.
   await t.getByRole('group', { name: 'The row’s pictures' }).getByRole('button', { name: /sun\.svg/ }).click();
   await places.getByRole('group', { name: 'Size' }).getByRole('button', { name: 'L', exact: true }).click();
@@ -50,6 +49,7 @@ test('a collage layout saved for everyone; × deletes it and Undo brings it back
   const t = timeline(page);
   await t.getByRole('button', { name: /^Row 2 · / }).click();
   const places = t.getByRole('group', { name: 'The collage’s places' });
+  await toFull(page);
   await expect(places.getByRole('button', { name: '+ Save layout' })).toBeDisabled();
   await places.getByRole('group', { name: 'Size' }).getByRole('button', { name: 'S', exact: true }).click();
   await saved(page).toContain('place shares at 13% 38% size 25%: assets/icons-ingredients.svg');
@@ -81,8 +81,8 @@ test('a collage’s places dragged, picked and sized on the big preview (step 7)
   await setUp(page, '#/Episode%2003', files);
   const t = timeline(page);
   await t.getByRole('button', { name: /^Row 2 · / }).click();
-  await t.getByRole('button', { name: 'Make the preview big' }).click();
-  const screen = page.locator('.preview.big .screen');
+  await toFull(page);
+  const screen = page.locator('.preview.docked .screen'); // Full's preview, beside the tracks
   const one = screen.locator('[data-grab="place:0"]'), two = screen.locator('[data-grab="place:1"]');
   await expect(one).toHaveText('1 · icons-ingredients.svg');
   await expect(two).toHaveText('2 · sun.svg');

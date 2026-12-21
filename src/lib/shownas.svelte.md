@@ -29,3 +29,6 @@ its values as getters (screens.md: a job is a class in its own file).
   intended"): a preview closed (✕) or made big (⤢) in the drawer, kept in this browser, left Full and Big preview
   with none. The Timeline renders the docked one whenever filling, passes `big` false to it, and hides the floating
   one and Show preview; TimelinePreview's `filling` hides ⤢ and ✕. Back in the drawer it is as it was left.
+- Esc while filling lets a picked clip on top or line go first (`letGo`, TL-2c), then goes back to the drawer. The
+  stack's own Esc layer (screens/InsetStack.md) does the same when it is the newer one; picked from the drawer, the
+  two layers are made in one turn and this one is on top, so it must not leave with the clip still picked.

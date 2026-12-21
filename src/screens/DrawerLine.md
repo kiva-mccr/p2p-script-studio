@@ -1,0 +1,13 @@
+# `src/screens/DrawerLine.svelte`
+
+The drawer's one line under the tracks (TL-2c, out of TimelineTracks.svelte): the picked row, hold or placeholder
+with its length and how many clips sit on top, "Play from here", and "Change it in Full".
+
+- **Used by:** `screens/TimelineTracks.svelte`. **Tests:** `tests/e2e/timeline.spec.ts`, `tests/e2e/inset.spec.ts`.
+- **Tour:** none.
+
+## Rules and pitfalls
+
+- Kiva's pick "In Full only" (2026-12-21): the drawer only follows along. Nothing here changes a clip; the panel,
+  the lines for clips on top and every setting are in Full and Big preview.
+- One height whether or not something is picked, so picking a tile never moves the drawer or the script above it.

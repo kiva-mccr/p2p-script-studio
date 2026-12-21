@@ -8,7 +8,6 @@
   import { carried, fitIn, stackOf, trimRoom, type Outline } from '../lib/insetstack';
   import { placeKey, secs, snapTo, STILL, type Inset, type InsetClip } from '../lib/timeline';
   import { NEAR_PX } from '../lib/snaps';
-  import { keepAt } from '../lib/keepat';
   import StitchLayer from './StitchLayer.svelte';
   import { without, type Anchor } from '../lib/stitch';
   import { roomy, type Side, type Spot } from '../lib/stitchspots';
@@ -18,9 +17,9 @@
   // (`<row id>/<n>`); `pickedLine`: the chosen line; `open`: whether it is open (the tracks hide a tile's hover text
   // meanwhile); `pointed`: the place the preview outlines; `layers`: the script's, front first, changed by `onLayers`.
   type Place = Pick<Inset, 'corner' | 'size' | 'box'>;
-  let { insets, layers = [], pickedLine = $bindable(''), pct, pxPer, small, readOnly, picked = $bindable(), open = $bindable(false), always = false, lift = $bindable(0), pointed = $bindable(null), snaps = [], end, children,
+  let { insets, layers = [], pickedLine = $bindable(''), pct, pxPer, small, readOnly, picked = $bindable(), open = $bindable(false), always = false, onFull = () => {}, pointed = $bindable(null), snaps = [], end, children,
     onPlace, onTrim, onDrop, onAdd, onReuse, onShow, onDropFile, onLayers, waysOf = () => [], onSwap = () => {}, spots = [], lengthOf = () => undefined, picking = $bindable(null), onStitch = () => {} }: {
-    insets: InsetClip[]; layers?: string[]; pct: (seconds: number) => number; pxPer: number; small: Record<string, string>; readOnly: boolean; picked: string; open?: boolean; always?: boolean; lift?: number;
+    insets: InsetClip[]; layers?: string[]; pct: (seconds: number) => number; pxPer: number; small: Record<string, string>; readOnly: boolean; picked: string; open?: boolean; always?: boolean; onFull?: () => void;
     pointed?: Outline | null; pickedLine?: string; snaps?: number[]; end: number; children: Snippet; onLayers: (keys: string[]) => void;
     onPlace: (clip: InsetClip, start: number, change: Partial<Inset>) => void; onTrim: (clip: InsetClip, seconds: number) => void; onDrop: (clip: InsetClip) => void;
     onAdd: (files: File[]) => void; onReuse: () => void; onShow: (clip: InsetClip) => void; onDropFile: (file: File, start: number, place: Place | null) => void;
@@ -50,7 +49,10 @@
   // under a 28 px header.
   const LANE = 92, THIN = 16, HIGH = 24, LOW = LANE - 4 - THIN, STEP_PX = 9, LINE = 26, GAP = 4, HEAD = 28;
   const stack = $derived(stackOf(insets, layers));
-  const room = $derived(HEAD + stack.lines.length * LINE + GAP + 2);
+  // The room keeps the most lines it has had while open: a line going (its last clip moved to another place) leaves
+  // its room empty at the top, so the tiles stay where they are (TL-2b: nothing moves).
+  let most = $state(0);
+  const room = $derived(HEAD + Math.max(most, stack.lines.length) * LINE + GAP + 2);
   const lineTop = (line: number) => -GAP - (line + 1) * LINE; // from the track's top
   const lineOf = (c: InsetClip) => stack.places.get(placeKey(c))?.line ?? 0;
   function topOf(c: InsetClip) {
@@ -144,7 +146,7 @@
   function press(e: PointerEvent, c: InsetClip, kind: Held['kind']) {
     if (e.button !== 0) return;
     e.stopPropagation();
-    if (readOnly) return void (shown = true); // a tap on a closed strip opens the stack in Review too
+    if (readOnly) return void onFull(); // a tap on a strip in Review's drawer shows the lines too, in Full
     const into = picking && insets.find((x) => keyOf(x) === picking!.key);
     if (into && kind !== 'move' && keyOf(c) !== picking!.key) return choose(into, { kind: 'clip', edge: kind === 'left' ? 'start' : 'end', path: c.path });
     (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
@@ -192,7 +194,6 @@
       return void (picking = picking?.key === keyOf(c) && picking.side === side ? null : { key: keyOf(c), side });
     }
     if (!moved(h) || !l) {
-      shown = true;
       pickedLine = '';
       picked = picked === keyOf(c) ? '' : keyOf(c);
       return;
@@ -209,7 +210,9 @@
     onPlace(c, l.start, { ...(to && to.key !== placeKey(c) ? { corner: to.place.corner, size: to.place.size, box: to.place.box } : {}), ...(shifted && c.stitch ? { stitch: undefined, for: Math.round(c.seconds * 10) / 10 } : {}) });
   }
   function key(e: KeyboardEvent, c: InsetClip) {
-    if (readOnly) return;
+    // Enter or Space is the keyboard's click: it picks (from the drawer, Full then opens), or lets go.
+    if (e.key === 'Enter' || e.key === ' ') return void (e.preventDefault(), readOnly ? onFull() : (picked = picked === keyOf(c) ? '' : keyOf(c)));
+    if (readOnly || !isOpen) return; // the drawer only shows: the keys change a clip where its line is
     const by = e.key === 'ArrowLeft' ? -STEP : e.key === 'ArrowRight' ? STEP : 0;
     if (by) {
       e.preventDefault();
@@ -227,18 +230,17 @@
     }
   }
 
-  // Open (AS-29, Kiva's pick B: on a click only, never on pointing): after a click on a strip or a Now chip, until Esc,
-  // × Close, a click on a row's tile or a press outside the timeline (Kiva's pick, 2026-12-16: "only when you ask";
-  // the pointer leaving no longer closes it, so Pin went); while a strip has the keyboard's focus; while a clip is
-  // held or files are dragged over it.
-  let shown = $state(false), focused = $state(false), adding = $state(false), dropping = $state<{ start: number | null; line: number } | null>(null);
+  // Open only where the timeline fills the window (`always`: Full and Big preview), and always there (TL-2b, Kiva's
+  // pick 2026-12-21 "Lines always there"): the lines are part of the layout, so picking a clip moves nothing; a script
+  // with no clips on top yet shows the header alone, for its Add (not in Review, which has no Add). In the drawer the
+  // strips only show (TL-2c, Kiva's pick "In Full only"): a click on one picks it, and the Timeline goes to Full.
+  let adding = $state(false), dropping = $state<{ start: number | null; line: number } | null>(null);
   const pickedHere = $derived(insets.some((c) => keyOf(c) === picked));
-  // TL-2b: filling the window (`always`) the lines are part of the layout; with no clips yet, the header alone, for Add.
-  const asked = $derived(shown || pickedHere || focused || adding || !!held || !!lifting || !!dropping || !!picking);
-  const isOpen = $derived(always ? insets.length > 0 || !readOnly : insets.length > 0 && asked);
+  const asked = $derived(pickedHere || adding || !!held || !!lifting || !!dropping || !!picking);
+  const isOpen = $derived(always && (insets.length > 0 || !readOnly));
+  $effect.pre(() => { most = isOpen ? Math.max(untrack(() => most), stack.lines.length) : 0; });
   $effect(() => { open = isOpen; });
   function close() {
-    shown = false;
     held = null;
     lifting = null;
     pickedLine = '';
@@ -247,9 +249,10 @@
     dropping = null;
     picking = null;
   }
-  // Esc: a drag is called off first, then the stack closes (lib/keys, AR-6). Always open, it has Esc only while
-  // something of its own is picked or held: its layer is then newer than the layout's own Esc (InsetStack.md).
-  const escapes = $derived(isOpen && (!always || asked || !!pickedLine));
+  // Esc: a drag is called off first, then what is picked is let go (keys go through lib/keys, AR-6). The stack has Esc
+  // only while something of its own is picked or held: the layer is then newer than the layout's own Esc (back to the
+  // drawer, lib/shownas.svelte.ts), which hears the next one.
+  const escapes = $derived(isOpen && (asked || !!pickedLine));
   $effect(() => {
     if (!escapes) return;
     return keys.on({ Escape: () => (held || lifting ? ((held = null), (lifting = null), true) : (close(), true)) });
@@ -269,23 +272,14 @@
     window.addEventListener('pointerdown', away);
     return () => window.removeEventListener('pointerdown', away);
   });
-  // Keyboard focus anywhere in the stack (a strip, or Add reached with Shift+Tab) keeps it open; a mouse click's focus
-  // doesn't count. A strip taken off or moved to another row leaves the page without a focusout, so after every change
-  // the focus is looked for again.
   let box = $state<HTMLElement>();
-  const focusIn = (e: FocusEvent) => (focused = (e.target as HTMLElement).matches(':focus-visible'));
-  const focusOut = (e: FocusEvent) => { if (!box?.contains(e.relatedTarget as Node | null)) focused = false; };
-  $effect(() => {
-    void insets;
-    if (untrack(() => focused) && !box?.contains(document.activeElement)) focused = false;
-  });
 
   // Files dragged in from the computer (AS-29): over the stack it opens, a dashed box shows where the file lands (on
   // the line under the pointer, at the pointer, snapped and slid as a moved clip is), and the drop adds it there.
   // Only a picture or a video (as Add's file chooser), and only onto lines there are: a script with no clips on top
   // yet adds its first with Add.
   const CLIP_FILE = /^(image|video)\//;
-  const carries = (e: DragEvent) => !readOnly && !!stack.lines.length && !!e.dataTransfer?.types.includes('Files')
+  const carries = (e: DragEvent) => !readOnly && isOpen && !!stack.lines.length && !!e.dataTransfer?.types.includes('Files')
     && [...e.dataTransfer.items].every((i) => i.kind !== 'file' || CLIP_FILE.test(i.type));
   function over(e: DragEvent) {
     if (!carries(e) || !pics || !pxPer) return;
@@ -307,41 +301,19 @@
     const d = dropping, file = e.dataTransfer?.files[0];
     dropping = null;
     if (!d || d.start === null || !file || !CLIP_FILE.test(file.type)) return;
-    shown = true;
     onDropFile(file, d.start, stack.lines[d.line]?.place ?? null);
   }
 
   // The "Now at the playhead" badge (NowBadge.svelte, drawn by TimelineTracks beside the playhead's dot): a click on
-  // a chip picks it and opens the stack; pointing at one outlines its place on the preview.
-  export function pickNow(c: InsetClip) {
-    shown = true;
-    picked = keyOf(c);
-  }
+  // a chip picks it (from the drawer, the Timeline then goes to Full); pointing at one outlines its place on the preview.
+  export const pickNow = (c: InsetClip) => void (picked = keyOf(c));
   export const pointNow = (c: InsetClip | null) => (c ? point(c) : (pointing = ''));
 
-  // The room grows above the track, and the tiles must never move (Kiva's pick "Steady drawer", 2026-12-16): the
-  // drawer (Timeline.svelte) grows upward by `lift`, the room's height, at once (no animation). Where it can't (it
-  // rests at the page's end), the page or the drawer's body is scrolled by as much as the tiles moved, in the same
-  // frame, before it is drawn. Measured before each change of the room's height (opening, closing, a line more or
-  // less), never while the tracks are being made.
   let pics = $state<HTMLElement>();
-  const height = $derived(isOpen ? room : 0);
-  let was = 0, wasAlways = false;
-  $effect.pre(() => {
-    if (height === was) return;
-    const top = pics?.getBoundingClientRect().top;
-    was = height;
-    lift = height;
-    const filled = always || wasAlways; // TL-2b: filling the window, or on the way in or out, nothing is scrolled back
-    wasAlways = always;
-    if (filled) return;
-    // From the next frame on (`lift` reaches the drawer a turn later than the room itself, through the tracks).
-    if (top !== undefined && pics) return keepAt(pics, top);
-  });
 </script>
 
 <!-- svelte-ignore a11y_no_static_element_interactions -->
-<div class="stack" bind:this={box} class:open={isOpen} class:stitching={!!picking || (!!held && held.kind !== 'move' && moved(held))} data-open={isOpen} onfocusin={focusIn} onfocusout={focusOut}
+<div class="stack" bind:this={box} class:open={isOpen} class:stitching={!!picking || (!!held && held.kind !== 'move' && moved(held))} data-open={isOpen}
   ondragenter={over} ondragover={over} ondragleave={out} ondrop={drop}>
   <div class="room" style:height="{isOpen ? room : 0}px" role="group" aria-label="Clips on top">
     {#if isOpen}

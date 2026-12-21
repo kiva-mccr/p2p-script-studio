@@ -90,7 +90,7 @@
   // Neither is remembered.
   let byTour = false;
   // TL-1: the drawer, or filling the window with the preview beside or above the tracks (lib/shownas.svelte.md).
-  const shownAs = new ShownAs({ get section() { return section; }, get total() { return total; }, get now() { return head.now; }, unfold: () => ((auto = false), hidden && ((hidden = false), (byTour = false))), get onShow() { return onShow; } });
+  const shownAs = new ShownAs({ get section() { return section; }, get total() { return total; }, get now() { return head.now; }, unfold: () => ((auto = false), hidden && ((hidden = false), (byTour = false))), get onShow() { return onShow; }, letGo: () => !!(insetPicked || pickedLine) && ((insetPicked = ''), (pickedLine = ''), true) });
   $effect(shownAs.stepKey); $effect(shownAs.backKey);
   $effect(() => {
     const tour = (e: Event) => {
@@ -111,7 +111,7 @@
     if (down && hidden && pastBottom) (hidden = false), (auto = true);
     else if (!down && auto) (hidden = true), (auto = false);
   }));
-  let zoom = $state(1), lift = $state(0); // lift: the open clips on top's room, px: the drawer grows upward by as much
+  let zoom = $state(1);
   // Issue #243: the timeline opens at the zoom that shows the most rows with room to read them (fitZoom), measured
   // the first time it opens with something on it; once zoomed by hand, it stays where it was put.
   let zoomed = false;
@@ -260,6 +260,9 @@
     untrack(() => { if (c) grabbed = placeKey(c); else if (!grabbed.startsWith('place:')) grabbed = ''; });
   });
   $effect(() => { void selected; untrack(() => grabbed.startsWith('place:') && (grabbed = '')); });
+  // TL-2c: a clip on top is changed in Full. Picked from the drawer, the timeline goes there; back, it is let go (Timeline.md).
+  $effect(() => { if (insetPicked && untrack(() => shownAs.is) === 'drawer') shownAs.set('full'); });
+  $effect(() => { if (shownAs.is === 'drawer') untrack(() => ((insetPicked = ''), (pickedLine = ''))); });
   const collage = $derived(pickedCollage(byId.get(selected), laid.blocks.find((x) => x.id === selected), head.now?.id, upright));
   const outlined = $derived(pointed?.clip && !pointed.hover && !host.insets.some((n) => `${n.clip.id}/${n.clip.n}` === pointed!.clip) ? null : pointed);
   const grabs = $derived(readOnly || player.on ? [] : grabsOf(collage, host.insets, outlined, lit).map((g) => ({ ...g, acts: grabActs(g.key) })));
@@ -385,12 +388,12 @@
   </div>
 
   {#if !hidden}
-  <div {@attach glide} class="body" class:steady={!readOnly && !!total} style:--lift="{lift}px" transition:slide={{ duration: 150 }}>
+  <div {@attach glide} class="body" transition:slide={{ duration: 150 }}>
     {#if !total}
       <p class="empty help">The timeline fills in as rows get dialogue or a take.</p>
     {:else}
       <TimelineTracks {onUndo} {insets} {laid} {byId} {numbers} {span} {widen} {zoom} {zoomBy} {fit} small={{ ...small, ...splats.small }} {waves} {dir} {root} {here} {voice} {player} {canPlay} {upright} {head} {scroll}
-        docked={dockedPreview} bind:lift bind:selected bind:pacing bind:pointed bind:pickedLine bind:insetPicked bind:place bind:lit {layers} {onLayers} {readOnly} {onTimeline} {onFiles} {onRemoveAfter} {onShow} {onComment} {onStill} {onPlayFrom} {onNotice} {swapsFor} onSwap={swapClip} layout={shownAs.is === 'board' ? 'full' : shownAs.is} />
+        docked={dockedPreview} bind:selected bind:pacing bind:pointed bind:pickedLine bind:insetPicked bind:place bind:lit {layers} {onLayers} {readOnly} {onTimeline} {onFiles} {onRemoveAfter} {onShow} {onComment} {onStill} {onPlayFrom} {onNotice} {swapsFor} onSwap={swapClip} layout={shownAs.is === 'board' ? 'full' : shownAs.is} onFull={() => shownAs.set('full')} />
     {/if}
   </div>
   {#if shownAs.is === 'board' && total}
@@ -413,14 +416,11 @@
 
 <style>
   /* The drawer (SB-4): sticks to the bottom of the screen; at the end of the script it rests under the last row, so
-     that row is never hidden behind it. Open, about half the screen in Write (at most that in Review): the rest scrolls inside .body (not the
+     that row is never hidden behind it. Open, as tall as its tracks (at most half the screen): the rest scrolls inside .body (not the
      section, which would clip the preview above it). A page shorter than the window adds --pin above it (lib/pindown.ts),
      or it would sit right under the last row. */
   .timeline { position: sticky; bottom: 0; z-index: var(--z-drawer); margin-top: calc(32px + var(--pin, 0px)); padding: 0 16px; border: 1px solid var(--line); border-bottom: 0; border-radius: var(--radius-2xl) var(--radius-2xl) 0 0; background: var(--ground); box-shadow: var(--drawer-shadow); }
-  .body { max-height: calc(50vh - 48px + var(--lift, 0px)); overflow-y: auto; padding-bottom: 16px; }
-  /* Kiva's "Steady drawer" (2026-12-16): one height in Write, so a panel opening never moves the tiles; the clips on
-     top grow it upward by just their room (`lift`, InsetStack.svelte). */
-  .body.steady { height: calc(50vh - 68px + var(--lift, 0px)); } /* at most half the screen, with the bar */
+  .body { max-height: calc(50vh - 48px); overflow-y: auto; padding-bottom: 16px; }
   /* TL-1: filling the window (--z-full); !important beats use:fullWidth's and use:pinDown's inline margins. */
   .timeline.full { position: fixed; inset: 0; z-index: var(--z-full); display: flex; flex-direction: column; margin: 0 !important; border: 0; border-radius: 0; box-shadow: none; } .timeline.full .body { flex: 1; height: auto; max-height: none; min-height: 0; overscroll-behavior: contain; }
   /* BD-2: the storyboard takes the window; the tracks stay laid out under it, unseen, so every layout keeps one timeline. */

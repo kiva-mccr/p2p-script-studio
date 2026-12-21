@@ -23,3 +23,5 @@ its last frame (the Resolve / Premiere export leaves a gap there).
   `withInsetEdit`, which finds a row's Files line by path). Repeating, no hatching: a thin white line where each round
   starts (at most 200), and the box, at the turn's end (a first round can be too short for it), says "repeats · 4.0 s".
 - No script text in it (only the app's words and a length), so nothing for Feedback's Cover.
+- Esc in the open menu stops there (`stopPropagation`): in Full it otherwise also reached the layout's Esc and went
+  back to the drawer with the menu (found by TL-2c, when changing a clip moved to Full).

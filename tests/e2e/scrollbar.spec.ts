@@ -22,11 +22,11 @@ test("the top bar's buttons stay put when a tab is too short to scroll", async (
 
 test("in feedback mode, a scroll bar is picked, not dragged, unless Use the page is on (issue #252, #354)", async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem('timeline-open', '1'));
-  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.setViewportSize({ width: 1280, height: 480 });
   await setUp(page, '#/Episode%2003', { 'Episode 03/script.md': example });
   const t = page.locator('[data-tour="timeline"]');
-  // The open drawer's body scrolls up and down once a block's panel is open: a real scroll bar (the tracks' own is
-  // the strip under them since #336).
+  // The open drawer's body scrolls up and down on a short window (it is at most half of it, TL-2c): a real scroll
+  // bar (the tracks' own is the strip under them since #336).
   await t.getByRole('button', { name: /^Row 2 · / }).click();
   const body = t.locator('.body');
   await expect.poll(() => body.evaluate((el) => el.scrollHeight > el.clientHeight + 40)).toBe(true);
@@ -65,8 +65,7 @@ test("in feedback mode, the timeline's strip is picked whole, not dragged (#336)
   await expect.poll(() => scroll.evaluate((el) => el.scrollWidth > el.clientWidth)).toBe(true);
   await page.getByRole('button', { name: 'Help and version' }).click();
   await page.getByRole('menuitem', { name: 'Feedback…' }).click();
-  const s = (await t.getByRole('scrollbar').boundingBox())!;
-  await page.mouse.click(s.x + s.width - 10, s.y + 10);
+  await t.getByRole('scrollbar').click({ position: { x: 60, y: 10 } }); // near its left end: Feedback's own bar sits over the rest, now the drawer is short
   const panel = page.getByRole('region', { name: 'Feedback' });
   await expect(panel.getByRole('heading')).toHaveText('Feedback on: scrollbar "Scroll the timeline"');
   expect(await scroll.evaluate((el) => el.scrollLeft)).toBe(0);

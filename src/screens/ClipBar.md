@@ -28,3 +28,5 @@ panel (`TimelinePanel.svelte`) keeps them too.
   `.whole` draws one outline round the clip's part of the tile and the tail (accent when the row is picked). The row
   under it shows its number where its own picture starts (`TimelineTracks.svelte`).
 - Its menu's words are `CLIP_NAME` from `RunOn.svelte`, the one set every place uses (AS-27).
+- Esc in the open menu stops there (`stopPropagation`): in Full it otherwise also reached the layout's Esc and went
+  back to the drawer with the menu (found by TL-2c, when changing a clip moved to Full).

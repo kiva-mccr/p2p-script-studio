@@ -1,4 +1,4 @@
-import { expect, test, type Page } from './base';
+import { expect, test, type Page, toFull } from './base';
 import { readFileSync } from 'node:fs';
 import { readFile, setUp } from './folder';
 
@@ -36,6 +36,7 @@ test('a row cut on a word has its take heard once, and the cut falls where the w
   // Heard: picture 1 lasts until "carbon", 90% of the row (estimated by letters it was about 75%).
   await expect.poll(() => firstShare(page)).toBeCloseTo(90, 0);
   await timeline(page).getByRole('button', { name: /^Row 2 · / }).click();
+  await toFull(page);
   await expect(timeline(page).getByText('Cuts timed from the take.')).toBeVisible();
   // Kept with the take, so it is heard once for everyone.
   await expect.poll(async () => JSON.parse(await readFile(page, 'Episode 03/voice/row-p8x2m.json')).words?.length).toBe(10);
@@ -48,6 +49,7 @@ test('a row cut on a word has its take heard once, and the cut falls where the w
 test('without a take, the cuts are estimated and say so', async ({ page }) => {
   await setUp(page, '#/Episode%2003', files(false));
   await timeline(page).getByRole('button', { name: /^Row 2 · / }).click();
+  await toFull(page);
   await expect(timeline(page).getByText('Cuts estimated (no take).')).toBeVisible();
   // Cut on "carbon" by letters: about three quarters of the way.
   expect(await firstShare(page)).toBeGreaterThan(65);
@@ -58,6 +60,7 @@ test('a take that can\'t be heard keeps the estimate and says so', async ({ page
   await page.addInitScript(() => ((window as unknown as { studioHear: () => Promise<never> }).studioHear = async () => { throw new Error('no model'); }));
   await setUp(page, '#/Episode%2003', files(true));
   await timeline(page).getByRole('button', { name: /^Row 2 · / }).click();
+  await toFull(page);
   await expect(timeline(page).getByText('Cuts estimated: the take couldn’t be heard.')).toBeVisible();
   expect(await firstShare(page)).toBeLessThan(85);
 });
@@ -68,6 +71,7 @@ test('a take heard before (its words in the folder) is used as it is and not hea
   await setUp(page, '#/Episode%2003', { ...files(true), 'Episode 03/voice/row-p8x2m.json': JSON.stringify({ by: 'Alex', at: 1, seconds: 10, text: line, words: heard }) });
   await expect.poll(() => firstShare(page)).toBeCloseTo(90, 0);
   await timeline(page).getByRole('button', { name: /^Row 2 · / }).click();
+  await toFull(page);
   await expect(timeline(page).getByText('Cuts timed from the take.')).toBeVisible();
 });
 

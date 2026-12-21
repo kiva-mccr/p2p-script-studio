@@ -1,4 +1,4 @@
-import { expect, test, type Page } from './base';
+import { expect, test, type Page, toFull } from './base';
 
 // TL-1 (Kiva's picks 2026-12-17): the timeline as the drawer, filling the window with the preview beside the tracks
 // (Full), or filling it with a big preview above them (Big preview). One timeline shown three ways, kept in step.
@@ -131,6 +131,7 @@ test('the layouts stay in step: zoom, the picked row and the playhead carry over
   await expect(t.getByRole('button', { name: /^Row 1 · / })).toBeVisible();
   await t.getByRole('button', { name: 'Zoom in' }).click();
   await t.getByRole('button', { name: /^Row 3 · / }).click();
+  await toFull(page);
   await expect(t.locator('.panel strong')).toHaveText(/^Row 3 · /);
   const zoomed = await t.locator('.tracks').getAttribute('style');
 

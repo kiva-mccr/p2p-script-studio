@@ -710,11 +710,12 @@ test('a picture that comes out blank is drawn again, then given up on (issue #77
 // picture showed the drawer from its top, so the orange outline sat 160 px above the "+ Add" that was clicked.
 test("in the timeline's drawer scrolled down, the outline is round the part that was clicked", async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem('timeline-open', '1'));
-  await page.setViewportSize({ width: 1280, height: 640 });
+  await page.setViewportSize({ width: 1280, height: 420 });
   await openScript(page);
   const t = page.getByRole('region', { name: 'Timeline' });
   await t.getByRole('button', { name: /^Row 2 · / }).click();
-  const add = t.locator('.pictures > .add button'); // the picture line's Add (#846: a dropdown in its .add box)
+  // The drawer's last button (TL-2c: the picked row's one line), reached by scrolling the drawer on a short window.
+  const add = t.getByRole('button', { name: 'Change it in Full' });
   const body = t.locator('.body');
   await body.evaluate((b) => (b.scrollTop = b.scrollHeight));
   expect(await body.evaluate((b) => b.scrollTop)).toBeGreaterThan(40);

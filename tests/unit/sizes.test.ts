@@ -25,8 +25,8 @@ const CEILINGS: Record<string, number> = {
   'src/lib/shotstage.ts': 570,
   'src/screens/Feedback.svelte': 550,
   'src/screens/WriteRow.svelte': 540,
-  'src/screens/TimelineTracks.svelte': 558, // TL-1: where the docked preview sits when the timeline fills the window; SW-1b: stitches made and let go
-  'src/screens/InsetStack.svelte': 472, // TL-2b: always open where the timeline fills the window (TL-2c takes the open-on-click code out); 465 for SW-1b (+review fixes): an end clicked or dragged onto a stitch spot (the drawing is StitchLayer.svelte)
+  'src/screens/TimelineTracks.svelte': 564, // TL-2c: the drawer's one line stands in for the panel (the line itself is DrawerLine.svelte); 558 for TL-1: where the docked preview sits when the timeline fills the window; SW-1b: stitches made and let go
+  'src/screens/InsetStack.svelte': 446, // TL-2c: open only where the timeline fills the window (the open-on-click code is gone); before, 465 for SW-1b (+review fixes): an end clicked or dragged onto a stitch spot (the drawing is StitchLayer.svelte)
   'src/lib/livemd.ts': 530,
   'src/screens/Tour.svelte': 510,
   'src/screens/Review.svelte': 480,

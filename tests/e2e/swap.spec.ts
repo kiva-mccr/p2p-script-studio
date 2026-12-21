@@ -1,4 +1,4 @@
-import { expect, test, type Page } from './base';
+import { expect, test, type Page, toFull } from './base';
 import { readFile, setUp } from './folder';
 
 // Swapping a clip between the row's pictures and the clips on top (Kiva 2026-12-16; picks: Use as and drag, "stays
@@ -55,6 +55,7 @@ test('a row’s only picture goes on top small in the top right, from the row pa
   const t = timeline(page);
   await t.getByRole('button', { name: /^Row 1 · / }).click();
   // AS-31b: the bar under the line has the picked picture's Use as (the first picture, picked when the row opens).
+  await toFull(page);
   await expect(t.getByRole('group', { name: 'The picture picked' })).toContainText('sun.svg · fills the row');
   await t.getByRole('button', { name: 'Use as sun.svg' }).click();
   await expect(page.getByRole('menu', { name: 'Use as' }).getByRole('menuitem')).toHaveText(['A clip on top']);

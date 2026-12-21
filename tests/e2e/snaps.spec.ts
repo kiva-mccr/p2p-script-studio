@@ -1,4 +1,4 @@
-import { expect, test, type Page } from './base';
+import { expect, test, type Page, toFull } from './base';
 import { readFileSync } from 'node:fs';
 import { readFile, setUp } from './folder';
 
@@ -17,6 +17,7 @@ test('a cut at a time snaps to a clip on top’s start, with a dashed guide; wit
   await setUp(page, '#/Episode%2003', files);
   const t = timeline(page);
   await t.getByRole('button', { name: /^Row 2 · / }).click();
+  await toFull(page);
   const seconds = Number((await t.locator('.panel strong').first().innerText()).match(/([\d.]+) s/)![1]);
   const bar = t.getByRole('group', { name: 'Cut at a time' });
   const line = bar.getByRole('button', { name: /^Picture 2 starts at/ });

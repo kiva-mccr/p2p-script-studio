@@ -73,7 +73,7 @@
 {#if open}
   <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
   <div class="menu" role="menu" tabindex="-1" aria-label="Row {number}’s clip" bind:this={menu} {@attach outside(() => (open = false), () => button)} style:left="{at.left}px" style:bottom="{at.bottom}px"
-    onkeydown={(e) => e.key === 'Escape' && ((open = false), button?.focus())}>
+    onkeydown={(e) => e.key === 'Escape' && (e.stopPropagation(), (open = false), button?.focus())}>
     <p>Row {number}’s clip is {secs(bar.over)} longer than its voice-over</p>
     {#each ['runs', 'waits', 'stops'] as const as clip (clip)}
       <button role="menuitemradio" aria-checked={bar.choice === clip} onclick={() => choose(clip)}>

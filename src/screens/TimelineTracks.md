@@ -16,11 +16,13 @@ preview beside them (the Timeline's `docked` snippet) and the picked block's pan
   the first small corner no clip on top of the row plays in then (`spotOf`, lib/addas.ts `spotOnTop`), a notice when
   none is; one file keeps the bottom right, medium. Reuse a file's links are left out (it lists them; a link can't be on top).
 
-- Steady drawer (Kiva's pick, 2026-12-16): with nothing picked, a hint ("Click a row or a clip on top to change it
-  here.") holds the panel's place, and that place (`.panelroom`) keeps the tallest any panel has been while the drawer
-  is open (`tallest`; `.panelbox` is its own block so a panel's margins count): a panel going or a shorter one coming
-  never shrinks what the body scrolls over, so a body scrolled down to a panel doesn't spring back. `lift` (the open
-  clips on top's room) is bound up to Timeline.svelte, which grows the drawer by it.
+- The panel is in Full and Big preview only (TL-2c, Kiva's pick 2026-12-21 "In Full only"). In the drawer (`layout`
+  `drawer`, Write) one line (`DrawerLine.svelte`) stands in its place: what is picked ("Row 4 · 5.3 s · 2 clips on top"), Play
+  from here, and "Change it in Full" (`onFull`; the pick carries over); nothing picked, a hint. In Review, nothing.
+- Where the panel is, with nothing picked a hint ("Click a row or a clip on top to change it here.") holds its place,
+  and that place (`.panelroom`) keeps the tallest any panel has been (`tallest`; `.panelbox` is its own block so a
+  panel's margins count): a panel going or a shorter one coming never shrinks what the body scrolls over, so a body
+  scrolled down to a panel doesn't spring back (Kiva's pick "Steady drawer", 2026-12-16).
 
 - It is made again on every unfold: anything that must outlast folding (zoom, the view box, the follow, the
   pictures, the waveforms, the playhead) is the Timeline's and comes in as props. Keep it that way.

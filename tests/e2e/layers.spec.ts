@@ -1,4 +1,4 @@
-import { expect, test, type Page } from './base';
+import { expect, test, type Page, toFull } from './base';
 import { setUp } from './folder';
 
 // Which window sits on top (Kiva's picks 2026-12-14, mock-up https://claude.ai/artifact/GHh4JfBRtTTJZfckzim8HS):
@@ -43,6 +43,7 @@ test('Reuse a file opened from the timeline covers the big preview and the top b
   await t.getByRole('button', { name: /^Row 2 · / }).click();
   await t.getByRole('button', { name: 'Make the preview big' }).click();
   const preview = (await page.locator('.preview.big').boundingBox())!;
+  await toFull(page);
   await t.getByRole('button', { name: 'Add a picture to row 2' }).click();
   await page.getByRole('menuitem', { name: 'Reuse a file…' }).click();
   const box = page.getByRole('dialog', { name: 'Reuse a file' });

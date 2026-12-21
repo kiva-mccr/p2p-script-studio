@@ -1,4 +1,4 @@
-import { expect, test, type Locator, type Page } from './base';
+import { expect, test, type Locator, type Page, toFull } from './base';
 import { readFile, setUp, webm } from './folder';
 
 // AS-22: the inset track (Kiva, 2026-12-14, option A): clips in a small box over the picture, timed across rows.
@@ -31,10 +31,11 @@ test.beforeEach(({ page }) => page.addInitScript(() => localStorage.getItem('tim
 
 const timeline = (page: Page) => page.getByRole('region', { name: 'Timeline' });
 const script = (page: Page) => expect.poll(() => readFile(page, 'Inset/script.md'), { timeout: 15000 });
-// AS-26: the clips lie on the Pictures track as thin strips; a click on one (AS-29: never pointing alone) picks it and
-// opens the stack upward, a line for each place. Open it, let the strip come to rest on its line, and click it again
-// so nothing is picked, as the tests start from.
+// AS-26: the clips lie on the Pictures track as thin strips; a click on one in the drawer (AS-29: never pointing alone)
+// picks it and opens Full (TL-2c), where the stack is open, a line for each place. Go there, let the strip come to rest
+// on its line, and click it again so nothing is picked, as the tests start from.
 const stack = (page: Page) => timeline(page).locator('[data-open]');
+const layout = (page: Page, name: string) => timeline(page).getByRole('group', { name: 'Timeline layout' }).getByRole('button', { name, exact: true });
 async function opened(page: Page, clip: Locator) {
   await clip.click();
   await expect(stack(page)).toHaveAttribute('data-open', 'true');
@@ -145,6 +146,7 @@ test("a row's picture line Add chooses a file or reuses one from another script 
   await setUp(page, '#/Inset', { ...files, 'Other/script.md': '# Other\n\n## 1 <!-- id: o1 -->\nFiles:\n- assets/moon.svg\n', 'Other/assets/moon.svg': svg('#777777') });
   const t = timeline(page);
   await t.getByRole('button', { name: /^Row 2 · / }).click();
+  await toFull(page);
   await t.getByRole('button', { name: 'Add a picture to row 2' }).click();
   await expect(page.getByRole('menu', { name: 'Add' }).getByRole('menuitem')).toHaveText(['Choose a file…', 'Reuse a file…']);
   await page.getByRole('menuitem', { name: 'Reuse a file…' }).click();
@@ -207,9 +209,10 @@ test('an inset is placed anywhere from its panel and the preview, and two in dif
   await grab.scrollIntoViewIfNeeded();
   const b = (await grab.boundingBox())!, screen = (await page.locator('.screen:has([data-inset])').boundingBox())!;
   await page.keyboard.down('Alt');
-  await page.mouse.move(b.x + 5, b.y + 5);
+  const hold = { x: b.x + b.width * 0.25, y: b.y + b.height * 0.25 }; // on the box itself: clear of its corner and middle dots, bigger on Full's preview
+  await page.mouse.move(hold.x, hold.y);
   await page.mouse.down();
-  await page.mouse.move(b.x + 5 + screen.width * 0.3, b.y + 5 + screen.height * 0.3, { steps: 4 });
+  await page.mouse.move(hold.x + screen.width * 0.3, hold.y + screen.height * 0.3, { steps: 4 });
   await page.mouse.up();
   await page.keyboard.up('Alt');
   await script(page).toContain('at 35% 34% size 24%');
@@ -312,38 +315,35 @@ test('the inset clips lie on the Pictures track as strips, high places along the
   await expect(t.getByRole('button', { name: /^Row 1 · / })).toHaveAttribute('aria-pressed', 'true');
 });
 
-test('a click on a strip opens the stack upward: a line for each place, the tiles holding still (AS-26, AS-29)', async ({ page }) => {
+test('a click on a strip in the drawer opens Full with it picked: a line for each place above the tiles (AS-26, TL-2c)', async ({ page }) => {
   await setUp(page, '#/Inset', manyFiles);
   const t = timeline(page);
   const row = t.getByRole('button', { name: /^Row 1 · / });
-  const tile = await box(row);
-  const rest = await box(strip(page, 'face'));
-  await opened(page, strip(page, 'face'));
+  await expect(stack(page)).toHaveAttribute('data-open', 'false');
+  await strip(page, 'face').click();
+  await expect(layout(page, 'Full')).toHaveAttribute('aria-pressed', 'true');
+  await expect(strip(page, 'face')).toHaveAttribute('aria-pressed', 'true');
+  await expect(stack(page)).toHaveAttribute('data-open', 'true');
+  await expect(t.getByLabel('Delay in seconds')).toBeVisible(); // its panel, in Full
+  await expect.poll(async () => Math.round((await box(strip(page, 'face'))).height)).toBe(24);
   const [face, moon, star, map] = await Promise.all(['face', 'moon', 'star', 'map'].map((n) => box(strip(page, n))));
-  const after = await box(row);
-  expect(Math.abs(after.y - tile.y)).toBeLessThan(1);
-  for (const s of [face, moon, star, map]) {
-    expect(s.y + s.height).toBeLessThanOrEqual(after.y);
-    await expect(strip(page, 'face').getByText('face.svg')).toBeVisible();
-  }
+  const tile = await box(row);
+  for (const s of [face, moon, star, map]) expect(s.y + s.height).toBeLessThanOrEqual(tile.y);
+  await expect(strip(page, 'face').getByText('face.svg')).toBeVisible();
   expect(moon.y).toBe(star.y); // one place, one line
   // Different places on lines that do not overlap: the first place used (moon's, from the row's start) is the bottom line.
   const lines = [face, moon, map].sort((a, b) => a.y - b.y);
   for (let i = 1; i < lines.length; i++) expect(lines[i].y).toBeGreaterThanOrEqual(lines[i - 1].y + lines[i - 1].height);
   expect(moon.y).toBeGreaterThan(face.y);
   expect(map.y).toBeGreaterThan(face.y); // map, from 0.5 s, the next line; face, from 1 s, the top
-  await expect(t.getByRole('group', { name: 'Clips on top' }).getByText('Top left · small')).toBeVisible();
+  await expect(t.getByRole('group', { name: 'Clips on top' }).locator('.lname', { hasText: 'Top left · small' })).toBeVisible();
   await expect(t.getByRole('group', { name: 'Clips on top' }).getByText('Placed by hand', { exact: true })).toBeVisible();
-  // From the strip's rest place up to its line, it stays open.
-  await page.mouse.move(rest.x + 4, rest.y + rest.height / 2);
-  await page.mouse.move(face.x + 4, face.y + face.height / 2, { steps: 8 });
-  await page.waitForTimeout(400); // time itself is tested: longer than the quarter second it waits before closing
-  await expect(stack(page)).toHaveAttribute('data-open', 'true');
-  // Leaving keeps it open, picked or not (Kiva's pick "only when you ask", 2026-12-16).
-  await page.mouse.move(10, (await box(t)).y - 60);
-  await page.waitForTimeout(400); // time itself is tested: past the quarter second it once waited before closing
-  await expect(stack(page)).toHaveAttribute('data-open', 'true');
   await expect(t.getByRole('button', { name: 'Add a clip on top' })).toBeVisible();
+  // Back in the drawer the clip is let go, so the drawer stays the drawer.
+  await layout(page, 'Drawer').click();
+  await expect(stack(page)).toHaveAttribute('data-open', 'false');
+  await expect(strip(page, 'face')).toHaveAttribute('aria-pressed', 'false');
+  await expect(layout(page, 'Drawer')).toHaveAttribute('aria-pressed', 'true');
 });
 
 test.describe('on a touch screen', () => {
@@ -358,19 +358,30 @@ test.describe('on a touch screen', () => {
   });
 });
 
-test('a strip given the keyboard focus opens the stack; in Review the strips open but change nothing (AS-26)', async ({ page }) => {
+test('Enter on a strip in the drawer opens Full with it picked; in Review a strip opens Full and changes nothing (AS-26, TL-2c)', async ({ page }) => {
   await setUp(page, '#/Inset', manyFiles);
   const t = timeline(page);
   await strip(page, 'face').focus();
-  await page.keyboard.press('Shift+Tab');
-  await page.keyboard.press('Tab');
+  // In the drawer the keys change nothing: the clip is where it was.
+  await page.keyboard.press('ArrowRight');
+  await page.keyboard.press('Enter');
+  await expect(layout(page, 'Full')).toHaveAttribute('aria-pressed', 'true');
+  await expect(strip(page, 'face')).toHaveAttribute('aria-pressed', 'true');
   await expect(stack(page)).toHaveAttribute('data-open', 'true');
+  expect(await readFile(page, 'Inset/script.md')).toContain('inset assets/face.svg from 1 s for 4 s top left small');
+  await page.keyboard.press('Escape'); // the clip
+  await page.keyboard.press('Escape'); // the layout
+  await expect(layout(page, 'Drawer')).toHaveAttribute('aria-pressed', 'true');
   await page.getByRole('button', { name: /^Review/ }).click();
   await expect(page.getByRole('button', { name: /^Review/ })).toHaveAttribute('aria-current', /.+/);
   await expect(t.getByRole('button', { name: /^Add a picture to row/ })).toHaveCount(0);
   const face = strip(page, 'face');
   await expect(face).toHaveAttribute('aria-label', 'Inset face.svg, 1 s in, for 4 s');
-  await opened(page, face);
+  await face.click();
+  await expect(layout(page, 'Full')).toHaveAttribute('aria-pressed', 'true');
+  await expect(stack(page)).toHaveAttribute('data-open', 'true');
+  await expect.poll(async () => Math.round((await box(face)).height)).toBe(24);
+  await expect(face).toHaveAttribute('aria-pressed', 'false');
   await expect(t.getByRole('button', { name: 'Add a clip on top' })).toHaveCount(0);
   const at = await box(face);
   await page.mouse.move(at.x + 10, at.y + at.height / 2);
@@ -395,16 +406,17 @@ test('Add in the open stack keeps it open until the chosen file is in (AS-26 rev
   await script(page).toContain(': assets/sky.svg');
 });
 
-test('a focused strip taken off with Delete lets the stack close (AS-26 review)', async ({ page }) => {
+test('a focused strip taken off with Delete, where its line is; in the drawer Delete does nothing (AS-26 review, TL-2c)', async ({ page }) => {
   await setUp(page, '#/Inset', manyFiles);
   // map is its row's last clip on top, so its strip leaves the page (the others keep theirs).
   await strip(page, 'map').focus();
-  await page.keyboard.press('Shift+Tab');
-  await page.keyboard.press('Tab');
-  await expect(stack(page)).toHaveAttribute('data-open', 'true');
+  await page.keyboard.press('Delete');
+  await expect(strip(page, 'map')).toHaveCount(1);
+  await toFull(page);
+  await strip(page, 'map').focus();
   await page.keyboard.press('Delete');
   await expect(strip(page, 'map')).toHaveCount(0);
-  await expect(stack(page)).toHaveAttribute('data-open', 'false');
+  await expect(stack(page)).toHaveAttribute('data-open', 'true'); // the lines stay: they are the layout's
 });
 
 test('a clip on top lasting past its row runs on, or stops at the row’s end, with the row clip’s words (unification step 1, SW-2)', async ({ page }) => {
@@ -438,31 +450,27 @@ test('a clip on top lasting past its row runs on, or stops at the row’s end, w
 });
 
 // AS-29 (Kiva's picks, 2026-12-16): editing the stack.
-test('the stack opens on a click only, and closes with Esc, a click outside the timeline or Close, never on leaving (AS-29, 2026-12-16)', async ({ page }) => {
+test('pointing never opens anything; a picked clip is let go with Esc or a click on a row’s tile, and the lines stay (AS-29, TL-2b)', async ({ page }) => {
   await setUp(page, '#/Inset', manyFiles);
   const t = timeline(page), face = strip(page, 'face');
   await face.hover();
   await page.waitForTimeout(400); // time itself is tested: pointing alone never opens it
   await expect(stack(page)).toHaveAttribute('data-open', 'false');
+  await expect(layout(page, 'Drawer')).toHaveAttribute('aria-pressed', 'true');
   await expect(face).toHaveAttribute('title', /^face\.svg · 4 s · Top left · small: click to open$/);
   await face.click();
   await expect(stack(page)).toHaveAttribute('data-open', 'true');
   await expect(face).toHaveAttribute('aria-pressed', 'true');
   await page.keyboard.press('Escape');
-  await expect(stack(page)).toHaveAttribute('data-open', 'false');
   await expect(face).toHaveAttribute('aria-pressed', 'false');
-  await face.click();
   await expect(stack(page)).toHaveAttribute('data-open', 'true');
-  await page.mouse.click(10, (await box(t)).y - 60); // a click on the page outside the timeline
-  await expect(stack(page)).toHaveAttribute('data-open', 'false');
+  await expect(layout(page, 'Full')).toHaveAttribute('aria-pressed', 'true');
   await face.click();
-  await t.getByRole('button', { name: 'Close the clips on top' }).click();
-  await expect(stack(page)).toHaveAttribute('data-open', 'false');
-  // Nothing picked and the pointer gone, it stays open: there is no Pin any more.
-  await opened(page, face);
-  await page.mouse.move(10, (await box(t)).y - 60);
-  await page.waitForTimeout(400); // time itself is tested: past the quarter second it once waited before closing
+  await expect(face).toHaveAttribute('aria-pressed', 'true');
+  await t.getByRole('button', { name: /^Row 2 · / }).click();
+  await expect(face).toHaveAttribute('aria-pressed', 'false');
   await expect(stack(page)).toHaveAttribute('data-open', 'true');
+  await expect(t.getByRole('button', { name: 'Close the clips on top' })).toHaveCount(0);
   await expect(t.getByRole('button', { name: /^Pin/ })).toHaveCount(0);
 });
 
@@ -483,18 +491,20 @@ async function tileMoves(page: Page, run: () => Promise<unknown>) {
   return Math.max(0, ...(await page.evaluate(() => { const w = window as unknown as { moves: number[] | null }; const m = w.moves!; w.moves = null; return m; })));
 }
 
-test('the tiles never move: picking a clip or a row, the stack opening, closing or losing a line (2026-12-16)', async ({ page }) => {
+test('in Full the tiles never move: picking a clip or a row, letting go, or losing a line’s clip (2026-12-16, TL-2b)', async ({ page }) => {
   await setUp(page, '#/Inset', manyFiles);
   const t = timeline(page);
+  await toFull(page);
   await expect(t.getByText('Click a row or a clip on top to change it here.')).toBeVisible();
+  await expect.poll(async () => Math.round((await box(strip(page, 'face'))).height)).toBe(24);
   expect(await tileMoves(page, () => strip(page, 'face').click())).toBeLessThan(1);
   await expect(t.getByLabel('Delay in seconds')).toBeVisible();
-  // face goes to moon's place: one line fewer, the room shrinks, the tiles hold.
+  // face goes to moon's place: its own line stays (an empty line is taken off by hand), the tiles hold.
   const spot = t.getByRole('group', { name: 'Spot' }).getByRole('button', { name: 'Bottom left' });
-  await spot.scrollIntoViewIfNeeded(); // the panel may sit below the drawer's fold: scrolled to, as a person would
+  await spot.scrollIntoViewIfNeeded();
   await page.waitForTimeout(400); // time itself is tested: the page scrolls smoothly
   expect(await tileMoves(page, () => spot.click())).toBeLessThan(1);
-  // Esc while scrolled down to the panel: the lines and the panel go, and the drawer's body doesn't spring back.
+  // Esc lets the clip go: the lines stay and the panel's place stays.
   expect(await tileMoves(page, () => page.keyboard.press('Escape'))).toBeLessThan(1);
   await expect(t.getByText('Click a row or a clip on top to change it here.')).toBeVisible();
   await t.getByRole('button', { name: /^Row 2 · / }).hover(); // pointed at first: the test scrolls it into view
@@ -502,7 +512,7 @@ test('the tiles never move: picking a clip or a row, the stack opening, closing 
   expect(await tileMoves(page, () => t.getByRole('button', { name: /^Row 2 · / }).click())).toBeLessThan(1);
 });
 
-test('the timeline’s own controls leave the stack open and its clip picked; a row’s tile closes it (2026-12-16)', async ({ page }) => {
+test('the timeline’s own controls leave the clip on top picked; a row’s tile lets it go (2026-12-16)', async ({ page }) => {
   await setUp(page, '#/Inset', manyFiles);
   const t = timeline(page), face = strip(page, 'face');
   await face.click();
@@ -512,7 +522,6 @@ test('the timeline’s own controls leave the stack open and its clip picked; a 
   };
   await t.getByRole('button', { name: 'Zoom in' }).click();
   await open();
-  // One click opens View (a close used to move the drawer under the click, so it took two).
   await t.getByRole('button', { name: /^View/ }).click();
   await expect(t.getByRole('group', { name: 'View', exact: true })).toBeVisible();
   await t.getByRole('button', { name: /^View/ }).click();
@@ -522,8 +531,8 @@ test('the timeline’s own controls leave the stack open and its clip picked; a 
   await t.getByRole('button', { name: 'Scroll right' }).click();
   await open();
   await t.getByRole('button', { name: /^Row 2 · / }).click();
-  await expect(stack(page)).toHaveAttribute('data-open', 'false');
   await expect(face).toHaveAttribute('aria-pressed', 'false');
+  await expect(stack(page)).toHaveAttribute('data-open', 'true');
 });
 
 test('a clip dragged onto another line takes that place, sliding past a clip there; its ends trim and stop at the next clip (AS-29)', async ({ page }) => {
@@ -622,9 +631,10 @@ test('the Now badge beside the playhead\'s dot picks a clip on show; pointing at
   await expect(t.locator('.tracks > .head')).toHaveClass(/over/); // the playhead runs up through the open stack
 });
 
-test('a file dragged in from the computer opens the stack and lands on the line under the pointer (AS-29)', async ({ page }) => {
+test('a file dragged in from the computer onto the open lines lands on the line under the pointer (AS-29)', async ({ page }) => {
   await setUp(page, '#/Inset', manyFiles);
   const t = timeline(page);
+  await toFull(page); // TL-2c: the lines, and so a drop onto them, are in Full
   const tile = await box(t.getByRole('button', { name: /^Row 1 · / }));
   const dataTransfer = await page.evaluateHandle((svg) => {
     const d = new DataTransfer();
@@ -814,7 +824,7 @@ test('the open lines keep their names at the left edge as the timeline scrolls, 
   await expect.poll(async () => (await box(strip(page, 'face'))).x).toBeLessThan(tag.x + tag.width / 2);
   await page.mouse.click(tag.x + tag.width / 2, tag.y + tag.height / 2);
   await expect(strip(page, 'face')).toHaveAttribute('aria-pressed', 'true');
-  // Scrolled far along, every name is still at the left edge, and so are the header's Close.
+  // Scrolled far along, every name is still at the left edge, and the header's Add at the right.
   await sc.evaluate((el) => (el.scrollLeft = el.scrollWidth - el.clientWidth));
   const view = await box(sc);
   await expect.poll(async () => (await sc.evaluate((el) => el.scrollLeft)) > 200).toBe(true);
@@ -824,8 +834,8 @@ test('the open lines keep their names at the left edge as the timeline scrolls, 
     expect(b.x).toBeLessThan(view.x + 12);
     await expect(n).toBeVisible();
   }
-  const close = await box(t.getByRole('button', { name: 'Close the clips on top' }));
-  expect(close.x + close.width).toBeLessThanOrEqual(view.x + view.width + 1);
+  const add = await box(t.getByRole('button', { name: 'Add a clip on top' }));
+  expect(add.x + add.width).toBeLessThanOrEqual(view.x + view.width + 1);
 });
 
 // TL-2b (Kiva's pick 2026-12-21, "Lines always there"): filling the window, the lines for clips on top are part of the
