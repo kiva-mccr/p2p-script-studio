@@ -44,9 +44,16 @@ test('rows with open comments get a bubble; it opens the Comments tab at that ca
   await page.getByRole('button', { name: '1 open suggestion on row 3' }).click();
   const panel = page.getByRole('complementary', { name: 'Comments' });
   await expect(panel.getByRole('button', { name: 'Comments · 3' })).toHaveAttribute('aria-pressed', 'true');
-  await expect(panel.getByRole('article', { name: 'Suggestion by Ana' })).toContainText('Ana suggested · row 3, Dialogue');
+  await expect(panel.getByRole('article', { name: 'Suggestion by Ana' })).toContainText('Ana · row 3, Dialogue');
   await expect.poll(() => marked(page, 'comment-on')).toEqual(['catch']);
-  await expect(panel.getByRole('article', { name: 'Comment by Ben' })).toContainText('Ben commented · row 4');
+  await expect(panel.getByRole('article', { name: 'Comment by Ben' })).toContainText('Ben · row 4');
+  // A narrow card's header stays on one line: "row" and "3" never split, the end is cut with … (Kiva 12-22).
+  const head = panel.getByRole('article', { name: 'Suggestion by Ana' }).locator('.who .head');
+  await head.evaluate((e) => { (e.closest('article') as HTMLElement).style.width = '170px'; });
+  expect(await head.evaluate((e) => [e.getClientRects().length, new Set([...e.querySelector(':scope > span:last-child')!.getClientRects()].map((r) => Math.round(r.top))).size, e.scrollWidth > e.clientWidth]))
+    .toEqual([1, 1, true]); // one box, its words on one line, cut
+  await expect(head).toHaveAttribute('title', 'Ana · row 3, Dialogue');
+  await head.evaluate((e) => { (e.closest('article') as HTMLElement).style.width = ''; });
   await expect(panel).toContainText('New comments are started in Review.');
 
   // Clicking a quote's words in a field opens its card.
@@ -186,7 +193,7 @@ test('deleting a row resolves its comments, keeping its words and its place; Und
   await expect(panel.getByRole('button', { name: 'Comments · 0' })).toBeVisible();
   await panel.getByRole('button', { name: 'Resolved · 3' }).click();
   await expect(ben).toHaveCount(1); // once the open card has gone
-  await expect(ben).toContainText('Ben commented · a deleted row');
+  await expect(ben).toContainText('Ben · a deleted row');
   await expect(ben).toContainText('Row 4, as it was when deleted: They turn it into sugar the plant uses to grow.');
   await expect(ben).toContainText('Resolved when Sam deleted the row');
   // Resolved is newest resolved first (RV-25): Ben's, resolved just now, is on top, then Lee's (9:05), then Ana's (9:04).

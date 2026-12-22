@@ -58,3 +58,6 @@ the same card.
 - `leaving` (CM-2, Write): faded in place, all but the line with the old and new words it will be resolved with.
 - `quote` and `onRow` (CM-7): the reply and edit boxes turn words pasted from the script into a quote of their row;
   a quote's row button calls `onRow`.
+- The header is "Sam · row 3" on one line (Kiva 12-22): no "commented" or "suggested", since the card itself shows
+  which (the article's label still says it). Too narrow, `.head` cuts the end with … and its `title` shows it whole.
+  History's comment line does the same.

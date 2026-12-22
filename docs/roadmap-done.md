@@ -3802,6 +3802,10 @@ in it while paused), the length and mute. Sounds show their waveform as the bar,
   typing a reply to it, it starts scrolling down the screen"; "Fix it now" on the card): Reply opened its box without
   the cursor, so the typing went to the page and the first space started playing from the comment's row, the script
   following it down. Reply now puts the cursor in the box, as Edit does. `comments.spec` "KP-94".
+- [x] **KP-95** Done 2026-12-22 (Kiva: "I don't like the wrapping of this"; picked dropping the words, Go "build
+  it now"): a narrow comment card's header broke "Jordan commented · row" / "3". Now "Jordan · row 3", no
+  "commented" or "suggested" (the card shows which), on one line, the end cut with … and shown whole on hover;
+  History's comment line the same.
 - [x] **HI-11** Comments carried on Split Off and a closing join (issue #780, the rest; Kiva's picks and Go
   2026-12-16 23:43Z): Split Off brings the open comments, suggestions and flags of the line it split from, marked
   "from …" (resolved ones stay behind); a join that closes a branch folds its other open comments under Open in the

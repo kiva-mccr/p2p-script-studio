@@ -212,7 +212,7 @@
 <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_noninteractive_element_interactions -->
 <article class="card" data-id={t.comment.id} class:active class:done={t.resolved} class:held={t.held && !recent} class:leaving={!!leaving} aria-label="{suggestion ? 'Suggestion' : 'Comment'} by {t.comment.who}"
   onclick={onActivate} {@attach acts(cardActs)}>
-  <div class="who"><span><PersonDot name={t.comment.who} /> <strong data-hide>{t.comment.who}</strong> <span>{suggestion ? 'suggested' : 'commented'} · {where}</span></span><span class="corner">{#if lesson}{@render mark(lesson)}{/if}{@render time(t.comment)}</span></div>
+  <div class="who"><span class="head" title="{t.comment.who} · {where}"><PersonDot name={t.comment.who} /> <strong data-hide>{t.comment.who}</strong> <span>· {where}</span></span><span class="corner">{#if lesson}{@render mark(lesson)}{/if}{@render time(t.comment)}</span></div>
   <!-- It came into this branch with a join (HI-4d): the branch it was made in. -->
   {#if t.comment.from}<span class="from">from <span data-hide>{t.comment.from}</span></span>{/if}
   {#if t.back}<p class="back-tag">Back from hold · put on hold by <span data-hide>{t.back}</span></p>{/if}
@@ -359,6 +359,7 @@
   .back-tag { align-self: flex-start; margin: 0; padding: 2px 8px; border-radius: var(--radius-xl); background: var(--flag-tint); font-size: var(--text-s); color: var(--warn-ink); }
   .who { display: flex; justify-content: space-between; gap: 8px; font-size: var(--text-m); color: var(--muted); }
   .who strong { color: var(--ink); font-weight: 600; }
+  .head { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } /* one line, KP-95 */
   .from { display: block; width: fit-content; margin-top: 4px; padding: 1px 8px; border: 1px solid var(--flag-mark); border-radius: var(--pill); color: var(--flag); font-size: var(--text-s); font-weight: 500; }
   .text { margin: 0; font-size: var(--text-l); line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
   .old { color: var(--removed); text-decoration: line-through; }

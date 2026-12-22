@@ -57,7 +57,7 @@ test('a new name: what you wrote under the old one shows it and stays yours, and
 
   await review(page);
   const card = page.getByRole('article', { name: 'Comment by Sam K' });
-  await expect(card).toContainText('Sam K commented · row 1');
+  await expect(card).toContainText('Sam K · row 1');
   await expect(card.locator('.person-dot').first()).toHaveText('S');
   await expect(card.getByRole('button', { name: 'Edit' })).toBeVisible(); // still Sam K's own
   expect(await readFile(page, `${COMMENTS}/20261109T100000Z_sam00000.json`)).toBe(before);

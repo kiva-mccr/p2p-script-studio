@@ -267,7 +267,7 @@ test('a change shows the comments that led to it, and a version the ones nothing
   await expect(rest).toHaveCount(0);
   await changes.getByRole('button', { name: '1 comment not acted on yet' }).click();
   await expect(rest.getByRole('group')).toHaveCount(1);
-  await expect(rest).toContainText('Ana commented · row 1, On screen');
+  await expect(rest).toContainText('Ana · row 1, On screen');
   await expect(rest).toContainText('Open');
 
   // The one before: the comment that led to the change, its reply folded away; resolved, so no Open in Review.
