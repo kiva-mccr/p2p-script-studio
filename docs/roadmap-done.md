@@ -3798,6 +3798,10 @@ in it while paused), the length and mute. Sounds show their waveform as the bar,
   (lib/storystills.ts); a TIFF, PDF or HEIC still from its preview. Print's pictures share it. `pictures.spec` "tight crop".
 - [x] **KP-92** Done 2026-12-20 (same Go): Settings › Big example said "One long episode… About 145 MB"; it is twelve
   scripts, about 210 MB (release big-example-75d9917f's zip is 222,378,958 bytes).
+- [x] **KP-94** Done 2026-12-22 (Kiva: "If you click on a comment it goes to the point in the script but if you start
+  typing a reply to it, it starts scrolling down the screen"; "Fix it now" on the card): Reply opened its box without
+  the cursor, so the typing went to the page and the first space started playing from the comment's row, the script
+  following it down. Reply now puts the cursor in the box, as Edit does. `comments.spec` "KP-94".
 - [x] **HI-11** Comments carried on Split Off and a closing join (issue #780, the rest; Kiva's picks and Go
   2026-12-16 23:43Z): Split Off brings the open comments, suggestions and flags of the line it split from, marked
   "from …" (resolved ones stay behind); a join that closes a branch folds its other open comments under Open in the

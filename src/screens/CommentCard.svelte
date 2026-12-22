@@ -199,7 +199,11 @@
     else lesson.open?.();
   }
 
+  // Reply puts the cursor in its box (KP-94): typed keys went to the page, and Space there plays the script, which
+  // then scrolls to follow the playing row. A reply kept open across a dock move (lib/typed.md) doesn't take it.
+  let replyFocus = $state(false);
   function startReply() {
+    replyFocus = true;
     replying = true;
     reply = '';
     replyFiles = [];
@@ -259,7 +263,7 @@
         <button disabled={!!busy} class:busy={busy === 'reply'} class="primary small" type="submit">{@render act('reply', 'Reply', 'Sending…')}</button>
         <button class="link" type="button" onclick={() => (replying = false)}>Cancel</button>
       {/snippet}
-      <AttachBox {dir} bind:files={replyFiles} actions={buttons}><MarkdownBox bind:value={reply} label="Reply" lines={2} onpaste={quote} /></AttachBox>
+      <AttachBox {dir} bind:files={replyFiles} actions={buttons}><MarkdownBox bind:value={reply} label="Reply" lines={2} autofocus={replyFocus} onpaste={quote} /></AttachBox>
     </form>
   {:else}
     {#if t.held && !recent}<p class="quiet">On hold · <span data-hide>{t.held.who}</span>, {ago(Date.parse(t.held.when))}</p>{/if}
