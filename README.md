@@ -1,6 +1,6 @@
 # Script Studio: steps, what shipped, and the numbers
 
-Written on every merge to main (newest: PR 962, 2026-12-22). The numbers are in [tally.csv](tally.csv) (the app's size) and [index.csv](index.csv) (the speed session).
+Written on every merge to main (newest: PR 964, 2026-12-22). The numbers are in [tally.csv](tally.csv) (the app's size) and [index.csv](index.csv) (the speed session).
 
 ## Steps
 
@@ -23,6 +23,7 @@ A step drops off once a merged PR names its ID.
 
 ## Merged
 
+- 2026-12-22 · [PR 964](https://github.com/kiva-mccr/p2p-script-studio/pull/964): KP-95: comment headers on one line
 - 2026-12-22 · [PR 962](https://github.com/kiva-mccr/p2p-script-studio/pull/962): KP-94: Reply puts the cursor in its box (no more play-and-scroll on space)
 - 2026-12-21 · [PR 961](https://github.com/kiva-mccr/p2p-script-studio/pull/961): TL-2d: a clip on top clicked in the drawer stays in the drawer
 - 2026-12-21 · [PR 960](https://github.com/kiva-mccr/p2p-script-studio/pull/960): TL-2c: the drawer only follows along; changing a clip happens in Full
@@ -62,7 +63,6 @@ A step drops off once a merged PR names its ID.
 - 2026-12-19 · [PR 926](https://github.com/kiva-mccr/p2p-script-studio/pull/926): AS-37a: the asset browser's tiles as one shared part
 - 2026-12-19 · [PR 925](https://github.com/kiva-mccr/p2p-script-studio/pull/925): BX-17: two archived scripts in both examples
 - 2026-12-19 · [PR 924](https://github.com/kiva-mccr/p2p-script-studio/pull/924): BX-16: See the example opens the big example once it's downloaded
-- 2026-12-19 · [PR 923](https://github.com/kiva-mccr/p2p-script-studio/pull/923): DR-2: draw on a frame of the video as a review note
 
 ## The app's size
 
