@@ -595,3 +595,17 @@ test('a hand Resolve keeps how the line changed since the comment, only the chan
   expect(files.find((f) => f.about === 'ana00009' && f.kind === 'resolve')).toMatchObject({ was: 'Every leaf you have ever seen is running a tiny factory.', now: 'Every leaf you have ever seen is running a food factory.' });
   expect(files.find((f) => f.about === 'ana00009')?.why).toBeUndefined();
 });
+
+test('Reply puts the cursor in its box, so a space typed there is the reply\'s, not play (KP-94)', async ({ page }) => {
+  await open(page, [ANA, BEN]);
+  await page.getByRole('button', { name: /^Review/ }).click();
+  const ben = page.getByRole('complementary', { name: 'Comments' }).getByRole('article', { name: 'Comment by Ben' });
+  await ben.getByRole('button', { name: 'Reply' }).click();
+  const box = ben.getByRole('textbox', { name: 'Reply' });
+  await expect(box).toBeFocused();
+  const y = await page.evaluate(() => scrollY);
+  await page.keyboard.type('Thanks a lot');
+  await expect(box).toHaveText('Thanks a lot');
+  await expect(page.getByRole('button', { name: /^Pause/ })).toHaveCount(0); // Space did not start playing
+  expect(await page.evaluate(() => scrollY)).toBe(y);
+});

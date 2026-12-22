@@ -199,10 +199,10 @@
     else lesson.open?.();
   }
 
+  let replyFocus = $state(false); // Reply puts the cursor in its box, a reply kept open doesn't take it (KP-94)
   function startReply() {
-    replying = true;
-    reply = '';
-    replyFiles = [];
+    replyFocus = replying = true;
+    (reply = ''), (replyFiles = []);
   }
 </script>
 
@@ -259,7 +259,7 @@
         <button disabled={!!busy} class:busy={busy === 'reply'} class="primary small" type="submit">{@render act('reply', 'Reply', 'Sending…')}</button>
         <button class="link" type="button" onclick={() => (replying = false)}>Cancel</button>
       {/snippet}
-      <AttachBox {dir} bind:files={replyFiles} actions={buttons}><MarkdownBox bind:value={reply} label="Reply" lines={2} onpaste={quote} /></AttachBox>
+      <AttachBox {dir} bind:files={replyFiles} actions={buttons}><MarkdownBox bind:value={reply} label="Reply" lines={2} autofocus={replyFocus} onpaste={quote} /></AttachBox>
     </form>
   {:else}
     {#if t.held && !recent}<p class="quiet">On hold · <span data-hide>{t.held.who}</span>, {ago(Date.parse(t.held.when))}</p>{/if}

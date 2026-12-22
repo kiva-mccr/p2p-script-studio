@@ -3798,7 +3798,11 @@ in it while paused), the length and mute. Sounds show their waveform as the bar,
   (lib/storystills.ts); a TIFF, PDF or HEIC still from its preview. Print's pictures share it. `pictures.spec` "tight crop".
 - [x] **KP-92** Done 2026-12-20 (same Go): Settings › Big example said "One long episode… About 145 MB"; it is twelve
   scripts, about 210 MB (release big-example-75d9917f's zip is 222,378,958 bytes).
-- [x] **KP-94** Done 2026-12-22 (Kiva: "I don't like the wrapping of this"; picked dropping the words, Go "build
+- [x] **KP-94** Done 2026-12-22 (Kiva: "If you click on a comment it goes to the point in the script but if you start
+  typing a reply to it, it starts scrolling down the screen"; "Fix it now" on the card): Reply opened its box without
+  the cursor, so the typing went to the page and the first space started playing from the comment's row, the script
+  following it down. Reply now puts the cursor in the box, as Edit does. `comments.spec` "KP-94".
+- [x] **KP-95** Done 2026-12-22 (Kiva: "I don't like the wrapping of this"; picked dropping the words, Go "build
   it now"): a narrow comment card's header broke "Jordan commented · row" / "3". Now "Jordan · row 3", no
   "commented" or "suggested" (the card shows which), on one line, the end cut with … and shown whole on hover;
   History's comment line the same.
