@@ -359,8 +359,7 @@
   .back-tag { align-self: flex-start; margin: 0; padding: 2px 8px; border-radius: var(--radius-xl); background: var(--flag-tint); font-size: var(--text-s); color: var(--warn-ink); }
   .who { display: flex; justify-content: space-between; gap: 8px; font-size: var(--text-m); color: var(--muted); }
   .who strong { color: var(--ink); font-weight: 600; }
-  /* One line, never wrapped (KP: Kiva 12-22): too narrow, the end is cut with … and the title shows it whole. */
-  .head { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .head { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } /* one line, KP-95 */
   .from { display: block; width: fit-content; margin-top: 4px; padding: 1px 8px; border: 1px solid var(--flag-mark); border-radius: var(--pill); color: var(--flag); font-size: var(--text-s); font-weight: 500; }
   .text { margin: 0; font-size: var(--text-l); line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
   .old { color: var(--removed); text-decoration: line-through; }
