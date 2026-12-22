@@ -199,14 +199,10 @@
     else lesson.open?.();
   }
 
-  // Reply puts the cursor in its box (KP-94): typed keys went to the page, and Space there plays the script, which
-  // then scrolls to follow the playing row. A reply kept open across a dock move (lib/typed.md) doesn't take it.
-  let replyFocus = $state(false);
+  let replyFocus = $state(false); // Reply puts the cursor in its box, a reply kept open doesn't take it (KP-94)
   function startReply() {
-    replyFocus = true;
-    replying = true;
-    reply = '';
-    replyFiles = [];
+    replyFocus = replying = true;
+    (reply = ''), (replyFiles = []);
   }
 </script>
 
