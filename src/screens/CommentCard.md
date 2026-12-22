@@ -9,6 +9,8 @@ the same card.
 
 ## Rules and pitfalls
 
+- Reply puts the cursor in its box (KP-94): without it, typed keys went to the page and Space there plays the script,
+  which then scrolled to follow the playing row. A reply restored after a dock move (lib/typed.md) doesn't take it.
 - A hand-resolved comment (CM-3) shows how its line changed through `LineChange.svelte`.
 - Anything shown with `{@html toHtml(…)}` needs `use:math={text}` (lib/format.ts) on the same element, or an equation
   shows as its code (KP-21: the suggestion's Why).
