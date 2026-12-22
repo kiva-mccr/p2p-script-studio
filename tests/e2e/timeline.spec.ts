@@ -1539,7 +1539,7 @@ test('in Review the timeline is read only, and a click on a block comments on it
   await expect(form).toContainText('Comment on row 2, on the timeline');
   await form.getByLabel('Comment', { exact: true }).fill('Hold this a bit longer?');
   await form.getByRole('button', { name: 'Add comment' }).click();
-  await expect(page.getByRole('article', { name: 'Comment by Sam' })).toContainText('Sam commented · row 2, on the timeline');
+  await expect(page.getByRole('article', { name: 'Comment by Sam' })).toContainText('Sam · row 2, on the timeline');
   expect(await readJsonFiles(page, 'Episode 03/.studio/comments')).toMatchObject([{ kind: 'comment', row: 'p8x2m', on: 'timeline', quote: '' }]);
 });
 

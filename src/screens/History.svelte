@@ -548,7 +548,7 @@
       {#snippet thread(t: Thread, inRest: boolean)}
         {@const suggestion = t.comment.kind === 'suggestion'}
         <div class="comment" role="group" aria-label="{suggestion ? 'Suggestion' : 'Comment'} by {t.comment.who}">
-          <div class="who"><span><PersonDot name={t.comment.who} size="s" /> <strong data-hide>{t.comment.who}</strong> {suggestion ? 'suggested' : 'commented'}{inRest ? ` · ${cell(t)}` : ''} · {at(Date.parse(t.comment.when))}{t.comment.edited ? ' · edited' : ''}</span><span class="state">{@render state(t)}</span></div>
+          <div class="who"><span class="head"><PersonDot name={t.comment.who} size="s" /> <strong data-hide>{t.comment.who}</strong>{inRest ? ` · ${cell(t)}` : ''} · {at(Date.parse(t.comment.when))}{t.comment.edited ? ' · edited' : ''}</span><span class="state">{@render state(t)}</span></div>
           {#if suggestion}
             <p class="text">Replace “<span class="was" data-hide>{t.comment.quote}</span>” with “<span class="is" data-hide>{t.comment.replace}</span>”.</p>
             {#if t.comment.text}<p class="text why"><b>Why:</b> <span data-hide>{t.comment.text}</span></p>{/if}
@@ -720,6 +720,7 @@
   .rest { display: flex; flex-direction: column; gap: 12px; }
   .card { padding: 14px 16px; border: 1px solid var(--line); border-radius: var(--radius-xl); }
   .comment { display: flex; flex-direction: column; gap: 6px; }
+  .comment .who .head { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } /* one line (Kiva 12-22) */
   .comment .who { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 8px; font-size: var(--text-m); color: var(--muted); }
   .comment strong { color: var(--ink); font-weight: 600; }
   .state { padding: 1px 8px; border-radius: var(--pill); background: var(--tray); color: var(--ink-2); font-size: var(--text-s); font-weight: 500; }

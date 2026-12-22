@@ -416,20 +416,20 @@ test('Cover leaves the app\'s own words on buttons in a row, but covers file nam
   expect(grey).toEqual([false, false, true, true]); // Clear, the add box's hint, Sam, a file's name
 });
 
-test('Cover leaves "commented" on a comment card, but covers who wrote it (issue #257)', async ({ page }) => {
+test('Cover leaves "· row 4" on a comment card, but covers who wrote it (issue #257)', async ({ page }) => {
   const id = example.match(/## 4 <!-- id: (\w+) -->/)![1];
   const ben = JSON.stringify({ v: 1, id: 'ben00001', kind: 'comment', who: 'Benedict', when: '2026-11-10T09:02:00Z', row: id, field: 'dialogue', quote: '', text: 'Say where the oxygen goes too.' });
   await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
   await setUp(page, '#/Episode%2003', { 'Episode 03/script.md': example, 'Episode 03/.studio/comments/20261110T090200Z_ben00001.json': ben });
   await page.getByRole('button', { name: '1 open comment on row 4' }).click();
   const card = page.getByRole('article', { name: 'Comment by Benedict' });
-  await expect(card).toContainText('Benedict commented · row 4');
+  await expect(card).toContainText('Benedict · row 4');
   await startFeedback(page);
   await card.locator('.who strong').click();
   const picture = page.getByRole('region', { name: 'Feedback' }).getByRole('img', { name: 'The part, outlined' });
   await expect(picture).toBeVisible();
   expect(await greyAt(picture, card.locator('.who strong'), [card.locator('.who strong'), card.locator('.who > span > span:not(.person-dot)').first(), card.locator('.text .words').first()]))
-    .toEqual([true, false, true]); // the name, "commented · row 4", the comment's words
+    .toEqual([true, false, true]); // the name, "· row 4", the comment's words
 });
 
 test("a part as big as the window keeps its outline on screen (issue #216)", async ({ page }) => {

@@ -112,7 +112,7 @@ test('select text to comment on it; the comment is saved as its own file', async
   await form.getByRole('button', { name: 'Add comment' }).click();
   await expect(form).toHaveCount(0);
   const card = page.getByRole('article', { name: 'Comment by Sam' });
-  await expect(card).toContainText('Sam commented · row 1');
+  await expect(card).toContainText('Sam · row 1');
   await expect(card).toContainText('Could we shoot a real leaf?');
   await expect.poll(() => marked(page)).toEqual(['sunlit leaf']);
   await expect(page.getByRole('heading', { name: 'Open · 1' })).toBeVisible();
@@ -173,7 +173,7 @@ test('someone else’s comment appears, and one on changed text says so', async 
   const rowId = example.match(/## 1 <!-- id: (\w+) -->/)![1];
   await openReview(page, { [`${COMMENTS}/20261109T100000Z_ana00000.json`]: JSON.stringify({ ...ana, row: rowId }) });
   const card = page.getByRole('article', { name: 'Comment by Ana' });
-  await expect(card).toContainText('Ana commented · row 1');
+  await expect(card).toContainText('Ana · row 1');
   await expect(card).toContainText('On text that has since changed: “a plastic tree”');
   await writeFile(page, `${COMMENTS}/20261109T100100Z_lee00000.json`,
     JSON.stringify({ ...ana, id: 'lee00000', who: 'Lee', quote: 'sunlit', row: rowId, text: 'Morning light?' }));
@@ -235,7 +235,7 @@ test('suggest a change; accepting updates the script, and Undo puts it back', as
   await openReview(page);
   await suggestOn(page, 'Dialogue, row 3', 'catch', 'absorb');
   const card = page.getByRole('article', { name: 'Suggestion by Sam' });
-  await expect(card).toContainText('Sam suggested · row 3');
+  await expect(card).toContainText('Sam · row 3');
   await expect(card).toContainText('Replace “catch” with “absorb”.');
   await expect(page.getByRole('heading', { name: 'Open · 1' })).toBeVisible();
   await card.getByRole('button', { name: 'Accept' }).click();
