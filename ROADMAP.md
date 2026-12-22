@@ -732,7 +732,23 @@ KP-47 to KP-51 in Known problems.
   (issue #778, after finding why they were written).
 - [ ] **TA-1** Template shot sketches (SVG) that come with the app, for quick previs (issue #246). The user,
   2026-12-16: "Not now", save the idea.
-- [ ] **DR-3** Drawings on footage added to the video as keyframed animation (the user, 2026-12-16).
+- [ ] **DR-3** Drawings on footage added to the video as keyframed animation (the user, 2026-12-16). The user,
+  2026-12-21: two Sketch menus, "simple for review, complex for onionskin storyboard frame by frame animation". Go
+  given 2026-12-22, queued for the week after (usage). Working try-out (real Excalidraw 0.18):
+  https://claude.ai/artifact/B8bxgYSRqiiFkKJG9ZjJRm; its source is in the project's files, onion-skin/. Excalidraw (MIT)
+  carries it with a thin layer in Sketch; Wick Editor and SAM2D are GPL, tldraw needs a paid key, Kineograph has no
+  licence. The user's picks:
+  - Sketch opens on the Review note menu from Review and on the Storyboard menu from Write, with no switch. The site
+    tells the plugin which tab opened it (one word); nothing else about the locked box changes.
+  - Review note: select, circle, a polygon of any number of sides, arrow, pen, text, eraser; colour and line width only.
+  - Storyboard: every tool, a strip of frames (new, copy, Play, speed), a row of colours always showing with any other
+    colour, and a slider for any line width.
+  - Onion skin: how many frames deep is chosen, before (red) and after (green) apart, fainter with distance; never
+    saved.
+  - Saved as a see-through WebM clip for the row, plus a picture that opens in Sketch again with every frame.
+  - [ ] **DR-3a** Sketch: the two menus, the polygon, the frame strip, colours, widths and onion skin.
+  - [ ] **DR-3b** Saving the frames as a see-through clip. First check that the see-through part holds in the
+    timeline's preview and in the MP4 export; ask the user if it does not.
 
 ### Stitches (the user, 2026-12-17: "the whole idea is to make retiming automatic"; mock-ups and picks in the project files, stitch/)
 
