@@ -27,6 +27,7 @@
   import CiteCard from './CiteCard.svelte';
   import { problem } from '../lib/problems';
   import Preview from './Preview.svelte';
+  import { iconOf } from './FileTile.svelte';
   import SharedFiles from './SharedFiles.svelte';
   import EditClip from './EditClip.svelte';
   import EditSplat from './EditSplat.svelte';
@@ -70,6 +71,7 @@
     locked = false,
     fitTo = () => null,
     whole,
+    onTimelineFile,
   }: {
     files: string[];
     came?: { line: string; from: string } | null;
@@ -85,6 +87,7 @@
     cite?: CiteKit; // a picture's credit (AP-8): a citation after the file's line
     locked?: boolean; // a published script (YT-1c): files open and show their credit, none is added, edited or removed
     fitTo?: (path: string) => { seconds: number; what: string } | null; // a clip's turn in the row, for one fitted to it (AS-20)
+    onTimelineFile?: (path: string) => void; // a file only for the timeline, clicked on its strip: the timeline opens in Full on it (TL-4)
   } = $props();
 
   // Credits (AP-8): quotes beside a file's × (an X until credited, a check after) cite where it came from; a credited file shows "Credit [3]", which opens its card.
@@ -211,9 +214,12 @@
     previews = { ...previews, [path]: null };
   }
 
-  // Files added only for the storyboard timeline (SB-1) are shown minimised: one "+2 for the timeline" chip.
-  let extras = $state(false);
-  const extraCount = $derived(files.filter(timelineOnly).length);
+  // Files added only for the storyboard timeline (SB-1) are small thumbnails in one line under the row's own (TL-4,
+  // Kiva's pick B 2026-12-21): as many as fit the cell's width, then "+3". `room`: the strip's width for thumbnails.
+  const onTimeline = $derived(files.map((line, i) => ({ line, i })).filter(({ line }) => timelineOnly(line)));
+  let room = $state(0);
+  const THUMB = 34; // a thumbnail (30 px) and its gap
+  const fit = $derived(room >= onTimeline.length * THUMB ? onTimeline.length : Math.max(0, Math.floor((room - 30) / THUMB)));
 
   let typed = $state('');
   // AP-23: a link gets a name. Typing or pasting a link opens a name box under it (a paste moves the focus there);
@@ -492,7 +498,7 @@
   role="group" aria-label="Images and files, row {row}" bind:this={cell} ondragover={dragover} ondrop={dropped} onpaste={pasted}>
   {#if hover}<span class="drop-here">Drop to add to row {row}</span>{:else if taking}<span class="drop-here">Drop to use it here too</span>{:else if invites && !locked}<span class="drop-here all">Drop here</span>{/if}
   {#each files as line, i (i + line)}
-    {#if extras || !timelineOnly(line)}
+    {#if !timelineOnly(line)}
     {@const ref = readFileRef(line)}
     {@const preview = ref.kind === 'path' ? previews[ref.target] : null}
     {@const waiting = ref.kind === 'path' && !!fileKind(ref.target) && !tried.has(ref.target)}
@@ -599,9 +605,33 @@
     {/if}
   {/each}
   {#if slotShown === files.length}<span class="slot" aria-hidden="true"></span>{/if}
-  {#if extraCount}
-    <button class="extras" aria-expanded={extras} title={files.filter(timelineOnly).map((l) => readFileRef(l).label).join(', ')}
-      onclick={() => (extras = !extras)}>{extras ? 'Fold the timeline’s files' : `+${extraCount} for the timeline`}</button>
+  {#if onTimeline.length}
+    <!-- TL-4: the timeline's own files, one fixed line, so the row's height never changes; a click opens Full on one. -->
+    <!-- data-dots off: a ⋯ beside a 30 px thumbnail would cover the next one; right-click still gives its menu. -->
+    <div class="strip" role="list" aria-label="Only on the timeline, row {row}" data-dots="off">
+      <span class="said">Timeline</span>
+      <span class="thumbs" bind:clientWidth={room}>
+        {#each onTimeline.slice(0, fit) as { line, i } (i + line)}
+          {@const ref = readFileRef(line)}
+          {@const preview = ref.kind === 'path' ? previews[ref.target] : null}
+          {@const picture = tilePicture(preview)}
+          {@const Kind = iconOf(ref.target)}
+          <span class="thumb" role="listitem" data-file-i={i} {@attach carry(line, i)} {@attach acts(fileActs(i))}>
+            <button class="see" title={ref.target} aria-label="Show {ref.label} on the timeline" onclick={() => onTimelineFile?.(ref.target)}>
+              {#if picture}<img src={picture} alt="" draggable="false" />
+              {:else if ref.kind === 'path' && fileKind(ref.target) && !tried.has(ref.target)}<span class="stand-in-small" aria-hidden="true"></span>
+              {:else}<Kind size={14} strokeWidth={1.6} aria-hidden="true" />{/if}
+            </button>
+            {@render remove(ref.label, i)}
+          </span>
+        {/each}
+        {#if fit < onTimeline.length}
+          {@const rest = onTimeline.slice(fit)}
+          <button class="more" title={rest.map(({ line }) => readFileRef(line).label).join(', ')} aria-label="{rest.length} more only on the timeline"
+            onclick={() => onTimelineFile?.(readFileRef(rest[0].line).target)}>+{rest.length}</button>
+        {/if}
+      </span>
+    </div>
   {/if}
 
   {#each copies as copy (copy.id)}
@@ -769,7 +799,18 @@
   .copied { font-size: var(--text-s); color: var(--muted); }
   /* Where a file carried over its own row would land: a blue line that takes no room (the gaps either side cancel). */
   .slot { align-self: stretch; height: 3px; margin: -7.5px 0; border-radius: var(--radius-s); background: var(--accent); pointer-events: none; }
-  .extras { padding: 2px 8px; border: 0; border-radius: var(--radius-xl); background: var(--tray); font-size: var(--text-s); color: var(--muted); }
-  .extras:hover { background: var(--line); color: var(--ink); }
+  /* TL-4: one fixed line of 30 × 22 thumbnails; × shows on hover or focus. */
+  .strip { display: flex; align-items: center; gap: 6px; align-self: stretch; height: 22px; min-width: 0; }
+  .said { font-size: var(--text-xs); color: var(--muted); }
+  .thumbs { display: flex; align-items: center; gap: 4px; flex: 1; min-width: 0; height: 22px; }
+  .thumb { position: relative; flex: none; width: 30px; height: 22px; }
+  .thumb .see { display: grid; place-items: center; width: 30px; height: 22px; padding: 0; border: 1px solid var(--line); border-radius: var(--radius-s); background: var(--tray); color: var(--muted); overflow: hidden; cursor: pointer; }
+  .thumb .see:hover, .thumb .see:focus-visible { border-color: var(--accent); }
+  .thumb img { width: 100%; height: 100%; object-fit: cover; }
+  .stand-in-small { width: 100%; height: 100%; background: var(--line); }
+  .thumb .remove { position: absolute; top: -6px; right: -6px; width: 16px; height: 16px; padding: 0; opacity: 0; background: var(--ground); border-radius: var(--round); font-size: var(--text-s); }
+  .thumb:hover :global(.remove), .thumb:focus-within .remove { opacity: 1; }
+  .more { flex: none; padding: 0 6px; height: 22px; border: 0; border-radius: var(--radius-xl); background: var(--tray); font-size: var(--text-xs); color: var(--muted); }
+  .more:hover { background: var(--line); color: var(--ink); }
   .add-form input { font: inherit; font-size: var(--text-m); padding: 6px 8px; border: 1px solid var(--line-strong); border-radius: var(--radius-m); }
 </style>

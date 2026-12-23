@@ -24,5 +24,5 @@ shows them under a Files change, only for files put in (in colour) or taken out 
   `anchor-name`, `pictured` says which files show as a picture (a video's name goes over its top), and `onPoint` the
   one under the mouse. A named box is at least 120 × 48 px, as Write's, so a tiny picture's name can be read and selected.
   Without `anchor` (History) a box is only its picture.
-- Review leaves timeline-only files out (Write folds them away behind "+N for the timeline"); History shows them.
+- Review leaves timeline-only files out (Write shows them as small thumbnails in one line, TL-4); History shows them.
 - Feedback's Cover greys every picture already (lib/feedback.md): nothing to add here.

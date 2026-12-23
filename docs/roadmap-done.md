@@ -3990,3 +3990,8 @@ in it while paused), the length and mute. Sounds show their waveform as the bar,
   change it in full button show up not immediately take you to the full view"): it is picked there, the drawer's line
   names it ("Clip on top · leaf.jpg") with "Change it in Full", and Esc or a click on a row's tile lets it go. In
   Review a strip still opens Full (there is no line there).
+- [x] **TL-4** The timeline's own files in Write as small thumbnails in one line (Kiva 2026-12-21: "figure out what we
+  want to do with folding the timelines files in the script view"; pick B "small thumbnails in one line, click opens
+  Full", Go 17:27Z, built 2026-12-23): in place of the "+2 for the timeline" chip, a row's files only for the timeline
+  are 30 × 22 thumbnails under "Timeline", always shown, as many as fit and then "+3"; a click opens Full on the row,
+  or on the clip on top when it is one; × on hover removes one. The line is always one height, so rows don't move.

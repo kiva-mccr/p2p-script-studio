@@ -19,3 +19,5 @@ it. A video's picture skims under the pointer and shows its length, a sound show
 - A drawn page carries its kind in a corner (`kind`, Kiva's pick 2026-12-21); a file with no picture shows its kind's
   icon and name (`iconOf`, `kindName`); a text file its first lines as a little page (`sheet`), set at --text-xs and
   scaled to 60% (no type under 11px is set, rules.test.ts).
+- `iconOf` (a file's kind as an icon) is exported from the module script: Write's timeline strip (FilesCell, TL-4)
+  draws the same icons.

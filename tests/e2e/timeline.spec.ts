@@ -720,12 +720,28 @@ for (const [which, mark, least] of [['a video', '', 1.5], ['an edited video', ' 
   });
 }
 
-test('a file only for the timeline is minimised in Files', async ({ page }) => {
+// TL-4 (Kiva's pick B, 2026-12-21): a file only for the timeline is a small thumbnail in one line under the row's own
+// files; a click opens the timeline in Full on its row, × takes it off.
+test('a file only for the timeline is a small thumbnail in one line; a click opens Full on its row', async ({ page }) => {
   await setUp(page, '#/Episode%2003', files);
   const cell = page.locator('[data-row="p8x2m"]');
   await expect(cell.getByRole('button', { name: 'Open sun.svg', exact: true })).toHaveCount(0);
-  await cell.getByRole('button', { name: '+1 for the timeline' }).click();
-  await expect(cell.getByRole('button', { name: 'Open sun.svg', exact: true })).toBeVisible();
+  const strip = cell.getByRole('list', { name: /^Only on the timeline/ });
+  const sun = strip.getByRole('button', { name: 'Show sun.svg on the timeline' });
+  await expect(sun.locator('img')).toBeVisible();
+  const box = (await sun.boundingBox())!;
+  expect([Math.round(box.width), Math.round(box.height)]).toEqual([30, 22]);
+  await sun.click();
+  const t = timeline(page);
+  await expect(t.getByRole('group', { name: 'Timeline layout' }).getByRole('button', { name: 'Full', exact: true })).toHaveAttribute('aria-pressed', 'true');
+  await expect(t.getByRole('button', { name: /^Row 2 · / })).toHaveAttribute('aria-pressed', 'true');
+  await page.keyboard.press('Escape');
+  const remove = strip.getByRole('button', { name: 'Remove sun.svg' });
+  await remove.focus(); // × fades in on focus too; the drawer's return leaves the row under the sticky head
+  await expect(remove).toHaveCSS('opacity', '1');
+  await page.keyboard.press('Enter');
+  await expect(strip).toHaveCount(0);
+  await saved(page).not.toContain('sun.svg (timeline)');
 });
 
 test('holds and placeholders: added from the panel, a bar in the script, changed there, ✕ with Undo', async ({ page }) => {

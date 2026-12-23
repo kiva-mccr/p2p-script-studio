@@ -132,7 +132,7 @@ test('the example shows off the recent features: timeline, a send back, a held c
   // Sam's version: holds and placeholders as bars, a picture only for the timeline, and the timeline itself.
   await expect(page.getByRole('button', { name: 'Hold after row 2, 2 seconds' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Placeholder after row 4, 3 seconds' })).toBeVisible();
-  await expect(page.getByText('+3 for the timeline')).toBeVisible();
+  await expect(page.getByRole('button', { name: / on the timeline$/ }).first()).toBeVisible();
   await expect(page.getByRole('region', { name: 'Timeline' })).toHaveCount(1);
   // Ana left three hours ago.
   await expect(page.getByRole('button', { name: 'Ana · 3 h ago' })).toBeVisible();
