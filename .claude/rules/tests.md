@@ -77,6 +77,8 @@ look at the files can hold it (`tests/unit/rules.test.ts`).
   locator waits until it holds still and is what is under the pointer (feedback.spec's ring was lost twice on CI;
   shared.spec's skim the same way with `hover({ position })`). A trial hover or click still moves the pointer there.
   Before a key a box should hear, `toBeFocused()` it (shortcuts.spec's Alt+J went nowhere twice).
+- A tour's keys work only once its card shows: after Meet the helpers or Take the tour, wait for the card's
+  "· 1 of" before pressing → (meet.spec's Turn this helper off lost its → in 7 of 24 runs, 2026-12-23).
 - Routing the site's files to 404 also fails the lazy chunks still on their way (PixiJS's `browserAll`, `init`), and
   each failure rightly asks for a new version: a test that counts those checks 404s only the entry
   (`/assets/index-`), not every file (newversion.spec, 2 in 16 under load, KP-26).
