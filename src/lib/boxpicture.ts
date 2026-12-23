@@ -37,11 +37,8 @@ export async function boxed(file: File, kind: 'slides' | 'page', key?: string): 
 const SAVED = { pptx: ['docProps/thumbnail.jpeg'], key: ['preview.jpg', 'QuickLook/Thumbnail.jpg'] };
 async function savedSlide(file: File, keynote: boolean): Promise<Blob | null> {
   try {
-    for (const name of keynote ? SAVED.key : SAVED.pptx) {
-      const saved = await zipPart(file, name);
-      if (saved) return new Blob([saved as BlobPart], { type: 'image/jpeg' });
-    }
-    return null;
+    const saved = await zipPart(file, keynote ? SAVED.key : SAVED.pptx);
+    return saved ? new Blob([saved as BlobPart], { type: 'image/jpeg' }) : null;
   } catch {
     return null;
   }

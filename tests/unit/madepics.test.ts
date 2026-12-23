@@ -33,13 +33,4 @@ describe('madeOnce', () => {
     await madeOnce('k3', make, free);
     expect(make).toHaveBeenCalledTimes(2);
   });
-
-  it('KP-97: a make that came back empty is forgotten, so the next ask tries again', async () => {
-    let n = 0;
-    const make = vi.fn(async () => (++n === 1 ? null : { url: 'blob:c' }));
-    expect(await madeOnce('k4', make, () => {})).toBeNull();
-    await new Promise((r) => setTimeout(r));
-    expect(await madeOnce('k4', make, () => {})).toEqual({ url: 'blob:c' });
-    expect(make).toHaveBeenCalledTimes(2);
-  });
 });

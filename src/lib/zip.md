@@ -1,8 +1,8 @@
 # `src/lib/zip.ts`
 
 A .zip made in the browser for Resolve / Premiere (EX-19) by fflate (MIT, AR-15): `zip(entries)` gives a Blob. And a
-zip read in place: `zipList` (its central directory), `zipDataAt` (where a file's bytes start), `zipPart` (one file,
-stored or deflated, KP-99).
+zip read in place: `zipList` (its central directory), `zipDataAt` (where a file's bytes start), `zipPart` (the first of some
+names found, stored or deflated, KP-99).
 
 - **Used by:** `lib/editmedia.ts`; `lib/sealedmodels.ts` and `lib/boxpicture.ts` (reading). **Tests:** `tests/unit/zip.test.ts`, `tests/e2e/editexport.spec.ts`.
 

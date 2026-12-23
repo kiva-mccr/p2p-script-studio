@@ -46,7 +46,8 @@ async function makePreviewNow(file: File, name = file.name, key?: string): Promi
 // With a `key`, made once and shared (lib/madepics.ts): every view showing that file gets the same preview, its URLs
 // never revoked by them (`revokePreview` leaves it).
 const sharedPreview = (file: File, name = file.name, key?: string) =>
-  key ? madeOnce(`preview:${key}@${stampOf(file)}`, () => makePreviewNow(file, name, key), freePreview) : makePreviewNow(file, name);
+  (key ? madeOnce(`preview:${key}@${stampOf(file)}`, () => makePreviewNow(file, name, key), freePreview) : makePreviewNow(file, name))
+    .catch(() => null);
 export const makePreview = sensed('makePreview', sharedPreview, (file, name) => ({ file: kind(name ?? file.name), bytes: file.size }));
 
 // Kiva's idea (PF-21): on opening a script its pictures' small copies (and its videos' stills, PB-9) are made (or found) in the background, one at a
@@ -100,11 +101,16 @@ async function make(file: File, name: string, key?: string): Promise<Preview | n
     if (kind === 'word') return (await wordFirstPage(file, key)) ?? { kind, label: 'Word', ...takeLines(await wordText(new Uint8Array(await file.arrayBuffer()))) };
     if (kind === 'pdf') return { kind, ...(await pdfFirstPage(file)) };
     if (kind === 'slides' || kind === 'page') return await (await import('./boxpicture')).boxed(file, kind, key); // AS-38b
-  } catch {
-    // Not really that kind of file, or damaged: no preview, only its chip.
+  } catch (e) {
+    // A read that failed (the network drive, a file being saved) is thrown, so the store forgets it and the next ask
+    // tries again (KP-97); `makePreview` still answers null.
+    if (readFailed(e)) throw e;
+    // Not really that kind of file, or damaged: no preview, only its chip (kept: it won't have one next time either).
   }
   return null;
 }
+
+const readFailed = (e: unknown) => e instanceof DOMException && (e.name === 'NotReadableError' || e.name === 'NotFoundError');
 
 // A shared preview (made with a `key`) is left alone: the store frees it (lib/madepics.ts).
 export function revokePreview(preview: Preview | null | undefined) {

@@ -59,9 +59,10 @@ export async function zipDataAt(zip: Blob, entry: ZipListed): Promise<number> {
   return entry.local + 30 + head.getUint16(26, true) + head.getUint16(28, true);
 }
 
-/** One file out of a zip, unpacked (stored or deflated): only its own bytes are read. null when it isn't there. */
-export async function zipPart(zip: Blob, name: string): Promise<Uint8Array | null> {
-  const entry = (await zipList(zip)).find((e) => e.name === name);
+/** The first of `names` found in a zip, unpacked (stored or deflated): only its own bytes are read. null when none is. */
+export async function zipPart(zip: Blob, names: string[]): Promise<Uint8Array | null> {
+  const listed = await zipList(zip);
+  const entry = names.map((n) => listed.find((e) => e.name === n)).find(Boolean);
   if (!entry || (entry.method !== 0 && entry.method !== 8)) return null;
   const at = await zipDataAt(zip, entry);
   const bytes = new Uint8Array(await zip.slice(at, at + entry.packed).arrayBuffer());

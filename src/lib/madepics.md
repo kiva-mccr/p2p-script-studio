@@ -15,8 +15,6 @@ reading the file and decoding a new picture each time they open. `madeOnce(key, 
 - A shared value is never freed by a view: `revokePreview` leaves it (`isShared`), and nothing calls
   `URL.revokeObjectURL` on a shared URL. Before this a view freed its URLs on closing, so the next one made new ones.
 - `isShared` is marked before any caller sees the value (promise reactions run in the order added).
-- A failed make, or one that came back empty (null: a read over the network drive that failed once), is forgotten
-  (only if its entry is still the one kept), so the next ask tries again (KP-97: an empty one was kept, and its chip
-  showed in every view until the script was closed).
+- A failed make is forgotten (only if its entry is still the one kept), so the next ask tries again.
 - quick-lru keeps between 500 and 1,000 (its old and new halves); one dropped is freed. A view still showing a dropped
   picture keeps it drawn; only a script with more than 500 pictures can reach that.

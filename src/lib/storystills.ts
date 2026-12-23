@@ -23,12 +23,14 @@ export async function storyStill(dir: FileSystemDirectoryHandle, pic: Pic, onLen
   const file = await assetFile(dir, pic.path).catch(() => null);
   if (!file) return null;
   const key = `story:${thumbKey(dir.name, pic.path)}@${stampOf(file)}@${pic.video}@${pic.at}@${JSON.stringify(pic.edit ?? null)}`;
-  // A frame with no picture is not kept (KP-97): the next ask tries again.
+  // A frame with no picture is not kept (KP-97): thrown, so the store forgets it and the next ask tries again. Its
+  // preview's own answer is kept by the preview store, so a file with none is cheap to ask again.
   const make = async () => {
     const m = await makeStill(dir, file, pic);
-    return m.url ? m : null;
+    if (!m.url) throw new Error('No picture for this frame');
+    return m;
   };
-  const made = await madeOnce(key, make, (m) => void (m?.own && m.url && URL.revokeObjectURL(m.url)));
+  const made = await madeOnce(key, make, (m) => void (m.own && m.url && URL.revokeObjectURL(m.url))).catch(() => null);
   if (!made) return null;
   if (made.seconds !== undefined) onLength?.(made.seconds);
   // KP-96: a frame that is the file's preview itself is asked for again each time: the preview's own entry may have
