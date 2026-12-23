@@ -291,3 +291,4 @@ date,commit,pr,files,lines,functions,tokens_k,sensors,title
 2026-12-23,3b346f1,985,530,48384,8941,1165,105,"LM-4: wiki tables as a grid you type into"
 2026-12-23,2281ee4,980,530,48395,8949,1166,105,"Calm the top of Review: one strip for the note and What's changed (RM-2)"
 2026-12-23,7313cb1,984,531,48548,8999,1170,105,"HI-7: Play this version in History (side player, Then / Now)"
+2026-12-23,ddde802,979,534,48606,9012,1172,105,"RM-1: roomier Write (Example tag and flags in the top bar, tighter heads, picture tiles)"
