@@ -88,7 +88,7 @@ test('a broken equation gets a red wavy line in Write and Review says why', asyn
 
 test('Settings › Helpers: the equation helper switches, and its pictures work', async ({ page, studio }) => {
   await studio.openExample();
-  await page.getByRole('button', { name: 'More' }).click();
+  await page.getByRole('button', { name: 'More', exact: true }).click();
   await page.getByRole('menuitem', { name: 'Settings' }).click();
   const settings = page.getByRole('dialog', { name: 'Settings' });
   const visual = settings.getByRole('checkbox', { name: /Type equations visually/ });

@@ -15,10 +15,12 @@
   // crop (AS-6), its small copy drawn through them.
   // A splat (GS-1) is drawn from `edit.view`.
   // onWidth: a picture's width as shown, once drawn (FilesCell leaves ✎ Edit off a small one).
-  let { preview, name, onOpen, onFail, edit = null, onWidth }: {
-    preview: Preview; name: string; onOpen: () => void; onFail: () => void; edit?: ClipEdit | null; onWidth?: (px: number) => void;
+  // small: a small tile, 72 px tall (Write's rows, RM-1: pictures side by side), set with `--tile-h` and `--tile-w`.
+  let { preview, name, onOpen, onFail, edit = null, onWidth, small = false }: {
+    preview: Preview; name: string; onOpen: () => void; onFail: () => void; edit?: ClipEdit | null; onWidth?: (px: number) => void; small?: boolean;
   } = $props();
-  const TALL = 120, WIDE = 213; // as wide as an edited video's tile // the most a picture's tile is shown at, px
+  // The most a picture's tile is shown at, px: as wide as an edited video's tile. Small: the same shape, 60 %.
+  const TALL = $derived(small ? 72 : 120), WIDE = $derived(small ? 128 : 213);
   let natural = $state({ width: 0, height: 0 });
   const part = $derived(preview.kind === 'image' || preview.kind === 'tif' ? sourceCrop(edit) : undefined);
   const framed = $derived.by(() => {
@@ -50,7 +52,7 @@
 {:else if preview.kind === 'splat'}
   <!-- GS-1: a Gaussian splat shows its kept view (or its first), with a 3D tag. -->
   <button type="button" class="picture" aria-label="Open {name}" onclick={onOpen}>
-    <SplatStill url={preview.url} {name} view={edit?.view ?? null} width={213} height={120} tag={edit?.end ? '3D · moves' : '3D'} {onFail} />
+    <SplatStill url={preview.url} {name} view={edit?.view ?? null} width={WIDE} height={TALL} tag={edit?.end ? '3D · moves' : '3D'} {onFail} />
   </button>
 {:else if preview.kind === 'pdf' || preview.kind === 'docx' || preview.kind === 'slides'}
   <button type="button" class="pdf" aria-label="Open {name}" onclick={onOpen}>
@@ -106,16 +108,16 @@
   button { font: inherit; cursor: pointer; }
   .picture { display: block; max-width: 100%; padding: 0; border: 1px solid var(--line); border-radius: var(--radius-m); background: var(--surface); overflow: hidden; }
   .picture:hover, .lines:hover, .pdf:hover img { border-color: var(--accent); }
-  .picture img { display: block; max-width: 100%; max-height: 120px; object-fit: contain; }
+  .picture img { display: block; max-width: 100%; max-height: var(--tile-h, 120px); object-fit: contain; }
   .picture.edited { position: relative; min-width: 60px; min-height: 60px; max-width: none; }
   .picture.edited img { position: absolute; left: 0; top: 0; max-width: none; max-height: none; transform-origin: 0 0; }
   .pdf { display: flex; align-items: flex-end; gap: 8px; padding: 0; border: 0; background: none; color: var(--muted); font-size: var(--text-s); text-align: left; }
-  .pdf img { display: block; height: 112px; border: 1px solid var(--line-strong); border-radius: var(--radius-s); background: var(--white); box-shadow: var(--shadow-1); }
+  .pdf img { display: block; height: calc(var(--tile-h, 120px) - 8px); border: 1px solid var(--line-strong); border-radius: var(--radius-s); background: var(--white); box-shadow: var(--shadow-1); }
   .video { position: relative; max-width: 100%; border: 1px solid var(--line); border-radius: var(--radius-m); overflow: hidden; background: var(--black); line-height: 0; }
-  .video :global(video), .video img { display: block; max-width: 100%; width: 213px; max-height: 120px; object-fit: contain; }
+  .video :global(video), .video img { display: block; max-width: 100%; width: var(--tile-w, 213px); max-height: var(--tile-h, 120px); object-fit: contain; }
   .film { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; max-width: 100%; }
-  .film-bar { width: 213px; max-width: 100%; }
-  .video.edited { width: 213px; height: 120px; }
+  .film-bar { width: var(--tile-w, 213px); max-width: 100%; }
+  .video.edited { width: var(--tile-w, 213px); height: var(--tile-h, 120px); }
   .badges { position: absolute; left: 5px; bottom: 5px; right: 52px; display: flex; flex-wrap: wrap-reverse; gap: 3px; pointer-events: none; }
   .badges span { padding: 1px 5px; border-radius: var(--radius-s); background: var(--ink-a72); color: var(--white); font-size: var(--text-xs); line-height: 1.4; white-space: nowrap; }
   .play-over { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; border: 0; background: none; }

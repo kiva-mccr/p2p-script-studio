@@ -1,5 +1,5 @@
 import { expect, test, type Page } from './base';
-import { still } from './folder';
+import { still, exampleMenu, exampleTag } from './folder';
 import { DEMOS, TABS, type Demo, type Tab } from '../../src/lib/tour';
 import { MEET, TOURS } from '../toursteps';
 
@@ -65,7 +65,7 @@ test('Skip tour stops the tours on every tab, and Take the tour plays one again'
     await page.waitForTimeout(500); // a window: the tour would have shown
     await expect(card(page)).toHaveCount(0);
   }
-  await page.getByRole('button', { name: 'Take the tour' }).click();
+  await exampleMenu(page, 'Take the tour');
   await expect(card(page)).toContainText('Assets · 1 of');
   await page.keyboard.press('Escape');
   await expect(card(page)).toHaveCount(0);
@@ -75,8 +75,8 @@ test('the tour only shows in the example', async ({ page }) => {
   await openExample(page);
   await expect(card(page)).toBeVisible();
   await page.keyboard.press('Escape');
-  await page.getByRole('button', { name: 'Open your scripts folder' }).click();
-  await expect(page.getByRole('button', { name: 'Take the tour' })).toHaveCount(0);
+  await exampleMenu(page, 'Open your scripts folder');
+  await expect(exampleTag(page)).toHaveCount(0);
 });
 
 // The timeline's step opens its drawer to talk about it, and leaving the step folds it again, if it was folded.
@@ -107,7 +107,7 @@ test('the timeline step unfolds the drawer, and folds it again after', async ({ 
   // Already open, it stays open.
   await bar.click();
   await expect(bar).toHaveAttribute('aria-expanded', 'true');
-  await page.getByRole('button', { name: 'Take the tour' }).click();
+  await exampleMenu(page, 'Take the tour');
   await expect(card(page)).toContainText('Write · 1 of');
   for (let i = 0; i < at; i++) await page.keyboard.press('ArrowRight');
   await expect(card(page).getByRole('heading', { name: steps[at].title })).toBeVisible();
@@ -192,7 +192,7 @@ test('the last steps open the ? menu, then show Feedback mode, and put both away
   await expect(menu).toHaveCount(0);
   await card(page).getByRole('button', { name: 'Start playing' }).click();
   // Skipping on a step puts it away too.
-  await page.getByRole('button', { name: 'Take the tour' }).click();
+  await exampleMenu(page, 'Take the tour');
   await expect(card(page)).toContainText('Write · 1 of');
   for (let i = 0; i < menuAt + 1; i++) await page.keyboard.press('ArrowRight');
   await expect(strip).toBeVisible();
@@ -248,7 +248,7 @@ test('the actions step rings only the buttons, in Write and in Review', async ({
   for (const tab of ['write', 'review'] as Tab[]) {
     if (tab === 'review') {
       await page.getByRole('button', { name: /^Review/ }).first().click();
-      await page.getByRole('button', { name: 'Take the tour' }).click(); // Esc on Write's tour skipped them all
+      await exampleMenu(page, 'Take the tour'); // Esc on Write's tour skipped them all
     }
     const at = TOURS[tab].findIndex((s) => s.target === 'actions');
     await expect(card(page)).toContainText(`${TABS[tab]} · 1 of`);
@@ -359,12 +359,12 @@ async function toDemo(page: Page, demo: Demo) {
   if (TOURS.review.some((step) => step.demo === demo)) {
     await page.getByRole('button', { name: /^Review/ }).first().click();
     await expect(page.getByRole('button', { name: /^Review/ }).first()).toHaveAttribute('aria-current', 'page');
-    await page.getByRole('button', { name: 'Take the tour' }).click();
+    await exampleMenu(page, 'Take the tour');
   } else {
     // Meet the helpers from History's tour's last card (the example's bar lost its link, KP-77).
     await page.getByRole('button', { name: 'History', exact: true }).click();
     await expect(page.getByRole('button', { name: 'History', exact: true })).toHaveAttribute('aria-current', 'page');
-    await page.getByRole('button', { name: 'Take the tour' }).click();
+    await exampleMenu(page, 'Take the tour');
     await expect(card(page)).toContainText('History · 1 of');
     for (let i = 0; i < TOURS.history.length; i++) await page.keyboard.press('ArrowRight');
     await card(page).getByRole('button', { name: 'Meet the helpers' }).click();
@@ -448,7 +448,7 @@ test('History\'s tour shows the drawing, the ring and Split Off', async ({ page 
   await expect(card(page)).toContainText('Write · 1 of');
   await page.keyboard.press('Escape');
   await page.getByRole('button', { name: 'History', exact: true }).click();
-  await page.getByRole('button', { name: 'Take the tour' }).click();
+  await exampleMenu(page, 'Take the tour');
   await expect(card(page).getByRole('heading', { name: 'The timeline of saves' })).toBeVisible();
   await expect(page.locator('[data-tour="tree"].tour-on')).toBeVisible();
   await card(page).getByRole('button', { name: 'Next' }).click();

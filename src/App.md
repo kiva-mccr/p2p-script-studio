@@ -3,8 +3,8 @@
 The app's one page: finds the remembered folder (`lib/remember.ts`), shows the first-time screen if there is none,
 then the screen the link names (`lib/route.ts`): the list for `#/`, a script for `#/<folder name>`.
 
-Also the example to try (AP-33): opened in place of the folder with a blue strip on top (Start over, through an Undo
-bar, and Open your scripts folder).
+Also the example to try (AP-33): opened in place of the folder, with an "Example ▾" tag in the top bars (RM-1, `screens/ExampleTag.svelte`: Take the
+tour, Start over through an Undo bar, and Open your scripts folder).
 
 Also the Download sealed page for `#download-sealed` (SE-10, website only), and in the sealed app `SealedLinks`.
 
@@ -29,9 +29,9 @@ Also the Download sealed page for `#download-sealed` (SE-10, website only), and 
   stays in it; leaving it clears the link's `#/…`, since its script means nothing in the real folder.
 - The picked folder is remembered (IndexedDB) before the list shows: saved after, a reload straight away found no
   folder (a flaky set-up test under load).
-- The example's blue strip is sticky at the top (issue #203), over the script's top bar (z 8 over 7), which sticks
-  under it at `exampleBar.height` (`lib/examplebar.svelte.ts`). Its buttons get the same scroll margin as the top
-  bar's, or focusing Take the tour scrolled the page to "show" it.
+- The example's blue strip (issue #203) is gone (RM-1, Kiva's Go 2026-12-23): App sets `exampleBar`
+  (`lib/examplebar.svelte.ts`) and the "Example ▾" tag in the script's and the list's top bar calls back into
+  `tourAgain`, `restart` and `leaveExample`.
 - Start over and its Undo close the example's screens first (`swapping`) and wait for their last saves (`closed()`,
   `lib/leaving.ts`) before swapping the folder: the Editor closed by the swap used to write its text into the copy
   Undo had just put back, so the edit was lost (a flaky example.spec test under load).

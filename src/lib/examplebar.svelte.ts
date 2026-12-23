@@ -1,3 +1,6 @@
-// The example's bar (issue #203): its height while it shows, 0 otherwise. It stays at the top of the window, so the
-// script's top bar sticks under it and counts it in --bar-h (Header.svelte).
-export const exampleBar = $state({ height: 0 });
+// The example's tag (RM-1, Kiva's Go 2026-12-23): "Example ▾" beside the name in the top bar, in place of the blue
+// strip that took a line of its own (issue #203). App.svelte sets it while the example is open; the tag's menu
+// (ExampleTag.svelte) calls back into App for Take the tour, Start over and Open your scripts folder.
+export const exampleBar = $state<{ on: boolean; big: boolean; inScript: boolean; tour: () => void; restart: () => void; leave: () => void }>({
+  on: false, big: false, inScript: false, tour: () => {}, restart: () => {}, leave: () => {},
+});

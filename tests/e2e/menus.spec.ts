@@ -165,7 +165,7 @@ test('the menu keeps to itself: Esc goes no further, a second right-click moves 
   await page.keyboard.press('Escape');
 
   // Inside a window (Reuse a file…, opened from a row's cell) a right-click is not the row's menu.
-  await page.getByRole('button', { name: 'More' }).click();
+  await page.getByRole('button', { name: 'More', exact: true }).click();
   await page.getByRole('menuitem', { name: 'Settings' }).click();
   await page.getByRole('dialog', { name: 'Settings' }).getByRole('heading', { name: 'Settings' }).click({ button: 'right' });
   await expect(menu(page)).toHaveCount(0);
@@ -242,8 +242,8 @@ test('the top bar\'s ⋯ and ? are menus walked with the arrow keys; Export / Sh
   await expect(more).toHaveAttribute('aria-haspopup', 'menu');
   await more.click();
   // Tabster is fetched the first time a menu opens and marks it a moment later (lib/tabgrid.md): wait for its mark.
-  await expect(bar.getByRole('menu', { name: 'More' })).toHaveAttribute('data-tabster', /mover/);
-  const items = bar.getByRole('menu', { name: 'More' }).getByRole('menuitem');
+  await expect(bar.getByRole('menu', { name: 'More', exact: true })).toHaveAttribute('data-tabster', /mover/);
+  const items = bar.getByRole('menu', { name: 'More', exact: true }).getByRole('menuitem');
   await expect(items).toHaveText(['Find and replace', 'Teleprompter', 'Credits', 'Plugins', 'Settings', 'Archive script']);
   await expect(items.first()).toBeFocused();
   await page.keyboard.press('ArrowDown');
@@ -252,7 +252,7 @@ test('the top bar\'s ⋯ and ? are menus walked with the arrow keys; Export / Sh
   await page.keyboard.press('ArrowUp'); // round to the last
   await expect(items.last()).toBeFocused();
   await page.keyboard.press('Escape');
-  await expect(bar.getByRole('menu', { name: 'More' })).toHaveCount(0);
+  await expect(bar.getByRole('menu', { name: 'More', exact: true })).toHaveCount(0);
   await expect(more).toBeFocused();
 
   const help = bar.getByRole('button', { name: 'Help and version' });

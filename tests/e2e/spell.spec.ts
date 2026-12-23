@@ -87,7 +87,7 @@ test('Settings › This computer › Spelling: British by default, American on a
   await studio.openExample();
   await page.getByLabel(BOX).click();
   await typeIn(page, 'The color of a leaf.', 'color');
-  await page.getByRole('button', { name: 'More' }).click();
+  await page.getByRole('button', { name: 'More', exact: true }).click();
   await page.getByRole('menuitem', { name: 'Settings' }).click();
   const settings = page.getByRole('dialog', { name: 'Settings' });
   await expect(settings.getByLabel('The spell check reads')).toHaveValue('british');

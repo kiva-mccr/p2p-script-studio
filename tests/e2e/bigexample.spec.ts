@@ -1,4 +1,5 @@
 import { expect, test, type Page } from './base';
+import { exampleMenu, exampleTag } from './folder';
 
 // The big example (BX-2): fetched from beside the website into this browser from Settings, one file at a time, then
 // opened in place of the small one. Here the website's files are two small made-up ones.
@@ -22,7 +23,7 @@ async function website(page: Page, failFirst = false) {
 }
 
 async function settings(page: Page) {
-  await page.getByRole('button', { name: 'More' }).click();
+  await page.getByRole('button', { name: 'More', exact: true }).click();
   await page.getByRole('menuitem', { name: 'Settings' }).click();
   await page.getByRole('dialog', { name: 'Settings' }).getByRole('button', { name: 'Big example', exact: true }).click();
 }
@@ -39,10 +40,10 @@ test('the big example is fetched from Settings, picks up where it left off, open
   // The second try fetches only the file the first one didn't get. It doesn't open by itself: Open breathes.
   const open = page.locator('#settings-big').getByRole('button', { name: 'Open', exact: true });
   await expect(open).toHaveClass(/breathe/);
-  await expect(page.getByText('Big example.')).toBeHidden();
+  await expect(exampleTag(page).filter({ hasText: 'Big example' })).toBeHidden();
   expect(asked).toEqual(['0', '1', '1']);
   await open.click();
-  await expect(page.getByText('Big example.')).toBeVisible();
+  await expect(exampleTag(page)).toHaveText('Big example');
   await page.getByText('How the Water Cycle Works').click();
   await expect(page.getByText('Every drop of water has been on a journey.')).toBeVisible();
 
@@ -55,11 +56,11 @@ test('the big example is fetched from Settings, picks up where it left off, open
 
   // A reload stays in it; Remove closes it and takes it out of this browser.
   await page.reload();
-  await expect(page.getByText('Big example.')).toBeVisible();
+  await expect(exampleTag(page)).toHaveText('Big example');
   await settings(page);
   await expect(page.getByText('In this browser, open now.')).toBeVisible();
   await page.locator('#settings-big').getByRole('button', { name: 'Remove' }).click();
-  await expect(page.getByText('Big example.')).toBeHidden();
+  await expect(exampleTag(page).filter({ hasText: 'Big example' })).toBeHidden();
   await expect.poll(() => page.evaluate(async () => {
     const root = await navigator.storage.getDirectory();
     return root.getDirectoryHandle('Big example').then(() => 'there', () => 'gone');
@@ -98,7 +99,7 @@ test('Start over while the big example is closed shows its progress, stays in Se
   release();
   await expect(section.getByText('Ready, as new.')).toBeVisible();
   await expect(section.getByRole('button', { name: 'Open', exact: true })).toHaveClass(/breathe/);
-  await expect(page.getByText('Big example.')).toBeHidden();
+  await expect(exampleTag(page).filter({ hasText: 'Big example' })).toBeHidden();
   const credits = () => page.evaluate(async () => {
     const dir = await (await navigator.storage.getDirectory()).getDirectoryHandle('Big example');
     return (await (await dir.getFileHandle('CREDITS.md')).getFile()).text();
@@ -108,7 +109,7 @@ test('Start over while the big example is closed shows its progress, stays in Se
   await expect(section.getByRole('button', { name: 'Start over' })).toBeVisible();
   await expect.poll(credits).toBe('changed');
   await section.getByRole('button', { name: 'Open', exact: true }).click();
-  await expect(page.getByText('Big example.')).toBeVisible();
+  await expect(exampleTag(page)).toHaveText('Big example');
 });
 
 // BX-16 (Kiva 2026-12-19): once the big example is all in this browser, See the example and the first screen's Try it
@@ -122,16 +123,16 @@ test('once the big example is in this browser, See the example and Open the exam
   const section = page.locator('#settings-big');
   await section.getByRole('button', { name: 'Get the big example' }).click();
   await expect(section.getByRole('button', { name: 'Open', exact: true })).toBeVisible();
-  await expect(page.getByText('Example script.')).toBeVisible(); // getting it still doesn't jump into it
+  await expect(exampleTag(page)).toHaveText('Example'); // getting it still doesn't jump into it
   await page.keyboard.press('Escape');
-  await page.getByRole('button', { name: 'Open your scripts folder' }).click();
+  await exampleMenu(page, 'Open your scripts folder');
   await page.getByRole('button', { name: 'Open the example' }).click();
-  await expect(page.getByText('Big example.')).toBeVisible();
+  await expect(exampleTag(page)).toHaveText('Big example');
   await expect(page.getByText('How the Water Cycle Works')).toBeVisible();
 
   // Its folder gone (the browser's storage cleared): the small one opens.
-  await page.getByRole('button', { name: 'Open your scripts folder' }).click();
+  await exampleMenu(page, 'Open your scripts folder');
   await page.evaluate(async () => (await navigator.storage.getDirectory()).removeEntry('Big example', { recursive: true }));
   await page.getByRole('button', { name: 'Open the example' }).click();
-  await expect(page.getByText('Example script.')).toBeVisible();
+  await expect(exampleTag(page)).toHaveText('Example');
 });

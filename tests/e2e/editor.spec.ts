@@ -482,7 +482,7 @@ test('a shared link opens the script on Review; the mark leaves the address, and
 test('the ⋯ menu holds Find and replace, the Teleprompter, Credits, Plugins, Settings and Archive script; only one menu is open at a time', async ({ page }) => {
   await openExample(page);
   await page.getByRole('button', { name: 'Export / Share' }).click();
-  await page.getByRole('button', { name: 'More' }).click();
+  await page.getByRole('button', { name: 'More', exact: true }).click();
   await expect(page.locator('.menu > button')).toHaveText(['Find and replace', 'Teleprompter', 'Credits', 'Plugins', 'Settings', 'Archive script']);
   await page.keyboard.press('Escape');
   await expect(page.locator('.menu')).toHaveCount(0);

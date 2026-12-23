@@ -1,12 +1,12 @@
 import { expect, test } from './base';
-import { fakeFolder } from './folder';
+import { fakeFolder, exampleMenu, exampleTag } from './folder';
 
 // The example to try (AP-33): a made-up script kept in the browser's private storage, never in the shared folder.
 
 test('the example opens with its pictures, comments and History, and nothing is remembered as the folder', async ({ page }) => {
   await page.goto('./');
   await page.getByRole('button', { name: 'Open the example' }).click();
-  await expect(page.getByText('Example script.')).toBeVisible();
+  await expect(exampleTag(page)).toBeVisible();
   await page.getByText('How Photosynthesis Works').click();
   await expect(page.getByText('Every leaf you have ever seen is running a tiny factory.')).toBeVisible();
   await expect(page.locator('img[alt="leaf-closeup.jpg"], img[src^="blob:"]').first()).toBeVisible();
@@ -18,42 +18,68 @@ test('the example opens with its pictures, comments and History, and nothing is 
 
   // A reload stays in the example; leaving it goes back to the first-time screen at the list.
   await page.reload();
-  await expect(page.getByText('Example script.')).toBeVisible();
-  await page.getByRole('button', { name: 'Open your scripts folder' }).click();
+  await expect(exampleTag(page)).toBeVisible();
+  await exampleMenu(page, 'Open your scripts folder');
   await expect(page.getByRole('heading', { name: 'Open your scripts folder' })).toBeVisible();
   await expect(page).toHaveURL(/\/$/);
   await page.reload();
   await expect(page.getByRole('heading', { name: 'Open your scripts folder' })).toBeVisible();
 });
 
-test('the example bar stays at the top of the window when the script scrolls, with the top bar under it (issue #203)', async ({ page }) => {
+test('the Example tag stays in the top bar at the top of the window when the script scrolls, its menu at hand (issue #203, RM-1)', async ({ page }) => {
+  await page.goto('./');
+  await page.getByRole('button', { name: 'Open the example' }).click();
+  await expect(exampleTag(page)).toHaveText('Example'); // on the list's bar too
+  await page.getByText('How Photosynthesis Works').click();
+  await expect(page.getByLabel('Dialogue, row 1')).toBeVisible();
+  const header = page.locator('header');
+  await expect(header.locator('.example-tag')).toBeVisible();
+  await page.mouse.wheel(0, 3000);
+  await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(200);
+  // No strip of its own any more: the top bar is at the very top, and --bar-h is its height alone.
+  await expect.poll(async () => (await header.boundingBox())!.y).toBe(0);
+  const h = (await header.boundingBox())!;
+  expect(await page.evaluate(() => parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--bar-h')))).toBe(h.height);
+  // The menu says what the strip said, and holds its three buttons.
+  await exampleTag(page).click();
+  const menu = page.getByRole('menu', { name: 'Example' });
+  await expect(menu).toContainText('Try anything: your changes stay in this browser and are never shared.');
+  await expect(menu.getByRole('menuitem')).toHaveText(['Take the tour', 'Start over', 'Open your scripts folder']);
+  await page.keyboard.press('Escape');
+  await expect(menu).toHaveCount(0);
+  await expect(exampleTag(page)).toBeFocused();
+  await exampleMenu(page, 'Take the tour');
+  await expect(page.getByRole('dialog', { name: 'Tour' })).toBeVisible();
+});
+
+test('Write is roomy: a row\'s pictures sit side by side as small tiles, and a click still opens one whole (RM-1)', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto('./');
   await page.getByRole('button', { name: 'Open the example' }).click();
   await page.getByText('How Photosynthesis Works').click();
-  await expect(page.getByLabel('Dialogue, row 1')).toBeVisible();
-  const bar = page.locator('.example');
-  const header = page.locator('header');
-  await page.mouse.wheel(0, 3000);
-  await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(200);
-  const b = (await bar.boundingBox())!;
-  expect(b.y).toBe(0);
-  // The top bar sits right under it, nothing hides behind either, and the tour can still be started.
-  await expect.poll(async () => (await header.boundingBox())!.y).toBe(b.height);
-  const h = (await header.boundingBox())!;
-  expect(await page.evaluate(() => parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--bar-h')))).toBe(b.height + h.height);
-  await page.getByRole('button', { name: 'Take the tour' }).click();
-  await expect(page.getByRole('dialog', { name: 'Tour' })).toBeVisible();
-  expect((await bar.boundingBox())!.y).toBe(0);
+  const row1 = page.getByLabel('Dialogue, row 1');
+  await expect(row1).toBeVisible();
+  const tiles = page.getByRole('group', { name: 'Images and files, row 1' }).locator('.shot');
+  await expect(tiles).toHaveCount(2);
+  await expect.poll(async () => (await tiles.nth(0).boundingBox())?.height ?? 0).toBeLessThanOrEqual(74);
+  const [a, b] = [(await tiles.nth(0).boundingBox())!, (await tiles.nth(1).boundingBox())!];
+  expect(Math.abs(a.y - b.y)).toBeLessThan(2); // side by side, not stacked
+  expect(b.x).toBeGreaterThan(a.x + a.width - 1);
+  // The first row starts well up the window (it was 320 px down with the example's strip and the flags' line).
+  expect((await row1.boundingBox())!.y).toBeLessThan(200);
+  // A click opens the picture whole, in a tab of its own, as before.
+  const [tab] = await Promise.all([page.waitForEvent('popup'), tiles.nth(0).getByRole('button', { name: /^Open / }).click()]);
+  await expect.poll(() => tab.url()).toMatch(/^blob:/);
 });
 
 test('keeps a typed name, but not Guest', async ({ page }) => {
   await page.goto('./');
   await page.getByRole('button', { name: 'Open the example' }).click();
-  await page.getByRole('button', { name: 'Open your scripts folder' }).click();
+  await exampleMenu(page, 'Open your scripts folder');
   await expect(page.getByLabel('Your name')).toHaveValue('');
   await page.getByLabel('Your name').fill('Robin');
   await page.getByRole('button', { name: 'Open the example' }).click();
-  await page.getByRole('button', { name: 'Open your scripts folder' }).click();
+  await exampleMenu(page, 'Open your scripts folder');
   await expect(page.getByLabel('Your name')).toHaveValue('Robin');
 });
 
@@ -66,13 +92,13 @@ test('edits are kept for the next visit, and Start over puts it back, with Undo'
   await page.keyboard.type(' Kept.');
   await expect(page.getByRole('status')).toHaveText('Saved');
 
-  await page.getByRole('button', { name: 'Open your scripts folder' }).click();
+  await exampleMenu(page, 'Open your scripts folder');
   await page.getByRole('button', { name: 'Open the example' }).click();
   await page.getByText('How Photosynthesis Works').click();
   const row1 = page.getByLabel('Dialogue, row 1');
   await expect(row1).toHaveValue('Every leaf you have ever seen is running a tiny factory. Kept.');
 
-  await page.getByRole('button', { name: 'Start over' }).click();
+  await exampleMenu(page, 'Start over');
   await expect(page.getByText('The example is back as new.')).toBeVisible();
   await expect(row1).toHaveValue('Every leaf you have ever seen is running a tiny factory.');
   await page.getByRole('button', { name: 'Undo' }).click();
@@ -95,12 +121,12 @@ test('the real folder is still opened as before, and the example never shows in 
   await fakeFolder(page);
   await page.goto('./');
   await page.getByRole('button', { name: 'Open the example' }).click();
-  await page.getByRole('button', { name: 'Open your scripts folder' }).click();
+  await exampleMenu(page, 'Open your scripts folder');
   await page.getByLabel('Your name').fill('Sam');
   await page.getByRole('button', { name: 'Choose folder' }).click();
   await expect(page.getByText('Video Scripts')).toBeVisible();
   await expect(page.getByText('How Photosynthesis Works')).toHaveCount(0);
-  await expect(page.getByText('Example script.')).toHaveCount(0);
+  await expect(exampleTag(page)).toHaveCount(0);
 });
 
 test('the example shows every kind of file the app previews, and a take on every row', async ({ page }) => {
@@ -168,7 +194,7 @@ test('the example has contacts, credits, a plan, a flag, an equation, a file on 
   await page.getByRole('button', { name: 'Open planning' }).click();
   await expect(page.getByLabel('Planning notes')).toContainText('Learning goals');
   // The credits, with each person's made-up contact details.
-  await page.getByRole('button', { name: 'More' }).click();
+  await page.getByRole('button', { name: 'More', exact: true }).click();
   await page.getByRole('menuitem', { name: 'Credits' }).click();
   const credits = page.getByRole('dialog', { name: 'Credits' });
   await expect(credits.getByLabel('What Maya did on this script')).toHaveValue('Animator');

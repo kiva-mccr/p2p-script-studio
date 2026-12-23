@@ -15,7 +15,7 @@ test('Follow my voice: the real microphone path runs under the policy', async ({
   await page.addInitScript(() => document.addEventListener('securitypolicyviolation', (e) => console.log('refused', e.effectiveDirective)));
   page.on('console', (m) => m.text().startsWith('refused') && violations.push(m.text()));
   await setUp(page, '#/Episode%2003', { 'Episode 03/script.md': example });
-  await page.getByRole('button', { name: 'More' }).click();
+  await page.getByRole('button', { name: 'More', exact: true }).click();
   await page.getByRole('menuitem', { name: 'Teleprompter' }).click();
   const prompter = page.getByRole('dialog', { name: 'Teleprompter' });
   await prompter.getByLabel('Follow my voice').check();

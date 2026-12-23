@@ -37,7 +37,7 @@ test('a ⋯ used three times is gone the next time the app opens, and the right-
   await expect(dots).toHaveCount(0);
 
   // Settings says so under the helper's switch, which stays ticked; Learning mode switched off gives the ⋯ back at once.
-  await page.getByRole('button', { name: 'More' }).click();
+  await page.getByRole('button', { name: 'More', exact: true }).click();
   await page.getByRole('menuitem', { name: 'Settings' }).click();
   await page.getByRole('navigation', { name: 'Sections' }).getByRole('button', { name: 'Helpers' }).click();
   const settings = page.getByRole('dialog', { name: 'Settings' });

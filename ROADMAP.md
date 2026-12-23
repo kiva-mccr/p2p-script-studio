@@ -861,7 +861,8 @@ how much of each screen is bars and panels against the script itself, and what p
   bar, the "2 flagged" pill on its own line, the column heads and the section heading) and two rows show; Review's
   starts 465 px down (the "sent for review" note, a hint line and What's changed) and one row shows. With the timeline
   unfolded two thirds of the window is bars and panels. A row with two pictures is about 380 px tall for one
-  sentence. Slimmer layouts are mock-ups for Kiva (RM-1 to RM-3), nothing built.
+  sentence. Slimmer layouts are mock-ups for Kiva (RM-1 to RM-3). RM-1 (Write) built 2026-12-23: row 1 at 171 px, 3
+  rows; Review (RM-2) and the first minute (RM-3) wait on Kiva.
 - [ ] **KP-118** Busy screens: 50 to 59 controls show at once in Write, 70 to 83 with comments open, 83 to 86 with the
   timeline unfolded, 71 to 76 in the Export / Share pop-up (against 18 on the scripts list). Six common row actions
   (add, delete, section, flag, add a file, edit a clip) are hidden until the row is hovered.

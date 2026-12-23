@@ -136,7 +136,7 @@ test('A hostile script.md shows as text in Write, Review, History, Share, Print,
     await page.getByRole('button', { name: 'Back to the script' }).click();
   }
 
-  await page.getByRole('button', { name: 'More' }).click();
+  await page.getByRole('button', { name: 'More', exact: true }).click();
   await page.getByRole('menuitem', { name: 'Teleprompter' }).click();
   await expect(page.getByRole('dialog', { name: 'Teleprompter' })).toContainText('<script>window.pwned=1</script>');
   expect(await planted(page), 'Teleprompter').toEqual([]);

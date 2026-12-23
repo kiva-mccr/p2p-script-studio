@@ -20,7 +20,7 @@ const settings = (page: Page) => page.evaluate(async () => {
 
 async function openSettings(page: Page) {
   await page.goto('./#/Episode%2003');
-  await page.getByRole('button', { name: 'More' }).click();
+  await page.getByRole('button', { name: 'More', exact: true }).click();
   await page.getByRole('menuitem', { name: 'Settings' }).click();
   const window = page.getByRole('dialog', { name: 'Settings' });
   // Past You (ME-1, the team's): the foot says where this browser's own settings are kept.
@@ -173,14 +173,14 @@ test('with no Welcome back, the first click in the app asks for the folder on th
   expect(await asks()).toBe(0);
   await page.getByText('How Photosynthesis Works').click();
   await expect.poll(asks).toBe(1);
-  await page.getByRole('button', { name: 'More' }).click();
+  await page.getByRole('button', { name: 'More', exact: true }).click();
   await page.getByRole('menuitem', { name: 'Settings' }).click();
   await expect(page.getByRole('dialog', { name: 'Settings' }).getByRole('button', { name: 'Allow' })).toBeVisible();
   expect(await asks()).toBe(1); // refused: not asked again on later clicks
   // Next visit, the person says yes: the first click is enough, and Settings has no Allow.
   await page.evaluate(() => sessionStorage.setItem('test-local-answer', 'granted'));
   await page.reload();
-  await page.getByRole('button', { name: 'More' }).click();
+  await page.getByRole('button', { name: 'More', exact: true }).click();
   await page.getByRole('menuitem', { name: 'Settings' }).click();
   await expect(page.getByRole('dialog', { name: 'Settings' }).getByText(/^Kept there: your settings and shortcuts \(settings\.json\)/)).toBeVisible();
   expect(await asks()).toBe(1);

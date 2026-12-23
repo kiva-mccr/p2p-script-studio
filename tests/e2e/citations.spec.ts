@@ -103,7 +103,7 @@ test('Review shows the marks; a click shows the card, without Write\'s buttons',
 test('Settings: author and year for the whole team, kept in the wiki', async ({ page }) => {
   await open(page, { [SCRIPT]: cited, [LEAVES]: leaves, ...page2 });
   await expect(page.locator('sup.cite').first()).toHaveText('[1]');
-  await page.getByRole('button', { name: 'More' }).click();
+  await page.getByRole('button', { name: 'More', exact: true }).click();
   await page.getByRole('menuitem', { name: 'Settings' }).click();
   const settings = page.getByRole('dialog', { name: 'Settings' });
   await settings.getByLabel(/Author and year/).check();

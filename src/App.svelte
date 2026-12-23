@@ -81,15 +81,14 @@
   let tourAgain = $state(0); // the example's guided tour (AP-34): goes up when Take the tour is clicked
   // `big`: the big example (BX-2), from Settings, in place of the small one.
   let example = $state<{ folder: FileSystemDirectoryHandle; name: string; fresh: number; big?: true } | null>(null);
-  // The example's bar stays at the top of the window (issue #203): the script's top bar sticks under it.
+  // The example's tag in the top bars (RM-1, lib/examplebar.svelte.ts): on while the example is open, with its menu's
+  // three things to do.
   $effect(() => {
-    const h = example ? exampleBar.height : 0;
-    document.documentElement.style.setProperty('--example-h', `${h}px`);
-    return () => document.documentElement.style.removeProperty('--example-h');
+    Object.assign(exampleBar, { on: !!example, big: !!example?.big, inScript: !!example && route.length > 0 });
   });
-  $effect(() => {
-    if (!example) exampleBar.height = 0;
-  });
+  exampleBar.tour = () => tourAgain++;
+  exampleBar.restart = () => void restart();
+  exampleBar.leave = () => leaveExample();
   // See the example in the ? menu (issue #239), from any screen: the open script closes (it saves as it goes) and the
   // example opens at its list, as from the first screen; leaving it comes back to the list of your own folder.
   $effect(() => {
@@ -343,13 +342,6 @@
 {:else if licencesOpen}
   <Licences onBack={() => (history.length > 1 ? history.back() : (location.hash = ''))} />
 {:else if example}
-  <div class="example" bind:offsetHeight={exampleBar.height}>
-    <p><b>{example.big ? 'Big example.' : 'Example script.'}</b> Try anything: your changes stay in this browser and are never shared.</p>
-    <!-- One way back to the tour (KP-77, Kiva's pick A): Meet the helpers is at its end, the helpers' switch in Settings. -->
-    {#if route.length}<button class="link start" onclick={() => tourAgain++}>Take the tour</button>{/if}
-    <button class="link start" onclick={restart}>Start over</button>
-    <button class="outline" onclick={leaveExample}>Open your scripts folder</button>
-  </div>
   {#key example.fresh}
     {#if swapping}
       <!-- Closed while its folder is swapped. -->
@@ -405,17 +397,6 @@
      left open across a deploy is offered a reload (lib/newversion.ts); offline, this says so. -->
 {#snippet unfetched()}<Notice --notice-margin="32px auto">The script screen couldn't be fetched. Check the connection, then reload the page.</Notice>{/snippet}
 <style>
-  .example { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; padding: 4px 24px; background: var(--accent-tint);
-    font-size: var(--text-l); }
-  /* It stays at the top of the window (issue #203), over the script's top bar (z 7), which sticks under it. */
-  .example { position: sticky; top: 0; z-index: var(--z-example); }
-  /* html's scroll-padding-top counts the bar's own place as hidden: as in Header, each thing in it counts as drawn
-     lower, so focusing Take the tour doesn't scroll the page. */
-  .example :global(*) { scroll-margin: calc(-1 * var(--bar-h, var(--example-h, 0px))) 0 var(--bar-h, var(--example-h, 0px)); }
-  .example p { flex: 1 1 320px; margin: 0; color: var(--ink-2); }
-  .example b { color: var(--ink); font-weight: 600; }
-  .example .start { color: var(--accent-dark); font-weight: 500; }
-  .example .outline { min-height: 36px; border-color: var(--accent-line); }
   .undo { position: fixed; z-index: var(--z-toast); left: 50%; bottom: calc(24px + var(--drawer, 0px)); transform: translateX(-50%); width: min(720px, calc(100% - 32px));
     box-sizing: border-box; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 10px 16px;
     border-radius: var(--radius-xl); background: var(--ground); border: 1px solid var(--line); box-shadow: var(--pop-shadow); }

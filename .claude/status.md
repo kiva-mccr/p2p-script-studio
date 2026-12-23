@@ -5,6 +5,10 @@ step is ticked in ROADMAP.md (search by its ID), not listed here. Rewritten shor
 history is in git (`git log -- .claude/status.md`).
 
 ## Now
+- RM-1 roomier Write (Kiva's Go 2026-12-23 14:03Z, mock-up https://claude.ai/artifact/PDo4tLrwTJHXKvQCwPPBAX): the
+  example's strip is an "Example ▾" tag in the top bars (ExampleTag.svelte), "2 flagged ‹ ›" sits beside Play
+  (FlagSteps.svelte), column heads ~32 px and section headings ~40 px, a row's pictures and videos are 72 px tiles side
+  by side, "Words timed from the take" is in ▶'s tooltip. At 1280×800 row 1 is 171 px down (was 320), 3 rows show.
 - KP-96..98 and KP-99's Keynote/PowerPoint half are fixed (2026-12-23, under Kiva's standing yes for clear bug
   fixes, each with a verification round): Storyboard frames ask their preview again, unreadable files are read again, the
   locked box's pictures have their own turn, a deck's saved picture is read in place (`zipPart`). KP-99's Photoshop
