@@ -90,7 +90,8 @@
     if (playing) finish();
     paused = false;
     meeting = true;
-    await import('./HistoryTree.svelte').catch(() => {}); // Join's card is declared there, shown on History (TR-4)
+    // Cards declared by screens that load when opened: Join's in HistoryTree (TR-4), Select words to comment's in ReviewRow (RM-2).
+    await Promise.all([import('./HistoryTree.svelte'), import('./ReviewRow.svelte')]).catch(() => {});
     const until = performance.now() + 5000;
     while (!document.querySelector('[data-tour="row"]') && performance.now() < until) await frame();
     if (tab !== 'write') return void (meeting = meet.playing = false);

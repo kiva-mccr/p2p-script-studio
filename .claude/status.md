@@ -5,6 +5,8 @@ step is ticked in ROADMAP.md (search by its ID), not listed here. Rewritten shor
 history is in git (`git log -- .claude/status.md`).
 
 ## Now
+- Review's top is calmer (RM-2, Kiva's Go 2026-12-23): one strip for the note (one line, "more") and What's changed;
+  its tick went; the hint is the `review-select` helper. Row 1 at 1280x800: 465 px down to 302. RM-1 (Write) is its own thread.
 - KP-96..98 and KP-99's Keynote/PowerPoint half are fixed (2026-12-23, under Kiva's standing yes for clear bug
   fixes, each with a verification round): Storyboard frames ask their preview again, unreadable files are read again, the
   locked box's pictures have their own turn, a deck's saved picture is read in place (`zipPart`). KP-99's Photoshop

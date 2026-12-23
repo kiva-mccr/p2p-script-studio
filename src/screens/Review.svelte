@@ -36,10 +36,11 @@
   import { speakers } from '../lib/people';
   import { tintOf, whoShown } from '../lib/whoshown';
   import { choices } from '../lib/choices.svelte';
+  import { helpers } from '../lib/helpers.svelte';
   import { Folds, type Column } from '../lib/folds.svelte';
   import { sectionWords, speaking } from '../lib/readtime.svelte';
   import { clock } from '../lib/time';
-  import { at } from '../lib/when';
+  import { ago, at } from '../lib/when';
   import { sinceReview, type Version } from '../lib/history';
   import type { Marks } from '../lib/visit';
   import { selectedIn } from '../lib/selecting';
@@ -120,6 +121,16 @@
     if (player.on) untrack(() => ((active = ''), (lit = [])));
   });
   let hideSent = $state(false); // the review note folded to a button (RV-8), until Review is left
+  let whole = $state(false); // the review note read whole ("more", RM-2); one line otherwise
+  let cut = $state(false); // the note's one line is cut short, so "more" shows
+  // Whether the note's one line runs past its end: looked at again as the strip changes width.
+  function cutShort(el: HTMLElement) {
+    if (whole) return; // read whole: "less" shows; the line is looked at again when it is one line once more
+    const look = () => (cut = el.scrollWidth > el.clientWidth + 1);
+    const watch = new ResizeObserver(look);
+    watch.observe(el);
+    return () => watch.disconnect();
+  }
   let comments = $state<ReviewComments>(); // the comments beside the script: `start` opens a new one
   const start = (t: { row: string; field: Field; quote: string; on?: 'timeline' }) => comments?.start(t);
   $effect(() => {
@@ -157,7 +168,7 @@
 
   function selecting(row: string, field: Field, cell: HTMLElement) {
     const got = selectedIn(cell);
-    if (got) comments?.start({ row, field, quote: got.quote }, true);
+    if (got) (comments?.start({ row, field, quote: got.quote }, true), helpers.used('review-select'));
     else comments?.dismiss();
   }
   let block = $state(''); // the block picked on the storyboard timeline (SB-1)
@@ -222,9 +233,8 @@
     if (row) bring(row);
   });
 
-  // What's changed since the last review (RV-4, mock-up 28). On unless this person turned it off; Show the edits is
-  // remembered too, Only changed rows is not.
-  const marking = $derived(choices.get('review-changes') !== 'off');
+  // What's changed since the last review (RV-4, mock-up 28; always on since RM-2). Show the edits is remembered, Only
+  // changed rows is not.
   const showEdits = $derived(!!choices.get('review-edits'));
   let onlyChanged = $state(false);
   // A link to one row (IM-3): shown even among Only changed rows; the ring goes at the next click anywhere, so a tab
@@ -239,7 +249,7 @@
   // Rows shown again (Only changed rows off) grow in; rows drawn as they come near the screen don't.
   let growing = false;
   $effect.pre(() => {
-    void [onlyChanged, marking];
+    void onlyChanged;
     growing = true;
     tick().then(() => (growing = false));
   });
@@ -247,7 +257,8 @@
   const fixed = $derived(sentAt ? sinceReview(parseVersion(sentAt.text), script).changed : null);
   const since = $derived(reviewedAt ? sinceReview(parseVersion(reviewedAt.text), script) : null);
   // With no review round to compare with, the rows others changed since your last look are marked the same way.
-  const marks = $derived(since ? (marking ? since : null) : visit);
+  const marks = $derived(since ?? visit);
+  const changed = $derived(!!since && (since.changed.size > 0 || since.removed.length > 0));
   const edits = $derived(since ? showEdits : !!visit?.edits);
   const visitBy = (id: string) => (since ? undefined : visit?.by.get(id));
   const removedAfter = $derived.by(() => {
@@ -260,7 +271,7 @@
     if (!since || !reviewedAt) return { what: '', who: '', when: '' };
     const parts = [since.changed.size && plural(since.changed.size, 'changed'), since.removed.length && plural(since.removed.length, 'removed')];
     const verb = reviewedAt.note.startsWith('Approved') ? 'approved it' : 'sent it back';
-    return { what: parts.filter(Boolean).join(' · ') || 'Nothing changed', who: reviewedAt.who, when: ` ${verb} · ${at(Date.parse(reviewedAt.when))}` };
+    return { what: parts.filter(Boolean).join(' · '), who: reviewedAt.who, when: ` ${verb} · ${at(Date.parse(reviewedAt.when))}` };
   });
   // Only changed rows: each run of unchanged rows folds to one line, shown at its first row.
   const folds = $derived.by(() => {
@@ -362,29 +373,25 @@
 
 <div class="review">
   <div class="script" bind:this={table}>
-    {#if sent && !hideSent}
-      <div class="sent" data-tour="review-note" role="note" aria-label="Note from {sent.who}" in:grow>
-        <div>
-          <p class="from"><b data-hide>{sent.who}</b> sent this for review · {at(Date.parse(sent.when))}</p>
-          <p class="message" data-hide>{sent.message}</p>
-        </div>
-        <button class="fold" aria-expanded="true" onclick={() => (hideSent = true)}>Hide</button>
-      </div>
-    {:else if sent}
-      <button class="sent-folded" aria-expanded="false" onclick={() => (hideSent = false)}><span data-hide>{sent.who}</span>'s note</button>
-    {/if}
-    <p class="hint help">Select any text to comment or suggest a change. The writer accepts or rejects each suggestion.</p>
-    {#if since}
-      <div class="changes" class:off={!marking} data-tour="review-changed" role="group" aria-label="What's changed">
-        <label class="tick"><input type="checkbox" checked={marking} onchange={(e) => choices.set('review-changes', e.currentTarget.checked ? '' : 'off')} /> What's changed</label>
-        {#if marking}
-          <span class="what"><b>{sinceText.what}</b> since <span data-hide>{sinceText.who}</span>{sinceText.when}</span>
-          {#if since.changed.size || since.removed.length}
-            <label class="tick"><input type="checkbox" bind:checked={onlyChanged} /> Only changed rows</label>
-            <label class="tick"><input type="checkbox" checked={showEdits} onchange={(e) => choices.set('review-edits', e.currentTarget.checked ? '1' : '')} /> Show the edits</label>
-          {/if}
-        {:else}
-          <span class="what">Off: the script shows as it is, with no marks.</span>
+    <!-- One strip above the script (RM-2): the note it was sent with, cut to one line, and what changed since the last
+         review. Shown only when there is a note or a change. -->
+    {#if sent || changed}
+      <div class="strip">
+        {#if sent && !hideSent}
+          <div class="sent" class:whole data-tour="review-note" role="note" aria-label="Note from {sent.who}" in:grow>
+            <p class="line" {@attach cutShort}><span class="from" title={at(Date.parse(sent.when))}><b data-hide>{sent.who}</b> sent this · {ago(Date.parse(sent.when))}:</span> <span class="message" data-hide>{sent.message}</span></p>
+            {#if cut || whole}<button class="more" aria-expanded={whole} onclick={() => (whole = !whole)}>{whole ? 'less' : 'more'}</button>{/if}
+            <button class="more" onclick={() => (hideSent = true)}>Hide</button>
+          </div>
+        {:else if sent}
+          <button class="sent-folded" aria-expanded="false" onclick={() => (hideSent = false)}><span data-hide>{sent.who}</span>'s note</button>
+        {/if}
+        {#if changed}
+          <div class="changes" data-tour="review-changed" role="group" aria-label="What's changed">
+            <span class="what" title="{sinceText.who}{sinceText.when}"><b>{sinceText.what}</b> since <span data-hide>{sinceText.who}</span></span>
+            <label class="tick"><input type="checkbox" bind:checked={onlyChanged} /> Only changed</label>
+            <label class="tick"><input type="checkbox" checked={showEdits} onchange={(e) => choices.set('review-edits', e.currentTarget.checked ? '1' : '')} /> Show edits</label>
+          </div>
         {/if}
       </div>
     {/if}
@@ -434,33 +441,31 @@
 
 <style>
   .cite-card { position: fixed; z-index: var(--z-pop); }
-  .sent { display: flex; gap: 12px; align-items: flex-start; margin: 0 0 20px; padding: 14px 16px; border: 1px solid var(--accent-tint-strong);
-    border-radius: var(--radius-xl); background: var(--accent-tint); }
-  .sent > div { flex: 1; min-width: 0; }
-  .sent p { margin: 0; }
-  .sent .from { margin-bottom: 4px; font-size: var(--text-m); color: var(--muted); }
+  /* The strip (RM-2): one line, the note cut short on the left, what changed on the right; wraps when narrow. */
+  .strip { display: flex; flex-wrap: wrap; align-items: center; gap: 0 16px; margin: 0 0 8px; padding: 0 4px 0 14px; border-radius: var(--radius-l);
+    background: var(--accent-tint); font-size: var(--text-m); }
+  .sent { display: flex; flex: 1 1 280px; align-items: center; min-width: 0; }
+  .line { flex: 0 1 auto; min-width: 0; margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .whole { align-items: flex-start; padding: 10px 0; }
+  .whole .line { white-space: pre-wrap; overflow-wrap: anywhere; }
+  .from { color: var(--muted); }
   .from b { color: var(--ink); font-weight: 600; }
-  .message { font-size: var(--text-l); line-height: 1.55; white-space: pre-wrap; overflow-wrap: anywhere; }
-  .sent .fold, .sent-folded { flex: none; min-height: 44px; padding: 0 12px; border-radius: var(--radius-l); color: var(--accent); font-size: var(--text-m); font-weight: 500; }
-  .sent .fold { border: 0; background: none; }
-  .sent-folded { display: block; margin: 0 0 20px; border: 1px solid var(--accent-tint-strong); background: var(--accent-tint); }
+  .more, .sent-folded { flex: none; min-height: 44px; padding: 0 8px; border: 0; background: none; color: var(--accent); font-size: var(--text-m); font-weight: 500; }
+  .sent-folded { padding: 0; }
   .review { display: flex; flex-wrap: wrap; gap: 32px; align-items: flex-start; }
   .script { position: relative; flex: 999 1 640px; min-width: 0; }
-  .hint { margin: 0 0 20px; font-size: var(--text-l); color: var(--muted); }
   /* Its columns are set on the element (`grid`), as a folded column is a thin strip. */
   .grid { display: grid; gap: 20px; padding: 0 12px; }
   .head { position: sticky; top: var(--bar-h, 0px); z-index: 1; background: var(--ground); padding-top: 10px; padding-bottom: 10px; font-size: var(--text-m);
     font-weight: 500; color: var(--muted); border-bottom: 1px solid var(--line); }
   .section { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin: 0; padding: 28px 12px 8px; font-size: var(--text-4xl); font-weight: 600; border-bottom: 1px solid var(--line); }
+  .head + .section { padding-top: 12px; } /* the first: nothing above it to keep apart from (RM-2) */
   .time { font-size: var(--text-m); font-weight: 400; color: var(--muted); font-variant-numeric: tabular-nums; }
-  /* What's changed (RV-4): a blue bar at the row's edge, a grey one for a removed row. */
-  .changes { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin: 0 0 16px; padding: 4px 8px 4px 4px; border-radius: var(--radius-l); background: var(--accent-tint); font-size: var(--text-l); }
-  .changes.off { background: var(--tray); }
-  .changes .what { flex: 1 1 300px; }
-  .changes.off .what { color: var(--muted); }
+  .changes { display: flex; flex: none; align-items: center; gap: 0 4px; margin-left: auto; }
   .what b { font-weight: 600; }
-  .tick { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 10px; cursor: pointer; }
+  .tick { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 8px; cursor: pointer; white-space: nowrap; }
   .tick input { width: 18px; height: 18px; margin: 0; accent-color: var(--accent); }
+  /* What's changed (RV-4): a removed row is a grey bar at its edge (a changed one's blue is ReviewRow's). */
   .tag { font-size: var(--text-xs); font-weight: 600; color: var(--accent-dark); }
   .removed { align-items: center; margin: 0; padding-top: 8px; padding-bottom: 8px; border-bottom: 1px solid var(--tray); box-shadow: inset 4px 0 0 var(--faint); }
   .removed .tag { color: var(--muted); }

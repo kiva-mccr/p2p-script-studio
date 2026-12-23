@@ -79,7 +79,7 @@ ending on "Your turn". → and ← step, Esc skips. The steps are what the scree
   over Settings the moment the part finished. Take the tour still plays it.
 - Outside the example (TR-4) Editor.svelte mounts this screen only for Meet the helpers (`meet.asked`, then
   `meet.playing`, set before the ask is taken so the screen isn't dropped between the two); `again` is then undefined
-  and no tab's tour plays. A helper's card with `tab` (Join, declared in HistoryTree.svelte, which `meetHelpers` loads
+  and no tab's tour plays. A helper's card with `tab` (Join, declared in HistoryTree.svelte, and Select words to comment, in ReviewRow.svelte (RM-2), which `meetHelpers` loads
   first so it is counted) shows that tab, up to 3 s for its screen; the others are on Write, and finishing goes back
   to Write. `peek: 'replies'` draws RepliesPeek in the card: the tour can't open the script list without leaving.
 - A script whose Write tab is closed (in review, for a reviewer) can't show the helpers: they need Write.
