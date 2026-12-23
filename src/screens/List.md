@@ -62,3 +62,6 @@ first; New script; Change folder; Files, to browse every script's files (`Shared
   whose name or rows say the words, the name marked, "N rows" beside it and the first three rows under it
   (`FoundRows.svelte`); the line under the bar says what was found. Nothing found: "No script says …" with Clear the
   search. Not in Published or Replies. **Tests:** `tests/e2e/searchall.spec.ts`.
+- Settings and the Files window are fetched when first opened (PF-23, `lib/lazy.ts`): they were most of the start-up
+  download. A failed fetch closes the window and says so; the import rule `start-stays-small` (.dependency-cruiser.cjs)
+  fails a plain import of either.

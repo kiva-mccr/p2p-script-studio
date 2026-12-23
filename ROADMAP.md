@@ -750,13 +750,14 @@ What changed in two weeks: the code grew from 30,000 to 48,000 lines (317 to 526
   memory growing about 0.3 MB a round, the same on both builds. The page's own scroll bar (lib/glide.ts) was a
   fifth of the scroll profile, but drawing without it made no difference: the browser lays the page out anyway.
 
-- [ ] **PF-23** The start-up download is at 259.3 of its 260 kB ceiling (`npm run size`), and carries what only a
+- [x] **PF-23** The start-up download is at 259.3 of its 260 kB ceiling (`npm run size`), and carries what only a
   window opened later needs: Settings (70 files, through List.svelte), the Files window (38 files: the table library,
   the fuzzy search), Feedback (with perfect-freehand), For IT, and the voice store (the list only needs a take's
   length). Plan: fetch each when first opened, as the Editor already does (lib/lazy.ts); move the list's two take
   helpers out of voice.svelte.ts; an import rule keeps them out of the start. Can't change: what any screen shows.
   Checked by: `npm run size` before and after, the locked pictures and a pixel-exact pass of each window, the e2e
-  suite. Estimated 80 to 110 kB less. No visible change: built (this survey's second PR).
+  suite. Estimated 80 to 110 kB less. Done (2026-12-23): 259 → 149 kB; Settings, Files and For IT load when opened
+  (Feedback stays: its tour steps register as it loads); the ceiling is 155 kB and an import rule holds it.
 - [ ] **PF-24** Icons cost most of a row's making: while scrolling the long script slowed 4×, Lucide's icon part
   (`@lucide/svelte`, which builds each icon's SVG piece by piece) was 1.2 s of the 2.7 s spent making rows; a row has
   ten icons. Plan: Icon.svelte draws each icon from one ready-made SVG (Lucide's own sprite or static SVGs, library
