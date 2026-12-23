@@ -23,7 +23,7 @@ const ratio = (fg: string, bg = 'ground') => colord(token(fg)!).contrast(token(b
 // Words: text and the words of links and buttons, each on the ground it is made for.
 const WORDS: [string, string][] = [
   ['ink', 'ground'], ['ink-2', 'ground'], ['muted', 'ground'], ['muted', 'surface'], ['accent', 'ground'], ['accent-dark', 'accent-tint'],
-  ['danger', 'ground'], ['danger', 'danger-tint'], ['flag', 'flag-tint'], ['warn-ink', 'flag-tint'], ['added', 'added-bg'], ['removed', 'ground'],
+  ['danger', 'ground'], ['danger', 'danger-tint'], ['flag', 'flag-tint'], ['warn-ink', 'flag-tint'], ['warn-ink', 'ground'], ['added', 'added-bg'], ['removed', 'ground'],
   ['on-dark', 'ink'], ['on-dark', 'accent'], ['on-dark', 'danger'],
 ];
 // Marks that must be seen: idle icons and placeholders (--faint), the flag, a collage's places, the list's dots.
