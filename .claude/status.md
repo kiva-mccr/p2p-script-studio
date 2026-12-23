@@ -14,7 +14,8 @@ history is in git (`git log -- .claude/status.md`).
   locked box's pictures have their own turn, a deck's saved picture is read in place (`zipPart`). KP-99's Photoshop
   half needs a look agreed. Mock-ups for HI-7, LM-4, KP-93 and KP-100 wait on Kiva's cards.
 - Site crawl 2026-12-23 (Kiva's asks, Go to fix clear bugs after a verification round): KP-110 done (Export / Share
-  scrolls inside a short window); KP-111..118 logged on ROADMAP.md for Kiva to rank; numbers in site-crawl-1223/.
+  scrolls inside a short window); Kiva's Go on KP-111..116: 111, 112 and 116 done (one panel folds columns, no ∑ chip
+  over Bold, toasts over the script); 113-115 next. KP-117/118 are mock-ups (RM-1..3); numbers in site-crawl-1223/.
 - Speed and code-structure survey (Kiva 2026-12-23): measured against the 12-12 build and CI's readings, logged as
   PF-23..29 and OR-1..5 in ROADMAP.md; the 12-23 code audit (PRs 880-964) fixed three slips and logged KP-96..100.
   PF-23 is done: the start-up download is 149 kB (was 259 of 260), Settings, Files and For IT load when opened.

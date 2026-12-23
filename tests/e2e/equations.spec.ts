@@ -130,10 +130,16 @@ test('visually: a colour from the box, Ctrl+Z stays in the field, ∑ Equation n
   await expect(cell(page)).toHaveValue(/ \$.*E=mc\^2.*\$$/);
   await page.keyboard.press('Escape');
 
-  await cell(page).evaluate((el: HTMLTextAreaElement) => {
-    el.setSelectionRange(0, 5); // "Every"
-    el.dispatchEvent(new Event('select'));
-  });
+  // Words selected: no ∑ Equation chip over the toolbar's Bold (KP-112); the caret after them brings it back.
+  const select = (a: number, b: number) =>
+    cell(page).evaluate((el: HTMLTextAreaElement, [a, b]) => {
+      el.setSelectionRange(a, b);
+      el.dispatchEvent(new Event('select'));
+    }, [a, b]);
+  await select(0, 5); // "Every"
+  await expect(page.getByRole('button', { name: 'Bold' })).toBeVisible();
+  await expect(page.getByRole('button', { name: '∑ Equation' })).toBeHidden();
+  await select(5, 5);
   await page.getByRole('button', { name: '∑ Equation' }).click();
   await expect(cell(page)).toHaveValue(/^Every \$ \$ leaf/);
 });

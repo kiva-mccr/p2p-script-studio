@@ -54,6 +54,8 @@ With `equations` (Write's Dialogue and On screen, EQ-1) a strip shows under the 
   (WriteRow's quote click). While the card is open the field keeps its typing look (`fixing`); after it the focus
   comes back to the box (a click elsewhere only closes the card: Bits UI holds the page's pointer while it is open). A fix goes in through `put`, only if the word
   is still where it was. `spellcheck="false"` only once ours has answered (`spell.ready`).
+- While words are selected (and the caret is in no equation) the strip, ∑ Equation alone, is hidden: it sat on the
+  toolbar's Bold, and the toolbar has its own Equation (KP-112).
 - A new equation from ∑ Equation goes after any selected words (never over them), gets a space before it when stuck
   to a word, and is its own Ctrl+Z step (`apart`). What MathLive gives back goes through `noDollars`.
 - `quotes` (CM-4, Write): the open comments' quoted words. While the box is typed in the full highlight is hidden with
