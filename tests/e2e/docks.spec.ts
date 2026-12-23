@@ -160,13 +160,15 @@ test('each side grows to the middle over the script; one on each side meet there
   expect((await panel(page, 'left').boundingBox())!.width).toBe(380);
 });
 
-test('between two open sides Write folds columns for now to fit, and nothing is remembered', async ({ page, studio }) => {
+test('beside open sides Write folds columns for now to fit, and nothing is remembered', async ({ page, studio }) => {
   await studio.openExample(); // 1280 wide
   await page.getByRole('button', { name: /^Open comments/ }).click({ button: 'right' });
   await page.getByRole('menuitem', { name: 'Move to the left side' }).click();
-  await expect(page.getByRole('button', { name: 'Fold Images & files away' })).toBeVisible();
+  // One side open and the other folded to its edge leave 834 px: Images & files already folds (KP-111).
+  await expect(page.getByRole('button', { name: 'Show Images & files' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Show On screen' })).toHaveCount(0);
   await page.getByRole('button', { name: 'Open planning' }).click();
-  // 520 px are left: Images & files and On screen fold, Dialogue stays, and the page doesn't scroll sideways.
+  // 488 px are left: Images & files and On screen fold, Dialogue stays, and the page doesn't scroll sideways.
   for (const name of ['Images & files', 'On screen']) await expect(page.getByRole('button', { name: `Show ${name}` })).toBeVisible();
   await expect(page.getByLabel('Dialogue, row 1')).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
@@ -183,6 +185,21 @@ test('between two open sides Write folds columns for now to fit, and nothing is 
   await expect(page.getByRole('button', { name: 'Show On screen' })).toHaveCount(0);
   await page.getByRole('button', { name: 'Close planning' }).click();
   await expect(page.getByRole('button', { name: /^Show / })).toHaveCount(0);
+});
+
+test('one open side folds columns for now on a narrower window, and the Undo toast stays over the script (KP-111, KP-116)', async ({ page, studio }) => {
+  await page.setViewportSize({ width: 1100, height: 800 });
+  await studio.openExample();
+  await page.getByRole('button', { name: /^Open comments/ }).click();
+  // 1100 less the panel's 380 and the margins leave 688: Images & files folds, and the page doesn't scroll sideways.
+  await expect(page.getByRole('button', { name: 'Show Images & files' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Show On screen' })).toHaveCount(0);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
+
+  await page.getByLabel('Dialogue, row 1').hover();
+  await page.getByRole('button', { name: 'Turn row 1 into a section' }).click();
+  const toast = (await page.locator('[data-undo]').boundingBox())!;
+  expect(toast.x + toast.width).toBeLessThanOrEqual((await panel(page, 'right').boundingBox())!.x);
 });
 
 test('in Review the plan docks left too, and the timeline starts where the left side ends', async ({ page, studio }) => {

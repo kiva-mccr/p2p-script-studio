@@ -6,10 +6,11 @@
 
   // The script's messages, at the bottom of the window so they are seen wherever you have scrolled to, above the
   // timeline's drawer (--drawer): the Undo offer (UX-1, lib/undo.svelte.ts) and a notice (a problem), with OK.
-  let { undoShown, onUndo, notice = $bindable() }: { undoShown: Offer | null; onUndo: () => void; notice: string } = $props();
+  // `left`, `right`: the room the side panels take, so they sit over the script, never over a panel (KP-116).
+  let { undoShown, onUndo, notice = $bindable(), left = 0, right = 0 }: { undoShown: Offer | null; onUndo: () => void; notice: string; left?: number; right?: number } = $props();
 </script>
 
-<div class="toasts">
+<div class="toasts" style:--l="{left}px" style:--r="{right}px">
   {#if undoShown}
     <Notice kind="note" lifted row aria-live="polite" data-undo>
       <UndoMessage offer={undoShown} {onUndo} />
@@ -24,6 +25,7 @@
 </div>
 
 <style>
-  .toasts { position: fixed; z-index: var(--z-toast); left: 50%; bottom: calc(24px + var(--drawer, 0px)); transform: translateX(-50%); width: min(720px, calc(100% - 32px));
+  .toasts { position: fixed; z-index: var(--z-toast); left: var(--l); right: var(--r); margin-inline: auto; bottom: calc(24px + var(--drawer, 0px));
+    width: min(720px, calc(100vw - var(--l) - var(--r) - 32px));
     display: flex; flex-direction: column; gap: 8px; }
 </style>

@@ -201,7 +201,8 @@
   let inStrip = $state(false);
   let grab = $state(false); // MathLive's field takes the focus once ready
   const spot = $derived(eq >= 0 ? equationSpans(value)[eq] : undefined);
-  const strip = $derived(!!equations && !locked && (focused || inStrip) && !(cite && (citing || onTag)));
+  // With words selected and no equation there, no ∑ Equation chip: it sat on the toolbar's Bold, which has its own ∑ (KP-112).
+  const strip = $derived(!!equations && !locked && (focused || inStrip) && !(cite && (citing || onTag)) && !(selecting && !spot));
 
   // MathLive's field changed the equation: the text box is written as a whole (it hasn't the focus).
   function setTex(tex: string) {
