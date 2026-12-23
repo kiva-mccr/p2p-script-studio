@@ -37,7 +37,7 @@
   import { autoLength, lastsOf, NotSound, TakeKept, type Made, type VoiceOver } from '../lib/voice.svelte';
   import Find from './Find.svelte';
   import { titlePieces, type TitleMark } from '../lib/find';
-  import { flagSteps } from '../lib/flagsteps.svelte';
+  import { clearFlagSteps, flagSteps } from '../lib/flagsteps.svelte';
   import WriteRow from './WriteRow.svelte';
   import { draw, writeRows } from '../lib/rowwindow.svelte';
   const { heightOf, isFar, near, rowsAre } = writeRows;
@@ -247,7 +247,7 @@
   $effect(() => {
     Object.assign(flagSteps, { count: shown ? flagIds.length : 0, at, step });
   });
-  $effect(() => () => Object.assign(flagSteps, { count: 0, at: -1, step: () => {} }));
+  $effect(() => clearFlagSteps);
 
   // A "Needs a source" flag clears itself once its row cites something (AP-8, with AP-9).
   const NEEDS = 'Needs a source';

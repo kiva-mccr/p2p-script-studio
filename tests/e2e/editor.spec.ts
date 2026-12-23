@@ -333,7 +333,7 @@ test('each tab keeps your place: Write, Review and back lands where you were (UX
   // Until the takes are read each row says "Reading the take…", then that line goes and the rows get shorter: the
   // place was taken before that, and the page moved under it (one run in five slowed 6×; once in a full run under load).
   await expect(page.locator('main')).toHaveAttribute('aria-busy', 'false');
-  await page.getByLabel('Dialogue, row 4').evaluate((el) => el.scrollIntoView({ block: 'center' }));
+  await page.getByLabel('Dialogue, row 5').evaluate((el) => el.scrollIntoView({ block: 'center' })); // row 5: rows are shorter since RM-1
   await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(400);
   const write = await page.evaluate(() => scrollY);
   // A button in the top bar takes the focus without moving the page (html's scroll padding counted it as hidden).

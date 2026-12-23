@@ -90,3 +90,6 @@ look at the files can hold it (`tests/unit/rules.test.ts`).
   `WORDS` or `MARKS`.
 - A box that should take the cursor when it appears uses `{@attach focusNow}` (lib/focusnow.ts), not `autofocus`:
   Svelte only honours `autofocus` when nothing has the focus, and the button that opened the box still has it.
+- Module state shared between screens (a `lib/*.svelte.ts` object) never keeps a function made in a component after
+  it closes: even an empty arrow made there keeps the whole component alive. Clear it with a function made in the
+  module (RM-1, lib/flagsteps.md; `memory.spec` caught it).

@@ -684,7 +684,8 @@
      its own. --tile-h and --tile-w size Preview's `small` tiles. */
   .files { position: relative; display: flex; flex-wrap: wrap; align-items: flex-start; gap: 6px; border-radius: var(--radius-m);
     --tile-h: 72px; --tile-w: 128px; }
-  .files > :not(.shot, .stand-in, .slot.beside) { flex: 0 0 100%; }
+  /* :global, so a child component's own root (the timeline's thumbnails, AddMenu, a Notice) takes its line too. */
+  .files > :global(:not(.shot, .stand-in, .slot.beside)) { flex: 0 0 100%; }
   .line { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; min-width: 0; }
   .credit { text-align: left; }
   /* #262: dashed while files are over the page, solid under the pointer (the user's note on board 81). */

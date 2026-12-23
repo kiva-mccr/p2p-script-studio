@@ -9,5 +9,6 @@ their own above Write's table (about 70 px at 1280×800).
 
 ## Rules and pitfalls
 
-- Write empties it when it closes, so another script's bar never shows the last one's count.
+- Write empties it when it closes (`clearFlagSteps`), so another script's bar never shows the last one's count. The
+  empty `step` is made in this file: an arrow made in Write kept the whole script screen in memory (memory.spec).
 - The stepping stays Write's (`step`): it knows the rows, draws a far row first and scrolls to it.

@@ -183,20 +183,20 @@ test('an outdated take shows Outdated in Review, with no × to hide it (AU-9)', 
 
 test('scrolling yourself while it plays stops the page following; Back to row goes back (UX-12)', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 500 });
-  await openWithTakes(page, [1]); // row 3 has no take: it waits its read time, a few seconds
-  await page.getByRole('button', { name: 'Play from row 3' }).click();
-  await expect(playing(page).getByLabel('Dialogue, row 3')).toBeVisible();
+  await openWithTakes(page, [1]); // row 5 has no take: it waits its read time, a few seconds (row 3, before RM-1's shorter rows, was in view at the top)
+  await page.getByRole('button', { name: 'Play from row 5' }).click();
+  await expect(playing(page).getByLabel('Dialogue, row 5')).toBeVisible();
   await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(300); // followed
   await page.getByRole('button', { name: 'Pause the script' }).click(); // paused, so the test isn't racing the take
   await page.mouse.move(640, 300);
   await page.mouse.wheel(0, -5000); // you scroll back to the top
   await expect.poll(() => page.evaluate(() => scrollY)).toBe(0);
   await page.getByRole('button', { name: 'Carry on playing the script' }).click();
-  await expect(page.getByRole('button', { name: 'Back to row 3' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Back to row 5' })).toBeVisible();
   await page.getByRole('button', { name: 'Pause the script' }).click();
   expect(await page.evaluate(() => scrollY)).toBe(0); // the page stayed where you are
-  await page.getByRole('button', { name: 'Back to row 3' }).click();
-  await expect(playing(page).getByLabel('Dialogue, row 3')).toBeInViewport();
+  await page.getByRole('button', { name: 'Back to row 5' }).click();
+  await expect(playing(page).getByLabel('Dialogue, row 5')).toBeInViewport();
   await expect(page.getByRole('button', { name: /Back to row/ })).toHaveCount(0);
 });
 
