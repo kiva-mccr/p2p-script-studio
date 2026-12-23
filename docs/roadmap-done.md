@@ -3672,6 +3672,11 @@ mutation testing (Stryker: too slow for every pull request), ESLint for import r
   WAV in the one player), through the same frame code as the file (lib/reel.ts `Reel`, out of lib/video.ts, now
   shared by `makeVideo` and `playLive`); a frame it is late for is stepped through, not drawn. Stop, a click on a block, another sound starting or a changed setting
   ends it. No new library.
+- [x] **EX-37** The usual frame shapes one click away (Kiva, 2026-12-23: skip a 4:5 box, "a lil info icon that someone
+  can click to see the common formats aspect ratios ... click them to quick select"; mock-up
+  https://claude.ai/artifact/TWw1LKL7pebkH2NNDUYugz, Kiva's pick: beside "Frame size", Go 14:23Z). An info button
+  beside Frame size in Export › Video and Resolve / Premiere lists 16:9, 9:16, 1:1, 4:5 and 4:3 with what each is for;
+  a click picks Custom at that size (screens/CommonPicks.svelte, Bits UI's DropdownMenu, already in).
 - [x] **DR-1** A plugin for a free, open-source, HTML-based drawing tool (the user, 2026-12-16), e.g. to sketch
   storyboard panes; through the plugin system (PL-1). Done 2026-12-18: the user picked Excalidraw 0.18 (MIT) over
   Klecks and miniPaint (tldraw out: watermark licence) and asked for full screen and stylus support. "Sketch" is built

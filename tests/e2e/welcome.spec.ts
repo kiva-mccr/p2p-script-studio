@@ -3,7 +3,7 @@ import { exampleMenu, exampleTag } from './folder';
 
 // HP-7: the first-open welcome (screens/Welcome.md), the one switch for every helper, and the welcome's return with
 // Learning mode (lib/learning.md). Other tests start with the welcome answered (playwright.config.ts).
-const knobs = [{ name: 'tour-skipped', value: 'yes' }, { name: 'helpers-met', value: 'dots row-keys wheel-zoom row-hold grip pencils speaker-list join' }, { name: 'undo-for', value: '30000' }];
+const knobs = [{ name: 'helpers-met', value: 'dots row-keys wheel-zoom row-hold grip pencils speaker-list join' }, { name: 'undo-for', value: '30000' }];
 test.use({ storageState: { cookies: [], origins: [{ origin: 'http://localhost:4173', localStorage: knobs }] } });
 
 const welcome = (page: Page) => page.getByRole('region', { name: 'Welcome' });
@@ -46,19 +46,28 @@ test('Take the tour on the welcome opens the example at its script and plays the
   expect(await seen(page)).toBe('yes');
 });
 
-test('a tour that starts by itself answers the welcome', async ({ page }) => {
-  await page.addInitScript(() => localStorage.removeItem('tour-skipped'));
+test('the example opens with no tour by itself: only Take the tour starts it (KP-114)', async ({ page }) => {
   await page.goto('./');
   await expect(welcome(page)).toBeVisible();
   await page.getByRole('button', { name: 'Open the example' }).click();
   await page.getByText('How Photosynthesis Works').click();
-  await expect(tour(page)).toContainText('Write · 1 of');
-  await expect(welcome(page)).toHaveCount(0);
+  await expect(page.getByLabel('Dialogue, row 1')).toBeVisible();
+  await page.waitForTimeout(500); // a window: the tour would have started
+  await expect(tour(page)).toHaveCount(0);
+  await page.getByRole('button', { name: /^Review/ }).first().click();
+  await page.waitForTimeout(500); // a window: Review's tour would have started
+  await expect(tour(page)).toHaveCount(0);
+  await exampleMenu(page, 'Take the tour');
+  await expect(tour(page)).toContainText('Review · 1 of');
+  // Taken: the other tabs' tours now play once by themselves as they open (tour.spec starts there); Esc skips them.
+  expect(await page.evaluate(() => localStorage.getItem('tour-taken'))).toBe('yes');
+  await page.keyboard.press('Escape');
+  expect(await page.evaluate(() => localStorage.getItem('tour-taken'))).toBe('');
 });
 
 test('Turn helpers off switches every sign off with Undo, and the tour waits; opening the example answers the welcome (KP-77)', async ({ page }) => {
-  // With the tours not yet seen (the other tests start with them skipped), once.
-  await page.addInitScript(() => sessionStorage.getItem('once') || (sessionStorage.setItem('once', '1'), localStorage.removeItem('tour-skipped')));
+  // With Take the tour pressed before and no tour seen yet, once.
+  await page.addInitScript(() => sessionStorage.getItem('once') || (sessionStorage.setItem('once', '1'), localStorage.setItem('tour-taken', 'yes')));
   await page.goto('./');
   const root = page.locator('html');
   await welcome(page).getByRole('button', { name: 'Turn helpers off' }).click();

@@ -21,7 +21,11 @@ pointer glides to the sign and taps. One for the whole app, in `App.svelte`; the
   an overlay, and this is one ring and one card that must not block; the app's own tour is the same few lines.
 - The signs are looked for every 700 ms, and only while a helper that is on has yet to be met: once all are met
   nothing runs. A sign inside Settings' pictures (`.pic`) never counts.
-- The card stays where it was when its sign goes (the ⋯ leaves with the pointer), without the ring.
+- The card leaves with its sign (KP-113, Kiva 2026-12-23; it stayed, over the Export page's list too), 1.5 s after
+  the sign went (gone, off screen or hidden: the ⋯ leaves with the pointer on its way to the card), and never while
+  the pointer is on the card, so "Got it" can still be reached.
+- It waits for a still moment (KP-114): no card while the pointer moved or a key was pressed in the last 1.5 s
+  (`stirred`, read on the capture phase so a handler that stops the event can't hide it).
 - "Turn this helper off…" asks the open screen's Settings (`settingsAsk`, lib/help.svelte.ts: Header, List) to open
   at Helpers with the helper lit (screens/HelperSettings.md).
 - The pointer only shows where the gesture starts; the mock-up's small plays (a menu opening, a block widening) are

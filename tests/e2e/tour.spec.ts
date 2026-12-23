@@ -3,9 +3,9 @@ import { still, exampleMenu, exampleTag } from './folder';
 import { DEMOS, TABS, type Demo, type Tab } from '../../src/lib/tour';
 import { MEET, TOURS } from '../toursteps';
 
-// The guided tour in the example (AP-34, board 53). Other tests start with it skipped (playwright.config.ts).
-// Every helper has introduced itself (HP-8), so no intro's card follows a tour here.
-test.use({ storageState: { cookies: [], origins: [{ origin: 'http://localhost:4173', localStorage: [{ name: 'helpers-met', value: 'dots row-keys wheel-zoom row-hold grip pencils speaker-list join' }] }] } });
+// The guided tour in the example (AP-34, board 53). It plays only after Take the tour (KP-114): these start with it
+// taken. Every helper has introduced itself (HP-8), so no intro's card follows a tour here.
+test.use({ storageState: { cookies: [], origins: [{ origin: 'http://localhost:4173', localStorage: [{ name: 'tour-taken', value: 'yes' }, { name: 'helpers-met', value: 'dots row-keys wheel-zoom row-hold grip pencils speaker-list join' }] }] } });
 
 async function openExample(page: Page) {
   await page.goto('./');
