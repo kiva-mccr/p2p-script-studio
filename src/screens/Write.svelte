@@ -540,6 +540,7 @@
   // The storyboard timeline (SB-1): the block picked on it (a row id, or "hold:<id>" / "placeholder:<id>"), shared
   // with the hold and placeholder bars between rows. Changes go in the row's Timeline line, like any edit.
   let chosen = $state('');
+  let timelineBox = $state<{ showFile: (id: string, path: string) => void }>();
   const rowOf = (id: string) => script.blocks.find((b): b is Extract<Block, { type: 'row' }> => b.type === 'row' && b.id === id);
   function setTimeline(id: string, line: string) {
     const row = rowOf(id);
@@ -665,7 +666,7 @@
       <div class="far-row" data-row={block.id} data-block={i} style:height="{heightOf(block.id)}px" {@attach near} {@attach place}></div>
       {@render removedRows(block.id)}
     {:else}
-      <WriteRow bind:block={() => block, (b) => (script.blocks[i] = b)} {i} n={numbers.get(block)} {columns} {place} {carried} cite={kit} folded={folds.folded} cast={hasCast ? cast : null} named={named.has(block)} {dir} {root} {folderName} {voice} {player} {canPlay}
+      <WriteRow bind:block={() => block, (b) => (script.blocks[i] = b)} {i} n={numbers.get(block)} {columns} {place} {carried} cite={kit} folded={folds.folded} cast={hasCast ? cast : null} named={named.has(block)} {dir} {root} {folderName} {voice} {player} {canPlay} onTimelineFile={(id, path) => timelineBox?.showFile(id, path)}
         lit={chosen === block.id && !player.on} flag={flagged.get(block.id)} flagAt={flagIds.indexOf(block.id) + 1} flagCount={flagIds.length}
         onStepFlag={(by) => stepFrom(block.id, by)} stepped={current === block.id} said={talkByRow.get(block.id) ?? []} talking={talkRow === block.id} {visit}
         came={came?.row === block.id ? came : null} start={started.get(block.id)} onPutBack={(field) => putBack(block, field)} {onChange} {onUndo} {onNotice} {onPlayFrom} {onFlag} {onTalk}
@@ -695,7 +696,7 @@
 </Lift>
 <!-- Put aside (TS-1), Write has no timeline: Review draws its own, and two would both follow the player. -->
 {#if shown}
-  <Timeline {script} {dir} {root} {onUndo} here={folderName} {voice} {player} {canPlay} readOnly={lock.on} bind:selected={chosen} onTimeline={setTimeline} onFiles={setFiles} onRemoveAfter={removeAfter} onShape={setShape} onLayers={setLayers} onPlace={setPlace} onCaption={setCaption} onStill={setStill}
+  <Timeline bind:this={timelineBox} {script} {dir} {root} {onUndo} here={folderName} {voice} {player} {canPlay} readOnly={lock.on} bind:selected={chosen} onTimeline={setTimeline} onFiles={setFiles} onRemoveAfter={removeAfter} onShape={setShape} onLayers={setLayers} onPlace={setPlace} onCaption={setCaption} onStill={setStill}
     onShow={showRow} {onPlayFrom} {onNotice} {onPrintBoard} />
 {/if}
 

@@ -417,8 +417,7 @@ test('a preview dragged onto its own row is refused; dragged onto another row it
   await setUp(page, '#/Trailer', { 'Trailer/script.md': `---\ntitle: Trailer\n---\n\n${two}`, 'Trailer/assets/leaf.svg': SVG });
   const first = page.getByRole('group', { name: 'Images and files, row 1' });
   const second = page.getByRole('group', { name: 'Images and files, row 2' });
-  await first.getByRole('button', { name: /^\+1 for the timeline/ }).click();
-  const leaf = first.getByRole('button', { name: 'Open leaf.svg', exact: true });
+  const leaf = first.getByRole('button', { name: 'Show leaf.svg on the timeline' });
   await expect(leaf.locator('img')).toBeVisible();
   // A real mouse drag: Chrome hands the picture over as a file (the preview), which used to be copied in.
   async function drag(to: import('@playwright/test').Locator) {
@@ -434,7 +433,7 @@ test('a preview dragged onto its own row is refused; dragged onto another row it
   await drag(first);
   await page.waitForTimeout(2000); // past the 1.5 s save, in case a copy were on its way
   expect(await listFiles(page, 'Trailer/assets')).toEqual(['leaf.svg']);
-  await expect(first.getByRole('button', { name: /^Open leaf/ })).toHaveCount(1);
+  await expect(first.getByRole('button', { name: 'Show leaf.svg on the timeline' })).toHaveCount(1);
   await drag(second);
   await expect(second.getByRole('button', { name: 'Open leaf.svg', exact: true })).toBeVisible();
   await expect.poll(() => readFile(page, 'Trailer/script.md')).toMatch(/## 2[\s\S]*Files:\n- assets\/leaf\.svg\n/);
@@ -644,4 +643,16 @@ test('skimming back to a video whose stills were dropped for newer ones makes th
   });
   await expect.poll(drawn).toBe(true);
   expect(errors.filter((e) => /InvalidState|detached/i.test(e))).toEqual([]);
+});
+
+// TL-4: the timeline's own files stay on one line however many there are: as many as fit, then "+N", which opens Full.
+test('many files only for the timeline keep to one line, the rest as +N', async ({ page }) => {
+  const names = Array.from({ length: 20 }, (_, i) => `assets/p${i}.svg`);
+  await setUp(page, '#/Trailer', { 'Trailer/script.md': `---\ntitle: Trailer\n---\n\n${row(names.map((n) => `${n} (timeline)`))}`, ...Object.fromEntries(names.map((n) => [`Trailer/${n}`, SVG])) });
+  const strip = page.getByRole('list', { name: 'Only on the timeline, row 1' });
+  await expect.poll(() => strip.getByRole('listitem').count()).toBeGreaterThan(1); // once the strip's width is measured
+  const shown = await strip.getByRole('listitem').count();
+  expect(shown).toBeLessThan(20);
+  await expect(strip.getByRole('button', { name: `${20 - shown} more only on the timeline` })).toHaveText(`+${20 - shown}`);
+  expect(Math.round((await strip.boundingBox())!.height)).toBe(22);
 });

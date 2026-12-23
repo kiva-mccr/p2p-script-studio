@@ -254,6 +254,12 @@
   // (`<row id>/<n>`) and the collage place picked and lit are the panels' (bound through TimelineTracks); `grabbed` is
   // the box with handles: a clip on top's place key, or `place:<n>` for a place of the collage row picked.
   let insetPicked = $state(''), place = $state(0), lit = $state(-1), grabbed = $state('');
+  // TL-4: a file only for the timeline clicked in Write: Full opens on its row, or on its clip on top (never both picked).
+  export function showFile(id: string, path: string) {
+    const c = insets.find((x) => x.id === id && x.path === path);
+    [selected, insetPicked] = c ? ['', `${c.id}/${c.n}`] : [id, ''];
+    shownAs.set('full');
+  }
   // A clip on top picked (here or in the tracks) shows its handles; let go, they go; so do a place's on another pick.
   $effect(() => {
     const c = insets.find((x) => `${x.id}/${x.n}` === insetPicked);

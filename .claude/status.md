@@ -17,6 +17,8 @@ history is in git (`git log -- .claude/status.md`).
   see-through holds in the preview and the MP4 export). Sketch's source is in the project's files, drawing-plugin/source.
 - CM-11 is done (Kiva's picks and Go 2026-12-22 17:51Z): Write's round bar counts comments on hold as a yellow
   stretch after the green, "· N on hold"; only holds left counts as done ("All dealt with").
+- TL-4 is done (Kiva's pick B and Go 2026-12-21 17:27Z): a row's files only for the timeline are small thumbnails in
+  one line in Write (no more "+2 for the timeline" chip); a click opens Full on that row or clip on top.
 - KP-94 is done (Kiva's "Fix it now" 2026-12-22): Reply puts the cursor in its box, so a space typed there no
   longer starts playback and scrolls the script.
 - AS-38 a thumbnail for every asset is done (Kiva's picks and Go 2026-12-21 13:43Z, mock-up
