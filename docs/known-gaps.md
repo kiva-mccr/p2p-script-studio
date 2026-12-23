@@ -635,3 +635,5 @@ drive (SMB) rather than OneDrive: where a line says "real OneDrive", read "the r
   and a deck over 4 GB (zip64, not read): only small made-up zips in tests.
 - History's player (HI-7, 2026-12-23): seen in tests with made-up takes and the small example on the live site; not
   with real takes on the network drive, nor an old version whose videos have since been replaced or deleted.
+- Write folding columns beside one open panel (KP-111, 2026-12-23) with Windows' 17 px scroll bar: the width is read
+  without it (`clientWidth`), but only seen in headless Chromium, whose scroll bars take no room.

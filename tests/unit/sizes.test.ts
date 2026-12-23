@@ -32,7 +32,7 @@ const CEILINGS: Record<string, number> = {
   'src/screens/Review.svelte': 480,
   'src/screens/TextField.svelte': 480,
   'src/screens/HistoryTree.svelte': 412, // TR-6: History's own two cards on the drawing; TR-4: Meet the helpers' Join card is declared here, on History; 405 for the ring is you (2026-12-17): only the ring is carried off the base
-  'src/screens/Header.svelte': 483, // RM-1: the Example tag and Write's flags (their own files); AP-80: ⋯'s Archive script / Unarchive and the Archived pill
+  'src/screens/Header.svelte': 484, // KP-115: keepRoom's import; RM-1: the Example tag and Write's flags (their own files); AP-80: ⋯'s Archive script / Unarchive and the Archived pill
   'src/screens/Timeline.svelte': 457, // TL-4: showFile, Full opened on a file clicked in Write's timeline strip; 452 for DR-2: the preview's pencil (its doing is lib/framedraw.svelte.ts); 445 for BD-2: the Storyboard layout (its board, zoom and View off the bar; the board is TimelineBoard). Before, 432 for GS-1: a splat's small picture (lib/splatsmall). Before: swapping a clip between the row and on top: the one place that knows the blocks, the picks and the preview's boxes
   'src/screens/ReviewComments.svelte': 450,
 };

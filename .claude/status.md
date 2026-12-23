@@ -25,8 +25,9 @@ history is in git (`git log -- .claude/status.md`).
   half needs a look agreed. The KP-93 mock-up waits on Kiva's card. KP-100 is done
   (Kiva's Go 12-23): History draws a quote of the script as Write's Comments do, its row a link to Write.
 - Site crawl 2026-12-23 (Kiva's asks, Go to fix clear bugs after a verification round): KP-110 done (Export / Share
-  scrolls inside a short window); Kiva's Go on KP-111..116: 111, 112, 116 (PR 978), 113 and 114 done (helper cards
-  leave with their sign and wait for stillness, tours only from Take the tour); 115 waits for RM-1 (PR 979). KP-117/118 are mock-ups (RM-1..3); numbers in site-crawl-1223/.
+  scrolls inside a short window); KP-111..116 done on Kiva's Go (PRs 978, 986 and KP-115's: one panel folds columns, no ∑
+  chip over Bold, toasts over the script, helper cards leave with their sign and wait for stillness, tours only from
+  Take the tour, the tab switch keeps its place). KP-117/118 are mock-ups (RM-1..3); numbers in site-crawl-1223/.
 - Speed and code-structure survey (Kiva 2026-12-23): measured against the 12-12 build and CI's readings, logged as
   PF-23..29 and OR-1..5 in ROADMAP.md; the 12-23 code audit (PRs 880-964) fixed three slips and logged KP-96..100.
   PF-23 is done: the start-up download is 149 kB (was 259 of 260), Settings, Files and For IT load when opened.

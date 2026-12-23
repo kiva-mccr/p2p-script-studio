@@ -40,6 +40,7 @@
   import type { Snippet } from 'svelte';
   import { seriesOf } from '../lib/history';
   import Spin from './Spin.svelte';
+  import { keepRoom } from '../lib/keeproom'; // the switch keeps its place between tabs (KP-115)
   import { outside } from '../lib/outside';
   import { tabMenu } from '../lib/tabgrid';
   import { linkWords } from '../lib/replyquote';
@@ -255,7 +256,7 @@
     </nav>
     {#snippet opening()}<span class="checking" title="Saving first, then opening it"><Spin after={500} /></span>{/snippet}
     <!-- The tour rings only its buttons (data-tour-piece), not who was here, the state or ?, nor the space before them. -->
-    <div class="right" data-tour="actions" data-tour-pieces>
+    <div class="right" data-tour="actions" data-tour-pieces {@attach keepRoom}>
       <Presence {editors} {folding} {seen} />
       {#if reviewStatus === 'in review' && mode === 'review'}
         <span class="more" {@attach shut('back')} data-tour-piece>
