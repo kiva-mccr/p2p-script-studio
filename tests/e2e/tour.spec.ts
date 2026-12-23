@@ -159,7 +159,7 @@ test('the last steps open the ? menu, then show Feedback mode, and put both away
   await card(page).getByRole('button', { name: 'Next' }).click();
   await expect(card(page).getByRole('heading', { name: steps[menuAt + 1].title })).toBeVisible();
   await expect(menu).toHaveCount(0);
-  await expect(strip).toContainText('click the part that\'s giving you trouble');
+  await expect(strip).toContainText('click a part');
   await expect(strip).toBeInViewport();
   // The outline is round a row on screen, as if the pointer were over it.
   const ring = page.locator('[data-feedback-ring]');
@@ -202,7 +202,7 @@ test('the last steps open the ? menu, then show Feedback mode, and put both away
   // The real Feedback… still starts the real mode.
   await page.getByRole('button', { name: 'Help and version' }).click();
   await page.getByRole('menuitem', { name: 'Feedback…' }).click();
-  await expect(page.getByRole('status').filter({ hasText: 'click the part' })).toBeVisible();
+  await expect(page.getByRole('status').filter({ hasText: 'click a part' })).toBeVisible();
 });
 
 // Issue #208: the ring stays on its part. In a 1920 × 911 window (the user's) it is round each step's part, all of

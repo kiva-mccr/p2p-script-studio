@@ -725,11 +725,7 @@ upright Shorts from one template) and BX-23 (the old maps episode) are done: doc
 
 ### Calmer timeline layouts (Kiva, 2026-12-21: "make things less overwhelming and more discrete steps"; mock-up https://claude.ai/artifact/1RhDRnVkfkgNpnR4fFPhWA, picks and Go 2026-12-21 13:30Z)
 
-TL-2a, TL-2b and TL-2c are done, and TL-3 (Full and Big preview made one) and TL-4 (the timeline's own files as thumbnails in Write): docs/roadmap-done.md. Seen while building, for Kiva to rank:
-
-- [ ] **KP-93** Feedback's bar at the bottom of the window covers most of the short drawer's scroll strip while it is
-  open (the drawer used to be tall enough for it not to matter). Mock-up (2026-12-23):
-  https://claude.ai/artifact/PA97WcwKd96JkLF2eLEet7 (Claude's pick: a slim pill in the bottom-left corner).
+TL-2a, TL-2b and TL-2c are done, and TL-3 (Full and Big preview made one) and TL-4 (the timeline's own files as thumbnails in Write), and KP-93 (Feedback as a slim pill clear of the drawer): docs/roadmap-done.md.
 
 ### Speed and code structure (Kiva, 2026-12-23: "if there is more stuff we can do optimization wise either in the codebase organization/structure or in processing speed we need to track and plan for that too"; measured 2026-12-23)
 
