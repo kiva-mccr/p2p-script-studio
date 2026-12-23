@@ -40,6 +40,8 @@ with its page count; the first 3 lines of a text file, or of a Word file that ca
   `turn`. A picture small already is shown as itself and not kept. `warmThumbs` makes an open script's copies in the
   background, one at a time (Editor, stopped when the script is left).
 - At most two previews are made at a time (`turn`): many rows coming near at once held up the page for a second.
+  A PowerPoint or web page (drawn in the locked box, up to 20 s) has a lane of its own, one at a time (KP-98): in the
+  shared turns a few of them stalled every other thumbnail, Write's included.
 - `UTIF` has no types: the few used are declared in `src/globals.d.ts`.
 - In the sealed app pdf.js's worker is made from a blob: URL (`workerPort`): its file is a data: URL there, which the sealed policy won't run as a script (seen 2026-11-19).
 - A splat (GS-1) is `{ kind: 'splat', url }`, the file's own URL: its picture depends on the row's view, so

@@ -15,15 +15,17 @@ const shared = new WeakSet<object>();
 /** A file's size and time: part of every key, so a changed file is made again. */
 export const stampOf = (file: File) => `${file.size}:${file.lastModified}`;
 
-/** The value made for `key`, made (by `make`) only the first time; `free` lets it go once it drops out. A failed make
- * is forgotten, so the next ask tries again. */
+/** The value made for `key`, made (by `make`) only the first time; `free` lets it go once it drops out. A failed make,
+ * or one that came back empty (a read over the network drive that failed once, KP-97), is forgotten, so the next ask
+ * tries again. */
 export function madeOnce<T>(key: string, make: () => Promise<T>, free: (value: T) => void): Promise<T> {
   const kept = store.get(key);
   if (kept) return kept.made as Promise<T>;
   const made = make();
   store.set(key, { made, free });
   // Marked before any caller sees it (reactions run in the order they were added), so `isShared` is true at once.
-  made.then((v) => void (v && typeof v === 'object' && shared.add(v)), () => store.peek(key)?.made === made && store.delete(key));
+  const forget = () => store.peek(key)?.made === made && store.delete(key);
+  made.then((v) => (v == null ? forget() : void (typeof v === 'object' && shared.add(v))), forget);
   return made;
 }
 

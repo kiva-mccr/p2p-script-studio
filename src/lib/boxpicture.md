@@ -26,3 +26,5 @@ a PowerPoint's slide 1, drawn by PptxViewJS (MIT) on a canvas, and the slide cou
   and the snapshot fetched an `<img>` with no address as the box's own page.
 - tests/e2e/untrusted.spec.ts's `planted` counts the app's own box (`sandbox="allow-scripts"`, /sandbox.html) as no
   planted frame: it is there while a hostile page's picture is drawn.
+- A deck's saved picture (the fallback, and Keynote's only one) is read with `zipPart` (lib/zip.ts): the zip's list
+  and that one part, never the whole file (KP-99: a deck with videos can be hundreds of MB).

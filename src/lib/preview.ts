@@ -32,12 +32,15 @@ async function makePreviewNow(file: File, name = file.name, key?: string): Promi
     if (kept && (kind === 'image' || kind === 'tif' || kind === 'page')) return { kind, url: URL.createObjectURL(kept.small) };
     if (kept && kind === 'video') return { kind, url: URL.createObjectURL(file), still: URL.createObjectURL(kept.small), duration: kept.seconds ?? NaN };
   }
-  await turn();
+  // KP-98: a PowerPoint or web page is drawn in the locked box, up to 20 s each: its own lane, so it never holds up
+  // the pictures' turns (Write's included).
+  const lane = kind === 'slides' || kind === 'page' ? boxes : pictures;
+  await turn(lane);
   try {
     return await make(file, name, key);
   } finally {
-    busy--;
-    queue.shift()?.();
+    lane.busy--;
+    lane.queue.shift()?.();
   }
 }
 // With a `key`, made once and shared (lib/madepics.ts): every view showing that file gets the same preview, its URLs
@@ -63,16 +66,16 @@ export async function warmThumbs(folder: string, paths: string[], read: (path: s
 }
 
 // AP-39: two previews are made at a time. Scrolling fast brings dozens of rows near at once, and making all their
-// previews together held up the page for a second or more.
-const AT_ONCE = 2;
-let busy = 0;
-const queue: (() => void)[] = [];
-function turn(): Promise<void> {
-  if (busy < AT_ONCE) {
-    busy++;
+// previews together held up the page for a second or more. The locked box's pictures take turns of their own (KP-98).
+type Lane = { most: number; busy: number; queue: (() => void)[] };
+const pictures: Lane = { most: 2, busy: 0, queue: [] };
+const boxes: Lane = { most: 1, busy: 0, queue: [] };
+function turn(lane: Lane): Promise<void> {
+  if (lane.busy < lane.most) {
+    lane.busy++;
     return Promise.resolve();
   }
-  return new Promise((resolve) => queue.push(() => (busy++, resolve())));
+  return new Promise((resolve) => lane.queue.push(() => (lane.busy++, resolve())));
 }
 
 async function make(file: File, name: string, key?: string): Promise<Preview | null> {

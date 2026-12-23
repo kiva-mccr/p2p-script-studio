@@ -23,10 +23,23 @@ export async function storyStill(dir: FileSystemDirectoryHandle, pic: Pic, onLen
   const file = await assetFile(dir, pic.path).catch(() => null);
   if (!file) return null;
   const key = `story:${thumbKey(dir.name, pic.path)}@${stampOf(file)}@${pic.video}@${pic.at}@${JSON.stringify(pic.edit ?? null)}`;
-  const made = await madeOnce(key, () => makeStill(dir, file, pic), (m) => void (m.own && m.url && URL.revokeObjectURL(m.url)));
+  // A frame with no picture is not kept (KP-97): the next ask tries again.
+  const make = async () => {
+    const m = await makeStill(dir, file, pic);
+    return m.url ? m : null;
+  };
+  const made = await madeOnce(key, make, (m) => void (m?.own && m.url && URL.revokeObjectURL(m.url)));
+  if (!made) return null;
   if (made.seconds !== undefined) onLength?.(made.seconds);
-  return made.url;
+  // KP-96: a frame that is the file's preview itself is asked for again each time: the preview's own entry may have
+  // been let go since (its URL freed), and asking again gives the kept one or a new one.
+  return made.own ? made.url : previewUrl(dir, file, pic);
 }
+
+const previewUrl = async (dir: FileSystemDirectoryHandle, file: File, pic: Pic) => {
+  const preview = await makePreview(file, pic.path, thumbKey(dir.name, pic.path)).catch(() => null);
+  return !preview || !('url' in preview) ? null : preview.kind === 'video' ? preview.still : preview.url;
+};
 
 // `own`: the URL was made here (else it is the file's shared preview's, lib/preview.ts, freed by its own store entry).
 type Still = { url: string | null; seconds?: number; own: boolean };
@@ -59,6 +72,7 @@ async function makeStill(dir: FileSystemDirectoryHandle, file: File, pic: Pic): 
   if (!preview || !('url' in preview)) return own(null);
   const url = preview.kind === 'video' ? preview.still : preview.url;
   if (preview.kind === 'video' && Number.isFinite(preview.duration)) seconds = editedLength(pic.edit, preview.duration);
+  // Not own: never handed out from here (storyStill asks the preview again, KP-96), only its length is kept.
   if (pic.video || (!pic.edit?.turn && !pic.edit?.crop)) return { url, seconds, own: false };
   // A picture turned or cropped that the browser can't open itself: drawn so, from its preview.
   try {

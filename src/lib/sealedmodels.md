@@ -2,7 +2,7 @@
 
 The sealed app's speech models (SE-5): `speech-models.zip` (the Download sealed page's second download) read in
 place, checked against `models.lock.json`, and kept in IndexedDB (idb-keyval, `idbStore` in lib/versioncache.ts). `zipIndex` finds each file's bytes from the zip's
-central directory; `checkModels` hashes each pinned file; `keptModels` hands the zip to the speech workers
+central directory (`zipList` in lib/zip.ts); `checkModels` hashes each pinned file; `keptModels` hands the zip to the speech workers
 (`lib/sealedruntime.ts`). `addModels` checks and keeps a picked zip (Settings and the first-open card);
 `shouldOfferModels` / `markModelsOffered` keep whether the card was shown (#327), under the key `offered`.
 

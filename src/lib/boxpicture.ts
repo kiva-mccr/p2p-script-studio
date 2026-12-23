@@ -5,6 +5,7 @@
 
 import type { Preview } from './preview';
 import { keepThumb, shrink } from './thumbs';
+import { zipPart } from './zip';
 
 /** What the box gave back: a PNG, and for slides how many there are. */
 type BoxPicture = { png: Blob; pages: number };
@@ -31,15 +32,16 @@ export async function boxed(file: File, kind: 'slides' | 'page', key?: string): 
 
 // The small picture of slide 1 PowerPoint saves in a .pptx ("Save preview picture", on by default), when drawing it
 // failed: often older than the slide (a known PowerPoint caching fault), so only the fallback. Keynote saves one too
-// (preview.jpg, QuickLook/Thumbnail.jpg in older files). Only that part of the zip is unpacked (fflate).
+// (preview.jpg, QuickLook/Thumbnail.jpg in older files). Only the zip's list and that part are read (lib/zip.ts,
+// KP-99): a deck with videos in it can be hundreds of MB, and it was read whole for one small picture.
 const SAVED = { pptx: ['docProps/thumbnail.jpeg'], key: ['preview.jpg', 'QuickLook/Thumbnail.jpg'] };
 async function savedSlide(file: File, keynote: boolean): Promise<Blob | null> {
   try {
-    const { unzipSync } = await import('fflate');
-    const names = keynote ? SAVED.key : SAVED.pptx;
-    const found = unzipSync(new Uint8Array(await file.arrayBuffer()), { filter: (f) => names.includes(f.name) });
-    const saved = names.map((n) => found[n]).find(Boolean);
-    return saved ? new Blob([saved as BlobPart], { type: 'image/jpeg' }) : null;
+    for (const name of keynote ? SAVED.key : SAVED.pptx) {
+      const saved = await zipPart(file, name);
+      if (saved) return new Blob([saved as BlobPart], { type: 'image/jpeg' });
+    }
+    return null;
   } catch {
     return null;
   }
