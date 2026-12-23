@@ -812,7 +812,7 @@ upright Shorts from one template) and BX-23 (the old maps episode) are done: doc
 
 ### Calmer timeline layouts (Kiva, 2026-12-21: "make things less overwhelming and more discrete steps"; mock-up https://claude.ai/artifact/1RhDRnVkfkgNpnR4fFPhWA, picks and Go 2026-12-21 13:30Z)
 
-TL-2a, TL-2b and TL-2c are done, and TL-3 (Full and Big preview made one): docs/roadmap-done.md. Seen while building, for Kiva to rank:
+TL-2a, TL-2b and TL-2c are done, and TL-3 (Full and Big preview made one) and TL-4 (the timeline's own files as thumbnails in Write): docs/roadmap-done.md. Seen while building, for Kiva to rank:
 
 - [ ] **KP-93** Feedback's bar at the bottom of the window covers most of the short drawer's scroll strip while it is
   open (the drawer used to be tall enough for it not to matter). Mock-up (2026-12-23):
@@ -921,6 +921,35 @@ the script (structure, length) and getting it shot (what to film, how, what is d
 - Left out on purpose (production office or against the guardrails): call sheets, stripboards, schedules, budgets,
   breakdown tagging, AI script-to-storyboard pictures, a 3D shot builder, row status colours (flags and review
   rounds do it).
+
+### Site crawl: clutter, glitches and roominess (Kiva, 2026-12-23: "find unintuitive user behavior and any graphical bugs", "how many steps in general", "keeping the app feeling small and simple even as it gets more functionality", "it really takes up a lot of space on a screen", "more uninterrupted and roomy"; report and numbers in the project files, site-crawl-1223/)
+
+Measured on the example at 1280x800, 1366x768 and 1920x1080: clicks for 35 common tasks, controls on each screen,
+how much of each screen is bars and panels against the script itself, and what pops up unasked. Unranked.
+
+- [ ] **KP-111** On a window 1024 to about 1100 px wide, one open side panel (Comments, Planning or Wiki) makes the
+  whole page scroll sideways (the script keeps 860 px). Columns fold for room only with a panel on each side (DK-1);
+  folding with one panel too would fix it. A change to a settled behaviour: Kiva's call.
+- [ ] **KP-112** Selecting words near the right end of a Dialogue or On screen box puts the "∑ Equation" chip on top of
+  the formatting toolbar's Bold button. The toolbar has its own ∑; hiding the chip while words are selected is the
+  simple way (a test clicks the chip with words selected, so it is Kiva's call).
+- [ ] **KP-113** A helper card ("Rows can be moved") stays where it was when its sign goes, even after leaving the
+  script for the Export page, where it covers the format list (by design so Got it can be reached; it reads as a
+  stray window).
+- [ ] **KP-114** Opening the example the first time starts the tour by itself, though the welcome card beside it
+  already asks "Take the tour / Meet the helpers"; then helper cards show while hovering and typing. Three
+  interruptions in the first minute.
+- [ ] **KP-115** The Write, Review, History, Assets switch moves sideways between screens (about 85 px between Write
+  and Review) because the buttons beside it change (Send back, Approve, Play).
+- [ ] **KP-116** An Undo toast ("Row 1 is now a section") reaches over the comments panel and the small preview.
+- [ ] **KP-117** Room: at 1280x800 Write's first row starts 320 px down (40 % of the window: the example's bar, the top
+  bar, the "2 flagged" pill on its own line, the column heads and the section heading) and two rows show; Review's
+  starts 465 px down (the "sent for review" note, a hint line and What's changed) and one row shows. With the timeline
+  unfolded two thirds of the window is bars and panels. A row with two pictures is about 380 px tall for one
+  sentence. Slimmer layouts are mock-ups for Kiva (RM-1 to RM-3), nothing built.
+- [ ] **KP-118** Busy screens: 50 to 59 controls show at once in Write, 70 to 83 with comments open, 83 to 86 with the
+  timeline unfolded, 71 to 76 in the Export / Share pop-up (against 18 on the scripts list). Six common row actions
+  (add, delete, section, flag, add a file, edit a clip) are hidden until the row is hovered.
 
 ## Last (the user's order: these wait until everything above is done)
 

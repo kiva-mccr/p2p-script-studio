@@ -6,9 +6,11 @@ history is in git (`git log -- .claude/status.md`).
 
 ## Now
 - KP-96..98 and KP-99's Keynote/PowerPoint half are fixed (2026-12-23, under Kiva's standing yes for clear bug
-  fixes, each with a verification round): Storyboard frames ask their preview again, empty pictures aren't kept, the
+  fixes, each with a verification round): Storyboard frames ask their preview again, unreadable files are read again, the
   locked box's pictures have their own turn, a deck's saved picture is read in place (`zipPart`). KP-99's Photoshop
   half needs a look agreed. Mock-ups for HI-7, LM-4, KP-93 and KP-100 wait on Kiva's cards.
+- Site crawl 2026-12-23 (Kiva's asks, Go to fix clear bugs after a verification round): KP-110 done (Export / Share
+  scrolls inside a short window); KP-111..118 logged on ROADMAP.md for Kiva to rank; numbers in site-crawl-1223/.
 - Speed and code-structure survey (Kiva 2026-12-23): measured against the 12-12 build and CI's readings, logged as
   PF-23..29 and OR-1..5 in ROADMAP.md; the 12-23 code audit (PRs 880-964) fixed three slips and logged KP-96..100.
   PF-23 (start-up download split, no visible change) is next.
@@ -21,6 +23,8 @@ history is in git (`git log -- .claude/status.md`).
   see-through holds in the preview and the MP4 export). Sketch's source is in the project's files, drawing-plugin/source.
 - CM-11 is done (Kiva's picks and Go 2026-12-22 17:51Z): Write's round bar counts comments on hold as a yellow
   stretch after the green, "· N on hold"; only holds left counts as done ("All dealt with").
+- TL-4 is done (Kiva's pick B and Go 2026-12-21 17:27Z): a row's files only for the timeline are small thumbnails in
+  one line in Write (no more "+2 for the timeline" chip); a click opens Full on that row or clip on top.
 - KP-94 is done (Kiva's "Fix it now" 2026-12-22): Reply puts the cursor in its box, so a space typed there no
   longer starts playback and scrolls the script.
 - AS-38 a thumbnail for every asset is done (Kiva's picks and Go 2026-12-21 13:43Z, mock-up

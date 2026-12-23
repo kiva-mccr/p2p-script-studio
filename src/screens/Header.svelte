@@ -445,8 +445,8 @@
   .group { margin: 4px 12px 2px; font-size: var(--text-s); color: var(--muted); }
   .group.rule { margin-top: 6px; padding-top: 8px; border-top: 1px solid var(--line); }
   .failed { padding: 4px 12px; font-size: var(--text-m); color: var(--danger); }
-  /* Share (#234): the link with Copy, and the Teams message as it will look, above the exports. */
-  .share-menu { width: 360px; max-width: calc(100vw - 32px); white-space: normal; } /* the bar's nowrap ran long lines out of the box */
+  .share-menu > * { flex-shrink: 0; } .share-menu :global(*) { scroll-margin: 0; } /* Share (#234): link, Teams message, exports; KP-110 holds it to the window (Header.md) */
+  .share-menu { width: 360px; max-width: calc(100vw - 32px); max-height: calc(100dvh - var(--bar-h, 0px) - 32px); overflow-y: auto; overscroll-behavior: contain; white-space: normal; }
   .share { display: flex; flex-direction: column; gap: 6px; padding: 6px 12px; }
   .share .label { font-size: var(--text-s); font-weight: 600; color: var(--muted); }
   .share .help { font-size: var(--text-s); color: var(--muted); }

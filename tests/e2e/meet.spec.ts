@@ -111,6 +111,8 @@ test('a tour\'s last card offers it; Back on the first helper returns to that ca
 test('Turn this helper off… opens Settings at that helper; closed, the same card is back, or the next once it is off', async ({ page }) => {
   await openExample(page);
   await meetHelpers(page);
+  // The helpers part starts once Write's rows are drawn: a key pressed before its first card shows is lost.
+  await expect(card(page)).toContainText(`Helpers · 1 of ${ON.length}`);
   await page.keyboard.press('ArrowRight');
   await expect(card(page).getByRole('heading', { name: '⋯ means there is a menu' })).toBeVisible();
   await card(page).getByRole('button', { name: 'Turn this helper off…' }).click();

@@ -72,7 +72,7 @@
   // onPaste: two or more paragraphs pasted into Dialogue (AP-13).
   // place: makes the row a thing that can be carried to another place (AR-7c, Lift.md); carried: it is, now.
   let { block = $bindable(), i, n, columns, cite, folded, cast = null, named = false, dir, root, folderName, voice, player, canPlay, lit = false, place, carried = false, flag, flagAt, flagCount, onStepFlag, stepped, said, talking, visit, came, start,
-    onChange, onPutBack, onUndo, onNotice, onPlayFrom, onFlag, onTalk, onMove, onInsert, onRemove, onToSection, onToggleFlag, onMic, onSoundFile, onPaste }: {
+    onChange, onPutBack, onUndo, onNotice, onPlayFrom, onFlag, onTalk, onMove, onInsert, onRemove, onToSection, onToggleFlag, onMic, onSoundFile, onPaste, onTimelineFile = () => {} }: {
     block: Row; i: number; n: number | undefined; columns: string; cite: CiteKit; folded: Set<string>; cast?: string[] | null; named?: boolean; dir: FileSystemDirectoryHandle; root: FileSystemDirectoryHandle;
     folderName: string; voice: VoiceOver; player: Player; canPlay: boolean; lit?: boolean; place?: (node: HTMLElement) => void | (() => void); carried?: boolean; flag: Flag | undefined; flagAt: number; flagCount: number;
     onStepFlag: (by: number) => void; stepped: boolean;
@@ -83,6 +83,7 @@
     onMove: (by: number) => void; onInsert: () => void; onRemove: () => void; onToSection: () => void; onToggleFlag: () => void; onMic: () => void;
     onSoundFile: (file: File) => void;
     onPaste: (lines: string[], head: string, tail: string) => void;
+    onTimelineFile?: (id: string, path: string) => void; // a file only for the timeline clicked: Full opens on it (TL-4)
   } = $props();
 
   const take = $derived(voice.takes[block.id]);
@@ -331,7 +332,7 @@
     </div>
   {/if}
   {#if folded.has('files')}{@render dot(block.files.length > 0, 'Images & files')}{:else}
-    <FilesCell {cite} files={block.files} whole={block} {dir} {root} here={folderName} row={n ?? 0} id={block.id} {onNotice} {came} locked={lock.on} {fitTo}
+    <FilesCell {cite} files={block.files} whole={block} {dir} {root} here={folderName} row={n ?? 0} id={block.id} {onNotice} {came} locked={lock.on} {fitTo} onTimelineFile={(path) => onTimelineFile(block.id, path)}
       onChange={(files, line) => { if (lock.on) return; block.files = files; if (line !== undefined) block.timeline = line; onChange(); }}
       onRemoved={(label, before) => onUndo({ name: label, what: ` removed from row ${n}.`, back: () => { block.files = before; onChange(); } })} />
   {/if}

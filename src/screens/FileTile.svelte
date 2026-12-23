@@ -1,13 +1,4 @@
-<script lang="ts">
-  // One file as a tile of the asset browser (AS-37: moved out of Reuse a file, so the Assets tab draws the same):
-  // its picture (a video skims under the pointer, a sound shows its waveform), its name and what uses it.
-  import type { Snippet } from 'svelte';
-  import { fileKind, kindName } from '../lib/filekinds';
-  import { clock } from '../lib/time';
-  import type { TileFile, TilePics } from '../lib/tilepics.svelte';
-  import IconButton from './IconButton.svelte';
-  import SoundWave from './SoundWave.svelte';
-  import Maximize2 from '@lucide/svelte/icons/maximize-2';
+<script lang="ts" module>
   import Box from '@lucide/svelte/icons/box';
   import FileIcon from '@lucide/svelte/icons/file';
   import FileArchive from '@lucide/svelte/icons/file-archive';
@@ -18,6 +9,33 @@
   import Link from '@lucide/svelte/icons/link';
   import Presentation from '@lucide/svelte/icons/presentation';
   import Sheet from '@lucide/svelte/icons/sheet';
+  import { fileKind } from '../lib/filekinds';
+
+  // A file's kind as an icon, for a file with no picture (Kiva, 2026-12-21): here and on Write's timeline strip (TL-4).
+  export function iconOf(name: string) {
+    const kind = fileKind(name), ext = /\.([a-z0-9]+)$/i.exec(name)?.[1].toLowerCase() ?? '';
+    if (kind === 'video') return Film;
+    if (kind === 'splat') return Box;
+    if (kind === 'image' || kind === 'tif' || ['heic', 'heif', 'psd', 'ai'].includes(ext)) return ImageIcon;
+    if (kind === 'pdf' || kind === 'word' || kind === 'text' || ext === 'doc') return FileText;
+    if (['ppt', 'pptx', 'key'].includes(ext)) return Presentation;
+    if (['xls', 'xlsx'].includes(ext)) return Sheet;
+    if (ext === 'zip') return FileArchive;
+    if (ext === 'html' || ext === 'htm') return Globe;
+    return FileIcon;
+  }
+</script>
+
+<script lang="ts">
+  // One file as a tile of the asset browser (AS-37: moved out of Reuse a file, so the Assets tab draws the same):
+  // its picture (a video skims under the pointer, a sound shows its waveform), its name and what uses it.
+  import type { Snippet } from 'svelte';
+  import { kindName } from '../lib/filekinds';
+  import { clock } from '../lib/time';
+  import type { TileFile, TilePics } from '../lib/tilepics.svelte';
+  import IconButton from './IconButton.svelte';
+  import SoundWave from './SoundWave.svelte';
+  import Maximize2 from '@lucide/svelte/icons/maximize-2';
 
   // `place`: its tick's place from 0, -1 unticked; left out where nothing is ticked. `onSee`: the See it big icon over
   // the picture (where a click ticks). `children`: drawn in the tile's cell, over the tile (the Assets tab's row numbers).
@@ -35,18 +53,6 @@
   // A file with no picture (Kiva, 2026-12-21): its kind's icon and name, in place of the bare extension.
   const label = $derived(file.kind === 'link' ? 'Link ↗' : kindName(file.name));
   const Icon = $derived(file.kind === 'link' ? Link : iconOf(file.name));
-  function iconOf(name: string) {
-    const kind = fileKind(name), ext = /\.([a-z0-9]+)$/i.exec(name)?.[1].toLowerCase() ?? '';
-    if (kind === 'video') return Film;
-    if (kind === 'splat') return Box;
-    if (kind === 'image' || kind === 'tif' || ['heic', 'heif', 'psd', 'ai'].includes(ext)) return ImageIcon;
-    if (kind === 'pdf' || kind === 'word' || kind === 'text' || ext === 'doc') return FileText;
-    if (['ppt', 'pptx', 'key'].includes(ext)) return Presentation;
-    if (['xls', 'xlsx'].includes(ext)) return Sheet;
-    if (ext === 'zip') return FileArchive;
-    if (ext === 'html' || ext === 'htm') return Globe;
-    return FileIcon;
-  }
   // A drawn page (a PDF's, a Word file's) carries its kind in a corner, as white pages look alike (Kiva's pick).
   const marked = $derived(!!src && !['image', 'video'].includes(fileKind(file.name) ?? ''));
 </script>
