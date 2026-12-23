@@ -52,6 +52,10 @@ says it's ready; its inline script puts it in place, runs its scripts and posts 
   `studio`, so nothing the box sends is trusted by the site.
 - The adapter runs after the app's ordinary scripts; a module or deferred script of the app runs later, so an adapter
   for such an app must wait for what it needs (docs/plugins.md, docs/known-gaps.md).
+- DR-3, the tab: `where` in the box's script puts `tab` from the first message (a plugin's only) and from each
+  handed file's message on the root as `data-studio-tab`, and only one of the four tab words: anything else is left
+  out. It is set after the app's HTML replaced the page and before its scripts are made again, so the app reads it
+  at its first line. A calculator is told nothing.
 - WK-1, Take a picture: the site posts `{ snap: true }` and the box answers `{ snapped: Blob | null }`, a PNG of its
   page drawn by modern-screenshot (MIT, the library Feedback uses), which is built into the box's script with Penpal
   (src/box/studio.ts, `studioSnap`). The library works out an element's usual styles in a blank frame of its own; a

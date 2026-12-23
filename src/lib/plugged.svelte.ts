@@ -55,7 +55,9 @@ export class Plugged {
   /** How many suggestions each plugin made while this script is open: there is a most (PluginBox.svelte). */
   #suggested = $state<Record<string, number>>({});
 
-  constructor(readonly root: FileSystemDirectoryHandle) {
+  /** `where` (DR-3) is the Editor's tab, the one a plugin is opened or handed a file from: the box is told that one
+   * word, and Sketch shows its short Review note menu from Review. */
+  constructor(readonly root: FileSystemDirectoryHandle, readonly where: () => 'write' | 'review' | 'history' | 'assets' = () => 'write') {
     this.#key = `plugins:${root.name}`;
     this.agreed = kept(this.#key);
   }

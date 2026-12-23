@@ -421,6 +421,12 @@ drive (SMB) rather than OneDrive: where a line says "real OneDrive", read "the r
   frame, a flattened clip on top (it is copied by its outer box, not flattened), an upright video (Sketch's pane is
   16:9, so the frame sits in the middle of it), a computer with no WebGL, Edge on Windows, a real stylus. The words
   over the preview and a clip on top's white edge are not in the picture, on purpose.
+- Sketch's two menus, frames and onion skin (DR-3a, 2026-12-23): seen only in test Chromium, drawn with a made-up
+  mouse. Not seen: a real stylus drawing frame after frame, a long film (hundreds of frames, or heavy frames: every
+  frame is in the one saved PNG), a frame drawn over a real video's still, Edge on Windows, a small window (the strip
+  scrolls sideways). Known: Undo does not reach back into another frame; a saved film opened in plain Excalidraw
+  shows the one frame, the others in it unseen; Excalidraw's own toolbar can't take a button, so Polygon sits at the
+  top right.
 - Sketch, the drawing plugin, and full screen for plugin windows (DR-1, 2026-12-18): seen only in test Chromium,
   locally and on the live site, with a pen made up through Chromium's own input (pressure rising along a line). Not
   seen: a real stylus or tablet (Wacom, Surface pen), touch, Edge on Windows, the network drive, a big photo handed
