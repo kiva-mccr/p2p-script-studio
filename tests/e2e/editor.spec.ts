@@ -262,6 +262,25 @@ test('the save status sits beside the title, and the bar stays on one line at 12
   expect((await page.locator('header .title').boundingBox())!.width).toBeGreaterThan(100);
 });
 
+test('the Write, Review, History, Assets switch keeps its place between tabs (KP-115)', async ({ page, studio }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await studio.openExample();
+  const modes = page.getByRole('navigation', { name: 'Mode' });
+  const go = async (tab: string) => {
+    await modes.getByRole('button', { name: new RegExp(`^${tab}`) }).click({ force: true }); // Write may be closed (RF-1)
+    await expect(modes.getByRole('button', { name: new RegExp(`^${tab}`) })).toHaveAttribute('aria-current', 'page');
+  };
+  await go('Review'); // Send back and Approve: the buttons beside the switch at their widest
+  const at = async () => Math.round((await modes.boundingBox())!.x + (await modes.boundingBox())!.width);
+  const right = await at();
+  for (const tab of ['History', 'Assets', 'Write', 'Review']) {
+    await go(tab);
+    await expect.poll(at).toBe(right); // it moved about 85 px between Write and Review
+  }
+  const bar = (await page.locator('header').filter({ has: modes }).boundingBox())!;
+  expect(bar.height).toBeLessThan(80); // still one line at 1280
+});
+
 test('the column headings stay in view while scrolling, under the top bar (UX-4)', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 500 });
   await openExample(page);

@@ -827,21 +827,6 @@ the script (structure, length) and getting it shot (what to film, how, what is d
 Measured on the example at 1280x800, 1366x768 and 1920x1080: clicks for 35 common tasks, controls on each screen,
 how much of each screen is bars and panels against the script itself, and what pops up unasked. Unranked.
 
-- [x] **KP-111** On a window 1024 to about 1100 px wide, one open side panel (Comments, Planning or Wiki) makes the
-  whole page scroll sideways (the script keeps 860 px). Columns fold for room only with a panel on each side (DK-1);
-  folding with one panel too would fix it. A change to a settled behaviour: Kiva's call. Done 2026-12-23 (Kiva's Go): Write folds columns beside one open panel too, by the page's real room.
-- [x] **KP-112** Selecting words near the right end of a Dialogue or On screen box puts the "∑ Equation" chip on top of
-  the formatting toolbar's Bold button. The toolbar has its own ∑; hiding the chip while words are selected is the
-  simple way (a test clicks the chip with words selected, so it is Kiva's call). Done 2026-12-23: the chip hides while words are selected.
-- [x] **KP-113** A helper card ("Rows can be moved") stays where it was when its sign goes, even after leaving the
-  script for the Export page, where it covers the format list (by design so Got it can be reached; it reads as a
-  stray window). Done 2026-12-23: the card leaves 1.5 s after its sign, never while the pointer is on it.
-- [x] **KP-114** Opening the example the first time starts the tour by itself, though the welcome card beside it
-  already asks "Take the tour / Meet the helpers"; then helper cards show while hovering and typing. Three
-  interruptions in the first minute. Done 2026-12-23: tours play only after Take the tour; helper cards wait for a still pointer and no typing.
-- [ ] **KP-115** The Write, Review, History, Assets switch moves sideways between screens (about 85 px between Write
-  and Review) because the buttons beside it change (Send back, Approve, Play).
-- [x] **KP-116** An Undo toast ("Row 1 is now a section") reaches over the comments panel and the small preview. Done 2026-12-23: the toasts sit centred over the script, between the panels.
 - [ ] **KP-117** Room: at 1280x800 Write's first row starts 320 px down (40 % of the window: the example's bar, the top
   bar, the "2 flagged" pill on its own line, the column heads and the section heading) and two rows show; Review's
   starts 465 px down (the "sent for review" note, a hint line and What's changed) and one row shows. With the timeline
