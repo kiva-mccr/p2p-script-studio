@@ -10,6 +10,10 @@ differs, so the caret stays). `box` hands the CodeMirror view to the parent (the
 
 ## Rules and pitfalls
 
+- `tables` (the wiki only, LM-4): tables as a grid, lib/livetables.ts fetched beside lib/livemd.ts. The box's
+  min-height is set on its outer `.cm-content` only (`.md > .cm-editor > .cm-scroller > .cm-content`), never a bare
+  `.cm-content`, which every table cell's small editor also has.
+
 - Our spell check (SP-1b, lib/spellbox.md): a click on an underlined word opens `SpellMenu.svelte` here; a fix goes in
   through the box, Ignore and Add take the word's marks out at once (`forget`). `scriptWords` false (the wiki) leaves
   Add out. A word Add couldn't write is said in a `Notice` under the box.

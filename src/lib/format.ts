@@ -223,3 +223,14 @@ export function changed(before: string, after: string): { start: number; old: nu
   while (tail < before.length - start && tail < after.length - start && before[before.length - 1 - tail] === after[after.length - 1 - tail]) tail++;
   return { start, old: before.length - start - tail, added: after.slice(start, after.length - tail) };
 }
+
+/** A table's row as the same row however its columns are lined up (the wiki's grid pads every row, LM-4): what
+ *  two saves are compared by (`combinePlans`), and how the box tells a table only lined up from one typed in. */
+export function sameRow(line: string): string {
+  if (!/^\s*\|/.test(line)) return line;
+  const row = line.replace(/\s*\|\s*/g, '|').trim();
+  return /^[|:-]+$/.test(row) ? row.replace(/-+/g, '-') : row; // the line under the heads: any number of dashes
+}
+
+/** The text with its tables' rows as `sameRow` reads them and no blank lines: equal when only tables were tidied. */
+export const tidyKey = (text: string) => text.split('\n').filter((l) => l.trim()).map(sameRow).join('\n');
