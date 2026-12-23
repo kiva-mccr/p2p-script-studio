@@ -13,6 +13,13 @@ describe('combinePlans', () => {
     expect(combinePlans('Goals\n', 'Goals\n- mine\n', 'Goals\n- theirs\n')).toBe('Goals\n- mine\n\n- theirs\n');
   });
 
+  it('takes a table lined up differently as the same rows, adding only a row they changed (LM-4)', () => {
+    const base = 'Words\n\n| a | b |\n|---|---|\n| x | y |\n';
+    const mine = 'Words\n\n| a | b |\n|---|---|\n| x | y |\n| mine | z |\n';
+    const theirs = 'Words\n\n| a   | b |\n| --- | - |\n| x   | y |\n| new | w |\n';
+    expect(combinePlans(base, mine, theirs)).toBe(mine + '\n| new | w |\n');
+  });
+
   it('adds nothing when they only deleted', () => {
     expect(combinePlans('a\nb\n', 'a\nb\nc\n', 'a\n')).toBe('a\nb\nc\n');
   });

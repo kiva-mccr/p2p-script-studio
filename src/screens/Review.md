@@ -23,8 +23,8 @@ shared with Write's Comments tab (RV-13). Approve / Send back (RV-3) are in `Hea
 
 - What's changed (RV-4, mock-up 28): rows changed since `reviewedAt` (the last Sent back or Approved, from
   `Editor.svelte`) get `.changed` and a "Changed"/"New" tag; removed rows a grey line after the row they followed.
-  On by default; "What's changed" off and "Show the edits" are kept per computer (`review-changes`, `review-edits`),
-  "Only changed rows" is not. Show the edits puts the old text in its own element above the cell, never inside it,
+  Always on (RM-2 took away its tick, and Settings' line): "Show edits" is kept per computer (`review-edits`),
+  "Only changed" is not. Show the edits puts the old text in its own element above the cell, never inside it,
   so quotes and highlights still match the cell. The highlights effect reruns on each toggle (the cells are redrawn).
 - Read only: editing happens in Write. Comments come from `Editor.svelte`, which reloads them every 5 s.
 - A selection counts only if it starts and ends inside one cell (`mouseup` on the cell, `selecting`, through
@@ -47,8 +47,14 @@ shared with Write's Comments tab (RV-13). Approve / Send back (RV-3) are in `Hea
   `FoldHeads.svelte`. `folds` is a different thing (Only changed rows). The grid's columns are set on each row, the
   heading and removed rows (`grid`), not in the CSS. Picking a card (`pick`, through `bind:active`) opens the column
   of its quote; a whole-row comment opens nothing.
-- The note sent for review (RV-8) shows at the top (`sent`, read by `Editor.svelte` from History while the script is
-  in review); Hide folds it to a "Sam's note" button until Review is left.
+- The top is one strip (RM-2, Kiva's Go 2026-12-23, mock-up https://claude.ai/artifact/Lk7KkLNHDfcA3t1A7tQdqV),
+  shown only when there is a note or a change: the note sent for review (RV-8, `sent`, read by `Editor.svelte` from
+  History while the script is in review) as one line cut short, "more" reading it whole (`whole`; `cut` is measured
+  by `cutShort`, an attach that runs again when `whole` changes, so "more" is back after "less"); Hide folds it to a
+  "Sam's note" button until Review is left; then What's changed's count ("since Ana", who did what and when in its
+  title), Only changed and Show edits, only when rows changed. "Select any text to comment…" is no longer a line on
+  the page: it is the `review-select` helper's one-time card (lib/intros.ts), ended by selecting words (`used`).
+  At 1280x800 in the example row 1 went from 465 px down to 302 (the example's bar and the top bar are 151 of it).
 - Takes and Play the script (AU-9, board 36): only to listen. The take line is `Take.svelte` with no `onCurrent` or
   `onDrop` (no × on Outdated, no delete); no mic. The Editor's `Player` and `VoiceOver` are shared with Write, so
   Play carries on across the switch. The number button is `.playfrom`, not `.from`: `.sent .from` is the note's line.

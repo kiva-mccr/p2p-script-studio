@@ -70,10 +70,10 @@ Status: a first working version. What it does today:
   offer to one line for good. Inside it, a short guided tour shows each tab the first time you open it, the timeline
   included (its drawer opens for that step and folds again after), the side panel's Planning and Comments, the Wiki (its tab opens for that step), Assets' files no row uses, and Write's ends by opening the ? menu and showing
   Feedback mode in use, so everyone knows where to send what they think: Next (or →)
-  moves on, Skip tour (or Esc) stops the tours on every tab, and Take the tour in the blue strip plays it again. A card that explains a gesture shows it:
+  moves on, Skip tour (or Esc) stops the tours on every tab, and Take the tour in the "Example ▾" tag's menu, beside the script's name, plays it again. A card that explains a gesture shows it:
   a ghost pointer acts it out once on a copy over the page (selecting words to comment, holding a row to move it, dragging a file
   to another row, the wheel zooming the timeline), never changing the script, and ↻ Again on the card plays it once more; with
-  your computer set to reduce motion, the gesture's end is shown still instead. The strip stays at the top of the window as you scroll.
+  your computer set to reduce motion, the gesture's end is shown still instead. The tag is in the top bar, which stays at the top of the window as you scroll.
 - **The big example:** a long episode with real NASA footage ("Where Does the Rain Go?", 31 rows, with an upright published Short, two small plugins and a wiki tick list, "Try everything", of the tools to try on it) that uses every feature at once, for finding bugs in
   playback and the export, every figure cited to a real NASA, USGS or NOAA page and every NASA picture credited (26 sources in its wiki), including an interview where Ana asks two experts (several speakers, each with their own voice, name tag and clips on top), with the small photosynthesis example beside it as a second script: Settings › Big example gets it into the browser (about 150 MB), with its progress, then Open
   glows until clicked; Start over (with Undo) and Remove. Once it is in, See the example opens it instead of the small one. In the sealed download, download `big-example.zip` from the repo's Releases ("Big example"), unzip it and
@@ -112,7 +112,7 @@ Status: a first working version. What it does today:
   Files show a small preview: a picture (also .tif, and a PDF's or Word file's first page as it looks, with its page count), a video that plays
   in place, a sound's player (the ▶ pill, its waveform as the bar with a handle to drag, its length and mute), or the first lines of a text, Markdown or CSV file (or of a Word file that can't be drawn, such as an old .doc). Other kinds
   (PowerPoint, zip…) show their kind and size. A file with a preview has no name below it: hovering the preview
-  fades its name and × in over its bottom, so the row keeps its height. Click a preview or a name to open the file. Review
+  fades its name and × in over its bottom, so the row keeps its height. In Write the pictures and videos sit side by side as small tiles. Click a preview or a name to open the file. Review
   shows the same previews, each with its name over it on hover as in Write (a name can still be selected to comment
   on, and one a comment quotes stays shown), and the files with no preview as chips; and History shows them for the files a version put in or took out
   (taken out in grey). Previews are small copies
@@ -239,6 +239,10 @@ Status: a first working version. What it does today:
   it), so a computer new to the folder opens a big script fast; the rest is read the first time History, Print or
   Send for review needs it. Older History is packed 100 versions to a file, so a big History is a few dozen files
   in the shared folder rather than thousands.
+  Play this version, beside a version's name, opens a small player right of its
+  changes and plays from the first row that changed. Then / Now switches between that version and the script as it
+  is today, at the same row. Takes and replaced files are kept once, so an old version plays today's: a row whose
+  words have changed since passes in silence with its old words over the picture. ✕ or Esc closes it.
 - **Saved:** beside the script's name at the top, it says Editing… while what you typed waits to be saved (within 30
   seconds, or at once with Ctrl+S), then Saved. It's red when a save failed (after a few quiet tries), with the
   browser's reason: hover for all of it. What you typed is also kept in the browser until it's saved, so closing the
@@ -267,7 +271,7 @@ Status: a first working version. What it does today:
   tour is in the ? menu too: it opens the example.
 - **The welcome**: the first time the website opens, a small card in the corner offers Take the tour, Meet the helpers and
   Turn helpers off; it blocks nothing and × closes it. With Learning mode on it returns after a long break (a week away when you
-  are new, a month after a few weeks, never after months of use). Turn helpers off (also in the example's bar, and
+  are new, a month after a few weeks, never after months of use). Turn helpers off (also
   the first switch in Settings › Help and helpers) hides every sign at once and keeps each helper's own setting.
 - **Export / Share** at the top right of a script shows the link and a preview of the Teams message, each with Copy, then Print, Fountain, Final Draft,
   Voice-over, Resolve / Premiere, Video, Subtitles and Published video; **the ⋯ menu** holds Find and replace (in Write), Teleprompter, Credits and Settings. Settings is one page in sections with their names down the left, in groups by where you would look (You and This computer; The tabs; Play and record; Print and sources; Help and debugging, which holds the Speed sensors): click one to go there, and the list shows where you are. **Helpers** are the small signs for people new to the website, each with a tick box and two working pictures, off and on: today the pencils beside names you can edit (a branch in History, a link in Images & files), the ⠿ grip on a file with the rows that light up while you carry one, and the signs for joining versions in History (the filled dot grows under the pointer, with a note, a line that follows it and the other dots glowing). A double-click on such a name always edits it, pencil or not, and so does F2 while it has the keyboard; a single click still does its job a moment later. **Right-click** a row, a file, a timeline block or a comment for a small menu of what it can do, with the keys beside the actions that have one; Shift+right-click gives the browser's own menu, and text boxes always keep it (for Copy and Paste). A small **⋯** shows in the corner of whichever of those the pointer is on (just past the end of a file's line) and opens the same menu; it is a helper, so it can be switched off in Settings › Help and helpers, and the right-click stays. While you type in a row, a grey line under it lists **the row's keys** (a new row, move, row to row, delete); that is a helper too. Settings > Hide
@@ -326,7 +330,7 @@ Status: a first working version. What it does today:
   takes as WAV, .svg pictures as PNG, grey cards for placeholders and rows with no pictures, and each collage drawn
   as one picture. V1 has the pictures, A1 the takes, with the timeline's timings (holds keep the picture longer), and
   a marker on each row carries its number, section and dialogue (and any link that isn't in the zip). Settings: frame
-  size and frames per second (each with Custom, for your own: width × height, or any rate from 1 to 120), collages as one picture or a track per picture (each scaled and moved to its place), markers, and the dialogue as captions
+  size and frames per second (each with Custom, for your own: width × height, or any rate from 1 to 120; the info button beside Frame size lists the usual shapes, 16:9, 9:16, 1:1, 4:5 and 4:3, and a click fills Custom), collages as one picture or a track per picture (each scaled and moved to its place), markers, and the dialogue as captions
   (`.srt`). The preview draws the tracks roughly as the websites show them (a band per section, a thin pin per row's
   marker) and lists the zip's files, three or more numbered ones (take-1.wav … take-5.wav) folded to first ↓ last
   until clicked; − and + zoom it from 1× to 16×, scrolling sideways in its box, and a clip's
@@ -433,8 +437,10 @@ Status: a first working version. What it does today:
   three rows under each, the words marked; a row opens the script on Write at that row, with Find holding the words.
   **What's changed:** once a script has been sent back or approved, Review marks the rows changed since then (a blue
   bar and "Changed" or "New"; a removed row stays as one struck-through grey line), so a reviewer rereads only those.
-  The bar above the script says how many; "Show the edits" puts the old text struck through above the new, and "Only
-  changed rows" folds the rest to one line. Untick "What's changed" to read without marks (remembered on your computer).
+  One strip above the script holds the note it was sent for review with, on one line ("more" reads it whole, Hide
+  folds it away), and, when rows changed, how many: "Show edits" puts the old text struck through above the new
+  (remembered on your computer), and "Only changed" folds the rest to one line. The first time Review opens, a small
+  card on the script's words says that selecting any text comments on it or suggests a change (a helper, shown once).
 - **Changed since you last looked:** open a script and the rows other people changed since you last opened it on
   this computer are marked the same way, with who changed each one ("3 changes since Tuesday by Ana and Jo"). Your
   own edits are never marked. ‹ › step through them, "Show the edits" shows the old words above the box (you can still
@@ -473,7 +479,7 @@ Status: a first working version. What it does today:
   keeps it with the row as it was, the comment, its replies and how it ended. The bookmark then shows a + and, in
   Write, opens the page. A lesson saved while its comment is still open fills in how it ended by itself later. Words copied from the script and pasted into a reply become a quote with a link to their row (Ctrl+Z makes them plain words). The pages are written so an assistant can later learn from them (not built yet).
 - **Flags:** flag a row to come back to it (the flag under its number, shown when you point at the row), with an
-  optional note such as "Needs a source". Step through flagged rows with ‹ › above the table or on any flag's note ("2 of 4"), and Clear each one.
+  optional note such as "Needs a source". Step through flagged rows with ‹ › in the top bar beside Play or on any flag's note ("2 of 4"), and Clear each one.
   Review shows them, the list counts them ("2 flagged"), and they are listed before Approve. A flag set in a branch
   stays in it until a join takes its row. Flags never change the
   script, never make a History version and never show in exports.
@@ -630,7 +636,7 @@ Status: a first working version. What it does today:
   moves the nearest one. With a take, the cuts fall where the words are really said: a speech model (Whisper, in the
   browser, about 150 MB downloaded once per computer) hears each take once, in Write, right after it is recorded (and any
   take never heard when the script opens), and keeps the word timings with the take, so no other computer hears it again
-  ("Words timed from the take" under it); until then, and for rows with no take, they are estimated. The row's panel says which.
+  ("Words timed from the take" in its ▶ tooltip); until then, and for rows with no take, they are estimated. The row's panel says which.
   A playhead runs along it as the script plays (along the strip when folded), and a small preview shows the
   picture at the playhead, cutting from one to the next without a flicker, on the frame it is due, with a one-frame blend (the next picture
   is made ready under the one on show, so every picture in a collage or sequence cuts together). Its pictures are drawn on one canvas by the graphics card (Pixi.js): a photo at the size shown, a video scaled smoothly, so neither shows rough first; without WebGL they are the page's own pictures. It sits inside the open drawer, right of the
@@ -714,7 +720,7 @@ Status: a first working version. What it does today:
   such as "Give it a name first." have no icon.
 - **Feedback:** Feedback… in the ? menu at the right end of the top bar. Click it, then click the part of the screen
   that's giving you trouble or could be better (it gets an orange outline), and write a short note. To reach
-  something in a menu or dropdown, press Use the page on the Feedback strip (or U) and open it, then press Pick (or U) and click the item. While paused the strip is grey and every click, Shift+click and scroll bar works as usual; while picking, a click on a scroll bar picks it. Open on GitHub
+  something in a menu or dropdown, press Use the page on the small Feedback strip in the bottom-left corner (or U) and open it, then press Pick (or U) and click the item. While paused the strip is grey and every click, Shift+click and scroll bar works as usual; while picking, a click on a scroll bar picks it. Open on GitHub
   opens a new issue with your note and where the part is filled in, and copies a picture of the part to paste in
   (Ctrl+V); you sign in to GitHub and press Submit there. GitHub is public, so the script's words, its pictures and people's names
   are covered with solid grey boxes in the picture, and its name is left out, unless you untick or tick them. Only those are

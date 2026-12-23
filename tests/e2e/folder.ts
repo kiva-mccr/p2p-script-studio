@@ -380,3 +380,13 @@ export async function slowFrames(page: Page) {
     } as typeof draw;
   });
 }
+
+// The example's Take the tour, Start over and Open your scripts folder are in the "Example ▾" tag's menu in the top
+// bar (RM-1), where the blue strip's buttons used to be.
+export async function exampleMenu(page: Page, item: 'Take the tour' | 'Start over' | 'Open your scripts folder') {
+  await page.getByRole('button', { name: /^(Big example|Example)$/ }).click();
+  await page.getByRole('menu', { name: 'Example' }).getByRole('menuitem', { name: item }).click();
+}
+
+// The "Example ▾" tag itself (RM-1): "Example" or "Big example".
+export const exampleTag = (page: Page) => page.locator('.example-tag .tag');

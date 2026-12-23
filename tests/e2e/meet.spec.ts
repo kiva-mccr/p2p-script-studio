@@ -1,6 +1,6 @@
 import { expect, test, type Page } from './base';
 import { MEET, TOURS } from '../toursteps';
-import { EXAMPLE, setUp } from './folder';
+import { EXAMPLE, setUp, exampleMenu, exampleTag } from './folder';
 
 // HP-9: Meet the helpers, the tour's optional last part (screens/Tour.md): one card per helper that is on, each sign
 // ringed, ending on Settings › Helpers; from a tour's last card and the welcome.
@@ -16,12 +16,11 @@ async function openExample(page: Page) {
 
 const card = (page: Page) => page.getByRole('dialog', { name: 'Tour' });
 const settings = (page: Page) => page.getByRole('dialog', { name: 'Settings' });
-const bar = (page: Page) => page.locator('.example');
 // Meet the helpers from a tour's last card: History's tour (the example's bar lost its link, KP-77).
 async function meetHelpers(page: Page) {
   await page.getByRole('button', { name: 'History', exact: true }).click();
   await expect(page.getByRole('button', { name: 'History', exact: true })).toHaveAttribute('aria-current', 'page');
-  await bar(page).getByRole('button', { name: 'Take the tour' }).click();
+  await exampleMenu(page, 'Take the tour');
   await expect(card(page)).toContainText(`History · 1 of ${TOURS.history.length}`);
   for (let i = 0; i < TOURS.history.length; i++) await page.keyboard.press('ArrowRight');
   await card(page).getByRole('button', { name: 'Meet the helpers' }).click();
@@ -83,7 +82,7 @@ test('a tour\'s last card offers it; Back on the first helper returns to that ca
   await expect(card(page)).toContainText('Write · 1 of');
   await page.getByRole('button', { name: 'Skip tour' }).click();
   await page.getByRole('button', { name: 'History', exact: true }).click();
-  await bar(page).getByRole('button', { name: 'Take the tour' }).click();
+  await exampleMenu(page, 'Take the tour');
   await expect(card(page)).toContainText(`History · 1 of ${TOURS.history.length}`);
   for (let i = 0; i < TOURS.history.length; i++) await page.keyboard.press('ArrowRight');
   await expect(card(page).getByRole('heading', { name: 'Your turn' })).toBeVisible();
@@ -200,7 +199,7 @@ test.describe('in the team\'s folder', () => {
   };
   await help('Meet the helpers');
   await expect(card(page)).toContainText(`Helpers · 1 of ${ON.length}`);
-  await expect(bar(page)).toHaveCount(0); // still the team's script, not the example
+  await expect(exampleTag(page)).toHaveCount(0); // still the team's script, not the example
   const join = ON.findIndex((step) => step.helper === 'join');
   for (let i = 0; i < join; i++) await page.keyboard.press('ArrowRight');
   await expect(card(page).getByRole('heading', { name: 'Join versions in History' })).toBeVisible();
@@ -219,6 +218,6 @@ test.describe('in the team\'s folder', () => {
   await expect(card(page)).toHaveCount(0);
   await help('Take the tour');
   await expect(card(page)).toContainText('Write · 1 of');
-  await expect(bar(page)).toBeVisible();
+  await expect(exampleTag(page)).toBeVisible();
 });
 });

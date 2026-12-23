@@ -54,7 +54,7 @@ const seen = (page: Page) => page.evaluate(() => (window as unknown as { litSeen
 test('a take is heard once recorded, and its words light one by one as it plays, in Write and Review', async ({ page }) => {
   await openAndRecord(page, 'words');
   // Heard right away, though row 1 isn't cut on a word, and kept with the take.
-  await expect(page.locator('[data-row="k3f9a"]').getByText('Words timed from the take')).toBeVisible();
+  await expect(page.locator('[data-row="k3f9a"] .take .play')).toHaveAttribute('title', /Words timed from the take/); // in ▶'s tooltip (RM-1)
   const take = JSON.parse(await readFile(page, 'Episode 03/voice/row-k3f9a.json'));
   expect(take.words).toHaveLength(11);
   expect(take.words[0]).toEqual(['Every', 0.22, 0.3]);
@@ -82,7 +82,7 @@ test('a cited word is lit too, its citation mark left out', async ({ page }) => 
   const source = readFileSync('docs/example/wiki/sources/how-leaves-make-food.md', 'utf8');
   await openAndRecord(page, 'words', { 'Episode 03/script.md': cited, 'wiki/sources/how-leaves-make-food.md': source });
   await expect(page.locator('[data-row="k3f9a"] sup.cite')).toBeVisible();
-  await expect(page.locator('[data-row="k3f9a"]').getByText('Words timed from the take')).toBeVisible();
+  await expect(page.locator('[data-row="k3f9a"] .take .play')).toHaveAttribute('title', /Words timed from the take/); // in ▶'s tooltip (RM-1)
   await seen(page);
   await page.getByRole('button', { name: 'Play row 1' }).click();
   await expect.poll(() => page.evaluate(() => (window as unknown as { litSeen: string[] }).litSeen.includes('factory')), { timeout: 10_000 }).toBe(true);
@@ -101,7 +101,7 @@ test('a take the model couldn\'t hear lights nothing, and says why', async ({ pa
 test('the timeline preview\'s caption lights the word being said, never one not heard', async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem('timeline-open', '1'));
   await openAndRecord(page, 'words', { 'Episode 03/script.md': example.replace('authors: [Kiva, Sam]\n', 'authors: [Kiva, Sam]\npreview text: dialogue\n') });
-  await expect(page.locator('[data-row="k3f9a"]').getByText('Words timed from the take')).toBeVisible();
+  await expect(page.locator('[data-row="k3f9a"] .take .play')).toHaveAttribute('title', /Words timed from the take/); // in ▶'s tooltip (RM-1)
   await page.evaluate(() => {
     const w = window as unknown as { capSeen: string[] };
     w.capSeen = [];

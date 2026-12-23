@@ -33,6 +33,8 @@ test('flag a row, add a note, pick Needs a source, and clear it; script.md never
   await expect(note).toBeFocused();
   await expect(page.getByRole('button', { name: 'Clear the flag on row 2' })).toHaveAttribute('aria-pressed', 'true');
   await expect(page.getByRole('group', { name: 'Flags' })).toContainText('1 of 1 flagged');
+  // In the top bar beside Play (RM-1), not on a line of its own; only in Write.
+  await expect(page.locator('header').getByRole('group', { name: 'Flags' })).toBeVisible();
   await note.fill('Check this fact');
   await note.press('Enter');
   await expect.poll(async () => (await notes(page)).map((n) => [n.kind, n.row, n.text, n.who])).toEqual([

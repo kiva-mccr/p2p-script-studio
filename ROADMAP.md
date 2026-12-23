@@ -604,9 +604,6 @@ kept making shared pictures after the script was left (they stayed in memory unt
   (lib/madecopy.ts, `psdPicture`); those files can be hundreds of MB. The full-size flattened picture sits at the
   file's end, so reading less means Photoshop's own small thumbnail (about 160 px): blurrier tiles, a look for Kiva to
   agree (for example, only for files over 100 MB). Keynote and PowerPoint were fixed 2026-12-23 (PR below, KP-96..98).
-- [ ] **KP-100** (low) A quote of the script's words (CM-7) shows its last line as `> — Row 3 · Dialogue` in History,
-  the `>` included (History draws comment text in one paragraph, not with NoteText). Fix: draw it as Write's
-  Comments do, once the look is agreed. Mock-up (2026-12-23): https://claude.ai/artifact/QXLMBb5ocBF386Mmjv2p1B .
 
 ### Improvement ideas (overnight survey, 2026-12-12; the user: "check for any opportunities to better the UX/UI, functionality, speed"; unranked, nothing built)
 
@@ -619,10 +616,6 @@ were left out.
   19, every switch, speed edits, preview on and off, 1850 px). Lead: that bar is glide's (lib/glide.ts) on `.body`,
   redrawn only when the box or its direct children resize, so a deeper width change can leave it stale. The user
   chose to watch, not fix. If it comes back, note what was done just before. Small once seen.
-- [ ] **LM-4** (side idea from SM-3, 2026-12-18) Tables in the wiki page you edit: since SM-3 an old version and a
-  source's notes draw `|` tables, but the live box (CodeMirror, LM-1) still shows them as written. CodeMirror's
-  Markdown already reads tables (GFM); drawing them as a grid while the caret is elsewhere is the work. Medium.
-  Mock-up first. Mock-up (2026-12-23): https://claude.ai/artifact/Q6fJp1tRUkmWnAD9Ye3gRc .
 - [ ] **IM-6** Delete a branch on GitHub once its PR merges (a repository setting the user switches on, "Automatically
   delete head branches"): 366 merged branches were left on 2026-12-12, and threads can't delete them. Small, the
   user's click.
@@ -651,10 +644,6 @@ and the big files (Editor.svelte 844 lines; splitting saves no lines).
 ### Queued for the user's Go (2026-12-11 evening; plans in the project files, queue-work/plans-2026-12-11.md)
 
 New IDs for picks that had none; the others keep theirs (KP-1, RL-3a, CR-12, AR-7e, PB-23, PB-24, KP-11, AR-8, AS-6).
-
-- [ ] **HI-7** A miniplayer in History: see and hear a version beside it. Mock-up first. Fable.
-  Mock-up (2026-12-23): https://claude.ai/artifact/M1a1xXbksb1cmy2BkcHswm (Claude's pick: a Play this version button,
-  the player on the right, Then / Now). An old version plays with today's takes and files (both rewritten in place).
 
 ### Plugins (the user, 2026-12-11: "an external tool addon at some point… a way to take advantage of others' code and tools without rebuilding from scratch or otherwise complicating the codebase, basically HTML based plugins")
 
@@ -728,11 +717,7 @@ upright Shorts from one template) and BX-23 (the old maps episode) are done: doc
 
 ### Calmer timeline layouts (Kiva, 2026-12-21: "make things less overwhelming and more discrete steps"; mock-up https://claude.ai/artifact/1RhDRnVkfkgNpnR4fFPhWA, picks and Go 2026-12-21 13:30Z)
 
-TL-2a, TL-2b and TL-2c are done, and TL-3 (Full and Big preview made one) and TL-4 (the timeline's own files as thumbnails in Write): docs/roadmap-done.md. Seen while building, for Kiva to rank:
-
-- [ ] **KP-93** Feedback's bar at the bottom of the window covers most of the short drawer's scroll strip while it is
-  open (the drawer used to be tall enough for it not to matter). Mock-up (2026-12-23):
-  https://claude.ai/artifact/PA97WcwKd96JkLF2eLEet7 (Claude's pick: a slim pill in the bottom-left corner).
+TL-2a, TL-2b and TL-2c are done, and TL-3 (Full and Big preview made one) and TL-4 (the timeline's own files as thumbnails in Write), and KP-93 (Feedback as a slim pill clear of the drawer): docs/roadmap-done.md.
 
 ### Speed and code structure (Kiva, 2026-12-23: "if there is more stuff we can do optimization wise either in the codebase organization/structure or in processing speed we need to track and plan for that too"; measured 2026-12-23)
 
@@ -861,7 +846,10 @@ how much of each screen is bars and panels against the script itself, and what p
   bar, the "2 flagged" pill on its own line, the column heads and the section heading) and two rows show; Review's
   starts 465 px down (the "sent for review" note, a hint line and What's changed) and one row shows. With the timeline
   unfolded two thirds of the window is bars and panels. A row with two pictures is about 380 px tall for one
-  sentence. Slimmer layouts are mock-ups for Kiva (RM-1 to RM-3), nothing built.
+  sentence. Slimmer layouts are mock-ups for Kiva (RM-1 to RM-3). RM-1 (Write) built 2026-12-23: row 1 at 171 px, 3
+  rows; RM-2 (Review) below; the first minute (RM-3) waits on Kiva.
+  - [x] Review's top (mock-up RM-2, Kiva's Go 2026-12-23): the note, What's changed and its ticks are one strip, the
+    note one line with "more"; the What's changed tick went; the hint line is a one-time helper. Row 1 at 302 px.
 - [ ] **KP-118** Busy screens: 50 to 59 controls show at once in Write, 70 to 83 with comments open, 83 to 86 with the
   timeline unfolded, 71 to 76 in the Export / Share pop-up (against 18 on the scripts list). Six common row actions
   (add, delete, section, flag, add a file, edit a clip) are hidden until the row is hovered.

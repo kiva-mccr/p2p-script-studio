@@ -2,8 +2,6 @@
   import Icon from './Icon.svelte';
   import IcArrowDown from '@lucide/svelte/icons/arrow-down';
   import IcArrowUp from '@lucide/svelte/icons/arrow-up';
-  import IcChevronLeft from '@lucide/svelte/icons/chevron-left';
-  import IcChevronRight from '@lucide/svelte/icons/chevron-right';
   import IcX from '@lucide/svelte/icons/x';
   import { helpers } from '../lib/helpers.svelte';
   import { lift, moved, slotTo } from '../lib/lift.svelte';
@@ -39,7 +37,7 @@
   import { autoLength, lastsOf, NotSound, TakeKept, type Made, type VoiceOver } from '../lib/voice.svelte';
   import Find from './Find.svelte';
   import { titlePieces, type TitleMark } from '../lib/find';
-  import FlagIcon from './FlagIcon.svelte';
+  import { clearFlagSteps, flagSteps } from '../lib/flagsteps.svelte';
   import WriteRow from './WriteRow.svelte';
   import { draw, writeRows } from '../lib/rowwindow.svelte';
   const { heightOf, isFar, near, rowsAre } = writeRows;
@@ -245,6 +243,11 @@
   let current = $state(''); // the flag stepped to
   const flagIds = $derived([...flagged.keys()]);
   const at = $derived(flagIds.indexOf(current));
+  // Their count and ‹ › sit in the top bar beside Play (RM-1, lib/flagsteps.svelte.ts), while Write is shown.
+  $effect(() => {
+    Object.assign(flagSteps, { count: shown ? flagIds.length : 0, at, step });
+  });
+  $effect(() => clearFlagSteps);
 
   // A "Needs a source" flag clears itself once its row cites something (AP-8, with AP-9).
   const NEEDS = 'Needs a source';
@@ -623,16 +626,6 @@
   </div>
 {/if}
 {#if script.intro}<p class="note" data-hide>{script.intro}</p>{/if}
-{#if flagIds.length}
-  <div class="flags">
-    <span role="group" aria-label="Flags">
-      <FlagIcon />
-      <span class="count">{at < 0 ? '' : `${at + 1} of `}{flagIds.length} flagged</span>
-      <button aria-label="Previous flag" title="Previous flag" onclick={() => step(-1)}><Icon of={IcChevronLeft} /></button>
-      <button aria-label="Next flag" title="Next flag" onclick={() => step(1)}><Icon of={IcChevronRight} /></button>
-    </span>
-  </div>
-{/if}
 <Lift onStart={() => rowCarry.begin()} onOver={(source, target) => source.type === 'row' && rowCarry.over(String(source.id), String(target.id))} onEnd={putDown} leaving={(source) => `Take off row ${numbers.get(rowsById.get((source.data as { row: string }).row)!) ?? ''}`}>
 {#snippet children()}
 <!-- svelte-ignore a11y_no_static_element_interactions -->
@@ -713,16 +706,17 @@
   .grid { display: grid; gap: 0 24px; padding-left: 12px; padding-right: 12px; }
   /* Stays at the top while scrolling. No scrolling box around the table, or it would stick to that instead. */
   .find-wrap { position: sticky; top: var(--bar-h, 0px); z-index: 4; }
-  .head { position: sticky; top: calc(var(--bar-h, 0px) + var(--find-h, 0px)); z-index: 2; background: var(--ground); padding-top: 10px; padding-bottom: 10px; font-size: var(--text-m); font-weight: 500; color: var(--muted); border-bottom: 1px solid var(--line); }
+  .head { position: sticky; top: calc(var(--bar-h, 0px) + var(--find-h, 0px)); z-index: 2; background: var(--ground); padding-top: 6px; padding-bottom: 6px; font-size: var(--text-m); font-weight: 500; color: var(--muted); border-bottom: 1px solid var(--line); }
   .tools { display: flex; flex-wrap: wrap; gap: 2px; opacity: 0; }
   .section:hover .tools, .section:focus-within .tools { opacity: 1; }
   .tools button { width: 28px; height: 28px; padding: 0; border: 0; border-radius: var(--radius-m); background: none; color: var(--muted); font-size: var(--text-l); }
   .tools button:hover { background: var(--tray); color: var(--ink); }
   .far-row { border-bottom: 1px solid var(--line); }
-  .section { display: flex; align-items: center; gap: 12px; padding: 28px 12px 8px; border-bottom: 1px solid var(--line); }
+  /* Column heads about 32 px and section headings about 40 px (RM-1, Kiva's Go 2026-12-23): more rows on screen. */
+  .section { display: flex; align-items: center; gap: 12px; padding: 10px 12px 4px; border-bottom: 1px solid var(--line); }
   .title-box { flex: 1; display: flex; position: relative; min-width: 0; }
   .title-box:focus-within { background: var(--accent-tint); }
-  .section-title, .title-marks { padding: 4px 0; font: inherit; font-size: var(--text-4xl); font-weight: 600; }
+  .section-title, .title-marks { padding: 2px 0; font: inherit; font-size: var(--text-4xl); font-weight: 600; }
   .section-title { flex: 1; position: relative; min-width: 0; border: 0; background: none; }
   .section-title:focus { outline: none; }
   /* A match in a title (AP-32, #190): highlights can't reach inside a box, so the same letters lie see-through
@@ -738,12 +732,6 @@
   /* The word count (#253), at the right of + Add row and + Add section. */
   .count { margin-left: auto; font-size: var(--text-m); color: var(--muted); }
   /* Flags (AP-9): amber, like the page's other "come back to this" marks. */
-  .flags { display: flex; justify-content: flex-end; margin-bottom: 8px; }
-  .flags > span { display: inline-flex; align-items: center; gap: 4px; padding: 0 4px 0 12px; border: 1px solid var(--flag-line);
-    border-radius: var(--radius-l); background: var(--flag-tint); color: var(--flag); font-size: var(--text-m); }
-  .flags .count { padding: 0 6px 0 2px; font-weight: 500; }
-  .flags button { min-width: 36px; min-height: 36px; border: 0; border-radius: var(--radius-m); background: none; color: var(--flag); font-size: var(--text-2xl); }
-  .flags button:hover { background: var(--flag-tint-strong); }
   .removed { display: flex; align-items: center; gap: 16px; margin: 0; padding: 8px 12px; border-bottom: 1px solid var(--tray);
     box-shadow: inset 4px 0 0 var(--faint); font-size: var(--text-l); color: var(--muted); }
   .removed .tag { flex: none; font-size: var(--text-xs); font-weight: 600; }

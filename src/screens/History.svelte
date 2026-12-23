@@ -20,7 +20,8 @@
   import { lock } from '../lib/lock.svelte';
   import { opens } from '../lib/opening.svelte';
   import { problem } from '../lib/problems';
-  import { linkWords } from '../lib/replyquote';
+  import { flatQuotes, linkWords } from '../lib/replyquote';
+  import NoteText from './NoteText.svelte';
   import { onMount } from 'svelte';
   import { webLink } from '../lib/published';
   import { changes, holdEnds, isOfficial, isSend, isUnpublish, listVersions, nextName, officialName, outForReview, OUTSIDE, seriesOf, summary, unchanged, versionNames, type Version } from '../lib/history';
@@ -35,6 +36,8 @@
   import FilePreviews from './FilePreviews.svelte';
   import { filesNotIn, shownFiles } from '../lib/shown';
   import HistoryJoin from './HistoryJoin.svelte';
+  import HistoryPlayer from './HistoryPlayer.svelte';
+  import PlayIcon from './PlayIcon.svelte';
   import HistoryTree from './HistoryTree.svelte';
   import { joined, moveBase, offers, pickKey, taken, toggleLit, type Offer, type Picks } from '../lib/joining';
   import { knob } from '../lib/knobs';
@@ -53,12 +56,14 @@
     onJoin,
     onPublish,
     onOpen,
+    onRow,
     onDelete,
     me,
     looking,
     splitAsked = false,
     onMove,
     quick = false,
+    hush = false,
   }: {
     dir: FileSystemDirectoryHandle;
     notes: Note[];
@@ -72,11 +77,13 @@
     onJoin: (join: { text: string; from: string[]; close: Branch[] } & ({ onto: string } | { fresh: string; base: Version })) => void;
     onPublish: (name: string) => Promise<Version | null>;
     onOpen: (id: string) => void; // a still-open comment, in Review
+    onRow?: (row: string) => void; // a quote's row (KP-100): Write, at that row
     onDelete: (version: Version) => void; // a version with nothing in it of its own (HI-9); a split takes its branch along
     me: string; // this person's name: their dot on the timeline's "You are here"
     looking?: string; // an older save looked at (the ring is you, 2026-12-17): History opens on it, "You are here" on it
     splitAsked?: boolean; // Split Off from here, asked over Write: History opens with the name box open
     onMove: (version: Version | null, newest: boolean) => void; // the ring dropped: you go there (null: your newest)
+    hush?: boolean; // HI-7: a window is over the script (the teleprompter, Export, Print): the version playing pauses
     quick?: boolean; // the tabs take turns (RF-1): an edit saved while in review is titled a quick fix (lib/turns.ts)
   } = $props();
   opens('tab: History', () => !!versions);
@@ -228,12 +235,14 @@
 
   // Lit dots (HI-4b, lib/joining.md): `picked` is the base, the first lit; `others` are lit after it, to take from.
   let others = $state<number[]>([]);
+  let playing = $state(''); // HI-7: the version whose player is open beside its changes
   let picks = $state<Picks>({});
   const lit = $derived([picked, ...others]);
   // The list reaches as far back as anything lit.
   function light(next: number[]) {
     if (next.join() === lit.join()) return; // the last lit dot clicked: nothing changes
     [picked, ...others] = next;
+    playing = ''; // HI-7: another version picked closes the player
     shown = Math.max(shown, ...next.map((i) => i + 1));
   }
   // Back to my newest save (#780, was Back to where I am): the newest save of the line worked in, alone, as History
@@ -531,6 +540,9 @@
       <div class="top">
         <h2>{#if names.get(selected.id)}{names.get(selected.id)} · {@render note(selected)}{:else}{title(picked)}{/if}</h2>
         <span class="acts">
+          {#if rowNumbers.size}
+            <button class="outline play" aria-pressed={playing === selected.id} onclick={() => (playing = playing === selected.id ? '' : selected.id)}><PlayIcon />Play this version</button>
+          {/if}
           {#if deletable(selected)}
             <button class="outline bad" onclick={() => onDelete(selected)}>{selected.kind === 'split' ? 'Delete this branch' : 'Delete this version'}</button>
           {/if}
@@ -555,7 +567,7 @@
             {#if t.comment.text}<p class="text why"><b>Why:</b> <span data-hide>{linkWords(t.comment.text)}</span></p>{/if}
           {:else}
             {#if t.comment.quote}<blockquote data-hide style:border-left-color={who.line(t.comment.who) || null}>{t.comment.quote}</blockquote>{/if}
-            {#if t.comment.text}<p class="text" data-hide>{linkWords(t.comment.text)}</p>{/if}
+            {#if t.comment.text}<div class="text" data-hide><NoteText text={t.comment.text} onrow={onRow} /></div>{/if}
             {#if t.comment.files?.length}<Attached {dir} files={t.comment.files} />{/if}
           {/if}
           {#if t.replies.length}
@@ -573,7 +585,7 @@
         {#each t.replies as r (r.id)}
           <div class="reply">
             <div class="who"><span><PersonDot name={r.who} size="s" /> <strong data-hide>{r.who}</strong> · {at(Date.parse(r.when))}{r.edited ? ' · edited' : ''}</span></div>
-            {#if r.text}<p class="text" data-hide>{linkWords(r.text)}</p>{/if}
+            {#if r.text}<div class="text" data-hide><NoteText text={r.text} onrow={onRow} /></div>{/if}
             {#if r.files?.length}<Attached {dir} files={r.files} />{/if}
           </div>
         {/each}
@@ -584,7 +596,7 @@
         {@const said = suggestion ? t.comment.text : t.comment.text || t.comment.quote}
         {@const outcome = t.decision || t.resolved || t.held ? stateParts(t) : null}
         <div class="comment brief" role="group" aria-label="{suggestion ? 'Suggestion' : 'Comment'} by {t.comment.who}">
-          <p><PersonDot name={t.comment.who} size="s" /> <strong data-hide>{t.comment.who}</strong>{suggestion ? '’s suggestion' : ' commented'}{#if outcome}, {outcome.what.toLowerCase()}{#if outcome.by}{' by '}<span data-hide>{outcome.by}</span>{/if}{/if}{#if said}: <span data-hide>{linkWords(said)}</span>{/if}
+          <p><PersonDot name={t.comment.who} size="s" /> <strong data-hide>{t.comment.who}</strong>{suggestion ? '’s suggestion' : ' commented'}{#if outcome}, {outcome.what.toLowerCase()}{#if outcome.by}{' by '}<span data-hide>{outcome.by}</span>{/if}{/if}{#if said}: <span data-hide>{linkWords(flatQuotes(said))}</span>{/if}
             {#if t.replies.length}
               {@const shown = !!repliesOpen[t.comment.id]}
               {' · '}<button class="link replies" aria-expanded={shown} onclick={() => (repliesOpen[t.comment.id] = !shown)}>{shown ? 'Hide ' : ''}{t.replies.length === 1 ? '1 reply' : `${t.replies.length} replies`}</button>
@@ -593,6 +605,8 @@
           {#if repliesOpen[t.comment.id]}{@render replies(t)}{/if}
         </div>
       {/snippet}
+      <div class="dock">
+      <div class="list">
       {#each selectedChanges as change, i (i)}
         {#if change !== statusChange}
         {@const marked = change.field === 'dialogue' || change.field === 'on_screen' ? wordChanges(change.old, change.new) : null}
@@ -636,6 +650,14 @@
           </section>
         {/if}
       {/if}
+      </div>
+      {#if playing === selected.id}
+        {#key selected.id}
+          <HistoryPlayer {dir} then={selected.text} now={picked === mineAt ? undefined : versions[mineAt].text} name={names.get(selected.id) ?? 'Then'}
+            from={selectedChanges.flatMap((c) => (c.row ? [c.row] : []))} {hush} onClose={() => (playing = '')} />
+        {/key}
+      {/if}
+      </div>
     </section>
     {/if}
   </div>
@@ -692,7 +714,12 @@
   .detail { flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 16px; }
   .top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
   .top h2 { font-size: var(--text-4xl); }
-  .top .acts { display: flex; gap: 8px; }
+  .top .acts { display: flex; flex-wrap: wrap; gap: 8px; }
+  .play { display: inline-flex; align-items: center; gap: 6px; }
+  .play[aria-pressed='true'] { border-color: var(--accent); color: var(--accent); }
+  /* HI-7: the changes, and the player to their right while it is open (under them in a narrow window). */
+  .dock { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 16px 24px; }
+  .list { flex: 1 1 320px; min-width: 0; display: flex; flex-direction: column; gap: 16px; }
   .bad { color: var(--danger); }
   /* UI-6: changes as a list, no boxes; the changed words marked inside one line. */
   .change { padding-top: 12px; border-top: 1px solid var(--line); }
@@ -726,7 +753,8 @@
   .comment strong { color: var(--ink); font-weight: 600; }
   .state { padding: 1px 8px; border-radius: var(--pill); background: var(--tray); color: var(--ink-2); font-size: var(--text-s); font-weight: 500; }
   .comment blockquote { margin: 0; padding-left: 10px; border-left: 3px solid var(--comment-line); font-size: var(--text-m); color: var(--ink-2); }
-  .comment .text { margin: 0; font-size: var(--text-l); line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .comment .text { margin: 0; font-size: var(--text-l); line-height: 1.5; overflow-wrap: anywhere; }
+  .comment p.text { white-space: pre-wrap; }
   .was { color: var(--removed); text-decoration: line-through; }
   .is { color: var(--accent); }
   .comment .why { font-size: var(--text-m); color: var(--ink-2); }

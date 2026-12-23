@@ -343,7 +343,9 @@
         const i = Number(el.dataset.fileI);
         if (i === from) continue;
         const box = el.getBoundingClientRect();
-        if (e.clientY < box.top + box.height / 2) { slot = i; break; }
+        // Pictures sit side by side (RM-1): a tile is passed once the pointer is below it, or beside it past its middle.
+        const before = el.classList.contains('shot') ? e.clientY < box.top || (e.clientY < box.bottom && e.clientX < box.left + box.width / 2) : e.clientY < box.top + box.height / 2;
+        if (before) { slot = i; break; }
       }
       lift.slot = slot;
     };
@@ -502,10 +504,10 @@
       <!-- #209: a file with a preview has no chip; its name and × fade in over the bottom of the preview on hover or
            focus, so the row's height never changes. A sound's slim player keeps its chip (a name over it would hide it). -->
       <!-- svelte-ignore a11y_no_static_element_interactions -->
-      {#if slotShown === i}<span class="slot" aria-hidden="true"></span>{/if}
+      {#if slotShown === i}<span class="slot beside" aria-hidden="true"></span>{/if}
       <span class="shot" data-file-i={i} {@attach carry(line, i)} {@attach acts(fileActs(i))}>
         {@render grip()}
-        <Preview {preview} name={ref.label} edit={editable(preview, ref.target) ? inSlot(readEdit(line), fitTo(ref.target)?.seconds) : null} onWidth={(px) => (wide[ref.target] = px)} onOpen={() => (preview.kind === 'splat' ? !locked && (editing = i) : openAsset(ref.target))} onFail={() => failed(ref.target)} />
+        <Preview small {preview} name={ref.label} edit={editable(preview, ref.target) ? inSlot(readEdit(line), fitTo(ref.target)?.seconds) : null} onWidth={(px) => (wide[ref.target] = px)} onOpen={() => (preview.kind === 'splat' ? !locked && (editing = i) : openAsset(ref.target))} onFail={() => failed(ref.target)} />
         <span class="over">
           {#if editable(preview, ref.target) && !locked && (preview.kind === 'video' || preview.kind === 'splat' || (wide[ref.target] ?? 0) >= SMALL)}
             <button class="edit" aria-label="Edit {ref.label}" title={{ video: 'Cut, speed, sound, direction and crop', splat: 'Choose where the camera looks from' }[preview.kind as string] ?? 'Turn and crop'} onclick={() => (editing = i)}>
@@ -524,7 +526,12 @@
             onReplace={whole ? (way, edit) => replaceFrom(i, way, edit) : undefined} replaced={replace.note(i)} />
         {/if}
       </span>
+    {:else if waiting && fileKind(ref.target) !== 'audio'}
+      <!-- Until it is tried, a stand-in of about its tile's size (AP-39), side by side with the tiles. -->
+      <span class="stand-in {fileKind(ref.target)}" aria-hidden="true"></span>
     {:else}
+    <!-- Anything but a tile takes a line of its own (RM-1): the tiles sit side by side between them. -->
+    <span class="line">
     {#if preview}
       <Preview {preview} name={ref.label} onOpen={() => openAsset(ref.target)} onFail={() => failed(ref.target)} />
     {:else if waiting}
@@ -579,6 +586,7 @@
       {@render remove(ref.label, i)}
     </span>
     {/if}
+    </span>
     {/if}
     {#if cite && creditOf(line)}
       <button class="credit" onclick={() => (crediting = { i, pick: false })}>Credit <span class="mark">{cite.label(creditOf(line)) ?? '[?]'}</span></button>
@@ -672,7 +680,14 @@
   .credit { padding: 0; border: 0; background: none; font: inherit; font-size: var(--text-s); color: var(--muted); cursor: pointer; }
   .credit .mark { color: var(--accent); font-weight: 600; }
   .credit-pop { position: relative; z-index: 4; }
-  .files { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 6px; border-radius: var(--radius-m); }
+  /* Pictures and videos sit side by side as small tiles (RM-1, Kiva's Go 2026-12-23); anything else takes a line of
+     its own. --tile-h and --tile-w size Preview's `small` tiles. */
+  .files { position: relative; display: flex; flex-wrap: wrap; align-items: flex-start; gap: 6px; border-radius: var(--radius-m);
+    --tile-h: 72px; --tile-w: 128px; }
+  /* :global, so a child component's own root (the timeline's thumbnails, AddMenu, a Notice) takes its line too. */
+  .files > :global(:not(.shot, .stand-in, .slot.beside)) { flex: 0 0 100%; }
+  .line { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; min-width: 0; }
+  .credit { text-align: left; }
   /* #262: dashed while files are over the page, solid under the pointer (the user's note on board 81). */
   .files.target { outline: 2px dashed var(--accent-line); outline-offset: 4px; }
   .files.drop-over { outline: 2px solid var(--accent); }
@@ -681,9 +696,9 @@
     font-weight: 500; text-align: center; pointer-events: none; }
   .drop-here.all { opacity: 0.9; } /* a little of the cell shows through; no new colour (rules.test.ts) */
   .drop-hint { font-size: var(--text-s); color: var(--muted); }
-  .stand-in { display: block; width: 160px; max-width: 100%; height: 120px; border-radius: var(--radius-m); background: var(--tray); }
-  .stand-in.video { width: 213px; }
-  .stand-in.pdf { width: 86px; height: 112px; border-radius: var(--radius-s); }
+  .stand-in { display: block; width: 96px; max-width: 100%; height: var(--tile-h); border-radius: var(--radius-m); background: var(--tray); }
+  .stand-in.video { width: var(--tile-w); }
+  .stand-in.pdf { width: 52px; height: calc(var(--tile-h) - 8px); border-radius: var(--radius-s); }
   .stand-in.audio { width: 220px; height: 42px; border-radius: var(--radius-2xl); }
   .stand-in.text, .stand-in.word { width: 260px; height: 92px; }
   /* A file being copied in: a tile the size of a video's preview, its still dimmed under a bar (mock-up, 2026-12-04). */
@@ -726,7 +741,7 @@
   /* #209: the name over the preview's bottom, faded in on hover or focus; clicks on the name reach the preview. */
   /* At least wide and tall enough for a name: a tiny picture sits in the middle. */
   .shot { position: relative; display: flex; align-items: center; justify-content: center; width: fit-content;
-    max-width: 100%; min-width: 120px; min-height: 48px; }
+    max-width: 100%; min-width: 72px; min-height: 48px; }
   .over { position: absolute; left: 0; right: 0; bottom: 0; display: flex; align-items: center; gap: 4px;
     padding: 18px 2px 4px 8px; border-radius: 0 0 var(--radius-m) var(--radius-m); background: linear-gradient(transparent, var(--black-a65));
     color: var(--white); font-size: var(--text-s); line-height: 1.3; opacity: 0; transition: opacity 0.15s; pointer-events: none; }
@@ -772,5 +787,6 @@
   .copied { font-size: var(--text-s); color: var(--muted); }
   /* Where a file carried over its own row would land: a blue line that takes no room (the gaps either side cancel). */
   .slot { align-self: stretch; height: 3px; margin: -7.5px 0; border-radius: var(--radius-s); background: var(--accent); pointer-events: none; }
+  .slot.beside { width: 3px; height: auto; margin: 0 -7.5px; }
   .add-form input { font: inherit; font-size: var(--text-m); padding: 6px 8px; border: 1px solid var(--line-strong); border-radius: var(--radius-m); }
 </style>

@@ -6,7 +6,7 @@ the helpers, Turn helpers off, ×. Shown the very first time the app opens in th
 after Turn helpers off (`helpers.undo`).
 
 It asks once (KP-77, Kiva's pick A, mock-up https://claude.ai/artifact/GZuVzymEDvwf4fxJrPrM6f): opening the example
-answers it (App.svelte's `tryExample`), so it is not on the example's list too, and the example's bar keeps only Take
+answers it (App.svelte's `tryExample`), so it is not on the example's list too, and the example's tag (its menu) keeps only Take
 the tour (Meet the helpers is at the tour's end, the helpers' switch in Settings). Turn helpers off also stops the
 tours playing by themselves (screens/Tour.md).
 

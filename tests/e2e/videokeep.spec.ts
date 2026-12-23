@@ -41,7 +41,7 @@ test('the memory cap is set in Settings: 0 keeps none, raising it copies them', 
   await expect(timeline(page).getByRole('button', { name: /^Row 1 · / })).toBeVisible();
   await readsDone(page); // the clip would have been read to be kept
   expect(await keptCount(page)).toBe('0');
-  await page.getByRole('button', { name: 'More' }).click();
+  await page.getByRole('button', { name: 'More', exact: true }).click();
   await page.getByRole('menuitem', { name: 'Settings' }).click();
   const box = page.getByRole('dialog', { name: 'Settings' }).getByLabel('Videos kept in memory');
   await expect(box).toHaveValue('0');

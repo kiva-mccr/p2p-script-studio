@@ -31,7 +31,7 @@
       tick('prompter-mirror', 'Mirror'),
       tick('prompter-cues', 'On-screen cues'),
     ],
-    review: [tick('review-changes', 'What’s changed', true), tick('review-edits', 'Show the edits')],
+    review: [tick('review-edits', 'Show the edits')],
     list: [
       { pick: 'list-for-me', label: 'Shows', options: [['', 'All'], ['1', 'For me'], ['replies', 'Replies'], ['published', 'Published']] },
       { pick: 'list-replies', label: 'Replies to you', options: [['', 'In For me'], ['tab', 'Their own tab'], ['off', 'Off']] },

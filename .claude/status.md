@@ -5,10 +5,25 @@ step is ticked in ROADMAP.md (search by its ID), not listed here. Rewritten shor
 history is in git (`git log -- .claude/status.md`).
 
 ## Now
+- RM-1 roomier Write (Kiva's Go 2026-12-23 14:03Z, mock-up https://claude.ai/artifact/PDo4tLrwTJHXKvQCwPPBAX): the
+  example's strip is an "Example ▾" tag in the top bars (ExampleTag.svelte), "2 flagged ‹ ›" sits beside Play
+  (FlagSteps.svelte), column heads ~32 px and section headings ~40 px, a row's pictures and videos are 72 px tiles side
+  by side, "Words timed from the take" is in ▶'s tooltip. At 1280×800 row 1 is 171 px down (was 320), 3 rows show.
+- HI-7 is done (Kiva's pick and Go 2026-12-23 14:17Z, mock-up https://claude.ai/artifact/M1a1xXbksb1cmy2BkcHswm):
+  Play this version in History opens a small player right of the changes (screens/HistoryPlayer.md), Then / Now, an
+  old version with today's takes and files. Claude read "Now" as the script as it is today; Kiva was told and can
+  ask for the version it is compared with instead.
+- Review's top is calmer (RM-2, Kiva's Go 2026-12-23): one strip for the note (one line, "more") and What's changed;
+  its tick went; the hint is the `review-select` helper. Row 1 at 1280x800: 465 px down to 302.
+- LM-4 is done (Kiva's Go 2026-12-23 with "use the library"): wiki tables are a grid you type into, with a menu on
+  each row's and column's edge (codemirror-markdown-tables, lib/livetables.md); fetched with the wiki's box only.
+- EX-37 is done (Kiva's pick and Go 2026-12-23 14:23Z): an info button beside Frame size in Export › Video and
+  Resolve / Premiere lists the usual shapes; a click fills Custom. Kiva's "something similar for the fps?" waits on a card.
 - KP-96..98 and KP-99's Keynote/PowerPoint half are fixed (2026-12-23, under Kiva's standing yes for clear bug
   fixes, each with a verification round): Storyboard frames ask their preview again, unreadable files are read again, the
   locked box's pictures have their own turn, a deck's saved picture is read in place (`zipPart`). KP-99's Photoshop
-  half needs a look agreed. Mock-ups for HI-7, LM-4, KP-93 and KP-100 wait on Kiva's cards.
+  half needs a look agreed. The KP-93 mock-up waits on Kiva's card. KP-100 is done
+  (Kiva's Go 12-23): History draws a quote of the script as Write's Comments do, its row a link to Write.
 - Site crawl 2026-12-23 (Kiva's asks, Go to fix clear bugs after a verification round): KP-110 done (Export / Share
   scrolls inside a short window); Kiva's Go on KP-111..116: 111, 112, 116 (PR 978), 113 and 114 done (helper cards
   leave with their sign and wait for stillness, tours only from Take the tour); 115 waits for RM-1 (PR 979). KP-117/118 are mock-ups (RM-1..3); numbers in site-crawl-1223/.

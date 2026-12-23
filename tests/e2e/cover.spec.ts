@@ -1,5 +1,5 @@
 import { expect, test, type Page } from './base';
-import { readsDone } from './folder';
+import { readsDone, exampleTag } from './folder';
 import { globSync, readdirSync, readFileSync } from 'node:fs';
 import ts from 'typescript';
 
@@ -68,7 +68,7 @@ async function check(page: Page, screen: string, feedback = true) {
   if (feedback) {
     await page.getByRole('button', { name: 'Help and version' }).first().click();
     await page.getByRole('menuitem', { name: 'Feedback…' }).click();
-    await expect(page.getByRole('status').filter({ hasText: 'click the part' })).toBeVisible();
+    await expect(page.getByRole('status').filter({ hasText: 'click a part' })).toBeVisible();
   }
   const plan: Plan = await page.evaluate(() => (window as unknown as { studioCoverPlan: () => Plan }).studioCoverPlan());
   expect(plan.shown.length + plan.hidden.length, `${screen} has words on it`).toBeGreaterThan(0);
@@ -78,7 +78,7 @@ async function check(page: Page, screen: string, feedback = true) {
 }
 
 async function more(page: Page, item: string) {
-  await page.getByRole('button', { name: 'More' }).click();
+  await page.getByRole('button', { name: 'More', exact: true }).click();
   await page.getByRole('menuitem', { name: item }).click();
 }
 
@@ -88,7 +88,7 @@ test('Cover hides the script and names on every screen, and none of the app\'s o
   await page.goto('./');
   await check(page, 'First time');
   await page.getByRole('button', { name: 'Open the example' }).click();
-  await expect(page.getByText('Example script.')).toBeVisible();
+  await expect(exampleTag(page)).toBeVisible();
   await check(page, 'List');
   await page.getByRole('button', { name: /^New script/ }).click();
   await check(page, 'List, new script menu', false);
@@ -186,6 +186,10 @@ test('Cover hides the script and names on every screen, and none of the app\'s o
   await check(page, 'History');
   await page.locator('button.entry').nth(1).click(); // r1: the saves between are folded under r2 (BX-15a)
   await check(page, 'History, an older version');
+  await page.getByRole('button', { name: 'Play this version' }).click(); // HI-7: the old words over the picture
+  await page.getByRole('complementary', { name: 'Player' }).getByRole('button', { name: 'Pause' }).click();
+  await check(page, 'History, an older version playing');
+  await page.keyboard.press('Escape');
   await page.getByRole('region', { name: 'Timeline' }).locator('[data-dot]').last().click();
   await expect(page.getByRole('region', { name: 'Rows to join' })).toBeVisible();
   await check(page, 'History, rows to join');

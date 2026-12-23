@@ -34,7 +34,7 @@ const FILES = { 'Episode 03/script.md': SCRIPT, 'Episode 03/assets/red.svg': RED
 
 const timeline = (page: Page) => page.getByRole('region', { name: 'Timeline' });
 async function add(page: Page, plugin: string) {
-  await page.getByRole('button', { name: 'More' }).click();
+  await page.getByRole('button', { name: 'More', exact: true }).click();
   await page.getByRole('menuitem', { name: 'Plugins', exact: true }).click();
   const win = page.getByRole('dialog', { name: /Plugins|Add|New plugin/ });
   await win.getByRole('button', { name: `Add ${plugin}` }).click();

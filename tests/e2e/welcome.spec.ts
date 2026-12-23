@@ -1,4 +1,5 @@
 import { expect, test, type Page } from './base';
+import { exampleMenu, exampleTag } from './folder';
 
 // HP-7: the first-open welcome (screens/Welcome.md), the one switch for every helper, and the welcome's return with
 // Learning mode (lib/learning.md). Other tests start with the welcome answered (playwright.config.ts).
@@ -56,7 +57,7 @@ test('the example opens with no tour by itself: only Take the tour starts it (KP
   await page.getByRole('button', { name: /^Review/ }).first().click();
   await page.waitForTimeout(500); // a window: Review's tour would have started
   await expect(tour(page)).toHaveCount(0);
-  await page.locator('.example').getByRole('button', { name: 'Take the tour' }).click();
+  await exampleMenu(page, 'Take the tour');
   await expect(tour(page)).toContainText('Review · 1 of');
   // Taken: the other tabs' tours now play once by themselves as they open (tour.spec starts there); Esc skips them.
   expect(await page.evaluate(() => localStorage.getItem('tour-taken'))).toBe('yes');
@@ -80,16 +81,17 @@ test('Turn helpers off switches every sign off with Undo, and the tour waits; op
   await expect(root).not.toHaveClass(/no-pencils/);
   await page.evaluate(() => localStorage.setItem('helpers-all-off', 'yes'));
 
-  // Off, opening the example plays no tour by itself (Take the tour still does), and the bar keeps one tour link.
+  // Off, opening the example plays no tour by itself (Take the tour still does), and the Example tag's menu keeps one tour link.
   await page.reload();
   await page.getByRole('button', { name: 'Open the example' }).click();
   await page.getByText('How Photosynthesis Works').click();
   await expect(page.getByLabel('Dialogue, row 1')).toBeVisible();
-  const bar = page.locator('.example');
-  await expect(bar.getByRole('button')).toHaveText(['Take the tour', 'Start over', 'Open your scripts folder']);
+  await exampleTag(page).click();
+  await expect(page.getByRole('menu', { name: 'Example' }).getByRole('menuitem')).toHaveText(['Take the tour', 'Start over', 'Open your scripts folder']);
+  await page.keyboard.press('Escape');
   await page.waitForTimeout(500); // a window: Write's tour would have started
   await expect(tour(page)).toHaveCount(0);
-  await bar.getByRole('button', { name: 'Take the tour' }).click();
+  await exampleMenu(page, 'Take the tour');
   await expect(tour(page)).toContainText('Write · 1 of');
   await page.keyboard.press('Escape');
   const words = page.locator('.wheel-words');
@@ -102,7 +104,7 @@ test('Turn helpers off switches every sign off with Undo, and the tour waits; op
   await expect(words).toBeVisible();
 
   // Settings › Helpers starts with it: off, each helper goes grey and keeps its tick; on again, each is as it was.
-  await page.getByRole('button', { name: 'More' }).click();
+  await page.getByRole('button', { name: 'More', exact: true }).click();
   await page.getByRole('menuitem', { name: 'Settings' }).click();
   await page.getByRole('navigation', { name: 'Sections' }).getByRole('button', { name: 'Helpers' }).click();
   const settings = page.getByRole('dialog', { name: 'Settings' });

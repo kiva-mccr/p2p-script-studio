@@ -240,7 +240,7 @@ test('a change shows the comments that led to it, and a version the ones nothing
     ...version('two00000', 'one00000', '2026-11-09T11:00:00Z', absorb),
     ...version('three000', 'two00000', '2026-11-09T12:00:00Z', fade),
     ...note('cmnt0001', '2026-11-09T10:30:00.000Z', { kind: 'comment', who: 'Ana', row: 't1q7c', field: 'dialogue', quote: 'catch', text: '“Absorb” is more [accurate](#row/t1q7c).' }),
-    ...note('rply0001', '2026-11-09T10:50:00.000Z', { kind: 'reply', who: 'Jo', about: 'cmnt0001', text: '[Changed](#row/t1q7c), thanks.' }),
+    ...note('rply0001', '2026-11-09T10:50:00.000Z', { kind: 'reply', who: 'Jo', about: 'cmnt0001', text: '> chloroplasts catch the light\n> — [Row 3 · Dialogue](#row/t1q7c)\n[Changed](#row/t1q7c), thanks.' }),
     ...note('rslv0001', '2026-11-09T11:01:00.000Z', { kind: 'resolve', who: 'Jo', about: 'cmnt0001' }),
     ...note('sugg0001', '2026-11-09T11:10:00.000Z', { kind: 'suggestion', who: 'Ana', row: 'p8x2m', field: 'on_screen', quote: 'slide in', replace: 'fade in' }),
     ...note('acpt0001', '2026-11-09T11:59:00.000Z', { kind: 'accept', who: 'Jo', about: 'sugg0001' }),
@@ -279,6 +279,10 @@ test('a change shows the comments that led to it, and a version the ones nothing
   await expect(comment).not.toContainText('Changed, thanks.');
   await comment.getByRole('button', { name: '1 reply' }).click();
   await expect(comment).toContainText('Changed, thanks.');
+  // A quote of the script in it (KP-100) is drawn as Write's Comments draw it: no `>`, its row a link under it.
+  await expect(comment.locator('.quote.words')).toHaveText('chloroplasts catch the light');
+  await expect(comment).not.toContainText('>');
+  await expect(comment.getByRole('button', { name: 'Row 3 · Dialogue' })).toBeVisible();
   await expect(comment.getByRole('button', { name: 'Open in Review' })).toHaveCount(0);
   await expect(changes.getByRole('button', { name: /not acted on yet/ })).toHaveCount(0);
 
@@ -286,6 +290,13 @@ test('a change shows the comments that led to it, and a version the ones nothing
   await versions(page).nth(0).click();
   await rest.getByRole('button', { name: 'Open in Review' }).click();
   await expect(page.locator('article[data-id="open0001"]')).toHaveClass(/active/);
+
+  // A quote's row link (KP-100) takes Write to that row.
+  await page.getByRole('button', { name: 'History' }).click();
+  await versions(page).nth(1).click();
+  await comment.getByRole('button', { name: '1 reply' }).click();
+  await comment.getByRole('button', { name: 'Row 3 · Dialogue' }).click();
+  await expect(page.getByLabel('Dialogue, row 3')).toBeInViewport();
 });
 
 test('a long History shows the newest 50, then older ones as you scroll, and is remembered (HI-3)', async ({ page }) => {

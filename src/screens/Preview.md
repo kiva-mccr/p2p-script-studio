@@ -9,6 +9,9 @@ One file's preview (AP-19, mock-up 41), made by `lib/preview.ts`: a picture (als
 
 ## Rules and pitfalls
 
+- `small` (RM-1, Write's rows): tiles 72 px tall and at most 128 wide (two fit side by side in Write's column at 1280 px). The sizes in its styles come from `--tile-h` and
+  `--tile-w` (120 and 213 px unset), so the screen that passes `small` also sets both (FilesCell's `.files`).
+
 - At most 120 px tall, like the image thumbnails before it.
 - A video shows its still (an `<img>`, AP-39) until ▶; only then is the `<video>` made, playing, with the player bar under the 213 px picture (PX-2, loaded with the first one like a sound's). A
   `<video>` per row kept a decoder each and made long scripts slow.

@@ -136,7 +136,7 @@ test('A hostile script.md shows as text in Write, Review, History, Share, Print,
     await page.getByRole('button', { name: 'Back to the script' }).click();
   }
 
-  await page.getByRole('button', { name: 'More' }).click();
+  await page.getByRole('button', { name: 'More', exact: true }).click();
   await page.getByRole('menuitem', { name: 'Teleprompter' }).click();
   await expect(page.getByRole('dialog', { name: 'Teleprompter' })).toContainText('<script>window.pwned=1</script>');
   expect(await planted(page), 'Teleprompter').toEqual([]);
@@ -178,6 +178,12 @@ test('A hostile script.md shows as text over the timeline preview', async ({ pag
   await expect(page.locator('.preview .cap.os')).toContainText('<script>window.pwned=1</script>'); // SB-26: both at once
   await expect.poll(() => page.locator('.preview .cap.os img').first().evaluate((i: HTMLImageElement) => i.naturalWidth)).toBeGreaterThan(0); // EQ-2: its \\href equations drawn as KaTeX's pictures
   expect(await planted(page), 'Dialogue and on-screen text over the preview').toEqual([]);
+  // HI-7: the same words over History's player.
+  await page.keyboard.press('Escape'); // pauses
+  await page.getByRole('button', { name: 'History', exact: true }).click();
+  await page.getByRole('button', { name: 'Play this version' }).click();
+  await expect(page.getByRole('complementary', { name: 'Player' }).locator('.cap:not(.os)')).toContainText('<script>window.pwned=1</script>');
+  expect(await planted(page), "History's player").toEqual([]);
 });
 
 test('A hostile wiki page shows as text in its live box, its marks and equations drawn safely (LM-1)', async ({ page }) => {
@@ -190,6 +196,21 @@ test('A hostile wiki page shows as text in its live box, its marks and equations
   await expect(box).toContainText('<script>window.pwned=1</script>');
   await box.locator('a.md-link').first().click();
   await expect(box.locator('.md-math').first()).toBeVisible();
+  expect(await planted(page)).toEqual([]);
+});
+
+test('A hostile wiki table shows as text in its grid, drawn and while a cell is typed in (LM-4)', async ({ page }) => {
+  const table = `| Bad | Also |\n|---|---|\n${BAD.split('\n').map((b) => `| ${b} | ${IMG} |`).join('\n')}\n`;
+  await setUp(page, '#/Sneaky', { 'Sneaky/script.md': SCRIPT, 'wiki/Grid.md': `# Grid\n\n${table}` });
+  await expect(page.getByLabel('Dialogue, row 2')).toBeVisible();
+  await page.getByRole('button', { name: 'Open the wiki' }).click();
+  const wiki = page.getByRole('complementary', { name: 'Wiki' });
+  await wiki.getByRole('button', { name: /^Grid/ }).click();
+  const grid = wiki.getByLabel('The page').locator('table');
+  await expect(grid).toContainText('<script>window.pwned=1</script>');
+  await expect(grid.locator('img, svg:not(.tbl-handle-grip), iframe, script, a')).toHaveCount(0);
+  await grid.getByText(IMG).first().click();
+  await expect(grid.locator('.tbl-cell-editor .cm-content')).toBeFocused();
   expect(await planted(page)).toEqual([]);
 });
 

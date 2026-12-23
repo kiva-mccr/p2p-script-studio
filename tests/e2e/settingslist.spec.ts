@@ -3,7 +3,7 @@ import { expect, test, type Page } from './base';
 // AR-8b: the Settings window lists the choices other screens remember, in step with those screens, and finds a
 // setting by a word.
 async function openSettings(page: Page) {
-  await page.getByRole('button', { name: 'More' }).click();
+  await page.getByRole('button', { name: 'More', exact: true }).click();
   await page.getByRole('menuitem', { name: 'Settings' }).click();
   await expect(page.getByRole('dialog', { name: 'Settings' })).toBeVisible();
 }
@@ -20,8 +20,8 @@ test('Settings lists other screens’ choices under their old keys, and the scre
   await settings.getByRole('navigation', { name: 'Sections' }).getByRole('button', { name: 'Assets' }).click();
   await settings.getByRole('radiogroup', { name: 'Order' }).getByRole('radio', { name: 'By row' }).check();
   expect(await kept(page, 'assets-order')).toBe('row');
-  await settings.getByRole('checkbox', { name: 'What’s changed' }).uncheck();
-  expect(await kept(page, 'review-changes')).toBe('off');
+  await settings.getByRole('checkbox', { name: 'Show the edits' }).check();
+  expect(await kept(page, 'review-edits')).toBe('1');
   await settings.getByRole('checkbox', { name: 'Mirror' }).check();
   expect(await kept(page, 'prompter-mirror')).toBe('1');
   await settings.getByRole('radiogroup', { name: 'Page' }).getByRole('radio', { name: 'Landscape' }).check();

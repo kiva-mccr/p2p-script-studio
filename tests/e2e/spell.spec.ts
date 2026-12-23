@@ -87,7 +87,7 @@ test('Settings › This computer › Spelling: British by default, American on a
   await studio.openExample();
   await page.getByLabel(BOX).click();
   await typeIn(page, 'The color of a leaf.', 'color');
-  await page.getByRole('button', { name: 'More' }).click();
+  await page.getByRole('button', { name: 'More', exact: true }).click();
   await page.getByRole('menuitem', { name: 'Settings' }).click();
   const settings = page.getByRole('dialog', { name: 'Settings' });
   await expect(settings.getByLabel('The spell check reads')).toHaveValue('british');
@@ -167,4 +167,19 @@ test('a wiki page is the whole team\'s: its card has no Add to the script\'s wor
   await expect(card.getByRole('menuitem', { name: "Add to the script's words" })).toHaveCount(0);
   await card.getByRole('menuitem', { name: 'Ignore' }).click();
   await expect(page.locator('.cm-miss')).toHaveCount(0);
+});
+
+test('a word typed in a wiki table\'s cell is checked too (LM-4)', async ({ page, studio }) => {
+  await studio.openExample();
+  await page.getByRole('button', { name: 'Open the wiki' }).click();
+  const wiki = page.getByRole('complementary', { name: 'Wiki' });
+  await wiki.getByRole('button', { name: '+ New page' }).click();
+  await wiki.getByLabel('Title of the new page').fill('Table test');
+  await wiki.getByRole('button', { name: 'Make the page' }).click();
+  await wiki.getByLabel('The page').fill('# Table test\n\n| Where | Why |\n|---|---|\n| a qiuet room | less noise |\n');
+  const cell = wiki.locator('table').getByText('a qiuet room');
+  await cell.click();
+  await expect(wiki.locator('.tbl-cell-editor .cm-miss', { hasText: 'qiuet' })).toBeVisible({ timeout: 20_000 });
+  await wiki.locator('.tbl-cell-editor .cm-miss').click();
+  await expect(page.getByRole('menu', { name: 'Spelling of qiuet' })).toBeVisible();
 });

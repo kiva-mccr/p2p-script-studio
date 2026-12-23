@@ -3,7 +3,7 @@
 Notes shown with their formatting, a line each, tick box lines as real check boxes (RV-26, #248): Review's planning
 notes, and the notes for the writer (Send back, and Write's Comments tab).
 
-- **Used by:** `Planning.svelte`, `Comments.svelte`, `SendBack.svelte`. **Tests:** `tests/e2e/planning.spec.ts`,
+- **Used by:** `Planning.svelte`, `Comments.svelte`, `SendBack.svelte`, `History.svelte` (comments and replies, KP-100). **Tests:** `tests/e2e/planning.spec.ts`,
   `tests/e2e/backnotes.spec.ts`.
 - **Tour:** none.
 

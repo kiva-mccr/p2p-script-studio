@@ -442,6 +442,14 @@
     showLoose(id);
   }
 
+  // A quote's row in History (KP-100): Write, at that row; a row no longer in the script gets a notice.
+  async function writeRow(id: string) {
+    if (!script || !rows(script).some((r) => r.id === id)) return void (notice = 'That row is no longer in this script.');
+    switchMode('write');
+    const el = await drawnRow(id, () => mode === 'write');
+    if (el) places.stop(), void reveal(el, 'center', false);
+  }
+
   // Restore (History) with Undo (UX-11): Undo puts back the script as it was, as an ordinary save.
   async function restore(version: Version) {
     if (held) return void (notice = heldWhy);
@@ -1018,7 +1026,7 @@
      one while a take plays in the other. The script's player leads them. -->
 <MediaPlayer kind="audio" led muted={playback.muted} onMedia={takePlayer} />
 <MediaPlayer kind="audio" led muted={playback.muted} onMedia={takePlayer} />
-<main aria-busy={!!script && (!noted.read || !voice.read)}>
+<main class:writing={mode === 'write'} aria-busy={!!script && (!noted.read || !voice.read)}>
   {#if missing}
     <div class="empty">
       <h1>No script called "<span data-hide>{path.join(' / ')}</span>"</h1>
@@ -1036,7 +1044,7 @@
     <Assets bind:script={() => script!, keepScript} {dir} root={folder} folderName={path[0]} missing={lostFiles} onFiles={checkFiles} checked={filesChecked} onJump={jump} onNotice={(m) => (notice = m)} onChange={changed} onApart={() => file.apart()} onUndo={offer} />
   {:else if script && dir && mode === 'history'}
     {#key historyAt}
-      {#await historyScreen() then { default: History }}<History {dir} {notes} branch={file.branch} looking={viewing?.id} {splitAsked} onMove={moveTo} onGo={goInto} onSplit={splitFrom} onRename={renameLine} onRestore={restore} onJoin={join} onPublish={(official) => file.publish(official)} onOpen={openComment} onDelete={deleteVersion} me={name} quick={turnsOn(tour !== undefined)} />{:catch}{/await}
+      {#await historyScreen() then { default: History }}<History {dir} {notes} branch={file.branch} looking={viewing?.id} {splitAsked} onMove={moveTo} onGo={goInto} onSplit={splitFrom} onRename={renameLine} onRestore={restore} onJoin={join} onPublish={(official) => file.publish(official)} onOpen={openComment} onRow={writeRow} onDelete={deleteVersion} me={name} quick={turnsOn(tour !== undefined)} hush={prompting || crediting || !!exporting || !!printing || !!boarding} />{:catch}{/await}
     {/key}
   {:else if script && dir}
     {#if locked}
@@ -1112,6 +1120,8 @@
   /* With the timeline's drawer (Write, Review), the drawer is the end of the page: no room below it, or scrolled to
      the end it rested 64 px above the window's bottom, as if half open (#187). */
   main:has(:global(.timeline)) { padding-bottom: 0; }
+  /* Write starts close under the top bar (RM-1, Kiva's Go 2026-12-23): more rows on screen. */
+  main.writing { padding-top: 12px; }
   .empty { text-align: center; padding-top: 10vh; }
   .empty h1 { margin: 0 0 8px; font-size: var(--text-6xl); font-weight: 600; }
   .empty p { margin: 0 auto 12px; max-width: 460px; color: var(--muted); line-height: 1.5; }

@@ -14,7 +14,7 @@ const FILES = {
 const front = async (page: Page, path: string) => (await readFile(page, path)).split('\n---')[0];
 
 async function openCredits(page: Page) {
-  await page.getByRole('button', { name: 'More' }).click();
+  await page.getByRole('button', { name: 'More', exact: true }).click();
   await page.getByRole('menuitem', { name: 'Credits' }).click();
   return page.getByRole('dialog', { name: 'Credits' });
 }

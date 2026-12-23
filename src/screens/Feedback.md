@@ -9,6 +9,7 @@ blur the script's words, say which script), Open on GitHub, Copy instead, Cancel
 - **Tour:** its own cards, declared at the top of the file (lib/tour.md).
 
 ## Rules and pitfalls
+- The tour's Feedback row is picked with room for the whole card (`roomyRow`): its floor is the pill's own top worked out on the spot (`stripFoot`), not `STRIP_ROOM`, since the pill is placed a frame later. A row 2 px short made the tour cut the orange outline's foot off (RM-1, 2026-12-23).
 
 - TR-5: the tour's sample box takes the row's covered picture with `makePictures` once the box opens (grey bars until
   it is made), and frees its address when the step goes. The sample pointer is the outline's orange (`--flag-mark`).
@@ -33,7 +34,14 @@ blur the script's words, say which script), Open on GitHub, Copy instead, Cancel
   after a click, so the await is fine, but the other way round the clipboard fails once the new tab has the focus.
 - The panel is placed by its measured size (`placePanel` in lib/feedback.ts): below the part, else above, else
   shifted to fit. Placed by a guessed height, it opened above a part and was cut off at the top (a bug the user hit).
-- The strip sits at the bottom of the window, not under the top bar, so it never covers a part to pick.
+- The strip is a slim pill in the bottom-left corner (KP-93, Kiva's pick 2026-12-23, mock-up
+  https://claude.ai/artifact/PA97WcwKd96JkLF2eLEet7), not under the top bar: its `bottom` comes from `stripFoot`
+  (lib/feedback.ts), 16 px, lifted above any timeline control it would lie over (folded bar, the drawer's scroll strip
+  and arrows, the drawer line's buttons: Review's drawer has its scroll strip at the foot). It is placed again, once a
+  frame at most, on any change to the page (a MutationObserver on the body) or the window: a timeline that mounts
+  later (a tab, a script opened while paused) was missed when only the first one was watched (the fix's own review).
+  The wide centred strip used to cover the shorter drawer's
+  scroll strip. The tour's pointer starts on it and the tour's room above it follows `foot`.
 - Both pictures (covered and not) are taken once per pick, from the same moment; the ticks only choose which one
   shows (issue #244). A slow picture from an earlier pick never lands (`made` counts picks); old URLs are revoked.
 - In the big example (BX-4, `big.open` from lib/help.svelte.ts) the ticks start uncovered and naming the script, as

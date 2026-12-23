@@ -128,7 +128,7 @@ test('Turn this helper off… opens Settings at that helper, lit with Learning m
   await expect(page.locator('.wheel-words')).toBeVisible();
   // Opened again from ⋯, Settings is as ever: at the top, nothing lit.
   await settings.getByRole('button', { name: 'Done' }).click();
-  await page.getByRole('button', { name: 'More' }).click();
+  await page.getByRole('button', { name: 'More', exact: true }).click();
   await page.getByRole('menuitem', { name: 'Settings' }).click();
   await expect(settings.locator('.check.lit')).toHaveCount(0);
   await expect(settings.getByRole('navigation', { name: 'Sections' }).getByRole('button', { name: 'You' })).toHaveAttribute('aria-current', 'true'); // the first section (ME-1)
@@ -149,4 +149,27 @@ test('a helper switched off, or all of them, never introduces itself; nor does o
   await studio.settled();
   await expect(card(page, 'Rows can be moved')).toBeVisible();
   expect(await met(page)).not.toContain('wheel-zoom');
+});
+
+test("Review's how-to-comment line is a helper shown once on the script's words; selecting words ends it (RM-2)", async ({ page, studio }) => {
+  await start(page, 'review-select');
+  await studio.openExample();
+  await studio.settled();
+  await expect(card(page, 'Select words to comment')).toHaveCount(0); // Write has no sign for it
+  await page.getByRole('button', { name: /^Review/ }).click();
+  const intro = card(page, 'Select words to comment');
+  await expect(intro).toContainText('Select any text in the script to comment or suggest a change.');
+  expect(await met(page)).toContain('review-select');
+  // The ring is round row 1's dialogue, the first of the script's words.
+  const [ring, cell] = [(await page.locator('.ring[aria-hidden]').boundingBox())!, (await page.getByLabel('Dialogue, row 1').boundingBox())!];
+  expect(Math.round(cell.y - ring.y)).toBe(4);
+  // Selecting words, as it says, opens the comment box and ends the card.
+  await page.getByLabel('Dialogue, row 1').getByText(/tiny factory/).dblclick();
+  await expect(page.getByRole('form', { name: 'New comment' })).toBeVisible();
+  await expect(intro).toHaveCount(0);
+  await page.reload();
+  await page.getByRole('button', { name: /^Review/ }).click();
+  await expect(page.getByLabel('Dialogue, row 1')).toBeVisible();
+  await page.waitForTimeout(1000); // longer than the 700 ms between looks: no card comes again
+  await expect(card(page, 'Select words to comment')).toHaveCount(0);
 });
