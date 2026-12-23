@@ -1,6 +1,6 @@
 # Script Studio: steps, what shipped, and the numbers
 
-Written on every merge to main (newest: b344a61, 2026-12-23). The numbers are in [tally.csv](tally.csv) (the app's size) and [index.csv](index.csv) (the speed session).
+Written on every merge to main (newest: PR 978, 2026-12-23). The numbers are in [tally.csv](tally.csv) (the app's size) and [index.csv](index.csv) (the speed session).
 
 ## Steps
 
@@ -23,6 +23,7 @@ A step drops off once a merged PR names its ID.
 
 ## Merged
 
+- 2026-12-23 · [PR 978](https://github.com/kiva-mccr/p2p-script-studio/pull/978): KP-111, KP-112, KP-116: one open panel folds columns, no ∑ chip over Bold, toasts over the script
 - 2026-12-23 · b344a61: Merge pull request \#972 from kiva-mccr/claude/project-thread-ev9k1m
 - 2026-12-23 · [PR 974](https://github.com/kiva-mccr/p2p-script-studio/pull/974): DR-3b: Sketch saves the frames as a see-through clip; a see-through clip on top has no box
 - 2026-12-23 · [PR 976](https://github.com/kiva-mccr/p2p-script-studio/pull/976): Fix picture-store bugs KP-96..98 and KP-99's Keynote/PowerPoint half
@@ -62,7 +63,6 @@ A step drops off once a merged PR names its ID.
 - 2026-12-19 · [PR 933](https://github.com/kiva-mccr/p2p-script-studio/pull/933): PX-1: the site's own player bar for sounds
 - 2026-12-19 · [PR 932](https://github.com/kiva-mccr/p2p-script-studio/pull/932): ME-3: people's pictures in Credits
 - 2026-12-19 · [PR 936](https://github.com/kiva-mccr/p2p-script-studio/pull/936): EX-36: Play the video preview live before saving
-- 2026-12-19 · [PR 938](https://github.com/kiva-mccr/p2p-script-studio/pull/938): ME-2: each person's comments marked in their own colour
 
 ## The app's size
 
