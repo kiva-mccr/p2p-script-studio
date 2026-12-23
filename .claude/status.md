@@ -5,10 +5,11 @@ step is ticked in ROADMAP.md (search by its ID), not listed here. Rewritten shor
 history is in git (`git log -- .claude/status.md`).
 
 ## Now
-- DR-3a is done (Kiva's picks 2026-12-21/22, Go 2026-12-22, try-out https://claude.ai/artifact/B8bxgYSRqiiFkKJG9ZjJRm):
+- DR-3 is done (Kiva's picks 2026-12-21/22, Go 2026-12-22, try-out https://claude.ai/artifact/B8bxgYSRqiiFkKJG9ZjJRm):
   Sketch has two menus by the tab it is opened from (Review note; Storyboard with frames, onion skin, colours, width,
-  Polygon), and the box is told the tab. Next: DR-3b, saving the frames as a see-through WebM clip (check first that
-  see-through holds in the preview and the MP4 export). Sketch's source is in the project's files, drawing-plugin/source.
+  Polygon), and the box is told the tab (DR-3a). DR-3b: Save clip makes the frames a see-through WebM, and a
+  see-through video as a clip on top has no black box or white edge, in the preview and the export (it had both:
+  Kiva was asleep, told to say if the edge should stay). Sketch's source is in the project's files, drawing-plugin/source.
 - CM-11 is done (Kiva's picks and Go 2026-12-22 17:51Z): Write's round bar counts comments on hold as a yellow
   stretch after the green, "· N on hold"; only holds left counts as done ("All dealt with").
 - KP-94 is done (Kiva's "Fix it now" 2026-12-22): Reply puts the cursor in its box, so a space typed there no

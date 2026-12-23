@@ -10,7 +10,7 @@ export type Frames = { duration: number; frames: (HTMLCanvasElement | null)[] };
 // The frames at `times(duration)` (seconds; a time past the end gives the last frame), at the video's own size (as a
 // <video> shows it, turned as the file says), or `width` px wide with its shape kept. Each frame is its own canvas
 // (an OffscreenCanvas in a worker), kept by the caller.
-export async function framesAt(file: Blob, times: (duration: number) => number[], width?: number): Promise<Frames | null> {
+export async function framesAt(file: Blob, times: (duration: number) => number[], width?: number, clear = false): Promise<Frames | null> {
   let input: import('mediabunny').Input | undefined;
   try {
     // Inside the try: a tab left open across a deploy can't load the old chunk, and the caller's <video> still works.
@@ -21,7 +21,7 @@ export async function framesAt(file: Blob, times: (duration: number) => number[]
     const duration = await track.computeDuration();
     const first = await track.getFirstTimestamp();
     const end = Math.max(first, duration - 0.001);
-    const sink = new CanvasSink(track, { poolSize: 0, width });
+    const sink = new CanvasSink(track, { poolSize: 0, width, alpha: clear && (await track.canBeTransparent()) });
     const frames: (HTMLCanvasElement | null)[] = [];
     // A time before the first frame gives none: it is asked for at the first frame's time instead.
     for await (const got of sink.canvasesAtTimestamps(times(duration).map((t) => Math.min(Math.max(t, first), end)))) {
@@ -30,6 +30,20 @@ export async function framesAt(file: Blob, times: (duration: number) => number[]
     return { duration, frames };
   } catch {
     return null;
+  } finally {
+    input?.dispose();
+  }
+}
+
+// DR-3b: whether a video is see-through (a WebM that carries how solid each point is); false if unreadable.
+export async function clearVideo(file: Blob): Promise<boolean> {
+  let input: import('mediabunny').Input | undefined;
+  try {
+    const { Input, BlobSource, ALL_FORMATS } = await import('mediabunny');
+    input = new Input({ source: new BlobSource(file), formats: ALL_FORMATS });
+    return (await (await input.getPrimaryVideoTrack())?.canBeTransparent()) ?? false;
+  } catch {
+    return false;
   } finally {
     input?.dispose();
   }
@@ -51,8 +65,8 @@ export async function videoLength(file: Blob): Promise<number | null> {
 }
 
 // One frame, and the video's length; null as for `framesAt`, or when no frame came.
-export async function frameAt(file: Blob, time: (duration: number) => number): Promise<{ frame: HTMLCanvasElement; duration: number } | null> {
-  const got = await framesAt(file, (d) => [time(d)]);
+export async function frameAt(file: Blob, time: (duration: number) => number, clear = false): Promise<{ frame: HTMLCanvasElement; duration: number } | null> {
+  const got = await framesAt(file, (d) => [time(d)], undefined, clear);
   const frame = got?.frames[0];
   return got && frame ? { frame, duration: got.duration } : null;
 }

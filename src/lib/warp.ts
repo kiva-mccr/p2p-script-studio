@@ -12,6 +12,7 @@ export function cropped(src: CanvasImageSource, width: number, height: number, c
   const g = out.getContext('2d')!;
   g.imageSmoothingQuality = 'high';
   if (crop.kind === 'rect') {
+    g.clearRect(0, 0, w, h); // DR-3b: a see-through frame leaves nothing of the one before
     g.drawImage(src, crop.x * width, crop.y * height, crop.w * width, crop.h * height, 0, 0, w, h);
     return out;
   }

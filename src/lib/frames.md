@@ -32,3 +32,6 @@ already use.
   per video (each loading Mediabunny again) made Reuse a file's first look through 276 videos 4 s slower than
   drawing them on the page. If it breaks (its file gone after a deploy) every ask waiting gets null, so the
   `<video>` fallback runs, and the next ask starts a new one.
+- DR-3b: `clearVideo(file)` says whether a video is see-through (lib/seethrough.md). `framesAt` and `frameAt` keep a
+  frame's see-through only when asked (`clear`): the export's stills ask (lib/reel.ts); tiles, the filmstrip and the
+  Resolve / Premiere zip don't, so a see-through video is on black there, as before.

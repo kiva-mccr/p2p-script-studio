@@ -13,3 +13,5 @@ flattened crop pixel by pixel (`flatten`, bilinear, on raw RGBA), at most the ex
 - Done on the CPU, not WebGL (test Chromium's WebGL isn't sure, and the export isn't real time); the frame is read
   back at most twice the output's size so a 4K frame isn't read whole for every frame.
 - `into` reuses one canvas for a video's frames; `paint` draws it at once, before the next frame overwrites it.
+- DR-3b: `cropped` clears the canvas it is given before a straight crop: a see-through frame drawn over the last
+  one left the last one showing.

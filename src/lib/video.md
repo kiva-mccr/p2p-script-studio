@@ -64,3 +64,5 @@ with the same code; the clips are read and stepped through by lib/reel.ts. Small
   0.5×). The pool holds two canvases, so both are drawn before the next is asked for. Sped up, frames are skipped.
 - AS-22: the inset track's clip of the moment is read and played as a picture-track clip is (`ready`, its own `next`), drawn after the picture and before the text (`drawInset`): black in its box, the picture fitted, a thin white edge, as the preview. Its sound is never mixed (Kiva's pick: inset sound off).
 - AS-25: `paint` draws every inset track's clip of the moment, bottom to top; the render keeps one reader per track (`overs`), let go when its clip changes and at the end.
+- DR-3b: `drawInset` leaves out the black box and the white edge for a clip marked `clear` (a see-through video,
+  lib/reel.md): the picture under it shows through. A row's own see-through video is still drawn on the frame's black.

@@ -17,3 +17,6 @@ and `between` (re-exported by lib/video.ts).
 - After `close`, a clip still being read is let go as soon as it arrives (Play's Stop during a cut).
 - `playVideo` lets its mediabunny input go when any read before playing fails, not only when the track can't be
   decoded (CR-12's review).
+- DR-3b: a see-through video (a WebM with alpha) is read with its see-through kept (`CanvasSink` `alpha`, the mixing
+  canvas cleared before each frame) and marked `clear`, playing or as a still, so lib/video.ts draws a clip on top
+  with no box and no edge. Tests: `tests/e2e/seethrough.spec.ts`.
