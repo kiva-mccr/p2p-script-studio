@@ -75,3 +75,8 @@ export function peekAt(rows: Row[], id: string, flat: (text: string) => string):
 
 /** The text with its row links (RL-1) as their plain words, for a place that shows a comment in one line. */
 export const linkWords = (text: string) => rowLinkParts(text).map((p) => (typeof p === 'string' ? p : p.words)).join('');
+
+/** The text with a quote's `> ` marks taken off and its last line as `— Row 3 · Dialogue` (KP-100), for a place that
+ *  shows a comment in one line (History's comment under a change). */
+export const flatQuotes = (text: string) =>
+  text.split('\n').map((l) => { const from = quoteFrom(l); return from ? `— ${from.label}` : l.replace(/^> /, ''); }).join('\n');

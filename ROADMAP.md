@@ -604,9 +604,6 @@ kept making shared pictures after the script was left (they stayed in memory unt
   (lib/madecopy.ts, `psdPicture`); those files can be hundreds of MB. The full-size flattened picture sits at the
   file's end, so reading less means Photoshop's own small thumbnail (about 160 px): blurrier tiles, a look for Kiva to
   agree (for example, only for files over 100 MB). Keynote and PowerPoint were fixed 2026-12-23 (PR below, KP-96..98).
-- [ ] **KP-100** (low) A quote of the script's words (CM-7) shows its last line as `> — Row 3 · Dialogue` in History,
-  the `>` included (History draws comment text in one paragraph, not with NoteText). Fix: draw it as Write's
-  Comments do, once the look is agreed. Mock-up (2026-12-23): https://claude.ai/artifact/QXLMBb5ocBF386Mmjv2p1B .
 
 ### Improvement ideas (overnight survey, 2026-12-12; the user: "check for any opportunities to better the UX/UI, functionality, speed"; unranked, nothing built)
 
