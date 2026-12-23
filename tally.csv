@@ -286,3 +286,4 @@ date,commit,pr,files,lines,functions,tokens_k,sensors,title
 2026-12-23,b344a61,,528,48202,8907,1159,105,"Merge pull request #972 from kiva-mccr/claude/project-thread-ev9k1m"
 2026-12-23,0c43a8d,978,528,48203,8907,1159,105,"KP-111, KP-112, KP-116: one open panel folds columns, no ∑ chip over Bold, toasts over the script"
 2026-12-23,fb932f2,982,528,48215,8912,1160,105,"KP-100: History draws a quote of the script as Write's Comments do"
+2026-12-23,744a028,981,529,48272,8917,1161,105,"EX-37: the usual frame shapes one click away beside Frame size"
