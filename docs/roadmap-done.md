@@ -3743,6 +3743,12 @@ mutation testing (Stryker: too slow for every pull request), ESLint for import r
   (All, For me, archived) finds words in names and rows (Dialogue, On screen, Images & files; not comments), one typo
   forgiven (uFuzzy, already in the app); matching rows under each script, a click opens Write at that row with Find
   holding the words (`?find=…&row=`). script.md is read once per tab, again only when it changed; loaded on first use.
+- [x] **LM-4** (side idea from SM-3, 2026-12-18; mock-up https://claude.ai/artifact/Q6fJp1tRUkmWnAD9Ye3gRc; the user's
+  Go 2026-12-23 with "use the library", after asking for the grid while editing and for adding, removing and
+  reordering) Tables in the wiki page you edit are a grid you type into, always: codemirror-markdown-tables (MIT,
+  1.0.1), lib/livetables.md. Tab/Enter move on and add rows; a row's or column's edge opens sort, align, add, move,
+  duplicate, clear and delete; the file stays plain Markdown, its columns lined up. Fetched with the wiki's box only
+  (about 47 kB gzipped), start-up unchanged. Cell words checked to reach the page escaped (untrusted.spec.ts).
 
 ### Stitches (the user, 2026-12-17: "the whole idea is to make retiming automatic"; mock-ups and picks in the project files, stitch/)
 

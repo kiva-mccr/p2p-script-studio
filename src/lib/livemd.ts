@@ -40,6 +40,8 @@ export type LiveOptions = {
   /** Pasted text the box may put in as something else (CM-7: words from the script, as a quote of their row). It
    *  goes in as pasted first, then as given, two steps for Ctrl+Z: one Undo leaves the plain words. */
   onPaste?: (text: string) => string | null;
+  /** Tables as a grid you type into (LM-4, lib/livetables.ts; wiki pages only), fetched with the box. */
+  tables?: Extension;
 };
 
 // The lines any caret or selection is on, while the box has the focus: there the marks show.
@@ -451,6 +453,7 @@ export function liveBox(parent: HTMLElement, text: string, o: LiveOptions): Edit
         o.placeholder ? placeholderText(o.placeholder) : [],
         titled.of(o.title ? titleLine(o.title) : []),
         counted,
+        o.tables ?? [],
         marks(o),
         look,
         o.onPaste ? EditorView.domEventHandlers({ paste: (e, v) => pasted(e, v, o.onPaste!) }) : [],

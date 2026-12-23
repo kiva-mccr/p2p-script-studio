@@ -5,6 +5,8 @@ step is ticked in ROADMAP.md (search by its ID), not listed here. Rewritten shor
 history is in git (`git log -- .claude/status.md`).
 
 ## Now
+- LM-4 is done (Kiva's Go 2026-12-23 with "use the library"): wiki tables are a grid you type into, with a menu on
+  each row's and column's edge (codemirror-markdown-tables, lib/livetables.md); fetched with the wiki's box only.
 - KP-96..98 and KP-99's Keynote/PowerPoint half are fixed (2026-12-23, under Kiva's standing yes for clear bug
   fixes, each with a verification round): Storyboard frames ask their preview again, unreadable files are read again, the
   locked box's pictures have their own turn, a deck's saved picture is read in place (`zipPart`). KP-99's Photoshop
