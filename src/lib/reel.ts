@@ -137,11 +137,13 @@ async function playVideo(file: File, item: Item, fps: number, most: { width: num
         if (mixed && after && w > 0.01) {
           if (mixed.width !== c.width || mixed.height !== c.height) [mixed.width, mixed.height] = [c.width, c.height];
           const g = mixed.getContext('2d', { alpha: clear })!;
-          if (clear) g.clearRect(0, 0, c.width, c.height);
+          // DR-3b: see-through frames are each drawn by their share and added up; solid ones as before, one over the other.
+          if (clear) (g.clearRect(0, 0, c.width, c.height), (g.globalAlpha = 1 - w));
           g.drawImage(c, 0, 0);
+          if (clear) g.globalCompositeOperation = 'lighter';
           g.globalAlpha = w;
           g.drawImage(after.canvas, 0, 0, c.width, c.height);
-          g.globalAlpha = 1;
+          [g.globalAlpha, g.globalCompositeOperation] = [1, 'source-over'];
           c = mixed;
         }
         last = crop ? cropped(c, c.width, c.height, crop, most, out) : c;

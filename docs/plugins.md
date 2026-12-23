@@ -161,7 +161,8 @@ source and its test are in the project's files.
   frame's drawing alone (no picture behind, no paper), 1920 × 1080, one frame for each beat of the speed chosen beside
   Play. The site offers it as a new file on the row; Use as › a clip on top, sized Full, lays it over the row's
   picture, and a see-through clip on top has no black box and no white edge (below). The clip can't be opened in
-  Sketch again: press Save as well to keep the frames as a picture that can. Made with the browser's own VP9 (or VP8)
+  Sketch again: to keep the frames as a picture that can, press Save too, after the clip is saved on the row (the
+  site holds one made file at a time, the newest). A frame at a time is encoded, so a long film stays small in memory. Made with the browser's own VP9 (or VP8)
   encoder, written by [Mediabunny](https://github.com/Vanilagy/mediabunny) (MPL-2.0); Mediabunny's own see-through
   encoding starts a worker, which the locked box refuses, so Sketch splits colour and see-through itself.
 - A pen with pressure draws lines that thicken as you press, and Excalidraw's pen mode (pen draws, finger pans)

@@ -425,8 +425,8 @@ drive (SMB) rather than OneDrive: where a line says "real OneDrive", read "the r
   encoder and decoder). The clip was read back with ffmpeg (three frames, each drawing in its place, see-through
   around it); the preview and Export › Video's preview and Play were read by their colours with a small made-up
   clip. Not seen: the saved MP4 opened in a player with a see-through clip in it (it is drawn by the same code as
-  Play), Edge on Windows and its hardware encoder, a long film (every frame is held in memory at 1920 × 1080 while
-  the clip is made), text and filled shapes in a clip, a see-through clip slowed down, cropped or flattened. Known: a
+  Play), Edge on Windows and its hardware encoder, a long film (hundreds of frames), text and filled shapes in a clip, a see-through clip slowed down (its frames are mixed by their shares), cropped or flattened; the black box may show
+  for a moment the first time a paused preview lands on a clip not yet read. Known: a
   see-through clip played backwards gets a black ground (lib/backwards.ts); its tile in a row and in Assets shows it
   on black; the Storyboard page and the Resolve / Premiere zip treat it as any video; the clip is always 16:9.
 - Sketch's two menus, frames and onion skin (DR-3a, 2026-12-23): seen only in test Chromium, drawn with a made-up
