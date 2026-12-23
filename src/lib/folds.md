@@ -13,7 +13,8 @@ Which columns are folded away (AP-17 in Write, RV-23 in Review), and the grid's 
 - `folded` is replaced, never changed in place, so anything reading it redraws.
 - Write's Speaker column (#221) is gone since UI-4: the speaker is named above the dialogue (lib/whoshown.md). A stored
   `speaker` from before is dropped when read.
-- Squeezed (DK-1, Write only): with a side panel open on each side the Editor gives Write the room left (`room`), and
+- Squeezed (DK-1, Write only): with a side panel open on either side (one is enough since KP-111) the Editor gives
+  Write the room left (`room`, lib/docks.md), and
   `squeeze` folds columns for now to fit: Images & files under 860 px, then On screen under 620; never the last of the three still open. These are not the person's folds: nothing is kept, they open again
   when a side is folded, and one opened by hand stays open until there is room again (the page then scrolls
   sideways, as a narrow window always did). `least` is the table's least width meanwhile.
