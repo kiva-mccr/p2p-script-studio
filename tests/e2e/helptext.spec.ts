@@ -12,10 +12,7 @@ async function openSettings(page: Page) {
 
 test('Hide help text (AP-43) is off by default, hides the explaining lines everywhere, and is remembered', async ({ page }) => {
   await setUp(page, '#/Episode%2003', { 'Episode 03/script.md': example });
-  await page.getByRole('button', { name: /^Review/ }).click();
-  const reviewHint = page.getByText('Select any text to comment');
-  await expect(reviewHint).toBeVisible();
-
+  await expect(page.getByLabel('Dialogue, row 1')).toBeVisible();
   await openSettings(page);
   const box = page.getByRole('checkbox', { name: /Hide help text/ });
   await expect(box).not.toBeChecked();
@@ -30,18 +27,14 @@ test('Hide help text (AP-43) is off by default, hides the explaining lines every
   await expect(page.getByRole('dialog', { name: 'Settings' }).locator('.foot')).toContainText(/Kept in this browser only\.|kept in the shared folder\.|kept in the wiki\./); // whichever section is in view
   await expect(page.getByRole('dialog', { name: 'Settings' }).locator('.foot span').first()).toBeVisible();
   await page.keyboard.press('Escape');
-  await expect(reviewHint).toBeHidden();
 
   await page.reload();
-  await page.getByRole('button', { name: /^Review/ }).click();
-  await expect(page.getByRole('heading', { name: /^Open ·/ })).toBeVisible(); // Review is there; its hint isn't
-  await expect(reviewHint).toBeHidden();
+  await expect(page.getByLabel('Dialogue, row 1')).toBeVisible();
   await openSettings(page);
   await expect(box).toBeChecked();
+  await expect(speedHint).toBeHidden();
   await box.uncheck();
   await expect(speedHint).toBeVisible();
-  await page.keyboard.press('Escape');
-  await expect(reviewHint).toBeVisible();
 });
 
 test('An empty screen keeps its heading and loses only the explanation under it', async ({ page }) => {

@@ -3,6 +3,7 @@
 
   // This part's own cards in the guided tour (TR-1, lib/tour.md): the tour is made of what the screens declare.
   tourStep('review', 30, { target: 'review-row', demo: 'select', title: 'Select text to comment', text: 'Select any words, or double-click one, and the comment box opens on them: comment, or suggest new words. Comment on a row works too.' });
+  tourStep('helpers', 85, { helper: 'review-select', tab: 'review', sign: '.review .cell', title: 'Select words to comment', text: 'In Review, select any text in the script to comment on it or suggest a change.' });
 </script>
 
 <script lang="ts">

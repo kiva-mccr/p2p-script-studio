@@ -433,8 +433,10 @@ Status: a first working version. What it does today:
   three rows under each, the words marked; a row opens the script on Write at that row, with Find holding the words.
   **What's changed:** once a script has been sent back or approved, Review marks the rows changed since then (a blue
   bar and "Changed" or "New"; a removed row stays as one struck-through grey line), so a reviewer rereads only those.
-  The bar above the script says how many; "Show the edits" puts the old text struck through above the new, and "Only
-  changed rows" folds the rest to one line. Untick "What's changed" to read without marks (remembered on your computer).
+  One strip above the script holds the note it was sent for review with, on one line ("more" reads it whole, Hide
+  folds it away), and, when rows changed, how many: "Show edits" puts the old text struck through above the new
+  (remembered on your computer), and "Only changed" folds the rest to one line. The first time Review opens, a small
+  card on the script's words says that selecting any text comments on it or suggests a change (a helper, shown once).
 - **Changed since you last looked:** open a script and the rows other people changed since you last opened it on
   this computer are marked the same way, with who changed each one ("3 changes since Tuesday by Ana and Jo"). Your
   own edits are never marked. ‹ › step through them, "Show the edits" shows the old words above the box (you can still
