@@ -279,3 +279,4 @@ date,commit,pr,files,lines,functions,tokens_k,sensors,title
 2026-12-23,47f2861,970,526,48061,8877,1154,105,"Speed and code-structure survey (PF-23..29, OR-1..5); code audit 2026-12-23 (PRs 880-964)"
 2026-12-23,8fae567,968,527,48125,8889,1156,105,"TL-4: timeline files as small thumbnails in one line in Write"
 2026-12-23,3aa3d69,971,527,48125,8889,1156,105,"Steady meet.spec's Turn this helper off: wait for the first helper card before pressing →"
+2026-12-23,f19c0df,973,527,48126,8889,1156,105,"KP-110: Export / Share scrolls inside a short window (+ crawl finds KP-111..118 logged)"
