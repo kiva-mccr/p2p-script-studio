@@ -1,6 +1,6 @@
 # Script Studio: steps, what shipped, and the numbers
 
-Written on every merge to main (newest: PR 973, 2026-12-23). The numbers are in [tally.csv](tally.csv) (the app's size) and [index.csv](index.csv) (the speed session).
+Written on every merge to main (newest: PR 975, 2026-12-23). The numbers are in [tally.csv](tally.csv) (the app's size) and [index.csv](index.csv) (the speed session).
 
 ## Steps
 
@@ -23,6 +23,7 @@ A step drops off once a merged PR names its ID.
 
 ## Merged
 
+- 2026-12-23 · [PR 975](https://github.com/kiva-mccr/p2p-script-studio/pull/975): screens.spec: wait for file pictures; remake the out-of-date write.png
 - 2026-12-23 · [PR 973](https://github.com/kiva-mccr/p2p-script-studio/pull/973): KP-110: Export / Share scrolls inside a short window (+ crawl finds KP-111..118 logged)
 - 2026-12-23 · [PR 971](https://github.com/kiva-mccr/p2p-script-studio/pull/971): Steady meet.spec's Turn this helper off: wait for the first helper card before pressing →
 - 2026-12-23 · [PR 968](https://github.com/kiva-mccr/p2p-script-studio/pull/968): TL-4: timeline files as small thumbnails in one line in Write
@@ -62,7 +63,6 @@ A step drops off once a merged PR names its ID.
 - 2026-12-19 · [PR 937](https://github.com/kiva-mccr/p2p-script-studio/pull/937): BX-18c, BX-18d: the big example's Review extras, plugins, the upright Short, and a check that every feature has its place
 - 2026-12-19 · [PR 934](https://github.com/kiva-mccr/p2p-script-studio/pull/934): YT-2: upload a thumbnail for the published video
 - 2026-12-19 · [PR 935](https://github.com/kiva-mccr/p2p-script-studio/pull/935): BX-18b: the big example's graphics move (Manim title, loop, end card) and two 3D captures made in code
-- 2026-12-19 · [PR 930](https://github.com/kiva-mccr/p2p-script-studio/pull/930): EX-35: subtitle import steps in the Resolve / Premiere directions
 
 ## The app's size
 

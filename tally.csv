@@ -280,3 +280,4 @@ date,commit,pr,files,lines,functions,tokens_k,sensors,title
 2026-12-23,8fae567,968,527,48125,8889,1156,105,"TL-4: timeline files as small thumbnails in one line in Write"
 2026-12-23,3aa3d69,971,527,48125,8889,1156,105,"Steady meet.spec's Turn this helper off: wait for the first helper card before pressing →"
 2026-12-23,f19c0df,973,527,48126,8889,1156,105,"KP-110: Export / Share scrolls inside a short window (+ crawl finds KP-111..118 logged)"
+2026-12-23,bb7a2a3,975,527,48126,8889,1156,105,"screens.spec: wait for file pictures; remake the out-of-date write.png"
