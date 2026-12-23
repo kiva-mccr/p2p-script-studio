@@ -13,6 +13,8 @@
 
   const EVERY = 700; // ms between looks for a sign, while any helper is still to be met
   const GAP = 12; // px between the sign and the card
+  const QUIET = 1500; // ms the pointer and the keys must have been still before a card shows (KP-114)
+  const GRACE = 1500; // ms a card stays once its sign is off screen, unless the pointer is on it (KP-113)
 
   let showing = $state<(typeof INTROS)[number] | null>(null);
   let ring = $state<{ x: number; y: number; w: number; h: number } | null>(null);
@@ -22,10 +24,19 @@
   let spent = $state(false); // this opening has had its intro: the next waits for another script or visit
   let sign: Element | null = null;
   let didThen: object | null = null; // the last gesture before the card showed
+  let stirred = 0; // when the pointer last moved or a key was pressed
+  let held = false; // the pointer is on the card: it stays while Got it is reached for
 
   const waiting = $derived(INTROS.filter((i) => helpers.on(i.id) && !helpers.met(i.id)));
   // Not beside the welcome, a tour, a window, an open menu or Feedback mode: the intro waits its turn.
-  const busy = () => document.hidden || !!helpers.welcome || !!document.querySelector('dialog[open], [role="dialog"], [role="menu"], [data-feedback-ui]');
+  // Nor while the pointer moves or the person types (KP-114): it waits for a still moment.
+  const busy = () => document.hidden || !!helpers.welcome || performance.now() - stirred < QUIET || !!document.querySelector('dialog[open], [role="dialog"], [role="menu"], [data-feedback-ui]');
+  $effect(() => {
+    const stir = () => void (stirred = performance.now());
+    const on = ['pointermove', 'pointerdown', 'keydown', 'wheel'] as const;
+    for (const e of on) addEventListener(e, stir, { capture: true, passive: true });
+    return () => on.forEach((e) => removeEventListener(e, stir, { capture: true }));
+  });
 
   function look() {
     if (busy()) return;
@@ -42,6 +53,7 @@
   }
 
   function end() {
+    held = false;
     showing = null;
     ring = null;
     sign = null;
@@ -54,16 +66,24 @@
     return () => clearInterval(timer);
   });
 
-  // The ring follows the sign while it is there (a scroll, a row growing); the card stays where it last was when the
-  // sign goes (the ⋯ leaves with the pointer), so "Got it" can still be reached.
+  // The ring follows the sign while it is there (a scroll, a row growing). The card leaves with its sign (KP-113: it
+  // stayed, over the Export page too), GRACE after it went (the ⋯ leaves with the pointer on its way to Got it), and
+  // never while the pointer is on the card.
   $effect(() => {
     if (!showing || !cardEl) return;
     let frame = 0;
+    let gone = 0; // when the sign went off screen
     const follow = () => {
       // A tour began while it showed (Meet the helpers, Take the tour): the tour says it all, so the intro goes.
       if (document.querySelector('.tour')) return end();
       frame = requestAnimationFrame(follow);
-      if (!sign?.isConnected || !seen(sign)) return void (ring = null);
+      if (!sign?.isConnected || !seen(sign)) {
+        ring = null;
+        gone ||= performance.now();
+        if (!held && performance.now() - gone > GRACE) end();
+        return;
+      }
+      gone = 0;
       const box = sign.getBoundingClientRect();
       const pad = 4;
       ring = { x: box.left - pad, y: box.top - pad, w: box.width + pad * 2, h: box.height + pad * 2 };
@@ -97,7 +117,7 @@
       <Pointer x={ring.x + ring.w / 2} y={ring.y + ring.h / 2} onDone={() => (pointer = false)} />
     {/if}
   {/if}
-  <section class="intro" aria-label={showing.title} bind:this={cardEl} style:left="{card.x}px" style:top="{card.y}px">
+  <section class="intro" aria-label={showing.title} bind:this={cardEl} onpointerenter={() => (held = true)} onpointerleave={() => (held = false)} style:left="{card.x}px" style:top="{card.y}px">
     <span class="kind">Helper · shown once</span>
     <strong>{showing.title}</strong>
     <p>{showing.text}</p>

@@ -13,7 +13,7 @@ export const SETTINGS = [
   'studio.name', 'hide-help', 'prompter-speed', 'prompter-size', 'prompter-mirror', 'prompter-cues', 'play-speed', 'play-muted',
   'voice-cleanup', 'video-memory-mb', 'shortcuts', 'comment-sort', 'comment-sort-playing', 'list-for-me', 'list-replies', 'review-edits',
   'preview text', 'timeline-open', 'timeline-preview-upright', 'timeline-preview-wide', 'planning-open', 'side-tab',
-  'side-left', 'side-left-open', 'side-left-tab', 'side-wide', 'tour-skipped', 'tour-seen', 'studio.example-folded', 'copies-limit-gb', 'helpers-off', 'helpers-on', 'helpers-all-off',
+  'side-left', 'side-left-open', 'side-left-tab', 'side-wide', 'tour-taken', 'tour-seen', 'studio.example-folded', 'copies-limit-gb', 'helpers-off', 'helpers-on', 'helpers-all-off',
   'print-page', 'print-notes', 'print-lines', 'print-line-count', 'print-scale', 'print-hide', 'print-cite-marks', 'print-cite-sources',
   'export-credits', 'review-changes', 'assets-order', 'assets-view', // listed in Settings since AR-8b, so kept with the rest
   'spelling', // which English the spell check reads (SP-1)

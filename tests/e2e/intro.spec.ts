@@ -70,15 +70,34 @@ test('doing the gesture ends the intro; one at a time, and the next waits for an
   await expect(card(page, 'The wheel zooms here')).toBeVisible();
 });
 
-test('the ⋯ introduces itself under the pointer; its card stays when the ⋯ goes, and opening the menu ends it', async ({ page, studio }) => {
+test('the ⋯ introduces itself under the pointer; its card stays while the pointer is on it, then leaves with the ⋯ (KP-113)', async ({ page, studio }) => {
   await start(page, 'dots');
   await studio.openExample();
   await studio.settled();
   await page.getByLabel('Dialogue, row 2').hover();
   const intro = card(page, 'This has a menu');
   await expect(intro).toBeVisible();
-  await page.mouse.move(2, 300); // off every thing: the ⋯ goes, the card stays
+  await intro.getByText('Helper · shown once').hover(); // on the way to Got it: the ⋯ goes, the card stays
   await expect(page.locator('.act-dots')).toHaveCount(0);
+  await page.waitForTimeout(2000); // longer than the card waits for a sign that went
+  await expect(intro).toBeVisible();
+  await page.mouse.move(2, 300); // off every thing: it follows its sign
+  await expect(intro).toHaveCount(0);
+});
+
+test('the ⋯ intro waits for a still pointer, and opening the menu ends it (KP-114)', async ({ page, studio }) => {
+  await start(page, 'dots');
+  await studio.openExample();
+  await studio.settled();
+  const intro = card(page, 'This has a menu');
+  // Moving about over the row: the ⋯ shows, but no card comes until the pointer rests.
+  const box = (await page.getByLabel('Dialogue, row 2').boundingBox())!;
+  for (let i = 0; i < 8; i++) {
+    await page.mouse.move(box.x + 20 + (i % 2) * 40, box.y + 10);
+    await page.waitForTimeout(250); // moves closer together than the card waits for stillness
+  }
+  await expect(page.locator('.act-dots')).toHaveCount(1);
+  await expect(intro).toHaveCount(0);
   await expect(intro).toBeVisible();
   await page.locator('[data-row]').nth(2).locator('.num').click({ button: 'right' });
   await expect(page.getByRole('menu', { name: 'Actions' })).toBeVisible();
