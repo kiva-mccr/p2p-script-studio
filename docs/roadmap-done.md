@@ -1893,6 +1893,18 @@ stay in ROADMAP.md; a step ticked there later moves here in the same way.
     frame: switched in the Edit window ("When the row is longer") or the timeline's "ends early" box. Plain cuts at
     each join (no blend). Play, the MP4 (picture and sound) and the Resolve / Premiere export (the clip placed again
     per round) all repeat it. Library: pixelmatch (ISC) counts the pixels that differ (lib/findloop.md).
+- [x] **AS-37** The Assets tab as an asset browser (Kiva, 2026-12-19: "Assets just generally needs a way to browse the
+  assets using an asset browser... Tab needs updating"; mock-up https://claude.ai/artifact/5xcYFcs9XK9MWVszpzke9f;
+  Kiva's picks: tiles first, what needs doing in a band on top, a This script / Every script switch in the tab).
+  No new library: the parts are Reuse a file's.
+  - [x] **AS-37a** The tiles moved out of Reuse a file into one shared part (screens/FileTile.svelte,
+    lib/tilepics.svelte.ts), nothing visible changed.
+  - [x] **AS-37b** The Assets tab draws them (screens/Assets.svelte, AssetNeeds.svelte): tiles first or a list
+    (remembered), what needs doing in a band on top with a "Needs doing" chip, row numbers on each tile, arrow keys,
+    Add / Find it…, Order, Rename and "Not used in any row" kept. A row's words show under a file in the list only.
+  - [x] **AS-37c** This script / Every script in the tab (Kiva's pick: a switch in the tab): Every script draws the
+    script list's Files browser in the page (screens/SharedFiles.svelte, `inline`), this script's files first; it
+    starts on This script each time.
 
 ### Security (asked by the user, 2026-11-18, issue #267)
 
@@ -3257,6 +3269,19 @@ since 2024). Write's cells keep their own field (they already show marks only wh
   locked box's pictures take turns of their own, one at a time; and KP-99's Keynote and PowerPoint half, the saved
   picture read with `zipPart` (lib/zip.ts: the zip's list and that part only). Tests: storystills, madepics,
   previewlanes, zip.
+- [x] **KP-71** (seen 2026-12-18 in KP-58's load runs; Kiva's go 2026-12-18 02:50Z) review.spec.ts:124 "comment on a
+  whole row, reply, resolve and reopen": after Reopen the list still said "Open · 0". A test race, not the app's: as
+  Resolved opened (it grows) and the card just resolved slid out of the open list above it, the Resolved card moved,
+  so a press begun on Reopen ended on the card and was no click (caught by logging the presses, with the drive slowed
+  at random). The test now waits for the comments to stop moving, and types the reply only once its box has the
+  cursor (as KP-58). Slowed drive: 300 of 300 (about 1 in 60 failed before); plain load at 8 at once: 300 of 300.
+- [x] **KP-69** (low) Closing Export › Print while its video, TIFF or PDF stills are still being made (EX-31, one at a
+  time, Print.svelte ~66-93) keeps the stills made after closing in memory and still calls onReady. Same as KP-65.
+  Fix: a `gone` flag set by the cleanup, checked after each wait.
+- [x] **KP-70** (low, edge case) With one file used twice as a clip on top, the stitch loop check (lib/stitchspots.ts
+  ~58, `topsOf`) can look at a different use of the file than the timing does (it gets the clips sorted by start, the
+  timing takes them in line order), so a looping stitch may be written or a good one refused. Fix: build `topsOf` in
+  line order, as `insetsOf` does.
 
 ### Simpler code (survey, 2026-12-13; the user: "any opportunities to simplify the existing codebase without sacrificing functionality?"; ranked, nothing built)
 
@@ -3401,6 +3426,38 @@ mutation testing (Stryker: too slow for every pull request), ESLint for import r
   into sandbox.html beside Penpal) and hands the PNG over. Build a calculator… on a page opens the brief (Copy) and
   Get the starter file (lib/calcstarter.md). Also fixed: a window opened from the wiki beside a script had its title
   under Write's column heads (screens/SideDock.md). No new library.
+- [x] **PL-1** HTML plugins (designed and agreed 2026-12-12, mock-up https://claude.ai/artifact/1nPUZViArmHsieKuD118q8;
+  docs/plugins.md): a tool someone else wrote runs unchanged in its own page inside the site. The user's picks:
+  plugins come from a `plugins/` folder beside the scripts (not a list in the site, not a web address); each says
+  whether it wants a tab or a window; they read and suggest only, and a file they make is saved as a new file;
+  Penpal (MIT) carries the messages. The user's direction: host other people's open-source (MIT-like) HTML apps
+  unchanged, with an optional small adapter of ours beside them, or apps built for the site; the licence shows before
+  adding. Three steps, one PR each:
+  - [x] **PL-1a** (2026-12-12) The folder, the manifest, the Plugins window and the locked box. A plugin is a folder
+    of `plugins/` holding the app as published and a `plugin.json` (name, licence, source, tab or window, the app's
+    file; every field checked, shown as text only). ⋯ › Plugins lists them; Add shows the licence, the source and what
+    a plugin can't do, then Allow, once per browser; the site keeps the SHA-256 of the manifest and app, and files
+    changed since are not run until agreed to again; Remove forgets the agreement and leaves the folder. An .html
+    file dropped or chosen gets a short form and is put in the folder. A tab plugin shows in the side panel's
+    Plugins tab (one tab for all of them, in Write), a window plugin in a wide window. It runs in sandbox.html
+    (`sandbox="allow-scripts"`, the calculators' policy, unchanged), with stand-ins for localStorage and
+    sessionStorage; the sealed file shows a note. No library needed yet (the manifest is five checked fields).
+    Found while building: the box can't switch off WebRTC (KP-31), so the Add page says "add it only if you trust
+    where it comes from" and never "can't send anything out".
+  - [x] **PL-1b** (2026-12-12) A file in, a file out, no adapter. A row's file › Open in <plugin> hands that one
+    file to the app as if dropped (into its file box when it has one), and the app's own Download (a `download`
+    link to a blob: or data: address, pressed any of three ways) is caught in the box and shown as "It made <name>:
+    Save as a new file on row N"; only that button saves, through `addAsset`, so always a new name. The Add page now
+    says a plugin is handed a file you choose and that a harmful one could send it out (KP-31). Not caught: a save
+    through the browser's save picker, a new tab or a form.
+  - [x] **PL-1c** (2026-12-12) An adapter script beside the app plus Penpal messages. plugin.json may name an
+    `adapter` (a .js file in the plugin's folder, part of the fingerprint) and what it `asks` for: `"words"`
+    (`studio.words()`: each row's id, number, dialogue and on screen, as they read) and `"suggest"`
+    (`studio.suggest({ row, field, quote, replace, why })`: a suggestion in Comments by "<name> (plugin)", accepted
+    or rejected like a reviewer's). The Add page lists what is asked, and says a harmful plugin could send out the
+    words it reads (KP-31). Every part of a suggestion is checked by the site; 30 at most per plugin while a script
+    is open, none on a published script. Library: Penpal 8.0.1 (MIT), its box half built into sandbox.html
+    (lib/boxbuild.ts), since the box loads no file. A wiki calculator gets no `studio`.
 ### Your name, picture and colour (asked by the user, 2026-12-12: "let's allow people to change their name, picture, and color")
 
 - [x] **ME-1a** Name and colour (2026-12-12). Settings › You, the first section: your name with Change name, eight
@@ -3706,6 +3763,17 @@ mutation testing (Stryker: too slow for every pull request), ESLint for import r
   a typed gap in the panel's stitch list (seconds, before or after: `from 0.3 s before "rises"`); a row with nothing
   said offers "Halfway through row N" as a spot while an end is picked or dragged (`from halfway through row a1`; the
   file also reads `30% through row`). Stitches without a gap read and write as before.
+
+### Gaussian splats (the user, 2026-12-18: "rendering a gaussian splat"; picks and Go 2026-12-18 12:30Z: a camera move, Spark)
+
+- [x] **GS-1** One kept view: the Edit window (drag to look around, − / +, Use this view, Reset the view), the view on
+  the Files line (`view turn … tilt … away … at …`), the tile, the timeline's block and its playing preview; the
+  exports draw the view as a picture (lib/splat.ts, screens/EditSplat.svelte).
+- [x] **GS-2** A camera move: a start view and an end view, glided between over the row's time (with the mock-up's
+  ready-made moves: turn around it, push in, rise over it), in the Edit window and the playing preview.
+- [x] **GS-3** The MP4 export draws the move frame by frame.
+- [x] **GS-4** Turn it over (Kiva 2026-12-18): a splat captured on its side or upside down can be turned a quarter
+  turn about any of its three axes in the Edit window; the turn is kept in the edit with the view.
 
 ### The player bar (the user, 2026-12-19: "style the audio player bar in the exports… like in our own ui format")
 
@@ -4046,6 +4114,11 @@ in it while paused), the length and mute. Sounds show their waveform as the bar,
   picks "Remember it" and "Three steps only", Go 17:02Z): the switch is Drawer · Full · Storyboard; in Full the
   preview's ⤢ grows it above the tracks (today's Big preview), ⤡ or Esc makes it small; grown is kept in this browser;
   the ` key steps through the three only.
+
+### Speed and code structure (Kiva, 2026-12-23: "if there is more stuff we can do optimization wise either in the codebase organization/structure or in processing speed we need to track and plan for that too"; measured 2026-12-23)
+
+- [x] **OR-3** The import rules (.dependency-cruiser.cjs) still let history.ts, chapters.ts and versioncache.ts import
+  each other, though that loop is now types only. Done in the audit's PR: the exception is gone, so any new loop fails.
 
 ### Site crawl: clutter, glitches and roominess (Kiva, 2026-12-23: "find unintuitive user behavior and any graphical bugs", "how many steps in general", "keeping the app feeling small and simple even as it gets more functionality", "it really takes up a lot of space on a screen", "more uninterrupted and roomy"; report and numbers in the project files, site-crawl-1223/)
 
