@@ -30,6 +30,7 @@ export const PLACES: Record<string, Place> = {
   'Review': shows(['comments', /"kind": "suggestion"/g, 4], ['comments', /"kind": "(accept|reject)"/g, 2], ['comments', /"kind": "hold"/g, 1]),
   'Comments in Write': shows(['comments', /"kind": "comment"/g, 6], ['comments', /"kind": "reply"/g, 4], ['comments', /"kind": "resolve"/g, 2]),
   'Draw on a frame': shows(['comments', /"name": "frame [\d.]+ s into row \d+\.png"/g, 2], ['files:plugins/sketch', /^sketch\.html$/, 1]),
+  'Draw frame by frame': shows(['files:plugins/sketch', /^sketch\.html$/, 1]),
   'Plugins': shows(['files:plugins/plain-words', /^plugin\.json$/, 1], ['files:plugins/shot-list', /^plugin\.json$/, 1], ['files:plugins/sketch', /^plugin\.json$/, 1], ['comments', /\(plugin\)"/g, 1]),
   'Links': shows(['comments', /\]\(#row\/\w+\)/g, 2]),
   'Changed since you last looked': shows([`files:${EPISODE}/.studio/editing`, /\.json$/, 2]),

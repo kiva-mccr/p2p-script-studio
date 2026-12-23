@@ -67,6 +67,10 @@ opened the plugin from ⋯ › Plugins and gave it a file yourself) it is kept i
 
 No adapter is needed for this: the app knows nothing about the site.
 
+The box is also told which tab the plugin was opened from, and again with each file handed in (DR-3): one word,
+`write`, `review`, `history` or `assets`, as `data-studio-tab` on the page's root, there before the app's scripts
+run. Sketch picks its menu by it; an app that doesn't look never notices.
+
 ## Reading the words and suggesting changes
 
 A plugin can ask for two more things in `plugin.json`, and gets only what it asks for:
@@ -142,6 +146,17 @@ source and its test are in the project's files.
 - A row's picture opened in Sketch fills a 16:9 pane; draw on top. Its own Save makes `<picture> sketch.png`, the pane
   only, which the site offers as a new file on the row. The PNG carries the drawing inside it: opened in Sketch again,
   every part can still be moved or retyped (saving again makes a new file, as for any plugin).
+- Two menus (DR-3, the user's picks 2026-12-21 and 22), picked by the tab Sketch was opened from, with no switch.
+  From Review it is **Review note**: select, circle, arrow, pen, text and eraser, the pen in red, the side panel cut
+  to colour and line width. From anywhere else it is **Storyboard**: every tool, and under the drawing a row of
+  twelve colours (Other… for any colour), a Width slider, and the strip of frames.
+- Frames (Storyboard): New frame, Copy frame, Delete frame, a click on a frame's small picture (or `,` and `.`) to go
+  to it, Play at 4, 8, 12 or 24 a second. Onion skin shows the frames before in red and the frames after in green,
+  fainter the farther they are; Before and After set how many deep (0 to 5 each). The skins are never saved. A
+  picture handed in stays behind every frame. Undo works inside the frame shown.
+- Polygon, in both menus: set the number of sides (3 to 24), press Polygon, drag it out like the circle.
+- Save with several frames makes one PNG of the frame shown that carries every frame: opened in Sketch again, the
+  strip is back. Saving the frames as a moving clip is DR-3b, not built yet.
 - A pen with pressure draws lines that thicken as you press, and Excalidraw's pen mode (pen draws, finger pans)
   shows once a pen touches the screen.
 - To fit the box it is built into one 3.9 MB file: its fonts inlined, English only, no Mermaid import, and no Chinese,
