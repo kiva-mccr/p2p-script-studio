@@ -288,3 +288,4 @@ date,commit,pr,files,lines,functions,tokens_k,sensors,title
 2026-12-23,fb932f2,982,528,48215,8912,1160,105,"KP-100: History draws a quote of the script as Write's Comments do"
 2026-12-23,744a028,981,529,48272,8917,1161,105,"EX-37: the usual frame shapes one click away beside Frame size"
 2026-12-23,db59bb4,983,529,48323,8931,1163,105,"KP-93: Feedback's strip as a slim pill in the bottom-left, clear of the timeline"
+2026-12-23,3b346f1,985,530,48384,8941,1165,105,"LM-4: wiki tables as a grid you type into"
