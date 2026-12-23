@@ -103,5 +103,8 @@ Otherwise it says why in a dark line beside it and shakes; it is never `disabled
 - A version's line and a comment's author have the person's dot (ME-1); a version by several people, or made
   outside the app, has none.
 - `quick` (RF-1b, lib/turns.md): an edit saved while in review is titled "Quick fix during review: …".
-- A comment's and a reply's text show their row links (RL-1, lib/replyquote.ts) as plain words (`linkWords`), never
-  as `[words](#row/id)` (code audit 12-23; history.spec.ts).
+- A comment's and a reply's text are drawn with NoteText (KP-100), as Write's Comments draw them: a quote of the
+  script (CM-7) is a grey-bar quote whose "— Row 3 · Dialogue" is a button to that row in Write (`onRow`, Editor's
+  `writeRow`; a row gone gives a notice), and row links (RL-1) show as their plain words (no `peek`). The one-line
+  comment under a change uses `linkWords(flatQuotes(…))`, never the Markdown (history.spec.ts). `.text` is a div
+  around NoteText: no `white-space: pre-wrap` on it, or the space between NoteText's lines shows as blank lines.

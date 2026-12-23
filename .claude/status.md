@@ -8,7 +8,8 @@ history is in git (`git log -- .claude/status.md`).
 - KP-96..98 and KP-99's Keynote/PowerPoint half are fixed (2026-12-23, under Kiva's standing yes for clear bug
   fixes, each with a verification round): Storyboard frames ask their preview again, unreadable files are read again, the
   locked box's pictures have their own turn, a deck's saved picture is read in place (`zipPart`). KP-99's Photoshop
-  half needs a look agreed. Mock-ups for HI-7, LM-4, KP-93 and KP-100 wait on Kiva's cards.
+  half needs a look agreed. Mock-ups for LM-4 and KP-93 wait on Kiva's cards. KP-100 is done
+  (Kiva's Go 12-23): History draws a quote of the script as Write's Comments do, its row a link to Write.
 - Site crawl 2026-12-23 (Kiva's asks, Go to fix clear bugs after a verification round): KP-110 done (Export / Share
   scrolls inside a short window); KP-111..118 logged on ROADMAP.md for Kiva to rank; numbers in site-crawl-1223/.
 - Speed and code-structure survey (Kiva 2026-12-23): measured against the 12-12 build and CI's readings, logged as
