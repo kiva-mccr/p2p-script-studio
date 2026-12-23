@@ -4,7 +4,7 @@ import { EXAMPLE, setUp } from './folder';
 
 // HP-9: Meet the helpers, the tour's optional last part (screens/Tour.md): one card per helper that is on, each sign
 // ringed, ending on Settings › Helpers; from a tour's last card and the welcome.
-const knobs = (...more: { name: string; value: string }[]) => ({ storageState: { cookies: [], origins: [{ origin: 'http://localhost:4173', localStorage: [{ name: 'tour-skipped', value: 'yes' }, { name: 'welcome-seen', value: 'yes' }, ...more] }] } });
+const knobs = (...more: { name: string; value: string }[]) => ({ storageState: { cookies: [], origins: [{ origin: 'http://localhost:4173', localStorage: [{ name: 'welcome-seen', value: 'yes' }, ...more] }] } });
 test.use(knobs());
 
 async function openExample(page: Page) {
@@ -78,7 +78,7 @@ test('Meet the helpers from a tour\'s end (Back returns to it): a card for every
 });
 
 test('a tour\'s last card offers it; Back on the first helper returns to that card, on its tab', async ({ page }) => {
-  await page.addInitScript(() => localStorage.removeItem('tour-skipped'));
+  await page.addInitScript(() => localStorage.setItem('tour-taken', 'yes')); // Take the tour was pressed
   await openExample(page);
   await expect(card(page)).toContainText('Write · 1 of');
   await page.getByRole('button', { name: 'Skip tour' }).click();
@@ -181,7 +181,7 @@ test.describe('on the first open', () => {
     await expect(card(page)).toHaveCount(0);
     await page.waitForTimeout(500); // a window: Write's tour would have started
     await expect(card(page)).toHaveCount(0);
-    expect(await page.evaluate(() => localStorage.getItem('tour-skipped'))).toBeNull();
+    expect(await page.evaluate(() => localStorage.getItem('tour-taken'))).toBeNull();
   });
 });
 

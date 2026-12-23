@@ -3,7 +3,8 @@
   // (#217, board 86): picking it shows a box beside it for your own rate, or width × height with its shape.
   import type { Snippet } from 'svelte';
   import type { Fps } from '../lib/editxml';
-  import { FPS_RANGE, SIDE_RANGE, frameRate, readFps, readSide, shapeName, type Own } from '../lib/framing';
+  import { FPS_RANGE, SHAPES, SIDE_RANGE, frameRate, readFps, readSide, shapeName, type Own } from '../lib/framing';
+  import CommonPicks from './CommonPicks.svelte';
 
   type How = Own & { size: string; fps: Fps | 'custom' };
   let { how = $bindable(), sizes, rates, group, whole = false, underSize }: {
@@ -15,10 +16,16 @@
   const width = $derived(readSide(how.ownWidth));
   const height = $derived(readSide(how.ownHeight));
   const fps = $derived(readFps(how.ownFps));
+  // The usual shapes (EX-37): a pick is Custom at that size.
+  const shapes = $derived(SHAPES.map((s) => ({
+    name: `${s.ratio} · ${s.name}`, note: s.note, size: `${s.width} × ${s.height}`, shape: [s.width, s.height] as [number, number],
+    on: how.size === 'custom' && width === s.width && height === s.height,
+    run: () => ((how.size = 'custom'), (how.ownWidth = String(s.width)), (how.ownHeight = String(s.height))),
+  })));
 </script>
 
-<fieldset class="plain">
-  <legend>Frame size</legend>
+<fieldset class="plain" aria-labelledby="{group}-size-name">
+  <legend><span id="{group}-size-name">Frame size</span><CommonPicks label="Common frame shapes" picks={shapes} foot="A pick fills Custom with its width and height." /></legend>
   <div class="rates">
     {#each sizes as s (s.id)}<label><input type="radio" name="{group}-size" checked={how.size === s.id} onchange={() => (how.size = s.id)} /> {s.name}</label>{/each}
     <label><input type="radio" name="{group}-size" checked={how.size === 'custom'} onchange={() => (how.size = 'custom')} /> Custom</label>
@@ -53,6 +60,7 @@
 <style>
   fieldset { display: flex; flex-direction: column; gap: 2px; margin: 0; padding: 0; border: 0; }
   legend { padding: 0; margin-bottom: 4px; font-size: var(--text-s); color: var(--muted); }
+  legend:has(:global(.common-button)) { display: flex; align-items: center; gap: 4px; margin-bottom: 0; }
   .rates { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; }
   label { display: flex; align-items: center; gap: 8px; min-height: 32px; }
   .own { display: inline-flex; align-items: center; gap: 6px; font-size: var(--text-m); }

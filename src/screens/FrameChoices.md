@@ -2,7 +2,8 @@
 
 Frame size and Frames per second for the Resolve / Premiere and the video exports (#217, board 86). Each list of
 choices ends with "Custom"; picking it shows a box beside it: your own rate (1 to 120, decimals allowed), or width ×
-height with its shape ("4:5") shown.
+height with its shape ("4:5") shown. An info button beside Frame size lists the usual shapes (`SHAPES` in
+lib/framing.ts, EX-37); a pick is Custom at that width and height (screens/CommonPicks.md).
 
 - **Used by:** `screens/ExportEdit.svelte` and `screens/ExportVideo.svelte` (bound to `edit` and `video`). **Tests:** `tests/e2e/editexport.spec.ts`,
   `tests/e2e/video.spec.ts`.

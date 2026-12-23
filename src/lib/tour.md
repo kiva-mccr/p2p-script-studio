@@ -1,7 +1,7 @@
 # `src/lib/tour.ts`
 
 The guided tour in the example (AP-34, board 53): the steps of each tab's tour (declared by the screens, TR-1), the "Your turn" words, and
-what this browser remembers: which tabs' tours were seen, and Skip tour (no tab's tour plays by itself again).
+what this browser remembers: which tabs' tours were seen, and whether Take the tour was pressed (`tour-taken`).
 
 - **Used by:** `screens/Tour.svelte`. **Tests:** `tests/e2e/tour.spec.ts`, `tests/e2e/meet.spec.ts`, `tests/unit/tour.test.ts`.
 
@@ -26,15 +26,16 @@ what this browser remembers: which tabs' tours were seen, and Skip tour (no tab'
   ghost pointer acts it out on a copy over the page (screens/TourDemo.md, lib/tourdemo.md). The gestures are `DEMOS`;
   `tour.test.ts` fails a card naming one that isn't there. A card without `demo` is as before.
 
-- `tourAfresh` (HP-7, Take the tour on the welcome) forgets Skip tour and the tabs seen, so every tab plays again
-  by itself: the welcome can be clicked before any script is open, where no tour's screen is there to be told.
+- No tour plays by itself on a first visit (KP-114, Kiva 2026-12-23): the welcome beside it already offers Take the
+  tour, and three things popped up in the first minute. Take the tour marks it taken (`tourTaken`), so each tab not
+  seen yet then plays once by itself as it opens; on the welcome (`tourAfresh`) it also forgets the tabs seen, as on
+  a first visit. Skip tour takes that back. The welcome can be clicked before any script is open, where no tour's screen is there to be told.
 - A step points at a part of the page by its `data-tour="…"` mark, never by a class or text. When a feature in the
   tour changes, moves or goes, change its step and its mark: `tour.spec.ts` plays every tour and fails when a
   step's part is gone or off screen.
 - Keep each step to one sentence or two, and each tab to a handful: the user asked for a fast tour.
 - Write may have 10 cards (8 agreed on board 66, AP-47; the ? menu and Feedback mode added by AP-53, issue #202);
   other tabs keep to 3 to 7.
-- Every other e2e test starts with the tour skipped (`storageState` in `playwright.config.ts`), since it covers the page.
 - A step with `unfold: true` (the timeline's, in Write and Review) opens the timeline's drawer: Tour.svelte sends a
   `tour-drawer` event (true on the step, false on leaving it or ending the tour) and Timeline.svelte folds it again
   only if the tour opened it, never touching `timeline-open`. The step is measured 0.2 s later, once it has slid open.

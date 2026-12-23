@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { frameRate, readFps, readSide, shapeName } from '../../src/lib/framing';
+import { SHAPES, frameRate, readFps, readSide, shapeName } from '../../src/lib/framing';
 
 describe('your own frame rate and size (#217)', () => {
   it('reads a rate from 1 to 120, decimals allowed', () => {
@@ -28,5 +28,15 @@ describe('your own frame rate and size (#217)', () => {
     expect(shapeName(1920, 1080)).toBe('16:9');
     expect(shapeName(1080, 1080)).toBe('1:1');
     expect(shapeName(1366, 768)).toBe('1.78:1');
+  });
+});
+
+describe('SHAPES (EX-37)', () => {
+  it('names each usual shape as its own size reads, within the sizes a Custom box takes', () => {
+    for (const s of SHAPES) {
+      expect(shapeName(s.width, s.height)).toBe(s.ratio);
+      expect(readSide(String(s.width))).toBe(s.width);
+      expect(readSide(String(s.height))).toBe(s.height);
+    }
   });
 });
