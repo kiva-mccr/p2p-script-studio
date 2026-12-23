@@ -1,6 +1,6 @@
 # Script Studio: steps, what shipped, and the numbers
 
-Written on every merge to main (newest: PR 966, 2026-12-23). The numbers are in [tally.csv](tally.csv) (the app's size) and [index.csv](index.csv) (the speed session).
+Written on every merge to main (newest: PR 970, 2026-12-23). The numbers are in [tally.csv](tally.csv) (the app's size) and [index.csv](index.csv) (the speed session).
 
 ## Steps
 
@@ -23,6 +23,7 @@ A step drops off once a merged PR names its ID.
 
 ## Merged
 
+- 2026-12-23 · [PR 970](https://github.com/kiva-mccr/p2p-script-studio/pull/970): Speed and code-structure survey (PF-23..29, OR-1..5); code audit 2026-12-23 (PRs 880-964)
 - 2026-12-23 · [PR 966](https://github.com/kiva-mccr/p2p-script-studio/pull/966): TL-3: Full and Big preview made one; Full's preview grows
 - 2026-12-23 · [PR 969](https://github.com/kiva-mccr/p2p-script-studio/pull/969): DR-3a: Sketch's two menus, frames with onion skin, colours, widths and Polygon; the box is told the tab
 - 2026-12-23 · [PR 965](https://github.com/kiva-mccr/p2p-script-studio/pull/965): CM-11: on-hold comments as yellow in the round bar
@@ -62,7 +63,6 @@ A step drops off once a merged PR names its ID.
 - 2026-12-19 · [PR 931](https://github.com/kiva-mccr/p2p-script-studio/pull/931): AS-37c: This script / Every script in the Assets tab
 - 2026-12-19 · [PR 929](https://github.com/kiva-mccr/p2p-script-studio/pull/929): BX-18a: the big example retold and sourced (31 rows, 26 sources, every figure cited)
 - 2026-12-19 · [PR 928](https://github.com/kiva-mccr/p2p-script-studio/pull/928): AS-37b: the Assets tab as an asset browser
-- 2026-12-19 · [PR 927](https://github.com/kiva-mccr/p2p-script-studio/pull/927): EX-34: Fountain's two previews scroll together, row by row
 
 ## The app's size
 
