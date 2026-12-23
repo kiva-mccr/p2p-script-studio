@@ -274,3 +274,4 @@ date,commit,pr,files,lines,functions,tokens_k,sensors,title
 2026-12-22,ed162aa,962,526,48033,8869,1152,105,"KP-94: Reply puts the cursor in its box (no more play-and-scroll on space)"
 2026-12-22,24a8cb4,964,526,48035,8869,1152,105,"KP-95: comment headers on one line"
 2026-12-23,5414ad4,965,526,48044,8871,1153,105,"CM-11: on-hold comments as yellow in the round bar"
+2026-12-23,b7b144c,969,526,48045,8875,1153,105,"DR-3a: Sketch's two menus, frames with onion skin, colours, widths and Polygon; the box is told the tab"
