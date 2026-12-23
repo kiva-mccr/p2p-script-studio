@@ -20,6 +20,7 @@
   import { lock } from '../lib/lock.svelte';
   import { opens } from '../lib/opening.svelte';
   import { problem } from '../lib/problems';
+  import { linkWords } from '../lib/replyquote';
   import { onMount } from 'svelte';
   import { webLink } from '../lib/published';
   import { changes, holdEnds, isOfficial, isSend, isUnpublish, listVersions, nextName, officialName, outForReview, OUTSIDE, seriesOf, summary, unchanged, versionNames, type Version } from '../lib/history';
@@ -551,10 +552,10 @@
           <div class="who"><span class="head"><PersonDot name={t.comment.who} size="s" /> <strong data-hide>{t.comment.who}</strong>{inRest ? ` · ${cell(t)}` : ''} · {at(Date.parse(t.comment.when))}{t.comment.edited ? ' · edited' : ''}</span><span class="state">{@render state(t)}</span></div>
           {#if suggestion}
             <p class="text">Replace “<span class="was" data-hide>{t.comment.quote}</span>” with “<span class="is" data-hide>{t.comment.replace}</span>”.</p>
-            {#if t.comment.text}<p class="text why"><b>Why:</b> <span data-hide>{t.comment.text}</span></p>{/if}
+            {#if t.comment.text}<p class="text why"><b>Why:</b> <span data-hide>{linkWords(t.comment.text)}</span></p>{/if}
           {:else}
             {#if t.comment.quote}<blockquote data-hide style:border-left-color={who.line(t.comment.who) || null}>{t.comment.quote}</blockquote>{/if}
-            {#if t.comment.text}<p class="text" data-hide>{t.comment.text}</p>{/if}
+            {#if t.comment.text}<p class="text" data-hide>{linkWords(t.comment.text)}</p>{/if}
             {#if t.comment.files?.length}<Attached {dir} files={t.comment.files} />{/if}
           {/if}
           {#if t.replies.length}
@@ -572,7 +573,7 @@
         {#each t.replies as r (r.id)}
           <div class="reply">
             <div class="who"><span><PersonDot name={r.who} size="s" /> <strong data-hide>{r.who}</strong> · {at(Date.parse(r.when))}{r.edited ? ' · edited' : ''}</span></div>
-            {#if r.text}<p class="text" data-hide>{r.text}</p>{/if}
+            {#if r.text}<p class="text" data-hide>{linkWords(r.text)}</p>{/if}
             {#if r.files?.length}<Attached {dir} files={r.files} />{/if}
           </div>
         {/each}
@@ -583,7 +584,7 @@
         {@const said = suggestion ? t.comment.text : t.comment.text || t.comment.quote}
         {@const outcome = t.decision || t.resolved || t.held ? stateParts(t) : null}
         <div class="comment brief" role="group" aria-label="{suggestion ? 'Suggestion' : 'Comment'} by {t.comment.who}">
-          <p><PersonDot name={t.comment.who} size="s" /> <strong data-hide>{t.comment.who}</strong>{suggestion ? '’s suggestion' : ' commented'}{#if outcome}, {outcome.what.toLowerCase()}{#if outcome.by}{' by '}<span data-hide>{outcome.by}</span>{/if}{/if}{#if said}: <span data-hide>{said}</span>{/if}
+          <p><PersonDot name={t.comment.who} size="s" /> <strong data-hide>{t.comment.who}</strong>{suggestion ? '’s suggestion' : ' commented'}{#if outcome}, {outcome.what.toLowerCase()}{#if outcome.by}{' by '}<span data-hide>{outcome.by}</span>{/if}{/if}{#if said}: <span data-hide>{linkWords(said)}</span>{/if}
             {#if t.replies.length}
               {@const shown = !!repliesOpen[t.comment.id]}
               {' · '}<button class="link replies" aria-expanded={shown} onclick={() => (repliesOpen[t.comment.id] = !shown)}>{shown ? 'Hide ' : ''}{t.replies.length === 1 ? '1 reply' : `${t.replies.length} replies`}</button>

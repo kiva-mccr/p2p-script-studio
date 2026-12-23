@@ -26,3 +26,5 @@ shows them under a Files change, only for files put in (in colour) or taken out 
   Without `anchor` (History) a box is only its picture.
 - Review leaves timeline-only files out (Write shows them as small thumbnails in one line, TL-4); History shows them.
 - Feedback's Cover greys every picture already (lib/feedback.md): nothing to add here.
+- The fill loop stops once the component is gone (`stopped`): after the Editor's `forgetMade` a late `makePreview`
+  would put new shared pictures in lib/madepics' store that nothing frees until the next script is left (code audit 12-23).

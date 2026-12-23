@@ -451,7 +451,10 @@ test('a video shown big goes full screen from its bar, F or a double-click, and 
   await expect(big.locator('.film')).toHaveClass(/idle/, { timeout: 4000 });
   await page.mouse.move(view.width / 2 + 40, view.height / 2);
   await expect(big.locator('.film')).not.toHaveClass(/idle/);
+  // Paused with a key while the mouse rests (Space, F): the bar shows again at once.
+  await expect(big.locator('.film')).toHaveClass(/idle/, { timeout: 4000 });
   await big.locator('video').evaluate((v: HTMLVideoElement) => ((v.loop = false), v.pause()));
+  await expect(big.locator('.film')).not.toHaveClass(/idle/);
   await big.getByRole('slider').focus();
   await page.keyboard.press('f');
   await expect.poll(full).toBe('');

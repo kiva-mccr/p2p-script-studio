@@ -619,6 +619,28 @@ KP-68's four slips were fixed in the audit's PR):
   timing takes them in line order), so a looping stitch may be written or a good one refused. Fix: build `topsOf` in
   line order, as `insetsOf` does.
 
+Found by a code audit (2026-12-23, PRs 880 to 964 read against their notes; nothing here was run in a browser). Three
+were fixed in the audit's PR: words pasted from a row (RL-1) showed as `[words](#row/id)` in History and in Approve's
+Still open list; in full screen the player bar stayed faded after a pause with the mouse at rest; Images and files
+kept making shared pictures after the script was left (they stayed in memory until the next script was closed).
+
+- [ ] **KP-96** (medium-low) A Storyboard frame of a picture with no turn or crop keeps its preview's address
+  (lib/storystills.ts ~62, `own: false`); once the shared picture store (lib/madepics.ts, about 1,000 pictures, the
+  "Every script" search and Reuse a file count too) lets that preview go, the frame shows blank until the script is
+  opened again. Fix: ask `makePreview` again on each use, or key the frame by its preview.
+- [ ] **KP-97** (low) A picture that came back empty is kept for the whole time the script is open
+  (lib/madepics.ts): a read that failed once over the network drive shows its chip in every view until the script is
+  closed. Fix: keep only pictures that were made.
+- [ ] **KP-98** (low, speed) A PowerPoint or web-page tile holds one of the two picture-making turns for up to 20 s
+  (lib/boxpicture.ts, `AT_ONCE = 2`, `WAIT`): a few of them stall every other thumbnail, Write's included. Fix: their
+  own turn.
+- [ ] **KP-99** (low, memory) A Keynote, PowerPoint or Photoshop thumbnail reads the whole file into memory for one
+  small picture (lib/madecopy.ts, `savedSlide`, `psdPicture`); those files can be hundreds of MB. Fix: read the zip's
+  picture entry alone (fflate's streaming unzip) and Photoshop's own small picture.
+- [ ] **KP-100** (low) A quote of the script's words (CM-7) shows its last line as `> — Row 3 · Dialogue` in History,
+  the `>` included (History draws comment text in one paragraph, not with NoteText). Fix: draw it as Write's
+  Comments do, once the look is agreed.
+
 ### Improvement ideas (overnight survey, 2026-12-12; the user: "check for any opportunities to better the UX/UI, functionality, speed"; unranked, nothing built)
 
 Read in the code only, nothing run in a browser. Already rejected ideas (AP-44's Duplicate row, keys to switch screens)
@@ -802,6 +824,69 @@ TL-2a, TL-2b and TL-2c are done, and TL-3 (Full and Big preview made one) and TL
 - [ ] **KP-93** Feedback's bar at the bottom of the window covers most of the short drawer's scroll strip while it is
   open (the drawer used to be tall enough for it not to matter).
 
+### Speed and code structure (Kiva, 2026-12-23: "if there is more stuff we can do optimization wise either in the codebase organization/structure or in processing speed we need to track and plan for that too"; measured 2026-12-23)
+
+How it was measured: the per-PR speed session (tests/speed) on today's build and on the build of 2026-12-12 (PR
+712), one after the other in the same container, 3 runs each at full speed and slowed 4×; the `speed-readings`
+branch (every merge since 2026-12-09, CI's machine); CPU profiles of opening and scrolling the 240-row script; the
+start-up download (size-limit) and what is in it. Test Chromium on Linux only, no graphics card, the made-up folder.
+What changed in two weeks: the code grew from 30,000 to 48,000 lines (317 to 526 files).
+
+- Since 2026-12-09 (CI, medians): a scroll frame slowed 4× 23.5 → 49.6 ms; Export opening 254 → 387 ms; History's tab
+  141 → 192 ms; start-up 326 → 404 ms; Review's tab got faster (558 → 477 ms). Here, today against 2026-12-12: the page
+  holds 26% more elements after opening the long script (a row 53 → 77, its icons' SVG parts 93 → 308), and memory
+  after clean-up is 45% higher (12 → 17.5 MB on opening, 19 → 31 MB after the whole session).
+- No leak found: four rounds of every tab plus a scroll to the end and back leave the elements and listeners flat and
+  memory growing about 0.3 MB a round, the same on both builds. The page's own scroll bar (lib/glide.ts) was a
+  fifth of the scroll profile, but drawing without it made no difference: the browser lays the page out anyway.
+
+- [ ] **PF-23** The start-up download is at 259.3 of its 260 kB ceiling (`npm run size`), and carries what only a
+  window opened later needs: Settings (70 files, through List.svelte), the Files window (38 files: the table library,
+  the fuzzy search), Feedback (with perfect-freehand), For IT, and the voice store (the list only needs a take's
+  length). Plan: fetch each when first opened, as the Editor already does (lib/lazy.ts); move the list's two take
+  helpers out of voice.svelte.ts; an import rule keeps them out of the start. Can't change: what any screen shows.
+  Checked by: `npm run size` before and after, the locked pictures and a pixel-exact pass of each window, the e2e
+  suite. Estimated 80 to 110 kB less. No visible change: built (this survey's second PR).
+- [ ] **PF-24** Icons cost most of a row's making: while scrolling the long script slowed 4×, Lucide's icon part
+  (`@lucide/svelte`, which builds each icon's SVG piece by piece) was 1.2 s of the 2.7 s spent making rows; a row has
+  ten icons. Plan: Icon.svelte draws each icon from one ready-made SVG (Lucide's own sprite or static SVGs, library
+  check first), so a row makes two elements an icon, not three to six. Can't change: any icon's look (pixel-exact
+  screenshots of every screen with icons). Checked by: the scroll frames and "open script" sensors before and
+  after. No visible change; small to medium (82 files use Icon).
+- [ ] **PF-25** A row's tools (move, flag, add, delete, §, record) are made for every drawn row though they show only on
+  hover or focus, and every row registers with the drag library (dnd-kit) as it is drawn (74 ms of the opening
+  slowed 4×). Plan: make the tools when the row is first hovered or focused, and register the drag on the grip's first
+  press. Risk: Tab order through a row (tools must exist before focus reaches them); medium. Measured as PF-24.
+- [ ] **PF-26** Opening the 240-row script takes 0.35 s, 2.0 s slowed 4×, the page frozen 1.85 s of it. In the
+  profile the drawer's "at the bottom" check (lib/drawerpush.ts, on every scroll), its pin to the window's bottom
+  (lib/pindown.ts) and the scroll bars each force the page to be laid out mid-build (about 240 ms slowed). Plan: read
+  sizes once per frame after the rows are made (one shared frame), and an IntersectionObserver for "at the bottom".
+  No visible change; checked by "open: freezes" in the speed session. Small to medium.
+- [ ] **PF-27** Opening Export got 70% slower since 2026-12-09 (86 → 147 ms, 254 → 387 slowed) and History's tab 36%:
+  not profiled yet. Plan: profile both with the speed session's steps, then a plan per cause.
+- [ ] **PF-28** The speed session records no memory: add "mem: heap MB" and "mem: elements" after a clean-up at its end,
+  so each PR's table shows growth (done by hand for this survey). Small; tests only.
+- [ ] **PF-29** Since TS-4, `makePreview`'s sensor counts the store's instant answers too, which pulls its average down
+  (lib/preview.ts ~47). Plan: time only the first making of a picture. Small.
+
+Code structure (src/lib 311 files, src/screens 211, all flat; jscpd 0.17%, knip clean, no import cycles left):
+
+- [ ] **OR-1** 21 files sit at or within 5% of their line ceiling (tests/unit/sizes.test.ts), seven exactly on it:
+  Editor.svelte 1,117 (83 imports, 36 pieces of state), timeline.ts 740, TimelineTracks.svelte 564, editxml.ts,
+  App.svelte, HistoryTree.svelte, CommentCard.svelte. The next feature touching one must raise its ceiling or split it.
+  Plan: Editor's export, print and storyboard opening into a controller file; timeline.ts's time model (what export
+  and the list need) apart from layout, stitches and collages, which also keeps timeline.ts out of the start. No
+  visible change; pixel-exact checks. Medium.
+- [ ] **OR-2** Long prop lists: TimelineTracks takes about 55 props, Header 49, WriteRow 45, InsetStack 39,
+  TimelinePreview 38. Plan: one shared timeline (and row) context in place of threading each value. Medium; one
+  screen at a time.
+- [x] **OR-3** The import rules (.dependency-cruiser.cjs) still let history.ts, chapters.ts and versioncache.ts import
+  each other, though that loop is now types only. Done in the audit's PR: the exception is gone, so any new loop fails.
+- [ ] **OR-4** Settings are kept through remember.ts and choices.svelte.ts, but seven lib files still use
+  localStorage directly. Plan: route them through remember.ts. Small.
+- [ ] **OR-5** Feature folders (timeline/, assets/, history/, comments/, export/, wiki/, voice/): not proposed now. It
+  helps finding files only, and would change about 2,000 import lines and 6,700 mentions in notes and docs. If ever
+  wanted: a `$lib` path alias first, then one folder at a time (voice/ is the most self-contained).
 ### Script, draft and storyboard research (Kiva, 2026-12-23: "do extra research … on how we can make this app as good a tool for script writing, drafting, and storyboarding. The aim isn't to be an editor for the final video, just enough to help the final video get shot and made"; report https://claude.ai/artifact/LUK7pJ47s7ctbz5xWp4C1M; unranked, nothing built)
 
 Compared with Celtx, StudioBinder, Boords, Final Draft, Storyboarder, Highland, Scrivener and Shot Lister, and with
