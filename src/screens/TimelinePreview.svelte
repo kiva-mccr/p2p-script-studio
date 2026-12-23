@@ -35,7 +35,7 @@
   // of the tracks; above the folded drawer's right end; or big (⤢), floating over the script, moved by its bar and
   // resized by its corner, where it was left kept in this browser (one box for wide, one for upright).
   let {
-    insets = [], coming = [], pointed = null, grabs = [], grabbed = '', onGrab, onPlace, onHover, paths, edits = {}, boxes, at, ats, next = null, urls, card, placeholder, tag, said = null, title = null, time, total, on, onPlay, draws = [], onDraw, upright, docked, drawer, end, big = $bindable(), onClose, filling = false,
+    insets = [], coming = [], pointed = null, grabs = [], grabbed = '', onGrab, onPlace, onHover, paths, edits = {}, boxes, at, ats, next = null, urls, card, placeholder, tag, said = null, title = null, time, total, on, onPlay, draws = [], onDraw, upright, docked, drawer, end, big = $bindable(), onClose, filling = false, grown, onGrow,
   }: {
     paths: string[]; urls: Record<string, string>;
     insets?: InsetNow[]; // AS-22, AS-25: the inset clips of the moment, bottom to top, each in its box over the picture, muted
@@ -62,7 +62,8 @@
     end: () => number; // the drawer's right end, px from the window's left: big starts above it
     big: boolean;
     onClose: () => void;
-    filling?: boolean; // TL-1: the timeline fills the window, where the preview is always there at its size: no ⤢ or ✕
+    filling?: boolean; // TL-1: the timeline fills the window, where the preview is always there: no ✕, and ⤢ only in Full
+    grown?: boolean; onGrow?: (on: boolean) => void; // TL-3: in Full, ⤢ grows the preview above the tracks (lib/shownas.svelte.ts)
   } = $props();
 
   let screen = $state<HTMLDivElement>(); // the picture, without its bar: what the pencil copies (DR-2)
@@ -184,6 +185,8 @@
   {#if !filling}
   <button aria-label={big ? 'Make the preview small' : 'Make the preview big'} title={big ? 'Make the preview small' : 'Make the preview big'} onclick={() => (big = !big)}><Icon of={big ? IcMinimize2 : IcMaximize2} /></button>
   <button aria-label="Close the preview" title="Close the preview" onclick={onClose}><Icon of={IcX} /></button>
+  {:else if grown !== undefined && onGrow}
+  <button aria-label={grown ? 'Make the preview small' : 'Make the preview big'} title={grown ? 'Make the preview small (Esc)' : 'Make the preview big'} onclick={() => onGrow(!grown)}><Icon of={grown ? IcMinimize2 : IcMaximize2} /></button>
   {/if}
 {/snippet}
 

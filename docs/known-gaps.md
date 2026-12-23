@@ -544,6 +544,7 @@ drive (SMB) rather than OneDrive: where a line says "real OneDrive", read "the r
 - The timeline's Full and Big preview (TL-1) were seen only in test Chromium at 1280–1440 px: not in Edge on Windows
   with its scaling, on a small laptop screen, with a non-US keyboard (the ` key is read by its place, under Esc), or
   on a touch screen.
+- Full's ⤢ (TL-3, Big preview made Full's grown preview) was seen only in test Chromium at 1280–1440 px, like TL-1.
 - A screen or window whose file fails to fetch (lib/lazy.ts, the 2026-12-17 audit) closes and says so: covered by unit
   tests only; a real dropped connection or a deploy mid-session was never seen.
 - Stitches (SW-1a, 2026-12-17): a copy of the app from before them keeps a stitched clip's part whole as text it

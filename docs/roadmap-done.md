@@ -3990,3 +3990,7 @@ in it while paused), the length and mute. Sounds show their waveform as the bar,
   change it in full button show up not immediately take you to the full view"): it is picked there, the drawer's line
   names it ("Clip on top · leaf.jpg") with "Change it in Full", and Esc or a click on a row's tile lets it go. In
   Review a strip still opens Full (there is no line there).
+- [x] **TL-3** One Full layout whose preview grows (Kiva 2026-12-22, mock-up https://claude.ai/artifact/SqG19BVLMZauUKppRpBAX2,
+  picks "Remember it" and "Three steps only", Go 17:02Z): the switch is Drawer · Full · Storyboard; in Full the
+  preview's ⤢ grows it above the tracks (today's Big preview), ⤡ or Esc makes it small; grown is kept in this browser;
+  the ` key steps through the three only.

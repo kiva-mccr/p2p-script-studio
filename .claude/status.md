@@ -5,6 +5,9 @@ step is ticked in ROADMAP.md (search by its ID), not listed here. Rewritten shor
 history is in git (`git log -- .claude/status.md`).
 
 ## Now
+- TL-3 is done (Kiva's picks and Go 2026-12-22, mock-up https://claude.ai/artifact/SqG19BVLMZauUKppRpBAX2): Full
+  and Big preview are one Full layout; its preview's ⤢ grows it above the tracks, remembered; the switch and the `
+  key are Drawer · Full · Storyboard.
 - KP-94 is done (Kiva's "Fix it now" 2026-12-22): Reply puts the cursor in its box, so a space typed there no
   longer starts playback and scrolls the script.
 - AS-38 a thumbnail for every asset is done (Kiva's picks and Go 2026-12-21 13:43Z, mock-up

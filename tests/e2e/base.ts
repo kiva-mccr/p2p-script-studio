@@ -61,6 +61,18 @@ export const test = base.extend<{ policyWatch: void; refusalsExpected: boolean; 
 
 /** TL-2c: the drawer only follows along; a row or clip is changed in Full, where its panel is. Goes there (the pick
  *  carries over) unless the timeline is there already. */
+// TL-3: the switch is Drawer · Full · Storyboard; 'Big preview' is Full with its preview grown by ⤢ (and 'Full' small).
+export async function pickLayout(page: Page, name: string) {
+  const t = page.getByRole('region', { name: 'Timeline' });
+  const pick = t.getByRole('group', { name: 'Timeline layout' }).getByRole('button', { name: name === 'Big preview' ? 'Full' : name, exact: true });
+  await pick.click();
+  await expect(pick).toHaveAttribute('aria-pressed', 'true');
+  if (name !== 'Full' && name !== 'Big preview') return;
+  const want = name === 'Big preview', grow = t.locator('.preview.docked').getByRole('button', { name: /^Make the preview (big|small)$/ });
+  if ((await grow.getAttribute('aria-label')) === (want ? 'Make the preview big' : 'Make the preview small')) await grow.click();
+  await expect(grow).toHaveAttribute('aria-label', want ? 'Make the preview small' : 'Make the preview big');
+}
+
 export async function toFull(page: Page) {
   const full = page.getByRole('region', { name: 'Timeline' }).getByRole('group', { name: 'Timeline layout' }).getByRole('button', { name: 'Full', exact: true });
   if ((await full.getAttribute('aria-pressed')) !== 'true') await full.click();
