@@ -7,6 +7,15 @@ export const OWN: Own = { ownFps: '23.976', ownWidth: '1080', ownHeight: '1350' 
 export const FPS_RANGE = [1, 120] as const;
 export const SIDE_RANGE = [16, 8192] as const;
 
+// The usual shapes, offered by the info button beside Frame size (EX-37, Kiva 2026-12-23): a pick fills Custom.
+export const SHAPES: { ratio: string; name: string; note: string; width: number; height: number }[] = [
+  { ratio: '16:9', name: 'Wide', note: 'YouTube, most screens', width: 1920, height: 1080 },
+  { ratio: '9:16', name: 'Upright', note: 'Shorts, Reels, TikTok', width: 1080, height: 1920 },
+  { ratio: '1:1', name: 'Square', note: 'Feeds, thumbnails', width: 1080, height: 1080 },
+  { ratio: '4:5', name: 'Tall feed', note: 'Instagram, Facebook', width: 1080, height: 1350 },
+  { ratio: '4:3', name: 'Classic', note: 'Older screens, slides', width: 1440, height: 1080 },
+];
+
 // A frame rate from 1 to 120, decimals allowed (a comma too), or null.
 export function readFps(text: string): number | null {
   const t = text.trim().replace(',', '.');

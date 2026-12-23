@@ -326,7 +326,7 @@ Status: a first working version. What it does today:
   takes as WAV, .svg pictures as PNG, grey cards for placeholders and rows with no pictures, and each collage drawn
   as one picture. V1 has the pictures, A1 the takes, with the timeline's timings (holds keep the picture longer), and
   a marker on each row carries its number, section and dialogue (and any link that isn't in the zip). Settings: frame
-  size and frames per second (each with Custom, for your own: width × height, or any rate from 1 to 120), collages as one picture or a track per picture (each scaled and moved to its place), markers, and the dialogue as captions
+  size and frames per second (each with Custom, for your own: width × height, or any rate from 1 to 120; the info button beside Frame size lists the usual shapes, 16:9, 9:16, 1:1, 4:5 and 4:3, and a click fills Custom), collages as one picture or a track per picture (each scaled and moved to its place), markers, and the dialogue as captions
   (`.srt`). The preview draws the tracks roughly as the websites show them (a band per section, a thin pin per row's
   marker) and lists the zip's files, three or more numbered ones (take-1.wav … take-5.wav) folded to first ↓ last
   until clicked; − and + zoom it from 1× to 16×, scrolling sideways in its box, and a clip's

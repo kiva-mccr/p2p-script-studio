@@ -2,7 +2,7 @@
 
 Your own frame rate and size (#217, board 86): `readFps` and `readSide` check what was typed in a Custom box,
 `frameRate` says how a rate is counted (NTSC or whole frames), `shapeName` names a size's shape ("4:5"). `OWN` is the
-typed values' defaults.
+typed values' defaults. `SHAPES` is the usual shapes the info button beside Frame size offers (EX-37).
 
 - **Used by:** `lib/editxml.ts`, `lib/video.ts`, `screens/FrameChoices.svelte`. **Tests:** `tests/unit/framing.test.ts`,
   `tests/e2e/editexport.spec.ts`, `tests/e2e/video.spec.ts`.
