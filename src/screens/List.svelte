@@ -18,8 +18,7 @@
   import ModelsOffer from './ModelsOffer.svelte';
   import { problem } from '../lib/problems';
   import People from './People.svelte';
-  import Settings from './Settings.svelte';
-  import SharedFiles from './SharedFiles.svelte';
+  import { lazy } from '../lib/lazy';
   import { onMount } from 'svelte';
   import { waiting } from '../lib/forme';
   import { arriveOnReview, chooseBranch } from '../lib/branches';
@@ -170,6 +169,10 @@
   let reading = $state(false); // the wiki (AP-69)
   let meeting = $state(false); // People in the folder (AP-31)
   let tuning = $state(false); // Settings, from the list as from a script's ⋯
+  // Settings and Files are fetched when first opened (PF-23: they kept the start-up download at its ceiling).
+  let unfetched = $state(false);
+  const settingsScreen = lazy(() => import('./Settings.svelte'), () => ((tuning = false), (settingsAsk.helper = null), (unfetched = true)));
+  const filesScreen = lazy(() => import('./SharedFiles.svelte'), () => ((browsing = false), (unfetched = true)));
   $effect(() => void (settingsAsk.helper && (tuning = true))); // or from a helper's intro (HP-8), at that helper
   // A branch waiting for your review (HI-4d): the row opens the script in that branch, on Review.
   function open(script: Entry) {
@@ -192,7 +195,7 @@
   <span class="folder" data-hide>{folder.name}</span>
   <button class="link" onclick={onChangeFolder}>Change folder</button>
   <button class="outline small" onclick={() => (reading = true)}>Wiki</button>
-  <button class="outline small" onclick={() => (browsing = true)}>Files</button>
+  <button class="outline small" onclick={() => ((unfetched = false), (browsing = true))}>Files</button>
   <button class="outline small" onclick={() => (meeting = true)}>People</button>
   <span class="split">
     <button class="primary small" onclick={() => start()}>New script</button>
@@ -214,16 +217,17 @@
       </div>
     {/if}
   </span>
-  <button class="round" aria-label="Settings" title="Settings" onclick={() => (tuning = true)}>
+  <button class="round" aria-label="Settings" title="Settings" onclick={() => ((unfetched = false), (tuning = true))}>
     <Icon of={IcSettings} size={18} />
   </button>
   <HelpMenu />
 </header>
 {#if __SEALED__}<ModelsOffer />{/if}
 {#if reading}{#await import('./WikiWindow.svelte') then { default: WikiWindow }}<WikiWindow root={folder} me={name} onClose={() => (reading = false)} />{/await}{/if}
-{#if browsing}<SharedFiles root={folder} onClose={() => (browsing = false)} />{/if}
+{#if browsing}{#await filesScreen() then { default: SharedFiles }}<SharedFiles root={folder} onClose={() => (browsing = false)} />{:catch}{/await}{/if}
 {#if meeting}<People root={folder} me={name} onClose={() => (meeting = false)} />{/if}
-{#if tuning}<Settings root={folder} onClose={() => ((tuning = false), (settingsAsk.helper = null))} />{/if}
+{#if tuning}{#await settingsScreen() then { default: Settings }}<Settings root={folder} onClose={() => ((tuning = false), (settingsAsk.helper = null))} />{:catch}{/await}{/if}
+{#if unfetched}<Notice>That part of the app couldn't be fetched. Check the connection, then try again.</Notice>{/if}
 
 <main>
   {#if adding}

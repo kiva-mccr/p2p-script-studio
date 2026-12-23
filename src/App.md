@@ -41,3 +41,4 @@ Also the Download sealed page for `#download-sealed` (SE-10, website only), and 
 - ME-1: `who.sit` tells lib/who.svelte.ts the folder that is open (the example's, in the example). A new name from
   Settings › You (`who.renamedTo`) or from "Is that you?" (screens/WhoAreYou.md) is kept, the open script saves
   (`saved()`), and the page loads again: nothing read under the old name is left on screen.
+- For IT (`#for-it`) is fetched when its page opens (PF-23); a failed fetch shows the notice in its place.

@@ -190,6 +190,20 @@ test('the gear on the script list opens Settings, with every section', async ({ 
   await expect(page.locator('a.row')).toHaveCount(1);
 });
 
+// PF-23: Settings is fetched when first opened; a failed fetch closes it and says so, and the gear tries again.
+test('Settings from the list is fetched when opened; a failed fetch says so and the gear tries again (PF-23)', async ({ page }) => {
+  await setUp(page, '', { 'Episode 03/script.md': example });
+  await expect(page.locator('a.row')).toHaveCount(1);
+  await page.route('**/assets/Settings-*.js', (route) => route.abort());
+  await page.getByRole('button', { name: 'Settings' }).click();
+  await expect(page.getByText("That part of the app couldn't be fetched.")).toBeVisible();
+  await expect(page.getByRole('dialog', { name: 'Settings' })).toHaveCount(0);
+  await page.unroute('**/assets/Settings-*.js');
+  await page.getByRole('button', { name: 'Settings' }).click();
+  await expect(page.getByRole('dialog', { name: 'Settings' })).toBeVisible();
+  await expect(page.getByText("That part of the app couldn't be fetched.")).toHaveCount(0);
+});
+
 // AR-7: Settings › Helpers. Each helper has a switch and two working pictures, Off and On.
 test('Helpers: the pencils switch off and on, by the tick box or a double-click on a picture, and both pictures work', async ({ page }) => {
   await open(page, mics);

@@ -2,6 +2,6 @@
   {
     "name": "The start-up download (the page, its first script and its styles)",
     "path": ["dist/index.html", "dist/assets/index-*.js", "dist/assets/index-*.css"],
-    "limit": "260 kB"
+    "limit": "155 kB"
   }
 ]

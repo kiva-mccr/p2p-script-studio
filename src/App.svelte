@@ -22,7 +22,6 @@
   import { exampleBar } from './lib/examplebar.svelte';
   import DownloadSealed from './screens/DownloadSealed.svelte';
   import { UPDATE_HASH } from './lib/sealedfile';
-  import ForIT from './screens/ForIT.svelte';
   import Licences from './screens/Licences.svelte';
   import SealedLinks from './screens/SealedLinks.svelte';
   import SealedUpdate from './screens/SealedUpdate.svelte';
@@ -340,7 +339,7 @@
 {#if downloading}
   <DownloadSealed {forUpdate} onBack={() => (history.length > 1 ? history.back() : (location.hash = ''))} />
 {:else if forIt}
-  <ForIT onBack={() => (history.length > 1 ? history.back() : (location.hash = ''))} />
+  {#await import('./screens/ForIT.svelte') then { default: ForIT }}<ForIT onBack={() => (history.length > 1 ? history.back() : (location.hash = ''))} />{:catch}<Notice>That part of the app couldn't be fetched. Check the connection, then try again.</Notice>{/await}
 {:else if licencesOpen}
   <Licences onBack={() => (history.length > 1 ? history.back() : (location.hash = ''))} />
 {:else if example}

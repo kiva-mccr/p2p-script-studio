@@ -5,7 +5,7 @@ fails (a dropped connection, or a deploy that renamed the file), `failed` runs, 
 shows a notice, and the failed fetch is forgotten, so opening it again tries again.
 
 - **Used by:** `screens/Editor.svelte` (Review, History, Export, Print, Storyboard, Teleprompter, Credits, Tour, Wiki,
-  Plugins). **Tests:** `tests/unit/lazy.test.ts`.
+  Plugins), `screens/List.svelte` (Settings, the Files window: PF-23). **Tests:** `tests/unit/lazy.test.ts`.
 
 ## Rules and pitfalls
 

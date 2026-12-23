@@ -5,6 +5,13 @@
 module.exports = {
   forbidden: [
     {
+      name: 'start-stays-small',
+      comment: 'PF-23 (2026-12-23): the start-up download carries the list, not the windows opened from it. Settings, the Files window and For IT are fetched when first opened (lib/lazy.ts); a plain import would put them back in it.',
+      severity: 'error',
+      from: { path: '^src/(App\\.svelte|screens/List\\.svelte)$' },
+      to: { path: '^src/screens/(Settings|SharedFiles|ForIT)\\.svelte$', dependencyTypesNot: ['dynamic-import'] },
+    },
+    {
       name: 'lib-never-imports-a-screen',
       comment: 'src/lib is the machinery, src/screens what is drawn: a screen uses lib, never the other way round.',
       severity: 'error',
