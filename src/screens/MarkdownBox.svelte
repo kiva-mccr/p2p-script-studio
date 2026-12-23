@@ -10,7 +10,7 @@
   // Live Markdown in one box (LM-1, lib/livemd.ts): formatted as it is typed, the marks showing only on the caret's
   // lines. `value` is the text, kept both ways: typing changes it, and a new value from outside (someone else's save)
   // goes into the box. CodeMirror is fetched the first time a box shows (about 90 KB gzipped), not with the app.
-  let { value = $bindable(''), label, placeholder, readonly = false, file, onPage, title, oninput, onfocus, onescape, autofocus = false, lines = 0, box = $bindable(), scriptWords = true, onpaste }: {
+  let { value = $bindable(''), label, placeholder, readonly = false, file, onPage, title, oninput, onfocus, onescape, autofocus = false, lines = 0, box = $bindable(), scriptWords = true, onpaste, tables = false }: {
     value?: string; label: string; placeholder?: string; readonly?: boolean; file?: FileView;
     /** The spell check's card offers Add to the script's words (SP-1b); not in the wiki, which is the whole team's. */
     scriptWords?: boolean;
@@ -21,6 +21,8 @@
     box?: EditorView;
     /** Pasted text put in as something else (lib/livemd.ts `onPaste`; a reply quoting the script, CM-7). */
     onpaste?: (text: string) => string | null;
+    /** Tables as a grid you type into (LM-4, lib/livetables.ts): the wiki only; its code comes with the box. */
+    tables?: boolean;
   } = $props();
 
   let host: HTMLDivElement;
@@ -29,10 +31,11 @@
   let lib: typeof import('../lib/livemd') | undefined;
 
   onMount(async () => {
-    lib = await import('../lib/livemd');
+    const [l, grid] = await Promise.all([import('../lib/livemd'), tables ? import('../lib/livetables') : null]);
+    lib = l;
     if (gone) return;
     view = box = lib.liveBox(host, value, {
-      label, placeholder, readonly, file, title,
+      label, placeholder, readonly, file, title, tables: grid?.tables,
       onPage: (p, h) => onPage?.(p, h),
       onEscape: onescape ? () => onescape?.() : undefined,
       onPaste: onpaste ? (text) => onpaste(text) : undefined,
@@ -85,5 +88,6 @@
   .md { box-sizing: border-box; min-height: calc(var(--lines, 1) * 1.6em + 22px); border: 1px solid var(--line-strong); border-radius: var(--radius-l);
     padding: 4px 10px; background: var(--ground); font-size: var(--text-l); }
   .md:focus-within { border-color: var(--accent); }
-  .md :global(.cm-content) { min-height: calc(var(--lines, 1) * 1.6em + 12px); }
+  /* The box's own lines only, not a table cell's small editor inside it (LM-4). */
+  .md > :global(.cm-editor > .cm-scroller > .cm-content) { min-height: calc(var(--lines, 1) * 1.6em + 12px); }
 </style>

@@ -3,6 +3,7 @@
 import { announce } from './news';
 import { writeFile } from './files';
 import { readText } from './read';
+import { sameRow } from './format';
 
 const PLAN = 'plan.md';
 
@@ -26,8 +27,8 @@ export async function writePlan(dir: FileSystemDirectoryHandle, text: string): P
 export function combinePlans(base: string, mine: string, theirs: string): string {
   if (theirs === base || theirs === mine) return mine;
   if (mine === base) return theirs;
-  const known = new Set([...base.split('\n'), ...mine.split('\n')]);
-  const added = theirs.split('\n').filter((line) => line.trim() && !known.has(line));
+  const known = new Set([...base.split('\n'), ...mine.split('\n')].map(sameRow));
+  const added = theirs.split('\n').filter((line) => line.trim() && !known.has(sameRow(line)));
   return added.length ? mine.replace(/\n*$/, '') + '\n\n' + added.join('\n') + '\n' : mine;
 }
 
