@@ -9,8 +9,12 @@ const LET_GO = ['wheel', 'touchstart', 'keydown', 'pointerdown'] as const;
 type Place = { y: number; row?: string; top?: number };
 const ROW = '[data-row]';
 
-// The first element carrying the row's id: the row itself, ahead of its cells, which carry it too (Review's).
-const first = (row: string) => document.querySelector<HTMLElement>(`${ROW.slice(0, -1)}="${CSS.escape(row)}"]`);
+// The row itself on the tab shown: the outermost element carrying its id that is drawn. Review's cells carry the id
+// too, and Write, kept aside behind Review, has its own row with it.
+function first(row: string): HTMLElement | undefined {
+  const all = [...document.querySelectorAll<HTMLElement>(`${ROW.slice(0, -1)}="${CSS.escape(row)}"]`)].filter((el) => el.getClientRects().length);
+  return all.find((el) => !all.some((other) => other !== el && other.contains(el)));
+}
 
 function rowAt(): { row: string; top: number } | undefined {
   for (const f of [0.3, 0.45, 0.6]) {
@@ -22,7 +26,7 @@ function rowAt(): { row: string; top: number } | undefined {
 
 // Where the window must be scrolled to for the place: the row's top back where it was, else the scroll position.
 function target(place: Place): number {
-  const el = place.row ? first(place.row) : null;
+  const el = place.row ? first(place.row) : undefined;
   return el ? Math.max(0, Math.round(scrollY + el.getBoundingClientRect().top - (place.top ?? 0))) : place.y;
 }
 
