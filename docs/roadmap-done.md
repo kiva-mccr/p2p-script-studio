@@ -3251,8 +3251,8 @@ since 2024). Write's cells keep their own field (they already show marks only wh
   (lib/boxpicture.ts, `AT_ONCE = 2`, `WAIT`): a few of them stall every other thumbnail, Write's included. Fix: their
   own turn.
   Done 2026-12-23 (the audit's bugs, built under Kiva's standing yes for clear bug fixes): KP-96 a frame that is the
-  file's preview asks for it again on each use; KP-97 a read that failed (`NotReadableError`, `NotFoundError`) is thrown inside the preview store, so it is read
-  again next time, while a file with no preview stays kept as none (the verification round caught that forgetting
+  file's preview asks for it again on each use; KP-97 an empty preview of a file that can't be read now (one byte is tried) is thrown inside the preview store, so it
+  is read again next time, while a file with no preview stays kept as none (the verification round caught that forgetting
   every null remade damaged decks on each view); a Storyboard frame with no picture is not kept; KP-98 the
   locked box's pictures take turns of their own, one at a time; and KP-99's Keynote and PowerPoint half, the saved
   picture read with `zipPart` (lib/zip.ts: the zip's list and that part only). Tests: storystills, madepics,

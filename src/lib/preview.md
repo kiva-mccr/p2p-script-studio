@@ -60,7 +60,9 @@ with its page count; the first 3 lines of a text file, or of a Word file that ca
   draw shows the picture PowerPoint saved inside it, if any.
 - AS-38c: a `tif` kind that isn't a TIFF (HEIC, Photoshop) gets its copy from lib/madecopy.ts, fetched only then. A
   slide count of 0 means not known (a Keynote's or a saved picture alone): "Slide 1" with no "of N".
-- KP-97: a read that fails (`NotReadableError`, `NotFoundError`: the network drive, a file being saved) is thrown inside,
-  so the shared store forgets it and the next ask reads again; `makePreview` itself still answers null, never throws.
+- KP-97: a preview that came back empty reads one byte of the file: if that fails (the network drive, a file being
+  saved) it throws inside, so the shared store forgets it and the next ask reads again; `makePreview` itself still
+  answers null, never throws. Not the error's name: a picture's decoder says "could not be decoded" for an unreadable
+  file too (seen in Chromium).
   A file that has no preview (damaged, not really its kind, a box that gave up) answers null and is kept so: made again
   on every view, a damaged deck held the box's lane 20 s each time (the fix's own review).

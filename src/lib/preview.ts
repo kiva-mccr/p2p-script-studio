@@ -101,16 +101,15 @@ async function make(file: File, name: string, key?: string): Promise<Preview | n
     if (kind === 'word') return (await wordFirstPage(file, key)) ?? { kind, label: 'Word', ...takeLines(await wordText(new Uint8Array(await file.arrayBuffer()))) };
     if (kind === 'pdf') return { kind, ...(await pdfFirstPage(file)) };
     if (kind === 'slides' || kind === 'page') return await (await import('./boxpicture')).boxed(file, kind, key); // AS-38b
-  } catch (e) {
-    // A read that failed (the network drive, a file being saved) is thrown, so the store forgets it and the next ask
-    // tries again (KP-97); `makePreview` still answers null.
-    if (readFailed(e)) throw e;
+  } catch {
     // Not really that kind of file, or damaged: no preview, only its chip (kept: it won't have one next time either).
   }
+  // KP-97: unless the file can't be read at all (the network drive, a file being saved): then this throws, so the store
+  // forgets it and the next ask tries again; `makePreview` still answers null. A picture's decoder says only
+  // "could not be decoded" for an unreadable file, so one byte is read to tell the two apart.
+  await file.slice(0, 1).arrayBuffer();
   return null;
 }
-
-const readFailed = (e: unknown) => e instanceof DOMException && (e.name === 'NotReadableError' || e.name === 'NotFoundError');
 
 // A shared preview (made with a `key`) is left alone: the store frees it (lib/madepics.ts).
 export function revokePreview(preview: Preview | null | undefined) {
