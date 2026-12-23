@@ -4115,6 +4115,12 @@ in it while paused), the length and mute. Sounds show their waveform as the bar,
   preview's ⤢ grows it above the tracks (today's Big preview), ⤡ or Esc makes it small; grown is kept in this browser;
   the ` key steps through the three only.
 
+- [x] **KP-93** Feedback's bar at the bottom of the window covers most of the short drawer's scroll strip while it is
+  open (the drawer used to be tall enough for it not to matter). Mock-up (2026-12-23):
+  https://claude.ai/artifact/PA97WcwKd96JkLF2eLEet7 (Claude's pick: a slim pill in the bottom-left corner).
+  Done 2026-12-23 (Kiva's pick: the slim pill in the corner): "Feedback: click a part · U uses the page · Esc stops",
+  bottom-left, over the open drawer's hint line or above the folded bar (`stripFoot`, lib/feedback.ts); an e2e check
+  at 1280×800 and 1024×700 that it covers neither the bar nor the scroll strip.
 ### Speed and code structure (Kiva, 2026-12-23: "if there is more stuff we can do optimization wise either in the codebase organization/structure or in processing speed we need to track and plan for that too"; measured 2026-12-23)
 
 - [x] **OR-3** The import rules (.dependency-cruiser.cjs) still let history.ts, chapters.ts and versioncache.ts import

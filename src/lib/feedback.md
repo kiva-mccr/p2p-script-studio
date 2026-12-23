@@ -47,3 +47,5 @@ the every-screen test, as `window.studioCoverPlan`). Built so the issue can be a
   Overlay bars (no width) aren't caught.
 - The note is cut at 2,000 characters so the link stays well under GitHub's length limit.
 - The `feedback` label in the link is only applied for people who may label issues; others' issues come unlabelled.
+- `stripFoot` (KP-93) reads the timeline section's place and classes (`full`, `folded`): a change to how the
+  timeline sits at the foot of the window needs it checked (tests/e2e/feedback.spec.ts "KP-93").

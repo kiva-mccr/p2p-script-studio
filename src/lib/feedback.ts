@@ -292,3 +292,12 @@ export function placePanel(part: { left: number; top: number; bottom: number } |
   if (part.top - GAP - panel.height >= EDGE) return { left, top: part.top - GAP - panel.height };
   return { left, top: clamp(part.bottom + GAP, maxTop) };
 }
+
+/** How far above the window's foot Feedback's pill sits (KP-93), so it covers nothing to pick: over the open
+ * drawer's quiet hint line, just above a folded timeline's bar, else in the corner. */
+export function stripFoot(): number {
+  const t = document.querySelector('section.timeline');
+  const r = t?.getBoundingClientRect();
+  if (!t || !r || t.classList.contains('full') || r.bottom < innerHeight - 2 || r.top >= innerHeight) return 16;
+  return t.classList.contains('folded') ? Math.round(innerHeight - r.top) + 8 : 8;
+}
