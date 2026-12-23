@@ -471,7 +471,7 @@ test('a note for the reviewers with Send for review: shown at the top of Review 
 
 test('Approve lists what is still open first, jumps to it, and never blocks (RV-5)', async ({ page }) => {
   const rowId = example.match(/## 1 <!-- id: (\w+) -->/)![1];
-  const ana = { v: 1, id: 'ana00000', kind: 'comment', who: 'Ana', when: '2026-11-09T10:00:00Z', row: rowId, field: 'on_screen', quote: 'sunlit', text: 'Morning light?' };
+  const ana = { v: 1, id: 'ana00000', kind: 'comment', who: 'Ana', when: '2026-11-09T10:00:00Z', row: rowId, field: 'on_screen', quote: 'sunlit', text: `Morning [light](#row/${rowId})?` }; // a row link (RL-1) shows as its words
   await openReview(page, { [`${COMMENTS}/20261109T100000Z_ana00000.json`]: JSON.stringify(ana) }); // the example's files are missing
   await page.getByRole('button', { name: 'Approve' }).click();
   const panel = page.getByRole('region', { name: 'Still open' });

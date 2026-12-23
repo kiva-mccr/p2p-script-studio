@@ -1,7 +1,8 @@
-import { expect, test, type Page, toFull } from './base';
+import { expect, pickLayout, test, type Page, toFull } from './base';
 
 // TL-1 (Kiva's picks 2026-12-17): the timeline as the drawer, filling the window with the preview beside the tracks
-// (Full), or filling it with a big preview above them (Big preview). One timeline shown three ways, kept in step.
+// (Full), or filling it with a big preview above them. TL-3 (Kiva's Go 2026-12-22): the big one is Full's preview grown
+// by its ⤢, remembered; the switch and the ` key are Drawer · Full · Storyboard. One timeline, kept in step.
 test.beforeEach(({ page }) => page.addInitScript(() => localStorage.getItem('timeline-open') ?? localStorage.setItem('timeline-open', '1')));
 
 const timeline = (page: Page) => page.getByRole('region', { name: 'Timeline' });
@@ -13,12 +14,14 @@ async function fills(page: Page) {
   return Math.abs(b.x) < 1 && Math.abs(b.y) < 1 && Math.abs(b.width - v.width) < 1 && Math.abs(b.height - v.height) < 1;
 }
 
-test('the switch moves between the drawer, full and big preview; Fold only in the drawer', async ({ page, studio }) => {
+test('the switch moves between the drawer and full, where ⤢ grows the preview; Fold only in the drawer', async ({ page, studio }) => {
   await studio.openExample();
   const t = timeline(page);
   await expect(t.getByRole('button', { name: /^Row 1 · / })).toBeVisible();
   await expect(layoutButton(page, 'Drawer')).toHaveAttribute('aria-pressed', 'true');
   expect(await fills(page)).toBe(false);
+  // Three choices: Big preview is no longer one of them.
+  await expect(t.getByRole('group', { name: 'Timeline layout' }).getByRole('button')).toHaveText(['Drawer', 'Full', 'Storyboard']);
 
   await layoutButton(page, 'Full').click();
   await expect(layoutButton(page, 'Full')).toHaveAttribute('aria-pressed', 'true');
@@ -29,7 +32,8 @@ test('the switch moves between the drawer, full and big preview; Fold only in th
   expect(preview.x).toBeGreaterThan(tracks.x + tracks.width - 1);
   expect(preview.width).toBeGreaterThan(300);
 
-  await layoutButton(page, 'Big preview').click();
+  await t.locator('.preview.docked').getByRole('button', { name: 'Make the preview big' }).click();
+  await expect(layoutButton(page, 'Full')).toHaveAttribute('aria-pressed', 'true');
   await expect.poll(() => fills(page)).toBe(true);
   // Above: the preview over the tracks, which take the whole width.
   const tracks2 = await box(page, '.scroll'), preview2 = await box(page, '.preview.docked');
@@ -48,7 +52,7 @@ for (const name of ['Full', 'Big preview', 'Storyboard']) {
     await studio.openExample();
     const t = timeline(page);
     await expect(t.getByRole('button', { name: /^Row 1 · / })).toBeVisible();
-    await layoutButton(page, name).click();
+    await pickLayout(page, name);
     await expect.poll(() => fills(page)).toBe(true);
     await t.locator('.foldbar .chev').click();
     await expect(layoutButton(page, 'Drawer')).toHaveAttribute('aria-pressed', 'true');
@@ -72,7 +76,7 @@ for (const name of ['Full', 'Big preview', 'Storyboard']) {
     await page.evaluate(() => scrollTo(0, 200));
     await expect(bar).toBeVisible();
     expect(await page.evaluate(() => scrollY)).toBeGreaterThan(0);
-    await layoutButton(page, name).click();
+    await pickLayout(page, name);
     await expect.poll(() => fills(page)).toBe(true);
     expect(await html()).toBe('hidden');
     await expect(bar).toBeHidden();
@@ -103,12 +107,10 @@ test('the ` key steps through the layouts, never while typing; Esc goes back, af
   await expect(dialogue).toHaveValue(/`$/);
   await expect(layoutButton(page, 'Drawer')).toHaveAttribute('aria-pressed', 'true');
 
-  // Not typing: Drawer → Full → Big preview → Storyboard → Drawer.
+  // Not typing: Drawer → Full → Storyboard → Drawer (TL-3, Kiva's pick "Three steps only").
   await t.getByRole('button', { name: /^Row 2 · / }).click();
   await page.keyboard.press('Backquote');
   await expect(layoutButton(page, 'Full')).toHaveAttribute('aria-pressed', 'true');
-  await page.keyboard.press('Backquote');
-  await expect(layoutButton(page, 'Big preview')).toHaveAttribute('aria-pressed', 'true');
   await page.keyboard.press('Backquote');
   await expect(layoutButton(page, 'Storyboard')).toHaveAttribute('aria-pressed', 'true'); // BD-2
   await page.keyboard.press('Backquote');
@@ -140,7 +142,7 @@ test('the layouts stay in step: zoom, the picked row and the playhead carry over
   expect(await t.locator('.tracks').getAttribute('style')).toBe(zoomed);
   // The playhead moved here (Play from the row) stays where it is.
   await t.getByRole('button', { name: /^Row 4 · / }).click();
-  await layoutButton(page, 'Big preview').click();
+  await pickLayout(page, 'Big preview');
   await expect(t.locator('.panel strong')).toHaveText(/^Row 4 · /);
   expect(await t.locator('.tracks').getAttribute('style')).toBe(zoomed);
 
@@ -152,6 +154,7 @@ test('the layouts stay in step: zoom, the picked row and the playhead carry over
 
 // Kiva, 2026-12-17: "Drawer, Full, Big doesn't have the preview open as intended": a preview closed (✕) or made big
 // (⤢) in the drawer, kept in this browser, left Full and Big preview with no preview beside or above the tracks.
+// TL-3: Full's own ⤢ is the one way to grow it there; the drawer's floating big one never shows.
 for (const [kept, value] of [['timeline-preview', 'closed'], ['timeline-preview-big', '1']]) {
   test(`Full and Big preview always show the preview, even with it ${value === 'closed' ? 'closed' : 'big'} in the drawer`, async ({ page, studio }) => {
     await page.addInitScript(([k, v]) => localStorage.setItem(k, v), [kept, value]);
@@ -160,12 +163,12 @@ for (const [kept, value] of [['timeline-preview', 'closed'], ['timeline-preview-
     await expect(t.getByRole('button', { name: /^Row 1 · / })).toBeVisible();
     await expect(t.locator('.preview.docked')).toHaveCount(0);
     for (const layout of ['Full', 'Big preview']) {
-      await layoutButton(page, layout).click();
+      await pickLayout(page, layout);
       await expect(t.locator('.preview.docked')).toBeVisible();
       await expect(t.locator('.preview.big')).toHaveCount(0);
-      // At its size, always there: no ⤢ or ✕, and no Show preview.
+      // Always there: no ✕ and no Show preview; one ⤢, its own.
       await expect(t.getByRole('button', { name: 'Close the preview' })).toHaveCount(0);
-      await expect(t.getByRole('button', { name: /^Make the preview/ })).toHaveCount(0);
+      await expect(t.getByRole('button', { name: /^Make the preview/ })).toHaveCount(1);
       await expect(t.getByRole('button', { name: 'Show preview' })).toHaveCount(0);
     }
     // Back in the drawer, the preview is as it was left.
@@ -188,4 +191,42 @@ test('filling the window, a script with no clips on top shows the room with Add;
   await page.keyboard.press('Escape');
   await expect(layoutButton(page, 'Drawer')).toHaveAttribute('aria-pressed', 'true');
   await expect(room.getByRole('button', { name: 'Add' })).toBeHidden();
+});
+
+// TL-3 (Kiva's picks 2026-12-22): grown is remembered in this browser; Esc makes it small first, then goes back to the
+// drawer; the ` key steps past it (Full grown → Storyboard → Drawer → Full, still grown).
+test('Full\'s grown preview is remembered, Esc makes it small first, and the ` key never steps through it', async ({ page, studio }) => {
+  await studio.openExample();
+  const t = timeline(page), grow = (label: string) => t.locator('.preview.docked').getByRole('button', { name: label });
+  await expect(t.getByRole('button', { name: /^Row 1 · / })).toBeVisible();
+  await layoutButton(page, 'Full').click();
+  await grow('Make the preview big').click();
+  await expect(t).toHaveClass(/\bbig\b/);
+  expect(await page.evaluate(() => localStorage.getItem('timeline-full-grown'))).toBe('1');
+
+  // Esc: small first, then the drawer.
+  await page.keyboard.press('Escape');
+  await expect(grow('Make the preview big')).toBeVisible();
+  await expect(t).not.toHaveClass(/\bbig\b/);
+  await expect(layoutButton(page, 'Full')).toHaveAttribute('aria-pressed', 'true');
+  await page.keyboard.press('Escape');
+  await expect(layoutButton(page, 'Drawer')).toHaveAttribute('aria-pressed', 'true');
+
+  // Grown again, then the ` key: Storyboard, Drawer, Full, which opens grown.
+  await layoutButton(page, 'Full').click();
+  await grow('Make the preview big').click();
+  await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur?.());
+  for (const next of ['Storyboard', 'Drawer', 'Full']) {
+    await page.keyboard.press('Backquote');
+    await expect(layoutButton(page, next)).toHaveAttribute('aria-pressed', 'true');
+  }
+  await expect(t).toHaveClass(/\bbig\b/);
+
+  // Remembered after a reload, in Full only: the drawer is as it was.
+  await page.reload();
+  await expect(t.getByRole('button', { name: /^Row 1 · / })).toBeVisible();
+  await expect(layoutButton(page, 'Drawer')).toHaveAttribute('aria-pressed', 'true');
+  await expect(t.locator('.preview.big')).toHaveCount(0);
+  await layoutButton(page, 'Full').click();
+  await expect(grow('Make the preview small')).toBeVisible();
 });

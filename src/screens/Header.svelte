@@ -41,6 +41,7 @@
   import Spin from './Spin.svelte';
   import { outside } from '../lib/outside';
   import { tabMenu } from '../lib/tabgrid';
+  import { linkWords } from '../lib/replyquote';
 
   type Mode = 'write' | 'review' | 'history' | 'assets';
   let { folder, root, title, branch = '', branched = false, reviewed = null, elsewhere = false, onElsewhere = () => {}, ready, locked = false, archive = '', onArchive = () => {}, outThere = null, mode, writeCount = 0, reviewCount = 0, loose, missingCount, filesChecked = true, going = '', voiceText, voiceWpm, play, editors, seen = [], folding = '', reviewStatus, stateAge = null, heldCount = 0, status, problem = '', onAllow, onLoose, onMode, onStatus, onFind, onPrompt, onCredits, onPlugins, onExport, onShare, onPlay, nextVersion, backMenu, closed = '', onQuick = () => {}, under }: {
@@ -271,7 +272,7 @@
               <p class="lead">{loose.length} {loose.length === 1 ? 'thing is' : 'things are'} still open</p>
               <div {@attach glide} class="loose">
                 {#each loose as item (item.id)}
-                  <button onclick={() => ((menu = ''), onLoose(item.id))}><b>{item.head}{#if item.who}{' · '}<span data-hide>{item.who}</span>{/if}{item.after ?? ''}</b><span>{#if item.own}<span data-hide>{item.text}</span>{:else}{item.text}{/if}</span></button>
+                  <button onclick={() => ((menu = ''), onLoose(item.id))}><b>{item.head}{#if item.who}{' · '}<span data-hide>{item.who}</span>{/if}{item.after ?? ''}</b><span>{#if item.own}<span data-hide>{linkWords(item.text)}</span>{:else}{item.text}{/if}</span></button>
                 {/each}
               </div>
               <p class="quiet help">You can still approve. They stay open in Review.</p>
@@ -444,8 +445,8 @@
   .group { margin: 4px 12px 2px; font-size: var(--text-s); color: var(--muted); }
   .group.rule { margin-top: 6px; padding-top: 8px; border-top: 1px solid var(--line); }
   .failed { padding: 4px 12px; font-size: var(--text-m); color: var(--danger); }
-  /* Share (#234): the link with Copy, and the Teams message as it will look, above the exports. */
-  .share-menu { width: 360px; max-width: calc(100vw - 32px); white-space: normal; } /* the bar's nowrap ran long lines out of the box */
+  .share-menu > * { flex-shrink: 0; } .share-menu :global(*) { scroll-margin: 0; } /* Share (#234): link, Teams message, exports; KP-110 holds it to the window (Header.md) */
+  .share-menu { width: 360px; max-width: calc(100vw - 32px); max-height: calc(100dvh - var(--bar-h, 0px) - 32px); overflow-y: auto; overscroll-behavior: contain; white-space: normal; }
   .share { display: flex; flex-direction: column; gap: 6px; padding: 6px 12px; }
   .share .label { font-size: var(--text-s); font-weight: 600; color: var(--muted); }
   .share .help { font-size: var(--text-s); color: var(--muted); }

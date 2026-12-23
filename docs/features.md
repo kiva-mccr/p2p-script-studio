@@ -648,18 +648,18 @@ Status: a first working version. What it does today:
   shape for everyone (kept in the script): the preview turns upright and collages stack their pictures one above the
   other, here and in the exports. A collage of four is a 2×2 grid, wide or upright.
   Review shows the same timeline, read only: click a block to comment on its row ("row 2, on the timeline"). Kept in the row's `Timeline:` line in script.md.
-  **Full and Big preview:** the switch beside View (Drawer · Full · Big preview) makes the timeline fill the window,
-  with a bigger preview beside the tracks or a big one above them; the ` key (under Esc) steps through them
-  when you're not typing, and Esc goes back to the drawer. All three are the same timeline: the playhead, playing,
+  **Full:** the switch beside View (Drawer · Full · Storyboard) makes the timeline fill the window, with a bigger
+  preview beside the tracks; its ⤢ grows it into a big one above them (kept for next time in this browser, ⤡ or Esc
+  makes it small). The ` key (under Esc) steps through the three when you're not typing, and Esc goes back to the drawer. All three are the same timeline: the playhead, playing,
   zoom and the picked block carry over, and back in the drawer the script shows the playhead's row.
-  In Full and Big preview the lines for the clips on top are always there, above the tiles, with Add: picking a clip
+  In Full, small or grown, the lines for the clips on top are always there, above the tiles, with Add: picking a clip
   moves nothing on the screen, and Esc lets the clip go first, then goes back to the drawer.
   The drawer itself only follows along, so the script keeps most of the window: a picked block gets one line there
   (what it is, how many clips sit on top, Play from here, "Change it in Full"), and everything that changes a row's
-  pictures, a hold, a placeholder or a clip on top is in Full and Big preview. A clip on top picked in the drawer
+  pictures, a hold, a placeholder or a clip on top is in Full. A clip on top picked in the drawer
   (its strip, by click or Enter, or its box on the preview) stays picked there: the line names it ("Clip on top ·
   leaf.jpg") and "Change it in Full" opens Full with it picked; Esc or a click on a tile lets it go.
-  **Storyboard:** the switch's fourth choice shows the storyboard (as Export / Share's, with the same ticks, S/M/L and
+  **Storyboard:** the switch's third choice shows the storyboard (as Export / Share's, with the same ticks, S/M/L and
   Print…) filling the window from side to side, however wide, the frame under the playhead outlined. A click on a frame moves the playhead there; a
   double click (or Enter) goes to it: back to the drawer, its row picked in the script. The ` key steps through all four.
 - **Assets:** the Assets tab is an asset browser: every file and link in the script once, as a tile with its

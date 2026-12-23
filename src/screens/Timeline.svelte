@@ -2,7 +2,7 @@
   import { tourStep } from '../lib/tour';
   // This part's own cards in the guided tour (TR-1, lib/tour.md); Write's is two since KP-80 (one was three times the rest).
   tourStep('write', 70, { target: 'timeline', title: 'The storyboard timeline', text: 'The video in rough: every row\'s pictures in order, timed by its take. It folds away at the bottom of the screen: click its bar, or scroll past the bottom, to open it. Click a block to pick its pictures or cut on a word; a video longer than its row runs on under the next.', unfold: true });
-  tourStep('write', 75, { target: 'timeline', title: 'Watching it play', text: 'Here it plays with the sound off. While it plays, a small preview shows beside the tracks; ⤢ makes it big, to move and resize. View sets the playback speed and puts the words over the preview. Full, Big preview and Storyboard fill the window; the ` key steps through them and Esc comes back.', unfold: true, show: 'play' });
+  tourStep('write', 75, { target: 'timeline', title: 'Watching it play', text: 'Here it plays with the sound off. While it plays, a small preview shows beside the tracks; ⤢ makes it big, to move and resize. View sets the playback speed and puts the words over the preview. Full and Storyboard fill the window; the ` key steps through them and Esc comes back.', unfold: true, show: 'play' });
   tourStep('review', 60, { target: 'review-timeline', title: 'The timeline, to look at', text: 'The same timeline as Write, read only. Comment on a block and it lands on its row, "on the timeline".', unfold: true });
   tourStep('helpers', 80, { helper: 'wheel-zoom', sign: '.wheel-words', unfold: true, demo: 'wheel', title: 'The wheel zooms the timeline', text: 'Turn the wheel on the timeline to zoom. Hold Shift to scroll along it.' });
 </script>
@@ -254,6 +254,12 @@
   // (`<row id>/<n>`) and the collage place picked and lit are the panels' (bound through TimelineTracks); `grabbed` is
   // the box with handles: a clip on top's place key, or `place:<n>` for a place of the collage row picked.
   let insetPicked = $state(''), place = $state(0), lit = $state(-1), grabbed = $state('');
+  // TL-4: a file only for the timeline clicked in Write: Full opens on its row, or on its clip on top (never both picked).
+  export function showFile(id: string, path: string) {
+    const c = insets.find((x) => x.id === id && x.path === path);
+    [selected, insetPicked] = c ? ['', `${c.id}/${c.n}`] : [id, ''];
+    shownAs.set('full');
+  }
   // A clip on top picked (here or in the tracks) shows its handles; let go, they go; so do a place's on another pick.
   $effect(() => {
     const c = insets.find((x) => `${x.id}/${x.n}` === insetPicked);
@@ -346,7 +352,7 @@
 </script>
 
 <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
-<section class="timeline" class:folded={hidden} class:full={shownAs.filling} class:big={shownAs.is === 'big'} class:board={shownAs.is === 'board'} onkeydown={space} aria-label="Timeline" data-videos-kept={kept.inMemory.length} data-tour={readOnly ? 'review-timeline' : 'timeline'} bind:this={section} use:near={() => (shown = true)} use:room use:pinDown use:fullWidth={!readOnly}>
+<section class="timeline" class:folded={hidden} class:full={shownAs.filling} class:big={shownAs.look === 'big'} class:board={shownAs.is === 'board'} onkeydown={space} aria-label="Timeline" data-videos-kept={kept.inMemory.length} data-tour={readOnly ? 'review-timeline' : 'timeline'} bind:this={section} use:near={() => (shown = true)} use:room use:pinDown use:fullWidth={!readOnly}>
   {#if head.now && previewOn && !shownAs.filling && (big || (hidden && (player.started || head.scrub)))}{@render preview(false)}{/if}
   <div class="top">
     <!-- The whole bar folds and unfolds the drawer; folded, a thin strip of the blocks (and the playhead) shows. -->
@@ -392,7 +398,7 @@
       <p class="empty help">The timeline fills in as rows get dialogue or a take.</p>
     {:else}
       <TimelineTracks {onUndo} {insets} {laid} {byId} {numbers} {span} {widen} {zoom} {zoomBy} {fit} small={{ ...small, ...splats.small }} {waves} {dir} {root} {here} {voice} {player} {canPlay} {upright} {head} {scroll}
-        docked={dockedPreview} bind:selected bind:pacing bind:pointed bind:pickedLine bind:insetPicked bind:place bind:lit {layers} {onLayers} {readOnly} {onTimeline} {onFiles} {onRemoveAfter} {onShow} {onComment} {onStill} {onPlayFrom} {onNotice} {swapsFor} onSwap={swapClip} layout={shownAs.is === 'board' ? 'full' : shownAs.is} onFull={() => shownAs.set('full')} />
+        docked={dockedPreview} bind:selected bind:pacing bind:pointed bind:pickedLine bind:insetPicked bind:place bind:lit {layers} {onLayers} {readOnly} {onTimeline} {onFiles} {onRemoveAfter} {onShow} {onComment} {onStill} {onPlayFrom} {onNotice} {swapsFor} onSwap={swapClip} layout={shownAs.look === 'board' ? 'full' : shownAs.look} onFull={() => shownAs.set('full')} />
     {/if}
   </div>
   {#if shownAs.is === 'board' && total}
@@ -406,7 +412,7 @@
      drawer's right end; big, floating where it was left. -->
 {#snippet preview(docked: boolean)}
   <TimelinePreview insets={host.insets} coming={host.coming} pointed={outlined} {grabs} {grabbed} onGrab={grab} onPlace={moveGrab} onHover={(key) => (lit = key.startsWith('place:') ? Number(key.slice(6)) : -1)} paths={host.showing.paths} edits={host.showing.edits} boxes={host.showing.boxes} at={host.onScreen.at} ats={host.onScreen.ats} next={host.upcoming} urls={playUrls} card={host.showing.card} placeholder={head.now?.kind === 'placeholder'} tag={host.showing.tag} said={host.words} title={host.title}
-    time={head.headTime} total={player.started ? player.total : total} on={player.on} onPlay={() => player.playPause()} draws={plugging.at?.all ?? []} onDraw={pencil} {upright} {docked} drawer={drawerH} end={() => section?.getBoundingClientRect().right ?? innerWidth} bind:big={() => big && !shownAs.filling, (v) => (big = v)} filling={shownAs.filling} onClose={() => showPreview(false)} />
+    time={head.headTime} total={player.started ? player.total : total} on={player.on} onPlay={() => player.playPause()} draws={plugging.at?.all ?? []} onDraw={pencil} {upright} {docked} drawer={drawerH} end={() => section?.getBoundingClientRect().right ?? innerWidth} bind:big={() => big && !shownAs.filling, (v) => (big = v)} filling={shownAs.filling} grown={shownAs.is === 'full' ? shownAs.grown : undefined} onGrow={shownAs.grow} onClose={() => showPreview(false)} />
 {/snippet}
 
 {#snippet dockedPreview()}

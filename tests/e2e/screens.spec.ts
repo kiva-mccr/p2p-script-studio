@@ -8,6 +8,13 @@ test.skip(!process.env.CI, "pictures are made and compared on GitHub's runner");
 
 async function shot(page: Page, name: string) {
   await page.mouse.move(0, 0); // no hover (toHaveScreenshot waits for two pictures alike, transitions ended)
+  // A file's grey stand-in holds its place until its picture is made (FilesCell.md): wait for every one on screen and
+  // every picture there, or a slow video picture shows grey (write.png, 2026-12-23).
+  await expect.poll(() => page.evaluate(() => [...document.querySelectorAll('.stand-in, img')].filter((el) => {
+    const box = el.getBoundingClientRect();
+    const seen = box.width > 0 && box.bottom > 0 && box.top < innerHeight && box.right > 0 && box.left < innerWidth;
+    return seen && (el.matches('.stand-in') || !(el as HTMLImageElement).complete);
+  }).length), { timeout: 15_000 }).toBe(0);
   await expect.soft(page).toHaveScreenshot(`${name}.png`); // soft: one run prints every picture that changed, not only the first
 }
 

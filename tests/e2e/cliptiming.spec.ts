@@ -39,6 +39,18 @@ async function opened(page: Page, clip: Locator) {
   await expect(clip).toHaveAttribute('aria-pressed', 'false');
 }
 
+// TL-4: a clip on top's thumbnail in Write's strip opens Full with that clip picked.
+test('a clip on top clicked in the row’s timeline strip opens Full with it picked', async ({ page }) => {
+  await setUp(page, '#/Inset', files);
+  const strip = page.getByRole('list', { name: 'Only on the timeline, row 1' });
+  await expect(strip.getByRole('listitem')).toHaveCount(2);
+  await strip.getByRole('button', { name: 'Show moon.svg on the timeline' }).click();
+  const t = timeline(page);
+  await expect(t.getByRole('group', { name: 'Timeline layout' }).getByRole('button', { name: 'Full', exact: true })).toHaveAttribute('aria-pressed', 'true');
+  await expect(t.getByRole('button', { name: /^Inset moon\.svg, 3 s in/ })).toHaveAttribute('aria-pressed', 'true');
+  await expect(t.getByRole('button', { name: /^Inset face\.svg, 1 s in/ })).toHaveAttribute('aria-pressed', 'false');
+});
+
 test('a clip on top fits its turn: to the next clip in its place, else its row’s end; Length types one', async ({ page }) => {
   await setUp(page, '#/Inset', files);
   const t = timeline(page);

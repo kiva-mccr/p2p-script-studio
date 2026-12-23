@@ -103,3 +103,5 @@ Otherwise it says why in a dark line beside it and shakes; it is never `disabled
 - A version's line and a comment's author have the person's dot (ME-1); a version by several people, or made
   outside the app, has none.
 - `quick` (RF-1b, lib/turns.md): an edit saved while in review is titled "Quick fix during review: …".
+- A comment's and a reply's text show their row links (RL-1, lib/replyquote.ts) as plain words (`linkWords`), never
+  as `[words](#row/id)` (code audit 12-23; history.spec.ts).

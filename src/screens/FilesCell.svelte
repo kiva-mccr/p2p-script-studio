@@ -27,6 +27,7 @@
   import CiteCard from './CiteCard.svelte';
   import { problem } from '../lib/problems';
   import Preview from './Preview.svelte';
+  import TimelineFiles from './TimelineFiles.svelte';
   import SharedFiles from './SharedFiles.svelte';
   import EditClip from './EditClip.svelte';
   import EditSplat from './EditSplat.svelte';
@@ -70,6 +71,7 @@
     locked = false,
     fitTo = () => null,
     whole,
+    onTimelineFile,
   }: {
     files: string[];
     came?: { line: string; from: string } | null;
@@ -85,6 +87,7 @@
     cite?: CiteKit; // a picture's credit (AP-8): a citation after the file's line
     locked?: boolean; // a published script (YT-1c): files open and show their credit, none is added, edited or removed
     fitTo?: (path: string) => { seconds: number; what: string } | null; // a clip's turn in the row, for one fitted to it (AS-20)
+    onTimelineFile?: (path: string) => void; // a file only for the timeline, clicked on its strip: the timeline opens in Full on it (TL-4)
   } = $props();
 
   // Credits (AP-8): quotes beside a file's × (an X until credited, a check after) cite where it came from; a credited file shows "Credit [3]", which opens its card.
@@ -211,9 +214,8 @@
     previews = { ...previews, [path]: null };
   }
 
-  // Files added only for the storyboard timeline (SB-1) are shown minimised: one "+2 for the timeline" chip.
-  let extras = $state(false);
-  const extraCount = $derived(files.filter(timelineOnly).length);
+  // Files added only for the storyboard timeline (SB-1): small thumbnails in one line under the row's own (TL-4).
+  const onTimeline = $derived(files.map((line, i) => ({ line, i, ref: readFileRef(line) })).filter(({ line }) => timelineOnly(line)));
 
   let typed = $state('');
   // AP-23: a link gets a name. Typing or pasting a link opens a name box under it (a paste moves the focus there);
@@ -492,7 +494,7 @@
   role="group" aria-label="Images and files, row {row}" bind:this={cell} ondragover={dragover} ondrop={dropped} onpaste={pasted}>
   {#if hover}<span class="drop-here">Drop to add to row {row}</span>{:else if taking}<span class="drop-here">Drop to use it here too</span>{:else if invites && !locked}<span class="drop-here all">Drop here</span>{/if}
   {#each files as line, i (i + line)}
-    {#if extras || !timelineOnly(line)}
+    {#if !timelineOnly(line)}
     {@const ref = readFileRef(line)}
     {@const preview = ref.kind === 'path' ? previews[ref.target] : null}
     {@const waiting = ref.kind === 'path' && !!fileKind(ref.target) && !tried.has(ref.target)}
@@ -599,9 +601,10 @@
     {/if}
   {/each}
   {#if slotShown === files.length}<span class="slot" aria-hidden="true"></span>{/if}
-  {#if extraCount}
-    <button class="extras" aria-expanded={extras} title={files.filter(timelineOnly).map((l) => readFileRef(l).label).join(', ')}
-      onclick={() => (extras = !extras)}>{extras ? 'Fold the timeline’s files' : `+${extraCount} for the timeline`}</button>
+  {#if onTimeline.length}
+    <TimelineFiles items={onTimeline} {row} {locked} picture={(path) => tilePicture(previews[path])} waiting={(path) => !!fileKind(path) && !tried.has(path)}
+      {carry} menu={(i) => acts(fileActs(i))}
+      onOpen={(path) => onTimelineFile?.(path)} onRemove={removeAt} />
   {/if}
 
   {#each copies as copy (copy.id)}
@@ -769,7 +772,5 @@
   .copied { font-size: var(--text-s); color: var(--muted); }
   /* Where a file carried over its own row would land: a blue line that takes no room (the gaps either side cancel). */
   .slot { align-self: stretch; height: 3px; margin: -7.5px 0; border-radius: var(--radius-s); background: var(--accent); pointer-events: none; }
-  .extras { padding: 2px 8px; border: 0; border-radius: var(--radius-xl); background: var(--tray); font-size: var(--text-s); color: var(--muted); }
-  .extras:hover { background: var(--line); color: var(--ink); }
   .add-form input { font: inherit; font-size: var(--text-m); padding: 6px 8px; border: 1px solid var(--line-strong); border-radius: var(--radius-m); }
 </style>
