@@ -21,6 +21,9 @@ round, the headline says "Looking at r1 · you are in Working line" (it said "St
 changes. Join Lines works when the base is the newest save (index 0) and a cell is taken: `onJoin` (Editor, `file.join`).
 Otherwise it says why in a dark line beside it and shakes; it is never `disabled`, so the click can explain.
 
+HI-7: Play this version (beside Restore, for a version with rows) opens `HistoryPlayer.svelte` right of the changes
+(`.dock`); `playing` is the version it is open for, cleared by `light`, so another version picked closes it.
+
 - **Used by:** `screens/Editor.svelte` (the Write · History switch). **Tests:** `tests/e2e/history.spec.ts`.
 - **Tour:** its own cards, declared at the top of the file (lib/tour.md).
 

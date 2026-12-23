@@ -645,10 +645,6 @@ and the big files (Editor.svelte 844 lines; splitting saves no lines).
 
 New IDs for picks that had none; the others keep theirs (KP-1, RL-3a, CR-12, AR-7e, PB-23, PB-24, KP-11, AR-8, AS-6).
 
-- [ ] **HI-7** A miniplayer in History: see and hear a version beside it. Mock-up first. Fable.
-  Mock-up (2026-12-23): https://claude.ai/artifact/M1a1xXbksb1cmy2BkcHswm (Claude's pick: a Play this version button,
-  the player on the right, Then / Now). An old version plays with today's takes and files (both rewritten in place).
-
 ### Plugins (the user, 2026-12-11: "an external tool addon at some point… a way to take advantage of others' code and tools without rebuilding from scratch or otherwise complicating the codebase, basically HTML based plugins")
 
 - [ ] **PL-2** (unranked side ideas, the user, 2026-12-11; not to build) Plugin candidates Kiva found, kept as
@@ -851,7 +847,9 @@ how much of each screen is bars and panels against the script itself, and what p
   starts 465 px down (the "sent for review" note, a hint line and What's changed) and one row shows. With the timeline
   unfolded two thirds of the window is bars and panels. A row with two pictures is about 380 px tall for one
   sentence. Slimmer layouts are mock-ups for Kiva (RM-1 to RM-3). RM-1 (Write) built 2026-12-23: row 1 at 171 px, 3
-  rows; Review (RM-2) and the first minute (RM-3) wait on Kiva.
+  rows; RM-2 (Review) below; the first minute (RM-3) waits on Kiva.
+  - [x] Review's top (mock-up RM-2, Kiva's Go 2026-12-23): the note, What's changed and its ticks are one strip, the
+    note one line with "more"; the What's changed tick went; the hint line is a one-time helper. Row 1 at 302 px.
 - [ ] **KP-118** Busy screens: 50 to 59 controls show at once in Write, 70 to 83 with comments open, 83 to 86 with the
   timeline unfolded, 71 to 76 in the Export / Share pop-up (against 18 on the scripts list). Six common row actions
   (add, delete, section, flag, add a file, edit a clip) are hidden until the row is hovered.

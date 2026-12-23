@@ -34,6 +34,9 @@ test('Review draws only the rows near the screen; a far row\'s card goes to it a
   await expect(cellOf(page, 200)).toBeInViewport();
   await expect.poll(() => marked(page, 'comment-on')).toEqual(['chlorophyll']);
   // Scrolled to, a far row's suggestion is marked too; a click on its words goes to its card.
+  // A person's own scroll starts with the wheel, which ends the card's bring (lib/reveal.ts watches up to ~3 s while
+  // rows near are drawn); a bare scrollIntoView doesn't, and was pulled back to row 200 on a slow runner.
+  await page.mouse.wheel(0, 1);
   await page.locator('[data-play="r0230"]').scrollIntoViewIfNeeded();
   await expect(cellOf(page, 230)).toBeVisible();
   await expect.poll(() => marked(page, 'suggestion')).toEqual(['Row 230 says']);

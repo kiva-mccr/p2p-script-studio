@@ -633,3 +633,5 @@ drive (SMB) rather than OneDrive: where a line says "real OneDrive", read "the r
   Keynote and Illustrator were not seen.
 - A real Keynote or PowerPoint deck's saved picture read in place (KP-99, `zipPart`, 2026-12-23) on the network drive,
   and a deck over 4 GB (zip64, not read): only small made-up zips in tests.
+- History's player (HI-7, 2026-12-23): seen in tests with made-up takes and the small example on the live site; not
+  with real takes on the network drive, nor an old version whose videos have since been replaced or deleted.

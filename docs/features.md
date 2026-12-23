@@ -239,6 +239,10 @@ Status: a first working version. What it does today:
   it), so a computer new to the folder opens a big script fast; the rest is read the first time History, Print or
   Send for review needs it. Older History is packed 100 versions to a file, so a big History is a few dozen files
   in the shared folder rather than thousands.
+  Play this version, beside a version's name, opens a small player right of its
+  changes and plays from the first row that changed. Then / Now switches between that version and the script as it
+  is today, at the same row. Takes and replaced files are kept once, so an old version plays today's: a row whose
+  words have changed since passes in silence with its old words over the picture. ✕ or Esc closes it.
 - **Saved:** beside the script's name at the top, it says Editing… while what you typed waits to be saved (within 30
   seconds, or at once with Ctrl+S), then Saved. It's red when a save failed (after a few quiet tries), with the
   browser's reason: hover for all of it. What you typed is also kept in the browser until it's saved, so closing the
@@ -433,8 +437,10 @@ Status: a first working version. What it does today:
   three rows under each, the words marked; a row opens the script on Write at that row, with Find holding the words.
   **What's changed:** once a script has been sent back or approved, Review marks the rows changed since then (a blue
   bar and "Changed" or "New"; a removed row stays as one struck-through grey line), so a reviewer rereads only those.
-  The bar above the script says how many; "Show the edits" puts the old text struck through above the new, and "Only
-  changed rows" folds the rest to one line. Untick "What's changed" to read without marks (remembered on your computer).
+  One strip above the script holds the note it was sent for review with, on one line ("more" reads it whole, Hide
+  folds it away), and, when rows changed, how many: "Show edits" puts the old text struck through above the new
+  (remembered on your computer), and "Only changed" folds the rest to one line. The first time Review opens, a small
+  card on the script's words says that selecting any text comments on it or suggests a change (a helper, shown once).
 - **Changed since you last looked:** open a script and the rows other people changed since you last opened it on
   this computer are marked the same way, with who changed each one ("3 changes since Tuesday by Ana and Jo"). Your
   own edits are never marked. ‹ › step through them, "Show the edits" shows the old words above the box (you can still

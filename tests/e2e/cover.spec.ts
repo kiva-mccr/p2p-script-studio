@@ -186,6 +186,10 @@ test('Cover hides the script and names on every screen, and none of the app\'s o
   await check(page, 'History');
   await page.locator('button.entry').nth(1).click(); // r1: the saves between are folded under r2 (BX-15a)
   await check(page, 'History, an older version');
+  await page.getByRole('button', { name: 'Play this version' }).click(); // HI-7: the old words over the picture
+  await page.getByRole('complementary', { name: 'Player' }).getByRole('button', { name: 'Pause' }).click();
+  await check(page, 'History, an older version playing');
+  await page.keyboard.press('Escape');
   await page.getByRole('region', { name: 'Timeline' }).locator('[data-dot]').last().click();
   await expect(page.getByRole('region', { name: 'Rows to join' })).toBeVisible();
   await check(page, 'History, rows to join');

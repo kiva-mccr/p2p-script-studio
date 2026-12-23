@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import example from '../../docs/example/Episode 03 - How Photosynthesis Works/script.md?raw';
-import { backNote, changes, outForReview, describe as say, heads, holdEnds, nextName, officialName, seriesOf, versionNames, reviewEnd, reviewNote, sameScript, sendVersion, sinceReview, summary, touched, type Version } from '../../src/lib/history';
+import { backNote, changes, oldTakes, outForReview, describe as say, heads, holdEnds, nextName, officialName, seriesOf, versionNames, reviewEnd, reviewNote, sameScript, sendVersion, sinceReview, summary, touched, type Version } from '../../src/lib/history';
 import { giveIds, parseScript, parseVersion, rows, writeScript } from '../../src/lib/script';
 
 const edit = (from: string, to: string) => example.replace(from, to);
@@ -238,5 +238,28 @@ describe('a version holding a row id twice (KP-30)', () => {
     expect(ids(twice)).toEqual(ids(twice));
     expect(new Set(ids(twice)).size).toBe(ids(twice).length);
     expect(ids(example.replace(' <!-- id: p8x2m -->', ''))[1]).toBe('');
+  });
+});
+
+describe('oldTakes (HI-7): the takes an old version can play', () => {
+  const now = rows(parseScript(example));
+  const take = (text: string) => ({ text });
+  const takes = { [now[0].id]: take(now[0].dialogue), [now[1].id]: take(now[1].dialogue) };
+  it('a row keeps its take while the take reads its words; one changed since has none', () => {
+    const then = rows(parseScript(example.replace('three simple ingredients', 'three things')));
+    const fit = oldTakes(then, now, takes);
+    expect(Object.keys(fit.takes)).toEqual([now[0].id]);
+    expect([...fit.changed]).toEqual([now[1].id]);
+  });
+  it('a take recorded for the old words plays them, though the row reads otherwise now', () => {
+    const edited = rows(parseScript(example.replace('three simple ingredients', 'three things')));
+    expect(Object.keys(oldTakes(now, edited, takes).takes)).toEqual([now[0].id, now[1].id]);
+  });
+  it('a citation added is not a new line; a take saved without its words is held to the row as it reads now', () => {
+    const cited = rows(parseScript(example.replace('tiny factory.', 'tiny factory. [@smith2020]')));
+    expect(Object.keys(oldTakes(cited, now, takes).takes)).toEqual([now[0].id, now[1].id]);
+    const bare = { [now[0].id]: take('') };
+    expect(Object.keys(oldTakes(now, now, bare).takes)).toEqual([now[0].id]);
+    expect([...oldTakes(now, now.slice(1), bare).changed]).toEqual([now[0].id]);
   });
 });

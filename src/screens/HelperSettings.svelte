@@ -252,6 +252,8 @@
     </div>
   {/each}
 </div>
+<label class="check" class:lit={lit === 'review-select'} data-helper="review-select"><input type="checkbox" checked={helpers.switched('review-select')} disabled={!helpers.all} onchange={(e) => helpers.set('review-select', e.currentTarget.checked)} />
+  <span>Say how to comment in Review<small>The first time Review opens, a small card on the script's words says that selecting any text comments on it or suggests a change. Shown once.</small></span></label>
 <label class="check" class:lit={lit === 'replies-ask'} data-helper="replies-ask"><input type="checkbox" checked={helpers.switched('replies-ask')} disabled={!helpers.all} onchange={(e) => helpers.set('replies-ask', e.currentTarget.checked)} />
   <span>Ask where Replies to you should show<small>The first time the script list's For me shows replies to your comments, a small card asks where they should live: above the scripts, in a tab of their own, or nowhere. Asked once; Settings › Script list changes it any time.</small></span></label>
 <label class="check" class:lit={lit === 'pick-keys'} data-helper="pick-keys"><input type="checkbox" checked={helpers.switched('pick-keys')} disabled={!helpers.all} onchange={(e) => helpers.set('pick-keys', e.currentTarget.checked)} />
