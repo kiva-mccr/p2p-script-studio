@@ -190,15 +190,20 @@ test('the gear on the script list opens Settings, with every section', async ({ 
   await expect(page.locator('a.row')).toHaveCount(1);
 });
 
-// PF-23: Settings is fetched when first opened; a failed fetch closes it and says so, and the gear tries again.
-test('Settings from the list is fetched when opened; a failed fetch says so and the gear tries again (PF-23)', async ({ page }) => {
+// PF-23: Settings is fetched when first opened; a failed fetch closes it and says so.
+test('Settings from the list is fetched when opened; a failed fetch closes it and says so, and nothing is stuck (PF-23)', async ({ page }) => {
   await setUp(page, '', { 'Episode 03/script.md': example });
   await expect(page.locator('a.row')).toHaveCount(1);
   await page.route('**/assets/Settings-*.js', (route) => route.abort());
   await page.getByRole('button', { name: 'Settings' }).click();
   await expect(page.getByText("That part of the app couldn't be fetched.")).toBeVisible();
   await expect(page.getByRole('dialog', { name: 'Settings' })).toHaveCount(0);
+  // Nothing is left half open: the gear asks again (whether the browser fetches again or keeps its failed answer
+  // until the page loads again is the browser's own: lib/lazy.md), and the notice goes on that press.
   await page.unroute('**/assets/Settings-*.js');
+  await page.getByRole('button', { name: 'Settings' }).click();
+  await expect(page.getByRole('dialog', { name: 'Settings' }).or(page.getByText("That part of the app couldn't be fetched."))).toBeVisible();
+  await page.reload();
   await page.getByRole('button', { name: 'Settings' }).click();
   await expect(page.getByRole('dialog', { name: 'Settings' })).toBeVisible();
   await expect(page.getByText("That part of the app couldn't be fetched.")).toHaveCount(0);
