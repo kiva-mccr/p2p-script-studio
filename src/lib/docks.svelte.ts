@@ -94,10 +94,10 @@ export class Docks {
   /** The room a side takes beside the script: grown, it lies over the script from its own 380 px place. */
   taken = (side: Side): number => (!this.tabs(side).length ? 0 : this.open[side] ? DOCK_WIDTH : EDGE_WIDTH);
 
-  /** A panel is open on each side: the script between them folds columns to fit (Write, lib/folds.svelte.md). */
-  get both(): boolean {
-    return SIDES.every((s) => this.open[s] && this.tabs(s).length > 0);
-  }
+  /** The width left for the script on a page `width` wide while a panel is open on either side (KP-111), else null:
+   *  Write folds columns for now to fit it (lib/folds.svelte.md). 32: the page's margins. */
+  room = (width: number): number | null =>
+    SIDES.some((s) => this.open[s] && this.tabs(s).length > 0) ? width - this.taken('left') - this.taken('right') - 32 : null;
 
   private remember() {
     keep('side-left', this.left.join(','));
