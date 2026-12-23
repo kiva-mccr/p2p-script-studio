@@ -9,7 +9,7 @@ import { syntaxTree } from '@codemirror/language';
 import { Annotation, Compartment, EditorState, StateEffect, StateField, Transaction, type Extension, type Range, type Text } from '@codemirror/state';
 import { Decoration, EditorView, ViewPlugin, WidgetType, keymap, placeholder as placeholderText, type DecorationSet, type ViewUpdate } from '@codemirror/view';
 import { defaultKeymap, history, historyKeymap, isolateHistory } from '@codemirror/commands';
-import { continueList, equationSpans, renumber, toggle, unlist, type Mark } from './format';
+import { continueList, equationSpans, renumber, sameRow, tidyKey, toggle, unlist, type Mark } from './format';
 import { plain } from './shown';
 import { drawTex, loadKatex } from './equations';
 import { spellChecked, type OnMiss } from './spellbox';
@@ -40,8 +40,9 @@ export type LiveOptions = {
   /** Pasted text the box may put in as something else (CM-7: words from the script, as a quote of their row). It
    *  goes in as pasted first, then as given, two steps for Ctrl+Z: one Undo leaves the plain words. */
   onPaste?: (text: string) => string | null;
-  /** Tables as a grid you type into (LM-4, lib/livetables.ts; wiki pages only), fetched with the box. */
-  tables?: Extension;
+  /** Tables as a grid you type into (LM-4, lib/livetables.ts; wiki pages only), fetched with the box. It is handed
+   *  the spell check for the small editor in a cell. */
+  tables?: (cell: Extension) => Extension;
 };
 
 // The lines any caret or selection is on, while the box has the focus: there the marks show.
@@ -398,6 +399,12 @@ const FORMAT_KEYS: [string, Mark][] = [['Mod-b', 'bold'], ['Mod-i', 'italic'], [
 // A change put in from outside (`setText`): not a step for Ctrl+Z, and not typing.
 const outside = Annotation.define<boolean>();
 
+// The table library lining up or mending a table by itself, after any change or click (LM-4): typing only when the
+// change before it was, or a page would be saved when nobody typed (someone else's save merged in, a click on a page
+// opened). Otherwise it is saved with the next typing. Its own mark for these is private, so it is told by what
+// changed: only spaces, dashes and blank lines in tables.
+const tidied = (t: Transaction) => !t.docChanged || (!t.isUserEvent('input') && !t.isUserEvent('delete') && tidyKey(t.startState.doc.toString()) === tidyKey(t.newDoc.toString()));
+
 // Numbered lists count again after every change typed (AP-29, lib/format.ts's `renumber`), in the same step, so one
 // Ctrl+Z takes back the change and its numbers. Never after an undo or redo, nor a text from outside.
 const counted = EditorState.transactionFilter.of((tr) => {
@@ -426,7 +433,8 @@ export function liveBox(parent: HTMLElement, text: string, o: LiveOptions): Edit
   const state = EditorState.create({ doc: text });
   // The caret starts after a hidden title line, so Tab into the box never types into it.
   const start = o.title ? headEnd(state, o.title) : 0;
-  return new EditorView({
+  let typed = false; // the last change was typed here, not put in from outside
+  const view = new EditorView({
     parent,
     state: EditorState.create({
       doc: text,
@@ -453,23 +461,37 @@ export function liveBox(parent: HTMLElement, text: string, o: LiveOptions): Edit
         o.placeholder ? placeholderText(o.placeholder) : [],
         titled.of(o.title ? titleLine(o.title) : []),
         counted,
-        o.tables ?? [],
+        o.tables ? o.tables(o.onMiss && !o.readonly ? spellChecked(o.onMiss) : EditorView.contentAttributes.of({ spellcheck: 'true' })) : [],
         marks(o),
         look,
         o.onPaste ? EditorView.domEventHandlers({ paste: (e, v) => pasted(e, v, o.onPaste!) }) : [],
         EditorView.updateListener.of((u) => {
-          if (u.docChanged && !u.transactions.some((t) => t.annotation(outside))) o.onChange(u.state.doc.toString());
-          if (u.focusChanged && u.view.hasFocus) o.onFocus?.();
+          if (!u.docChanged) return;
+          if (u.transactions.some((t) => t.annotation(outside))) typed = false;
+          else if (!o.tables || !u.transactions.every(tidied)) ((typed = true), o.onChange(u.state.doc.toString()));
+          else if (typed) o.onChange(u.state.doc.toString()); // lined up after typing: part of it
         }),
       ],
     }),
   });
+  // The focus coming into the box from outside, also straight into a table cell's own small editor (LM-4), whose
+  // events CodeMirror's own handlers never see (they are the widget's).
+  view.dom.addEventListener('focusin', (e) => void (view.dom.contains(e.relatedTarget as Node | null) || o.onFocus?.()));
+  return view;
+}
+
+// A table row that only differs from one in the box by how it is lined up keeps the box's (LM-4): a change from
+// outside then never runs through a table the grid has lined up (its cell editor broke the row in two, seen in a test).
+function keptRows(now: string, text: string): string {
+  const rows = new Map(now.split('\n').filter((l) => /^\s*\|/.test(l)).map((l) => [sameRow(l), l]));
+  return rows.size ? text.split('\n').map((l) => rows.get(sameRow(l)) ?? l).join('\n') : text;
 }
 
 /** Puts `text` in the box (someone else's save, a version brought back), changing only the stretch that differs. */
 export function setText(view: EditorView, text: string) {
   const doc: Text = view.state.doc;
   const now = doc.toString();
+  text = keptRows(now, text);
   if (now === text) return;
   view.dispatch({
     changes: diff(now, text),

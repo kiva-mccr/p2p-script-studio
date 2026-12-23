@@ -45,5 +45,10 @@ const cellLook = syntaxHighlighting(HighlightStyle.define([
   { tag: tags.monospace, fontFamily: 'ui-monospace, Menlo, Consolas, monospace', fontSize: '12.5px' },
 ]));
 
-/** The table grid for a wiki box: keys inside a cell work on the cell (Ctrl+A picks its words), Ctrl+Z on the page. */
-export const tables = (): Extension => [fit, cellLook, markdownTables({ theme, style, extensions: [keymap.of(defaultKeymap), cellLook], globalKeyBindings: historyKeymap })];
+/** The table grid for a wiki box: keys inside a cell work on the cell (Ctrl+A picks its words), Ctrl+Z on the page.
+ *  `cell` is the box's spell check, for the small editor in the cell being typed in. */
+export const tables = (cell: Extension): Extension => [
+  fit,
+  cellLook,
+  markdownTables({ theme, style, extensions: [keymap.of(defaultKeymap), cellLook, cell], globalKeyBindings: historyKeymap }),
+];

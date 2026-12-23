@@ -1,7 +1,7 @@
 import { expect, test, type Page } from './base';
 import type { Locator } from '@playwright/test';
 import { readFileSync } from 'node:fs';
-import { readFile, setUp } from './folder';
+import { readFile, setUp, writeFile } from './folder';
 
 // Tables in the wiki's live box are a grid you type into (LM-4, lib/livetables.ts, codemirror-markdown-tables).
 const example = readFileSync('docs/example/Episode 03 - How Photosynthesis Works/script.md', 'utf8');
@@ -62,4 +62,26 @@ test('a table in a wiki page is a grid you type into, saved as lined-up Markdown
   await grid.locator('.tbl-handle').first().click();
   await page.getByRole('menuitem', { name: 'Sort by column (Z-A)' }).click();
   await expect.poll(() => readFile(page, 'wiki/Glossary.md')).toMatch(/\| stomata .*\n\| chlorophyll /);
+});
+
+test('a table is saved only when typed in: someone else\'s save, read on clicking into a cell, stays as written (LM-4)', async ({ page }) => {
+  const box = await openPage(page);
+  const grid = box.locator('table');
+  await expect(grid.getByRole('gridcell', { name: 'KLOR-uh-fill' })).toBeVisible();
+  // Someone else saves meanwhile, the table not lined up; clicking straight into a cell reads it first.
+  const theirs = PAGE.replace('Words we say on camera.', 'Words we say on camera, by Sam.');
+  await writeFile(page, 'wiki/Glossary.md', theirs, { outside: true });
+  await grid.getByText('stomata', { exact: true }).click();
+  await inCell(grid);
+  await expect(box).toContainText('by Sam.');
+  // Only the click and their save: the table is lined up on screen, the file left as they wrote it.
+  await page.waitForTimeout(2500); // past the page's save wait (1.5 s)
+  expect(await readFile(page, 'wiki/Glossary.md')).toBe(theirs);
+  // Typing saves, lined up, with their words kept and the table once.
+  await page.keyboard.press('Control+End');
+  await page.keyboard.type('s');
+  await expect.poll(() => readFile(page, 'wiki/Glossary.md')).toContain('| stomatas    |');
+  const saved = await readFile(page, 'wiki/Glossary.md');
+  expect(saved).toContain('by Sam.');
+  expect(saved.match(/chlorophyll/g)).toHaveLength(1);
 });

@@ -21,7 +21,16 @@ tokens and keys.
 - The cell's highlighting is read from the box's own state, so `cellLook` goes on the box too: only marks the box
   already draws the same way (bold, italic, struck, code), or text outside tables would change.
 - A click puts the cell's editor in a moment later: a test waits for its `.cm-content` to have the focus.
-- Clicking into a table lines up its columns in the file (a change saved, one Ctrl+Z step); opening a page doesn't.
+- The library lines a table up by itself after any change or click, with a mark of its own we can't read. The box
+  (lib/livemd.ts `tidied`) tells it by what changed (only spaces by `|`, dashes under the heads, blank lines:
+  `tidyKey` in lib/format.ts) and calls it typing only right after typing: a click or someone else's save merged in
+  never saves the page. Found in review before merging.
+- Lined up differently is the same row: `combinePlans` compares rows by `sameRow`, or two people's saves of one table
+  added the whole table again at the end; `setText` keeps the box's lined-up rows (`keptRows`), or a change from
+  outside ran through the grid and split a row in two (seen in wikitables.spec.ts).
+- A click straight into a cell gives the focus to the cell's editor, which CodeMirror's handlers never see: the box
+  listens for `focusin` on its own element, so the page reads a newer save first.
+- The cell's editor gets the box's spell check (`tables(cell)`), or table words were no longer underlined.
 - The box's own min-heights (MarkdownBox, WikiPage, Planning) are for its outer `.cm-content` only (`.md > .cm-editor
   > .cm-scroller > .cm-content`): a bare `.cm-content` also stretched every cell's editor.
 - Cells show `[[links]]`, equations and files as their Markdown, not drawn (the library's cell editor is plain).

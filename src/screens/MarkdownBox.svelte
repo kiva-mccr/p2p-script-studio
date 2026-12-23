@@ -35,7 +35,7 @@
     lib = l;
     if (gone) return;
     view = box = lib.liveBox(host, value, {
-      label, placeholder, readonly, file, title, tables: grid?.tables(),
+      label, placeholder, readonly, file, title, tables: grid?.tables,
       onPage: (p, h) => onPage?.(p, h),
       onEscape: onescape ? () => onescape?.() : undefined,
       onPaste: onpaste ? (text) => onpaste(text) : undefined,
