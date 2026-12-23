@@ -28,7 +28,7 @@
   import { flipTick } from '../lib/planning';
   import NoteText from './NoteText.svelte';
   import Loading from './Loading.svelte';
-  import { cheer, roundProgress } from '../lib/roundprogress';
+  import { cheer, dealtWith, roundProgress } from '../lib/roundprogress';
 
   // Write's Comments tab (RV-13, board 37 idea A): the writer replies, resolves and accepts or rejects suggestions
   // beside the text. New comments are started in Review. A card takes you to its row (onShow).
@@ -197,9 +197,12 @@
     {#each back.notes ?? [] as n (n.id)}{@render backed(n, "'s note")}{/each}
   {/if}
   {#if round}
-    <div class="round" class:all={round.done === round.of}>
-      <p><b>{round.done === round.of ? `All ${round.of}` : `${round.done} of ${round.of}`}</b> from this round resolved</p>
-      <div class="track" role="progressbar" aria-label="This round resolved" aria-valuemin={0} aria-valuemax={round.of} aria-valuenow={round.done}><div class="fill" style:width="{(round.done / round.of) * 100}%"></div></div>
+    <!-- On hold stays counted, a yellow stretch after the green (the user's ask, 2026-12-22). -->
+    <div class="round" class:all={dealtWith(round)}>
+      <p><b>{round.done === round.of ? `All ${round.of}` : `${round.done} of ${round.of}`}</b> from this round resolved{#if round.held}{' '}<span class="held">· {round.held} on hold</span>{/if}</p>
+      <div class="track" role="progressbar" aria-label="This round resolved" aria-valuemin={0} aria-valuemax={round.of} aria-valuenow={round.done}
+        aria-valuetext={round.held ? `${round.done} of ${round.of} resolved, ${round.held} on hold` : undefined}
+        ><div class="fill" style:width="{(round.done / round.of) * 100}%"></div>{#if round.held}<div class="fill hold" style:width="{(round.held / round.of) * 100}%"></div>{/if}</div>
       {#if cheer(round)}<p class="cheer" aria-live="polite">{cheer(round)}</p>{/if}
     </div>
   {/if}
@@ -279,8 +282,11 @@
   .round { display: flex; flex-direction: column; gap: 6px; }
   .round p { margin: 0; font-size: var(--text-m); color: var(--ink-2); }
   .round b { font-weight: 600; color: var(--ink); }
-  .track { height: 8px; border-radius: var(--radius-xl); background: var(--line); overflow: hidden; }
-  .fill { height: 100%; border-radius: inherit; background: var(--status-approved); transition: width 0.4s; }
+  .track { display: flex; height: 8px; border-radius: var(--radius-xl); background: var(--line); overflow: hidden; }
+  .fill { height: 100%; background: var(--status-approved); transition: width 0.4s; }
+  .fill:last-child { border-radius: 0 var(--radius-xl) var(--radius-xl) 0; }
+  .fill.hold { background: var(--comment-line); }
+  .round .held { color: var(--warn-ink); }
   .round .cheer { font-size: var(--text-s); color: var(--added); }
   @media (prefers-reduced-motion: reduce) { .fill { transition: none; } }
   .kind { margin: 4px 0 0; font-size: var(--text-s); font-weight: 600; color: var(--muted); }
