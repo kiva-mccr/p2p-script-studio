@@ -47,3 +47,5 @@ list buttons, Ctrl+B).
   only while the caret is in it: before, a lesson page opened with its `key: value` lines on top (seen on the live site).
 - `onPaste` (CM-7): a paste the box turns into something else goes in as two transactions, each with
   `isolateHistory`, so one Ctrl+Z leaves the words as pasted.
+- `tables` (LM-4, lib/livetables.md) comes in ready made, so the box never imports the table library itself: the
+  plan and comment boxes stay as small as before.

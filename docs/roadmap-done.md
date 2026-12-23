@@ -3755,6 +3755,12 @@ mutation testing (Stryker: too slow for every pull request), ESLint for import r
   (All, For me, archived) finds words in names and rows (Dialogue, On screen, Images & files; not comments), one typo
   forgiven (uFuzzy, already in the app); matching rows under each script, a click opens Write at that row with Find
   holding the words (`?find=…&row=`). script.md is read once per tab, again only when it changed; loaded on first use.
+- [x] **LM-4** (side idea from SM-3, 2026-12-18; mock-up https://claude.ai/artifact/Q6fJp1tRUkmWnAD9Ye3gRc; the user's
+  Go 2026-12-23 with "use the library", after asking for the grid while editing and for adding, removing and
+  reordering) Tables in the wiki page you edit are a grid you type into, always: codemirror-markdown-tables (MIT,
+  1.0.1), lib/livetables.md. Tab/Enter move on and add rows; a row's or column's edge opens sort, align, add, move,
+  duplicate, clear and delete; the file stays plain Markdown, its columns lined up. Fetched with the wiki's box only
+  (about 47 kB gzipped), start-up unchanged. Cell words checked to reach the page escaped (untrusted.spec.ts).
 
 ### Stitches (the user, 2026-12-17: "the whole idea is to make retiming automatic"; mock-ups and picks in the project files, stitch/)
 
@@ -4127,6 +4133,12 @@ in it while paused), the length and mute. Sounds show their waveform as the bar,
   preview's ⤢ grows it above the tracks (today's Big preview), ⤡ or Esc makes it small; grown is kept in this browser;
   the ` key steps through the three only.
 
+- [x] **KP-93** Feedback's bar at the bottom of the window covers most of the short drawer's scroll strip while it is
+  open (the drawer used to be tall enough for it not to matter). Mock-up (2026-12-23):
+  https://claude.ai/artifact/PA97WcwKd96JkLF2eLEet7 (Claude's pick: a slim pill in the bottom-left corner).
+  Done 2026-12-23 (Kiva's pick: the slim pill in the corner): "Feedback: click a part · U uses the page · Esc stops",
+  bottom-left, over the open drawer's hint line or above the folded bar (`stripFoot`, lib/feedback.ts); an e2e check
+  at 1280×800 and 1024×700 that it covers neither the bar nor the scroll strip.
 ### Speed and code structure (Kiva, 2026-12-23: "if there is more stuff we can do optimization wise either in the codebase organization/structure or in processing speed we need to track and plan for that too"; measured 2026-12-23)
 
 - [x] **OR-3** The import rules (.dependency-cruiser.cjs) still let history.ts, chapters.ts and versioncache.ts import

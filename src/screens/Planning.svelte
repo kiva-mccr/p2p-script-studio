@@ -206,7 +206,7 @@
 
 <style>
   .body { flex: 1; overflow-y: auto; padding: 12px 20px 16px; font-size: var(--text-l); }
-  .plan :global(.md .cm-content) { min-height: 50vh; }
+  .plan :global(.md > .cm-editor > .cm-scroller > .cm-content) { min-height: 50vh; }
   .plan :global(.lists) { display: flex; gap: 2px; padding: 3px 6px; border: 1px solid var(--line-strong); border-bottom: 0;
     border-radius: var(--radius-l) var(--radius-l) 0 0; background: var(--tray); }
   .plan :global(.lists + .md) { border-top-left-radius: 0; border-top-right-radius: 0; }
