@@ -181,7 +181,7 @@
   const room = $derived(side.both ? (innerWidth.current ?? 0) - 2 * DOCK_WIDTH - 48 : null);
   // Plugins (PL-1a, lib/plugins.md): what this browser agreed to run for this folder. A plugin that shows as a tab
   // opens the side panel's Plugins tab, in Write.
-  const plugs = new Plugged(untrack(() => folder));
+  const plugs = new Plugged(untrack(() => folder), () => mode);
   const openPlugin = (id: string) => plugs.open(id) === 'tab' && (switchMode('write'), side.show('plugins'));
   plugs.shower = openPlugin;
   plugs.keeper = (row, made, from) => keepFile(row, made, from, true);

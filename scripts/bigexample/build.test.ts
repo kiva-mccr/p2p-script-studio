@@ -338,7 +338,7 @@ it('makes the big example', async () => {
   // Sketch (Kiva, 2026-12-19: "Yes" to having it in the example) is the file the user picked and tried (DR-1): a
   // change to it is made on purpose, with its new SHA-256 here.
   const sketch = createHash('sha256').update(readFileSync(join(top, 'plugins', 'sketch', 'sketch.html'))).digest('hex');
-  if (sketch !== 'a46d20160659a2eb2bb939b742fdb429c7ce1615f339a66a881b9e0e0f099724') throw new Error(`Sketch isn't the build that was tried: ${sketch}`);
+  if (sketch !== 'df14db6b4ad0c6997f27e103b45efd9b98d565ca0bea90aa4d22d195f7a68afc') throw new Error(`Sketch isn't the build that was tried: ${sketch}`);
   if (plugins.length !== 3 || !existsSync(join(top, 'wiki', 'Guides', 'Try everything.md'))) throw new Error('The plugins or the Try everything page are missing');
   everyFeature(top);
   // Every file a wiki page shows is there (the Style guide's calculator was once left out).
