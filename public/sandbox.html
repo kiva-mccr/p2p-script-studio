@@ -15,7 +15,7 @@
   var started = false;
   addEventListener('message', function (e) {
     if (e.source !== parent || !e.data) return;
-    if (started) { if (e.data.file instanceof File) give(e.data.file); else if (e.data.snap === true) snap(); return; }
+    if (started) { if (e.data.file instanceof File) { where(e.data.tab); give(e.data.file); } else if (e.data.snap === true) snap(); return; }
     if (typeof e.data.html !== 'string') return;
     started = true;
     // A plugin's way to the site (PL-1c, src/box/studio.ts, put in above when the site is built): `studio.words()` and
@@ -53,6 +53,7 @@
     // Scripts from a parsed document don't run when moved: each is made again, in order, so it does.
     var scripts = html.querySelectorAll('script');
     document.replaceChild(html, document.documentElement);
+    if (e.data.plugin) where(e.data.tab);
     for (var i = 0; i < scripts.length; i++) {
       var old = scripts[i], fresh = document.createElement('script');
       for (var j = 0; j < old.attributes.length; j++) fresh.setAttribute(old.attributes[j].name, old.attributes[j].value);
@@ -76,6 +77,11 @@
     new ResizeObserver(tell).observe(document.documentElement);
     tell();
   });
+  // Which of the site's tabs opened the plugin (DR-3): one of four words on the page's root, there before the app's
+  // scripts run and set again with each file handed in. Sketch picks its menu by it; nothing else is told.
+  function where(tab) {
+    if (tab === 'write' || tab === 'review' || tab === 'assets' || tab === 'history') document.documentElement.dataset.studioTab = tab;
+  }
   // Take a picture (WK-1): the site asks, the page draws itself (src/box/studio.ts) and hands the PNG over; null
   // when it couldn't, so the site can say so.
   function snap() {

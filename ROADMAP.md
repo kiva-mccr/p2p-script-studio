@@ -746,7 +746,11 @@ KP-47 to KP-51 in Known problems.
   - Onion skin: how many frames deep is chosen, before (red) and after (green) apart, fainter with distance; never
     saved.
   - Saved as a see-through WebM clip for the row, plus a picture that opens in Sketch again with every frame.
-  - [ ] **DR-3a** Sketch: the two menus, the polygon, the frame strip, colours, widths and onion skin.
+  - [x] **DR-3a** Sketch: the two menus, the polygon, the frame strip, colours, widths and onion skin. Done
+    2026-12-23 (docs/plugins.md): the site tells the box the tab (`data-studio-tab`); Polygon is dragged out, 3 to 24
+    sides; New, Copy and Delete frame, Play at 4 to 24 a second, `,` and `.` step; onion skin 0 to 5 deep each way;
+    Save puts every frame in one PNG that opens again. Left for later, unranked: dragging frames into a new order,
+    holding one frame longer than the others.
   - [ ] **DR-3b** Saving the frames as a see-through clip. First check that the see-through part holds in the
     timeline's preview and in the MP4 export; ask the user if it does not.
 

@@ -112,3 +112,35 @@ test('with two plugins the pencil asks which; a frame with no picture is the row
   await expect(other.getByRole('button', { name: 'Save as a new file on row 1' })).toBeVisible();
   await expect(other.getByRole('button', { name: /Add to a comment/ })).toHaveCount(0);
 });
+
+// DR-3: the box is told which tab a plugin was opened from, one word on its page's root, there before the app runs
+// and set again with each picture handed in. Sketch shows its short Review note menu from Review by it.
+const TELLER = `<!doctype html><html><head><title>Teller</title></head><body style="margin:0">
+<div id="zone" style="height:100vh"><p id="first"></p><p id="got"></p></div>
+<script>
+  const tab = () => document.documentElement.dataset.studioTab;
+  document.getElementById('first').textContent = 'opened from ' + tab();
+  const zone = document.getElementById('zone');
+  zone.addEventListener('dragover', (e) => e.preventDefault());
+  zone.addEventListener('drop', (e) => { e.preventDefault(); document.getElementById('got').textContent = 'handed from ' + tab(); });
+</script></body></html>`;
+
+test('a plugin is told the tab it was opened from, and again with each frame handed in', async ({ page, studio }) => {
+  await studio.open({ ...FILES, 'plugins/marker/index.html': TELLER });
+  const t = timeline(page);
+  await t.getByRole('button', { name: 'Unfold', exact: true }).click();
+  await t.getByRole('button', { name: /^Row 2 · / }).click();
+  await add(page, 'Marker');
+  const inBox = page.frameLocator('iframe[title="Marker"]');
+  await t.getByRole('button', { name: 'Draw on this frame' }).click();
+  await expect(inBox.locator('#first')).toHaveText('opened from write', { timeout: 15000 });
+  await expect(inBox.locator('#got')).toHaveText('handed from write', { timeout: 15000 });
+  await page.getByRole('dialog', { name: 'Marker' }).getByRole('button', { name: 'Close' }).click();
+
+  await page.getByRole('button', { name: /^Review/ }).click();
+  await timeline(page).getByRole('button', { name: 'Draw on this frame' }).click();
+  await expect(inBox.locator('#first')).toHaveText('opened from review', { timeout: 15000 });
+  await expect(inBox.locator('#got')).toHaveText('handed from review', { timeout: 15000 });
+  // Only that word: the page's root holds nothing else of the site's.
+  expect(await inBox.locator('html').evaluate((el) => Object.keys((el as HTMLElement).dataset))).toEqual(['studioTab']);
+});
