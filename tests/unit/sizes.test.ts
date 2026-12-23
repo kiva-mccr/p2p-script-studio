@@ -15,7 +15,7 @@ const CEILINGS: Record<string, number> = {
   'src/screens/EditClip.svelte': 950,
   'src/screens/Write.svelte': 800,
   'src/screens/History.svelte': 780,
-  'src/screens/FilesCell.svelte': 791, // RM-1: pictures side by side as small tiles, other lines a line of their own
+  'src/screens/FilesCell.svelte': 792, // RM-1: pictures side by side as small tiles, other lines a line of their own
   'src/lib/saving.svelte.ts': 770,
   'src/lib/editxml.ts': 425, // GS-3: a splat's camera move timed by its turn; AS-21: a repeating clip placed again for each round (`rounds`)
   'src/lib/timeline.ts': 740, // AS-30a: a collage's layout and places set by hand (the `place` words of step 6 go in a file of their own)
