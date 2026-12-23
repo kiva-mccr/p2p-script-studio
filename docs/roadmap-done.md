@@ -3517,6 +3517,10 @@ mutation testing (Stryker: too slow for every pull request), ESLint for import r
   from "tiny" to "food" for it. See it", with the line's earlier wordings inside the warning box; a click on one turns
   the comment into a suggestion of those words, the comment becoming its Why. Never blocks. Playable mock-up
   https://claude.ai/artifact/5g9Kt9tRGk2oPRi5XhfJ8n. lib/undoes.ts `mayUndo`, screens/UndoWarn.svelte.
+- [x] **CM-11** Done 2026-12-23 (Kiva's ask "make on hold comments accrue as yellow", picks and Go 2026-12-22 17:51Z,
+  mock-up https://claude.ai/artifact/WxH1FyjC9GnnbgHQFJ8wCr): CM-1's round bar now counts comments on hold, a yellow
+  (`--comment-line`) stretch after the green, "64 of 70 from this round resolved · 3 on hold". Only holds left is
+  done (pick A): full bar, "All dealt with. Send it back for review when ready." lib/roundprogress.ts `dealtWith`.
 - [x] **RL-1** Done 2026-12-18 (Kiva's ask "if you ctrl-c ctrl-v a set of words from a row into a comment it should
   show the words … if you click it it works as a link to goto or preview in a popup that row"; picks: words in the
   sentence, hover previews and a click goes; mock-up https://claude.ai/artifact/P2guGKsxkuo6y2n9DkjwUG): words from

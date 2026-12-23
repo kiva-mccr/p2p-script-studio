@@ -468,8 +468,8 @@ test('a reply answers without listing the comments folder again; others still he
 });
 
 // CM-1 (issue #788, the user's pick A): a bar at the top of Comments says how far through this review round the writer
-// is: the comments made since the last send for review; an older one and a held one don't count.
-test('a bar at the top of Comments fills as this round is resolved; older and held comments don\'t count (CM-1)', async ({ page }) => {
+// is: the comments made since the last send for review; an older one doesn't count.
+test('a bar at the top of Comments fills as this round is resolved; older comments don\'t count (CM-1)', async ({ page }) => {
   const sent: [string, string] = [`${VERSIONS}/20261110T085000Z_sent0000.json`,
     JSON.stringify({ v: 1, id: 'sent0000', parents: [], who: 'Sam', when: '2026-11-10T08:50:00Z', kind: 'review', note: 'Sent for review', sha256: '', text: example })];
   const old = note({ id: 'old00001', kind: 'comment', who: 'Ana', when: '2026-11-01T09:00:00Z', row: id(2), field: 'dialogue', quote: '', text: 'From the round before.' });
@@ -489,6 +489,31 @@ test('a bar at the top of Comments fills as this round is resolved; older and he
   await expect(panel.getByText('All 2 from this round resolved')).toBeVisible();
   await expect(panel.getByText('All resolved. Send it back for review when ready.')).toBeVisible();
   await expect(bar).toHaveAttribute('aria-valuenow', '2');
+});
+
+// The user's ask (2026-12-22): a comment on hold stays counted, a yellow stretch after the green and "· 1 on hold";
+// with only holds left the round is done.
+test('a comment on hold shows as yellow in the round bar; only holds left is done', async ({ page }) => {
+  const sent: [string, string] = [`${VERSIONS}/20261110T085000Z_sent0000.json`,
+    JSON.stringify({ v: 1, id: 'sent0000', parents: [], who: 'Sam', when: '2026-11-10T08:50:00Z', kind: 'review', note: 'Sent for review', sha256: '', text: example })];
+  const held = note({ id: 'ana00009', kind: 'hold', who: 'Ana', when: '2026-11-10T09:15:00Z', about: 'ben00001' });
+  await open(page, [sent, ANA, BEN, sentBack('Sam'), held]);
+  await page.getByRole('button', { name: /^Open comments/ }).click();
+  const panel = page.getByRole('complementary', { name: 'Comments' });
+  const bar = panel.getByRole('progressbar', { name: 'This round resolved' });
+  await expect(panel.getByText('0 of 2 from this round resolved · 1 on hold')).toBeVisible();
+  await expect(bar).toHaveAttribute('aria-valuetext', '0 of 2 resolved, 1 on hold');
+  const yellow = bar.locator('.hold');
+  await expect(yellow).toHaveCSS('background-color', 'rgb(224, 177, 0)'); // --comment-line
+  expect((await yellow.boundingBox())!.width).toBeGreaterThan((await bar.boundingBox())!.width * 0.45);
+  await panel.getByRole('article', { name: 'Comment by Ana' }).getByRole('button', { name: 'Resolve' }).click();
+  await expect(panel.getByText('1 of 2 from this round resolved · 1 on hold')).toBeVisible();
+  await expect(panel.getByText('All dealt with. Send it back for review when ready.')).toBeVisible();
+  // Full: green then yellow, end to end.
+  await expect.poll(async () => {
+    const [b, g, y] = await Promise.all([bar.boundingBox(), bar.locator('.fill').first().boundingBox(), yellow.boundingBox()]);
+    return Math.round(g!.width + y!.width - b!.width);
+  }).toBe(0);
 });
 
 test('with no send for review yet there is no round bar (CM-1)', async ({ page }) => {

@@ -802,6 +802,47 @@ TL-2a, TL-2b and TL-2c are done: docs/roadmap-done.md. Seen while building, for 
 - [ ] **KP-93** Feedback's bar at the bottom of the window covers most of the short drawer's scroll strip while it is
   open (the drawer used to be tall enough for it not to matter).
 
+### Script, draft and storyboard research (Kiva, 2026-12-23: "do extra research … on how we can make this app as good a tool for script writing, drafting, and storyboarding. The aim isn't to be an editor for the final video, just enough to help the final video get shot and made"; report https://claude.ai/artifact/LUK7pJ47s7ctbz5xWp4C1M; unranked, nothing built)
+
+Compared with Celtx, StudioBinder, Boords, Final Draft, Storyboarder, Highland, Scrivener and Shot Lister, and with
+teaching-video guides (Mayer's principles). Script Studio is strong in the middle of the work; the gaps are shaping
+the script (structure, length) and getting it shot (what to film, how, what is done). Mock-ups for PP-1 to PP-4.
+
+- [?] **PP-1** A shoot list (Export / Share › Shoot list; mock-up https://claude.ai/artifact/Ny4CqRRLFge3qKvN47cF6P):
+  every shot still to film, grouped by row or by who films it, with the row's words, a shared Filmed tick and Print.
+  A tick writes "filmed" into the row's note (merges, shows in History); adding the real file clears it. Would
+  replace the shelved EX-17 and EX-20 (shelved 2026-11-14, before AS-2's who-films-it). Medium, 1-2 PRs. No library
+  (a list and browser print, like Print).
+- [?] **PP-2** Shot notes (mock-up https://claude.ai/artifact/JzUj9P7bZQTpfDCWqRN39T): optional shot size (Wide,
+  Medium, Close, Detail) and camera (Still, Pan, Tilt, Push in, Pull out) on a shot to film, saved in plain words in
+  the note (`(to film: Jordan; close, push in)`, older apps still read it); the storyboard frame shows them as a
+  corner tag and arrows outside the frame, or as words under it. Small-medium, 1 PR.
+- [?] **PP-3** An outline view (mock-up https://claude.ai/artifact/MgsLNjCmD54GUd7T8PXyuE): a Script · Outline switch
+  in Write folds the script to a card per section (title, first line, rows, read time); drag a card (or Alt+↑/↓) to
+  move the whole section with its rows, comments, flags and takes, as one Undo; a click opens the script there.
+  Medium, 1 PR. Library check first (the row drag already in use).
+- [?] **PP-4** A target length (mock-up https://claude.ai/artifact/6hpoWBGBPRGe8NcYRy2fz7): an aim kept in the front
+  matter (`length: 5:00`), set by clicking the read time; the top bar says "5:42 of 5:00 · 0:42 over", or a dashed
+  mark on the timeline strip; a section past 6 minutes gets a quiet "long for one idea" note. Small, 1 PR.
+- [?] **PP-5** Changes after approval marked for the crew: once approved, rows changed since carry a margin mark in
+  Print, Storyboard and the shoot list, with a tick for "only changed rows" (the film world's revision pages and
+  asterisks). Small-medium.
+- [?] **PP-6** Teaching checks as a plugin: suggestions where On screen repeats the dialogue word for word, or a long
+  row has nothing to show (Mayer's redundancy and coherence principles), through the plugin suggestions that exist
+  (PL-1), so the core app stays the same. Small.
+- [?] **PP-7** Comment on a storyboard frame: right-click a frame on the Storyboard page to comment on its row with
+  that frame as the comment's picture (like DR-2). Small.
+- [?] **PP-8** Setups in the shoot list: sort shots so those in one place or with one person are filmed together.
+  After PP-1 is in use. Small.
+- [?] **PP-9** Parked lines: park a cut row in Planning instead of deleting it, and drag it back later (Highland's
+  Bin). History already keeps every cut. Medium.
+- [?] **PP-10** Interview selects (a paper edit): pick sentences from an interview's timed words into rows as quotes
+  with their time. Large.
+- [?] **PP-11** The opening marked: the first 10 seconds shaded on the timeline. Tiny; probably noise for lessons.
+- Left out on purpose (production office or against the guardrails): call sheets, stripboards, schedules, budgets,
+  breakdown tagging, AI script-to-storyboard pictures, a 3D shot builder, row status colours (flags and review
+  rounds do it).
+
 ## Last (the user's order: these wait until everything above is done)
 
 - [-] **CC-2** Update the script to match the video (CC-1's choice C; the user: "maybe", 2026-12-02): offer the
