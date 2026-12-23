@@ -14,6 +14,10 @@ Copy for Teams, EX-10) above Export (Print…, Fountain, Final Draft, Voice-over
 - #789: the Send back, Still open and Send for review menus (`.approve-menu`) are at most the window's height under the
   bar (`--bar-h`, less 32 px: the menu starts a little below the bar's measured height) and scroll, so a long note never
   runs off the bottom with the buttons under it.
+- KP-110: Export / Share (`.share-menu`) is held the same way: on a window 800 px tall or less (the example's bar takes
+  52 px more) its last exports ran off the bottom where no scroll reached them. Its blocks don't shrink
+  (`flex-shrink: 0`): the menu scrolls instead of squashing the Teams preview. Its contents have `scroll-margin: 0`: the bar's own
+  scroll-margin (below) made Shift+Tab leave the focused link box hidden above the menu's top.
 
 - Write and Review take turns (RF-1, lib/turns.md): `closed` is the tab the step closes, drawn greyed with a lock
   and `aria-disabled` (tests click it with `force`). A click opens the cue under the tabs (`menu = 'turn'`, a region
