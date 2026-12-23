@@ -8,8 +8,8 @@ A script's history: one JSON file per version in `.studio/versions/`, and older 
 
 ## Rules and pitfalls
 
-- HI-7: `oldTakes` says which of today's takes an old version can play (screens/HistoryPlayer.md): a row whose
-  words differ from the script as it is, or that is gone from it, has none (`changed`).
+- HI-7: `oldTakes` says which of today's takes an old version can play (screens/HistoryPlayer.md): a take fits a
+  row when it read that row's words (`text`); one saved without its words is held to the row as it reads now.
 
 - HI-5: `summary` titles a save that only changed how the video looks by what it did ("Cut the video in row 3",
   "Styled rows 2 and 3", lib/styled.md) before any other title; `touched` says so too (`style`), for the timeline's

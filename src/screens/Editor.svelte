@@ -1035,7 +1035,7 @@
     <Assets bind:script={() => script!, keepScript} {dir} root={folder} folderName={path[0]} missing={lostFiles} onFiles={checkFiles} checked={filesChecked} onJump={jump} onNotice={(m) => (notice = m)} onChange={changed} onApart={() => file.apart()} onUndo={offer} />
   {:else if script && dir && mode === 'history'}
     {#key historyAt}
-      {#await historyScreen() then { default: History }}<History {dir} {notes} branch={file.branch} looking={viewing?.id} {splitAsked} onMove={moveTo} onGo={goInto} onSplit={splitFrom} onRename={renameLine} onRestore={restore} onJoin={join} onPublish={(official) => file.publish(official)} onOpen={openComment} onDelete={deleteVersion} me={name} quick={turnsOn(tour !== undefined)} />{:catch}{/await}
+      {#await historyScreen() then { default: History }}<History {dir} {notes} branch={file.branch} looking={viewing?.id} {splitAsked} onMove={moveTo} onGo={goInto} onSplit={splitFrom} onRename={renameLine} onRestore={restore} onJoin={join} onPublish={(official) => file.publish(official)} onOpen={openComment} onDelete={deleteVersion} me={name} quick={turnsOn(tour !== undefined)} hush={prompting || crediting || !!exporting || !!printing || !!boarding} />{:catch}{/await}
     {/key}
   {:else if script && dir}
     {#if locked}

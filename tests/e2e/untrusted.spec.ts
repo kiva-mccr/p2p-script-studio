@@ -178,6 +178,12 @@ test('A hostile script.md shows as text over the timeline preview', async ({ pag
   await expect(page.locator('.preview .cap.os')).toContainText('<script>window.pwned=1</script>'); // SB-26: both at once
   await expect.poll(() => page.locator('.preview .cap.os img').first().evaluate((i: HTMLImageElement) => i.naturalWidth)).toBeGreaterThan(0); // EQ-2: its \\href equations drawn as KaTeX's pictures
   expect(await planted(page), 'Dialogue and on-screen text over the preview').toEqual([]);
+  // HI-7: the same words over History's player.
+  await page.keyboard.press('Escape'); // pauses
+  await page.getByRole('button', { name: 'History', exact: true }).click();
+  await page.getByRole('button', { name: 'Play this version' }).click();
+  await expect(page.getByRole('complementary', { name: 'Player' }).locator('.cap:not(.os)')).toContainText('<script>window.pwned=1</script>');
+  expect(await planted(page), "History's player").toEqual([]);
 });
 
 test('A hostile wiki page shows as text in its live box, its marks and equations drawn safely (LM-1)', async ({ page }) => {

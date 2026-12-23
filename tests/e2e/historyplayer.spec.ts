@@ -17,12 +17,13 @@ test.beforeEach(async ({ page }) => {
     (window as unknown as { studioRecord: () => Promise<{ stop: () => Promise<Blob> }> }).studioRecord = async () => ({ stop: async () => wav() });
   });
   await setUp(page, '#/Episode%2003', { 'Episode 03/script.md': EXAMPLE });
+  // Row 2 is reworded, then both rows are recorded: row 2's take reads the new words, not the old version's.
+  await page.getByLabel('Dialogue, row 2').fill('It needs light, water and air.');
   for (const row of [1, 2]) {
     await page.getByRole('button', { name: `Record row ${row}`, exact: true }).click();
     await page.getByRole('button', { name: `Stop recording row ${row}` }).click();
     await expect(page.getByRole('button', { name: `Record row ${row} again` })).toBeVisible();
   }
-  await page.getByLabel('Dialogue, row 2').fill('It needs light, water and air.');
   await page.getByRole('button', { name: 'History', exact: true }).click();
 });
 
@@ -33,7 +34,7 @@ test('Play this version plays an old version beside its changes: a changed row s
   await versions(page).last().click();
   await expect(player).toHaveCount(0);
   await page.getByRole('button', { name: 'Play this version' }).click();
-  // Row 1 reads as it does now: its take plays. Row 2's words have changed since: silent, the old words over it.
+  // Row 1's take reads its words: it plays. Row 2's words have changed since its take: silent, the old words over it.
   await expect(player.locator('.tag')).toHaveText(/^Then · Row 1/);
   await expect(player.locator('.tag')).toHaveText('Then · Row 2 · words changed since, no take', { timeout: 15000 });
   await player.getByRole('button', { name: 'Pause' }).click();
@@ -58,6 +59,14 @@ test('the newest version starts on its first changed row, with no Then and Now; 
   await expect(player).toHaveCount(0);
   await versions(page).first().click();
   await page.getByRole('button', { name: 'Play this version' }).click();
+  // A window over the script pauses it: Space and Esc are the window's then.
+  await expect(player.locator('.pp')).toHaveAttribute('aria-label', 'Pause');
+  await page.getByRole('button', { name: 'More' }).click();
+  await page.getByRole('menuitem', { name: 'Teleprompter' }).click();
+  await expect(page.getByRole('dialog', { name: 'Teleprompter' })).toBeVisible();
+  await expect(player.locator('.pp')).toHaveAttribute('aria-label', 'Play');
+  await page.getByRole('dialog', { name: 'Teleprompter' }).getByRole('button', { name: 'Exit' }).click();
+  await expect(page.getByRole('dialog', { name: 'Teleprompter' })).toHaveCount(0);
   await player.getByRole('button', { name: 'Close the player' }).click();
   await expect(player).toHaveCount(0);
 });

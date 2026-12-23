@@ -61,6 +61,7 @@
     splitAsked = false,
     onMove,
     quick = false,
+    hush = false,
   }: {
     dir: FileSystemDirectoryHandle;
     notes: Note[];
@@ -79,6 +80,7 @@
     looking?: string; // an older save looked at (the ring is you, 2026-12-17): History opens on it, "You are here" on it
     splitAsked?: boolean; // Split Off from here, asked over Write: History opens with the name box open
     onMove: (version: Version | null, newest: boolean) => void; // the ring dropped: you go there (null: your newest)
+    hush?: boolean; // HI-7: a window is over the script (the teleprompter, Export, Print): the version playing pauses
     quick?: boolean; // the tabs take turns (RF-1): an edit saved while in review is titled a quick fix (lib/turns.ts)
   } = $props();
   opens('tab: History', () => !!versions);
@@ -649,7 +651,7 @@
       {#if playing === selected.id}
         {#key selected.id}
           <HistoryPlayer {dir} then={selected.text} now={picked === mineAt ? undefined : versions[mineAt].text} name={names.get(selected.id) ?? 'Then'}
-            from={selectedChanges.flatMap((c) => (c.row ? [c.row] : []))} onClose={() => (playing = '')} />
+            from={selectedChanges.flatMap((c) => (c.row ? [c.row] : []))} {hush} onClose={() => (playing = '')} />
         {/key}
       {/if}
       </div>

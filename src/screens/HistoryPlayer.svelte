@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { untrack } from 'svelte';
   import IcX from '@lucide/svelte/icons/x';
   import Icon from './Icon.svelte';
   import TimelinePreview from './TimelinePreview.svelte';
@@ -12,24 +13,26 @@
   import { Playhead } from '../lib/playhead.svelte';
   import { PreviewHost } from '../lib/previewhost.svelte';
   import { speaking } from '../lib/readtime.svelte';
-  import { parseVersion, rows } from '../lib/script';
+  import { giveIds, parseVersion, rows } from '../lib/script';
   import { insetsOf, layout, pictureFiles, shapeOf } from '../lib/timeline';
   import { kept } from '../lib/videokeep.svelte';
   import { readTakes, rowLength, type Take } from '../lib/voice.svelte';
 
   // HI-7 (Kiva's pick, 2026-12-23: Play button + side player): a version played beside its changes, through the
   // timeline's preview and a player of its own. `then` is the version picked, `now` the script as it is (left out
-  // when they are the same: no switch); `from` its changed rows, in order: it starts on the first that plays.
-  let { dir, then, now, name, from, onClose }: {
-    dir: FileSystemDirectoryHandle; then: string; now?: string; name: string; from: string[]; onClose: () => void;
+  // when they are the same: no switch); `from` its changed rows, in order: it starts on the first that plays. `hush`:
+  // a window is over the script, so it pauses.
+  let { dir, then, now, name, from, hush = false, onClose }: {
+    dir: FileSystemDirectoryHandle; then: string; now?: string; name: string; from: string[]; hush?: boolean; onClose: () => void;
   } = $props();
 
   let which = $state<'then' | 'now'>('then');
-  const script = $derived(parseVersion(which === 'now' && now !== undefined ? now : then));
+  // Every row gets an id (a script written by hand has none, and rows, blocks and steps are all kept by id).
+  const script = $derived(giveIds(parseVersion(which === 'now' && now !== undefined ? now : then)));
   // Takes are recorded over in place, one for each row: an old version plays today's. A row whose words have changed
   // since has no take that fits it, and passes in silence at reading pace (lib/history.ts `oldTakes`).
-  let all = $state.raw<Record<string, Take> | null>(null);
-  const fit = $derived(which === 'then' && now !== undefined ? oldTakes(rows(script), rows(parseVersion(now)), all ?? {}) : { takes: all ?? {}, changed: new Set<string>() });
+  let all = $state.raw<Record<string, Take>>({});
+  const fit = $derived(which === 'then' && now !== undefined ? oldTakes(rows(script), rows(parseVersion(now)), all) : { takes: all, changed: new Set<string>() });
   const laid = $derived(layout(script, rowLength(fit.takes, speaking.wpm), clipSeconds));
   const byId = $derived(new Map(rows(script).map((r) => [r.id, r])));
   const numbers = $derived(new Map(rows(script).map((r, i) => [r.id, i + 1])));
@@ -55,22 +58,27 @@
     const { row, elapsed, on, started, time } = player;
     which = next;
     if (!started) return;
+    // Never the step's very end: a row shorter in the other version would start the row after it.
     const step = plan(script, fit.takes, speaking.wpm).find((s) => s.id === row);
-    void go(undefined, on, step ? step.start + Math.min(elapsed, step.seconds) : time);
+    void go(undefined, on, step ? step.start + Math.max(0, Math.min(elapsed, step.seconds - 0.05)) : time);
   }
 
-  // The takes, the videos' lengths and the pictures are read as it opens; it plays once the takes are known.
+  // The takes, the videos' lengths and the pictures are read as it opens; it plays once the takes and the lengths are
+  // known (a plan made before a video's length is read would cut it at a picture's 3 s). Now's videos are read too,
+  // so the switch finds them.
   $effect(() => {
     let gone = false;
-    void readTakes(dir).catch(() => ({})).then((takes) => { if (!gone) (all = takes), void go(first(), true); });
+    const lengths = readClipLengths(dir, parseVersion(then)).then(() => (now === undefined ? undefined : readClipLengths(dir, parseVersion(now)))).catch(() => {});
+    void Promise.all([readTakes(dir).catch(() => ({})), lengths]).then(([takes]) => { if (!gone) (all = takes), void go(first(), true); });
     return () => ((gone = true), player.stop());
   });
+  // A window over the script (the teleprompter, Export, Print) pauses it: Space and Esc are that window's then.
+  $effect(() => { if (hush) untrack(() => player.pause()); });
   let urls = $state<Record<string, string>>({});
   const paths = $derived([...new Set(rows(script).flatMap((r) => pictureFiles(r).map((p) => p.path)))].join('\n'));
   $effect(() => {
     const list = paths ? paths.split('\n') : [], made: string[] = [];
     let gone = false;
-    void readClipLengths(dir, script);
     void (async () => {
       const next: Record<string, string> = {};
       for (const path of list) {
@@ -83,7 +91,8 @@
   });
 
   // Esc closes it; Space plays and pauses, as on the timeline (not on a button or while typing).
-  $effect(() => keys.on({
+  // Not under a window (`hush`): the keys are that window's.
+  $effect(() => (hush ? undefined : keys.on({
     Escape: () => (onClose(), true),
     Space: (e) => {
       if ((e.target as HTMLElement).closest?.('button, a, input, textarea, select, [contenteditable], [role="dialog"]')) return;
@@ -91,7 +100,7 @@
       playPause();
       return true;
     },
-  }));
+  })));
 
   const total = $derived(player.started ? player.total : laid.total);
   const silent = $derived(!!head.now && head.now.kind === 'row' && fit.changed.has(head.now.id));
