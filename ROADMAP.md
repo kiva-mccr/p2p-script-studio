@@ -645,10 +645,6 @@ and the big files (Editor.svelte 844 lines; splitting saves no lines).
 
 New IDs for picks that had none; the others keep theirs (KP-1, RL-3a, CR-12, AR-7e, PB-23, PB-24, KP-11, AR-8, AS-6).
 
-- [ ] **HI-7** A miniplayer in History: see and hear a version beside it. Mock-up first. Fable.
-  Mock-up (2026-12-23): https://claude.ai/artifact/M1a1xXbksb1cmy2BkcHswm (Claude's pick: a Play this version button,
-  the player on the right, Then / Now). An old version plays with today's takes and files (both rewritten in place).
-
 ### Plugins (the user, 2026-12-11: "an external tool addon at some point… a way to take advantage of others' code and tools without rebuilding from scratch or otherwise complicating the codebase, basically HTML based plugins")
 
 - [ ] **PL-2** (unranked side ideas, the user, 2026-12-11; not to build) Plugin candidates Kiva found, kept as

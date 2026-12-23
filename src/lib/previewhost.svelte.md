@@ -9,6 +9,8 @@ under it, PB-1), `words` and `title` (the text over it, SB-23), and the videos t
 
 ## Rules and pitfalls
 
+- Also made by `screens/HistoryPlayer.svelte` (HI-7) for an old version: `voice` there is only its `takes`.
+
 - What a block shows at a moment and each picture's edit are lib/onscreen.ts (`shotOf`, `editsOf`), shared so the
   video export's test can hold its plan to the same.
 

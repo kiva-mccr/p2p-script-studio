@@ -11,6 +11,7 @@ folded strip (`reachDown`, `reachMove`, `reachUp`, `reachLeave`, `peek`, `scrub`
 
 - Made while the Timeline is being set up, never later: its effects (the every-frame reading, dropping a drag when
   play stops) belong to that screen. The Timeline's values come in as getters, one per value (as lib/playing.svelte.md).
+- History's player (HI-7, screens/HistoryPlayer.md) makes one with no tracks (`box: undefined`): nothing drags it there.
 - It needs the tracks' box from `TracksScroll` (`box`, `scrollTo`) for the drag's edge scroll; the scroll needs
   `headTime`, `now` and `drag` from here: the Timeline passes both as getters, so neither is read before both exist.
 - SB-28 (Kiva, 2026-12-10, option A of https://claude.ai/artifact/4dcAq2Wvm61Prt5NWViCYT): folded, the strip sits in

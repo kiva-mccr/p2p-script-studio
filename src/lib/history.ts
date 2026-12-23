@@ -10,6 +10,7 @@ import { contents, listChapters, range, readChapter, type Contents } from './cha
 import type { SentNote } from './backnotes';
 import { randomId } from './files';
 import { shelf } from './records';
+import { marked } from './shown';
 import { styled, type Styled } from './styled';
 import { hex } from './time';
 import { rowSpan } from './rowspan';
@@ -567,3 +568,21 @@ function sectionTitles(script: Script): string {
 
 // `.studio/versions/`: <time to the second>_<id>.json, indented.
 const versions = shelf<Version>({ folder: 'versions', whole: (v) => v.v === 1 && typeof v.text === 'string' });
+
+// HI-7: the takes an old version can play. A take is recorded over in place, one for each row, so an old version
+// only has today's: a row keeps its take while the take reads its words; one changed since has
+// none that fits it (`changed`) and passes in silence at reading pace. A citation added isn't a new line (AP-8).
+// The take says which words it read (`text`): it fits the old row when those are the row's words, whatever the row
+// reads now (edited, recorded again and edited back, the old words' take is gone). One saved without its words is
+// held to the row as it reads now.
+export function oldTakes<T extends { text: string }>(then: Row[], now: Row[], takes: Record<string, T>): { takes: Record<string, T>; changed: Set<string> } {
+  const said = new Map(now.map((r) => [r.id, marked(r.dialogue).trim()]));
+  const out: Record<string, T> = {}, changed = new Set<string>();
+  for (const row of then) {
+    if (!(row.id in takes)) continue;
+    const read = marked(takes[row.id].text).trim();
+    if ((read || said.get(row.id)) === marked(row.dialogue).trim()) out[row.id] = takes[row.id];
+    else changed.add(row.id);
+  }
+  return { takes: out, changed };
+}

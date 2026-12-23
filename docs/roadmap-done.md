@@ -3408,6 +3408,14 @@ mutation testing (Stryker: too slow for every pull request), ESLint for import r
   helpers' cards), drawn by screens/TourDemo.svelte from lib/tourdemo.ts, moved with Svelte's own `Tween` and `fade`
   (no new library; Motion One, GSAP and Lottie weighed more for the same four moves). The card keeps clear of the
   demo. Not seen: real Windows with "Animation effects" off (docs/known-gaps.md).
+- [x] **HI-7** Play a version in History (Kiva's pick "Play button + side player" and Go 2026-12-23 14:17Z, mock-up
+  https://claude.ai/artifact/M1a1xXbksb1cmy2BkcHswm): Play this version in the picked version's heading opens a small
+  player right of its changes (the timeline's preview, with a player of its own), starting on the first changed row
+  that plays. Then / Now switches to the script as it is today at the same row; the newest version has no switch. ✕,
+  Esc or picking another version closes it; Space plays and pauses. Takes and replaced pictures are rewritten in
+  place, so an old version plays today's: a row whose words changed since passes in silence at reading pace, its old
+  words over the picture, tagged "words changed since, no take". No editing, no scrubbing, no new library.
+
 ### Plugins (the user, 2026-12-11: "an external tool addon at some point… a way to take advantage of others' code and tools without rebuilding from scratch or otherwise complicating the codebase, basically HTML based plugins")
 
 - [x] **PL-3** Add a plugin from one zip (the user's idea, 2026-12-13; mock-up agreed 2026-12-18:

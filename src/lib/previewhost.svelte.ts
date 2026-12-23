@@ -19,7 +19,7 @@ import type { VoiceOver } from './voice.svelte';
 // looked at (no videos are copied before).
 type Stage = {
   blocks: TimeBlock[]; byId: Map<string, Row>; numbers: Map<string, number>; now: TimeBlock | undefined; into: number;
-  drag: number | null; voice: VoiceOver; caption: Caption; looked: boolean; insets: InsetClip[]; layers: string[];
+  drag: number | null; voice: Pick<VoiceOver, 'takes'>; caption: Caption; looked: boolean; insets: InsetClip[]; layers: string[];
 };
 
 const AHEAD = 3;

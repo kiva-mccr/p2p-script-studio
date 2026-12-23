@@ -33,7 +33,7 @@ const MARKS = ['faint', 'flag-mark', 'place-1', 'place-2', 'place-3', 'place-mor
 // the dark ? button), or a colour set per person or place inline (checked where it is made).
 // White words (--on-dark, --white, --ground as a colour) are for a coloured ground, held above in WORDS.
 const ON_COLOUR = ['on-dark', 'white', 'ground'];
-const ON_DARK = ['Teleprompter', 'TimelinePreview', 'TimelineTracks', 'PreviewShot', 'NameFiles', 'HelpMenu', 'FilesCell', 'PersonDot', 'PictureLine'];
+const ON_DARK = ['Teleprompter', 'TimelinePreview', 'HistoryPlayer', 'TimelineTracks', 'PreviewShot', 'NameFiles', 'HelpMenu', 'FilesCell', 'PersonDot', 'PictureLine'];
 
 describe('the contrast floor (IM-5)', () => {
   test.each(WORDS)('--%s words on --%s reach 4.5:1', (fg, bg) => {
