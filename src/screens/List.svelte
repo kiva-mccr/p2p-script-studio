@@ -15,6 +15,7 @@
   import { opens } from '../lib/opening.svelte';
   import { glide } from '../lib/glide';
   import HelpMenu from './HelpMenu.svelte';
+  import ExampleTag from './ExampleTag.svelte';
   import ModelsOffer from './ModelsOffer.svelte';
   import { problem } from '../lib/problems';
   import People from './People.svelte';
@@ -192,7 +193,7 @@
 <svelte:window onfocus={load} onclick={(e) => menu && !(e.target as Element).closest('.split') && (menu = false)} />
 
 <header>
-  <span class="folder" data-hide>{folder.name}</span>
+  <span class="where"><span class="folder" data-hide>{folder.name}</span><ExampleTag /></span>
   <button class="link" onclick={onChangeFolder}>Change folder</button>
   <button class="outline small" onclick={() => (reading = true)}>Wiki</button>
   <button class="outline small" onclick={() => ((unfetched = false), (browsing = true))}>Files</button>
@@ -348,7 +349,8 @@
 
 <style>
   header { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 12px 24px; border-bottom: 1px solid var(--line); }
-  .folder { flex: 1 1 200px; font-size: var(--text-l); font-weight: 600; }
+  .where { flex: 1 1 200px; display: flex; align-items: center; gap: 8px; min-width: 0; }
+  .folder { font-size: var(--text-l); font-weight: 600; }
   .small { min-height: 44px; padding: 0 18px; font-size: var(--text-l); }
   main { max-width: 880px; margin: 0 auto; padding: 40px 16px; }
   .scroll { overflow-x: auto; }

@@ -51,7 +51,7 @@ test('off, nothing is recorded; on, typing and saving leave readings that say wh
 test('Settings > Speed sensors: the switch records for this page only, and Download saves the table', async ({ page }) => {
   await setUp(page, '#/Episode%2003', { [SCRIPT]: text });
   const openSettings = async () => {
-    await page.getByRole('button', { name: 'More' }).click();
+    await page.getByRole('button', { name: 'More', exact: true }).click();
     await page.getByRole('menuitem', { name: 'Settings' }).click();
   };
   await openSettings();
@@ -112,7 +112,7 @@ test('every tab and window says how long it took to show, and file reads, folder
   await expect(page.getByText('Reading History…')).toHaveCount(0);
   await tab('Assets');
   await tab('Write');
-  await page.getByRole('button', { name: 'More' }).click();
+  await page.getByRole('button', { name: 'More', exact: true }).click();
   await page.getByRole('menuitem', { name: 'Settings' }).click();
   await page.getByRole('button', { name: 'Done' }).click();
   await page.getByLabel('Dialogue, row 1', { exact: true }).hover();

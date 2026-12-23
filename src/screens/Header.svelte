@@ -21,7 +21,8 @@
   import { settingsAsk } from '../lib/help.svelte';
   import { keys } from '../lib/keys';
   import { glide } from '../lib/glide';
-  import { exampleBar } from '../lib/examplebar.svelte';
+  import ExampleTag from './ExampleTag.svelte';
+  import FlagSteps from './FlagSteps.svelte';
   import CopyDetails from './CopyDetails.svelte';
   import HelpMenu from './HelpMenu.svelte';
   import PlayIcon from './PlayIcon.svelte';
@@ -171,10 +172,10 @@
   }
 
   // The bar's height, for the column headings, Find, the side panel and scrolling to sit under it (UX-4). In the
-  // example it sticks under the example's bar (issue #203), which counts too.
+  // example the "Example ▾" tag sits in it (RM-1): the blue strip it sticks under went.
   let barHeight = $state(0);
   $effect(() => {
-    document.documentElement.style.setProperty('--bar-h', `${barHeight + exampleBar.height}px`);
+    document.documentElement.style.setProperty('--bar-h', `${barHeight}px`);
     return () => document.documentElement.style.removeProperty('--bar-h');
   });
 
@@ -187,7 +188,7 @@
 </script>
 
 
-<header bind:offsetHeight={barHeight} style:top="{exampleBar.height}px">
+<header bind:offsetHeight={barHeight}>
   <nav class="crumbs" class:locked={ready && status === 'locked'} aria-label="Breadcrumb">
     <!-- A folder icon back to the list (mock-up 30, the user's pick): it leaves room for the length beside Saved. -->
     <a href="#/" class="back" data-tour="list" aria-label="Back to {folder}" title="Back to {folder}">
@@ -200,6 +201,7 @@
         <span class="title" title={title} data-hide>{title}</span>
         <!-- The branch worked in (HI-4c): picked on History's timeline. The working line is named too once there are
              branches (#780, Kiva's pick A: your branch first). -->
+        <ExampleTag />
         {#if branch || branched}<span class="branch" title="The branch you are working in. History's timeline changes it."><span data-hide={branch ? '' : undefined}>{branch || WORKING}</span></span>{/if}
       </div>
       {#if ready}
@@ -307,6 +309,7 @@
           {/if}
         </span>
       {/if}
+      {#if mode === 'write'}<FlagSteps />{/if}
       {#if play}
         <button data-tour-piece class="outline play" class:started={play.time} onclick={onPlay}
           aria-label={!play.time ? 'Play the script' : play.on ? 'Pause the script' : 'Carry on playing the script'}>

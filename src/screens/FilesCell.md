@@ -13,6 +13,11 @@ preview's bottom on hover or focus (#209, AP-58).
 
 ## Rules and pitfalls
 
+- RM-1 (Kiva's Go 2026-12-23): previews are small tiles (Preview's `small`, 72 px tall, `--tile-h`/`--tile-w` set on
+  `.files`) side by side; anything else (a chip, a sound, a form, Credit, the timeline's thumbnails, a copy) takes a
+  line of its own (`.line`, or `flex-basis: 100%`). A file carried over its own row finds its gap in reading order
+  (beside a tile: left or right of its middle), and the blue line stands upright beside a tile (`.slot.beside`).
+
 - Files added join what the row is (`whole`, the row; lib/addas.md): decided once for a batch (Choose a file…, a
   drop, Reuse a file with its Add as), and onChange gets the row's new Timeline line with the Files. Without `whole`
   they are only added to Files. A notice from the add (the run-on no longer running on) goes after the HEIC one in
@@ -39,7 +44,7 @@ preview's bottom on hover or focus (#209, AP-58).
   or it closes. A file that is missing shows only its chip; one not really its kind (no preview made, or a video or
   sound that won't play) shows its chip with kind and size.
 - AP-39: previews are made once the cell is within two screens (`use:near`). Until a file has been tried, a grey
-  `.stand-in` of about its preview's size holds the place (120 px tall for a picture), so rows don't jump.
+  `.stand-in` of about its preview's size holds the place (a tile's 72 px for a picture), so rows don't jump.
 - Files only for the storyboard timeline (a line ending ` (timeline)`, SB-1) are small thumbnails in one line under
   the row's own files (`TimelineFiles.svelte`, TL-4); a click opens Full on one (`onTimelineFile`).
 - A file that is not there (still syncing, or renamed) gives a plain message, not an error.
@@ -53,7 +58,7 @@ preview's bottom on hover or focus (#209, AP-58).
   `lib/pasted.ts` (a grab is always image.png); with none, the paste is left alone, so text still fills the link box.
 - #209: the name over a preview (`.shot .over`) lets clicks through to the preview (which opens the file); only ×
   takes them. A sound keeps its chip (a name over the slim player would hide it); a video being played has its
-  controls at the bottom, so the name goes to the top. `.shot` is at least 120 × 48 so a tiny picture's name fits.
+  controls at the bottom, so the name goes to the top. `.shot` is at least 72 × 48 so a tiny picture's name fits.
   While a previewable file is still untried only its stand-in shows (no chip), so the row doesn't shrink when the
   preview comes. Tests find a previewed file by its preview ("Open name"), not `.chip`.
 - AP-23: a link shows its name and site ("Name · vimeo.com", `linkSite`), or with no name its address without

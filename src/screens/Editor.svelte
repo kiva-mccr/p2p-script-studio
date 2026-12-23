@@ -1026,7 +1026,7 @@
      one while a take plays in the other. The script's player leads them. -->
 <MediaPlayer kind="audio" led muted={playback.muted} onMedia={takePlayer} />
 <MediaPlayer kind="audio" led muted={playback.muted} onMedia={takePlayer} />
-<main aria-busy={!!script && (!noted.read || !voice.read)}>
+<main class:writing={mode === 'write'} aria-busy={!!script && (!noted.read || !voice.read)}>
   {#if missing}
     <div class="empty">
       <h1>No script called "<span data-hide>{path.join(' / ')}</span>"</h1>
@@ -1120,6 +1120,8 @@
   /* With the timeline's drawer (Write, Review), the drawer is the end of the page: no room below it, or scrolled to
      the end it rested 64 px above the window's bottom, as if half open (#187). */
   main:has(:global(.timeline)) { padding-bottom: 0; }
+  /* Write starts close under the top bar (RM-1, Kiva's Go 2026-12-23): more rows on screen. */
+  main.writing { padding-top: 12px; }
   .empty { text-align: center; padding-top: 10vh; }
   .empty h1 { margin: 0 0 8px; font-size: var(--text-6xl); font-weight: 600; }
   .empty p { margin: 0 auto 12px; max-width: 460px; color: var(--muted); line-height: 1.5; }

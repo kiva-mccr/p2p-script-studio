@@ -1,4 +1,5 @@
 import { expect, test, type Page } from './base';
+import { exampleTag } from './folder';
 
 // Picture comparison of every screen (CR-9, the user's ask before stage 7 evens out the styles): each screen of the
 // example is compared with its picture in tests/screens/. The pictures are made on GitHub's runner, whose fonts and
@@ -25,7 +26,7 @@ test('every screen looks as it did', async ({ page }) => {
   await page.goto('./');
   await shot(page, 'first-time');
   await page.getByRole('button', { name: 'Open the example' }).click();
-  await expect(page.getByText('Example script.')).toBeVisible();
+  await expect(exampleTag(page)).toBeVisible();
   await shot(page, 'list');
   await page.getByRole('button', { name: 'People' }).click();
   await shot(page, 'people');
@@ -34,12 +35,12 @@ test('every screen looks as it did', async ({ page }) => {
   await page.getByText('How Photosynthesis Works').first().click();
   await expect(page.getByText('Every leaf you have ever seen').first()).toBeVisible();
   await shot(page, 'write');
-  await page.getByRole('button', { name: 'More' }).click();
+  await page.getByRole('button', { name: 'More', exact: true }).click();
   await page.getByRole('menuitem', { name: 'Settings' }).click();
   await expect(page.getByRole('dialog', { name: 'Settings' })).toBeVisible();
   await shot(page, 'settings');
   await page.keyboard.press('Escape');
-  await page.getByRole('button', { name: 'More' }).click();
+  await page.getByRole('button', { name: 'More', exact: true }).click();
   await page.getByRole('menuitem', { name: 'Credits' }).click();
   await expect(page.getByRole('dialog', { name: 'Credits' })).toBeVisible();
   await shot(page, 'credits');

@@ -1,5 +1,5 @@
 import { expect, test, type Page, toFull } from './base';
-import { setUp } from './folder';
+import { setUp, exampleMenu } from './folder';
 
 // Which window sits on top (Kiva's picks 2026-12-14, mock-up https://claude.ai/artifact/GHh4JfBRtTTJZfckzim8HS):
 // a window covers the big preview wherever it was opened from, and the big preview keeps clear of open side panels.
@@ -94,7 +94,7 @@ test('a menu of the top bar is over a toast it opens across (seen by the site cr
   await page.getByRole('button', { name: 'Open the example' }).click();
   await page.getByText('How Photosynthesis Works').first().click();
   // Start over's Undo bar (the bar's Turn helpers off, used before, went in KP-77).
-  await page.getByRole('button', { name: 'Start over' }).click();
+  await exampleMenu(page, 'Start over');
   const toast = page.locator('.undo').filter({ hasText: 'example is back as new' });
   await expect(toast).toBeVisible();
   for (const [name, menu] of [['Export / Share', '.share-menu'], ['More', 'header .menu']] as const) {

@@ -5,12 +5,16 @@ step is ticked in ROADMAP.md (search by its ID), not listed here. Rewritten shor
 history is in git (`git log -- .claude/status.md`).
 
 ## Now
+- RM-1 roomier Write (Kiva's Go 2026-12-23 14:03Z, mock-up https://claude.ai/artifact/PDo4tLrwTJHXKvQCwPPBAX): the
+  example's strip is an "Example ▾" tag in the top bars (ExampleTag.svelte), "2 flagged ‹ ›" sits beside Play
+  (FlagSteps.svelte), column heads ~32 px and section headings ~40 px, a row's pictures and videos are 72 px tiles side
+  by side, "Words timed from the take" is in ▶'s tooltip. At 1280×800 row 1 is 171 px down (was 320), 3 rows show.
 - HI-7 is done (Kiva's pick and Go 2026-12-23 14:17Z, mock-up https://claude.ai/artifact/M1a1xXbksb1cmy2BkcHswm):
   Play this version in History opens a small player right of the changes (screens/HistoryPlayer.md), Then / Now, an
   old version with today's takes and files. Claude read "Now" as the script as it is today; Kiva was told and can
   ask for the version it is compared with instead.
 - Review's top is calmer (RM-2, Kiva's Go 2026-12-23): one strip for the note (one line, "more") and What's changed;
-  its tick went; the hint is the `review-select` helper. Row 1 at 1280x800: 465 px down to 302. RM-1 (Write) is its own thread.
+  its tick went; the hint is the `review-select` helper. Row 1 at 1280x800: 465 px down to 302.
 - LM-4 is done (Kiva's Go 2026-12-23 with "use the library"): wiki tables are a grid you type into, with a menu on
   each row's and column's edge (codemirror-markdown-tables, lib/livetables.md); fetched with the wiki's box only.
 - EX-37 is done (Kiva's pick and Go 2026-12-23 14:23Z): an info button beside Frame size in Export › Video and

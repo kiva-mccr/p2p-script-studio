@@ -24,7 +24,7 @@
 
 <div class="take">
   <button class="play" aria-label="{sounding ? 'Pause' : 'Play'} row {n}" onclick={onPlay}
-    title={part.cut ? `${clock(part.seconds)} after cropping ${part.cut} s of silence` : undefined}>
+    title={[part.cut ? `${clock(part.seconds)} after cropping ${part.cut} s of silence` : '', note?.help ? note.text : ''].filter(Boolean).join('. ') || undefined}>
     <PlayIcon pause={sounding} /> {clock(part.seconds)}
   </button>
   <span class="bar"><span style:width="{at * 100}%"></span></span>
@@ -34,7 +34,9 @@
   <!-- Words a minute, the sound file it came from (#228), who and when; the file and who are covered in Feedback's picture. -->
   <span class="about">{#if rate}{rate} wpm{/if}{#if take.file}{rate ? ' · ' : ''}from <span data-hide>{take.file}</span>{/if}{#if take.by}{rate || take.file ? ' · ' : ''}<span data-hide>{take.by}</span>{`, ${day(take.at)}`}{/if}</span>
   {#if onDrop}<button class="drop" aria-label="Delete the take of row {n}" title="Delete the take" onclick={onDrop}><Icon of={IcX} /></button>{/if}
-  {#if note}<span class="timing" class:help={note.help}>{#if note.busy}<Spin />{/if}{note.text}</span>{/if}
+  <!-- "Words timed from the take" is said in the play button's tooltip (RM-1), not on a line of its own; the
+       wait and a failure still show. -->
+  {#if note && !note.help}<span class="timing">{#if note.busy}<Spin />{/if}{note.text}</span>{/if}
 </div>
 
 <style>

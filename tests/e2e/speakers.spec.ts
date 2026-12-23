@@ -16,7 +16,7 @@ test('a short name in Credits adds a speaker above the dialogue; a row is said b
   // An older script with no speakers: no speaker button, every row the narrator's.
   await expect(page.getByRole('button', { name: /^Speaker, row/ })).toHaveCount(0);
 
-  await page.getByRole('button', { name: 'More' }).click();
+  await page.getByRole('button', { name: 'More', exact: true }).click();
   await page.getByRole('menuitem', { name: 'Credits' }).click();
   const box = page.getByRole('dialog', { name: 'Credits' });
   const short = box.getByLabel('Short name Jo Park speaks rows under');
@@ -47,7 +47,7 @@ test('a short name in Credits adds a speaker above the dialogue; a row is said b
   await expect(first).toHaveAccessibleName('Speaker, row 1: Jo. Click to change');
 
   // A new short name follows onto the rows.
-  await page.getByRole('button', { name: 'More' }).click();
+  await page.getByRole('button', { name: 'More', exact: true }).click();
   await page.getByRole('menuitem', { name: 'Credits' }).click();
   await short.fill('Jojo');
   await short.press('Enter');

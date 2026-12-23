@@ -20,7 +20,7 @@ async function open(page: Page, mics: { deviceId: string; label: string; groupId
 }
 
 async function openSettings(page: Page) {
-  await page.getByRole('button', { name: 'More' }).click();
+  await page.getByRole('button', { name: 'More', exact: true }).click();
   await page.getByRole('menuitem', { name: 'Settings' }).click();
   await expect(page.getByRole('dialog', { name: 'Settings' })).toBeVisible();
 }
@@ -658,7 +658,7 @@ test('Helpers: the wiki page pictures show the Add menu or a row of buttons, and
   await addOff.getByRole('button', { name: 'Reuse a file…' }).click();
   await expect(addOff).toContainText('“Reuse a file…” picked.');
   await dotsOn.getByRole('button', { name: 'More for the made-up page' }).click();
-  await page.getByRole('menu', { name: 'More' }).getByRole('menuitem', { name: 'Save as a major version' }).click();
+  await page.getByRole('menu', { name: 'More', exact: true }).getByRole('menuitem', { name: 'Save as a major version' }).click();
   await expect(dotsOn).toContainText('“Save as a major version” picked.');
   await settings.getByRole('group', { name: 'Wiki ⋯ menu off: try it' }).locator('.tag').dblclick();
   await expect(dotsTick).not.toBeChecked();

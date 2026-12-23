@@ -1,6 +1,6 @@
 import { expect, test } from './base';
 import { readFileSync } from 'node:fs';
-import { setUp } from './folder';
+import { setUp, exampleMenu, exampleTag } from './folder';
 
 const example = readFileSync('docs/example/Episode 03 - How Photosynthesis Works/script.md', 'utf8');
 
@@ -45,7 +45,7 @@ test('the ? is on every screen: in the ⋯\'s ink in a script (UI-7b), on Export
   await page.getByRole('button', { name: 'Help and version' }).click();
   await page.getByRole('button', { name: 'Back to the script' }).click();
 
-  await page.getByRole('button', { name: 'More' }).click();
+  await page.getByRole('button', { name: 'More', exact: true }).click();
   await page.getByRole('menuitem', { name: 'Teleprompter' }).click();
   const prompter = page.getByRole('dialog', { name: 'Teleprompter' });
   await prompter.getByRole('button', { name: 'Help and version' }).click();
@@ -64,7 +64,7 @@ test('See the example in the ? menu opens it from your folder, and leaving it co
   await expect(page.getByLabel('Dialogue, row 1')).toBeVisible();
   await page.getByRole('button', { name: 'Help and version' }).click();
   await page.getByRole('menuitem', { name: 'See the example' }).click();
-  await expect(page.getByText('Example script.')).toBeVisible();
+  await expect(exampleTag(page)).toHaveText('Example');
   await expect(page.getByText('How Photosynthesis Works')).toBeVisible();
   await expect(page).toHaveURL(/\/$/);
   // Already in it: the menu leaves it out.
@@ -72,7 +72,7 @@ test('See the example in the ? menu opens it from your folder, and leaving it co
   await expect(page.getByRole('menuitem', { name: 'Feedback…' })).toBeVisible();
   await expect(page.getByRole('menuitem', { name: 'See the example' })).toHaveCount(0);
   await page.keyboard.press('Escape');
-  await page.getByRole('button', { name: 'Open your scripts folder' }).click();
-  await expect(page.getByText('Example script.')).toHaveCount(0);
+  await exampleMenu(page, 'Open your scripts folder');
+  await expect(exampleTag(page)).toHaveCount(0);
   await expect(page.getByRole('banner').getByText('Video Scripts')).toBeVisible(); // your folder's list
 });

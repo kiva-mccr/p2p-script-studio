@@ -8,14 +8,14 @@ import { expect, it } from 'vitest';
 // says why (or splits the file, as RL-3 did the timeline). The start-up download has its ceiling in .size-limit.json.
 const ROOM = 400;
 const CEILINGS: Record<string, number> = {
-  'src/screens/Editor.svelte': 1126, // 1126 for KP-100: a quote's row link in History goes to Write; 1118 for KP-116: the toasts sit between the side panels; 1117 for the shared pictures (madepics); 1115 for TR-4: the tour's screen stays for Meet the helpers outside the example; 1114 for DR-2: a drawing made on a frame goes to Review's comment box; 1110 for IM-2: a row found on the list opens Write with Find; 1092 for PR 893, 1090 for IM-3, 1070 for AP-80
-  'src/screens/List.svelte': 425, // IM-2: the search box's state, its line and its empty state (its logic is ListFind.svelte)
+  'src/screens/Editor.svelte': 1128, // 1128 for RM-1: Write starts closer under the top bar; 1126 for KP-100: a quote's row link in History goes to Write; 1118 for KP-116: the toasts sit between the side panels; 1117 for the shared pictures (madepics); 1115 for TR-4: the tour's screen stays for Meet the helpers outside the example; 1114 for DR-2: a drawing made on a frame goes to Review's comment box; 1110 for IM-2: a row found on the list opens Write with Find; 1092 for PR 893, 1090 for IM-3, 1070 for AP-80
+  'src/screens/List.svelte': 427, // RM-1: the Example tag beside the folder's name; IM-2: the search box's state, its line and its empty state (its logic is ListFind.svelte)
   'src/screens/CommentCard.svelte': 402, // ME-2: a quote's line in its writer's colour; KP-95: the header's one-line rule
-  'src/App.svelte': 424, // TR-4: the ? menu's and Settings' Take the tour and Meet the helpers; 416 for BX-16: See the example opens the big example once it is here
+  'src/App.svelte': 404, // RM-1: the example's strip went into the top bar's Example tag (ExampleTag.svelte); // TR-4: the ? menu's and Settings' Take the tour and Meet the helpers; 416 for BX-16: See the example opens the big example once it is here
   'src/screens/EditClip.svelte': 950,
   'src/screens/Write.svelte': 800,
   'src/screens/History.svelte': 780,
-  'src/screens/FilesCell.svelte': 780,
+  'src/screens/FilesCell.svelte': 792, // RM-1: pictures side by side as small tiles, other lines a line of their own
   'src/lib/saving.svelte.ts': 770,
   'src/lib/editxml.ts': 425, // GS-3: a splat's camera move timed by its turn; AS-21: a repeating clip placed again for each round (`rounds`)
   'src/lib/timeline.ts': 740, // AS-30a: a collage's layout and places set by hand (the `place` words of step 6 go in a file of their own)
@@ -32,7 +32,7 @@ const CEILINGS: Record<string, number> = {
   'src/screens/Review.svelte': 480,
   'src/screens/TextField.svelte': 480,
   'src/screens/HistoryTree.svelte': 412, // TR-6: History's own two cards on the drawing; TR-4: Meet the helpers' Join card is declared here, on History; 405 for the ring is you (2026-12-17): only the ring is carried off the base
-  'src/screens/Header.svelte': 480, // AP-80: ⋯'s Archive script / Unarchive and the Archived pill
+  'src/screens/Header.svelte': 483, // RM-1: the Example tag and Write's flags (their own files); AP-80: ⋯'s Archive script / Unarchive and the Archived pill
   'src/screens/Timeline.svelte': 457, // TL-4: showFile, Full opened on a file clicked in Write's timeline strip; 452 for DR-2: the preview's pencil (its doing is lib/framedraw.svelte.ts); 445 for BD-2: the Storyboard layout (its board, zoom and View off the bar; the board is TimelineBoard). Before, 432 for GS-1: a splat's small picture (lib/splatsmall). Before: swapping a clip between the row and on top: the one place that knows the blocks, the picks and the preview's boxes
   'src/screens/ReviewComments.svelte': 450,
 };

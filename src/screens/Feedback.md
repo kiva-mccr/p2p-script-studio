@@ -9,6 +9,7 @@ blur the script's words, say which script), Open on GitHub, Copy instead, Cancel
 - **Tour:** its own cards, declared at the top of the file (lib/tour.md).
 
 ## Rules and pitfalls
+- The tour's Feedback row is picked with room for the whole card (`roomyRow`): its floor is the pill's own top worked out on the spot (`stripFoot`), not `STRIP_ROOM`, since the pill is placed a frame later. A row 2 px short made the tour cut the orange outline's foot off (RM-1, 2026-12-23).
 
 - TR-5: the tour's sample box takes the row's covered picture with `makePictures` once the box opens (grey bars until
   it is made), and frees its address when the step goes. The sample pointer is the outline's orange (`--flag-mark`).

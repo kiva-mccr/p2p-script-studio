@@ -846,7 +846,8 @@ how much of each screen is bars and panels against the script itself, and what p
   bar, the "2 flagged" pill on its own line, the column heads and the section heading) and two rows show; Review's
   starts 465 px down (the "sent for review" note, a hint line and What's changed) and one row shows. With the timeline
   unfolded two thirds of the window is bars and panels. A row with two pictures is about 380 px tall for one
-  sentence. Slimmer layouts are mock-ups for Kiva (RM-1 to RM-3), nothing built.
+  sentence. Slimmer layouts are mock-ups for Kiva (RM-1 to RM-3). RM-1 (Write) built 2026-12-23: row 1 at 171 px, 3
+  rows; RM-2 (Review) below; the first minute (RM-3) waits on Kiva.
   - [x] Review's top (mock-up RM-2, Kiva's Go 2026-12-23): the note, What's changed and its ticks are one strip, the
     note one line with "more"; the What's changed tick went; the hint line is a one-time helper. Row 1 at 302 px.
 - [ ] **KP-118** Busy screens: 50 to 59 controls show at once in Write, 70 to 83 with comments open, 83 to 86 with the

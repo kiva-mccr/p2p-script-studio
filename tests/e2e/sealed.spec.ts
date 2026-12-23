@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { expect, test } from './base';
+import { exampleMenu } from './folder';
 import { policyOf, SEALED_FILE, unsealed } from '../../src/lib/sealedfile';
 import { dbName } from '../../src/appname';
 
@@ -91,7 +92,7 @@ test('the sealed app keeps its example inside the browser, and its Settings take
   await page.reload(); // it comes back as it was left
   await expect(page.getByLabel('Dialogue, row 1')).toHaveValue('Plants make food from light.');
 
-  await page.getByRole('button', { name: 'More' }).click();
+  await page.getByRole('button', { name: 'More', exact: true }).click();
   await page.getByRole('menuitem', { name: 'Settings' }).click();
   const settings = page.getByRole('dialog', { name: 'Settings' });
   await expect(settings.getByRole('heading', { name: 'Speech models' })).toBeVisible();
@@ -102,7 +103,7 @@ test('the sealed app keeps its example inside the browser, and its Settings take
   await settings.getByRole('button', { name: 'Done' }).click();
 
   // Start over and its Undo work on the browser's folder too.
-  await page.getByRole('button', { name: 'Start over' }).click();
+  await exampleMenu(page, 'Start over');
   await expect(page.getByLabel('Dialogue, row 1')).not.toHaveValue('Plants make food from light.');
   await page.getByRole('button', { name: 'Undo' }).click();
   await expect(page.getByLabel('Dialogue, row 1')).toHaveValue('Plants make food from light.');

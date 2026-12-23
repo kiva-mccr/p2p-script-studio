@@ -1,5 +1,5 @@
 import { expect, test, type Page } from './base';
-import { readsDone } from './folder';
+import { readsDone, exampleTag } from './folder';
 import { globSync, readdirSync, readFileSync } from 'node:fs';
 import ts from 'typescript';
 
@@ -78,7 +78,7 @@ async function check(page: Page, screen: string, feedback = true) {
 }
 
 async function more(page: Page, item: string) {
-  await page.getByRole('button', { name: 'More' }).click();
+  await page.getByRole('button', { name: 'More', exact: true }).click();
   await page.getByRole('menuitem', { name: item }).click();
 }
 
@@ -88,7 +88,7 @@ test('Cover hides the script and names on every screen, and none of the app\'s o
   await page.goto('./');
   await check(page, 'First time');
   await page.getByRole('button', { name: 'Open the example' }).click();
-  await expect(page.getByText('Example script.')).toBeVisible();
+  await expect(exampleTag(page)).toBeVisible();
   await check(page, 'List');
   await page.getByRole('button', { name: /^New script/ }).click();
   await check(page, 'List, new script menu', false);

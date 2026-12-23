@@ -331,7 +331,7 @@ test('previews wait for their row to come near, with a grey stand-in until then'
   await expect(last.locator('.stand-in.tif')).toBeAttached();
   await expect(last.getByRole('button', { name: 'Open scan-40.tif' })).toHaveCount(0);
   // The stand-in is about the preview's size, so the row doesn't jump when it comes.
-  expect(await last.locator('.stand-in').evaluate((el) => el.getBoundingClientRect().height)).toBe(120);
+  expect(await last.locator('.stand-in').evaluate((el) => el.getBoundingClientRect().height)).toBe(72); // a tile's height (RM-1)
 
   await last.scrollIntoViewIfNeeded();
   await expect(last.getByRole('button', { name: 'Open scan-40.tif' })).toBeVisible({ timeout: 15000 });

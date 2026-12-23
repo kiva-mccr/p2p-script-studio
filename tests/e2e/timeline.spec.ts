@@ -165,7 +165,7 @@ test('hover text past the tracks\' end never turns on the strip\'s arrows (KP-40
 
 // Issue #336 (board 92): open, the strip is the tracks' scroll bar, under them, with ◀ ▶; it scrolls the script too.
 test('open, the strip under the tracks scrolls them and the script, with arrows at its ends (#336)', async ({ page }) => {
-  await page.setViewportSize({ width: 1280, height: 640 });
+  await page.setViewportSize({ width: 1280, height: 560 }); // 560: Write's rows are shorter since RM-1, and row 5 was in view at 640
   await setUp(page, '#/Episode%2003', files);
   // The pointer kept off the tracks: since AS-22's lane made the drawer taller, where setUp left it is over row 3, whose
   // hover text reached past the tracks' end for a moment, and the strip's arrows kept that width (KP-40).

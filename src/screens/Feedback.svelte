@@ -254,9 +254,13 @@
   // not over the strip), a whole one first. If none has, the nearest row is scrolled to just under the card's room: a
   // tall row at the top of a short window left the card nowhere to go but over the strip (flaky on a 720 px window).
   function roomyRow(): Element | undefined {
-    const CARD = 240, EDGE = 16; // the tour's card with its gaps; how near the window's top it may go
+    // The tour's card with what it keeps clear: its own 217 px, the outline's 3 and the tour's 6 round the row, a gap of
+    // 12 each side. The floor is the pill's own top, worked out now: the pill is placed a frame later, and 240 px under
+    // a floor 20 px too low left a row 2 px short, so the tour cut the outline's foot off (RM-1's shorter rows, 2026-12-23).
+    const CARD = 250, EDGE = 16; // how near the window's top it may go
     const pad = getComputedStyle(document.documentElement);
-    const top = parseFloat(pad.scrollPaddingTop) || 0, floor = innerHeight - STRIP_ROOM;
+    const top = parseFloat(pad.scrollPaddingTop) || 0;
+    const floor = pill ? innerHeight - stripFoot(pill.offsetWidth, pill.offsetHeight) - pill.offsetHeight : innerHeight - STRIP_ROOM;
     const rows = [...document.querySelectorAll('[data-tour="row"]')].map((el) => ({ el, r: el.getBoundingClientRect() }));
     const room = ({ r }: { r: DOMRect }) => r.top - EDGE >= CARD || floor - r.bottom >= CARD;
     const inSight = rows.filter(({ r }) => r.bottom > top && r.top < floor);
