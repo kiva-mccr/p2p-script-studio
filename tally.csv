@@ -282,3 +282,4 @@ date,commit,pr,files,lines,functions,tokens_k,sensors,title
 2026-12-23,f19c0df,973,527,48126,8889,1156,105,"KP-110: Export / Share scrolls inside a short window (+ crawl finds KP-111..118 logged)"
 2026-12-23,bb7a2a3,975,527,48126,8889,1156,105,"screens.spec: wait for file pictures; remake the out-of-date write.png"
 2026-12-23,9afda32,976,527,48158,8896,1157,105,"Fix picture-store bugs KP-96..98 and KP-99's Keynote/PowerPoint half"
+2026-12-23,6eaf7e8,974,528,48200,8903,1159,105,"DR-3b: Sketch saves the frames as a see-through clip; a see-through clip on top has no box"
