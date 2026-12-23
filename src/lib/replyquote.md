@@ -8,10 +8,10 @@ RL-1 (Kiva's picks 2026-12-18, mock-up https://claude.ai/artifact/P2guGKsxkuo6y2
 as the words themselves, a link in the sentence, `[the words](#row/k3f9a)` (`linkFor`); words over several lines keep
 CM-7's quote. This works in a new comment's box too. NoteText cuts a line into words and links (`rowLinkParts`) and
 draws each link with `screens/RowLink.svelte`; `peekAt` is what its hover card shows; `linkWords` gives the plain
-words for a one-line view (the script list's Replies to you).
+words for a one-line view (the script list's Replies to you, History's comments and replies, Approve's Still open).
 
 - **Used by:** `screens/Comments.svelte`, `screens/ReviewComments.svelte` (the new comment's box, and CommentCard's
-  reply and edit boxes), `screens/NoteText.svelte`, `screens/RowLink.svelte`, `screens/ListReplies.svelte`. **Tests:** `tests/unit/replyquote.test.ts`, `tests/e2e/comments.spec.ts` (CM-7).
+  reply and edit boxes), `screens/NoteText.svelte`, `screens/RowLink.svelte`, `screens/ListReplies.svelte`, `screens/History.svelte`, `screens/Header.svelte`. **Tests:** `tests/unit/replyquote.test.ts`, `tests/e2e/comments.spec.ts` (CM-7).
 
 ## Rules and pitfalls
 

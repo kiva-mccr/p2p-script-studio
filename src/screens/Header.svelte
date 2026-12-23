@@ -41,6 +41,7 @@
   import Spin from './Spin.svelte';
   import { outside } from '../lib/outside';
   import { tabMenu } from '../lib/tabgrid';
+  import { linkWords } from '../lib/replyquote';
 
   type Mode = 'write' | 'review' | 'history' | 'assets';
   let { folder, root, title, branch = '', branched = false, reviewed = null, elsewhere = false, onElsewhere = () => {}, ready, locked = false, archive = '', onArchive = () => {}, outThere = null, mode, writeCount = 0, reviewCount = 0, loose, missingCount, filesChecked = true, going = '', voiceText, voiceWpm, play, editors, seen = [], folding = '', reviewStatus, stateAge = null, heldCount = 0, status, problem = '', onAllow, onLoose, onMode, onStatus, onFind, onPrompt, onCredits, onPlugins, onExport, onShare, onPlay, nextVersion, backMenu, closed = '', onQuick = () => {}, under }: {
@@ -271,7 +272,7 @@
               <p class="lead">{loose.length} {loose.length === 1 ? 'thing is' : 'things are'} still open</p>
               <div {@attach glide} class="loose">
                 {#each loose as item (item.id)}
-                  <button onclick={() => ((menu = ''), onLoose(item.id))}><b>{item.head}{#if item.who}{' · '}<span data-hide>{item.who}</span>{/if}{item.after ?? ''}</b><span>{#if item.own}<span data-hide>{item.text}</span>{:else}{item.text}{/if}</span></button>
+                  <button onclick={() => ((menu = ''), onLoose(item.id))}><b>{item.head}{#if item.who}{' · '}<span data-hide>{item.who}</span>{/if}{item.after ?? ''}</b><span>{#if item.own}<span data-hide>{linkWords(item.text)}</span>{:else}{item.text}{/if}</span></button>
                 {/each}
               </div>
               <p class="quiet help">You can still approve. They stay open in Review.</p>
