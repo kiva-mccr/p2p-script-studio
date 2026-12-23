@@ -40,7 +40,7 @@
   import type { Snippet } from 'svelte';
   import { seriesOf } from '../lib/history';
   import Spin from './Spin.svelte';
-  import { keepRoom } from '../lib/keeproom'; // the switch keeps its place between tabs (KP-115)
+  import { keepRoom } from '../lib/keeproom';
   import { outside } from '../lib/outside';
   import { tabMenu } from '../lib/tabgrid';
   import { linkWords } from '../lib/replyquote';
@@ -180,6 +180,7 @@
     return () => document.documentElement.style.removeProperty('--bar-h');
   });
 
+  const roomy = keepRoom(() => mode); // the switch keeps its place between tabs (KP-115, lib/keeproom.md)
   // A click outside the open menu's box (lib/outside.ts), or Esc, closes it.
   const shut = (which: string) => outside(() => menu === which && (menu = ''));
   // Esc closes the open menu (lib/keys.ts: a layer on top while it is open), the focus back on its button (KP-82).
@@ -256,7 +257,8 @@
     </nav>
     {#snippet opening()}<span class="checking" title="Saving first, then opening it"><Spin after={500} /></span>{/snippet}
     <!-- The tour rings only its buttons (data-tour-piece), not who was here, the state or ?, nor the space before them. -->
-    <div class="right" data-tour="actions" data-tour-pieces {@attach keepRoom}>
+    <div class="right" data-tour="actions" data-tour-pieces {@attach roomy}>
+      <span class="room" aria-hidden="true"></span>
       <Presence {editors} {folding} {seen} />
       {#if reviewStatus === 'in review' && mode === 'review'}
         <span class="more" {@attach shut('back')} data-tour-piece>
@@ -392,6 +394,7 @@
      pick); a side with more in it than its half pushes them over; it wraps whole onto a line of its own (fit-content) before its buttons wrap. */
   .right { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 4px; flex: 1 1 260px; min-width: fit-content; margin-left: auto; }
   .right > * { white-space: nowrap; }
+  .room { flex: none; margin-right: -4px; } /* KP-115: the room kept for the widest tab's buttons; no gap of its own */
   .right :global(.outline), .right .dark { padding: 0 12px; } /* narrower than elsewhere: the bar is one line at 1280 */
   .modes { display: flex; gap: 2px; padding: 3px; border-radius: var(--radius-xl); background: var(--tray); }
   .modes button { min-height: 40px; padding: 0 8px; border: 0; border-radius: var(--radius-l); background: none; color: var(--muted); font-size: var(--text-l); font-weight: 500; }

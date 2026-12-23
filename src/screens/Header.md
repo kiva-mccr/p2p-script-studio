@@ -12,7 +12,7 @@ Copy for Teams, EX-10) above Export (Print…, Fountain, Final Draft, Voice-over
 ## Rules and pitfalls
 
 - The Write · Review · History · Assets switch keeps its place between tabs (KP-115): `.right` keeps the room of
-  the widest its buttons have been (`keepRoom`, lib/keeproom.md), so Send back, Approve or Play coming and going
+  the widest its buttons have been on any tab (`keepRoom`, an empty `.room` first, lib/keeproom.md), so Send back, Approve or Play coming and going
   no longer pushes the switch about 85-112 px sideways. Its right edge stays put; a count's badge still changes its width.
 
 - #789: the Send back, Still open and Send for review menus (`.approve-menu`) are at most the window's height under the
