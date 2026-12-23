@@ -119,3 +119,19 @@ test('with the sensors on, each format says how long it took to show and to buil
     await expect.poll(async () => (await names()).includes(name), name).toBe(true);
   }
 });
+
+test('on a short window Export / Share stays inside it and scrolls to its last export (KP-110)', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 700 }); // the example's own bar makes 800 px as short as this
+  await setUp(page, '#/Episode%2003', { 'Episode 03/script.md': example });
+  await expect(page.getByLabel('Dialogue, row 1')).toBeVisible();
+  await page.getByRole('button', { name: 'Export / Share' }).click();
+  const menu = page.getByRole('dialog', { name: 'Export and share' });
+  const box = (await menu.boundingBox())!;
+  expect(box.y + box.height).toBeLessThanOrEqual(700);
+  expect(await menu.evaluate((el) => el.scrollHeight > el.clientHeight)).toBe(true);
+  const last = menu.getByRole('button', { name: 'Published video' });
+  await last.scrollIntoViewIfNeeded();
+  await expect(last).toBeInViewport();
+  await last.click();
+  await expect(page.getByRole('button', { name: 'Published video' })).toHaveAttribute('aria-pressed', 'true');
+});

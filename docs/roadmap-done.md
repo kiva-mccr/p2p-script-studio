@@ -4003,3 +4003,8 @@ in it while paused), the length and mute. Sounds show their waveform as the bar,
   picks "Remember it" and "Three steps only", Go 17:02Z): the switch is Drawer · Full · Storyboard; in Full the
   preview's ⤢ grows it above the tracks (today's Big preview), ⤡ or Esc makes it small; grown is kept in this browser;
   the ` key steps through the three only.
+
+### Site crawl: clutter, glitches and roominess (Kiva, 2026-12-23: "find unintuitive user behavior and any graphical bugs", "how many steps in general", "keeping the app feeling small and simple even as it gets more functionality", "it really takes up a lot of space on a screen", "more uninterrupted and roomy"; report and numbers in the project files, site-crawl-1223/)
+
+- [x] **KP-110** Export / Share ran off the bottom of a window 800 px tall or less, and its last exports (Subtitles,
+  Published video) could not be reached. It now ends inside the window and scrolls (like #789). (PR 973; test tests/e2e/export.spec.ts.)
