@@ -9,6 +9,7 @@ shows it as its tab (`tab`, `shown`) or its window (`win`); `managing` is the Pl
 
 ## Rules and pitfalls
 
+- DR-3: `where` is the Editor's tab, which PluginBox tells the box with the app and with each handed file.
 - DR-2: `handOver`'s `frame` (seconds on the script's clock) marks a hand-over as the preview's picture;
   `commenter` (the Editor's) puts what the plugin made of it in Review's new-comment box.
 - Kept in localStorage as `plugins:<folder's name>`: it names a folder, so it is not a setting (lib/localsettings.md)

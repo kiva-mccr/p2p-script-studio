@@ -8,6 +8,9 @@ One plugin running (PL-1a, lib/plugins.md): a line with its name and Remove, the
 
 ## Rules and pitfalls
 
+- DR-3: the first message and each handed file carry `tab` (`plugged.where()`, the Editor's tab): the box puts that
+  one word on its page's root for the app (lib/sandbox.md). It is the only thing of the site's state a plugin is
+  told without asking; never send it more that way (a row, a name, the script's title).
 - From the fresh-eyes review (PR 923): "Add to a comment" is offered only for a PNG a comment can take (`tooBig`,
   50 MB): it goes under the frame's .png name, and a plugin's file is allowed up to 500 MB as a new file.
 - DR-2: a file made from a frame of the preview (`hand.frame`) is offered as "Add to a comment on row N" first, and

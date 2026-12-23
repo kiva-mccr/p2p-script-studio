@@ -64,7 +64,7 @@
     sentAt = performance.now();
     loaded = false;
     answer(to);
-    to.postMessage({ html, adapter, plugin: true }, '*');
+    to.postMessage({ html, adapter, plugin: true, tab: plugged.where() }, '*');
   }
 
   // What the plugin may ask the site (PL-1c), over Penpal: the box's half is `studio` in the frame (src/box/studio.ts).
@@ -106,9 +106,11 @@
   // A file of a row handed to this plugin (PL-1b): once the app has run, it is dropped on it, and again for each
   // new hand-over. The app gets a copy of that one file's bytes and its name: no folder, no path.
   let loaded = $state(false);
+  // With the file goes the tab it was handed from (DR-3): Sketch shows its Review note menu from Review.
+  const give = (file: File) => frame?.contentWindow?.postMessage({ file, tab: plugged.where() }, '*');
   const hand = $derived(plugged.hand?.id === id ? plugged.hand : null);
   $effect(() => {
-    if (loaded && hand) frame?.contentWindow?.postMessage({ file: hand.file }, '*');
+    if (loaded && hand) give(hand.file);
   });
 
   // The app's own Download, caught in the box (PL-1b): nothing is saved until the person presses Save as a new file.
@@ -180,7 +182,7 @@
   {:else}
     {#if hand}
       <p class="handed"><span>Working on {#if hand.frame === undefined}<b data-hide>{hand.file.name}</b>{:else}<b>the frame at {clock(hand.frame)}</b>{/if}, from row {hand.n}</span>
-        <button class="link small" onclick={() => frame?.contentWindow?.postMessage({ file: hand.file }, '*')}>Hand it over again</button></p>
+        <button class="link small" onclick={() => give(hand.file)}>Hand it over again</button></p>
     {/if}
     {#if made}
       <Notice kind="note" row --notice-margin="8px 12px">
