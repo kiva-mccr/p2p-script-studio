@@ -31,5 +31,5 @@ Not on a PR and not in `npm run e2e` (its own config, `playwright.speedrest.conf
   on the window and look through it, at most every 100 ms.
 - `readFile`'s bytes are the size of the file opened, not what was read: a kept copy opens the file only for its
   size and date.
-- The tour needs the example and its own `tour-skipped` taken away; every other area uses the e2e set-up.
+- The tour needs the example and `tour-taken` set (as after Take the tour); every other area uses the e2e set-up.
 - A freeze with nothing in its `sensed` and `blocking` near 0 is the browser laying out or drawing, not our code.

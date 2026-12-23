@@ -143,7 +143,7 @@ const AREAS: Record<string, (page: Page) => Promise<void>> = {
   },
   // The tour in the example: every tab's steps, one after another.
   async tour(page) {
-    await page.addInitScript(() => localStorage.removeItem('tour-skipped'));
+    await page.addInitScript(() => localStorage.setItem('tour-taken', 'yes'));
     await page.setViewportSize({ width: 1280, height: 700 });
     await page.goto('./');
     await page.getByRole('button', { name: 'Open the example' }).click();
