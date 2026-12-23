@@ -251,10 +251,10 @@
     <p class="help">Opening…</p>
   {:else}
     {#key path}
-      <MarkdownBox bind:value={text} bind:box oninput={changed} onfocus={fresh} label="The page" {title} file={fileView} {onPage} scriptWords={false}
+      <MarkdownBox bind:value={text} bind:box oninput={changed} onfocus={fresh} label="The page" {title} file={fileView} {onPage} scriptWords={false} tables
         placeholder="This page is empty. Write here: # heading, **bold**, - list, [[Page]] links, ![[file]] on its own line." />
     {/key}
-    <p class="help">Click any line to see and change its Markdown. [[Page]] links to a page; ![[file]] on its own line shows a picture or runs a calculator.</p>
+    <p class="help">Click any line to see and change its Markdown. [[Page]] links to a page; ![[file]] on its own line shows a picture or runs a calculator. A table is a grid: click a row's or column's edge to add, move or sort.</p>
   {/if}
 
   {#if citing.length || linkedFrom.length}
@@ -289,7 +289,7 @@
   .meta { margin: 0; font-size: var(--text-m); color: var(--muted); }
   .meta .link { padding: 0; min-height: 0; }
   .meta .link[aria-pressed='true'] { font-weight: 600; text-decoration: underline; }
-  .page :global(.md .cm-content) { min-height: 55vh; }
+  .page :global(.md > .cm-editor > .cm-scroller > .cm-content) { min-height: 55vh; }
   .shown { font-size: var(--text-l); line-height: 1.6; overflow-wrap: anywhere; }
   .shown :global(h3), .shown :global(h4), .shown :global(h5), .shown :global(h6) { margin: 18px 0 6px; font-weight: 600; }
   .shown :global(h3) { font-size: var(--text-3xl); }

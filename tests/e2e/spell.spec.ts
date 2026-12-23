@@ -168,3 +168,18 @@ test('a wiki page is the whole team\'s: its card has no Add to the script\'s wor
   await card.getByRole('menuitem', { name: 'Ignore' }).click();
   await expect(page.locator('.cm-miss')).toHaveCount(0);
 });
+
+test('a word typed in a wiki table\'s cell is checked too (LM-4)', async ({ page, studio }) => {
+  await studio.openExample();
+  await page.getByRole('button', { name: 'Open the wiki' }).click();
+  const wiki = page.getByRole('complementary', { name: 'Wiki' });
+  await wiki.getByRole('button', { name: '+ New page' }).click();
+  await wiki.getByLabel('Title of the new page').fill('Table test');
+  await wiki.getByRole('button', { name: 'Make the page' }).click();
+  await wiki.getByLabel('The page').fill('# Table test\n\n| Where | Why |\n|---|---|\n| a qiuet room | less noise |\n');
+  const cell = wiki.locator('table').getByText('a qiuet room');
+  await cell.click();
+  await expect(wiki.locator('.tbl-cell-editor .cm-miss', { hasText: 'qiuet' })).toBeVisible({ timeout: 20_000 });
+  await wiki.locator('.tbl-cell-editor .cm-miss').click();
+  await expect(page.getByRole('menu', { name: 'Spelling of qiuet' })).toBeVisible();
+});
