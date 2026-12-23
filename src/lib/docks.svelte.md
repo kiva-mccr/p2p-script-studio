@@ -30,6 +30,9 @@ draws a side from it.
   tab, by drag or by the menu alike. A side with no tab yet opens; a tab put
   down on its own side changes nothing.
 - `fold` also narrows a grown side; `show` never grows one.
-- `both` (a panel open on each side) is what makes Write fold columns for now (lib/folds.md); one side open
-  with the other folded to its edge is as it always was.
+- `room(width)` is the width left for the script while a panel is open on either side (null with none open), and
+  Write folds columns for now to fit it (lib/folds.md). One open panel counts too (KP-111): with only two sides
+  open, a window 1024 to 1100 px wide scrolled sideways. The Editor passes the page's width without its scroll bar
+  (`clientWidth`: Windows' bar takes 17 px of the window), less 32 for the page's margins: measured, Write with
+  Comments open needs exactly 380 + 32 + 860 px before it scrolls.
 - `last` is the tab last asked for, so the tour's ring goes round the side it is on.

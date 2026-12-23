@@ -12,3 +12,5 @@ the Undo offer (UX-1, `lib/undo.svelte.ts`; its words are `UndoMessage.svelte`) 
 - Both are a `Notice` (AR-8, screens/Notice.md), `lifted` and in a `row`: the look is there, only the place is here.
 - It sits `--drawer` higher than the window's bottom, so the drawer never covers it (`use:room` in Timeline.svelte).
 - An Undo offer's `name` is a file's or a person's name: in `data-hide` for Feedback's Cover.
+- It is centred over the script, between the side panels (`left`, `right`: `Docks.taken`), never over an open panel
+  (KP-116: an Undo toast lay over Comments' Accept).

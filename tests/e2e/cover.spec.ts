@@ -68,7 +68,7 @@ async function check(page: Page, screen: string, feedback = true) {
   if (feedback) {
     await page.getByRole('button', { name: 'Help and version' }).first().click();
     await page.getByRole('menuitem', { name: 'Feedback…' }).click();
-    await expect(page.getByRole('status').filter({ hasText: 'click the part' })).toBeVisible();
+    await expect(page.getByRole('status').filter({ hasText: 'click a part' })).toBeVisible();
   }
   const plan: Plan = await page.evaluate(() => (window as unknown as { studioCoverPlan: () => Plan }).studioCoverPlan());
   expect(plan.shown.length + plan.hidden.length, `${screen} has words on it`).toBeGreaterThan(0);

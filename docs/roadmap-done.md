@@ -3269,6 +3269,13 @@ since 2024). Write's cells keep their own field (they already show marks only wh
   locked box's pictures take turns of their own, one at a time; and KP-99's Keynote and PowerPoint half, the saved
   picture read with `zipPart` (lib/zip.ts: the zip's list and that part only). Tests: storystills, madepics,
   previewlanes, zip.
+- [x] **KP-100** (low) A quote of the script's words (CM-7) shows its last line as `> — Row 3 · Dialogue` in History,
+  the `>` included (History draws comment text in one paragraph, not with NoteText). Fix: draw it as Write's
+  Comments do, once the look is agreed. Mock-up (2026-12-23): https://claude.ai/artifact/QXLMBb5ocBF386Mmjv2p1B .
+  Done 2026-12-23 (Kiva's pick "quote as in Comments" and Go 14:20Z): History draws a comment's and a reply's text
+  with NoteText, so a quote is a grey-bar quote with "— Row 3 · Dialogue" under it, a link that takes Write to the
+  row (a row gone: a notice); the one-line comment under a change drops the `>` marks (`flatQuotes`). Tests:
+  replyquote, history.spec "comments that led to it".
 - [x] **KP-71** (seen 2026-12-18 in KP-58's load runs; Kiva's go 2026-12-18 02:50Z) review.spec.ts:124 "comment on a
   whole row, reply, resolve and reopen": after Reopen the list still said "Open · 0". A test race, not the app's: as
   Resolved opened (it grows) and the card just resolved slid out of the open list above it, the Resolved card moved,
@@ -3673,6 +3680,11 @@ mutation testing (Stryker: too slow for every pull request), ESLint for import r
   WAV in the one player), through the same frame code as the file (lib/reel.ts `Reel`, out of lib/video.ts, now
   shared by `makeVideo` and `playLive`); a frame it is late for is stepped through, not drawn. Stop, a click on a block, another sound starting or a changed setting
   ends it. No new library.
+- [x] **EX-37** The usual frame shapes one click away (Kiva, 2026-12-23: skip a 4:5 box, "a lil info icon that someone
+  can click to see the common formats aspect ratios ... click them to quick select"; mock-up
+  https://claude.ai/artifact/TWw1LKL7pebkH2NNDUYugz, Kiva's pick: beside "Frame size", Go 14:23Z). An info button
+  beside Frame size in Export › Video and Resolve / Premiere lists 16:9, 9:16, 1:1, 4:5 and 4:3 with what each is for;
+  a click picks Custom at that size (screens/CommonPicks.svelte, Bits UI's DropdownMenu, already in).
 - [x] **DR-1** A plugin for a free, open-source, HTML-based drawing tool (the user, 2026-12-16), e.g. to sketch
   storyboard panes; through the plugin system (PL-1). Done 2026-12-18: the user picked Excalidraw 0.18 (MIT) over
   Klecks and miniPaint (tldraw out: watermark licence) and asked for full screen and stylus support. "Sketch" is built
@@ -4123,6 +4135,12 @@ in it while paused), the length and mute. Sounds show their waveform as the bar,
   preview's ⤢ grows it above the tracks (today's Big preview), ⤡ or Esc makes it small; grown is kept in this browser;
   the ` key steps through the three only.
 
+- [x] **KP-93** Feedback's bar at the bottom of the window covers most of the short drawer's scroll strip while it is
+  open (the drawer used to be tall enough for it not to matter). Mock-up (2026-12-23):
+  https://claude.ai/artifact/PA97WcwKd96JkLF2eLEet7 (Claude's pick: a slim pill in the bottom-left corner).
+  Done 2026-12-23 (Kiva's pick: the slim pill in the corner): "Feedback: click a part · U uses the page · Esc stops",
+  bottom-left, over the open drawer's hint line or above the folded bar (`stripFoot`, lib/feedback.ts); an e2e check
+  at 1280×800 and 1024×700 that it covers neither the bar nor the scroll strip.
 ### Speed and code structure (Kiva, 2026-12-23: "if there is more stuff we can do optimization wise either in the codebase organization/structure or in processing speed we need to track and plan for that too"; measured 2026-12-23)
 
 - [x] **OR-3** The import rules (.dependency-cruiser.cjs) still let history.ts, chapters.ts and versioncache.ts import

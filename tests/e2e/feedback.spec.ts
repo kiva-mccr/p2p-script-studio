@@ -32,7 +32,7 @@ async function issueFrom(page: Page, click: () => Promise<void>) {
 test('clicking a part opens a GitHub issue that says what and where, with the picture copied', async ({ page }) => {
   await openScript(page);
   await startFeedback(page);
-  await expect(page.getByRole('status').filter({ hasText: 'click the part' })).toBeVisible();
+  await expect(page.getByRole('status').filter({ hasText: 'click a part' })).toBeVisible();
 
   // The click picks the part; the page's own click is held back (no recording starts).
   await page.getByRole('button', { name: 'Record row 1' }).click();
@@ -134,7 +134,7 @@ test('Esc stops picking, and the page works as before', async ({ page }) => {
   await openScript(page);
   await startFeedback(page);
   await page.keyboard.press('Escape');
-  await expect(page.getByRole('status').filter({ hasText: 'click the part' })).toHaveCount(0);
+  await expect(page.getByRole('status').filter({ hasText: 'click a part' })).toHaveCount(0);
   await page.getByLabel('Dialogue, row 1').click();
   await expect(page.getByLabel('Dialogue, row 1')).toBeFocused();
   await expect(page.getByRole('region', { name: 'Feedback' })).toHaveCount(0);
@@ -775,3 +775,45 @@ test("in the timeline's drawer scrolled down, the outline is round the part that
   await panel.getByRole('button', { name: 'Cancel' }).click();
   await page.keyboard.press('Escape');
 });
+
+// KP-93 (Kiva's pick, 2026-12-23, mock-up https://claude.ai/artifact/PA97WcwKd96JkLF2eLEet7): the strip is a slim pill
+// in the bottom-left corner, clear of the timeline: over the open drawer's hint line, never its scroll strip, and above
+// the folded timeline's bar. It moves as the drawer opens and folds.
+for (const size of [{ width: 1280, height: 800 }, { width: 1024, height: 700 }]) {
+  test(`the pill covers neither the timeline's bar nor its scroll strip at ${size.width}×${size.height} (KP-93)`, async ({ page }) => {
+    await page.setViewportSize(size);
+    await openScript(page);
+    await startFeedback(page);
+    const pill = page.getByRole('status').filter({ hasText: /^Feedback/ }); // picking or paused
+    const apart = async (other: Locator) => {
+      const [a, b] = [(await pill.boundingBox())!, (await other.boundingBox())!];
+      return a.y + a.height <= b.y || b.y + b.height <= a.y || a.x + a.width <= b.x || b.x + b.width <= a.x;
+    };
+    const t = page.getByRole('region', { name: 'Timeline' });
+    const bar = t.getByRole('button', { name: /^Timeline/ });
+    await expect(pill).toContainText('click a part');
+    await expect(pill).toBeInViewport({ ratio: 1 });
+    await expect.poll(() => apart(bar)).toBe(true);
+    await page.keyboard.press('u'); // use the page to open the drawer, then pick again
+    await bar.click();
+    const scroll = t.getByRole('scrollbar', { name: 'Scroll the timeline' });
+    await expect(scroll).toBeVisible();
+    await expect.poll(() => apart(scroll), { timeout: 3000 }).toBe(true);
+    await expect.poll(() => apart(bar)).toBe(true);
+    await expect(pill).toContainText('Feedback paused');
+    await expect(pill).toBeInViewport({ ratio: 1 });
+    // A timeline that comes later (Review's own, while paused) is kept clear too; its open drawer has the scroll strip
+    // at the foot, so the pill goes above it.
+    await page.getByRole('button', { name: /^Review/ }).first().click();
+    const rt = page.getByRole('region', { name: 'Timeline' });
+    const rbar = rt.getByRole('button', { name: /^Timeline/ });
+    await expect(rbar).toBeVisible();
+    await expect.poll(() => apart(rbar)).toBe(true);
+    if ((await rbar.getAttribute('aria-expanded')) !== 'true') await rbar.click();
+    const rscroll = rt.getByRole('scrollbar', { name: 'Scroll the timeline' });
+    await expect(rscroll).toBeVisible();
+    await expect.poll(() => apart(rscroll)).toBe(true);
+    await expect.poll(() => apart(rt.getByRole('button', { name: 'Scroll left' }))).toBe(true);
+    await expect(pill).toBeInViewport({ ratio: 1 });
+  });
+}

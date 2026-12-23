@@ -20,7 +20,8 @@
   import { lock } from '../lib/lock.svelte';
   import { opens } from '../lib/opening.svelte';
   import { problem } from '../lib/problems';
-  import { linkWords } from '../lib/replyquote';
+  import { flatQuotes, linkWords } from '../lib/replyquote';
+  import NoteText from './NoteText.svelte';
   import { onMount } from 'svelte';
   import { webLink } from '../lib/published';
   import { changes, holdEnds, isOfficial, isSend, isUnpublish, listVersions, nextName, officialName, outForReview, OUTSIDE, seriesOf, summary, unchanged, versionNames, type Version } from '../lib/history';
@@ -55,6 +56,7 @@
     onJoin,
     onPublish,
     onOpen,
+    onRow,
     onDelete,
     me,
     looking,
@@ -75,6 +77,7 @@
     onJoin: (join: { text: string; from: string[]; close: Branch[] } & ({ onto: string } | { fresh: string; base: Version })) => void;
     onPublish: (name: string) => Promise<Version | null>;
     onOpen: (id: string) => void; // a still-open comment, in Review
+    onRow?: (row: string) => void; // a quote's row (KP-100): Write, at that row
     onDelete: (version: Version) => void; // a version with nothing in it of its own (HI-9); a split takes its branch along
     me: string; // this person's name: their dot on the timeline's "You are here"
     looking?: string; // an older save looked at (the ring is you, 2026-12-17): History opens on it, "You are here" on it
@@ -564,7 +567,7 @@
             {#if t.comment.text}<p class="text why"><b>Why:</b> <span data-hide>{linkWords(t.comment.text)}</span></p>{/if}
           {:else}
             {#if t.comment.quote}<blockquote data-hide style:border-left-color={who.line(t.comment.who) || null}>{t.comment.quote}</blockquote>{/if}
-            {#if t.comment.text}<p class="text" data-hide>{linkWords(t.comment.text)}</p>{/if}
+            {#if t.comment.text}<div class="text" data-hide><NoteText text={t.comment.text} onrow={onRow} /></div>{/if}
             {#if t.comment.files?.length}<Attached {dir} files={t.comment.files} />{/if}
           {/if}
           {#if t.replies.length}
@@ -582,7 +585,7 @@
         {#each t.replies as r (r.id)}
           <div class="reply">
             <div class="who"><span><PersonDot name={r.who} size="s" /> <strong data-hide>{r.who}</strong> · {at(Date.parse(r.when))}{r.edited ? ' · edited' : ''}</span></div>
-            {#if r.text}<p class="text" data-hide>{linkWords(r.text)}</p>{/if}
+            {#if r.text}<div class="text" data-hide><NoteText text={r.text} onrow={onRow} /></div>{/if}
             {#if r.files?.length}<Attached {dir} files={r.files} />{/if}
           </div>
         {/each}
@@ -593,7 +596,7 @@
         {@const said = suggestion ? t.comment.text : t.comment.text || t.comment.quote}
         {@const outcome = t.decision || t.resolved || t.held ? stateParts(t) : null}
         <div class="comment brief" role="group" aria-label="{suggestion ? 'Suggestion' : 'Comment'} by {t.comment.who}">
-          <p><PersonDot name={t.comment.who} size="s" /> <strong data-hide>{t.comment.who}</strong>{suggestion ? '’s suggestion' : ' commented'}{#if outcome}, {outcome.what.toLowerCase()}{#if outcome.by}{' by '}<span data-hide>{outcome.by}</span>{/if}{/if}{#if said}: <span data-hide>{linkWords(said)}</span>{/if}
+          <p><PersonDot name={t.comment.who} size="s" /> <strong data-hide>{t.comment.who}</strong>{suggestion ? '’s suggestion' : ' commented'}{#if outcome}, {outcome.what.toLowerCase()}{#if outcome.by}{' by '}<span data-hide>{outcome.by}</span>{/if}{/if}{#if said}: <span data-hide>{linkWords(flatQuotes(said))}</span>{/if}
             {#if t.replies.length}
               {@const shown = !!repliesOpen[t.comment.id]}
               {' · '}<button class="link replies" aria-expanded={shown} onclick={() => (repliesOpen[t.comment.id] = !shown)}>{shown ? 'Hide ' : ''}{t.replies.length === 1 ? '1 reply' : `${t.replies.length} replies`}</button>
@@ -750,7 +753,8 @@
   .comment strong { color: var(--ink); font-weight: 600; }
   .state { padding: 1px 8px; border-radius: var(--pill); background: var(--tray); color: var(--ink-2); font-size: var(--text-s); font-weight: 500; }
   .comment blockquote { margin: 0; padding-left: 10px; border-left: 3px solid var(--comment-line); font-size: var(--text-m); color: var(--ink-2); }
-  .comment .text { margin: 0; font-size: var(--text-l); line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .comment .text { margin: 0; font-size: var(--text-l); line-height: 1.5; overflow-wrap: anywhere; }
+  .comment p.text { white-space: pre-wrap; }
   .was { color: var(--removed); text-decoration: line-through; }
   .is { color: var(--accent); }
   .comment .why { font-size: var(--text-m); color: var(--ink-2); }

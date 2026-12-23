@@ -48,12 +48,13 @@ export const YOUR_TURN: Record<Tab, string> = {
   assets: 'That is the tour. Take the tour, in the strip at the top, plays a tab\'s tour again; Meet the helpers shows the small signs.',
 };
 
-const SKIPPED = 'tour-skipped';
+const TAKEN = 'tour-taken';
 const SEEN = 'tour-seen';
 
-// Whether a tab's tour should play by itself: not skipped, and not seen yet in this browser.
+// Whether a tab's tour should play by itself: only once Take the tour was pressed (KP-114: never on a first visit by
+// itself), and not seen yet in this browser.
 export function tourDue(tab: Tab): boolean {
-  return recall(SKIPPED) !== 'yes' && !seenTabs().includes(tab);
+  return recall(TAKEN) === 'yes' && !seenTabs().includes(tab);
 }
 
 export function tourSeen(tab: Tab): void {
@@ -62,13 +63,18 @@ export function tourSeen(tab: Tab): void {
 
 // Skip tour: no tab plays its tour by itself again (Take the tour still does).
 export function skipTours(): void {
-  keep(SKIPPED, 'yes');
+  keep(TAKEN, '');
 }
 
-// Take the tour on the welcome (HP-7): every tab's tour plays by itself again, as on a first visit.
+// Take the tour on the welcome: every tab's tour plays by itself once, as it comes, as on a first visit.
 export function tourAfresh(): void {
-  keep(SKIPPED, '');
+  tourTaken();
   keep(SEEN, '');
+}
+
+// Take the tour on an open tab: that tab's tour plays, and the tabs not seen yet play theirs as they open.
+export function tourTaken(): void {
+  keep(TAKEN, 'yes');
 }
 
 function seenTabs(): string[] {

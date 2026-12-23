@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { linkFor, linkWords, peekAt, quoteFor, quoteFrom, rowLinkParts } from '../../src/lib/replyquote';
+import { flatQuotes, linkFor, linkWords, peekAt, quoteFor, quoteFrom, rowLinkParts } from '../../src/lib/replyquote';
 import { blankRow } from '../../src/lib/script';
 
 const rows = [{ ...blankRow(), id: 'a1', dialogue: 'Every leaf is a **tiny** factory.' }, { ...blankRow(), id: 'b2', onScreen: 'Slow push-in on a leaf.' }];
@@ -44,5 +44,12 @@ describe('pasted row words as a link in the sentence (RL-1)', () => {
   it('peeks at a row by its id, null once it is gone', () => {
     expect(peekAt(rows, 'b2', flat)).toEqual({ n: 2, cells: [{ name: 'Dialogue', words: '' }, { name: 'On screen', words: 'Slow push-in on a leaf.' }, { name: 'Images & files', words: '' }] });
     expect(peekAt(rows, 'zz', flat)).toBeNull();
+  });
+});
+
+describe('a quote in one line (KP-100)', () => {
+  it('drops the > marks and keeps the row as its words', () => {
+    expect(flatQuotes('> the words\n> — [Row 3 · Dialogue](#row/k3f9a)\nToo vague?')).toBe('the words\n— Row 3 · Dialogue\nToo vague?');
+    expect(flatQuotes('No quote > here')).toBe('No quote > here');
   });
 });

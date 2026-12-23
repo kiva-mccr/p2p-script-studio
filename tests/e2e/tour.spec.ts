@@ -3,9 +3,9 @@ import { still } from './folder';
 import { DEMOS, TABS, type Demo, type Tab } from '../../src/lib/tour';
 import { MEET, TOURS } from '../toursteps';
 
-// The guided tour in the example (AP-34, board 53). Other tests start with it skipped (playwright.config.ts).
-// Every helper has introduced itself (HP-8), so no intro's card follows a tour here.
-test.use({ storageState: { cookies: [], origins: [{ origin: 'http://localhost:4173', localStorage: [{ name: 'helpers-met', value: 'dots row-keys wheel-zoom row-hold grip pencils speaker-list join' }] }] } });
+// The guided tour in the example (AP-34, board 53). It plays only after Take the tour (KP-114): these start with it
+// taken. Every helper has introduced itself (HP-8), so no intro's card follows a tour here.
+test.use({ storageState: { cookies: [], origins: [{ origin: 'http://localhost:4173', localStorage: [{ name: 'tour-taken', value: 'yes' }, { name: 'helpers-met', value: 'dots row-keys wheel-zoom row-hold grip pencils speaker-list join' }] }] } });
 
 async function openExample(page: Page) {
   await page.goto('./');
@@ -159,7 +159,7 @@ test('the last steps open the ? menu, then show Feedback mode, and put both away
   await card(page).getByRole('button', { name: 'Next' }).click();
   await expect(card(page).getByRole('heading', { name: steps[menuAt + 1].title })).toBeVisible();
   await expect(menu).toHaveCount(0);
-  await expect(strip).toContainText('click the part that\'s giving you trouble');
+  await expect(strip).toContainText('click a part');
   await expect(strip).toBeInViewport();
   // The outline is round a row on screen, as if the pointer were over it.
   const ring = page.locator('[data-feedback-ring]');
@@ -202,7 +202,7 @@ test('the last steps open the ? menu, then show Feedback mode, and put both away
   // The real Feedback… still starts the real mode.
   await page.getByRole('button', { name: 'Help and version' }).click();
   await page.getByRole('menuitem', { name: 'Feedback…' }).click();
-  await expect(page.getByRole('status').filter({ hasText: 'click the part' })).toBeVisible();
+  await expect(page.getByRole('status').filter({ hasText: 'click a part' })).toBeVisible();
 });
 
 // Issue #208: the ring stays on its part. In a 1920 × 911 window (the user's) it is round each step's part, all of

@@ -12,7 +12,7 @@
   import { keys } from '../lib/keys';
   import { tick, untrack } from 'svelte';
   import { big, feedback } from '../lib/help.svelte';
-  import { describe, onScrollbar, partOf, placePanel, ringBox, issueBody, issueTitle, issueUrl, plainText, type Env, type Part } from '../lib/feedback';
+  import { describe, onScrollbar, partOf, placePanel, ringBox, stripFoot, issueBody, issueTitle, issueUrl, plainText, type Env, type Part } from '../lib/feedback';
   import { makePictures, warmPictures } from '../lib/feedbackshot';
   import { parseRoute } from '../lib/route';
   import { withMarks, type Mark } from '../lib/drawn';
@@ -55,6 +55,22 @@
   const ours = (t: EventTarget | null) => t instanceof Element && !!t.closest('[data-feedback-ui]');
   // The page's own scroll bar (lib/glide.ts) still scrolls while picking; a box's bar is picked.
   const left = (t: EventTarget | null) => ours(t) || (t instanceof Element && !!t.closest('.glide-page'));
+
+  // KP-93: the pill sits clear of the timeline's controls (lib/feedback.ts `stripFoot`), placed again whenever the page
+  // changes (a drawer opens or folds, a timeline comes with a tab or a script) or the window resizes; once a frame.
+  let foot = $state(16);
+  let pill = $state<HTMLElement>();
+  $effect(() => {
+    if (!pill) return;
+    const el = pill;
+    let asked = 0;
+    const place = () => (asked ||= requestAnimationFrame(() => ((asked = 0), (foot = stripFoot(el.offsetWidth, el.offsetHeight)))));
+    place();
+    const changes = new MutationObserver(place);
+    changes.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'style'] });
+    addEventListener('resize', place);
+    return () => (changes.disconnect(), removeEventListener('resize', place), cancelAnimationFrame(asked));
+  });
 
   function start() {
     if (mode !== 'off') return stop();
@@ -221,10 +237,10 @@
     return () => ((live = false), url && URL.revokeObjectURL(url), (demoShot = null));
   });
   // The pointer starts on the strip, and lands on the row's first words.
-  const pointer = $derived(!demo ? null : stage === 'start' ? { x: innerWidth / 2 - 80, y: innerHeight - 64 }
+  const pointer = $derived(!demo ? null : stage === 'start' ? { x: 120, y: innerHeight - foot - 20 }
     : { x: demo.left + Math.min(demo.width * 0.3, 360), y: demo.top + Math.min(demo.height / 2, 44) });
   // The sample box sits at the row's right, clear of the tour's card (marked data-tour-avoid, the card goes elsewhere).
-  const STRIP_ROOM = 104; // the strip's height and its 40 px off the foot, with a gap
+  const STRIP_ROOM = $derived(foot + 64); // the pill's height and its place off the foot, with a gap
   let demoW = $state(440);
   let demoH = $state(360);
   const demoStyle = $derived.by(() => {
@@ -356,27 +372,26 @@
 
 {#snippet strip(paused = false)}
   {#if paused}
-    <p><b>Feedback paused:</b> the page works as usual. <span class="help">U or Pick goes back to picking.</span> Esc to stop.</p>
+    <p><b>Feedback paused:</b> the page works as usual · <span class="help">U or Pick goes back · Esc stops</span></p>
     <button type="button" class="primary" onclick={pause}>Pick</button>
   {:else}
-    <p><b>Feedback:</b> click the part that's giving you trouble or could be better.
-      <span class="help">U uses the page, for example to open a menu.</span> Esc to stop.</p>
+    <p><b>Feedback:</b> click a part · <span class="help">U uses the page · Esc stops</span></p>
     <button type="button" class="outline use" onclick={pause}>Use the page</button>
   {/if}
   <button type="button" class="outline" onclick={stop}>Stop</button>
 {/snippet}
 
 {#if mode === 'picking'}
-  <div class="strip" role="status" data-feedback-ui>{@render strip()}</div>
+  <div bind:this={pill} style:bottom="{foot}px" class="strip" role="status" data-feedback-ui>{@render strip()}</div>
   {#if hover}{@render ring(hover)}{/if}
 {:else if mode === 'paused'}
   <!-- The page's menus close on a press anywhere (on window): a press on the strip stops there, so one opened while
        paused stays open to be picked. -->
   <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
-  <div class="strip paused" role="status" data-feedback-ui onpointerdown={(e) => e.stopPropagation()}>{@render strip(true)}</div>
+  <div bind:this={pill} style:bottom="{foot}px" class="strip paused" role="status" data-feedback-ui onpointerdown={(e) => e.stopPropagation()}>{@render strip(true)}</div>
 {:else if showing}
   <!-- Shown by the tour (issue #202): inert, the tour's own card does the talking. -->
-  <div class="strip" data-tour-clear inert>{@render strip()}</div>
+  <div bind:this={pill} style:bottom="{foot}px" class="strip" data-tour-clear inert>{@render strip()}</div>
   {#if demo}
     {@render ring(demo, true, stage === 'start' || stage === 'move')}
     {#if pointer}
@@ -457,10 +472,11 @@
 
 <style>
   :global(html.feedback-picking), :global(html.feedback-picking *) { cursor: crosshair !important; }
-  .strip { position: fixed; z-index: var(--z-feedback); left: 50%; bottom: 40px; transform: translateX(-50%); width: min(720px, calc(100% - 32px));
-    box-sizing: border-box; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; padding: 6px 16px;
+  /* KP-93: a slim pill in the bottom-left corner, `bottom` from stripFoot (clear of the timeline). */
+  .strip { position: fixed; z-index: var(--z-feedback); left: 16px; max-width: calc(100% - 32px);
+    box-sizing: border-box; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; padding: 4px 4px 4px 14px;
     border: 1px solid var(--accent-line); border-radius: var(--radius-xl); background: var(--accent-tint); font-size: var(--text-l); box-shadow: var(--pop-shadow); }
-  .strip p { flex: 1 1 320px; margin: 0; color: var(--ink-2); }
+  .strip p { flex: 0 1 auto; margin: 0; color: var(--ink-2); }
   .strip b { color: var(--ink); font-weight: 600; }
   .strip button { min-height: 36px; }
   .strip .outline { border-color: var(--accent-line); }

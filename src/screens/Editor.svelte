@@ -44,7 +44,7 @@
   import type { Board, Format, PrintChoices } from './Export.svelte';
   import Header, { type Loose } from './Header.svelte';
   import Planning from './Planning.svelte';
-  import { DOCK_WIDTH, Docks } from '../lib/docks.svelte';
+  import { Docks } from '../lib/docks.svelte';
   import { Plugged, plugging } from '../lib/plugged.svelte';
   import { checkSuggestion } from '../lib/plugins';
   import { plain } from '../lib/format';
@@ -177,8 +177,8 @@
   // closed and its tab are this browser's (DK-1, lib/docks.svelte.md).
   const side = new Docks();
   $effect(() => (void choices.told, untrack(side.read))); // Settings moved a panel or opened a side (AR-8b)
-  // With a panel open on each side, Write folds columns to fit the room left between them (lib/folds.svelte.md).
-  const room = $derived(side.both ? (innerWidth.current ?? 0) - 2 * DOCK_WIDTH - 48 : null);
+  // With a side panel open, Write folds columns to fit the room left beside it (KP-111, lib/docks.svelte.md).
+  const room = $derived(side.room(innerWidth.current ? document.documentElement.clientWidth : 0));
   // Plugins (PL-1a, lib/plugins.md): what this browser agreed to run for this folder. A plugin that shows as a tab
   // opens the side panel's Plugins tab, in Write.
   const plugs = new Plugged(untrack(() => folder), () => mode);
@@ -442,6 +442,14 @@
     showLoose(id);
   }
 
+  // A quote's row in History (KP-100): Write, at that row; a row no longer in the script gets a notice.
+  async function writeRow(id: string) {
+    if (!script || !rows(script).some((r) => r.id === id)) return void (notice = 'That row is no longer in this script.');
+    switchMode('write');
+    const el = await drawnRow(id, () => mode === 'write');
+    if (el) places.stop(), void reveal(el, 'center', false);
+  }
+
   // Restore (History) with Undo (UX-11): Undo puts back the script as it was, as an ordinary save.
   async function restore(version: Version) {
     if (held) return void (notice = heldWhy);
@@ -672,6 +680,7 @@
   // The lock (YT-1c, lib/lock.svelte.ts): the published branch stays as the video was made, everywhere but on the
   // Published video page. Comments, flags, Play, Find, History and the exports stay open.
   const locked = $derived(reviewStatus === 'published');
+  const sided = $derived(!!script && !!dir && !clash && (mode === 'write' || (mode === 'review' && !locked))); // panels shown
   // Archived (Kiva, 2026-12-17): read-only until Unarchive, which puts back the status it had.
   const archived = $derived(reviewStatus === 'archived');
   // Nothing changes the script while it is published, archived or an older save is looked at; `why` says which.
@@ -994,7 +1003,7 @@
   <!-- Under the top bar, clear of the timeline drawer and the messages at the bottom (UX-12, board 74). -->
   <button class="back-to-row" onclick={playing.back}><Icon of={playing.away === 'up' ? IcArrowUp : IcArrowDown} /> Back to row {playing.number}</button>
 {/if}
-<Toasts undoShown={undo.shown} onUndo={undoNow} bind:notice />
+<Toasts undoShown={undo.shown} onUndo={undoNow} bind:notice left={sided ? side.taken('left') : 0} right={sided ? side.taken('right') : 0} />
 
 {#if exporting && script && dir}
   {#await exportScreen() then { default: Export }}<Export {script} {dir} folder={folder.name} title={title ?? ''} version={exporting.version} start={exporting.to} missing={lostFiles} published={locked} branch={viewing ? (viewing.branch ?? '') : file.branch} elsewhere={outThere ? outName : ''}
@@ -1035,7 +1044,7 @@
     <Assets bind:script={() => script!, keepScript} {dir} root={folder} folderName={path[0]} missing={lostFiles} onFiles={checkFiles} checked={filesChecked} onJump={jump} onNotice={(m) => (notice = m)} onChange={changed} onApart={() => file.apart()} onUndo={offer} />
   {:else if script && dir && mode === 'history'}
     {#key historyAt}
-      {#await historyScreen() then { default: History }}<History {dir} {notes} branch={file.branch} looking={viewing?.id} {splitAsked} onMove={moveTo} onGo={goInto} onSplit={splitFrom} onRename={renameLine} onRestore={restore} onJoin={join} onPublish={(official) => file.publish(official)} onOpen={openComment} onDelete={deleteVersion} me={name} quick={turnsOn(tour !== undefined)} hush={prompting || crediting || !!exporting || !!printing || !!boarding} />{:catch}{/await}
+      {#await historyScreen() then { default: History }}<History {dir} {notes} branch={file.branch} looking={viewing?.id} {splitAsked} onMove={moveTo} onGo={goInto} onSplit={splitFrom} onRename={renameLine} onRestore={restore} onJoin={join} onPublish={(official) => file.publish(official)} onOpen={openComment} onRow={writeRow} onDelete={deleteVersion} me={name} quick={turnsOn(tour !== undefined)} hush={prompting || crediting || !!exporting || !!printing || !!boarding} />{:catch}{/await}
     {/key}
   {:else if script && dir}
     {#if locked}

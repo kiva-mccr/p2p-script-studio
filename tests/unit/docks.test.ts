@@ -2,7 +2,7 @@ import { beforeAll, expect, test } from 'vitest';
 import type { Docks as DocksClass } from '../../src/lib/docks.svelte';
 import type { Folds as FoldsClass } from '../../src/lib/folds.svelte';
 
-// DK-1: the side panels as tabs that dock left or right, and the columns Write folds between two open sides.
+// DK-1: the side panels as tabs that dock left or right, and the columns Write folds beside an open side.
 const kept = new Map<string, string>([['planning-open', '1'], ['side-tab', 'wiki'], ['side-left', 'wiki,planning,gone']]);
 let Docks: typeof DocksClass, Folds: typeof FoldsClass;
 beforeAll(async () => {
@@ -32,14 +32,15 @@ test('a tab moved is shown on its new side, in order; a side with no tab shows n
   expect(docks.tabs('left')).toEqual(['planning', 'wiki']);
   expect([docks.showing('left'), docks.open.left, docks.taken('left')]).toEqual(['planning', true, 380]);
   expect(kept.get('side-left')).toBe('planning,wiki');
-  expect(docks.both).toBe(false);
+  // KP-111: one panel open already leaves the script less room (the other side folded to its edge takes 34 px).
+  expect(docks.room(1024)).toBe(1024 - 380 - 34 - 32);
   docks.show('comments');
-  expect(docks.both).toBe(true);
+  expect(docks.room(1366)).toBe(1366 - 2 * 380 - 32);
   expect(kept.get('planning-open')).toBe('1');
 
-  // Review has only Planning: the right side is empty there, and no script is squeezed.
+  // Review has only Planning: the right side is empty there and takes no room.
   docks.have = ['planning'];
-  expect([docks.tabs('right'), docks.both]).toEqual([[], false]);
+  expect([docks.tabs('right'), docks.room(1024)]).toEqual([[], 1024 - 380 - 32]);
   // A published script has no Planning: the left side shows its Wiki.
   docks.have = ['comments', 'wiki'];
   expect(docks.showing('left')).toBe('wiki');
@@ -49,6 +50,9 @@ test('a tab moved is shown on its new side, in order; a side with no tab shows n
   expect(kept.get('side-wide')).toBe('left');
   docks.fold('left');
   expect([docks.open.left, docks.wide.left, kept.get('side-wide')]).toEqual([false, false, '']);
+  docks.fold('right');
+  expect(docks.room(1024)).toBeNull(); // no panel open: nothing is squeezed
+  docks.show('comments');
   docks.move('planning', 'right');
   docks.move('wiki', 'right');
   expect([docks.tabs('left'), docks.tabs('right')]).toEqual([[], ['planning', 'comments', 'wiki']]);

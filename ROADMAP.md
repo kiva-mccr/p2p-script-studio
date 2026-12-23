@@ -604,9 +604,6 @@ kept making shared pictures after the script was left (they stayed in memory unt
   (lib/madecopy.ts, `psdPicture`); those files can be hundreds of MB. The full-size flattened picture sits at the
   file's end, so reading less means Photoshop's own small thumbnail (about 160 px): blurrier tiles, a look for Kiva to
   agree (for example, only for files over 100 MB). Keynote and PowerPoint were fixed 2026-12-23 (PR below, KP-96..98).
-- [ ] **KP-100** (low) A quote of the script's words (CM-7) shows its last line as `> — Row 3 · Dialogue` in History,
-  the `>` included (History draws comment text in one paragraph, not with NoteText). Fix: draw it as Write's
-  Comments do, once the look is agreed. Mock-up (2026-12-23): https://claude.ai/artifact/QXLMBb5ocBF386Mmjv2p1B .
 
 ### Improvement ideas (overnight survey, 2026-12-12; the user: "check for any opportunities to better the UX/UI, functionality, speed"; unranked, nothing built)
 
@@ -724,11 +721,7 @@ upright Shorts from one template) and BX-23 (the old maps episode) are done: doc
 
 ### Calmer timeline layouts (Kiva, 2026-12-21: "make things less overwhelming and more discrete steps"; mock-up https://claude.ai/artifact/1RhDRnVkfkgNpnR4fFPhWA, picks and Go 2026-12-21 13:30Z)
 
-TL-2a, TL-2b and TL-2c are done, and TL-3 (Full and Big preview made one) and TL-4 (the timeline's own files as thumbnails in Write): docs/roadmap-done.md. Seen while building, for Kiva to rank:
-
-- [ ] **KP-93** Feedback's bar at the bottom of the window covers most of the short drawer's scroll strip while it is
-  open (the drawer used to be tall enough for it not to matter). Mock-up (2026-12-23):
-  https://claude.ai/artifact/PA97WcwKd96JkLF2eLEet7 (Claude's pick: a slim pill in the bottom-left corner).
+TL-2a, TL-2b and TL-2c are done, and TL-3 (Full and Big preview made one) and TL-4 (the timeline's own files as thumbnails in Write), and KP-93 (Feedback as a slim pill clear of the drawer): docs/roadmap-done.md.
 
 ### Speed and code structure (Kiva, 2026-12-23: "if there is more stuff we can do optimization wise either in the codebase organization/structure or in processing speed we need to track and plan for that too"; measured 2026-12-23)
 
@@ -838,21 +831,21 @@ the script (structure, length) and getting it shot (what to film, how, what is d
 Measured on the example at 1280x800, 1366x768 and 1920x1080: clicks for 35 common tasks, controls on each screen,
 how much of each screen is bars and panels against the script itself, and what pops up unasked. Unranked.
 
-- [ ] **KP-111** On a window 1024 to about 1100 px wide, one open side panel (Comments, Planning or Wiki) makes the
+- [x] **KP-111** On a window 1024 to about 1100 px wide, one open side panel (Comments, Planning or Wiki) makes the
   whole page scroll sideways (the script keeps 860 px). Columns fold for room only with a panel on each side (DK-1);
-  folding with one panel too would fix it. A change to a settled behaviour: Kiva's call.
-- [ ] **KP-112** Selecting words near the right end of a Dialogue or On screen box puts the "∑ Equation" chip on top of
+  folding with one panel too would fix it. A change to a settled behaviour: Kiva's call. Done 2026-12-23 (Kiva's Go): Write folds columns beside one open panel too, by the page's real room.
+- [x] **KP-112** Selecting words near the right end of a Dialogue or On screen box puts the "∑ Equation" chip on top of
   the formatting toolbar's Bold button. The toolbar has its own ∑; hiding the chip while words are selected is the
-  simple way (a test clicks the chip with words selected, so it is Kiva's call).
-- [ ] **KP-113** A helper card ("Rows can be moved") stays where it was when its sign goes, even after leaving the
+  simple way (a test clicks the chip with words selected, so it is Kiva's call). Done 2026-12-23: the chip hides while words are selected.
+- [x] **KP-113** A helper card ("Rows can be moved") stays where it was when its sign goes, even after leaving the
   script for the Export page, where it covers the format list (by design so Got it can be reached; it reads as a
-  stray window).
-- [ ] **KP-114** Opening the example the first time starts the tour by itself, though the welcome card beside it
+  stray window). Done 2026-12-23: the card leaves 1.5 s after its sign, never while the pointer is on it.
+- [x] **KP-114** Opening the example the first time starts the tour by itself, though the welcome card beside it
   already asks "Take the tour / Meet the helpers"; then helper cards show while hovering and typing. Three
-  interruptions in the first minute.
+  interruptions in the first minute. Done 2026-12-23: tours play only after Take the tour; helper cards wait for a still pointer and no typing.
 - [ ] **KP-115** The Write, Review, History, Assets switch moves sideways between screens (about 85 px between Write
   and Review) because the buttons beside it change (Send back, Approve, Play).
-- [ ] **KP-116** An Undo toast ("Row 1 is now a section") reaches over the comments panel and the small preview.
+- [x] **KP-116** An Undo toast ("Row 1 is now a section") reaches over the comments panel and the small preview. Done 2026-12-23: the toasts sit centred over the script, between the panels.
 - [ ] **KP-117** Room: at 1280x800 Write's first row starts 320 px down (40 % of the window: the example's bar, the top
   bar, the "2 flagged" pill on its own line, the column heads and the section heading) and two rows show; Review's
   starts 465 px down (the "sent for review" note, a hint line and What's changed) and one row shows. With the timeline

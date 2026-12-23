@@ -335,6 +335,29 @@ test("a video that can't be made says so in the page, with its details to copy",
   await expect(page.getByRole('button', { name: /Copy details/ })).toBeVisible();
 });
 
+test('the info button beside Frame size lists the usual shapes; a click fills Custom (EX-37)', async ({ page }) => {
+  await openVideo(page);
+  const size = page.getByRole('group', { name: 'Frame size', exact: true });
+  await expect(size).toBeVisible(); // the group keeps its plain name
+  await expect(page.getByLabel('Width')).toHaveCount(0);
+  await page.getByRole('button', { name: 'Common frame shapes' }).click();
+  const menu = page.getByRole('menu', { name: 'Common frame shapes' });
+  await expect(menu.getByRole('menuitem')).toHaveText([/16:9 · Wide/, /9:16 · Upright/, /1:1 · Square/, /4:5 · Tall feed/, /4:3 · Classic/]);
+  await menu.getByRole('menuitem', { name: /4:5 · Tall feed/ }).click();
+  await expect(menu).toHaveCount(0);
+  await expect(size.getByLabel('Custom')).toBeChecked();
+  await expect(page.getByLabel('Width')).toHaveValue('1080');
+  await expect(page.getByLabel('Height')).toHaveValue('1350');
+  await expect(size.getByText('4:5', { exact: true })).toBeVisible();
+  await expect(page.getByText(/1080 × 1350/).first()).toBeVisible(); // the preview's line takes it
+  // The picked one is marked when the list opens again; Esc closes only the list, not Export.
+  await page.getByRole('button', { name: 'Common frame shapes' }).click();
+  await expect(menu.getByRole('menuitem', { name: /4:5/ })).toHaveClass(/\bon\b/);
+  await page.keyboard.press('Escape');
+  await expect(menu).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Save video' })).toBeVisible();
+});
+
 test('a size and rate of your own (#217): the preview takes its shape, and the video is made at them', async ({ page }) => {
   test.setTimeout(90_000);
   await openVideo(page);
