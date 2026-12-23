@@ -9,6 +9,8 @@ history is in git (`git log -- .claude/status.md`).
   Play this version in History opens a small player right of the changes (screens/HistoryPlayer.md), Then / Now, an
   old version with today's takes and files. Claude read "Now" as the script as it is today; Kiva was told and can
   ask for the version it is compared with instead.
+- Review's top is calmer (RM-2, Kiva's Go 2026-12-23): one strip for the note (one line, "more") and What's changed;
+  its tick went; the hint is the `review-select` helper. Row 1 at 1280x800: 465 px down to 302. RM-1 (Write) is its own thread.
 - LM-4 is done (Kiva's Go 2026-12-23 with "use the library"): wiki tables are a grid you type into, with a menu on
   each row's and column's edge (codemirror-markdown-tables, lib/livetables.md); fetched with the wiki's box only.
 - EX-37 is done (Kiva's pick and Go 2026-12-23 14:23Z): an info button beside Frame size in Export › Video and

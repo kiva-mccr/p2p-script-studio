@@ -19,7 +19,9 @@ Helpers (AR-7, the user 2026-12-10): signs for people new to the app, each with 
   the page's title, on to begin with since Kiva's "I like the 3 dots"; WK-2, Kiva 2026-12-17 "A and B, pair of helpers") by `screens/WikiPage.svelte`. These
   three change a control rather than add a sign: no `used` (they never fade) and no intro;
   `replies-ask` (CM-5, Kiva 2026-12-17) is only an intro: the one-time card on the script list's Replies to you that
-  asks where they show (`choose` in lib/intros.ts), so off it never asks.
+  asks where they show (`choose` in lib/intros.ts), so off it never asks. `review-select` (RM-2, Kiva 2026-12-23) is
+  only an intro too: Review's old line on how to comment, a one-time card on the first row's words; `used` by
+  `screens/Review.svelte` when words are selected.
   **Tests:** `tests/unit/helpers.test.ts`, `tests/e2e/settings.spec.ts`.
 
 ## Rules and pitfalls

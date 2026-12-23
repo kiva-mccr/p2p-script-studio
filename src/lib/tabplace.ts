@@ -9,16 +9,24 @@ const LET_GO = ['wheel', 'touchstart', 'keydown', 'pointerdown'] as const;
 type Place = { y: number; row?: string; top?: number };
 const ROW = '[data-row]';
 
+// The row itself on the tab shown: the outermost element carrying its id that is drawn. Review's cells carry the id
+// too, and Write, kept aside behind Review, has its own row with it.
+function first(row: string): HTMLElement | undefined {
+  const all = [...document.querySelectorAll<HTMLElement>(`${ROW.slice(0, -1)}="${CSS.escape(row)}"]`)].filter((el) => el.getClientRects().length);
+  return all.find((el) => !all.some((other) => other !== el && other.contains(el)));
+}
+
 function rowAt(): { row: string; top: number } | undefined {
   for (const f of [0.3, 0.45, 0.6]) {
-    const el = document.elementFromPoint(innerWidth / 2, innerHeight * f)?.closest<HTMLElement>(ROW);
-    if (el?.dataset.row) return { row: el.dataset.row, top: el.getBoundingClientRect().top };
+    const row = document.elementFromPoint(innerWidth / 2, innerHeight * f)?.closest<HTMLElement>(ROW)?.dataset.row;
+    const el = row && first(row); // measured the way `target` finds it, never the cell under the point
+    if (el) return { row, top: el.getBoundingClientRect().top };
   }
 }
 
 // Where the window must be scrolled to for the place: the row's top back where it was, else the scroll position.
 function target(place: Place): number {
-  const el = place.row ? document.querySelector<HTMLElement>(`${ROW.slice(0, -1)}="${CSS.escape(place.row)}"]`) : null;
+  const el = place.row ? first(place.row) : undefined;
   return el ? Math.max(0, Math.round(scrollY + el.getBoundingClientRect().top - (place.top ?? 0))) : place.y;
 }
 
