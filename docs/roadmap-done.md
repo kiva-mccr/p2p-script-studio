@@ -3999,3 +3999,7 @@ in it while paused), the length and mute. Sounds show their waveform as the bar,
   Full", Go 17:27Z, built 2026-12-23): in place of the "+2 for the timeline" chip, a row's files only for the timeline
   are 30 × 22 thumbnails under "Timeline", always shown, as many as fit and then "+3"; a click opens Full on the row,
   or on the clip on top when it is one; × on hover removes one. The line is always one height, so rows don't move.
+- [x] **TL-3** One Full layout whose preview grows (Kiva 2026-12-22, mock-up https://claude.ai/artifact/SqG19BVLMZauUKppRpBAX2,
+  picks "Remember it" and "Three steps only", Go 17:02Z): the switch is Drawer · Full · Storyboard; in Full the
+  preview's ⤢ grows it above the tracks (today's Big preview), ⤡ or Esc makes it small; grown is kept in this browser;
+  the ` key steps through the three only.

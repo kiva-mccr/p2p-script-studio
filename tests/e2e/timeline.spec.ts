@@ -1,4 +1,4 @@
-import { expect, test, type Locator, type Page, toFull } from './base';
+import { expect, test, type Locator, type Page, toFull, pickLayout } from './base';
 import { readFileSync } from 'node:fs';
 import { colourAt, readFile, readJsonFiles, setUp, webm } from './folder';
 
@@ -909,9 +909,8 @@ for (const layout of ['Full', 'Big preview']) test(`opened by scrolling, ${layou
   await page.waitForTimeout(400); // a new push, not the same one going on
   await page.mouse.wheel(0, 200);
   await expect(bar).toHaveAttribute('aria-expanded', 'true');
-  const pick = timeline(page).getByRole('group', { name: 'Timeline layout' }).getByRole('button', { name: layout, exact: true });
-  await pick.click();
-  await expect(pick).toHaveAttribute('aria-pressed', 'true');
+  const pick = timeline(page).getByRole('group', { name: 'Timeline layout' }).getByRole('button', { name: 'Full', exact: true });
+  await pickLayout(page, layout);
   await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur?.());
   for (const key of ['ArrowUp', 'PageUp', 'Home']) await page.keyboard.press(key);
   await page.waitForTimeout(300); // a window: the keys' fold would have come by now

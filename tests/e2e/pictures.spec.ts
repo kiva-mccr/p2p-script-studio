@@ -1,4 +1,4 @@
-import { expect, test } from './base';
+import { expect, pickLayout, test } from './base';
 import { bmp, setUp } from './folder';
 
 // The picture sensors (lib/pictures.ts, PB-17): while they are on, the timeline's preview is watched as it plays, and
@@ -166,7 +166,7 @@ test('a picture listed twice in one row shows once, and nothing breaks', async (
   await setUp(page, '#/Clip', { 'Clip/script.md': twice, 'Clip/assets/photo.bmp': 'base64:' + bmp(300, 200).toString('base64') });
   await expect(page.getByLabel('Dialogue, row 1')).toBeVisible();
   for (const layout of ['Full', 'Big preview', 'Storyboard', 'Drawer']) {
-    await page.getByRole('group', { name: 'Timeline layout' }).getByRole('button', { name: layout, exact: true }).click();
+    await pickLayout(page, layout);
     if (layout === 'Storyboard') await expect(page.getByTestId('storyboard').getByRole('figure')).toHaveCount(2);
   }
   await page.getByRole('button', { name: 'Review', exact: true }).click();
