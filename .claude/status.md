@@ -291,6 +291,8 @@ history is in git (`git log -- .claude/status.md`).
   tokens.css (ROADMAP.md "A new UI style").
 
 ## Waiting on the user
+- PP-1 to PP-11 (script, draft and storyboard research, 2026-12-23, ROADMAP.md): Kiva to rank; PP-1 to PP-4
+  have mock-ups and cards in the thread "Research what makes the best script and storyboard tool".
 - The work-PC check list: Part 1 (speed) read 2026-12-14 (KP-12; PB-23 not fixed there, KP-41, KP-42); Part 2's
   16 checks (KP-1) and edge://gpu on the work PC still to come. A real headphone unplug (PB-27) on the home PC.
 - WK-1 (a wiki calculator's picture into the files): Take a picture and Replace tried in real Chrome or Edge
