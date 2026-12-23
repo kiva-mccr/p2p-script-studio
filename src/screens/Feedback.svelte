@@ -56,17 +56,20 @@
   // The page's own scroll bar (lib/glide.ts) still scrolls while picking; a box's bar is picked.
   const left = (t: EventTarget | null) => ours(t) || (t instanceof Element && !!t.closest('.glide-page'));
 
-  // KP-93: the pill sits clear of the timeline (lib/feedback.ts `stripFoot`), placed again as it opens, folds or grows.
+  // KP-93: the pill sits clear of the timeline's controls (lib/feedback.ts `stripFoot`), placed again whenever the page
+  // changes (a drawer opens or folds, a timeline comes with a tab or a script) or the window resizes; once a frame.
   let foot = $state(16);
+  let pill = $state<HTMLElement>();
   $effect(() => {
-    if (mode === 'off' && !showing) return;
-    const place = () => (foot = stripFoot());
+    if (!pill) return;
+    const el = pill;
+    let asked = 0;
+    const place = () => (asked ||= requestAnimationFrame(() => ((asked = 0), (foot = stripFoot(el.offsetWidth, el.offsetHeight)))));
     place();
-    const seen = new ResizeObserver(place);
-    const timeline = document.querySelector('section.timeline');
-    if (timeline) seen.observe(timeline);
+    const changes = new MutationObserver(place);
+    changes.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'style'] });
     addEventListener('resize', place);
-    return () => (seen.disconnect(), removeEventListener('resize', place));
+    return () => (changes.disconnect(), removeEventListener('resize', place), cancelAnimationFrame(asked));
   });
 
   function start() {
@@ -379,16 +382,16 @@
 {/snippet}
 
 {#if mode === 'picking'}
-  <div style:bottom="{foot}px" class="strip" role="status" data-feedback-ui>{@render strip()}</div>
+  <div bind:this={pill} style:bottom="{foot}px" class="strip" role="status" data-feedback-ui>{@render strip()}</div>
   {#if hover}{@render ring(hover)}{/if}
 {:else if mode === 'paused'}
   <!-- The page's menus close on a press anywhere (on window): a press on the strip stops there, so one opened while
        paused stays open to be picked. -->
   <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
-  <div style:bottom="{foot}px" class="strip paused" role="status" data-feedback-ui onpointerdown={(e) => e.stopPropagation()}>{@render strip(true)}</div>
+  <div bind:this={pill} style:bottom="{foot}px" class="strip paused" role="status" data-feedback-ui onpointerdown={(e) => e.stopPropagation()}>{@render strip(true)}</div>
 {:else if showing}
   <!-- Shown by the tour (issue #202): inert, the tour's own card does the talking. -->
-  <div style:bottom="{foot}px" class="strip" data-tour-clear inert>{@render strip()}</div>
+  <div bind:this={pill} style:bottom="{foot}px" class="strip" data-tour-clear inert>{@render strip()}</div>
   {#if demo}
     {@render ring(demo, true, stage === 'start' || stage === 'move')}
     {#if pointer}

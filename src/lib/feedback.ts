@@ -293,11 +293,26 @@ export function placePanel(part: { left: number; top: number; bottom: number } |
   return { left, top: clamp(part.bottom + GAP, maxTop) };
 }
 
-/** How far above the window's foot Feedback's pill sits (KP-93), so it covers nothing to pick: over the open
- * drawer's quiet hint line, just above a folded timeline's bar, else in the corner. */
-export function stripFoot(): number {
-  const t = document.querySelector('section.timeline');
-  const r = t?.getBoundingClientRect();
-  if (!t || !r || t.classList.contains('full') || r.bottom < innerHeight - 2 || r.top >= innerHeight) return 16;
-  return t.classList.contains('folded') ? Math.round(innerHeight - r.top) + 8 : 8;
+// The timeline's controls Feedback's pill must never lie over (KP-93): the folded bar, the drawer's scroll strip and
+// its arrows, and the drawer line's buttons.
+const KEEP_CLEAR = 'section.timeline :is(.foldbar, [role="scrollbar"], .step, .oneline button)';
+
+/** How far above the window's foot Feedback's pill (`width` × `height`, 16 px from the left) sits (KP-93): 16 px, lifted
+ * above any of the timeline's controls it would lie over. Write's open drawer keeps it on its quiet hint line;
+ * Review's, whose scroll strip is at the foot, and a folded bar lift it. */
+export function stripFoot(width: number, height: number): number {
+  const keep = [...document.querySelectorAll(KEEP_CLEAR)].map((el) => el.getBoundingClientRect()).filter((r) => r.width && r.height);
+  let foot = 16;
+  for (let lifted = true, n = 0; lifted && n < keep.length; n++) {
+    lifted = false;
+    const top = innerHeight - foot - height, bottom = innerHeight - foot;
+    for (const r of keep) {
+      if (r.left < 16 + width && r.right > 16 && r.top < bottom && r.bottom > top) {
+        foot = Math.ceil(innerHeight - r.top) + 8;
+        lifted = true;
+        break;
+      }
+    }
+  }
+  return foot;
 }

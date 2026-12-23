@@ -802,5 +802,18 @@ for (const size of [{ width: 1280, height: 800 }, { width: 1024, height: 700 }])
     await expect.poll(() => apart(bar)).toBe(true);
     await expect(pill).toContainText('Feedback paused');
     await expect(pill).toBeInViewport({ ratio: 1 });
+    // A timeline that comes later (Review's own, while paused) is kept clear too; its open drawer has the scroll strip
+    // at the foot, so the pill goes above it.
+    await page.getByRole('button', { name: /^Review/ }).first().click();
+    const rt = page.getByRole('region', { name: 'Timeline' });
+    const rbar = rt.getByRole('button', { name: /^Timeline/ });
+    await expect(rbar).toBeVisible();
+    await expect.poll(() => apart(rbar)).toBe(true);
+    if ((await rbar.getAttribute('aria-expanded')) !== 'true') await rbar.click();
+    const rscroll = rt.getByRole('scrollbar', { name: 'Scroll the timeline' });
+    await expect(rscroll).toBeVisible();
+    await expect.poll(() => apart(rscroll)).toBe(true);
+    await expect.poll(() => apart(rt.getByRole('button', { name: 'Scroll left' }))).toBe(true);
+    await expect(pill).toBeInViewport({ ratio: 1 });
   });
 }
