@@ -1,6 +1,6 @@
 # Script Studio: steps, what shipped, and the numbers
 
-Written on every merge to main (newest: PR 981, 2026-12-23). The numbers are in [tally.csv](tally.csv) (the app's size) and [index.csv](index.csv) (the speed session).
+Written on every merge to main (newest: PR 983, 2026-12-23). The numbers are in [tally.csv](tally.csv) (the app's size) and [index.csv](index.csv) (the speed session).
 
 ## Steps
 
@@ -23,6 +23,7 @@ A step drops off once a merged PR names its ID.
 
 ## Merged
 
+- 2026-12-23 · [PR 983](https://github.com/kiva-mccr/p2p-script-studio/pull/983): KP-93: Feedback's strip as a slim pill in the bottom-left, clear of the timeline
 - 2026-12-23 · [PR 981](https://github.com/kiva-mccr/p2p-script-studio/pull/981): EX-37: the usual frame shapes one click away beside Frame size
 - 2026-12-23 · [PR 982](https://github.com/kiva-mccr/p2p-script-studio/pull/982): KP-100: History draws a quote of the script as Write's Comments do
 - 2026-12-23 · [PR 978](https://github.com/kiva-mccr/p2p-script-studio/pull/978): KP-111, KP-112, KP-116: one open panel folds columns, no ∑ chip over Bold, toasts over the script
@@ -62,7 +63,6 @@ A step drops off once a merged PR names its ID.
 - 2026-12-19 · [PR 941](https://github.com/kiva-mccr/p2p-script-studio/pull/941): TR-3: the tour's card off tall parts, rows clear of the column heads, no slide to the corner, Assets cards for the asset browser
 - 2026-12-19 · [PR 940](https://github.com/kiva-mccr/p2p-script-studio/pull/940): KP-87: no page scroll bar beside the timeline while it fills the window (Full, Big preview, Storyboard)
 - 2026-12-19 · [PR 939](https://github.com/kiva-mccr/p2p-script-studio/pull/939): PX-2: the site's plain player bar under every video (Export Video and Subtitles, Images and files, the big view)
-- 2026-12-19 · [PR 933](https://github.com/kiva-mccr/p2p-script-studio/pull/933): PX-1: the site's own player bar for sounds
 
 ## The app's size
 
