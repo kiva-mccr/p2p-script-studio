@@ -133,3 +133,4 @@ Copy for Teams, EX-10) above Export (Print…, Fountain, Final Draft, Voice-over
   save is looked at. The pill reads "Archived" with a square grey dot and the date (`statusAge`).
 - An open menu lifts the whole bar to `--z-pop` (`header:has(.menu)`): the menus are inside the bar's layer, so
   at `--z-bar` the Undo toast and helper cards covered them (site crawl 2026-12-18; layers.spec.ts).
+- Approve's Still open shows a comment's row links (RL-1) as their words (`linkWords`; review.spec.ts RV-5).

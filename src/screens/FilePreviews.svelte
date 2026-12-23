@@ -39,6 +39,7 @@
   });
   async function fill(paths: string[]) {
     for (const path of paths) {
+      if (stopped) return; // left (the script closed): no new shared pictures after forgetMade
       if (made.has(path)) continue;
       made.set(path, null);
       const file = await assetFile(dir, path);

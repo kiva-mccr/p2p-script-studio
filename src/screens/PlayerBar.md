@@ -17,7 +17,8 @@ with the played part in blue; a video's is a plain line under the picture (PX-2)
   box holding the video and this bar; the last button, F (outside text boxes) or a double-click on the picture put it
   in the browser's full screen, Esc or the same again bring it back. The box gets `player-full`: in full screen the
   video is fixed over the whole screen and the bar floats on a white strip along the bottom, fading (`idle`) after two
-  seconds of a resting mouse while playing. Not on the small video in Images and files (Kiva: too narrow).
+  seconds of a resting mouse while playing. A pause or play (Space, F, a click elsewhere) counts as a move: paused, the bar
+  shows at once (code audit 12-23). Not on the small video in Images and files (Kiva: too narrow).
 - It plays the element `MediaPlayer` hands over (`onMedia`) and draws no `<audio>` of its own (oneplayer.test.ts), so
   taking turns (AU-13) still works: the element's `play` event claims the turn in MediaPlayer.
 - It follows the element's own events, whoever moves it (a row's click in Voice-over, another player taking the

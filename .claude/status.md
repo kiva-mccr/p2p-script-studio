@@ -7,6 +7,12 @@ history is in git (`git log -- .claude/status.md`).
 ## Now
 - Site crawl 2026-12-23 (Kiva's asks, Go to fix clear bugs after a verification round): KP-110 done (Export / Share
   scrolls inside a short window); KP-111..118 logged on ROADMAP.md for Kiva to rank; numbers in site-crawl-1223/.
+- Speed and code-structure survey (Kiva 2026-12-23): measured against the 12-12 build and CI's readings, logged as
+  PF-23..29 and OR-1..5 in ROADMAP.md; the 12-23 code audit (PRs 880-964) fixed three slips and logged KP-96..100.
+  PF-23 (start-up download split, no visible change) is next.
+- TL-3 is done (Kiva's picks and Go 2026-12-22, mock-up https://claude.ai/artifact/SqG19BVLMZauUKppRpBAX2): Full
+  and Big preview are one Full layout; its preview's ⤢ grows it above the tracks, remembered; the switch and the `
+  key are Drawer · Full · Storyboard.
 - DR-3a is done (Kiva's picks 2026-12-21/22, Go 2026-12-22, try-out https://claude.ai/artifact/B8bxgYSRqiiFkKJG9ZjJRm):
   Sketch has two menus by the tab it is opened from (Review note; Storyboard with frames, onion skin, colours, width,
   Polygon), and the box is told the tab. Next: DR-3b, saving the frames as a see-through WebM clip (check first that
