@@ -156,8 +156,9 @@ Status: a first working version. What it does today:
 - **Draw frame by frame:** opened from Write, Sketch has a strip of frames under the drawing: draw, press New frame
   or Copy frame, draw the next, press Play. Onion skin shows the frames before (red) and after (green) faintly, as
   many deep as you set. Colours and line width are one click away, and Polygon drags out a shape of any number of
-  sides. Save keeps every frame in one picture that opens in Sketch again. Opened from Review, Sketch shows a short
-  menu for a quick note instead.
+  sides. Save keeps every frame in one picture that opens in Sketch again. Save clip makes the frames a see-through
+  video: added to the row and used as a clip on top, the drawing moves over the row's picture, with no box around
+  it, in the preview and in the exported video. Opened from Review, Sketch shows a short menu for a quick note instead.
 - **Side panels on both sides:** Planning, Comments and the Wiki are tabs. Drag one out and drop it on the left half
   of the window (or right-click it: Move to the left side) and it docks there (folded if that side is folded, open if it is open), so two show at once with the script
   between them; with little room the script folds Images & files, then On screen, until a side is closed. ⤢ grows a

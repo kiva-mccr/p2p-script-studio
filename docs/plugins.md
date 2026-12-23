@@ -156,14 +156,29 @@ source and its test are in the project's files.
   picture handed in stays behind every frame. Undo works inside the frame shown.
 - Polygon, in both menus: set the number of sides (3 to 24), press Polygon, drag it out like the circle.
 - Save with several frames makes one PNG of the frame shown that carries every frame: opened in Sketch again, the
-  strip is back. Saving the frames as a moving clip is DR-3b, not built yet.
+  strip is back.
+- Save clip (DR-3b), at the end of the strip, makes the frames a see-through video, `<picture> sketch.webm`: each
+  frame's drawing alone (no picture behind, no paper), 1920 × 1080, one frame for each beat of the speed chosen beside
+  Play. The site offers it as a new file on the row; Use as › a clip on top, sized Full, lays it over the row's
+  picture, and a see-through clip on top has no black box and no white edge (below). The clip can't be opened in
+  Sketch again: to keep the frames as a picture that can, press Save too, after the clip is saved on the row (the
+  site holds one made file at a time, the newest). A frame at a time is encoded, so a long film stays small in memory. Made with the browser's own VP9 (or VP8)
+  encoder, written by [Mediabunny](https://github.com/Vanilagy/mediabunny) (MPL-2.0); Mediabunny's own see-through
+  encoding starts a worker, which the locked box refuses, so Sketch splits colour and see-through itself.
 - A pen with pressure draws lines that thicken as you press, and Excalidraw's pen mode (pen draws, finger pans)
   shows once a pen touches the screen.
-- To fit the box it is built into one 3.9 MB file: its fonts inlined, English only, no Mermaid import, and no Chinese,
+- To fit the box it is built into one 4 MB file: its fonts inlined, English only, no Mermaid import, and no Chinese,
   Japanese or Korean hand-drawn font (the system's is used; the box refuses the font fetches, which is expected).
 - Pitfall for any bundled app: the site hands a file in as soon as the box loads, before a React app has drawn
   itself, so Sketch keeps an early drop and gives it to Excalidraw once ready. An app that doesn't loses that first file
   (Hand it over again works).
+
+## See-through clips on top (DR-3b)
+
+A WebM video can carry how solid each point is beside its colours. As a clip on top, such a video lies over the
+picture with no black box behind it and no white edge, in the timeline's preview and in Export › Video (its preview,
+Play and the saved file). Any see-through WebM works (VP8 or VP9 with alpha), not only Sketch's. A row's own video
+that is see-through still plays on black: nothing is under it. Other videos on top keep their box and edge.
 
 ## Drawing on a frame of the video (DR-2)
 

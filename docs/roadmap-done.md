@@ -3625,6 +3625,32 @@ mutation testing (Stryker: too slow for every pull request), ESLint for import r
   moment is in the attached picture's name (docs/plugins.md). Excalidraw through Sketch was kept over perfect-freehand,
   Konva and Fabric (each needs its own toolbar written) and marker.js (not a free licence). A still only: DR-3 is the
   moving kind.
+- [x] **DR-3** Drawings on footage added to the video as keyframed animation (the user, 2026-12-16). The user,
+  2026-12-21: two Sketch menus, "simple for review, complex for onionskin storyboard frame by frame animation". Go
+  given 2026-12-22, queued for the week after (usage). Working try-out (real Excalidraw 0.18):
+  https://claude.ai/artifact/B8bxgYSRqiiFkKJG9ZjJRm; its source is in the project's files, onion-skin/. Excalidraw (MIT)
+  carries it with a thin layer in Sketch; Wick Editor and SAM2D are GPL, tldraw needs a paid key, Kineograph has no
+  licence. The user's picks:
+  - Sketch opens on the Review note menu from Review and on the Storyboard menu from Write, with no switch. The site
+    tells the plugin which tab opened it (one word); nothing else about the locked box changes.
+  - Review note: select, circle, a polygon of any number of sides, arrow, pen, text, eraser; colour and line width only.
+  - Storyboard: every tool, a strip of frames (new, copy, Play, speed), a row of colours always showing with any other
+    colour, and a slider for any line width.
+  - Onion skin: how many frames deep is chosen, before (red) and after (green) apart, fainter with distance; never
+    saved.
+  - Saved as a see-through WebM clip for the row, plus a picture that opens in Sketch again with every frame.
+  - [x] **DR-3a** Sketch: the two menus, the polygon, the frame strip, colours, widths and onion skin. Done
+    2026-12-23 (docs/plugins.md): the site tells the box the tab (`data-studio-tab`); Polygon is dragged out, 3 to 24
+    sides; New, Copy and Delete frame, Play at 4 to 24 a second, `,` and `.` step; onion skin 0 to 5 deep each way;
+    Save puts every frame in one PNG that opens again. Left for later, unranked: dragging frames into a new order,
+    holding one frame longer than the others.
+  - [x] **DR-3b** Saving the frames as a see-through clip. Done 2026-12-23 (docs/plugins.md). The check first: it
+    did not hold, a clip on top always had a black box and a white edge, in the preview and the export. So a
+    see-through WebM on top now has neither (lib/seethrough.ts; told to the user, who was asleep, to change if they
+    want the edge kept). Sketch's Save clip makes `<picture> sketch.webm`, 1920 × 1080, at the speed beside Play.
+    Left for later, unranked: one press that saves the clip straight onto the row as a full-size clip on top (today:
+    Save as a new file, then Use as › a clip on top, then Full); a see-through PNG on top without its box too; a
+    see-through clip played backwards.
 - [x] **IM-1** A faster start: load the script screen and its rare windows only when opened. The start file is 413 kB
   zipped (1.2 MB); App.svelte loads the Editor up front, and Editor.svelte loads History (with d3-zoom, 70 kB),
   Export, Print, Teleprompter, Tour, Wiki, Review and Planning before any is opened. The same way as AR-7e

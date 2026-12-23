@@ -30,6 +30,7 @@
   import type { Outline } from '../lib/insetstack';
   import { playback, setMuted } from '../lib/speed.svelte';
   import MediaPlayer from './MediaPlayer.svelte';
+  import { seeThrough } from '../lib/seethrough';
 
   // The storyboard timeline's preview while playing (#226, board 85). Three places: docked in the open drawer, right
   // of the tracks; above the folded drawer's right end; or big (⤢), floating over the script, moved by its bar and
@@ -164,6 +165,14 @@
     ].filter(({ inset }) => !seen.has(insetKey(inset.clip)) && !!seen.add(insetKey(inset.clip)));
     return [...list.filter((p) => p.as === 'held'), ...list.filter((p) => p.as !== 'held')]; // held under the rest
   });
+  // DR-3b: the addresses of the clips on top that are see-through videos (lib/seethrough.ts): no box, no edge.
+  const clear = new SvelteSet<string>();
+  $effect(() => {
+    for (const { inset } of players) {
+      const url = urls[inset.clip.path];
+      if (url && isVideo(inset.clip.path)) void seeThrough(url, inset.clip.path).then((yes) => yes && clear.add(url));
+    }
+  });
   // A player gone from the list (its clip over, or the script changed) is ready no longer.
   $effect(() => {
     const on = new Set(players.map((p) => `${insetKey(p.inset.clip)}\n${urls[p.inset.clip.path]}`));
@@ -207,7 +216,7 @@
       {#if urls[inset.clip.path]}
         {@const b = shown(placeKey(inset.clip), insetBox(inset.clip.corner, inset.clip.size, inset.clip.box))}
         {@const k = insetKey(inset.clip)}
-        <div class="inset" class:soon={as === 'soon' || (as === 'on' && !isReady(inset) && standing.some((h) => placeKey(h.clip) === placeKey(inset.clip)))} data-inset={as === 'soon' ? undefined : inset.clip.path} data-coming={as === 'soon' ? inset.clip.path : undefined}
+        <div class="inset" class:clear={clear.has(urls[inset.clip.path])} class:soon={as === 'soon' || (as === 'on' && !isReady(inset) && standing.some((h) => placeKey(h.clip) === placeKey(inset.clip)))} data-inset={as === 'soon' ? undefined : inset.clip.path} data-coming={as === 'soon' ? inset.clip.path : undefined}
           data-held={as === 'held' ? '' : undefined} style:left="{b.x * 100}%" style:top="{b.y * 100}%" style:width="{b.w * 100}%" style:height="{b.h * 100}%">
           {#if isVideo(inset.clip.path)}
             <MediaPlayer url={urls[inset.clip.path]} edit={inset.edit} follow={!inset.edit} at={as === 'held' ? undefined : inset.at} start={inset.edit ? inset.at : undefined} playing={on && as === 'on'} rate={playback.rate} muted onReady={() => ready.add(`${k}\n${urls[inset.clip.path]}`)} />
@@ -264,6 +273,7 @@
   .pcard.ph { background: repeating-linear-gradient(135deg, var(--ink-2) 0 10px, var(--ink-2) 10px 20px); }
   /* AS-22: the inset box, over the picture and under the tag and words; the picture fits inside it on black. */
   .inset.soon { opacity: 0; }
+  .inset.clear { border: 0; background: none; } /* DR-3b: a see-through clip lies over the picture, no box, no edge */
   .inset { position: absolute; box-sizing: border-box; border: 2px solid var(--white); background: var(--black); overflow: hidden; display: flex; pointer-events: none; }
   /* AS-29: the pointed clip's box, over the pictures; dashed when it isn't on show at this moment. */
   .ring { position: absolute; box-sizing: border-box; border: 3px solid var(--accent); box-shadow: 0 0 0 2px var(--white); pointer-events: none; }

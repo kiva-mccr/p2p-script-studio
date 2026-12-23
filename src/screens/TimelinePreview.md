@@ -78,3 +78,6 @@ that can be grabbed are `PreviewBoxes.svelte` (`grabs`, `grabbed`, `onGrab`, `on
   (drawn twice that): at 640 × 360, reading it back took ~30 s in CI and held up every splat picture behind it.
 - A collage in its first layout has no `boxes`: one of its places dragged starts from `collageBoxes`, so the picture
   follows the drag there too (handed to PreviewShot as `moving`, never as `boxes`) (it stood still until letting go; found 2026-12-18 with the collage drag fix).
+- DR-3b: a clip on top that is a see-through video (`clear`, asked of lib/seethrough.ts by its address as it comes
+  up, usually while it is still made ready hidden) has class `clear`: no border, no black ground, so the picture
+  shows through and the drawing reaches the frame's edge. Tests: `tests/e2e/seethrough.spec.ts`.

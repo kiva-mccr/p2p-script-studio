@@ -108,14 +108,14 @@ const sizeOf = (d: Drawable) => (d instanceof HTMLVideoElement ? { w: d.videoWid
 
 // A picture to draw: an image, or a video's first (or last) frame, as its edit says (AS-5: the cut, the direction,
 // the crop; a cropped frame comes back as a canvas, at most `most` in size). An image's turn and crop (AS-6) likewise.
-export async function picture(file: File, path: string, lastFrame: boolean, edit?: ClipEdit | null, most = { width: 1920, height: 1920 }): Promise<Drawable> {
+export async function picture(file: File, path: string, lastFrame: boolean, edit?: ClipEdit | null, most = { width: 1920, height: 1920 }, clear = false): Promise<Drawable> {
   if (isSplat(path)) return splatPicture(file, path, edit, most);
   if (!isVideo(path)) {
     const img = await loadImage(file);
     return picturePart(img, img.naturalWidth || 300, img.naturalHeight || 150, edit, most) ?? img;
   }
   // RL-1: decoded by Mediabunny (lib/frames.ts); a <video> sought below only when WebCodecs can't.
-  const decoded = await frameAt(file, (length) => moment(edit, length, lastFrame) ?? 0);
+  const decoded = await frameAt(file, (length) => moment(edit, length, lastFrame) ?? 0, clear); // `clear`: a see-through video's frame stays so (DR-3b)
   if (decoded) return edit?.crop ? cropped(decoded.frame, decoded.frame.width, decoded.frame.height, edit.crop, most) : decoded.frame;
   const v = await openVideo(file);
   const length = Number.isFinite(v.duration) ? v.duration : 0;

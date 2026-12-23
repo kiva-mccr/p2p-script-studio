@@ -421,6 +421,14 @@ drive (SMB) rather than OneDrive: where a line says "real OneDrive", read "the r
   frame, a flattened clip on top (it is copied by its outer box, not flattened), an upright video (Sketch's pane is
   16:9, so the frame sits in the middle of it), a computer with no WebGL, Edge on Windows, a real stylus. The words
   over the preview and a clip on top's white edge are not in the picture, on purpose.
+- Sketch's Save clip and see-through clips on top (DR-3b, 2026-12-23): seen only in test Chromium (its software VP9
+  encoder and decoder). The clip was read back with ffmpeg (three frames, each drawing in its place, see-through
+  around it); the preview and Export › Video's preview and Play were read by their colours with a small made-up
+  clip. Not seen: the saved MP4 opened in a player with a see-through clip in it (it is drawn by the same code as
+  Play), Edge on Windows and its hardware encoder, a long film (hundreds of frames), text and filled shapes in a clip, a see-through clip slowed down (its frames are mixed by their shares), cropped or flattened; the black box may show
+  for a moment the first time a paused preview lands on a clip not yet read. Known: a
+  see-through clip played backwards gets a black ground (lib/backwards.ts); its tile in a row and in Assets shows it
+  on black; the Storyboard page and the Resolve / Premiere zip treat it as any video; the clip is always 16:9.
 - Sketch's two menus, frames and onion skin (DR-3a, 2026-12-23): seen only in test Chromium, drawn with a made-up
   mouse. Not seen: a real stylus drawing frame after frame, a long film (hundreds of frames, or heavy frames: every
   frame is in the one saved PNG), a frame drawn over a real video's still, Edge on Windows, a small window (the strip

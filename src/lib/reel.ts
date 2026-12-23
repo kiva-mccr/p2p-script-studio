@@ -5,6 +5,7 @@ import { isSplat, isVideo } from './filekinds';
 import type { Plan, Source, Item } from './editxml';
 import { assetFile } from './folder';
 import { free, picture, type Drawable } from './editmedia';
+import { clearVideo } from './frames';
 import { looped, sourceTime, speedOf, type ClipEdit } from './clipedit';
 import { viewBetween } from './splatview';
 import { cropped } from './warp';
@@ -18,9 +19,9 @@ export function itemAt(items: Item[], t: number): number {
 
 // What a clip shows, ready to draw: pictures (one, or a collage's, whose videos play: `videos`), a card, or a video
 // playing.
-type Playing = { kind: 'video'; next: (local: number) => Promise<CanvasImageSource | null>; done: () => void };
+type Playing = { kind: 'video'; clear?: boolean; next: (local: number) => Promise<CanvasImageSource | null>; done: () => void };
 export type Ready =
-  | { kind: 'pics'; pics: (Drawable | null)[]; collage: boolean; videos?: (Playing | null)[]; boxes?: Box[] }
+  | { kind: 'pics'; pics: (Drawable | null)[]; collage: boolean; videos?: (Playing | null)[]; boxes?: Box[]; clear?: boolean } // `clear`: a see-through video's still (DR-3b)
   | { kind: 'card'; text: string; find?: string[] }
   | Playing;
 // What went wrong reading the media: files that can't be read (`missing`), and videos the browser can't decode, so
@@ -34,7 +35,7 @@ export async function ready(dir: FileSystemDirectoryHandle, source: Source, item
   const one = async (path: string, last = false, edit?: ClipEdit) => {
     const file = await assetFile(dir, path).catch(() => null);
     if (!file) return null;
-    return await picture(file, path, last, edit, most).catch(() => null); // a picture with its turn and crop (AS-6)
+    return await picture(file, path, last, edit, most, true).catch(() => null); // a picture with its turn and crop (AS-6)
   };
   // A video played frame by frame, or null (with its path in `stills` when the file is there but won't decode).
   const play = async (path: string, clip: Item): Promise<Playing | null> => {
@@ -76,7 +77,9 @@ export async function ready(dir: FileSystemDirectoryHandle, source: Source, item
         if (video) return video;
       }
       const pic = await one(source.path, false, item.edit);
-      return pic ? { kind: 'pics', pics: [pic], collage: false } : lost(source.path);
+      // DR-3b: a see-through video's still says so, for a clip on top drawn with no box (lib/video.ts `drawInset`).
+      const file = pic && source.video && /\.webm$/i.test(source.path) ? await assetFile(dir, source.path).catch(() => null) : null;
+      return pic ? { kind: 'pics', pics: [pic], collage: false, clear: !!file && (await clearVideo(file)) } : lost(source.path);
     }
     case 'take':
       return { kind: 'card', text: '' };
@@ -97,13 +100,13 @@ async function playVideo(file: File, item: Item, fps: number, most: { width: num
     const end = Math.max(0, (await track.computeDuration()) - 0.001);
     // The file's frame length, when slowed: each moment asks for its frame and the one after.
     const step = item.edit && speedOf(item.edit, end) < 1 ? 1 / ((await track.computePacketStats(60)).averagePacketRate || 30) : 0;
-    return { track, end, step };
+    return { track, end, step, clear: await track.canBeTransparent() };
   };
-  const { track, end, step } = await ready().catch((e) => {
+  const { track, end, step, clear } = await ready().catch((e) => {
     input.dispose();
     throw e;
   });
-  const sink = new CanvasSink(track, { poolSize: 2 });
+  const sink = new CanvasSink(track, { poolSize: 2, alpha: clear }); // DR-3b: a see-through video keeps it
   const count = Math.ceil(item.seconds * fps);
   const edit = item.edit ?? null;
   const into = item.into?.[0] ?? 0; // already played when the item starts (lib/editxml.ts `into`)
@@ -122,6 +125,7 @@ async function playVideo(file: File, item: Item, fps: number, most: { width: num
   let last: CanvasImageSource | null = null;
   return {
     kind: 'video',
+    clear,
     async next() {
       const one = await frames.next();
       const two = step && !one.done ? await frames.next() : null;
@@ -132,11 +136,14 @@ async function playVideo(file: File, item: Item, fps: number, most: { width: num
         const w = after ? between(now, one.value.timestamp, after.timestamp) : 0;
         if (mixed && after && w > 0.01) {
           if (mixed.width !== c.width || mixed.height !== c.height) [mixed.width, mixed.height] = [c.width, c.height];
-          const g = mixed.getContext('2d', { alpha: false })!;
+          const g = mixed.getContext('2d', { alpha: clear })!;
+          // DR-3b: see-through frames are each drawn by their share and added up; solid ones as before, one over the other.
+          if (clear) (g.clearRect(0, 0, c.width, c.height), (g.globalAlpha = 1 - w));
           g.drawImage(c, 0, 0);
+          if (clear) g.globalCompositeOperation = 'lighter';
           g.globalAlpha = w;
           g.drawImage(after.canvas, 0, 0, c.width, c.height);
-          g.globalAlpha = 1;
+          [g.globalAlpha, g.globalCompositeOperation] = [1, 'source-over'];
           c = mixed;
         }
         last = crop ? cropped(c, c.width, c.height, crop, most, out) : c;

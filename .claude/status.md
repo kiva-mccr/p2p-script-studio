@@ -17,10 +17,11 @@ history is in git (`git log -- .claude/status.md`).
 - TL-3 is done (Kiva's picks and Go 2026-12-22, mock-up https://claude.ai/artifact/SqG19BVLMZauUKppRpBAX2): Full
   and Big preview are one Full layout; its preview's ⤢ grows it above the tracks, remembered; the switch and the `
   key are Drawer · Full · Storyboard.
-- DR-3a is done (Kiva's picks 2026-12-21/22, Go 2026-12-22, try-out https://claude.ai/artifact/B8bxgYSRqiiFkKJG9ZjJRm):
+- DR-3 is done (Kiva's picks 2026-12-21/22, Go 2026-12-22, try-out https://claude.ai/artifact/B8bxgYSRqiiFkKJG9ZjJRm):
   Sketch has two menus by the tab it is opened from (Review note; Storyboard with frames, onion skin, colours, width,
-  Polygon), and the box is told the tab. Next: DR-3b, saving the frames as a see-through WebM clip (check first that
-  see-through holds in the preview and the MP4 export). Sketch's source is in the project's files, drawing-plugin/source.
+  Polygon), and the box is told the tab (DR-3a). DR-3b: Save clip makes the frames a see-through WebM, and a
+  see-through video as a clip on top has no black box or white edge, in the preview and the export (it had both:
+  Kiva was asleep, told to say if the edge should stay). Sketch's source is in the project's files, drawing-plugin/source.
 - CM-11 is done (Kiva's picks and Go 2026-12-22 17:51Z): Write's round bar counts comments on hold as a yellow
   stretch after the green, "· N on hold"; only holds left counts as done ("All dealt with").
 - TL-4 is done (Kiva's pick B and Go 2026-12-21 17:27Z): a row's files only for the timeline are small thumbnails in

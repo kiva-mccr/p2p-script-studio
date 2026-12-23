@@ -96,8 +96,9 @@ function paint(g: CanvasRenderingContext2D, width: number, height: number, look:
 function drawInset(g: CanvasRenderingContext2D, width: number, height: number, { look, shot, box }: Inset) {
   if (!look) return;
   const [x, y, w, h] = [box.x * width, box.y * height, box.w * width, box.h * height].map(Math.round);
+  const clear = look.kind !== 'card' && !!look.clear; // DR-3b: a see-through clip lies over the picture, no box, no edge
   g.fillStyle = look.kind === 'card' ? '#e9e9e9' : '#000000';
-  g.fillRect(x, y, w, h);
+  if (!clear) g.fillRect(x, y, w, h);
   const pic = look.kind === 'pics' ? look.pics[0] : look.kind === 'video' ? (shot as Drawable | null) : null;
   if (pic) fit(g, pic, x, y, w, h);
   else if (look.kind === 'card') {
@@ -106,8 +107,8 @@ function drawInset(g: CanvasRenderingContext2D, width: number, height: number, {
     card(g, look.text, w, h);
     g.restore();
   }
-  g.lineWidth = Math.max(2, Math.round(Math.min(width, height) / 270));
-  g.strokeStyle = '#ffffff';
+  if (clear) return;
+  [g.lineWidth, g.strokeStyle] = [Math.max(2, Math.round(Math.min(width, height) / 270)), '#ffffff'];
   g.strokeRect(x, y, w, h);
 }
 
