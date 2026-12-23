@@ -3269,6 +3269,13 @@ since 2024). Write's cells keep their own field (they already show marks only wh
   locked box's pictures take turns of their own, one at a time; and KP-99's Keynote and PowerPoint half, the saved
   picture read with `zipPart` (lib/zip.ts: the zip's list and that part only). Tests: storystills, madepics,
   previewlanes, zip.
+- [x] **KP-100** (low) A quote of the script's words (CM-7) shows its last line as `> — Row 3 · Dialogue` in History,
+  the `>` included (History draws comment text in one paragraph, not with NoteText). Fix: draw it as Write's
+  Comments do, once the look is agreed. Mock-up (2026-12-23): https://claude.ai/artifact/QXLMBb5ocBF386Mmjv2p1B .
+  Done 2026-12-23 (Kiva's pick "quote as in Comments" and Go 14:20Z): History draws a comment's and a reply's text
+  with NoteText, so a quote is a grey-bar quote with "— Row 3 · Dialogue" under it, a link that takes Write to the
+  row (a row gone: a notice); the one-line comment under a change drops the `>` marks (`flatQuotes`). Tests:
+  replyquote, history.spec "comments that led to it".
 - [x] **KP-71** (seen 2026-12-18 in KP-58's load runs; Kiva's go 2026-12-18 02:50Z) review.spec.ts:124 "comment on a
   whole row, reply, resolve and reopen": after Reopen the list still said "Open · 0". A test race, not the app's: as
   Resolved opened (it grows) and the card just resolved slid out of the open list above it, the Resolved card moved,
