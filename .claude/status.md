@@ -8,6 +8,8 @@ history is in git (`git log -- .claude/status.md`).
 - TL-3 is done (Kiva's picks and Go 2026-12-22, mock-up https://claude.ai/artifact/SqG19BVLMZauUKppRpBAX2): Full
   and Big preview are one Full layout; its preview's ⤢ grows it above the tracks, remembered; the switch and the `
   key are Drawer · Full · Storyboard.
+- CM-11 is done (Kiva's picks and Go 2026-12-22 17:51Z): Write's round bar counts comments on hold as a yellow
+  stretch after the green, "· N on hold"; only holds left counts as done ("All dealt with").
 - KP-94 is done (Kiva's "Fix it now" 2026-12-22): Reply puts the cursor in its box, so a space typed there no
   longer starts playback and scrolls the script.
 - AS-38 a thumbnail for every asset is done (Kiva's picks and Go 2026-12-21 13:43Z, mock-up
@@ -294,6 +296,8 @@ history is in git (`git log -- .claude/status.md`).
   tokens.css (ROADMAP.md "A new UI style").
 
 ## Waiting on the user
+- PP-1 to PP-11 (script, draft and storyboard research, 2026-12-23, ROADMAP.md): Kiva to rank; PP-1 to PP-4
+  have mock-ups and cards in the thread "Research what makes the best script and storyboard tool".
 - The work-PC check list: Part 1 (speed) read 2026-12-14 (KP-12; PB-23 not fixed there, KP-41, KP-42); Part 2's
   16 checks (KP-1) and edge://gpu on the work PC still to come. A real headphone unplug (PB-27) on the home PC.
 - WK-1 (a wiki calculator's picture into the files): Take a picture and Replace tried in real Chrome or Edge
