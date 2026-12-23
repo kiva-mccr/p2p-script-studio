@@ -819,7 +819,7 @@ upright Shorts from one template) and BX-23 (the old maps episode) are done: doc
 
 ### Calmer timeline layouts (Kiva, 2026-12-21: "make things less overwhelming and more discrete steps"; mock-up https://claude.ai/artifact/1RhDRnVkfkgNpnR4fFPhWA, picks and Go 2026-12-21 13:30Z)
 
-TL-2a, TL-2b and TL-2c are done: docs/roadmap-done.md. Seen while building, for Kiva to rank:
+TL-2a, TL-2b and TL-2c are done, and TL-3 (Full and Big preview made one): docs/roadmap-done.md. Seen while building, for Kiva to rank:
 
 - [ ] **KP-93** Feedback's bar at the bottom of the window covers most of the short drawer's scroll strip while it is
   open (the drawer used to be tall enough for it not to matter).

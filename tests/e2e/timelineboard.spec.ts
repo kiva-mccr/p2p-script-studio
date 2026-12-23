@@ -1,4 +1,4 @@
-import { expect, test, type Page } from './base';
+import { expect, pickLayout, test, type Page } from './base';
 
 // BD-2 (Kiva's picks 2026-12-18): Storyboard is the timeline's fourth layout. It fills the window with Export /
 // Share's storyboard; the frame under the playhead is outlined; a click moves the playhead to a frame, a double click
@@ -59,7 +59,7 @@ test('a click on a frame moves the playhead there and keeps the board; a double 
 test('Enter on a frame goes there; the ` key steps from Big preview to Storyboard', async ({ page, studio }) => {
   await studio.openExample();
   await expect(timeline(page).getByRole('button', { name: /^Row 1 · / })).toBeVisible();
-  await layoutButton(page, 'Big preview').click();
+  await pickLayout(page, 'Big preview'); // TL-3: Full grown; ` goes on to Storyboard
   await page.keyboard.press('Backquote');
   await expect(layoutButton(page, 'Storyboard')).toHaveAttribute('aria-pressed', 'true');
   await expect.poll(() => board(page).getByRole('figure').count()).toBeGreaterThanOrEqual(6);

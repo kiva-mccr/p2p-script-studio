@@ -1,4 +1,4 @@
-import { expect, test, type Locator, type Page, toFull } from './base';
+import { expect, test, type Locator, type Page, toFull, pickLayout } from './base';
 import { readFile, setUp, webm } from './folder';
 
 // AS-22: the inset track (Kiva, 2026-12-14, option A): clips in a small box over the picture, timed across rows.
@@ -872,7 +872,7 @@ test('in Full and Big preview the lines for clips on top are always there, and p
   await expect(stack(page)).toHaveAttribute('data-open', 'false');
   const tops = () => Promise.all(['.ruler', '.pics', '.preview.docked', '.slider'].map(top));
   for (const layout of ['Full', 'Big preview']) {
-    await layoutButton(layout).click();
+    await pickLayout(page, layout);
     await expect(stack(page)).toHaveAttribute('data-open', 'true');
     await expect(t.getByRole('group', { name: 'Clips on top' }).locator('.line').first()).toBeVisible();
     await expect(t.getByRole('button', { name: 'Close the clips on top' })).toHaveCount(0);
@@ -886,10 +886,11 @@ test('in Full and Big preview the lines for clips on top are always there, and p
     // Esc: the clip first, the layout stays; the lines stay too.
     await page.keyboard.press('Escape');
     await expect(clip).toHaveAttribute('aria-pressed', 'false');
-    await expect(layoutButton(layout)).toHaveAttribute('aria-pressed', 'true');
+    await expect(layoutButton('Full')).toHaveAttribute('aria-pressed', 'true');
     await expect(stack(page)).toHaveAttribute('data-open', 'true');
     expect(await tops(), `${layout} after Esc`).toEqual(before);
   }
+  await page.keyboard.press('Escape'); // TL-3: the grown preview first, then the drawer
   await page.keyboard.press('Escape');
   await expect(layoutButton('Drawer')).toHaveAttribute('aria-pressed', 'true');
   await expect(stack(page)).toHaveAttribute('data-open', 'false');

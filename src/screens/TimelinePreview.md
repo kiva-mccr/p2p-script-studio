@@ -60,6 +60,9 @@ that can be grabbed are `PreviewBoxes.svelte` (`grabs`, `grabbed`, `onGrab`, `on
   out while the pointer is over `.screen` (CSS `:hover`, playing or paused) and back when it leaves; their size is
   `clamp(10px, 2.6cqw, 28px)` of the preview's width (was 4 %, 11 to 22 px: too big in the big preview).
 - TL-1: `filling` (the timeline fills the window) hides ⤢ and ✕: there the preview is always there at its size
+- TL-3 (Kiva's Go 2026-12-22): in Full the Timeline passes `grown` and `onGrow`, and ⤢ shows again (✕ never): it grows
+  the docked preview above the tracks (lib/shownas.svelte.ts `grow`, remembered); it is not the drawer's floating
+  `big`, which stays hidden while filling. In Storyboard `grown` is undefined, so no ⤢.
   (lib/shownas.svelte.md).
 - KP-66: the clips on top are one keyed list of players (`players`): held, on show, coming. A coming one is
   `opacity: 0` (never `visibility: hidden` or `display: none`) and paused at its start, and keeps its player when it
