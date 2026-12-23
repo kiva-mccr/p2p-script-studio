@@ -1,6 +1,6 @@
 # Script Studio: steps, what shipped, and the numbers
 
-Written on every merge to main (newest: PR 985, 2026-12-23). The numbers are in [tally.csv](tally.csv) (the app's size) and [index.csv](index.csv) (the speed session).
+Written on every merge to main (newest: PR 980, 2026-12-23). The numbers are in [tally.csv](tally.csv) (the app's size) and [index.csv](index.csv) (the speed session).
 
 ## Steps
 
@@ -23,6 +23,7 @@ A step drops off once a merged PR names its ID.
 
 ## Merged
 
+- 2026-12-23 · [PR 980](https://github.com/kiva-mccr/p2p-script-studio/pull/980): Calm the top of Review: one strip for the note and What's changed (RM-2)
 - 2026-12-23 · [PR 985](https://github.com/kiva-mccr/p2p-script-studio/pull/985): LM-4: wiki tables as a grid you type into
 - 2026-12-23 · [PR 983](https://github.com/kiva-mccr/p2p-script-studio/pull/983): KP-93: Feedback's strip as a slim pill in the bottom-left, clear of the timeline
 - 2026-12-23 · [PR 981](https://github.com/kiva-mccr/p2p-script-studio/pull/981): EX-37: the usual frame shapes one click away beside Frame size
@@ -62,7 +63,6 @@ A step drops off once a merged PR names its ID.
 - 2026-12-19 · [PR 945](https://github.com/kiva-mccr/p2p-script-studio/pull/945): YT-2b: the uploaded thumbnail has its own tile in Assets, marked Thumbnail
 - 2026-12-19 · [PR 942](https://github.com/kiva-mccr/p2p-script-studio/pull/942): KP-88: a picked clip on top has no handles or outline on the preview outside its time
 - 2026-12-19 · [PR 941](https://github.com/kiva-mccr/p2p-script-studio/pull/941): TR-3: the tour's card off tall parts, rows clear of the column heads, no slide to the corner, Assets cards for the asset browser
-- 2026-12-19 · [PR 940](https://github.com/kiva-mccr/p2p-script-studio/pull/940): KP-87: no page scroll bar beside the timeline while it fills the window (Full, Big preview, Storyboard)
 
 ## The app's size
 
