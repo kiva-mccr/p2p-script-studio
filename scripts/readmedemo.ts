@@ -15,7 +15,7 @@ const dir = mkdtempSync(join(tmpdir(), 'readmedemo-'));
 const browser = await chromium.launch();
 const ctx = await browser.newContext({ viewport: SIZE, recordVideo: { dir, size: SIZE } });
 await ctx.addInitScript(() => {
-  for (const [k, v] of [['tour-skipped', 'yes'], ['welcome-seen', 'yes'], ['local-folder', 'skipped'], ['helpers-all-off', 'yes']]) localStorage.setItem(k, v);
+  for (const [k, v] of [['welcome-seen', 'yes'], ['local-folder', 'skipped'], ['helpers-all-off', 'yes']]) localStorage.setItem(k, v);
   // A headless browser draws no pointer: this one follows the mouse.
   addEventListener('DOMContentLoaded', () => {
     const c = document.createElement('div');

@@ -326,7 +326,7 @@ Status: a first working version. What it does today:
   takes as WAV, .svg pictures as PNG, grey cards for placeholders and rows with no pictures, and each collage drawn
   as one picture. V1 has the pictures, A1 the takes, with the timeline's timings (holds keep the picture longer), and
   a marker on each row carries its number, section and dialogue (and any link that isn't in the zip). Settings: frame
-  size and frames per second (each with Custom, for your own: width × height, or any rate from 1 to 120), collages as one picture or a track per picture (each scaled and moved to its place), markers, and the dialogue as captions
+  size and frames per second (each with Custom, for your own: width × height, or any rate from 1 to 120; the info button beside Frame size lists the usual shapes, 16:9, 9:16, 1:1, 4:5 and 4:3, and a click fills Custom), collages as one picture or a track per picture (each scaled and moved to its place), markers, and the dialogue as captions
   (`.srt`). The preview draws the tracks roughly as the websites show them (a band per section, a thin pin per row's
   marker) and lists the zip's files, three or more numbered ones (take-1.wav … take-5.wav) folded to first ↓ last
   until clicked; − and + zoom it from 1× to 16×, scrolling sideways in its box, and a clip's
@@ -716,7 +716,7 @@ Status: a first working version. What it does today:
   such as "Give it a name first." have no icon.
 - **Feedback:** Feedback… in the ? menu at the right end of the top bar. Click it, then click the part of the screen
   that's giving you trouble or could be better (it gets an orange outline), and write a short note. To reach
-  something in a menu or dropdown, press Use the page on the Feedback strip (or U) and open it, then press Pick (or U) and click the item. While paused the strip is grey and every click, Shift+click and scroll bar works as usual; while picking, a click on a scroll bar picks it. Open on GitHub
+  something in a menu or dropdown, press Use the page on the small Feedback strip in the bottom-left corner (or U) and open it, then press Pick (or U) and click the item. While paused the strip is grey and every click, Shift+click and scroll bar works as usual; while picking, a click on a scroll bar picks it. Open on GitHub
   opens a new issue with your note and where the part is filled in, and copies a picture of the part to paste in
   (Ctrl+V); you sign in to GitHub and press Submit there. GitHub is public, so the script's words, its pictures and people's names
   are covered with solid grey boxes in the picture, and its name is left out, unless you untick or tick them. Only those are

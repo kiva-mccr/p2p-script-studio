@@ -8,7 +8,7 @@
   import { helpers } from '../lib/helpers.svelte';
   import { feedback, meet, settingsAsk } from '../lib/help.svelte';
   import { fileDrag } from '../lib/filedrag.svelte';
-  import { skipTours, TABS, tourDue, tourSeen, tourSteps, YOUR_TURN, type Demo, type Step, type Tab } from '../lib/tour';
+  import { skipTours, TABS, tourDue, tourSeen, tourSteps, tourTaken, YOUR_TURN, type Demo, type Step, type Tab } from '../lib/tour';
   import Pointer from './Pointer.svelte';
   import TourDemo from './TourDemo.svelte';
   import RepliesPeek from './RepliesPeek.svelte';
@@ -46,8 +46,9 @@
   let acting = $state.raw<{ demo: Demo; part: Element } | null>(null);
   let demoEl = $state<TourDemo>();
 
-  // A tab's tour plays by itself the first time it opens, unless every helper is off (KP-77: Turn helpers off on the
-  // welcome says no to being shown round); Take the tour plays the open tab's tour again.
+  // A tab's tour plays only from Take the tour (KP-114: it started by itself on a first visit, beside the welcome
+  // that offers it): the open tab's at once, then each other tab's the first time it opens, unless every helper is
+  // off (KP-77).
   $effect(() => {
     const now = tab;
     if (meet.asked) {
@@ -59,6 +60,7 @@
       return;
     } else if (again !== seenAgain) {
       seenAgain = again;
+      tourTaken();
       start(now);
     } else if (again !== undefined && playing !== now && tourDue(now) && helpers.all) start(now);
   });
