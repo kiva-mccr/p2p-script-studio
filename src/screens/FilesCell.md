@@ -40,14 +40,8 @@ preview's bottom on hover or focus (#209, AP-58).
   sound that won't play) shows its chip with kind and size.
 - AP-39: previews are made once the cell is within two screens (`use:near`). Until a file has been tried, a grey
   `.stand-in` of about its preview's size holds the place (120 px tall for a picture), so rows don't jump.
-- Files only for the storyboard timeline (a line ending ` (timeline)`, SB-1) are 30 × 22 thumbnails in one line
-  under the row's own files ("Timeline", TL-4, Kiva's pick B 2026-12-21; it replaced the "+2 for the timeline" chip):
-  as many as the cell's width holds (`room`, measured; 0 until then), then "+3". A click opens the timeline in Full on
-  it (`onTimelineFile` → Write → Timeline's `showFile`: the row picked, or its clip on top when it is one, never both:
-  TimelineTracks lets a clip go when a row is picked). × (hover or focus) removes one; each still carries to another
-  row and has its right-click menu, but no ⋯ (`data-dots="off"`: it would cover the next thumbnail). The line is
-  always 22 px tall, so the row never grows. No picture yet: a grey stand-in; none at all (a splat, a missing file):
-  its kind's icon (`iconOf`, FileTile.svelte's module script).
+- Files only for the storyboard timeline (a line ending ` (timeline)`, SB-1) are small thumbnails in one line under
+  the row's own files (`TimelineFiles.svelte`, TL-4); a click opens Full on one (`onTimelineFile`).
 - A file that is not there (still syncing, or renamed) gives a plain message, not an error.
 - "From Sam's comment" (`came`, RV-12) works like "Copied from …".
 - "Copied from …" under a chip is only kept while the cell is shown; the script does not record where a file came from.
