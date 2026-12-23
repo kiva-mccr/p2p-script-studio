@@ -239,12 +239,12 @@ test('a change shows the comments that led to it, and a version the ones nothing
     ...version('one00000', '', '2026-11-09T10:00:00Z', example),
     ...version('two00000', 'one00000', '2026-11-09T11:00:00Z', absorb),
     ...version('three000', 'two00000', '2026-11-09T12:00:00Z', fade),
-    ...note('cmnt0001', '2026-11-09T10:30:00.000Z', { kind: 'comment', who: 'Ana', row: 't1q7c', field: 'dialogue', quote: 'catch', text: '“Absorb” is more accurate.' }),
-    ...note('rply0001', '2026-11-09T10:50:00.000Z', { kind: 'reply', who: 'Jo', about: 'cmnt0001', text: 'Changed, thanks.' }),
+    ...note('cmnt0001', '2026-11-09T10:30:00.000Z', { kind: 'comment', who: 'Ana', row: 't1q7c', field: 'dialogue', quote: 'catch', text: '“Absorb” is more [accurate](#row/t1q7c).' }),
+    ...note('rply0001', '2026-11-09T10:50:00.000Z', { kind: 'reply', who: 'Jo', about: 'cmnt0001', text: '[Changed](#row/t1q7c), thanks.' }),
     ...note('rslv0001', '2026-11-09T11:01:00.000Z', { kind: 'resolve', who: 'Jo', about: 'cmnt0001' }),
     ...note('sugg0001', '2026-11-09T11:10:00.000Z', { kind: 'suggestion', who: 'Ana', row: 'p8x2m', field: 'on_screen', quote: 'slide in', replace: 'fade in' }),
     ...note('acpt0001', '2026-11-09T11:59:00.000Z', { kind: 'accept', who: 'Jo', about: 'sugg0001' }),
-    ...note('open0001', '2026-11-09T12:30:00.000Z', { kind: 'comment', who: 'Ana', row: 'k3f9a', field: 'on_screen', quote: '', text: 'Could we shoot a real leaf?' }),
+    ...note('open0001', '2026-11-09T12:30:00.000Z', { kind: 'comment', who: 'Ana', row: 'k3f9a', field: 'on_screen', quote: '', text: 'Could we shoot a [real leaf](#row/k3f9a)?' }),
   });
   await expect(page.getByLabel('Dialogue, row 1')).toBeVisible();
   await page.getByRole('button', { name: 'History' }).click();
@@ -269,6 +269,7 @@ test('a change shows the comments that led to it, and a version the ones nothing
   await expect(rest.getByRole('group')).toHaveCount(1);
   await expect(rest).toContainText('Ana · row 1, On screen');
   await expect(rest).toContainText('Open');
+  await expect(rest).toContainText('Could we shoot a real leaf?'); // a row link (RL-1) shows as its words, not its Markdown
 
   // The one before: the comment that led to the change, its reply folded away; resolved, so no Open in Review.
   await versions(page).nth(1).click();

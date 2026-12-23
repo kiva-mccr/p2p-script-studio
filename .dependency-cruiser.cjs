@@ -13,9 +13,9 @@ module.exports = {
     },
     {
       name: 'no-new-import-loop',
-      comment: 'Two files that import each other can only be read, tested and changed together. The loops known on 2026-12-15 (History and its chapters) are named here; take a name out when its loop is undone, never add one.',
+      comment: 'Two files that import each other can only be read, tested and changed together. The last known loop (History and its chapters, 2026-12-15) is undone: chapters.ts only imports a type from history.ts (code audit 2026-12-23).',
       severity: 'error',
-      from: { pathNot: '^src/lib/(history|chapters|versioncache)\\.ts$' },
+      from: {},
       to: { circular: true },
     },
     {

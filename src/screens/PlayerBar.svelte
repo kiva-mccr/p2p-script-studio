@@ -170,12 +170,17 @@
     const double = () => fill();
     document.addEventListener('fullscreenchange', changed);
     box.addEventListener('mousemove', rest);
+    // Paused or played with a key while the mouse rests: the bar shows again, and fades again only while playing.
+    media?.addEventListener('pause', rest);
+    media?.addEventListener('play', rest);
     media?.addEventListener('dblclick', double);
     return () => {
       clearTimeout(timer);
       box.classList.remove('player-full');
       document.removeEventListener('fullscreenchange', changed);
       box.removeEventListener('mousemove', rest);
+      media?.removeEventListener('pause', rest);
+      media?.removeEventListener('play', rest);
       unkey();
       media?.removeEventListener('dblclick', double);
     };
