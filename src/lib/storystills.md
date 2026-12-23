@@ -15,5 +15,8 @@ The storyboard's pictures (BD-1): `storyStill` gives a frame's picture as a blob
   can't open (TIFF, PDF, HEIC) is cut from its copy.
 - `onLength` hears a video's edited length (Print's play mark, EX-31), from the decode or the kept still's length.
 - Each frame is made once and shared (`madeOnce`, lib/madepics.md), keyed by file, stamp, moment and edit; the callers
-  never revoke the URLs. A frame that is the file's preview itself (`own: false`) is freed only by the preview's entry.
+  never revoke the URLs. A frame that is the file's preview itself (`own: false`) is freed only by the preview's entry,
+  so it is asked for again (`previewUrl`) each time, never handed out from the kept frame: once the preview's entry was
+  let go (500 pictures, the "Every script" search and Reuse a file count too), the kept address was dead and the frame
+  showed blank until the script was opened again (KP-96). A frame with no picture is not kept (KP-97).
 - A splat (GS-1) is drawn from its row's view by `splatStill` (lib/splat.ts), 16:9: never its file as a picture.

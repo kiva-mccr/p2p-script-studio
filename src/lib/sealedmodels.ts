@@ -8,6 +8,7 @@ import { idbStore } from './versioncache';
 import lock from './models.lock.json';
 import { MODELS_ZIP, type ModelsLock } from './modelfiles';
 import { hex } from './time';
+import { zipDataAt, zipList } from './zip';
 
 type ModelsZipIndex = Record<string, [number, number]>; // "<model>/<path>": where its data starts, and its size
 type KeptModels = { blob: Blob; index: ModelsZipIndex };
@@ -17,27 +18,10 @@ const KEY = 'zip';
 
 /** Where each stored file's data is in the zip, read from its central directory (the last bytes of the file). */
 export async function zipIndex(zip: Blob): Promise<ModelsZipIndex> {
-  const tailSize = Math.min(zip.size, 22 + 65535);
-  const tail = new DataView(await zip.slice(zip.size - tailSize).arrayBuffer());
-  let end = tailSize - 22;
-  while (end >= 0 && tail.getUint32(end, true) !== 0x06054b50) end--;
-  if (end < 0) throw new Error("it isn't a zip");
-  const count = tail.getUint16(end + 10, true);
-  const dirSize = tail.getUint32(end + 12, true);
-  const dirAt = tail.getUint32(end + 16, true);
-  const dir = new DataView(await zip.slice(dirAt, dirAt + dirSize).arrayBuffer());
   const index: ModelsZipIndex = {};
-  for (let i = 0, at = 0; i < count; i++) {
-    if (dir.getUint32(at, true) !== 0x02014b50) throw new Error("its list of files can't be read");
-    const method = dir.getUint16(at + 10, true);
-    const size = dir.getUint32(at + 20, true);
-    const nameLength = dir.getUint16(at + 28, true);
-    const local = dir.getUint32(at + 42, true);
-    const name = new TextDecoder().decode(new Uint8Array(dir.buffer, at + 46, nameLength));
-    if (method !== 0) throw new Error(`${name} is compressed: use the zip as downloaded, not one made again`);
-    const head = new DataView(await zip.slice(local, local + 30).arrayBuffer());
-    index[name] = [local + 30 + head.getUint16(26, true) + head.getUint16(28, true), size];
-    at += 46 + nameLength + dir.getUint16(at + 30, true) + dir.getUint16(at + 32, true);
+  for (const entry of await zipList(zip)) {
+    if (entry.method !== 0) throw new Error(`${entry.name} is compressed: use the zip as downloaded, not one made again`);
+    index[entry.name] = [await zipDataAt(zip, entry), entry.packed];
   }
   return index;
 }

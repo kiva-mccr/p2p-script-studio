@@ -1,7 +1,7 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { crc32 as nodeCrc } from 'node:zlib';
-import { unzipSync } from 'fflate';
-import { zip } from '../../src/lib/zip';
+import { unzipSync, zipSync } from 'fflate';
+import { zip, zipPart } from '../../src/lib/zip';
 
 describe('zip (fflate, AR-15)', () => {
   it('stores each file with its UTF-8 name, size and checksum, and a central directory that finds them', async () => {
@@ -25,5 +25,24 @@ describe('zip (fflate, AR-15)', () => {
     const back = unzipSync(bytes);
     expect(Object.keys(back)).toEqual(files.map((f) => f.name));
     files.forEach((f) => expect([...back[f.name]]).toEqual([...f.data]));
+  });
+});
+
+// KP-99: a deck's saved picture is read out of the zip in place: its list and that one part, never the whole file.
+describe('zipPart', () => {
+  it('reads one stored or deflated part, and only the bytes it needs', async () => {
+    const big = new Uint8Array(4_000_000).map((_, i) => (i * 7919) % 251);
+    const thumb = new TextEncoder().encode('JPEG '.repeat(400));
+    const deck = new Blob([zipSync({ 'ppt/media/video.mp4': [big, { level: 0 }], 'docProps/thumbnail.jpeg': [thumb, { level: 6 }] })]);
+    const sliced = vi.spyOn(Blob.prototype, 'slice');
+    const whole = vi.spyOn(Blob.prototype, 'arrayBuffer');
+    expect(new TextDecoder().decode((await zipPart(deck, ['preview.jpg', 'docProps/thumbnail.jpeg']))!)).toBe('JPEG '.repeat(400));
+    const read = sliced.mock.results.reduce((n, r) => n + (r.value as Blob).size, 0);
+    expect(read).toBeLessThan(80_000);
+    expect(whole.mock.contexts).not.toContain(deck);
+    expect(await zipPart(deck, ['missing.jpeg'])).toBeNull();
+    await expect(zipPart(new Blob(['not a zip']), ['a'])).rejects.toThrow("it isn't a zip");
+    sliced.mockRestore();
+    whole.mockRestore();
   });
 });

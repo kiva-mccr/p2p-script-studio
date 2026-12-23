@@ -620,3 +620,5 @@ drive (SMB) rather than OneDrive: where a line says "real OneDrive", read "the r
 - HEIC, Photoshop, Keynote, Illustrator thumbnails (AS-38c, 2026-12-21): seen with a made-up HEIC, a tiny PSD written
   by ag-psd, a zip standing in for a Keynote file and a bare PDF named .ai; real files from an iPhone, Photoshop,
   Keynote and Illustrator were not seen.
+- A real Keynote or PowerPoint deck's saved picture read in place (KP-99, `zipPart`, 2026-12-23) on the network drive,
+  and a deck over 4 GB (zip64, not read): only small made-up zips in tests.

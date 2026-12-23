@@ -624,22 +624,13 @@ were fixed in the audit's PR: words pasted from a row (RL-1) showed as `[words](
 Still open list; in full screen the player bar stayed faded after a pause with the mouse at rest; Images and files
 kept making shared pictures after the script was left (they stayed in memory until the next script was closed).
 
-- [ ] **KP-96** (medium-low) A Storyboard frame of a picture with no turn or crop keeps its preview's address
-  (lib/storystills.ts ~62, `own: false`); once the shared picture store (lib/madepics.ts, about 1,000 pictures, the
-  "Every script" search and Reuse a file count too) lets that preview go, the frame shows blank until the script is
-  opened again. Fix: ask `makePreview` again on each use, or key the frame by its preview.
-- [ ] **KP-97** (low) A picture that came back empty is kept for the whole time the script is open
-  (lib/madepics.ts): a read that failed once over the network drive shows its chip in every view until the script is
-  closed. Fix: keep only pictures that were made.
-- [ ] **KP-98** (low, speed) A PowerPoint or web-page tile holds one of the two picture-making turns for up to 20 s
-  (lib/boxpicture.ts, `AT_ONCE = 2`, `WAIT`): a few of them stall every other thumbnail, Write's included. Fix: their
-  own turn.
-- [ ] **KP-99** (low, memory) A Keynote, PowerPoint or Photoshop thumbnail reads the whole file into memory for one
-  small picture (lib/madecopy.ts, `savedSlide`, `psdPicture`); those files can be hundreds of MB. Fix: read the zip's
-  picture entry alone (fflate's streaming unzip) and Photoshop's own small picture.
+- [ ] **KP-99** (low, memory) A Photoshop thumbnail reads the whole file into memory for one small picture
+  (lib/madecopy.ts, `psdPicture`); those files can be hundreds of MB. The full-size flattened picture sits at the
+  file's end, so reading less means Photoshop's own small thumbnail (about 160 px): blurrier tiles, a look for Kiva to
+  agree (for example, only for files over 100 MB). Keynote and PowerPoint were fixed 2026-12-23 (PR below, KP-96..98).
 - [ ] **KP-100** (low) A quote of the script's words (CM-7) shows its last line as `> — Row 3 · Dialogue` in History,
   the `>` included (History draws comment text in one paragraph, not with NoteText). Fix: draw it as Write's
-  Comments do, once the look is agreed.
+  Comments do, once the look is agreed. Mock-up (2026-12-23): https://claude.ai/artifact/QXLMBb5ocBF386Mmjv2p1B .
 
 ### Improvement ideas (overnight survey, 2026-12-12; the user: "check for any opportunities to better the UX/UI, functionality, speed"; unranked, nothing built)
 
@@ -655,7 +646,7 @@ were left out.
 - [ ] **LM-4** (side idea from SM-3, 2026-12-18) Tables in the wiki page you edit: since SM-3 an old version and a
   source's notes draw `|` tables, but the live box (CodeMirror, LM-1) still shows them as written. CodeMirror's
   Markdown already reads tables (GFM); drawing them as a grid while the caret is elsewhere is the work. Medium.
-  Mock-up first.
+  Mock-up first. Mock-up (2026-12-23): https://claude.ai/artifact/Q6fJp1tRUkmWnAD9Ye3gRc .
 - [ ] **IM-6** Delete a branch on GitHub once its PR merges (a repository setting the user switches on, "Automatically
   delete head branches"): 366 merged branches were left on 2026-12-12, and threads can't delete them. Small, the
   user's click.
@@ -686,6 +677,8 @@ and the big files (Editor.svelte 844 lines; splitting saves no lines).
 New IDs for picks that had none; the others keep theirs (KP-1, RL-3a, CR-12, AR-7e, PB-23, PB-24, KP-11, AR-8, AS-6).
 
 - [ ] **HI-7** A miniplayer in History: see and hear a version beside it. Mock-up first. Fable.
+  Mock-up (2026-12-23): https://claude.ai/artifact/M1a1xXbksb1cmy2BkcHswm (Claude's pick: a Play this version button,
+  the player on the right, Then / Now). An old version plays with today's takes and files (both rewritten in place).
 
 ### Plugins (the user, 2026-12-11: "an external tool addon at some point… a way to take advantage of others' code and tools without rebuilding from scratch or otherwise complicating the codebase, basically HTML based plugins")
 
@@ -822,7 +815,8 @@ upright Shorts from one template) and BX-23 (the old maps episode) are done: doc
 TL-2a, TL-2b and TL-2c are done, and TL-3 (Full and Big preview made one) and TL-4 (the timeline's own files as thumbnails in Write): docs/roadmap-done.md. Seen while building, for Kiva to rank:
 
 - [ ] **KP-93** Feedback's bar at the bottom of the window covers most of the short drawer's scroll strip while it is
-  open (the drawer used to be tall enough for it not to matter).
+  open (the drawer used to be tall enough for it not to matter). Mock-up (2026-12-23):
+  https://claude.ai/artifact/PA97WcwKd96JkLF2eLEet7 (Claude's pick: a slim pill in the bottom-left corner).
 
 ### Speed and code structure (Kiva, 2026-12-23: "if there is more stuff we can do optimization wise either in the codebase organization/structure or in processing speed we need to track and plan for that too"; measured 2026-12-23)
 

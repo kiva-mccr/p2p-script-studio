@@ -32,18 +32,22 @@ async function makePreviewNow(file: File, name = file.name, key?: string): Promi
     if (kept && (kind === 'image' || kind === 'tif' || kind === 'page')) return { kind, url: URL.createObjectURL(kept.small) };
     if (kept && kind === 'video') return { kind, url: URL.createObjectURL(file), still: URL.createObjectURL(kept.small), duration: kept.seconds ?? NaN };
   }
-  await turn();
+  // KP-98: a PowerPoint or web page is drawn in the locked box, up to 20 s each: its own lane, so it never holds up
+  // the pictures' turns (Write's included).
+  const lane = kind === 'slides' || kind === 'page' ? boxes : pictures;
+  await turn(lane);
   try {
     return await make(file, name, key);
   } finally {
-    busy--;
-    queue.shift()?.();
+    lane.busy--;
+    lane.queue.shift()?.();
   }
 }
 // With a `key`, made once and shared (lib/madepics.ts): every view showing that file gets the same preview, its URLs
 // never revoked by them (`revokePreview` leaves it).
 const sharedPreview = (file: File, name = file.name, key?: string) =>
-  key ? madeOnce(`preview:${key}@${stampOf(file)}`, () => makePreviewNow(file, name, key), freePreview) : makePreviewNow(file, name);
+  (key ? madeOnce(`preview:${key}@${stampOf(file)}`, () => makePreviewNow(file, name, key), freePreview) : makePreviewNow(file, name))
+    .catch(() => null);
 export const makePreview = sensed('makePreview', sharedPreview, (file, name) => ({ file: kind(name ?? file.name), bytes: file.size }));
 
 // Kiva's idea (PF-21): on opening a script its pictures' small copies (and its videos' stills, PB-9) are made (or found) in the background, one at a
@@ -63,16 +67,16 @@ export async function warmThumbs(folder: string, paths: string[], read: (path: s
 }
 
 // AP-39: two previews are made at a time. Scrolling fast brings dozens of rows near at once, and making all their
-// previews together held up the page for a second or more.
-const AT_ONCE = 2;
-let busy = 0;
-const queue: (() => void)[] = [];
-function turn(): Promise<void> {
-  if (busy < AT_ONCE) {
-    busy++;
+// previews together held up the page for a second or more. The locked box's pictures take turns of their own (KP-98).
+type Lane = { most: number; busy: number; queue: (() => void)[] };
+const pictures: Lane = { most: 2, busy: 0, queue: [] };
+const boxes: Lane = { most: 1, busy: 0, queue: [] };
+function turn(lane: Lane): Promise<void> {
+  if (lane.busy < lane.most) {
+    lane.busy++;
     return Promise.resolve();
   }
-  return new Promise((resolve) => queue.push(() => (busy++, resolve())));
+  return new Promise((resolve) => lane.queue.push(() => (lane.busy++, resolve())));
 }
 
 async function make(file: File, name: string, key?: string): Promise<Preview | null> {
@@ -98,8 +102,12 @@ async function make(file: File, name: string, key?: string): Promise<Preview | n
     if (kind === 'pdf') return { kind, ...(await pdfFirstPage(file)) };
     if (kind === 'slides' || kind === 'page') return await (await import('./boxpicture')).boxed(file, kind, key); // AS-38b
   } catch {
-    // Not really that kind of file, or damaged: no preview, only its chip.
+    // Not really that kind of file, or damaged: no preview, only its chip (kept: it won't have one next time either).
   }
+  // KP-97: unless the file can't be read at all (the network drive, a file being saved): then this throws, so the store
+  // forgets it and the next ask tries again; `makePreview` still answers null. A picture's decoder says only
+  // "could not be decoded" for an unreadable file, so one byte is read to tell the two apart.
+  await file.slice(0, 1).arrayBuffer();
   return null;
 }
 

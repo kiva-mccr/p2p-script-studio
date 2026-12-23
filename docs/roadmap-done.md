@@ -3240,6 +3240,23 @@ since 2024). Write's cells keep their own field (they already show marks only wh
   screen": the Feedback panel ran 26 px past a 520 px window once.
   Done 2026-12-18: caught at exactly 546 px. Measured at the instant the picture loads, the panel is still where its
   smaller self fitted; it is placed again before the frame is drawn. The test waits for the picture and two frames.
+- [x] **KP-96** (medium-low) A Storyboard frame of a picture with no turn or crop keeps its preview's address
+  (lib/storystills.ts ~62, `own: false`); once the shared picture store (lib/madepics.ts, about 1,000 pictures, the
+  "Every script" search and Reuse a file count too) lets that preview go, the frame shows blank until the script is
+  opened again. Fix: ask `makePreview` again on each use, or key the frame by its preview.
+- [x] **KP-97** (low) A picture that came back empty is kept for the whole time the script is open
+  (lib/madepics.ts): a read that failed once over the network drive shows its chip in every view until the script is
+  closed. Fix: keep only pictures that were made.
+- [x] **KP-98** (low, speed) A PowerPoint or web-page tile holds one of the two picture-making turns for up to 20 s
+  (lib/boxpicture.ts, `AT_ONCE = 2`, `WAIT`): a few of them stall every other thumbnail, Write's included. Fix: their
+  own turn.
+  Done 2026-12-23 (the audit's bugs, built under Kiva's standing yes for clear bug fixes): KP-96 a frame that is the
+  file's preview asks for it again on each use; KP-97 an empty preview of a file that can't be read now (one byte is tried) is thrown inside the preview store, so it
+  is read again next time, while a file with no preview stays kept as none (the verification round caught that forgetting
+  every null remade damaged decks on each view); a Storyboard frame with no picture is not kept; KP-98 the
+  locked box's pictures take turns of their own, one at a time; and KP-99's Keynote and PowerPoint half, the saved
+  picture read with `zipPart` (lib/zip.ts: the zip's list and that part only). Tests: storystills, madepics,
+  previewlanes, zip.
 
 ### Simpler code (survey, 2026-12-13; the user: "any opportunities to simplify the existing codebase without sacrificing functionality?"; ranked, nothing built)
 
