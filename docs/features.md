@@ -239,6 +239,10 @@ Status: a first working version. What it does today:
   it), so a computer new to the folder opens a big script fast; the rest is read the first time History, Print or
   Send for review needs it. Older History is packed 100 versions to a file, so a big History is a few dozen files
   in the shared folder rather than thousands.
+  Play this version, beside a version's name, opens a small player right of its
+  changes and plays from the first row that changed. Then / Now switches between that version and the script as it
+  is today, at the same row. Takes and replaced files are kept once, so an old version plays today's: a row whose
+  words have changed since passes in silence with its old words over the picture. ✕ or Esc closes it.
 - **Saved:** beside the script's name at the top, it says Editing… while what you typed waits to be saved (within 30
   seconds, or at once with Ctrl+S), then Saved. It's red when a save failed (after a few quiet tries), with the
   browser's reason: hover for all of it. What you typed is also kept in the browser until it's saved, so closing the

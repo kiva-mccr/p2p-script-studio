@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import example from '../../docs/example/Episode 03 - How Photosynthesis Works/script.md?raw';
-import { backNote, changes, outForReview, describe as say, heads, holdEnds, nextName, officialName, seriesOf, versionNames, reviewEnd, reviewNote, sameScript, sendVersion, sinceReview, summary, touched, type Version } from '../../src/lib/history';
+import { backNote, changes, oldTakes, outForReview, describe as say, heads, holdEnds, nextName, officialName, seriesOf, versionNames, reviewEnd, reviewNote, sameScript, sendVersion, sinceReview, summary, touched, type Version } from '../../src/lib/history';
 import { giveIds, parseScript, parseVersion, rows, writeScript } from '../../src/lib/script';
 
 const edit = (from: string, to: string) => example.replace(from, to);
@@ -238,5 +238,21 @@ describe('a version holding a row id twice (KP-30)', () => {
     expect(ids(twice)).toEqual(ids(twice));
     expect(new Set(ids(twice)).size).toBe(ids(twice).length);
     expect(ids(example.replace(' <!-- id: p8x2m -->', ''))[1]).toBe('');
+  });
+});
+
+describe('oldTakes (HI-7): the takes an old version can play', () => {
+  const now = rows(parseScript(example));
+  const takes = { [now[0].id]: 'take 1', [now[1].id]: 'take 2' };
+  it('a row whose words read as they do now keeps its take; one changed since has none', () => {
+    const then = rows(parseScript(example.replace('three simple ingredients', 'three things')));
+    const fit = oldTakes(then, now, takes);
+    expect(fit.takes).toEqual({ [now[0].id]: 'take 1' });
+    expect([...fit.changed]).toEqual([now[1].id]);
+  });
+  it('a citation added since is not a new line, and a row gone since has no take', () => {
+    const cited = oldTakes(now, rows(parseScript(example.replace('tiny factory.', 'tiny factory. [@smith2020]'))), takes);
+    expect(Object.keys(cited.takes)).toEqual([now[0].id, now[1].id]);
+    expect([...oldTakes(now, now.slice(1), takes).changed]).toEqual([now[0].id]);
   });
 });

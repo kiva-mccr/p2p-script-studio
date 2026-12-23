@@ -5,10 +5,14 @@ step is ticked in ROADMAP.md (search by its ID), not listed here. Rewritten shor
 history is in git (`git log -- .claude/status.md`).
 
 ## Now
+- HI-7 is done (Kiva's pick and Go 2026-12-23 14:17Z, mock-up https://claude.ai/artifact/M1a1xXbksb1cmy2BkcHswm):
+  Play this version in History opens a small player right of the changes (screens/HistoryPlayer.md), Then / Now, an
+  old version with today's takes and files. Claude read "Now" as the script as it is today; Kiva was told and can
+  ask for the version it is compared with instead.
 - KP-96..98 and KP-99's Keynote/PowerPoint half are fixed (2026-12-23, under Kiva's standing yes for clear bug
   fixes, each with a verification round): Storyboard frames ask their preview again, unreadable files are read again, the
   locked box's pictures have their own turn, a deck's saved picture is read in place (`zipPart`). KP-99's Photoshop
-  half needs a look agreed. Mock-ups for HI-7, LM-4, KP-93 and KP-100 wait on Kiva's cards.
+  half needs a look agreed. Mock-ups for LM-4, KP-93 and KP-100 wait on Kiva's cards.
 - Site crawl 2026-12-23 (Kiva's asks, Go to fix clear bugs after a verification round): KP-110 done (Export / Share
   scrolls inside a short window); KP-111..118 logged on ROADMAP.md for Kiva to rank; numbers in site-crawl-1223/.
 - Speed and code-structure survey (Kiva 2026-12-23): measured against the 12-12 build and CI's readings, logged as

@@ -16,7 +16,7 @@ export const rowOf = (b: TimeBlock) => (b.kind === 'row' ? b.id : b.after);
 
 export class Playhead {
   #at: Line;
-  #scroll: TracksScroll;
+  #scroll: Pick<TracksScroll, 'box' | 'scrollTo'>;
   drag = $state<number | null>(null); // seconds from the top, while dragging
   // Playing, the player's clock read every frame (PB-1; AU-14 for the lit word): its 100 ms tick cut up to 100 ms late,
   // a different amount each time, and skipped short words. `row` keeps a reading from the step before from counting for the new one.
@@ -55,7 +55,7 @@ export class Playhead {
   });
 
   // Made while the Timeline is being set up: its effects end with it.
-  constructor(at: Line, scroll: TracksScroll) {
+  constructor(at: Line, scroll: Pick<TracksScroll, 'box' | 'scrollTo'>) {
     this.#at = at;
     this.#scroll = scroll;
     $effect(() => {
