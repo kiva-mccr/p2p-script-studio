@@ -277,3 +277,4 @@ date,commit,pr,files,lines,functions,tokens_k,sensors,title
 2026-12-23,b7b144c,969,526,48045,8875,1153,105,"DR-3a: Sketch's two menus, frames with onion skin, colours, widths and Polygon; the box is told the tab"
 2026-12-23,e21d327,966,526,48054,8877,1154,105,"TL-3: Full and Big preview made one; Full's preview grows"
 2026-12-23,47f2861,970,526,48061,8877,1154,105,"Speed and code-structure survey (PF-23..29, OR-1..5); code audit 2026-12-23 (PRs 880-964)"
+2026-12-23,8fae567,968,527,48125,8889,1156,105,"TL-4: timeline files as small thumbnails in one line in Write"
