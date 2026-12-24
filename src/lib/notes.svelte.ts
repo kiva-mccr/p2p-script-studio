@@ -5,9 +5,14 @@ import { addNote, fieldText, flags, isOpen, listNotes, notesIn, sameKey, threads
 import { plain } from './format';
 import { typing, type Cell } from './typingcell.svelte';
 import { problem } from './problems';
-import { rows, type Script } from './script';
+import { changedCells, ROW_COLUMNS } from './rowchange';
+import { rows, type Row, type Script } from './script';
 import { sense } from './sense';
 import type { Act } from './steps';
+
+// A whole row's columns as a comment on it keeps them (CM-12, lib/rowchange.md).
+const rowCells = (row: Row): Record<string, string> =>
+  Object.fromEntries(ROW_COLUMNS.map(([key]) => [key, key === 'speaker' ? row.speaker : fieldText(row, key)]));
 
 // What it reads of the open script, as getters (each followed on its own), and how it tells the person.
 type Open = { script: Script | null; dir: FileSystemDirectoryHandle | null; branch: string; name: string; notice: (message: string) => void };
@@ -79,26 +84,40 @@ export class Notes {
     }
   };
 
+  #row(row: string | undefined) {
+    return row && this.#at.script ? rows(this.#at.script).find((r) => r.id === row) : undefined;
+  }
+
   // The cell's text now (as saved, marks and equations kept, as History compares), or undefined when the row isn't in
   // the open script.
   #cell(row: string | undefined, field: Field = 'dialogue'): string | undefined {
-    const found = row && this.#at.script ? rows(this.#at.script).find((r) => r.id === row) : undefined;
+    const found = this.#row(row);
     return found ? fieldText(found, field) : undefined;
   }
 
   // CM-3: a comment on words keeps its cell (`line`); a hand Resolve of one that kept it writes the cell then and now.
-  // A comment on a whole row or its timeline block names no one cell, so it keeps none. One that came into this
-  // branch with a join (`from`) kept its own branch's cell: comparing it with this branch's would show the branches'
-  // differences as edits, so it writes none.
+  // CM-12: a comment on a whole row keeps its columns (`cells`); a hand Resolve of one writes those that changed.
+  // A comment on a row's timeline block keeps neither. One that came into this branch with a join (`from`) kept its
+  // own branch's cell: comparing it with this branch's would show the branches' differences as edits, so it writes none.
   #line(entry: Entry): Partial<Note> {
     if (entry.kind === 'comment') {
-      const line = entry.quote && !entry.on ? this.#cell(entry.row, entry.field) : undefined;
+      if (entry.on) return {};
+      if (!entry.quote) {
+        const found = this.#row(entry.row);
+        return found ? { cells: rowCells(found) } : {};
+      }
+      const line = this.#cell(entry.row, entry.field);
       return line === undefined ? {} : { line };
     }
     if (entry.kind !== 'resolve' || entry.why) return {};
     const c = this.threads.find((t) => t.comment.id === entry.about)?.comment;
-    const now = c?.line === undefined || c.from ? undefined : this.#cell(c.row, c.field);
-    return now === undefined ? {} : { was: c!.line, now };
+    if (!c || c.from) return {};
+    if (c.cells && typeof c.cells === 'object') {
+      const found = this.#row(c.row);
+      return found ? { changed: changedCells(c.cells, rowCells(found)) } : {};
+    }
+    const now = c.line === undefined ? undefined : this.#cell(c.row, c.field);
+    return now === undefined ? {} : { was: c.line, now };
   }
 
   #setFlag = (row: string, text: string | null) => this.add(text === null ? { kind: 'unflag', row } : { kind: 'flag', row, text });

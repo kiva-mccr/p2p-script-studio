@@ -240,7 +240,7 @@
       <s data-hide>{t.gone.was}</s>{#if t.gone.why === 'replaced' && t.gone.now}{' → '}<span data-hide>{t.gone.now}</span>{/if}
     </div>
   {/if}
-  {#if t.resolved && t.change}<LineChange change={t.change} by={t.by ?? ''} />{/if}
+  {#if t.resolved && t.change}<LineChange change={t.change} by={t.by ?? ''} />{:else if t.resolved && t.rowChange}<LineChange row={t.rowChange} by={t.by ?? ''} />{/if}
   {#each t.replies as r (r.id)}
     {#if r.deleted}
       <p class="reply quiet">Reply deleted. <button disabled={!!busy} class:busy={busy === `undelete ${r.id}`} class="link inline" onclick={() => restore(r)}>{@render act(`undelete ${r.id}`, 'Undo', 'Undoing…')}</button></p>

@@ -5,6 +5,9 @@ step is ticked in ROADMAP.md (search by its ID), not listed here. Rewritten shor
 history is in git (`git log -- .claude/status.md`).
 
 ## Now
+- CM-12 is done (Kiva's pick and Go 2026-12-24 03:26Z, mock-up https://claude.ai/artifact/MfYjZHxiqnFaYHn53Lkhpq): a
+  whole-row comment resolved by hand shows each column of its row that changed, marked as CM-3's line. Timeline-block
+  comments still keep nothing (Kiva's card on them left open).
 - RM-1 roomier Write (Kiva's Go 2026-12-23 14:03Z, mock-up https://claude.ai/artifact/PDo4tLrwTJHXKvQCwPPBAX): the
   example's strip is an "Example ▾" tag in the top bars (ExampleTag.svelte), "2 flagged ‹ ›" sits beside Play
   (FlagSteps.svelte), column heads ~32 px and section headings ~40 px, a row's pictures and videos are 72 px tiles side

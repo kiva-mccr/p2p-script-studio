@@ -13,7 +13,7 @@ no install.
 ## Why use it
 
 - **Your files stay yours.** Scripts live in your team's shared folder, never on a server.
-- **Review built in.** Comments and suggestions that the writer accepts or rejects, each person's marked in their own colour.
+- **Review built in.** Comments and suggestions that the writer accepts or rejects, each person's marked in their own colour; a resolved comment keeps how its words or row changed.
 - **Every version kept.** See who changed what, branch, join and restore.
 - **Ready for production.** Print, teleprompter, Fountain, Final Draft, subtitles, Resolve / Premiere and video.
 - **Locked down.** It talks only to its own site; IT gets one page to check it.

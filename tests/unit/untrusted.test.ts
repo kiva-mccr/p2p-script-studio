@@ -54,7 +54,7 @@ describe('formatting (toHtml)', () => {
       safe(toHtml(showLists(`- [ ] ${attack}\n- ${attack}`)));
       safe(wordChanges(`One ${attack} two three four`, `One ${attack} two three five`) ?? ''); // History's word marks (UI-6)
       safe(wordChanges('One two three four five six', `One two three four five ${attack}`) ?? '');
-      safe(wordChanges(`One two three four five six ${attack} seven`, `One two three four five eight ${attack} seven`, 4) ?? ''); // a resolved comment's line (CM-3)
+      safe(wordChanges(`One two three four five six ${attack} seven`, `One two three four five eight ${attack} seven`, 4) ?? ''); // a resolved comment's line or row (CM-3, CM-12)
     });
   }
   it('makes only http(s) links', () => {

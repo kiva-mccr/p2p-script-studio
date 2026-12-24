@@ -13,6 +13,7 @@ import { freeName } from './folder';
 import { plain } from './format';
 import { type Row } from './script';
 import { shown } from './shown';
+import { columnChanges, type ColumnChange } from './rowchange';
 import { announce } from './news';
 import { browserStore, nameKey } from './versioncache';
 import { asNow } from './renamed';
@@ -53,6 +54,11 @@ export type Note = {
   files?: Attachment[]; // a comment's or reply's files; on an edit, the whole new list
   // On a comment (CM-3): its cell as it read (plain) when the comment was made, so a hand Resolve can keep how it changed.
   line?: string;
+  // On a comment on a whole row (CM-12): its columns as they read when it was made (`ROW_COLUMNS`' keys), for the same.
+  cells?: Record<string, string>;
+  // On a hand Resolve of a comment that kept `cells` (CM-12): the columns that changed since, each [then, now]; {} when
+  // none did.
+  changed?: Record<string, [string, string]>;
   // A resolve written by a save (RV-24, lib/autoresolve.ts): the row was deleted or the words it was on replaced.
   // A resolve with `was` and `now` but no `why` is a hand Resolve of a comment that kept its cell's `line` (CM-3): the
   // cell then and at Resolve.
@@ -72,6 +78,7 @@ export type Thread = {
   held?: { who: string; when: string }; back?: string;
   gone?: Note; // resolved by a save that deleted its row or replaced its words (RV-24): that resolve
   change?: { was: string; now: string }; // resolved by hand (CM-3): its cell when the comment was made, and at Resolve
+  rowChange?: ColumnChange[]; // a whole-row comment resolved by hand (CM-12): the columns that changed ([]: none did)
   done?: string; // when it was resolved, accepted or rejected (Resolved is sorted by it, newest first, RV-25)
   twins?: string[]; // the same comment written again (CM-9, #778): their ids, shown as this one card
   after?: string; // its row was deleted: the row that was before it ('' for the first), kept after a reopen (RV-24)
@@ -215,7 +222,7 @@ export function threads(notes: Note[], withDeleted = false, ends: string[] = [])
       own.set(reply.id, reply);
       continue;
     }
-    thread.held = thread.back = thread.gone = thread.change = undefined; // whatever happens to it next ends a hold
+    thread.held = thread.back = thread.gone = thread.change = thread.rowChange = undefined; // whatever happens to it next ends a hold
     moved.set(thread.comment.id, note.when);
     if ((note.kind === 'resolve' || note.kind === 'accept' || note.kind === 'reject') && !firstDone.has(thread.comment.id)) firstDone.set(thread.comment.id, note.when);
     if (note.kind === 'hold') thread.held = { who: note.who, when: note.when };
@@ -224,6 +231,7 @@ export function threads(notes: Note[], withDeleted = false, ends: string[] = [])
       (thread.resolved = true), (thread.by = note.who), (thread.done = note.when), (thread.gone = note.why ? note : undefined);
       // (A file from the shared folder is untrusted: only words count.)
       if (!note.why && typeof note.was === 'string' && typeof (note.now ?? '') === 'string') thread.change = { was: note.was, now: note.now ?? '' };
+      if (!note.why && note.changed && typeof note.changed === 'object') thread.rowChange = columnChanges(note.changed);
       if (note.why === 'deleted' && note.after !== undefined) thread.after = note.after;
     } else if (note.kind === 'accept' || note.kind === 'reject') {
       thread.resolved = true;

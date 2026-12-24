@@ -38,6 +38,8 @@ rows (AP-9) are kept here too (`flag`, `unflag`; `flags()` says which rows are f
   `why` is a hand Resolve of one: `threads()` hands it over as `change` (a reopen clears it), only when they are
   strings (a hand-made file can hold anything; `wordChanges` on a number would break the panel). `gone` stays only for
   resolves with a `why`.
+- A whole-row comment keeps `cells` (CM-12, lib/rowchange.md: speaker and the three columns); a hand Resolve of one writes
+  `changed`, handed over as `rowChange` (`columnChanges`) in the row's order, only known columns and pairs of strings.
 - `done` is when the newest resolve, accept or reject was written (a reopen clears it): Resolved is sorted by it (RV-25).
 - On hold (RV-19): `hold` sets `held` (who, when); any later resolve, reopen or decision ends it, a reply doesn't.
   `threads(notes, withDeleted, ends)` ends a hold made before one of `ends` (sends for review and official versions,

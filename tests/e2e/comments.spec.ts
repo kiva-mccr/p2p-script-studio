@@ -621,6 +621,35 @@ test('a hand Resolve keeps how the line changed since the comment, only the chan
   expect(files.find((f) => f.about === 'ana00009')?.why).toBeUndefined();
 });
 
+test('a hand Resolve of a whole-row comment keeps each column that changed, named and marked (CM-12)', async ({ page }) => {
+  await open(page, []);
+  await page.getByRole('button', { name: /^Review/ }).click();
+  await page.getByRole('button', { name: 'Comment on row 1' }).click();
+  const form = page.getByRole('form', { name: 'New comment' });
+  await form.getByLabel('Comment', { exact: true }).fill('Slow this row down.');
+  await form.getByRole('button', { name: 'Add comment' }).click();
+  await expect(form).toHaveCount(0);
+  await page.getByRole('button', { name: /^Write/ }).click();
+  const dialogue = page.getByLabel('Dialogue, row 1');
+  await dialogue.fill('Every leaf you have ever seen is running a food factory.');
+  await expect.poll(() => readFile(page, SCRIPT)).toContain('running a food factory');
+  await dialogue.blur();
+  await page.getByRole('button', { name: 'Open comments, 1 open' }).click();
+  const panel = page.getByRole('complementary', { name: 'Comments' });
+  await panel.getByRole('article', { name: 'Comment by Sam' }).getByRole('button', { name: 'Resolve' }).click();
+  await panel.getByRole('button', { name: 'Resolved · 1' }).click({ timeout: 15_000 });
+  const card = panel.getByRole('article', { name: 'Comment by Sam' });
+  await expect(card).toContainText('Resolved by Sam · the row changed:');
+  await expect(card).toContainText('Dialogue · … seen is running a tinyfood factory.');
+  await expect(card).not.toContainText('On screen ·'); // unchanged: left out
+  await expect(card.locator('del')).toHaveText('tiny');
+  await expect(card.locator('ins')).toHaveText('food');
+  const files = await readJsonFiles(page, COMMENTS);
+  const comment = files.find((f) => f.kind === 'comment');
+  expect(comment?.cells).toMatchObject({ dialogue: 'Every leaf you have ever seen is running a tiny factory.', on_screen: 'Slow push-in on a sunlit leaf.' });
+  expect(files.find((f) => f.kind === 'resolve')?.changed).toEqual({ dialogue: ['Every leaf you have ever seen is running a tiny factory.', 'Every leaf you have ever seen is running a food factory.'] });
+});
+
 test('Reply puts the cursor in its box, so a space typed there is the reply\'s, not play (KP-94)', async ({ page }) => {
   await open(page, [ANA, BEN]);
   await page.getByRole('button', { name: /^Review/ }).click();
