@@ -3610,6 +3610,12 @@ mutation testing (Stryker: too slow for every pull request), ESLint for import r
   mock-up https://claude.ai/artifact/WxH1FyjC9GnnbgHQFJ8wCr): CM-1's round bar now counts comments on hold, a yellow
   (`--comment-line`) stretch after the green, "64 of 70 from this round resolved · 3 on hold". Only holds left is
   done (pick A): full bar, "All dealt with. Send it back for review when ready." lib/roundprogress.ts `dealtWith`.
+- [x] **CM-12** Done 2026-12-24 (Kiva's ask 2026-12-23 "A comment on a row that is resolved manually should log what
+  changed in the row", pick and Go 2026-12-24 03:26Z, mock-up https://claude.ai/artifact/MfYjZHxiqnFaYHn53Lkhpq):
+  like CM-3 for words, a comment on a whole row keeps its row (`cells`: speaker, dialogue, on screen, file names) and a
+  hand Resolve writes the columns that changed (`changed`); the card names each one with its words marked (pick A),
+  file names taken off struck and put on, or "the row didn't change". Timeline-block comments keep nothing (the
+  recommended answer; Kiva's card left open), nor do joined or older comments.
 - [x] **RL-1** Done 2026-12-18 (Kiva's ask "if you ctrl-c ctrl-v a set of words from a row into a comment it should
   show the words … if you click it it works as a link to goto or preview in a popup that row"; picks: words in the
   sentence, hover previews and a click goes; mock-up https://claude.ai/artifact/P2guGKsxkuo6y2n9DkjwUG): words from

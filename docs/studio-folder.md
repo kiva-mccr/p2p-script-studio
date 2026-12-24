@@ -409,6 +409,10 @@ It is a warning, not a lock: anyone can still edit, and conflicts are caught as 
 - A `comment` on words keeps `line` (CM-3): its cell's text when it was made, as saved in script.md. A `resolve` written by hand about
   one that has it carries `was` (that `line`) and `now` (the cell at Resolve) and no `why`: how the line changed
   while the comment was open. Comments from before have no `line`; their resolve keeps nothing, as before.
+- A `comment` on a whole row keeps `cells` (CM-12): its columns when it was made, `{"speaker", "dialogue",
+  "on_screen", "files"}` (files by the names shown, one a line). A `resolve` written by hand about one that has it
+  carries `changed`: each column that changed since (spaces alone don't count), as `[then, now]`, or `{}` when none
+  did. A comment on a row's timeline block, or one that came in with a join, keeps neither.
 
 Flags on rows (AP-9) are kept here too: `flag` (with `row`, and the note in `text`, which may be empty) and
 `unflag` (with `row`). The newest of the two about a row says whether it is flagged; a changed note is a new

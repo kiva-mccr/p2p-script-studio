@@ -2,9 +2,11 @@
 
 On a hand-resolved comment's card (CM-3, issue #781, the user's pick A): how its line changed while the comment was
 open, from the resolve's `was` and `now` (`Thread.change`, lib/comments.ts): only the changed words marked, four
-words around (lib/wordchanges.ts `around`), else old struck → new, or "the line didn't change".
+words around (lib/wordchanges.ts `around`), else old struck → new, or "the line didn't change". A whole-row
+comment (CM-12, the user's pick A) passes `row` (`Thread.rowChange`): each column that changed, named, marked the same
+way (Images & files: names taken off struck, names put on), or "the row didn't change".
 
-- **Used by:** `screens/CommentCard.svelte`. **Tests:** `tests/e2e/comments.spec.ts` (CM-3), `tests/unit/wordchanges.test.ts`.
+- **Used by:** `screens/CommentCard.svelte`. **Tests:** `tests/e2e/comments.spec.ts` (CM-3, CM-12), `tests/unit/wordchanges.test.ts`.
 - **Tour:** none.
 
 ## Rules and pitfalls

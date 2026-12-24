@@ -163,6 +163,26 @@ describe('Notes', () => {
     expect('was' in old.list.find((n) => n.kind === 'resolve' && n.about === older.id)!).toBe(false);
   });
 
+  it('a whole-row comment keeps its row, and a hand Resolve writes the columns that changed (CM-12)', async () => {
+    const dir = await memFolder('Episode');
+    const at = (dialogue: string, files: string) => parseScript(`## 1 <!-- id: k3f9a -->\n\nSpeaker: Maya\n\nDialogue:\n${dialogue}\n\nOn screen:\nA leaf.\n\nFiles:\n${files}`);
+    let script = at('Running a tiny factory.', '');
+    const notes = new Notes({ get script() { return script; }, dir, branch: '', name: 'Kiva', notice: () => {} });
+    const row = rows(script)[0].id;
+    await notes.add({ kind: 'comment', row, field: 'dialogue', quote: '', text: 'Slow down' });
+    await notes.add({ kind: 'comment', row, field: 'dialogue', quote: '', on: 'timeline', text: 'On the timeline' });
+    const [whole, timeline] = ['Slow down', 'On the timeline'].map((text) => notes.list.find((n) => n.text === text)!);
+    expect(whole.cells).toEqual({ speaker: 'Maya', dialogue: 'Running a tiny factory.', on_screen: 'A leaf.', files: '' });
+    expect('cells' in timeline).toBe(false); // a timeline comment keeps nothing
+    script = at('Running a food factory.', '- leaf.mp4\n');
+    await notes.add({ kind: 'resolve', about: whole.id });
+    await notes.add({ kind: 'resolve', about: timeline.id });
+    const resolveOf = (id: string) => notes.list.find((n) => n.kind === 'resolve' && n.about === id)!;
+    expect(resolveOf(whole.id).changed).toEqual({ dialogue: ['Running a tiny factory.', 'Running a food factory.'], files: ['', 'leaf.mp4'] });
+    expect('changed' in resolveOf(timeline.id)).toBe(false);
+    expect(threads(notes.list).find((t) => t.comment.id === whole.id)!.rowChange?.map((c) => c.name)).toEqual(['Dialogue', 'Images & files']);
+  });
+
 });
 
 describe('TabNew', () => {

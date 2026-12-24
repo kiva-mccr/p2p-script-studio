@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { flags, threads, tooBig, type Note } from '../../src/lib/comments';
+import { changedCells } from '../../src/lib/rowchange';
 import { sizeText } from '../../src/lib/time';
 
 const note = (id: string, kind: Note['kind'], when: string, extra: Partial<Note> = {}): Note => ({
@@ -224,3 +225,23 @@ describe('a hand Resolve’s line change (CM-3)', () => {
     expect(threads([comment, { ...ok, why: 'replaced' as const }])[0].change).toBeUndefined(); // RV-24's is `gone`
   });
 });
+
+describe('a hand Resolve’s row change (CM-12)', () => {
+  const base = { v: 1 as const, who: 'Ana' };
+  const comment = { ...base, id: 'c1', kind: 'comment' as const, when: '2026-11-10T09:00:00.000Z', row: 'r1', quote: '', cells: { dialogue: 'A tiny factory.' } };
+  const resolve = (changed: unknown) => ({ ...base, id: 'r1', kind: 'resolve' as const, about: 'c1', when: '2026-11-10T09:01:00.000Z', changed }) as Note;
+  it('is handed over in the row’s order, only known columns and pairs of words', () => {
+    const changed = { files: ['a.png', 'a.png\nb.png'], dialogue: ['A tiny factory.', 'A food factory.'], timeline: ['x', 'y'], on_screen: ['Leaf.', 5] };
+    expect(threads([comment, resolve(changed)])[0].rowChange).toEqual([
+      { key: 'dialogue', name: 'Dialogue', was: 'A tiny factory.', now: 'A food factory.' },
+      { key: 'files', name: 'Images & files', was: 'a.png', now: 'a.png\nb.png' },
+    ]);
+    expect(threads([comment, resolve({})])[0].rowChange).toEqual([]); // the row didn't change
+    expect(threads([comment, resolve('odd')])[0].rowChange).toBeUndefined();
+  });
+  it('keeps only the columns that changed, spaces alone being no change', () => {
+    const was = { speaker: 'Maya', dialogue: 'A tiny  factory.', on_screen: 'Leaf.', files: '' };
+    expect(changedCells(was, { ...was, dialogue: 'A tiny factory. ', files: 'leaf.mp4' })).toEqual({ files: ['', 'leaf.mp4'] });
+  });
+});
+

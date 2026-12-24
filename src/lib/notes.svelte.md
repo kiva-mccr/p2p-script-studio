@@ -21,6 +21,8 @@ ones (`add`, `flag`). Reading and writing the files is `lib/comments.ts`.
   Only comments on words keep a line: a whole-row or timeline comment names no one cell. A comment that came in with
   a join (`from`) writes no change: its line is its own branch's, and comparing it with this branch's would show
   the branches' differences as edits.
+- CM-12: a whole-row comment keeps `cells` (its row's speaker and three columns) instead, and its hand Resolve writes
+  `changed`, only the columns that changed. A timeline comment keeps neither.
 - `flag` hands its Ctrl+Z step to the caller (`file.steps.act`), only when the flag really changed.
 - HI-4d: `list` is what the open branch shows (`notesIn`), so the threads, counts, bubbles and auto-resolve all
   keep to it. `add` writes `branch` on a comment or suggestion made in a named branch, and on every flag or unflag (`''` on
