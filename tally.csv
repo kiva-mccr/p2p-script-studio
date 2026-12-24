@@ -293,3 +293,4 @@ date,commit,pr,files,lines,functions,tokens_k,sensors,title
 2026-12-23,7313cb1,984,531,48548,8999,1170,105,"HI-7: Play this version in History (side player, Then / Now)"
 2026-12-23,ddde802,979,534,48606,9012,1172,105,"RM-1: roomier Write (Example tag and flags in the top bar, tighter heads, picture tiles)"
 2026-12-23,0c85cd3,987,535,48626,9019,1173,105,"Crawl fix: the Write · Review · History · Assets switch keeps its place (KP-115)"
+2026-12-24,9125627,988,536,48681,9035,1175,105,"CM-12: a whole-row comment resolved by hand logs what changed in its row"
