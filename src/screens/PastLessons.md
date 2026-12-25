@@ -1,0 +1,17 @@
+# `src/screens/PastLessons.svelte`
+
+The pre-screen's matches in Write's Comments tab (WL-2a, Kiva's pick 2026-12-25, mock-up
+https://claude.ai/artifact/3kDfH3y1623JeKp1yikPBB): one folded line under the comments, "Past lessons · 3 may apply".
+Unfolded, a dashed card per match: its row, the lesson (or what an accepted suggestion changed), the words it matched
+on and the script it came from, with Open lesson (a lesson with a page, in Write) and Doesn't apply.
+
+- **Used by:** `screens/Comments.svelte`. **Tests:** `tests/e2e/prescreen.spec.ts`.
+- **Tour:** none.
+
+## Rules and pitfalls
+
+- Nothing is drawn while there is no match: no empty line.
+- A click on a card goes to its row (`onShow`); the buttons stop the click there.
+- Doesn't apply offers the one Undo; a write that fails says so in a Notice.
+- The lesson, the matched words and the script's name are people's words: `data-hide`.
+- Not in Review: its comments list has no line for this yet.

@@ -1,6 +1,8 @@
 <script lang="ts">
   import Icon from './Icon.svelte';
   import SetAside from './SetAside.svelte';
+  import PastLessonsList from './PastLessons.svelte';
+  import { PastLessons } from '../lib/pastlessons.svelte';
   import IcChevronDown from '@lucide/svelte/icons/chevron-down';
   import IcChevronRight from '@lucide/svelte/icons/chevron-right';
   import { opens } from '../lib/opening.svelte';
@@ -130,6 +132,10 @@
     const row = rows.find((r) => r.id === c.row);
     return row && was.includes(c.quote) ? changed(was, plain(fieldText(row, cell.field)), c.quote) : null;
   }
+  // The pre-screen (WL-2a): rows whose words match a past lesson or an accepted suggestion, folded under the comments.
+  const past = new PastLessons(() => ({ root, dir }), () => ({ title, rows, threads: all, numbers }));
+  $effect(() => (void looks, past.read()));
+  $effect(() => past.look());
   const lesson = (t: Thread) => lessonKit(root, title, me, t, rows, numbers.get(t.comment.row ?? '') ?? 0);
 
   function where(c: Note) {
@@ -265,6 +271,7 @@
       </div>
     {/if}
   {/if}
+  <PastLessonsList {past} {numbers} {me} {onShow} />
   <p class="quiet help">Click a card to go to its row. New comments are started in Review.</p>
 </div>
 

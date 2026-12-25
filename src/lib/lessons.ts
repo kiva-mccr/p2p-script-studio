@@ -135,8 +135,9 @@ export async function endLesson(root: FileSystemDirectoryHandle, path: string, t
 }
 
 /** Every saved lesson, by the comment it came from: its page's path ("Lessons/one-idea-per-row"). `open` gets the
- *  comments whose lesson still says it was open or on hold (CM-6). */
-export async function savedLessons(root: FileSystemDirectoryHandle, open?: Set<string>): Promise<Map<string, string>> {
+ *  comments whose lesson still says it was open or on hold (CM-6); `heads` each page's start by its path, for the
+ *  pre-screen (WL-2a, lib/prescreen.ts), so the folder is read once for both. */
+export async function savedLessons(root: FileSystemDirectoryHandle, open?: Set<string>, heads?: Map<string, string>): Promise<Map<string, string>> {
   const dir = await lessonsDir(root);
   const saved = new Map<string, string>();
   if (!dir) return saved;
@@ -147,6 +148,7 @@ export async function savedLessons(root: FileSystemDirectoryHandle, open?: Set<s
       const head = (await (await readFile(dir, e.name)).slice(0, 4096).text()).replace(/\r\n?/g, '\n');
       const id = commentOf(head);
       if (id) saved.set(id, `${LESSONS}/${e.name.slice(0, -3)}`);
+      if (id) heads?.set(`${LESSONS}/${e.name.slice(0, -3)}`, head);
       if (id && STILL.includes(frontValue(frontOf(head), 'outcome'))) open?.add(id);
     } catch {
       // still being brought in by the shared folder: read next time

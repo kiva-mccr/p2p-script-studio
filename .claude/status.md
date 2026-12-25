@@ -5,6 +5,9 @@ step is ticked in ROADMAP.md (search by its ID), not listed here. Rewritten shor
 history is in git (`git log -- .claude/status.md`).
 
 ## Now
+- WL-2a is done (Kiva's picks and Go 2026-12-25, mock-up https://claude.ai/artifact/3kDfH3y1623JeKp1yikPBB): the
+  pre-screen matches rows by words against saved lessons and accepted suggestions, one folded line in Write's
+  Comments tab, Doesn't apply with Undo (`.studio/prescreen/`). WL-2b..e wait for Kiva's ranking (ROADMAP.md).
 - CM-12 is done (Kiva's pick and Go 2026-12-24 03:26Z, mock-up https://claude.ai/artifact/MfYjZHxiqnFaYHn53Lkhpq): a
   whole-row comment resolved by hand shows each column of its row that changed, marked as CM-3's line. Timeline-block
   comments still keep nothing (Kiva's card on them left open).
