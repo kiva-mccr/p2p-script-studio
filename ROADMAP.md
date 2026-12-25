@@ -839,6 +839,19 @@ how much of each screen is bars and panels against the script itself, and what p
   timeline unfolded, 71 to 76 in the Export / Share pop-up (against 18 on the scripts list). Six common row actions
   (add, delete, section, flag, add a file, edit a clip) are hidden until the row is hovered.
 
+### The pre-screen: more ways to catch repeat mistakes (Kiva, 2026-12-23: "take all of this comment and lesson data and use it to make a pre-screen system"; options https://claude.ai/artifact/KVPLKq6Y9ARoGhiisULMAB; WL-2a, matching by words, is done; unranked, nothing built)
+
+- [ ] **WL-2b** Watch-for underlines: a lesson can carry a phrase to watch for, underlined like a spelling slip with
+  the lesson on its card. Unverified: whether Harper 3.2.0 takes our own rules in the browser (its Weir rule language).
+- [ ] **WL-2c** The browser's built-in AI writes feedback from the lessons WL-2a finds, only on computers that have it
+  (Chrome 148+; Edge's is still a preview). Risk: needs 22 GB of disk and a strong computer; IT may switch it off.
+- [ ] **WL-2d** Match by meaning (Transformers.js and a small model, about 25 MB kept on our own site), only if
+  matching by words misses too much in real use. Risk: the one option with a real download; the sealed app grows.
+- [ ] **WL-2e** WL-2a's leftovers: tint the matched words in the row while its card is open (in the mock-up, not
+  built), and the same folded line in Review's comments.
+- Left out (the user, 2026-12-25: "Keep everything in the folder"): copying the script out to an outside assistant,
+  and any cloud AI service.
+
 ## Last (the user's order: these wait until everything above is done)
 
 - [-] **CC-2** Update the script to match the video (CC-1's choice C; the user: "maybe", 2026-12-02): offer the

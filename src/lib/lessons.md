@@ -23,6 +23,8 @@ card's `LessonKit` (what it carries, Save, Open).
   (a name with a line break and `---` would end it early). Dates are this computer's day, not UTC's.
 - Open the lesson works only where a Wiki can answer (`wikiNav.here`, Write); in Review the bookmark only says it is
   saved.
+- `savedLessons` also hands back each page's start (`heads`) for the pre-screen (WL-2a, lib/prescreen.md), kept in
+  lessons.svelte.ts's `heads`: one read of the folder serves the bookmarks and the matches.
 - Kept free of `.svelte.ts` imports (lessons.ts) so the unit tests can load it.
 - A lesson saved while its comment was open or on hold (`outcome: open`) fills in "How it ended" by itself (CM-6,
   the user's pick A): `endLessons` runs with each comments list's threads, and once one ends it waits 6 s (past the

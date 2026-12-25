@@ -18,6 +18,7 @@ Episode 03 - How Photosynthesis Works/
     summary/    what the script list shows, for computers new to the folder (PF-12)
     notes/      the reviewers' notes for the writer, and the writer's ticks on them (#248)
     words/      the script's own words for the spell check, one file per word added (SP-1)
+    prescreen/  past lessons set aside for a row with "Doesn't apply", one file each (WL-2a)
 ```
 
 The picked folder itself has a `.studio/` too, for what every script shares (AP-31):
@@ -131,6 +132,17 @@ The spell check's Add to the script's words: `words/20261214T190000123Z_k2m9qa7x
 
 Every word in the folder is the script's, for everyone who opens it; the same word added twice is one word. Nothing
 takes a word out yet (deleting its file does).
+
+## prescreen/: past lessons set aside (WL-2a)
+
+"Doesn't apply" on a past lesson matched to a row: `prescreen/20261225T200000123Z_k2m9qa7x.json` (time, a random id):
+
+```json
+{ "v": 1, "lesson": "ben00001", "row": "p8x2m", "who": "Sam", "when": "2026-12-25T20:00:00.123Z" }
+```
+
+`lesson` is the id of the comment the lesson or accepted suggestion came from, `row` the row's id. While the file is
+there the match is hidden for everyone; Undo removes the file.
 
 ## changes/: saving (FX-2)
 

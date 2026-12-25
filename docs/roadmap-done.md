@@ -2968,11 +2968,15 @@ One PR each, in this order.
   the front matter is the app's own one-line kind (yaml and js-yaml are kept but more than this needs; gray-matter and
   front-matter have had no release since 2023).
   Then, with LM-1's live box, a lesson's front matter showed on top of its page: hidden like the title line (2026-12-11).
-- **WL-2** (later, unranked) An assistant that reads `wiki/Lessons/` to give feedback on a script and catch repeat
-  mistakes (the reason for WL-1). Not designed: where it runs (the app has no server), which model, and whether names
-  are left out before lessons are sent to it.
-  Risk: it would send script text to a model outside the app, against "private content", and needs a server or a
-  key the app doesn't have.
+- [x] **WL-2a** The pre-screen, by words (WL-2's first step; options https://claude.ai/artifact/KVPLKq6Y9ARoGhiisULMAB,
+  mock-up https://claude.ai/artifact/3kDfH3y1623JeKp1yikPBB; the user picked, 2026-12-25: match lessons by words, learn
+  from saved lessons plus accepted suggestions, keep everything in the folder, show it folded in the Comments tab).
+  Built so (2026-12-25, lib/prescreen.md, lib/pastlessons.svelte.md, screens/PastLessons.md): Write's Comments tab gets
+  one folded line under the comments, "Past lessons · 3 may apply", when rows share words with a lesson in
+  `wiki/Lessons/` or with a suggestion accepted before in any script of the folder. Each card names the row, the
+  lesson, the words matched and the script it came from; Open lesson opens its wiki page, Doesn't apply sets it aside
+  for that row for everyone (`.studio/prescreen/`, with Undo). No AI and nothing leaves the folder. Library:
+  MiniSearch 7.3.0 (MIT), fetched when first needed. Not built from the mock-up: the matched words tinted in the row.
 
 ### Live Markdown editing (asked by the user, 2026-12-11: "live markdown editing support, with a preview code view mode, but like I want stuff to update")
 
