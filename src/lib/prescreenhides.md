@@ -8,6 +8,7 @@ script. One file per match set aside in the script's `.studio/prescreen/` (docs/
 
 ## Rules and pitfalls
 
-- Undo removes the file (`removeHide`); nothing else ever takes one out. A row deleted leaves its files behind,
+- Undo removes every file about that match (`removeHide`): two computers, or two presses, may each have written
+  one, and one left behind would hide it again for everyone at the next read. Nothing else takes one out. A row deleted leaves its files behind,
   harmlessly: they name a row no longer there.
 - The file names the comment the lesson came from, not the lesson's page: renaming the page keeps it set aside.

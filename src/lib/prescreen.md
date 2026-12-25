@@ -21,3 +21,9 @@ match, never at start-up.
 - A row gets its best three matches at most (`PER_ROW`).
 - A match is named by the comment it came from and the row (`hideKey`): a lesson and the accepted suggestion it was
   saved from are one thing to look for (`pasts`).
+- Never matched (the fresh-eyes review, 2026-12-25): the row a suggestion or lesson was made on (`row`, set only for
+  the script being looked at: a copied script has the same row ids), a row that already has a suggestion's new words
+  (`fixed`: "the cell" → "the plant cell" kept flagging the fixed row), and the halves of "don't" and "it's" (the
+  index drops exactly what `telling` drops, or `need` and the hits count different words).
+- A whole-row lesson's row is read plain (`plain`): the page keeps formatting and links, whose addresses counted as
+  telling words and raised `need`.

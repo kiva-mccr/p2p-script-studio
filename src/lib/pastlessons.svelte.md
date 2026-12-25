@@ -15,4 +15,8 @@ what was set aside, and `found`, the matches for the rows as they are now.
   comments it has read (lib/comments.ts), so only the first visit on a computer opens each file.
 - Two getters, `where` and `now`: `read` follows only the folder, so typing never reads `.studio/prescreen/` again.
 - `look` waits 0.4 s after the last change and builds the index again; a slower answer never replaces a newer one (`#run`).
+- `everywhere` includes this script: its other branches' accepted suggestions (the tab's own threads are the open
+  branch's); `pasts` keeps each comment once.
+- A read of what was set aside that began before a Doesn't apply or its Undo is dropped (`#reads`), or the card came
+  back; a second press while the first is being written does nothing (`#writing`).
 - A lesson saved from a comment still open in this script is left out: its card is already in the list.

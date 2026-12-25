@@ -15,14 +15,15 @@ export async function readHides(dir: FileSystemDirectoryHandle): Promise<Set<str
   return new Set((await shelved.readAll(dir)).map(([, h]) => hideKey(h.lesson, h.row)));
 }
 
-/** Sets a match aside; gives the file's name, for `removeHide`. */
-export async function addHide(dir: FileSystemDirectoryHandle, lesson: string, row: string, who: string, now = new Date()): Promise<string> {
+/** Sets a match aside. */
+export async function addHide(dir: FileSystemDirectoryHandle, lesson: string, row: string, who: string, now = new Date()): Promise<void> {
   const when = now.toISOString();
-  const name = `${when.replace(/[-:.]/g, '')}_${randomId()}.json`;
-  await shelved.write(dir, name, { v: 1, lesson, row, who, when });
+  await shelved.write(dir, `${when.replace(/[-:.]/g, '')}_${randomId()}.json`, { v: 1, lesson, row, who, when });
   await announce(dir, 'prescreen');
-  return name;
 }
 
-/** Takes a set-aside back (Undo). */
-export const removeHide = (dir: FileSystemDirectoryHandle, name: string): Promise<void> => shelved.remove(dir, name);
+/** Takes a set-aside back (Undo): every file about that match, since two computers may each have written one. */
+export async function removeHide(dir: FileSystemDirectoryHandle, lesson: string, row: string): Promise<void> {
+  const about = (await shelved.readAll(dir)).filter(([, h]) => h.lesson === lesson && h.row === row);
+  await Promise.all(about.map(([name]) => shelved.remove(dir, name)));
+}

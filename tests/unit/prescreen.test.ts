@@ -22,7 +22,7 @@ const onRow: Thread = { comment: note({ id: 'w1', row: 'r4', field: 'dialogue', 
 describe('what the pre-screen looks for', () => {
   it('reads a lesson page back: the quoted words, or the whole row for a comment on a row', () => {
     expect(pastOf(lesson(onWords, 'Shoot it ourselves before using stock'), 'Lessons/shoot')).toEqual({
-      id: 'q1', title: 'Shoot it ourselves before using stock', watch: 'Stock footage', whole: false, script: 'How Photosynthesis Works', n: '4', path: 'Lessons/shoot',
+      id: 'q1', title: 'Shoot it ourselves before using stock', watch: 'Stock footage', whole: false, script: 'How Photosynthesis Works', n: '4', path: 'Lessons/shoot', fixed: '', row: '',
     });
     const whole = pastOf(lesson(onRow, 'Name where the oxygen goes'), 'Lessons/name')!;
     expect(whole.whole).toBe(true);
@@ -43,7 +43,7 @@ describe('what the pre-screen looks for', () => {
   });
 
   it('takes an accepted suggestion, and no other thread', () => {
-    expect(pastFrom(accepted, 'Volcanoes', 2)).toEqual({ id: 's1', title: 'Say “everyday”, not “simple”', watch: 'simple', whole: false, script: 'Volcanoes', n: '2', path: '' });
+    expect(pastFrom(accepted, 'Volcanoes', 2)).toEqual({ id: 's1', title: 'Say “everyday”, not “simple”', watch: 'simple', whole: false, script: 'Volcanoes', n: '2', path: '', fixed: 'everyday', row: 'r2' });
     expect(pastFrom({ ...accepted, comment: { ...accepted.comment, replace: '' } }, 'V')!.title).toBe('Take out “simple”');
     expect(pastFrom({ ...accepted, decision: 'rejected' }, 'V')).toBeNull();
     expect(pastFrom(onWords, 'V')).toBeNull();
@@ -51,7 +51,9 @@ describe('what the pre-screen looks for', () => {
 
   it('counts a suggestion saved as a lesson once, as the lesson', () => {
     const saved = pastOf(lesson(accepted, 'Say everyday'), 'Lessons/say')!;
-    expect(pasts([saved], [pastFrom(accepted, 'V')!])).toEqual([saved]);
+    expect(pasts([saved], [pastFrom(accepted, 'V')!])).toEqual([{ ...saved, row: 'r2' }]);
+    // The same comment saved as two pages is looked for once.
+    expect(pasts([saved, { ...saved, path: 'Lessons/say-2' }], []).length).toBe(1);
   });
 });
 
@@ -94,14 +96,36 @@ describe('matching rows by their words', () => {
   });
 });
 
+describe('what never matches', () => {
+  const hm: Thread = { comment: note({ id: 'x1', row: 'old', quote: '', text: 'Hm.' }), replies: [], resolved: true };
+  const wholeOf = (dialogue: string) => pastOf(lessonPage({ lesson: 'L', script: 'S', row: row('old', dialogue), n: 1, t: hm, saver: 'K', when: new Date('2026-12-11T19:00:00Z') }), 'Lessons/l')!;
+
+  it("the halves of don't and it's, and lone letters", async () => {
+    const p = wholeOf("Don't worry, it's simpler than you'd think.");
+    expect(await matches([row('a', "I don't know, but it's late, and you'd say so.")], [p])).toEqual([]);
+  });
+
+  it('the row a suggestion or a lesson was made on, and a row that already has the new words', async () => {
+    const swap: Thread = { ...accepted, comment: { ...accepted.comment, quote: 'the cell', replace: 'the plant cell' } };
+    const p = pastFrom(swap, 'S')!;
+    const rows = [row('r2', 'Inside the cell it is busy.'), row('r3', 'Now the plant cell divides.'), row('r5', 'Look at the cell wall.')];
+    expect((await matches(rows, [p])).map((m) => m.row)).toEqual(['r5']); // r2 is its own row, r3 was put right
+  });
+
+  it('counts a formatted row as its plain words', () => {
+    expect(wholeOf('See [the leaf study](https://example.org/leaf-study-2020) for **more** light.').watch).toBe('See the leaf study for more light.');
+  });
+});
+
 describe("Doesn't apply", () => {
   it('is a file in .studio/prescreen/ that Undo takes away', async () => {
     const dir = await memFolder(`prescreen-${Math.random()}`);
     expect(await readHides(dir)).toEqual(new Set());
-    const name = await addHide(dir, 'q1', 'c', 'Sam', new Date('2026-12-25T20:00:00.123Z'));
-    expect(name).toMatch(/^20261225T200000123Z_\w+\.json$/);
-    expect(await readHides(dir)).toEqual(new Set([hideKey('q1', 'c')]));
-    await removeHide(dir, name);
-    expect(await readHides(dir)).toEqual(new Set());
+    await addHide(dir, 'q1', 'c', 'Sam', new Date('2026-12-25T20:00:00.123Z'));
+    await addHide(dir, 'q1', 'c', 'Ana', new Date('2026-12-25T20:00:01.000Z')); // another computer, the same match
+    await addHide(dir, 'q1', 'd', 'Sam', new Date('2026-12-25T20:00:02.000Z'));
+    expect(await readHides(dir)).toEqual(new Set([hideKey('q1', 'c'), hideKey('q1', 'd')]));
+    await removeHide(dir, 'q1', 'c'); // both files about it
+    expect(await readHides(dir)).toEqual(new Set([hideKey('q1', 'd')]));
   });
 });

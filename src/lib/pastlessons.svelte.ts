@@ -34,6 +34,8 @@ export class PastLessons {
   #elsewhere = $state<Past[]>([]);
   #hidden = $state<ReadonlySet<string>>(new Set());
   #run = 0;
+  #reads = 0; // a read of what was set aside that started before a Doesn't apply or its Undo is dropped
+  #writing = new Set<string>();
 
   // Two getters, so reading the folder doesn't follow the typing.
   constructor(readonly where: () => Where, readonly now: () => Now) {}
@@ -41,11 +43,14 @@ export class PastLessons {
   /** Reads what was set aside, and the other scripts' accepted suggestions. From an `$effect`: again at each look. */
   read(): void {
     const { root, dir } = this.where();
-    void readHides(dir).then((hidden) => (this.#hidden = hidden), () => {});
+    const reading = ++this.#reads;
+    void readHides(dir).then((hidden) => reading === this.#reads && (this.#hidden = hidden), () => {});
     const all = everywhere.get(root) ?? everywhere.set(root, acceptedIn(root)).get(root)!;
     void all.then(async (scripts) => {
+      // This script's too: its other branches' (the comments here are the open branch's). A row is only its own
+      // in this script: a copied script has the same row ids.
       const others: Past[] = [];
-      for (const s of scripts) if (!(await s.dir.isSameEntry(dir))) others.push(...s.past);
+      for (const s of scripts) others.push(...((await s.dir.isSameEntry(dir)) ? s.past : s.past.map((p) => ({ ...p, row: '' }))));
       if (this.where().dir === dir) this.#elsewhere = others;
     }, () => everywhere.delete(root));
   }
@@ -55,7 +60,12 @@ export class PastLessons {
     const { title, rows, threads: all, numbers } = this.now();
     // A lesson saved from a comment still open here is that comment: its card is already in the list.
     const open = new Set(all.filter((t) => !t.resolved && !t.decision).map((t) => t.comment.id));
-    const lessons = [...heads].flatMap(([path, head]) => pastOf(head, path) ?? []).filter((p) => !open.has(p.id));
+    const rowAt = new Map([...numbers].map(([id, n]) => [String(n), id]));
+    const lessons = [...heads]
+      .flatMap(([path, head]) => pastOf(head, path) ?? [])
+      .filter((p) => !open.has(p.id))
+      // A lesson from this script is never offered on the row it came from (by its number, as the page has it).
+      .map((p) => (p.script === title && p.n ? { ...p, row: rowAt.get(p.n) ?? '' } : p));
     const here = all.flatMap((t) => pastFrom(t, title, numbers.get(t.comment.row ?? '') ?? 0) ?? []);
     const past = pasts(lessons, [...here, ...this.#elsewhere]);
     const hidden = this.#hidden;
@@ -71,15 +81,22 @@ export class PastLessons {
   async hide(m: Match, who: string): Promise<(() => Promise<void>) | null> {
     const { dir } = this.where();
     const key = hideKey(m.past.id, m.row);
+    if (this.#writing.has(key) || this.#hidden.has(key)) return async () => {}; // a second press: already done
+    this.#writing.add(key);
     try {
-      const name = await addHide(dir, m.past.id, m.row, who);
+      await addHide(dir, m.past.id, m.row, who);
+      this.#reads++;
       this.#hidden = new Set([...this.#hidden, key]);
+      this.found = this.found.filter((f) => f !== m); // gone at once, not after the next look
       return async () => {
-        await removeHide(dir, name);
+        await removeHide(dir, m.past.id, m.row);
+        this.#reads++;
         this.#hidden = new Set([...this.#hidden].filter((k) => k !== key));
       };
     } catch {
       return null;
+    } finally {
+      this.#writing.delete(key);
     }
   }
 }

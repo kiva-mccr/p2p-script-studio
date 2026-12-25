@@ -39,7 +39,7 @@
     <div class="group" in:grow>
       <p class="quiet help">Rows that share words with a saved lesson or a suggestion accepted before. Matched by words alone, so some won't fit.</p>
       {#if failed}<Notice small>Couldn't set it aside. The folder may be busy: try again.</Notice>{/if}
-      {#each list as m (m.past.id + m.row)}
+      {#each list as m (`${m.past.id} ${m.row}`)}
         <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_noninteractive_element_interactions -->
         <article class="past" aria-label="Past lesson for row {numbers.get(m.row)}" onclick={() => onShow(m.row)} {@attach acts(cardActs(m))}>
           <p class="where">row {numbers.get(m.row)}</p>
