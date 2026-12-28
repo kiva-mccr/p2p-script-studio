@@ -23,5 +23,6 @@ what was set aside, and `found`, the matches for the rows as they are now.
 - WL-2f: `flags` are an assistant's notes (lib/screening.md), the newest pasted answer's, read with what was set
   aside. One is shown while its row is there, it isn't set aside and, when it names words, the row still has them:
   typing the words away takes the card with them, as a match's. `hide` takes a match or a flag.
+- `discard` (WL-4) clears every flag of the answer read last, also those not shown (set aside, words gone); `found` stays.
 - `everyPast` is the same lessons and accepted suggestions for the copied text (screens/Assistant.md); suggestions
   accepted since the folder was first read on this page are only in it after a reload.

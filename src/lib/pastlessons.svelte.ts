@@ -8,7 +8,7 @@ import { hideKey, matches, pastFrom, pastOf, pasts, type Match, type Past } from
 import { addHide, readHides, removeHide } from './prescreenhides';
 import type { Row } from './script';
 import { hasWords, type Note } from './assist';
-import { latestScreening } from './screening';
+import { discardScreening, latestScreening, removeScreening } from './screening';
 
 type Where = { root: FileSystemDirectoryHandle; dir: FileSystemDirectoryHandle };
 type Now = { title: string; rows: Row[]; threads: Thread[]; numbers: Map<string, number> };
@@ -123,6 +123,25 @@ export class PastLessons {
       return null;
     } finally {
       this.#writing.delete(key);
+    }
+  }
+
+  /** Discards the assistant's notes (WL-4), for everyone; the app's own matches stay. Gives the way back, or null when
+   *  it couldn't be written. */
+  async discard(who: string): Promise<(() => Promise<void>) | null> {
+    const { dir } = this.where();
+    const flags = this.#flags;
+    if (!flags.length || this.#writing.has('flags')) return async () => {}; // a second press: already done
+    this.#writing.add('flags');
+    try {
+      const name = await discardScreening(dir, flags[0].id.split('#')[0], who);
+      this.#reads++;
+      this.#flags = [];
+      return async () => (await removeScreening(dir, name), void screened.n++);
+    } catch {
+      return null;
+    } finally {
+      this.#writing.delete('flags');
     }
   }
 }

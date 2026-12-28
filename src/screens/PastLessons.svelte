@@ -16,7 +16,7 @@
 
   let { past, numbers, me, onShow }: { past: PastLessons; numbers: Map<string, number>; me: string; onShow: (row: string) => void } = $props();
   let open = $state(false);
-  let failed = $state(false);
+  let failed = $state<'' | 'aside' | 'discard'>('');
   const list = $derived(past.found.filter((m) => numbers.has(m.row)));
   // What an assistant flagged (WL-2f), in the rows' order: the same cards, never comments (Kiva's pick 2026-12-28).
   const flags = $derived(past.flags.filter((f) => numbers.has(f.row)).sort((a, b) => numbers.get(a.row)! - numbers.get(b.row)!));
@@ -24,10 +24,18 @@
   const openable = (m: Match) => !!m.past.path && wikiNav.here;
   const lessonOf = (f: Flag) => !!f.path && wikiNav.here;
   async function hide(m: Match | Flag) {
-    failed = false;
+    failed = '';
     const back = await past.hide(m, me);
-    if (!back) return void (failed = true);
+    if (!back) return void (failed = 'aside');
     undo.offer({ what: `Set aside for row ${numbers.get(m.row)}. Undo brings it back.`, back });
+  }
+  // Every note of the pasted answer at once (WL-4), so an updated one can be pasted later; the app's matches stay.
+  async function discard() {
+    failed = '';
+    const n = flags.length;
+    const back = await past.discard(me);
+    if (!back) return void (failed = 'discard');
+    undo.offer({ what: n === 1 ? "The assistant's note discarded." : `The assistant's ${n} notes discarded.`, back });
   }
   const cardActs = (m: Match) => () => [
     openable(m) && { name: 'Open the lesson', run: () => openInWiki(`wiki/${m.past.path}`) },
@@ -46,7 +54,8 @@
   {#if open}
     <div class="group" in:grow>
       <p class="quiet help">Rows that share words with a saved lesson or a suggestion accepted before{#if flags.length}, and what an assistant flagged{/if}. A first pass, so some won't fit.</p>
-      {#if failed}<Notice small>Couldn't set it aside. The folder may be busy: try again.</Notice>{/if}
+      {#if flags.length}<button class="link" onclick={() => void discard()}>Discard assistant's notes</button>{/if}
+      {#if failed}<Notice small>Couldn't {failed === 'aside' ? 'set it aside' : 'discard the notes'}. The folder may be busy: try again.</Notice>{/if}
       {#each list as m (`${m.past.id} ${m.row}`)}
         <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_noninteractive_element_interactions -->
         <article class="past" aria-label="Past lesson for row {numbers.get(m.row)}" onclick={() => onShow(m.row)} {@attach acts(cardActs(m))}>

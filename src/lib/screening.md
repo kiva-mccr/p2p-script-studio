@@ -3,7 +3,7 @@
 An assistant's pasted answer (WL-2f, lib/assist.md) kept in the script's `.studio/screening/`, one file per answer
 (docs/studio-folder.md), so everyone who opens the script sees the same flags.
 
-- **Used by:** `screens/Assistant.svelte` (adds, and removes on Undo), `lib/pastlessons.svelte.ts` (reads the newest).
+- **Used by:** `screens/Assistant.svelte` (adds, and removes on Undo), `lib/pastlessons.svelte.ts` (reads the newest, discards it).
   **Tests:** `tests/unit/assist.test.ts`, `tests/unit/studiofolder.test.ts` (the file's bytes), `tests/e2e/prescreen.spec.ts`.
 
 ## Rules and pitfalls
@@ -14,5 +14,8 @@ An assistant's pasted answer (WL-2f, lib/assist.md) kept in the script's `.studi
 - A file whose notes aren't all plain strings isn't read at all (`whole`).
 - The newest file that can be read is shown: one half-written or not yet brought in hides nothing before it.
   A file with a swap over the limit (put there by hand) isn't read either: the limit holds on the way in and out.
+- Discard (WL-4) deletes nothing: it writes an answer with no notes, so the one before the newest doesn't come back.
+  It is named 1 ms after the answer it discards, not by the clock (`discardScreening`): a computer whose clock runs
+  behind still discards it, and an answer pasted since on another computer, not seen here yet, stays.
 - "Newest" goes by the writer's clock in the file's name: an answer pasted on a computer whose clock runs behind
   another answer's won't show (docs/known-gaps.md).

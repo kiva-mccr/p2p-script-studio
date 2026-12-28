@@ -19,3 +19,6 @@ on and the script it came from, with Open lesson (a lesson with a page, in Write
   the open-comment counts), after the matches, tagged "from the assistant" with a sparkles mark. Its words are drawn
   as text only; a swap is shown as words with no button: nothing on the card changes the script.
 - WL-2g: a flag that goes by a rule of a picked wiki page says "lesson from" the page's title and the rule, with Open page.
+- WL-4 (Kiva's picks 2026-12-28, mock-up https://claude.ai/artifact/2gJwa1pJjYsrxtvgqy8MmW): Discard assistant's notes,
+  at the top of the open list and only while it has any, clears the pasted notes for everyone, with the one Undo and
+  no question first. The app's own matches stay: they come from saved lessons and can't be pasted again.
