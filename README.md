@@ -1,6 +1,6 @@
 # Script Studio: steps, what shipped, and the numbers
 
-Written on every merge to main (newest: PR 992, 2026-12-28). The numbers are in [tally.csv](tally.csv) (the app's size) and [index.csv](index.csv) (the speed session).
+Written on every merge to main (newest: PR 993, 2026-12-28). The numbers are in [tally.csv](tally.csv) (the app's size) and [index.csv](index.csv) (the speed session).
 
 ## Steps
 
@@ -22,6 +22,7 @@ A step drops off once a merged PR names its ID.
 
 ## Merged
 
+- 2026-12-28 · [PR 993](https://github.com/kiva-mccr/p2p-script-studio/pull/993): WL-4: discard the assistant's notes under Past lessons
 - 2026-12-28 · [PR 992](https://github.com/kiva-mccr/p2p-script-studio/pull/992): WL-3: lessons in a group of their own, and a page like the comment it came from
 - 2026-12-28 · [PR 991](https://github.com/kiva-mccr/p2p-script-studio/pull/991): WL-2g: wiki pages in Screen with an assistant, each rule a lesson
 - 2026-12-28 · [PR 990](https://github.com/kiva-mccr/p2p-script-studio/pull/990): WL-2f: screen with an assistant by copy and paste
@@ -61,7 +62,6 @@ A step drops off once a merged PR names its ID.
 - 2026-12-20 · [PR 952](https://github.com/kiva-mccr/p2p-script-studio/pull/952): BX-23: the old maps episode in the big example (Who Drew the First Map of the World?)
 - 2026-12-20 · [PR 951](https://github.com/kiva-mccr/p2p-script-studio/pull/951): BX-22: One-Minute Sky, five upright Shorts from one template, in the big example
 - 2026-12-20 · [PR 950](https://github.com/kiva-mccr/p2p-script-studio/pull/950): KP-89: splats with colour by direction no longer go black
-- 2026-12-20 · [PR 949](https://github.com/kiva-mccr/p2p-script-studio/pull/949): BX-21: a maths lesson drawn in code in the big example (Why Does π Turn Up in Every Circle?)
 
 ## The app's size
 
