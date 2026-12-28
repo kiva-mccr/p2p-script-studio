@@ -2968,6 +2968,13 @@ One PR each, in this order.
   the front matter is the app's own one-line kind (yaml and js-yaml are kept but more than this needs; gray-matter and
   front-matter have had no release since 2023).
   Then, with LM-1's live box, a lesson's front matter showed on top of its page: hidden like the title line (2026-12-11).
+- [x] **WL-2g** Wiki pages in Screen with an assistant (the user, 2026-12-28: "add an option to include wikipages for
+  wording rules or a style guide"; mock-up https://claude.ai/artifact/P65Y8Uz8v1mZGrvrRRuFBC; picks and Go the same
+  day: an Add a page button, remembered for everyone in the folder; then "these could be treated as lessons just
+  without the relevant comment"). Built so (lib/screenpages.md, screens/AssistantPages.md): picked pages show as chips
+  in the window, and each item of their lists is copied as a lesson with its own code, so a note names the rule and
+  opens its page. Picks are kept in the picked folder's `.studio/screenpages/`. No library: the wiki's own page list
+  and Markdown reading.
 - [x] **WL-2f** Screen with an assistant, by copy and paste (the user, 2026-12-26: "seems really helpful", "we do have
   approved LLMs at work", "NO WRITING", "suggestions sometimes, but full out writing, hell no"; mock-up
   https://claude.ai/artifact/HevxzPWTSBoRy3JRYdpp5h; picks and Go 2026-12-28: the answer as cards under Past lessons,

@@ -10,6 +10,7 @@
   ".studio/news/20261209T100018633Z_fmt07e_Episode 03.json": "{\"v\":1,\"script\":\"Episode 03\",\"what\":\"screening\",\"when\":\"2026-12-09T10:00:18.633Z\"}\n",
   ".studio/people/20261209T100011Z_jqx4bipw_3ahov29g.json": "{\n  \"v\": 1,\n  \"id\": \"jqx4bipw\",\n  \"name\": \"Priya\",\n  \"role\": \"Reviewer\",\n  \"email\": \"p@example.org\",\n  \"linkedin\": \"\",\n  \"who\": \"Sam\",\n  \"when\": \"2026-12-09T10:00:11.229Z\"\n}\n",
   ".studio/people/20261209T100012Z_jqx4bipw_nu18fmt0.json": "{\n  \"v\": 1,\n  \"id\": \"jqx4bipw\",\n  \"name\": \"Priya\",\n  \"role\": \"Reviewer\",\n  \"email\": \"p@example.org\",\n  \"linkedin\": \"\",\n  \"who\": \"Sam\",\n  \"when\": \"2026-12-09T10:00:12.463Z\",\n  \"removed\": true\n}\n",
+  ".studio/screenpages/20261209T100019867Z_lsz6dkry.json": "{\n  \"v\": 1,\n  \"pages\": [\n    \"Style guide\"\n  ],\n  \"who\": \"Sam\",\n  \"when\": \"2026-12-09T10:00:19.867Z\"\n}\n",
   "Episode 03/.studio/branches/20261209T100014931Z_dkry5cfm.json": "{\n  \"v\": 1,\n  \"id\": \"dkry5cfm\",\n  \"name\": \"Shorter cut\",\n  \"who\": \"Sam\",\n  \"when\": \"2026-12-09T10:00:14.931Z\",\n  \"from\": \"dkry5cjq\"\n}\n",
   "Episode 03/.studio/branches/dkry5cfm/script.md": "# A\n",
   "Episode 03/.studio/changes/20261209T100006293Z_lsz6dk_sam.json": "{\"v\":1,\"id\":\"lsz6dk\",\"who\":\"Sam\",\"when\":\"2026-12-09T10:00:06.293Z\",\"delta\":{\"rows\":{\"k3f9a\":[null,{\"dialogue\":\"Hi\",\"onScreen\":\"\",\"files\":[],\"note\":\"\"}]}}}\n",

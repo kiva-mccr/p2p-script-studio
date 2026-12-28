@@ -7,6 +7,7 @@
 <script lang="ts">
   // "Screen with an assistant" (WL-2f, Kiva's Go 2026-12-28), from Export / Share: copy the script, the lessons and
   // the brief to paste into an assistant the workplace has approved, then paste its answer back. See Assistant.md.
+  import AssistantPages from './AssistantPages.svelte';
   import Notice from './Notice.svelte';
   import Spin from './Spin.svelte';
   import Window from './Window.svelte';
@@ -16,9 +17,10 @@
   import { everyPast, screened } from '../lib/pastlessons.svelte';
   import type { Past } from '../lib/prescreen';
   import { addScreening, removeScreening } from '../lib/screening';
+  import { pickable, readPicked, rulesOf } from '../lib/screenpages';
   import type { Row } from '../lib/script';
   import { undo } from '../lib/undo.svelte';
-  import { newPageName, readPage } from '../lib/wiki';
+  import { listPages, newPageName, type Page } from '../lib/wiki';
 
   let { root, dir, title, rows, me, onClose }: {
     root: FileSystemDirectoryHandle; dir: FileSystemDirectoryHandle; title: string; rows: Row[]; me: string; onClose: () => void;
@@ -29,6 +31,8 @@
   const speakers = $derived(rows.some((row) => row.speaker));
   let past = $state<Past[] | null>(null); // null until the folder is read
   let guide = $state('');
+  let pages = $state.raw<Page[]>([]); // the wiki's pages that can be picked (WL-2g)
+  let picked = $state.raw<string[]>([]); // the picked ones' paths, the same for everyone in the folder
   let names = $state(false);
   let copied = $state<'' | 'copied' | 'failed'>('');
   let answer = $state('');
@@ -36,18 +40,23 @@
   let failed = $state(false);
 
   $effect(() => {
-    // The page by its title's file name, or as + New page names it (lib/wiki.ts `newPageName`).
-    const page = readPage(root, GUIDE_PAGE).then((text) => text ?? readPage(root, newPageName(GUIDE_PAGE, [])));
-    void Promise.all([readLessons(root).then(() => everyPast(root)), page]).then(([all, text]) => {
+    // The brief by its title's file name, or as + New page names it (lib/wiki.ts `newPageName`).
+    const briefs = [GUIDE_PAGE, newPageName(GUIDE_PAGE, [])];
+    const read = listPages(root).catch(() => []);
+    void Promise.all([readLessons(root).then(() => everyPast(root)), read, readPicked(root).catch(() => [])]).then(([all, found, paths]) => {
+      guide = briefs.map((path) => found.find((p) => p.path === path)?.text).find((text) => text) ?? '';
+      pages = pickable(found, briefs);
+      picked = paths;
       past = all;
-      guide = text ?? '';
     });
   });
 
+  const chosen = $derived(picked.flatMap((path) => pages.filter((p) => p.path === path)).map(rulesOf));
+  const rules = $derived(pages.flatMap((p) => rulesOf(p).rules)); // every page's: the picks may change before the paste
   async function copy() {
     if (!past) return;
     try {
-      await navigator.clipboard.writeText(pack({ title, rows, numbers, past, guide, names }));
+      await navigator.clipboard.writeText(pack({ title, rows, numbers, past, guide, names, pages: chosen }));
       copiedAt.set(dir, numbers);
       copied = 'copied';
     } catch {
@@ -55,7 +64,7 @@
     }
   }
 
-  const read = $derived((void copied, readAnswer(answer, rows, copiedAt.get(dir) ?? numbers, past ?? [])));
+  const read = $derived((void copied, readAnswer(answer, rows, copiedAt.get(dir) ?? numbers, past ?? [], rules)));
   async function add() {
     if (!past || !read.notes.length || busy) return;
     busy = true;
@@ -87,6 +96,7 @@
       <li>The brief: {guide ? `the wiki page “${GUIDE_PAGE}”` : `the built-in one (a wiki page named “${GUIDE_PAGE}” replaces it)`}</li>
       <li>Instructions: flag problems, swaps of {SWAP_WORDS} words at most, no rewriting</li>
     </ul>
+    <AssistantPages {root} {pages} bind:picked {me} ready={!!past} onChange={() => (copied = '')} />
     <p class="quiet">Left out: who commented, files and notes.</p>
     {#if speakers}<label class="tick"><input type="checkbox" bind:checked={names} onchange={() => (copied = '')} /> Include the speakers' names</label>{/if}
     <Notice small --notice-margin="0">Only paste this into an assistant your workplace has approved for this material.</Notice>

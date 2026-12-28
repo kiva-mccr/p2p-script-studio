@@ -5,6 +5,9 @@ step is ticked in ROADMAP.md (search by its ID), not listed here. Rewritten shor
 history is in git (`git log -- .claude/status.md`).
 
 ## Now
+- WL-2g is done (Kiva's picks and Go 2026-12-28, mock-up https://claude.ai/artifact/P65Y8Uz8v1mZGrvrRRuFBC): Screen with
+  an assistant… has Add a page; each rule on a picked wiki page is copied as a lesson, the picks kept for everyone
+  (`.studio/screenpages/`).
 - WL-2f is done (Kiva's picks and Go 2026-12-28, mock-up https://claude.ai/artifact/HevxzPWTSBoRy3JRYdpp5h): Export /
   Share › Screen with an assistant… copies the script, lessons and brief for a workplace-approved assistant, and its
   pasted answer shows as cards under Past lessons (`.studio/screening/`; swaps of 8 words at most, nothing changes

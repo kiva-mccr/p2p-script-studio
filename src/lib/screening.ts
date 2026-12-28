@@ -12,7 +12,7 @@ const text = (x: unknown) => typeof x === 'string';
 // `.studio/screening/`: <time>_<random>.json, indented.
 const shelved = shelf<Screening>({
   folder: 'screening',
-  whole: (s) => s.v === 1 && Array.isArray(s.notes) && s.notes.every((n) => n && [n.row, n.words, n.note, n.swap, n.lesson, n.path].every(text) && n.swap.split(/\s+/).filter(Boolean).length <= SWAP_WORDS),
+  whole: (s) => s.v === 1 && Array.isArray(s.notes) && s.notes.every((n) => n && [n.row, n.words, n.note, n.swap, n.lesson, n.path, n.page ?? ''].every(text) && n.swap.split(/\s+/).filter(Boolean).length <= SWAP_WORDS),
 });
 
 /** Keeps a pasted answer's flags. Gives the file's name, for Undo. */

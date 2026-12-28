@@ -139,3 +139,60 @@ test('the script is copied for an assistant, and its pasted answer shows as card
   await page.getByLabel('On screen, row 5').fill('Cut to the forest canopy.');
   await expect(panel.getByRole('button', { name: 'Past lessons · 1 may apply' })).toBeVisible();
 });
+
+// Wiki pages to check against (WL-2g, Kiva's picks 2026-12-28): added in the window, remembered for everyone in the
+// folder, each rule copied as a lesson; a note that goes by one names its page and opens it.
+test('a wiki page of wording rules is added to the copy, remembered, and named on the note that comes back', async ({ page, studio, context }) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  await studio.open({
+    ...files,
+    'wiki/wording-rules.md': '# Wording rules\n\n- Say "people", not "folk".\n- No fancy words.\n\n![[chart.png]]\n',
+    'wiki/Guides/filming.md': '# Filming\n\nTwo takes.\n',
+    'wiki/screening-guide.md': '# Screening guide\n\nCheck the tone is warm.\n',
+  });
+  const open = async () => {
+    await page.getByRole('button', { name: 'Export / Share' }).click();
+    await page.getByRole('button', { name: 'Screen with an assistant…' }).click();
+  };
+  await open();
+  const win = page.getByRole('dialog', { name: 'Screen with an assistant' });
+  const add = win.getByRole('button', { name: 'Add a page' });
+  await add.click();
+  // Lessons and the brief are copied anyway: not offered.
+  await expect(win.locator('.item .name')).toHaveText(['Guides/Filming', 'Wording rules']);
+  const find = win.getByLabel('Find a page');
+  await find.press('Escape'); // the box, not the window
+  await expect(find).toHaveCount(0);
+  await add.click();
+  await find.fill('word');
+  await find.press('Enter');
+  await expect(win).toContainText('2 lessons, about 9 words.');
+  await win.getByRole('button', { name: 'Copy for an assistant' }).click();
+  await expect(win.getByRole('button', { name: 'Copied' })).toBeVisible();
+  const copied = await page.evaluate(() => navigator.clipboard.readText());
+  expect(copied).toContain('LESSONS from “Wording rules”');
+  expect(copied).not.toContain('chart.png');
+  expect(copied).not.toContain('Two takes.');
+  const code = /\[(L-\w+)\] No fancy words\./.exec(copied)![1];
+  await expect.poll(() => listFiles(page, '.studio/screenpages')).toHaveLength(1);
+
+  // Still there after a reload; an answer pasted then names the rule by its code.
+  await page.reload();
+  await open();
+  await expect(win.getByRole('button', { name: 'Take off Wording rules' })).toBeVisible();
+  await win.getByLabel("The assistant's answer").fill(`ROW 2 | simple | A fancy word. | - | ${code}`);
+  await win.getByRole('button', { name: 'Add the notes' }).click();
+  await page.getByRole('button', { name: '1 open comment on row 1' }).click();
+  const panel = page.getByRole('complementary', { name: 'Comments' });
+  await panel.getByRole('button', { name: 'Past lessons · 3 may apply' }).click();
+  const two = panel.getByRole('article', { name: "Assistant's note for row 2" });
+  await expect(two).toContainText('lesson from Wording rules: No fancy words.');
+  await two.getByRole('button', { name: 'Open page' }).click();
+  await expect(page.getByRole('complementary', { name: 'Wiki' }).getByRole('heading', { name: 'Wording rules', level: 2 })).toBeVisible();
+
+  // Taken off: the copy is as it was before.
+  await open();
+  await win.getByRole('button', { name: 'Take off Wording rules' }).click();
+  await expect(win).toContainText('each rule counts as a lesson');
+  await expect.poll(() => listFiles(page, '.studio/screenpages')).toHaveLength(2);
+});

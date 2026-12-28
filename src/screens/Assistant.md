@@ -5,6 +5,8 @@ a window from Export / Share with two steps. 1 Copy: what is copied is listed, t
 brief go to the clipboard for the person to paste into an assistant their workplace has approved. 2 Paste the
 answer: it is read as it is typed or pasted, and Add the notes keeps its flags for the Comments tab's Past lessons.
 
+Between the two, Wiki pages to check against (WL-2g): `AssistantPages.svelte`.
+
 - **Used by:** `screens/Editor.svelte` (from `Header`'s Export / Share menu). **Tests:** `tests/e2e/prescreen.spec.ts`.
 - **Tour:** none.
 
@@ -20,4 +22,6 @@ answer: it is read as it is typed or pasted, and Add the notes keeps its flags f
 - One window with both steps, not two menu items: fewer things in the menu (Kiva: small and simple).
 - Add the notes waits for the lessons to be read (a lesson's code would name nothing), and Copied goes back to Copy
   when the names tick changes. Not offered on an older save (the Editor says so): its rows aren't the script's now.
+- The rules of every wiki page are known at the paste, not only the picked ones': an answer still names its rule after
+  the picks change. The wiki's pages are read once, as the window opens.
 - The brief is found as `wiki/Screening guide.md` or as + New page names it, `wiki/screening-guide.md`.
