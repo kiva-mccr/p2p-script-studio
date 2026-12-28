@@ -2968,6 +2968,12 @@ One PR each, in this order.
   the front matter is the app's own one-line kind (yaml and js-yaml are kept but more than this needs; gray-matter and
   front-matter have had no release since 2023).
   Then, with LM-1's live box, a lesson's front matter showed on top of its page: hidden like the title line (2026-12-11).
+- [x] **WL-4** Discard the assistant's notes (the user, 2026-12-28: "a way to discard all the past lessons that way someone
+  can go add them again later with whatever updates"; mock-up https://claude.ai/artifact/2gJwa1pJjYsrxtvgqy8MmW; picks
+  and Go the same day: only the assistant's notes, the button at the top of the opened list). Built so
+  (lib/screening.md, screens/PastLessons.md): one press clears the script's pasted notes for everyone, with Undo; the
+  app's own matches stay. Nothing is deleted: an answer with no notes is written. No library: the app's own Undo and
+  `.studio/` records.
 - [x] **WL-3** How lessons show (the user, 2026-12-28: "Could we rework how lessons show?", "what about inside the
   lessons?"; mock-up https://claude.ai/artifact/87SKuMBD5ZQ248VnXcafsB; picks and Go the same day: the newest three, a
   click unfolds it in the list, its page like a comment card, rules with no comment as one list page). Built so

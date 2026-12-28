@@ -21,3 +21,6 @@ on and the script it came from, with Open lesson (a lesson with a page, in Write
 - WL-2g: a flag that goes by a rule of a picked wiki page says "lesson from" the page's title and the rule, with Open page.
 - WL-2e: while the list is open, the words its cards are about are marked in the rows, blue and dashed as on the card
   (`.words`); an assistant's note with no words says "On the whole row" and its row gets a line at its edge.
+- WL-4 (Kiva's picks 2026-12-28, mock-up https://claude.ai/artifact/2gJwa1pJjYsrxtvgqy8MmW): Discard assistant's notes,
+  at the top of the open list and only while it has any, clears the pasted notes for everyone, with the one Undo and
+  no question first. The app's own matches stay: they come from saved lessons and can't be pasted again.
