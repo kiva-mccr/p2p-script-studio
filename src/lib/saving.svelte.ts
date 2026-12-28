@@ -12,14 +12,15 @@ import { addVersion, ARCHIVED, heads, listVersions, nextName, officialName, OUTS
 import { merge, type Merged, type Side } from './merge';
 import { diff, fold } from './changes';
 import { tidyHistory } from './pack';
-import { listChanges, readChange, readFolded, removeChange, writeChange, writeFolded } from './changefiles';
+import { fromStamp, isStale, listChanges, readChange, readFolded, removeChange, writeChange, writeFolded } from './changefiles';
 import { Started } from './started';
 import { settle, Steps, type Act, type Place } from './steps';
 import { follow } from './news';
 import { errorText, problem } from './problems';
 import type { SentNote } from './backnotes';
 import { knob } from './knobs';
-import { listing, readFile, readText } from './read';
+import { isAway } from './isaway';
+import { listing, readText } from './read';
 
 // How long typing waits before it is saved (the user's pick: 30 s, or at once with Ctrl+S). Tests make it shorter
 // through `save-every` in this browser's storage.
@@ -28,7 +29,6 @@ const RETRY_AFTER = 6000; // a failed save, tried again
 const ENTRY_EVERY = 5 * 60 * 1000; // a History entry at most every 5 minutes of editing (docs/studio-folder.md)
 const TIDY_EVERY = 10 * 60 * 1000; // History looked at for packing this often, when there's nothing to pack
 const KEEP_CHANGES = 2 * 60 * 1000; // change files already in script.md are removed once this old
-const STALE_AFTER = 60 * 1000; // a change this much older than script.md was surely folded in already
 
 // saved: all written. waiting: changes not written yet. saving. failed: the last write failed (tried again).
 // conflict: someone else changed a place you changed too, waiting for the person to pick (`clash`).
@@ -42,6 +42,10 @@ export type Status = 'saved' | 'waiting' | 'saving' | 'failed' | 'conflict' | 'l
 // `name`: the other person's or the copy's name, wherever it shows, covered in Feedback's picture.
 export type Clash = { merged: Merged; heading: string; mineLabel: string; theirsLabel: string; combined: string; copy?: string; name?: string };
 
+/** Typing not in the folder yet, kept in this browser: `text`, typed on `base`. `away`: edits made while the drive was
+ * down (lib/sendback.ts), which the next opening asks about when someone else changed the same place. */
+export type Backup = { base: string; text: string; away?: true };
+export const backupKey = (folder: FileSystemDirectoryHandle, path: string[], branch: string) => `unsaved:${folder.name}/${path.join('/')}${branch && `#${branch}`}`;
 
 export class Saving {
   dir = $state<FileSystemDirectoryHandle | null>(null);
@@ -99,7 +103,7 @@ export class Saving {
     follow(this.folder, dir); // its writes leave a note in the news folder (PF-15)
     follow(this.folder, work, dir.name);
     // Set before the page shows, since typing can start before opening is done; what was kept is read first.
-    this.#backupKey = `unsaved:${this.folder.name}/${path.join('/')}${this.branch && `#${this.branch}`}`;
+    this.#backupKey = backupKey(this.folder, path, this.branch);
     const kept = this.#readBackup();
     // script.md as finding the folder just got it (TS-3: two drive calls fewer); read again if it changed meanwhile.
     const text = work === dir ? await found.file.text().catch(() => readScript(work)) : await readScript(work);
@@ -248,7 +252,7 @@ export class Saving {
       // A change from well before script.md was last written that isn't in the keeper's note: the keeper closed
       // between writing script.md and its note, so script.md most likely holds it already. Folding it again changes
       // nothing, except where a later change changed the same place: there script.md is kept, never asked about.
-      const stale = Date.parse(fromStamp(name)) < (await scriptTime(dir)) - STALE_AFTER;
+      const stale = await isStale(dir, name);
       const ours = fold(change.delta, this.shared);
       const before = this.shared;
       this.shared = ours.text(Object.fromEntries(ours.clashes.map((c) => [c.key, stale ? 'mine' : 'theirs'])));
@@ -376,7 +380,7 @@ export class Saving {
   // History packed into chapters (PF-13, lib/pack.ts), one step at a time beside the keeper's work, never holding up a
   // save: again at the next check while there is more to do, otherwise every 10 minutes.
   #tidy(dir: FileSystemDirectoryHandle) {
-    if (this.#tidying || Date.now() < this.#tidyAt) return;
+    if (this.#tidying || Date.now() < this.#tidyAt || isAway(dir)) return; // the drive's own History is packed, not the copy here
     this.#tidying = true;
     tidyHistory(dir)
       .catch(() => false)
@@ -568,7 +572,7 @@ export class Saving {
     }
   }
 
-  #readBackup(): { base: string; text: string } | null {
+  #readBackup(): Backup | null {
     try {
       return JSON.parse(localStorage.getItem(this.#backupKey) ?? 'null');
     } catch {
@@ -576,11 +580,12 @@ export class Saving {
     }
   }
 
-  #restoreBackup(kept: { base: string; text: string } | null) {
+  #restoreBackup(kept: Backup | null) {
     try {
       const delta = kept && diff(kept.base, kept.text);
       if (!delta || this.status !== 'saved') return;
       const merged = fold(delta, this.#pageText(false));
+      if (merged.clashes.length && kept.away) return void this.#offer(merged, { heading: 'You and someone else changed the same place while the drive was down', mineLabel: 'Theirs', theirsLabel: 'Yours', mineName: 'someone else', theirsName: 'you' });
       if (merged.clashes.length) return void this.#offer(merged, { heading: 'What you typed last time and a later change both changed the same place', mineLabel: 'Now', theirsLabel: 'Typed last time', mineName: 'the script now', theirsName: 'you, last time' });
       this.#show(merged.text({}));
     } catch {
@@ -696,19 +701,4 @@ export class Saving {
     const versions = this.dir ? await listVersions(this.dir).catch(() => []) : [];
     return series === 'r' ? sendVersion(versions, this.shared) : { name: nextName(versions, 'ap'), still: false };
   }
-}
-
-// When script.md was last written (0 if it can't be read).
-async function scriptTime(dir: FileSystemDirectoryHandle): Promise<number> {
-  try {
-    return (await readFile(dir, 'script.md')).lastModified;
-  } catch {
-    return 0;
-  }
-}
-
-// A change file's time, from its name (20261113T204500123Z_…): as an ISO date.
-function fromStamp(name: string): string {
-  const t = name.slice(0, name.indexOf('_'));
-  return `${t.slice(0, 4)}-${t.slice(4, 6)}-${t.slice(6, 8)}T${t.slice(9, 11)}:${t.slice(11, 13)}:${t.slice(13, 15)}.${t.slice(15, 18)}Z`;
 }

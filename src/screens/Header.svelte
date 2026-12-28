@@ -1,4 +1,5 @@
 <script lang="ts" module>
+  import { doubt, drive } from '../lib/drive.svelte';
   import { tourStep } from '../lib/tour';
 
   // This part's own cards in the guided tour (TR-1, lib/tour.md): the tour is made of what the screens declare.
@@ -86,7 +87,8 @@
   // A failed save names the browser's error, so it can be reported (the field test on a shared folder): the name in
   // the bar, all of it on hover.
   const errorName = $derived(problem.split(': ')[1] ?? '');
-  const shownStatus = $derived(status === 'failed' && errorName ? `Couldn't save (${errorName}), trying again` : statusText[status]);
+  const shownStatus = $derived(status === 'failed' && errorName ? `Couldn't save (${errorName}), trying again` : status === 'saved' && drive.away ? 'Saved on this computer' : statusText[status]);
+  $effect(() => void (status === 'failed' && doubt())); // the drive may be down (LF-2b)
   const bad = $derived(status === 'failed' || status === 'conflict' || status === 'locked');
   // What was just copied, said in the menu for a moment before it closes.
   // This branch's own state, said first when another branch is in review (#780).

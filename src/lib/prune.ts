@@ -1,5 +1,6 @@
 // Files no row uses (AS-3, mock-up agreed by the user, 2026-12-04): the files in a script's assets/ that no row's
 // Files line names, moved out to the script's removed/ folder (the network drive has no Recycle Bin), and back.
+import { isAway, WAITS } from './isaway';
 import { fileOf, listing } from './read';
 import { assetList } from './assets';
 import { subdir } from './dirs';
@@ -82,6 +83,7 @@ export function lastUsed(versions: Version[], names: string[]): Map<string, { na
 // returns that name. The browser's move where it has one (one rename on the drive, however big the file), else a copy
 // and a delete.
 export async function move(from: FileSystemDirectoryHandle, name: string, to: FileSystemDirectoryHandle, free?: string): Promise<string> {
+  if (isAway(from)) throw new Error(WAITS);
   const handle = await from.getFileHandle(name);
   free ??= await freeName(name, (n) => exists(to, n));
   const moving = handle as FileSystemFileHandle & { move?: (dir: FileSystemDirectoryHandle, name: string) => Promise<void> };

@@ -3,7 +3,7 @@
 Optional, and beside the team's folder, never in place of it. The team's folder (see [the .studio folder](studio-folder.md))
 is where scripts live and what everyone shares. The folder on this computer holds what is only this computer's, so it
 stays out of the browser's storage: Chrome, Edge and the sealed file share it, and clearing a browser's data doesn't
-lose it. Nothing in it is shared with the team, and the app never copies it to the team's folder.
+lose it. Nothing in it is shared with the team but edits made while the drive was down, sent when it is back.
 
 ```
 P2P Script Studio/        any empty folder the person picks, not one that is synced
@@ -20,6 +20,8 @@ P2P Script Studio/        any empty folder the person picks, not one that is syn
     Video Scripts/        the team's folder, by its name
       .studio/            people, layouts and the pages to screen against
       .kept/              what is kept of each script, and as of when
+        Episode 03.json
+      .edits/             what was changed here while the drive was down, until it is sent
         Episode 03.json
       Episode 03/
         script.md
@@ -78,7 +80,7 @@ its new date or size is another name, the old copy is removed and a new one made
 ## scripts/: the scripts you opened (LF-2a)
 
 A script opened here is kept here, and stays in step while it is open: your own saves within seconds, others' when the
-app sees them. It is what will let scripts open while the drive is down (LF-2b); until then nothing reads it.
+app sees them. It is what opens while the drive is down (below).
 
 - Everything in the script's folder but files of 64 KB or more (those are in `copies/`), who is editing now and the
   script list's summaries. A script never opened on this computer isn't kept (Kiva's pick, 2026-12-28).
@@ -86,8 +88,21 @@ app sees them. It is what will let scripts open while the drive is down (LF-2b);
   the same: `{ "v": 1, "when": "2026-12-28T16:52:00.000Z", "files": { "script.md": "1766940000000-2310" }, "big": {} }`.
   `big` lists the files left to `copies/`.
 - A file removed from the team's folder goes from here too, and so does a script that is no longer in it.
-- Clear, or a limit of 0, removes it all. Its size isn't counted in the limit: a script's text and records are small
+- Clear, or a limit of 0, removes it all, but for a folder's scripts while edits to them wait to be sent. Its size isn't counted in the limit: a script's text and records are small
   beside its videos.
+
+### While the drive is down (LF-2b, LF-2c)
+
+When the team's folder can't be read or saved to and doesn't answer, the app works from here: the list says so, scripts
+not kept here are grey, and a script says "Saved on this computer". Renaming and deleting files, joining branches and
+the wiki wait for the drive.
+
+- Edits are saved in the same files, and noted in `.edits/<script>.json`: the files written, the takes removed, and the
+  text as it was before the first edit. `{ "v": 1, "files": ["script.md"], "gone": [], "base": { "script.md": "…" } }`
+- When the drive answers again the edits are sent by themselves: text row by row, like any save; comments, versions,
+  takes and new files copied. A place someone else changed too is asked about when the script is opened. The list is
+  removed once all of it is there.
+- The app closed meanwhile: they are sent the next time it opens with the drive there.
 
 ## What stays in the browser
 

@@ -17,14 +17,18 @@ export async function closed(): Promise<void> {
 
 // The scripts open now, each with how to save what is waiting (KP-11's Reload: saved first, the screen left open so a
 // failed save still has the browser hold the page).
-const open = new Set<() => Promise<unknown>>();
+const open = new Map<() => Promise<unknown>, () => boolean>();
 
-export function saver(save: () => Promise<unknown>): () => void {
-  open.add(save);
+// `busy`: whether something goes on there that closing the screen would cut short (a take, the teleprompter).
+export function saver(save: () => Promise<unknown>, busy = () => false): () => void {
+  open.set(save, busy);
   return () => open.delete(save);
 }
 
 // Resolves once every open script has saved what was waiting (a failure is the script's own to show).
 export async function saved(): Promise<void> {
-  await Promise.all([...open].map((save) => save().catch(() => {})));
+  await Promise.all([...open.keys()].map((save) => save().catch(() => {})));
 }
+
+/** Whether an open script is in the middle of something its screen can't be closed for. */
+export const inUse = (): boolean => [...open.values()].some((busy) => busy());

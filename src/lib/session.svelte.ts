@@ -4,6 +4,7 @@
 import { Away } from './away';
 import { knob } from './knobs';
 import { closing, saver } from './leaving';
+import { doubt } from './drive.svelte';
 import { looked } from './mirror';
 import { News } from './news';
 import { Saving } from './saving.svelte';
@@ -65,10 +66,11 @@ export class Session {
   async open(path: string[], parts: Parts, branch = ''): Promise<boolean> {
     this.#parts = parts;
     const opened = (this.#opened = this.#news.look().then(() => this.file.open(path, branch)));
+    opened.then((found) => void (found || doubt()), doubt); // the drive may be down (LF-2b)
     // Reload to a new version saves first (KP-11), from the moment the script shows: it can be typed in while the
     // opening still finishes and comments, takes and counts are read (NV-1: registered in `start`, that typing was lost).
     // It waits for the opening to finish first: before that, who else is editing isn't read and anyone would keep.
-    this.#unsave = saver(async () => void ((await opened.catch(() => false)) && (await this.file.leave())));
+    this.#unsave = saver(async () => void ((await opened.catch(() => false)) && (await this.file.leave())), () => parts.busy());
     return opened;
   }
 

@@ -1,8 +1,8 @@
 # `src/lib/mirror.ts`
 
 The scripts opened on this computer, kept in its own folder (LF-2a, docs/local-folder.md): `scripts/<team folder>/<script>/`
-laid out as in the team's folder, with the text, comments, History, take notes and small files. It is what LF-2b opens
-while the drive is down. `watchKept` is told the team's folder and the open script; `bring` brings one folder in step.
+laid out as in the team's folder, with the text, comments, History, take notes and small files. It is what opens
+while the drive is down (`keptOf`, lib/awayfolder.ts). `watchKept` is told the team's folder and the open script; `bring` brings one folder in step.
 
 - **Used by:** `App.svelte` (`watchKept`), `lib/session.svelte.ts` (`looked`), `screens/LocalSettings.svelte`
   (`clearMirror`). **Tests:** `tests/unit/mirror.test.ts`, `tests/e2e/mirror.spec.ts`.
@@ -27,5 +27,8 @@ while the drive is down. `watchKept` is told the team's folder and the open scri
   (`kept:<name>`); another browser on this computer takes the name as it finds it. A drive's top folder has no name a
   folder can have, so it is "Drive".
 - A limit of 0 GB in Settings keeps nothing, and Clear removes these too. The size shown there is the big files' only.
+- A script with edits not sent yet (lib/journal.ts) is left alone: not copied over, not pruned, not cleared. Nor is
+  anything copied while a tab works from here (`AWAY`), asked before each file: a look begun before the drive went could
+  still be going. `sentFrom` drops the change files made here and has everything copied again.
 - One job at a time across this browser's tabs (`navigator.locks`): each would write the list without the other's files.
   The lock is taken only after the drive answered, and Clear takes it over after 5 s, so a drive that hangs can't hold it.

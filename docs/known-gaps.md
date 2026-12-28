@@ -645,6 +645,10 @@ drive (SMB) rather than OneDrive: where a line says "real OneDrive", read "the r
 - Learning from an assistant's notes (WL-5, 2026-12-28): seen in the test browser with made-up notes. Not seen: whether a
   real assistant leaves alone what was set aside, or goes quiet on things that matter; a note resolved on one computer
   folding on another; the first read of every script's set-aside notes on the network drive (not timed).
+- Working while the drive is down (LF-2b, LF-2c, 2026-12-28): seen in the test browser with a folder made to fail. Not
+  seen: a real network drive going (Windows may hang for a while before it says so), whether Edge asks for its OK to the
+  folder again after an outage or when it opens during one (the first screen may then ask for a folder it can't open),
+  two tabs or two computers coming back at once, and two people naming an official version alike ("r3") meanwhile.
 - Scripts kept on this computer (LF-2a, 2026-12-28): seen in the test browser only. Not seen: how long the first copy of
   a script with a long History takes on the network drive, and whether it slows the opening it follows.
 - Discard assistant's notes (WL-4, 2026-12-28): seen in the test browser. Not seen: notes discarded on one computer

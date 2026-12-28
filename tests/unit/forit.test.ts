@@ -35,7 +35,7 @@ describe('the For IT page', () => {
   });
 
   it('lists the localStorage keys that hold or name a script', () => {
-    expect(all).toMatch(/#backupKey = `unsaved:\$\{/); // unsaved typing (lib/saving.svelte.ts)
+    expect(all).toMatch(/backupKey = .*`unsaved:\$\{/); // unsaved typing (lib/saving.svelte.ts)
     expect(all).toMatch(/`seen-\$\{tab\}:\$\{folder\}/); // tab counts (lib/tabcounts.ts)
     for (const key of Object.keys(LOCAL_KEYS)) expect(text(false)).toContain(`localStorage ${key}`);
   });

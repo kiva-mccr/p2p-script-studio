@@ -17,6 +17,8 @@
   import HelpMenu from './HelpMenu.svelte';
   import ExampleTag from './ExampleTag.svelte';
   import ModelsOffer from './ModelsOffer.svelte';
+  import { doubt, drive } from '../lib/drive.svelte';
+  import DriveLine from './DriveLine.svelte';
   import { problem } from '../lib/problems';
   import People from './People.svelte';
   import { lazy } from '../lib/lazy';
@@ -126,6 +128,7 @@
       error = '';
     } catch (e) {
       error = problem("The folder couldn't be read. If the shared folder is still syncing, wait a moment and try again.", 'reading the list of scripts', e);
+      void doubt();
     }
   }
   onMount(load);
@@ -195,7 +198,7 @@
 <header>
   <span class="where"><span class="folder" data-hide>{folder.name}</span><ExampleTag /></span>
   <button class="link" onclick={onChangeFolder}>Change folder</button>
-  <button class="outline small" onclick={() => (reading = true)}>Wiki</button>
+  <button class="outline small" disabled={drive.away} title={drive.away ? 'The wiki is on the drive' : undefined} onclick={() => (reading = true)}>Wiki</button>
   <button class="outline small" onclick={() => ((unfetched = false), (browsing = true))}>Files</button>
   <button class="outline small" onclick={() => (meeting = true)}>People</button>
   <span class="split">
@@ -231,6 +234,7 @@
 {#if unfetched}<Notice>That part of the app couldn't be fetched. Check the connection, then try again.</Notice>{/if}
 
 <main>
+  <DriveLine />
   {#if adding}
     <form class="new" onsubmit={create}>
       <label for="new-name">{makingTemplate ? 'Name of the new template' : 'Name of the new script'}</label>
@@ -320,10 +324,11 @@
           {@const at = videoOf(script)}
           {@const link = webLink(at?.video.link ?? '')}
           {@const hits = found?.get(script)?.hits ?? []}
+          {@const off = drive.away && !!list.here && !list.here.has(script.path[0])}
           <!-- A published row (YT-1) is taller: the thumbnail, and the video's title and date under the script's name. -->
           <div class="line" class:out={isOut(script)} class:found={hits.length}>
-          <a class="row" href={routeHash(script.path)} data-name={script.path[0]} use:watch onclick={() => open(script)} {@attach resting(() => readAhead(folder, script.path))}>
-            <span class="title-cell">{#if isOut(script)}<span class="thumb">{#if at?.video.thumbnail}<Thumbnail dir={at.dir} path={at.video.thumbnail} small />{/if}</span>{/if}<span class="names"><span class="title" data-hide>{#if found?.get(script)}<Marked pieces={found.get(script)!.name} />{:else}{script.title}{/if}</span>{#if at && (at.video.title || at.video.published)}<span class="video">{#if at.video.title}<span class="video-title" data-hide>{at.video.title}</span>{/if}{#if publishedOn(at.video.published)}<span class="video-date">{at.video.title ? ' · ' : ''}{publishedOn(at.video.published)}</span>{/if}</span>{/if}</span>{#if hits.length}<span class="mine">{hits.length === 1 ? '1 row' : `${hits.length} rows`}</span>{/if}{#if script.counts?.flagged}<span class="flagged"><FlagIcon size={12} />{script.counts.flagged} flagged</span>{/if}{#if script.counts?.missing}<span class="missing">{script.counts.missing} missing</span>{/if}{#if me?.review}<span class="mine"><Icon of={IcEye} size={12} />Your review</span>{/if}{#if me?.branch}<span class="mine"><Icon of={IcEye} size={12} />Your review{' · '}<span data-hide>{me.branch.name}</span></span>{/if}{#if me?.replies}<span class="mine"><Icon of={IcMessageCircle} size={12} />{me.replies === 1 ? '1 reply' : `${me.replies} replies`}</span>{/if}{#if me?.back}<span class="mine"><Icon of={IcUndo2} size={12} />Sent back to you</span>{/if}{#if me?.finds}<span class="mine"><Icon of={IcSearch} size={12} />{me.finds} to find</span>{/if}</span>
+          <a class="row" class:off href={off ? undefined : routeHash(script.path)} aria-disabled={off || undefined} data-name={script.path[0]} use:watch onclick={() => off || open(script)} {@attach resting(() => readAhead(folder, script.path))}>
+            <span class="title-cell">{#if isOut(script)}<span class="thumb">{#if at?.video.thumbnail}<Thumbnail dir={at.dir} path={at.video.thumbnail} small />{/if}</span>{/if}<span class="names"><span class="title" data-hide>{#if found?.get(script)}<Marked pieces={found.get(script)!.name} />{:else}{script.title}{/if}</span>{#if at && (at.video.title || at.video.published)}<span class="video">{#if at.video.title}<span class="video-title" data-hide>{at.video.title}</span>{/if}{#if publishedOn(at.video.published)}<span class="video-date">{at.video.title ? ' · ' : ''}{publishedOn(at.video.published)}</span>{/if}</span>{/if}</span>{#if off}<span class="not-here">Not on this computer</span>{/if}{#if hits.length}<span class="mine">{hits.length === 1 ? '1 row' : `${hits.length} rows`}</span>{/if}{#if script.counts?.flagged}<span class="flagged"><FlagIcon size={12} />{script.counts.flagged} flagged</span>{/if}{#if script.counts?.missing}<span class="missing">{script.counts.missing} missing</span>{/if}{#if me?.review}<span class="mine"><Icon of={IcEye} size={12} />Your review</span>{/if}{#if me?.branch}<span class="mine"><Icon of={IcEye} size={12} />Your review{' · '}<span data-hide>{me.branch.name}</span></span>{/if}{#if me?.replies}<span class="mine"><Icon of={IcMessageCircle} size={12} />{me.replies === 1 ? '1 reply' : `${me.replies} replies`}</span>{/if}{#if me?.back}<span class="mine"><Icon of={IcUndo2} size={12} />Sent back to you</span>{/if}{#if me?.finds}<span class="mine"><Icon of={IcSearch} size={12} />{me.finds} to find</span>{/if}</span>
             {#if script.template}
               <span class="status"><span class="dot template" aria-hidden="true"></span>Template</span>
             {:else if isOut(script)}
@@ -378,6 +383,9 @@
   .open:hover .card-title { color: var(--accent); }
   .card-title { font-size: var(--text-l); font-weight: 500; line-height: 1.35; overflow-wrap: anywhere; }
   .card-date { font-size: var(--text-s); color: var(--muted); }
+  .row.off { opacity: 0.55; cursor: default; }
+  .row.off:hover .title { color: inherit; }
+  .not-here { flex: none; font-size: var(--text-m); }
   .row:hover { background: var(--surface); }
   .row:hover .title { color: var(--accent); }
   .title-cell { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; min-width: 0; padding: 8px 0; }
