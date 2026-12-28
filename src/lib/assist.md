@@ -24,3 +24,10 @@ reads the assistant's answer back as flags (`Note`). No AI in the app and nothin
 - The brief is the wiki page `Screening guide` (docs/wiki.md) when there is one, else `GUIDE`.
 - The example line in the instructions uses no word of the example script: a word the app's own text shares with
   the example stops being a giveaway for Feedback's cover test (cover.spec.ts failed on "everyday").
+- Rows are named by number in the copied text, so `readAnswer` takes the numbers as they were at Copy (the window
+  keeps them per script): a row added above before the paste would move every flag one row down.
+- The instructions' own example line is passed over (a whole chat pasted back), a `|` in a row is copied as `/`
+  (the fields are split on `|`), and quoted words are looked for loosely (`hasWords`: spacing, case, curly or
+  straight quote marks), or exact quotes turned into whole-row flags that never cleared.
+- A line that names a row in another form ("ROW 1-2 | …", "Row 3: …") counts as one that couldn't be read; a table
+  row (`| ROW 2 | … |`) is read. Two flags on one row with the same note but other words are two flags.

@@ -18,3 +18,6 @@ answer: it is read as it is typed or pasted, and Add the notes keeps its flags f
 - Adding offers Undo (the file is removed) and bumps `screened` (lib/pastlessons.svelte.ts), so an open Comments tab
   reads the folder again at once.
 - One window with both steps, not two menu items: fewer things in the menu (Kiva: small and simple).
+- Add the notes waits for the lessons to be read (a lesson's code would name nothing), and Copied goes back to Copy
+  when the names tick changes. Not offered on an older save (the Editor says so): its rows aren't the script's now.
+- The brief is found as `wiki/Screening guide.md` or as + New page names it, `wiki/screening-guide.md`.

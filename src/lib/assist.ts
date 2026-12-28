@@ -31,7 +31,13 @@ is hard to say aloud.`;
  *  it is copied, so an answer still reads after more lessons are saved. */
 export const codeOf = (p: Past) => `L-${p.id.replace(/[^a-z0-9]/gi, '').slice(-5).toLowerCase()}`;
 
-const oneLine = (text: string) => text.replace(/\s+/g, ' ').trim();
+// A row's words as they are copied: on one line, and with no | (the answer's fields are split on it).
+const oneLine = (text: string) => text.replace(/\|/g, '/').replace(/\s+/g, ' ').trim();
+// For finding quoted words in a row: as copied, and whatever the assistant did to the case and the quote marks.
+const loose = (text: string) => oneLine(text).toLowerCase().replace(/[‘’]/g, "'").replace(/[“”]/g, '"');
+/** Whether the row still has `words` (in its dialogue or on screen), as an assistant would quote them. */
+export const hasWords = (row: Row, words: string) => loose(`${shown(row).said}\n${shown(row).seen}`).includes(loose(words));
+const EXAMPLE = 'ROW 2 | utilize | Plain words are easier to say aloud. | use | L-ab12c';
 
 /** The text to copy. `names`: each row's speaker goes with it. Who commented, files and notes never do. */
 export function pack(o: { title: string; rows: Row[]; numbers: Map<string, number>; past: Past[]; guide: string; names: boolean }): string {
@@ -54,7 +60,7 @@ Answer with one line per flag and nothing else, in this form:
 ROW <number> | <the exact words from the row> | <what is wrong, in a sentence> | <a swap of at most ${SWAP_WORDS} words, or -> | <the lesson's code, or EDITOR>
 
 Example:
-ROW 2 | utilize | Plain words are easier to say aloud. | use | L-ab12c
+${EXAMPLE}
 
 LESSONS
 ${lessons.join('\n') || '(none saved yet)'}
@@ -72,7 +78,8 @@ ${rows.join('\n\n')}
 const bare = (field: string) => field.replace(/[\u0000-\u001f\u007f]+/g, ' ').trim().replace(/^[*_`"'“”‘’\s]+|[*_`"'“”‘’\s]+$/g, '');
 const count = (text: string) => text.split(/\s+/).filter(Boolean).length;
 
-/** The assistant's answer as flags. Only lines in the asked form are read, as plain words: anything else it wrote
+/** The assistant's answer as flags. `numbers`: the rows' numbers as they were when the text was copied, when known.
+ *  Only lines in the asked form are read, as plain words: anything else it wrote
  *  is passed over, a swap over ${SWAP_WORDS} words is left out (its flag stays), and a line naming a row that isn't
  *  there, or with a note too long to be a flag, isn't read. */
 export function readAnswer(text: string, rows: Row[], numbers: Map<string, number>, past: Past[]): Answer {
@@ -82,21 +89,24 @@ export function readAnswer(text: string, rows: Row[], numbers: Map<string, numbe
   const answer: Answer = { notes: [], swaps: 0, unread: 0 };
   const seen = new Set<string>();
   for (const line of text.split(/\r?\n/)) {
-    const m = /^[\s>*\-•\d.)`]*\**ROW\s+#?(\d+)\**\s*\|(.*)$/i.exec(line);
-    if (!m) continue;
+    if (line.trim() === EXAMPLE) continue; // the instructions pasted back with the answer
+    const m = /^[\s>*\-•\d.)`|]*\**ROW\s+#?(\d+)\**\s*\|(.*)$/i.exec(line);
+    if (!m) {
+      if (/^[\s>*\-•`|]*\**ROW\s*#?\d+\**\s*[-–:,&]/i.test(line)) answer.unread++; // "ROW 1-2 | …", "Row 3: …": a flag in another form
+      continue;
+    }
     const row = byNumber.get(Number(m[1]));
     const [words = '', note = '', swap = '', from = ''] = m[2].split('|').map(bare);
     if (!row || !note || count(note) > NOTE_WORDS || answer.notes.length >= MOST) {
       answer.unread++;
       continue;
     }
-    const { said, seen: onScreen } = shown(row);
-    const has = !!words && `${said}\n${onScreen}`.toLowerCase().includes(words.toLowerCase());
+    const has = !!words && hasWords(row, words);
     const offered = /^[-–—]*$|^(none|n\/a)$/i.test(swap) ? '' : swap;
     const short = count(offered) <= SWAP_WORDS;
     if (!short) answer.swaps++;
     const lesson = byCode.get(/\bL-[a-z0-9]{1,5}\b/i.exec(from)?.[0].toLowerCase().replace(/^l/, 'L') ?? '');
-    const key = `${row.id}\n${note.toLowerCase()}`;
+    const key = `${row.id}\n${has ? words.toLowerCase() : ''}\n${note.toLowerCase()}`;
     if (seen.has(key)) continue;
     seen.add(key);
     answer.notes.push({ row: row.id, words: has ? words : '', note, swap: short ? offered : '', lesson: lesson?.title ?? '', path: lesson?.path ?? '' });

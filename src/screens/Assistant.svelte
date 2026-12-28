@@ -1,3 +1,9 @@
+<script lang="ts" module>
+  // The rows' numbers as last copied, per script: an answer names rows by the numbers it was given, and rows may
+  // be added or moved before it is pasted (the window may be closed in between).
+  const copiedAt = new WeakMap<FileSystemDirectoryHandle, Map<string, number>>();
+</script>
+
 <script lang="ts">
   // "Screen with an assistant" (WL-2f, Kiva's Go 2026-12-28), from Export / Share: copy the script, the lessons and
   // the brief to paste into an assistant the workplace has approved, then paste its answer back. See Assistant.md.
@@ -12,7 +18,7 @@
   import { addScreening, removeScreening } from '../lib/screening';
   import type { Row } from '../lib/script';
   import { undo } from '../lib/undo.svelte';
-  import { readPage } from '../lib/wiki';
+  import { newPageName, readPage } from '../lib/wiki';
 
   let { root, dir, title, rows, me, onClose }: {
     root: FileSystemDirectoryHandle; dir: FileSystemDirectoryHandle; title: string; rows: Row[]; me: string; onClose: () => void;
@@ -30,9 +36,11 @@
   let failed = $state(false);
 
   $effect(() => {
-    void Promise.all([readLessons(root).then(() => everyPast(root)), readPage(root, GUIDE_PAGE)]).then(([all, page]) => {
+    // The page by its title's file name, or as + New page names it (lib/wiki.ts `newPageName`).
+    const page = readPage(root, GUIDE_PAGE).then((text) => text ?? readPage(root, newPageName(GUIDE_PAGE, [])));
+    void Promise.all([readLessons(root).then(() => everyPast(root)), page]).then(([all, text]) => {
       past = all;
-      guide = page ?? '';
+      guide = text ?? '';
     });
   });
 
@@ -40,15 +48,16 @@
     if (!past) return;
     try {
       await navigator.clipboard.writeText(pack({ title, rows, numbers, past, guide, names }));
+      copiedAt.set(dir, numbers);
       copied = 'copied';
     } catch {
       copied = 'failed';
     }
   }
 
-  const read = $derived(readAnswer(answer, rows, numbers, past ?? []));
+  const read = $derived((void copied, readAnswer(answer, rows, copiedAt.get(dir) ?? numbers, past ?? [])));
   async function add() {
-    if (!read.notes.length || busy) return;
+    if (!past || !read.notes.length || busy) return;
     busy = true;
     failed = false;
     try {
@@ -79,7 +88,7 @@
       <li>Instructions: flag problems, swaps of {SWAP_WORDS} words at most, no rewriting</li>
     </ul>
     <p class="quiet">Left out: who commented, files and notes.</p>
-    {#if speakers}<label class="tick"><input type="checkbox" bind:checked={names} /> Include the speakers' names</label>{/if}
+    {#if speakers}<label class="tick"><input type="checkbox" bind:checked={names} onchange={() => (copied = '')} /> Include the speakers' names</label>{/if}
     <Notice small --notice-margin="0">Only paste this into an assistant your workplace has approved for this material.</Notice>
     <div class="actions">
       {#if copied === 'failed'}<span class="quiet" role="status">Couldn't copy. Try again.</span>{/if}
@@ -100,7 +109,7 @@
     {#if failed}<Notice small --notice-margin="0">The notes couldn't be added. Check the folder is still open, then try again.</Notice>{/if}
     <div class="actions">
       <button class="link" onclick={onClose} disabled={busy}>Close</button>
-      <button class="primary" disabled={!read.notes.length || busy} class:busy onclick={add}>{#if busy}<Spin />Adding…{:else}Add the notes{/if}</button>
+      <button class="primary" disabled={!past || !read.notes.length || busy} class:busy onclick={add}>{#if busy}<Spin />Adding…{:else}Add the notes{/if}</button>
     </div>
   </div>
 </Window>

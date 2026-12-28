@@ -7,9 +7,8 @@ import { heads } from './lessons.svelte';
 import { hideKey, matches, pastFrom, pastOf, pasts, type Match, type Past } from './prescreen';
 import { addHide, readHides, removeHide } from './prescreenhides';
 import type { Row } from './script';
-import type { Note } from './assist';
+import { hasWords, type Note } from './assist';
 import { latestScreening } from './screening';
-import { shown } from './shown';
 
 type Where = { root: FileSystemDirectoryHandle; dir: FileSystemDirectoryHandle };
 type Now = { title: string; rows: Row[]; threads: Thread[]; numbers: Map<string, number> };
@@ -55,7 +54,7 @@ export class PastLessons {
     return this.#flags.filter((f) => {
       const row = rows.get(f.row);
       if (!row || this.#hidden.has(hideKey(f.id, f.row))) return false;
-      return !f.words || `${shown(row).said}\n${shown(row).seen}`.toLowerCase().includes(f.words.toLowerCase());
+      return !f.words || hasWords(row, f.words);
     });
   });
   #run = 0;
@@ -70,7 +69,7 @@ export class PastLessons {
     const { root, dir } = this.where();
     const reading = ++this.#reads;
     void readHides(dir).then((hidden) => reading === this.#reads && (this.#hidden = hidden), () => {});
-    void latestScreening(dir).then((flags) => this.where().dir === dir && (this.#flags = flags), () => {});
+    void latestScreening(dir).then((flags) => reading === this.#reads && (this.#flags = flags), () => {});
     const all = everywhere.get(root) ?? everywhere.set(root, acceptedIn(root)).get(root)!;
     void all.then(async (scripts) => {
       // This script's too: its other branches' (the comments here are the open branch's). A row is only its own

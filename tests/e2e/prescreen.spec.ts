@@ -78,7 +78,7 @@ test('a lesson opens in the Wiki, and a click on its card goes to the row', asyn
 // answer is plain words and never changes the script.
 test('the script is copied for an assistant, and its pasted answer shows as cards that change nothing', async ({ page, studio, context }) => {
   await context.grantPermissions(['clipboard-read', 'clipboard-write']);
-  await studio.open({ ...files, 'wiki/Screening guide.md': '# Screening guide\n\nCheck the tone is warm.\n' });
+  await studio.open({ ...files, 'wiki/screening-guide.md': '# Screening guide\n\nCheck the tone is warm.\n' });
   await page.getByRole('button', { name: 'Export / Share' }).click();
   await page.getByRole('button', { name: 'Screen with an assistant…' }).click();
   const win = page.getByRole('dialog', { name: 'Screen with an assistant' });

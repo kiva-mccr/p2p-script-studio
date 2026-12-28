@@ -640,7 +640,8 @@ drive (SMB) rather than OneDrive: where a line says "real OneDrive", read "the r
 - Screen with an assistant (WL-2f, 2026-12-28): seen in the test browser with a made-up answer typed by hand, and on
   the live site's example. Not seen: a real assistant's answer (whether it keeps to the asked lines, quotes the
   row's words exactly and names lessons by their codes), a script long enough to pass an assistant's limit, or an
-  answer pasted on one computer showing on another.
+  answer pasted on one computer showing on another (the newest goes by each computer's own clock, so one running
+  behind could lose to an older answer).
 - The pre-screen (WL-2a, 2026-12-25): seen in the test browser on made-up folders and on the live site's example. Not
   seen: how well matching by words does on the real lessons and scripts (too many matches, or too few), the first
   read of every script's comments on the network drive (once per computer, one script at a time, not timed), or a
