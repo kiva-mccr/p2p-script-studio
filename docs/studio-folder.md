@@ -18,7 +18,7 @@ Episode 03 - How Photosynthesis Works/
     summary/    what the script list shows, for computers new to the folder (PF-12)
     notes/      the reviewers' notes for the writer, and the writer's ticks on them (#248)
     words/      the script's own words for the spell check, one file per word added (SP-1)
-    prescreen/  past lessons set aside for a row with "Doesn't apply", one file each (WL-2a)
+    prescreen/  past lessons set aside for a row with "Doesn't apply", and an assistant's notes resolved, one file each (WL-2a, WL-5)
     screening/  an assistant's flags, one file per answer pasted in (WL-2f)
 ```
 
@@ -145,6 +145,10 @@ takes a word out yet (deleting its file does).
 
 `lesson` is the id of the comment the lesson or accepted suggestion came from, `row` the row's id. While the file is
 there the match is hidden for everyone; Undo removes the file.
+
+An assistant's note (below) is decided on the same way, `lesson` its id. One resolved has `"how": "resolved"`, and one
+whose suggested words were used `"how": "used"` (WL-5); without `how` it was "Doesn't apply". The newest file about a
+note counts; Undo and Reopen remove the files that say the same.
 
 ## screening/: an assistant's pasted answer (WL-2f)
 

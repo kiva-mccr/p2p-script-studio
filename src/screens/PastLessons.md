@@ -24,3 +24,8 @@ on and the script it came from, with Open lesson (a lesson with a page, in Write
 - WL-4 (Kiva's picks 2026-12-28, mock-up https://claude.ai/artifact/2gJwa1pJjYsrxtvgqy8MmW): Discard assistant's notes,
   at the top of the open list and only while it has any, clears the pasted notes for everyone, with the one Undo and
   no question first. The app's own matches stay: they come from saved lessons and can't be pasted again.
+- WL-5 (Kiva's picks 2026-12-28, mock-up https://claude.ai/artifact/32D35Rr7dDLETnUhEwjnzx): a note has a comment's
+  bookmark (LessonMark.svelte; not one that goes by a lesson or rule with a page, which has Open) and Resolve; resolved
+  notes fold under "Resolved" at the list's end, still to save as a lesson. Reopen only while the row has the words:
+  with them edited away the note would be resolved again at once. The words marked in the rows are the open notes' only.
+- With only resolved notes left the line says "Past lessons · 2 resolved", or there would be no way to them.

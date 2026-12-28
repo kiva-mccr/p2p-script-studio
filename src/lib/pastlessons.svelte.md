@@ -21,9 +21,12 @@ what was set aside, and `found`, the matches for the rows as they are now.
   back; a second press while the first is being written does nothing (`#writing`).
 - A lesson saved from a comment still open in this script is left out: its card is already in the list.
 - WL-2f: `flags` are an assistant's notes (lib/screening.md), the newest pasted answer's, read with what was set
-  aside. One is shown while its row is there, it isn't set aside and, when it names words, the row still has them:
-  typing the words away takes the card with them, as a match's. `hide` takes a match or a flag.
+  aside. One is open while its row is there, nothing was decided on it and, when it names words, the row still has them:
+  typing the words away resolves it. `hide` takes a match or a flag.
 - `discard` (WL-4) clears every flag of the answer read last, also those not shown (set aside, words gone); `found` stays.
   A newer answer read while the discard is being written stays, and the folder is read again after.
-- `everyPast` is the same lessons and accepted suggestions for the copied text (screens/Assistant.md); suggestions
-  accepted since the folder was first read on this page are only in it after a reload.
+- `everyPast` is the same lessons and accepted suggestions for the copied text (screens/Assistant.md), with what was set
+  aside (WL-5): the open script's are read again each time, so a decision made a moment ago is in it, and a swap used
+  but not kept yet; other scripts' are as first read on this page.
+- WL-5: `flags` are the open notes and `resolved` the others (lib/notelearn.md). `learn` keeps a used swap once it has
+  stood 6 s, past an Undo; typing starts the wait again.

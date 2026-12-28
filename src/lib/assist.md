@@ -17,7 +17,8 @@ reads the assistant's answer back as flags (`Note`). No AI in the app and nothin
   lesson`); the rest is passed over. Nothing in it is ever markup, a link or an action: the screens draw it as text.
 - What is copied: rows' dialogue and on screen as plain words, the lessons' one-line titles, the brief, the picked wiki
   pages' words (WL-2g, lib/screenpages.md), the script's
-  title. Speakers' names only when ticked. Never who commented, files, notes or anything from `.studio/`.
+  title. Speakers' names only when ticked. Never who commented or decided, files, or notes on
+  the script; from `.studio/` only the words of an assistant's notes set aside or used (WL-5).
 - With no page picked the text is the one from before WL-2g, word for word. With pages, the assistant is told to skip a
   rule it can't judge from words (Kiva's own list has rules on inflection and pauses), or it guesses at them.
 - A lesson's code (`codeOf`) comes from its comment's id, not its place in the list: an answer pasted after more
@@ -34,3 +35,6 @@ reads the assistant's answer back as flags (`Note`). No AI in the app and nothin
   straight quote marks), or exact quotes turned into whole-row flags that never cleared.
 - A line that names a row in another form ("ROW 1-2 | …", "Row 3: …") counts as one that couldn't be read; a table
   row (`| ROW 2 | … |`) is read. Two flags on one row with the same note but other words are two flags.
+- WL-5: what was set aside with "Doesn't apply" is copied too (`aside` this script's, `elsewhere` the others'), so
+  it isn't raised again; a note whose words have since changed is left out. Never written as "ROW 2 | …" or "Row 2: …":
+  a whole chat pasted back would read them as flags. With nothing set aside the text is as it was before.

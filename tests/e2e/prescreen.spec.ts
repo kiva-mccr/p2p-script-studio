@@ -125,8 +125,8 @@ test('the script is copied for an assistant, and its pasted answer shows as card
   await expect(five.locator('img')).toHaveCount(0);
   await expect(five).not.toContainText('Suggests');
   await expect(five).toContainText('On “deep breath” · screening editor');
-  // A note has only Doesn't apply: nothing on it writes to the script.
-  await expect(two.getByRole('button')).toHaveText(["Doesn't apply"]);
+  // Nothing on a note writes to the script (the first button is the bookmark, WL-5).
+  await expect(two.getByRole('button')).toHaveText(['', 'Resolve', "Doesn't apply"]);
   expect(await readFile(page, 'Episode 03/script.md')).toBe(before);
   await expect.poll(() => listFiles(page, 'Episode 03/.studio/screening')).toHaveLength(1);
 
@@ -302,4 +302,75 @@ test("the assistant's notes are discarded at once, with Undo, and a new answer s
   await paste('ROW 2 | simple | Still too plain. | - | EDITOR');
   await expect(fold).toHaveText(/3 may apply/);
   await expect(panel.getByRole('article', { name: "Assistant's note for row 2" })).toContainText('Still too plain.');
+});
+
+// Notes teach as comments do (WL-5, Kiva's picks and Go 2026-12-28): a bookmark and Resolve on each, a fold of the
+// resolved ones, a used swap counts as an accepted suggestion, and the next copy says what was set aside anywhere.
+test("an assistant's notes are resolved, saved as lessons and learned from in the next copy", async ({ page, studio, context }) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  const answer = (name: string, notes: object[]) => ({ [`${name}/.studio/screening/20261228T150000Z_abc12345.json`]: JSON.stringify({ v: 1, who: 'Ana', when: '2026-12-28T15:00:00Z', notes }) });
+  await studio.open({
+    ...files,
+    ...answer('Episode 03', [
+      flag(id(1), '', 'Two ideas in one row.'),
+      { ...flag(id(2), 'three simple ingredients', 'It talks down.'), swap: 'three ingredients' },
+      flag(id(3), 'chloroplasts', 'Nobody knows this word.'),
+      flag(id(4), '', 'Slow row.'),
+    ]),
+    ...answer('Episode 04', [flag(id(1), 'tiny factory', 'Too cute.')]),
+    'Episode 04/.studio/prescreen/20261228T160000Z_hide0001.json': JSON.stringify({ v: 1, lesson: '20261228T150000Z_abc12345#0', row: id(1), who: 'Ana', when: '2026-12-28T16:00:00Z' }),
+  });
+  await page.getByRole('button', { name: '1 open comment on row 1' }).click();
+  const panel = page.getByRole('complementary', { name: 'Comments' });
+  const fold = panel.getByRole('button', { name: /^Past lessons/ });
+  await expect(fold).toHaveText(/6 may apply/);
+  await fold.click();
+  const card = (n: number) => panel.getByRole('article', { name: `Assistant's note for row ${n}` });
+  const done = panel.getByRole('button', { name: /^Resolved · \d/ });
+
+  // Resolve: into the fold, for everyone, with Undo and Reopen.
+  await card(1).getByRole('button', { name: 'Resolve' }).click();
+  await expect(card(1)).toHaveCount(0);
+  await expect(done).toHaveText(/Resolved · 1/);
+  await page.getByRole('button', { name: 'Undo' }).click();
+  await expect(card(1)).toBeVisible();
+  await card(1).getByRole('button', { name: 'Resolve' }).click();
+  await done.click();
+  await expect(card(1)).toContainText('Resolved by Sam');
+  await card(1).getByRole('button', { name: 'Reopen' }).click();
+  await expect(done).toHaveCount(0);
+  await expect(card(1).getByRole('button', { name: 'Resolve' })).toBeVisible();
+
+  // Typing the swap in resolves the note by itself; there is nothing to reopen, and it can still be saved.
+  await page.getByLabel('Dialogue, row 2').fill('It needs three ingredients.');
+  await expect(card(2)).toContainText('Resolved: its suggestion was used');
+  await expect(card(2).getByRole('button', { name: 'Reopen' })).toHaveCount(0);
+  await expect.poll(async () => (await listFiles(page, HIDES)).length, { timeout: 15_000 }).toBe(1); // kept once it stood
+
+  // The bookmark: a lesson page like a comment's, and the bookmark opens it.
+  await card(3).getByRole('button', { name: 'Save as a lesson' }).click();
+  const win = page.getByRole('dialog', { name: 'Save as a lesson' });
+  await expect(win).toContainText("The assistant's comment");
+  await win.getByLabel('The lesson, in one line').fill('Explain a new word');
+  await win.getByRole('button', { name: 'Save' }).click();
+  await expect(card(3).getByRole('button', { name: 'Saved as a lesson: open it' })).toBeVisible();
+  expect(await readFile(page, 'wiki/Lessons/explain-a-new-word.md')).toContain('**The assistant** commented on “chloroplasts” (Dialogue):');
+
+  await card(4).getByRole('button', { name: "Doesn't apply" }).click();
+  await expect(card(4)).toHaveCount(0);
+
+  // The next copy has the lesson, the used swap, and what was set aside here and in the other script.
+  await page.getByRole('button', { name: 'Export / Share' }).click();
+  await page.getByRole('button', { name: 'Screen with an assistant…' }).click();
+  const screen = page.getByRole('dialog', { name: 'Screen with an assistant' });
+  await expect(screen).toContainText('4 past lessons and accepted suggestions');
+  await expect(screen).toContainText('What was set aside with “Doesn\'t apply”, here and in other scripts');
+  await screen.getByRole('button', { name: 'Copy for an assistant' }).click();
+  await expect(screen.getByRole('button', { name: 'Copied' })).toBeVisible();
+  const copied = await page.evaluate(() => navigator.clipboard.readText());
+  expect(copied).toContain('Explain a new word (about the words “chloroplasts”)');
+  expect(copied).toContain('Say “three ingredients”, not “three simple ingredients”');
+  expect(copied).toContain('On the whole row in row 4: Slow row.');
+  expect(copied).toContain('On “tiny factory”: Too cute.');
+  expect(copied).not.toContain('Two ideas in one row.'); // open: it teaches nothing yet
 });

@@ -490,6 +490,9 @@ Status: a first working version. What it does today:
   lessons, any wiki pages you add there (a style guide, wording rules: each rule counts as a lesson, and the pages are
   remembered for everyone) and a brief (the wiki page "Screening guide", if there is one) for you to paste into an assistant your
   workplace has approved; paste its answer back and its flags show as cards under Past lessons too.
+  A note works like a comment: Resolve it (it folds under Resolved, with Reopen; editing its words away resolves it by
+  itself) or save it as a lesson with its bookmark. The next copy learns from them: saved lessons, suggestions you
+  used, and what you set aside with Doesn't apply in any script, so it isn't raised again.
   Discard assistant's notes, at the top of the open list, clears them all for everyone (with Undo), ready for an updated answer. The app sends
   nothing itself, the assistant may flag and offer a swap of 8 words at most, and nothing it says changes the
   script.

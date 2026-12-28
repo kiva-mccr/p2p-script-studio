@@ -1,0 +1,73 @@
+// What an assistant's notes teach (WL-5, Kiva's picks and Go 2026-12-28), the same way comments do: a note can be saved as
+// a lesson, one whose swap was used counts as an accepted suggestion, and what was set aside with "Doesn't apply" goes
+// into the next copied text so it isn't raised again. See notelearn.md.
+import { hasWhole, hasWords, loose, type Aside, type Note } from './assist';
+import type { Thread } from './comments';
+import { hideKey, pastFrom, type Past } from './prescreen';
+import { addHide, readHides, type Hide } from './prescreenhides';
+import { latestScreening, notesOf } from './screening';
+import type { Row } from './script';
+import { shown } from './shown';
+
+export type Flag = Note & { id: string };
+/** A note as its card shows it. `gone`: the row no longer has its words. `how` is '' while it is open. */
+export type Judged = Flag & { how: '' | Exclude<Hide['how'], undefined>; gone: boolean; end?: Hide };
+
+/** The notes to show, open or resolved: none for a row that is gone or a note set aside. One whose words were edited
+ *  away is resolved by that alone, as a comment is; it is open again if they come back. */
+export function judge(flags: Flag[], rows: Row[], ends: ReadonlyMap<string, Hide>): Judged[] {
+  const by = new Map(rows.map((row) => [row.id, row]));
+  return flags.flatMap((f) => {
+    const row = by.get(f.row);
+    const end = ends.get(hideKey(f.id, f.row));
+    if (!row || (end && !end.how)) return [];
+    const swap = !!f.words && !!f.swap && hasWhole(row, f.swap);
+    // With the swap there, the old words left only inside a longer word ("art" in "starts") are gone too.
+    const gone = !!f.words && (!hasWords(row, f.words) || (swap && !hasWhole(row, f.words)));
+    // A used swap whose old words are back (typed back, or another branch) is open here again.
+    const how = end?.how === 'used' ? (gone ? 'used' : '') : (end?.how ?? (gone ? (swap ? 'used' : 'resolved') : ''));
+    return [{ ...f, how, gone, end }];
+  });
+}
+
+/** A note as the comment it is like, for saving it as a lesson. One an edit resolved names nobody: who typed it isn't
+ *  known, only whose computer saw it. */
+export function threadOf(f: Flag & Partial<Judged>, row: Row | undefined): Thread {
+  const seen = !!row && !!f.words && [f.words, f.swap].some((w) => w && loose(shown(row).seen).includes(loose(w)) && !loose(shown(row).said).includes(loose(w)));
+  const when = f.end?.when ?? '';
+  const swap = !!f.words && !!f.swap;
+  return {
+    comment: { v: 1, id: f.id, kind: swap ? 'suggestion' : 'comment', who: 'The assistant', when, row: f.row, field: seen ? 'on_screen' : 'dialogue', quote: f.words, text: f.note, ...(swap ? { replace: f.swap } : {}) },
+    replies: [],
+    resolved: !!f.how,
+    ...(f.how && when ? { done: when } : {}),
+    ...(f.how === 'resolved' && f.end ? { by: f.end.who } : {}),
+    ...(f.how && !(f.how === 'resolved' && f.end) ? { gone: { v: 1, id: '', kind: 'resolve', who: '', when, why: 'replaced', ...(f.how === 'used' ? { was: f.words, now: f.swap } : {}) } } : {}),
+  };
+}
+
+/** What the used swaps among these notes teach: the same as suggestions accepted. */
+export const usedOf = (notes: Judged[], script: string, numbers?: Map<string, number>): Past[] =>
+  notes.filter((f) => f.how === 'used').flatMap((f) => pastFrom({ ...threadOf(f, undefined), decision: 'accepted' }, script, numbers?.get(f.row) ?? 0) ?? []);
+
+export type Learnt = { used: Past[]; aside: (Aside & { when: string })[] };
+
+/** What a script's notes have taught so far, whichever answer they came in: the swaps used, and what was set aside. */
+export async function learntIn(dir: FileSystemDirectoryHandle, script: string): Promise<Learnt> {
+  const ends = [...(await readHides(dir)).values()];
+  const notes = await notesOf(dir, ends.map((h) => h.lesson));
+  const learnt: Learnt = { used: [], aside: [] };
+  for (const h of ends) {
+    // On another row it is the lesson saved from the note that was set aside, not the note.
+    const f = notes.get(h.lesson)?.row === h.row ? notes.get(h.lesson) : undefined;
+    if (h.how === 'used' && f) learnt.used.push(...usedOf([{ ...f, how: 'used', gone: true, end: h }], script));
+    else if (!h.how) learnt.aside.push({ row: h.row, words: f?.words ?? '', note: f?.note ?? '', lesson: f ? '' : h.lesson, when: h.when });
+  }
+  return learnt;
+}
+
+/** Keeps the used swaps of the newest answer not kept yet: before another answer takes its place, or it is discarded. */
+export async function keepUsed(dir: FileSystemDirectoryHandle, rows: Row[], who: string): Promise<void> {
+  const used = judge(await latestScreening(dir), rows, await readHides(dir)).filter((f) => f.how === 'used' && !f.end);
+  for (const f of used) await addHide(dir, f.id, f.row, who, undefined, 'used');
+}

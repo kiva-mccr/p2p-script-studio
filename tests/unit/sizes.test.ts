@@ -10,7 +10,6 @@ const ROOM = 400;
 const CEILINGS: Record<string, number> = {
   'src/screens/Editor.svelte': 1131, // 1131 for WL-2f: the Screen with an assistant window is mounted here; 1128 for RM-1: Write starts closer under the top bar; 1126 for KP-100: a quote's row link in History goes to Write; 1118 for KP-116: the toasts sit between the side panels; 1117 for the shared pictures (madepics); 1115 for TR-4: the tour's screen stays for Meet the helpers outside the example; 1114 for DR-2: a drawing made on a frame goes to Review's comment box; 1110 for IM-2: a row found on the list opens Write with Find; 1092 for PR 893, 1090 for IM-3, 1070 for AP-80
   'src/screens/List.svelte': 427, // RM-1: the Example tag beside the folder's name; IM-2: the search box's state, its line and its empty state (its logic is ListFind.svelte)
-  'src/screens/CommentCard.svelte': 402, // ME-2: a quote's line in its writer's colour; KP-95: the header's one-line rule
   'src/App.svelte': 404, // RM-1: the example's strip went into the top bar's Example tag (ExampleTag.svelte); // TR-4: the ? menu's and Settings' Take the tour and Meet the helpers; 416 for BX-16: See the example opens the big example once it is here
   'src/screens/EditClip.svelte': 950,
   'src/screens/Write.svelte': 800,

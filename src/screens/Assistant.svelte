@@ -11,11 +11,12 @@
   import Notice from './Notice.svelte';
   import Spin from './Spin.svelte';
   import Window from './Window.svelte';
-  import { GUIDE_PAGE, SWAP_WORDS, pack, readAnswer } from '../lib/assist';
+  import { GUIDE_PAGE, SWAP_WORDS, pack, readAnswer, type Aside } from '../lib/assist';
   import { readLessons } from '../lib/lessons.svelte';
   import { opens } from '../lib/opening.svelte';
   import { everyPast, screened } from '../lib/pastlessons.svelte';
   import type { Past } from '../lib/prescreen';
+  import { keepUsed } from '../lib/notelearn';
   import { addScreening, removeScreening } from '../lib/screening';
   import { pickable, readPicked, rulesOf } from '../lib/screenpages';
   import type { Row } from '../lib/script';
@@ -30,6 +31,8 @@
   const numbers = $derived(new Map(rows.map((row, i) => [row.id, i + 1])));
   const speakers = $derived(rows.some((row) => row.speaker));
   let past = $state<Past[] | null>(null); // null until the folder is read
+  let aside = $state.raw<Aside[]>([]); // set aside in this script, so it isn't raised again (WL-5)
+  let elsewhere = $state.raw<Aside[]>([]); // and in the other scripts, the newest
   let guide = $state('');
   let pages = $state.raw<Page[]>([]); // the wiki's pages that can be picked (WL-2g)
   let picked = $state.raw<string[]>([]); // the picked ones' paths, the same for everyone in the folder
@@ -45,11 +48,11 @@
     const briefs = [GUIDE_PAGE, newPageName(GUIDE_PAGE, [])];
     const brief = readPage(root, briefs[0]).then((text) => text ?? readPage(root, briefs[1]));
     const wiki = Promise.all([listPages(root), readPicked(root)]).catch(() => null);
-    void Promise.all([readLessons(root).then(() => everyPast(root)), brief, wiki]).then(([all, text, found]) => {
+    void Promise.all([readLessons(root).then(() => everyPast(root, dir, title, rows)), brief, wiki]).then(([all, text, found]) => {
       guide = text ?? '';
       if (found) (pages = pickable(found[0], briefs)), (picked = found[1]);
       else unread = true;
-      past = all;
+      ({ past, aside, elsewhere } = all);
     });
   });
 
@@ -58,7 +61,7 @@
   async function copy() {
     if (!past) return;
     try {
-      await navigator.clipboard.writeText(pack({ title, rows, numbers, past, guide, names, pages: chosen }));
+      await navigator.clipboard.writeText(pack({ title, rows, numbers, past, guide, names, pages: chosen, aside, elsewhere }));
       copiedAt.set(dir, numbers);
       copied = 'copied';
     } catch {
@@ -72,6 +75,7 @@
     busy = true;
     failed = false;
     try {
+      await keepUsed(dir, rows, me); // the answer this one replaces
       const name = await addScreening(dir, read.notes, me);
       screened.n++;
       const n = read.notes.length;
@@ -95,6 +99,7 @@
     <ul class="quiet">
       <li>The script: {rows.length} {rows.length === 1 ? 'row' : 'rows'}, dialogue and on screen</li>
       <li>{#if past}{past.length} past {past.length === 1 ? 'lesson' : 'lessons'} and accepted suggestions{:else}Past lessons and accepted suggestions…{/if}</li>
+      {#if aside.length + elsewhere.length}<li>What was set aside with “Doesn't apply”{elsewhere.length ? ', here and in other scripts' : ''}, so it isn't raised again</li>{/if}
       <li>The brief: {guide ? `the wiki page “${GUIDE_PAGE}”` : `the built-in one (a wiki page named “${GUIDE_PAGE}” replaces it)`}</li>
       <li>Instructions: flag problems, swaps of {SWAP_WORDS} words at most, no rewriting</li>
     </ul>

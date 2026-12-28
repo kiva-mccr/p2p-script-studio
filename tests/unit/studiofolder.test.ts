@@ -87,6 +87,8 @@ describe('the .studio folder, byte for byte', () => {
     await addScreening(dir, [{ row: 'k3f9a', words: 'simple', note: 'The team says "everyday" for this.', swap: 'everyday', lesson: 'Say everyday', path: 'Lessons/say-everyday' }], 'Sam', new Date(clock)); // WL-2f
     vi.setSystemTime(tick());
     await pickPage(root, 'Style guide', true, 'Sam', new Date(clock)); // WL-2g
+    vi.setSystemTime(tick());
+    await addHide(dir, '20261228T100000123Z_k2m9qa7x#0', 'k3f9a', 'Sam', new Date(clock), 'used');
 
     const now = { ...(await files(root)) };
     if (process.env.UPDATE_GOLDEN) writeFileSync(GOLDEN, JSON.stringify(now, null, 2) + '\n');

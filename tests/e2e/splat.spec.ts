@@ -31,6 +31,9 @@ function splat(sh = false): string {
 // unpacks and draws the splat several times over (tile, window, timeline), past the 30 s a test has by default.
 test.describe.configure({ timeout: 120_000 });
 
+// A row read for about 18 s. The balls have swapped sides only in the last quarter of a camera move, and the preview goes
+// back to its start as playing ends: at 6 s that was 1.6 s to look in, and on a busy computer one picture can take 3.
+const SLOW = Array(3).fill('Two balls, from every side: we walk all the way round them, slowly, from the front to the back, and look again.').join(' ');
 const SCRIPT = '# Splat\n\n## 1 <!-- id: a -->\nDialogue:\nTwo balls, from every side.\n\nFiles:\n- assets/balls.ply\n';
 const saved = (page: Page) => expect.poll(() => readFile(page, 'Splat/script.md'), { timeout: 15000 });
 // Which ball is on which side of a picture: "red,blue" from the front.
@@ -122,8 +125,7 @@ test('a splat on top of a row is drawn in the timeline\'s preview from its view'
 
 test('a camera move: a start and an end view kept on the line, played in the window and in the preview (GS-2)', async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem('timeline-open', '1'));
-  // A row read for about six seconds, so the move is seen on its way however slowly the processor draws it.
-  const long = SCRIPT.replace('Two balls, from every side.', 'Two balls, from every side: we walk all the way round them, slowly, from the front to the back, and look again.');
+  const long = SCRIPT.replace('Two balls, from every side.', SLOW);
   await setUp(page, '#/Splat', { 'Splat/script.md': long, 'Splat/assets/balls.ply': splat() });
   const cell = page.getByRole('group', { name: 'Images and files, row 1' });
   await expect(cell.locator('.splat[data-splat="drawn"]')).toBeVisible({ timeout: 30000 });
@@ -151,7 +153,7 @@ test('a camera move: a start and an end view kept on the line, played in the win
   await expect.poll(() => sides(page, stage), { timeout: 15000 }).toBe('blue,red');
   // Play runs it from the start to the end.
   await window.getByRole('button', { name: 'Play the camera move' }).click();
-  await expect.poll(() => sides(page, stage), { timeout: 15000 }).toBe('blue,red');
+  await expect.poll(() => sides(page, stage), { timeout: 40000 }).toBe('blue,red');
   await window.getByRole('button', { name: 'Done' }).click();
   await saved(page).toMatch(/- assets\/balls\.ply \(edit: view turn 0° tilt 15° away [\d.]+ at [-\d. ]+, moving to turn 180° tilt 15° away [\d.]+ at [-\d. ]+\)\n/);
   await expect(cell.locator('.splat .tag')).toHaveText('3D · moves');
@@ -164,7 +166,7 @@ test('a camera move: a start and an end view kept on the line, played in the win
   const screen = page.locator('.preview.big .screen');
   await expect.poll(() => sides(page, screen), { timeout: 15000 }).toBe('red,blue');
   await timeline.getByRole('button', { name: 'Play from here' }).click();
-  await expect.poll(() => sides(page, screen), { timeout: 15000, intervals: [100] }).toBe('blue,red');
+  await expect.poll(() => sides(page, screen), { timeout: 40000, intervals: [100] }).toBe('blue,red');
 });
 
 test('a ready-made move ends where it says, from the start view (GS-2)', async ({ page }) => {
@@ -181,8 +183,8 @@ test('a ready-made move ends where it says, from the start view (GS-2)', async (
 
 test('a splat on top with a camera move glides in the playing preview too (GS-2)', async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem('timeline-open', '1'));
-  const long = SCRIPT.replace('Two balls, from every side.', 'Two balls, from every side: we walk all the way round them, slowly, from the front to the back, and look again.')
-    .replace('- assets/balls.ply\n', '- assets/balls.ply (edit: view turn 0° tilt 0° away 4 at 0 0 0, moving to turn 180° tilt 0° away 4 at 0 0 0) (timeline)\n\nTimeline: inset assets/balls.ply from 0 s for 6 s bottom right large\n');
+  const long = SCRIPT.replace('Two balls, from every side.', SLOW)
+    .replace('- assets/balls.ply\n', '- assets/balls.ply (edit: view turn 0° tilt 0° away 4 at 0 0 0, moving to turn 180° tilt 0° away 4 at 0 0 0) (timeline)\n\nTimeline: inset assets/balls.ply from 0 s for 18 s bottom right large\n');
   await setUp(page, '#/Splat', { 'Splat/script.md': long, 'Splat/assets/balls.ply': splat() });
   const timeline = page.getByRole('region', { name: 'Timeline' });
   await timeline.getByRole('button', { name: /^Row 1 · / }).click();
@@ -191,7 +193,7 @@ test('a splat on top with a camera move glides in the playing preview too (GS-2)
   await expect(inset).toBeVisible({ timeout: 30000 });
   await expect.poll(() => sides(page, inset), { timeout: 15000 }).toBe('red,blue');
   await timeline.getByRole('button', { name: 'Play from here' }).click();
-  await expect.poll(() => sides(page, inset), { timeout: 15000, intervals: [100] }).toBe('blue,red');
+  await expect.poll(() => sides(page, inset), { timeout: 40000, intervals: [100] }).toBe('blue,red');
 });
 
 test('the video draws a camera move frame by frame, and a kept view still (GS-3)', async ({ page }) => {

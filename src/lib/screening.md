@@ -19,3 +19,5 @@ An assistant's pasted answer (WL-2f, lib/assist.md) kept in the script's `.studi
   behind still discards it, and an answer pasted since on another computer, not seen here yet, stays.
 - "Newest" goes by the writer's clock in the file's name: an answer pasted on a computer whose clock runs behind
   another answer's won't show (docs/known-gaps.md).
+- `notesOf` (WL-5) finds notes by their ids in any answer, older ones too: that is why no answer is ever deleted but by
+  its own Undo (lib/notelearn.md reads what was set aside from them).

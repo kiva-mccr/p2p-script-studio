@@ -4,24 +4,30 @@
 import { listNotes, threads, type Thread } from './comments';
 import { findScript, listScripts } from './folder';
 import { heads } from './lessons.svelte';
+import { judge, keepUsed, learntIn, usedOf, type Flag, type Judged, type Learnt } from './notelearn';
 import { hideKey, matches, pastFrom, pastOf, pasts, type Match, type Past } from './prescreen';
-import { addHide, readHides, removeHide } from './prescreenhides';
+import { addHide, readHides, removeHide, type Hide } from './prescreenhides';
 import type { Row } from './script';
-import { hasWords, type Note } from './assist';
+import type { Aside } from './assist';
 import { discardScreening, latestScreening, removeScreening } from './screening';
 
 type Where = { root: FileSystemDirectoryHandle; dir: FileSystemDirectoryHandle };
-type Now = { title: string; rows: Row[]; threads: Thread[]; numbers: Map<string, number> };
+type Now = { title: string; rows: Row[]; threads: Thread[]; numbers: Map<string, number>; older: boolean }; // `older`: an older save is shown
 
-// Every script's accepted suggestions, read once for the picked folder while the page is open: one script after
-// another, so the shared folder is never asked for much at once. Comments already read are kept by the browser.
-const everywhere = new WeakMap<FileSystemDirectoryHandle, Promise<{ dir: FileSystemDirectoryHandle; past: Past[] }[]>>();
+// Every script's accepted suggestions and what its assistant's notes taught (WL-5), read once for the picked folder
+// while the page is open: one script after another, so the shared folder is never asked for much at once. Comments already read are kept by the browser.
+type Taught = { dir: FileSystemDirectoryHandle; past: Past[]; aside: Learnt['aside'] };
+const everywhere = new WeakMap<FileSystemDirectoryHandle, Promise<Taught[]>>();
+const taught = async (dir: FileSystemDirectoryHandle, title: string): Promise<Taught> => {
+  const { used, aside } = await learntIn(dir, title);
+  return { dir, past: [...threads(await listNotes(dir)).flatMap((t) => pastFrom(t, title) ?? []), ...used], aside };
+};
 async function acceptedIn(root: FileSystemDirectoryHandle) {
-  const found: { dir: FileSystemDirectoryHandle; past: Past[] }[] = [];
+  const found: Taught[] = [];
   for (const info of await listScripts(root)) {
     try {
       const dir = await findScript(root, info.path);
-      if (dir) found.push({ dir, past: threads(await listNotes(dir)).flatMap((t) => pastFrom(t, info.title) ?? []) });
+      if (dir) found.push(await taught(dir, info.title));
     } catch {
       // a script still being brought in by the shared folder: left out until the page is opened again
     }
@@ -29,34 +35,42 @@ async function acceptedIn(root: FileSystemDirectoryHandle) {
   return found;
 }
 
+const ELSEWHERE = 30; // the newest notes set aside in other scripts: enough to show the team's taste, and a short text
+
 /** Everything past reviews taught, for the text copied to an assistant (lib/assist.ts): the wiki's lessons as last
- *  read (`readLessons`) and every script's accepted suggestions as first read for the folder. */
-export async function everyPast(root: FileSystemDirectoryHandle): Promise<Past[]> {
+ *  read (`readLessons`), and every script's accepted suggestions, used swaps and notes set aside, as first read for
+ *  the folder; the open script's (`dir`) are read again. */
+export async function everyPast(root: FileSystemDirectoryHandle, dir: FileSystemDirectoryHandle, title: string, rows: Row[]): Promise<{ past: Past[]; aside: Aside[]; elsewhere: Aside[] }> {
   const all = everywhere.get(root) ?? everywhere.set(root, acceptedIn(root)).get(root)!;
   const scripts = await all.catch(() => (everywhere.delete(root), []));
-  return pasts([...heads].flatMap(([path, head]) => pastOf(head, path) ?? []), scripts.flatMap((s) => s.past));
+  const others: Taught[] = [];
+  for (const s of scripts) if (!(await s.dir.isSameEntry(dir))) others.push(s);
+  // Read again, or as first read while the folder doesn't answer. `used`: one just typed isn't kept yet (`learn`).
+  const [here, used] = await Promise.all([taught(dir, title), Promise.all([latestScreening(dir), readHides(dir)])])
+    .then(([t, [notes, ends]]) => [t, usedOf(judge(notes, rows, ends), title)] as const)
+    .catch(() => [scripts.find((s) => !others.includes(s)) ?? { past: [], aside: [] }, []] as const);
+  return {
+    past: pasts([...heads].flatMap(([path, head]) => pastOf(head, path) ?? []), [...here.past, ...used, ...others.flatMap((s) => s.past)]),
+    aside: here.aside,
+    // Only an assistant's notes: a lesson that didn't fit one row somewhere else says nothing about this script.
+    elsewhere: others.flatMap((s) => s.aside).filter((a) => !a.lesson).sort((a, b) => b.when.localeCompare(a.when)).slice(0, ELSEWHERE),
+  };
 }
 
 /** Counts the answers pasted in on this computer (screens/Assistant.svelte): the list reads the folder again. */
 export const screened = $state({ n: 0 });
-export type Flag = Note & { id: string };
-
+const SETTLE = 6000; // a used swap is kept once it has stood this long, past an Undo (as lib/lessons.svelte.ts)
 const WAIT = 400; // after the last change, as the quote marks wait (lib/quotemarks.md)
 
 export class PastLessons {
   found = $state<Match[]>([]);
   #elsewhere = $state<Past[]>([]);
-  #hidden = $state<ReadonlySet<string>>(new Set());
+  #hidden = $state.raw<ReadonlyMap<string, Hide>>(new Map());
   #flags = $state<Flag[]>([]);
-  /** The assistant's flags (WL-2f) still to show: not set aside, and on a row that still has the words flagged. */
-  readonly flags = $derived.by(() => {
-    const rows = new Map(this.now().rows.map((row) => [row.id, row]));
-    return this.#flags.filter((f) => {
-      const row = rows.get(f.row);
-      if (!row || this.#hidden.has(hideKey(f.id, f.row))) return false;
-      return !f.words || hasWords(row, f.words);
-    });
-  });
+  /** The assistant's notes (WL-2f) to show, open and resolved (WL-5, lib/notelearn.ts). */
+  readonly #judged = $derived.by(() => judge(this.#flags, this.now().rows, this.#hidden));
+  readonly flags = $derived(this.#judged.filter((f) => !f.how));
+  readonly resolved = $derived(this.#judged.filter((f) => f.how));
   #run = 0;
   #reads = 0; // a read of what was set aside that started before a Doesn't apply or its Undo is dropped
   #writing = new Set<string>();
@@ -83,8 +97,8 @@ export class PastLessons {
   /** Finds the matches again a moment after the rows, the lessons or the comments change. From an `$effect`. */
   look(): () => void {
     const { title, rows, threads: all, numbers } = this.now();
-    // A lesson saved from a comment still open here is that comment: its card is already in the list.
-    const open = new Set(all.filter((t) => !t.resolved && !t.decision).map((t) => t.comment.id));
+    // A lesson saved from a comment, or a note, still open here is that one: its card is already in the list.
+    const open = new Set([...all.filter((t) => !t.resolved && !t.decision).map((t) => t.comment.id), ...this.flags.map((f) => f.id)]);
     const rowAt = new Map([...numbers].map(([id, n]) => [String(n), id]));
     const lessons = [...heads]
       .flatMap(([path, head]) => pastOf(head, path) ?? [])
@@ -92,33 +106,65 @@ export class PastLessons {
       // A lesson from this script is never offered on the row it came from (by its number, as the page has it).
       .map((p) => (p.script === title && p.n ? { ...p, row: rowAt.get(p.n) ?? '' } : p));
     const here = all.flatMap((t) => pastFrom(t, title, numbers.get(t.comment.row ?? '') ?? 0) ?? []);
-    const past = pasts(lessons, [...here, ...this.#elsewhere]);
+    const used = usedOf(this.resolved, title, numbers);
+    const past = pasts(lessons, [...here, ...used, ...this.#elsewhere]);
     const hidden = this.#hidden;
     for (const row of rows) void (row.dialogue, row.onScreen); // found again when a row's words change
     const timer = setTimeout(() => {
       const run = ++this.#run;
-      void matches(rows, past, hidden).then((found) => run === this.#run && (this.found = found), () => {});
+      void matches(rows, past, new Set(hidden.keys())).then((found) => run === this.#run && (this.found = found), () => {});
     }, WAIT);
     return () => clearTimeout(timer);
   }
 
-  /** "Doesn't apply": sets the match aside for everyone. Gives the way back (Undo), or null when it couldn't be written. */
-  async hide(m: Match | Flag, who: string): Promise<(() => Promise<void>) | null> {
+  /** Resolves an assistant's note by hand, for everyone (WL-5). Gives the way back, or null when it couldn't be written. */
+  resolve(f: Judged, who: string): Promise<(() => Promise<void>) | null> {
+    return this.hide(f, who, 'resolved');
+  }
+
+  /** Opens a note resolved by hand again; false when it couldn't be. */
+  async reopen(f: Judged): Promise<boolean> {
+    try {
+      await this.#back(this.where().dir, f.id, f.row, f.end?.how);
+      return this.#hidden.get(hideKey(f.id, f.row))?.how !== f.end?.how;
+    } catch {
+      return false;
+    }
+  }
+
+  /** A swap typed into its row is kept as used (WL-5), so it teaches like an accepted suggestion, whichever computer
+   *  sees it first. From an `$effect`: written once it has stood a moment. */
+  learn(who: string): (() => void) | void {
+    const used = this.resolved.filter((f) => f.how === 'used' && !f.end);
+    if (!used.length || this.now().older) return; // an older save's rows say nothing about now
+    const timer = setTimeout(() => used.forEach((f) => void this.hide(f, who, 'used')), SETTLE);
+    return () => clearTimeout(timer);
+  }
+
+  async #back(dir: FileSystemDirectoryHandle, id: string, row: string, how?: Hide['how']): Promise<void> {
+    await removeHide(dir, id, row, how);
+    const left = await readHides(dir); // an earlier decision counts again, and a file the drive kept still does
+    this.#reads++;
+    if (this.where().dir === dir) this.#hidden = left;
+  }
+
+  /** "Doesn't apply": sets the match aside for everyone; `how` for a note resolved instead. Gives the way back (Undo),
+   *  or null when it couldn't be written. */
+  async hide(m: Match | Flag, who: string, how?: Hide['how']): Promise<(() => Promise<void>) | null> {
     const { dir } = this.where();
     const id = 'past' in m ? m.past.id : m.id;
     const key = hideKey(id, m.row);
-    if (this.#writing.has(key) || this.#hidden.has(key)) return async () => {}; // a second press: already done
+    const had = this.#hidden.get(key);
+    if (this.#writing.has(key) || (had && had.how === how)) return async () => {}; // a second press: already done
     this.#writing.add(key);
     try {
-      await addHide(dir, id, m.row, who);
+      // After the one before it, however this computer's clock runs: the newest counts.
+      const now = new Date(Math.max(Date.now(), (Date.parse(had?.when ?? '') || 0) + 1));
+      const end = await addHide(dir, id, m.row, who, now, how);
       this.#reads++;
-      this.#hidden = new Set([...this.#hidden, key]);
+      this.#hidden = new Map([...this.#hidden, [key, end]]);
       this.found = this.found.filter((f) => f !== m); // gone at once, not after the next look
-      return async () => {
-        await removeHide(dir, id, m.row);
-        this.#reads++;
-        this.#hidden = new Set([...this.#hidden].filter((k) => k !== key));
-      };
+      return () => this.#back(dir, id, m.row, how);
     } catch {
       return null;
     } finally {
@@ -131,7 +177,9 @@ export class PastLessons {
   async discard(who: string): Promise<(() => Promise<void>) | null> {
     const { dir } = this.where();
     const flags = this.#flags;
+    const { rows, older } = this.now();
     try {
+      if (!older) await keepUsed(dir, rows, who);
       const name = await discardScreening(dir, flags[0].id.split('#')[0], who);
       this.#reads++; // a read that began before the write would bring them back
       if (this.#flags === flags) this.#flags = []; // a newer answer read in the meantime stays
