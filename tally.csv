@@ -296,3 +296,4 @@ date,commit,pr,files,lines,functions,tokens_k,sensors,title
 2026-12-24,9125627,988,536,48681,9035,1175,105,"CM-12: a whole-row comment resolved by hand logs what changed in its row"
 2026-12-25,6d02af2,989,540,48922,9098,1181,105,"WL-2a: the pre-screen matches rows by words against past lessons and accepted suggestions"
 2026-12-28,a923f8e,990,543,49187,9149,1188,106,"WL-2f: screen with an assistant by copy and paste"
+2026-12-28,06fc1f6,991,545,49398,9193,1192,106,"WL-2g: wiki pages in Screen with an assistant, each rule a lesson"
