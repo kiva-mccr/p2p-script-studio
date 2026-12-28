@@ -376,6 +376,12 @@ Found by a code audit (2026-12-28, PRs 965 to 998 read against their notes). Ten
   and Stop using it can be pressed though edits made while the drive was down may wait in that folder (it can't be
   looked into yet). They stay on disk and are found when the same folder is picked again. Way: one line that says so.
   Turning the buttons off instead would trap someone whose folder has moved.
+- [ ] **KP-121** (low) Left over from the review of 2026-12-18 (PR 901), read in the code again on 2026-12-28: a wiki
+  page with a rule of 12 or more dashes shows as plain lines (lib/wikitext.ts `DEEP` counts them as nesting); a lesson
+  saved from a comment with a link to a row keeps the link's Markdown; an MIT licence that lists an Apache notice reads
+  as Apache (lib/pluginzip.ts `licenceOf`); a plugin whose adding fails halfway leaves its folder behind
+  (`putPlugin`). And the yellow line under commented words (`--comment-line`) is 2.0:1 on white, under the 3:1 the
+  contrast test holds elsewhere: a look for Kiva.
 
 ### Improvement ideas (overnight survey, 2026-12-12; the user: "check for any opportunities to better the UX/UI, functionality, speed"; unranked, nothing built)
 
