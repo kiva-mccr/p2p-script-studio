@@ -1,6 +1,6 @@
 # Script Studio: steps, what shipped, and the numbers
 
-Written on every merge to main (newest: PR 989, 2026-12-25). The numbers are in [tally.csv](tally.csv) (the app's size) and [index.csv](index.csv) (the speed session).
+Written on every merge to main (newest: PR 990, 2026-12-28). The numbers are in [tally.csv](tally.csv) (the app's size) and [index.csv](index.csv) (the speed session).
 
 ## Steps
 
@@ -22,6 +22,7 @@ A step drops off once a merged PR names its ID.
 
 ## Merged
 
+- 2026-12-28 · [PR 990](https://github.com/kiva-mccr/p2p-script-studio/pull/990): WL-2f: screen with an assistant by copy and paste
 - 2026-12-25 · [PR 989](https://github.com/kiva-mccr/p2p-script-studio/pull/989): WL-2a: the pre-screen matches rows by words against past lessons and accepted suggestions
 - 2026-12-24 · [PR 988](https://github.com/kiva-mccr/p2p-script-studio/pull/988): CM-12: a whole-row comment resolved by hand logs what changed in its row
 - 2026-12-23 · [PR 987](https://github.com/kiva-mccr/p2p-script-studio/pull/987): Crawl fix: the Write · Review · History · Assets switch keeps its place (KP-115)
@@ -61,7 +62,6 @@ A step drops off once a merged PR names its ID.
 - 2026-12-20 · [PR 949](https://github.com/kiva-mccr/p2p-script-studio/pull/949): BX-21: a maths lesson drawn in code in the big example (Why Does π Turn Up in Every Circle?)
 - 2026-12-20 · [PR 948](https://github.com/kiva-mccr/p2p-script-studio/pull/948): TR-5 + TR-6: more tour cards act it out; History's tour shows the graph
 - 2026-12-19 · [PR 947](https://github.com/kiva-mccr/p2p-script-studio/pull/947): PX-3: full screen back on the video player bars
-- 2026-12-19 · [PR 944](https://github.com/kiva-mccr/p2p-script-studio/pull/944): BX-20: a script caught mid-review in the example (Why Is the Sea Salty?)
 
 ## The app's size
 
