@@ -1,6 +1,6 @@
 # Script Studio: steps, what shipped, and the numbers
 
-Written on every merge to main (newest: PR 994, 2026-12-28). The numbers are in [tally.csv](tally.csv) (the app's size) and [index.csv](index.csv) (the speed session).
+Written on every merge to main (newest: PR 995, 2026-12-28). The numbers are in [tally.csv](tally.csv) (the app's size) and [index.csv](index.csv) (the speed session).
 
 ## Steps
 
@@ -22,6 +22,7 @@ A step drops off once a merged PR names its ID.
 
 ## Merged
 
+- 2026-12-28 · [PR 995](https://github.com/kiva-mccr/p2p-script-studio/pull/995): WL-5: learn from an assistant's notes, like comments
 - 2026-12-28 · [PR 994](https://github.com/kiva-mccr/p2p-script-studio/pull/994): WL-2e: the words Past lessons' cards are about, marked in the rows
 - 2026-12-28 · [PR 993](https://github.com/kiva-mccr/p2p-script-studio/pull/993): WL-4: discard the assistant's notes under Past lessons
 - 2026-12-28 · [PR 992](https://github.com/kiva-mccr/p2p-script-studio/pull/992): WL-3: lessons in a group of their own, and a page like the comment it came from
@@ -61,7 +62,6 @@ A step drops off once a merged PR names its ID.
 - 2026-12-21 · [PR 954](https://github.com/kiva-mccr/p2p-script-studio/pull/954): TL-2a: the Storyboard layout spans the window's whole width
 - 2026-12-20 · [PR 953](https://github.com/kiva-mccr/p2p-script-studio/pull/953): KP-90..92: a picture listed twice no longer blanks Write; tight crops sharp on the storyboard; Big example text
 - 2026-12-20 · [PR 952](https://github.com/kiva-mccr/p2p-script-studio/pull/952): BX-23: the old maps episode in the big example (Who Drew the First Map of the World?)
-- 2026-12-20 · [PR 951](https://github.com/kiva-mccr/p2p-script-studio/pull/951): BX-22: One-Minute Sky, five upright Shorts from one template, in the big example
 
 ## The app's size
 

@@ -300,3 +300,4 @@ date,commit,pr,files,lines,functions,tokens_k,sensors,title
 2026-12-28,67fd707,992,549,49682,9238,1198,106,"WL-3: lessons in a group of their own, and a page like the comment it came from"
 2026-12-28,c85c945,993,549,49709,9243,1199,106,"WL-4: discard the assistant's notes under Past lessons"
 2026-12-28,8f87478,994,550,49795,9270,1201,106,"WL-2e: the words Past lessons' cards are about, marked in the rows"
+2026-12-28,4f016cb,995,552,49965,9329,1206,106,"WL-5: learn from an assistant's notes, like comments"
