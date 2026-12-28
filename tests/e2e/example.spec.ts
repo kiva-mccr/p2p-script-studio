@@ -243,7 +243,7 @@ test('the example shows the wiki, citations on a picture and a page, a flag to s
   // resolved zoom comment, Maya's two from the sea salt script, BX-20), four sources, a picture.
   await page.getByRole('button', { name: 'Open the wiki' }).click();
   const wiki = page.getByRole('complementary', { name: 'Wiki' });
-  await expect(wiki.getByText('6 pages · 4 sources')).toBeVisible();
+  await expect(wiki.getByText('3 pages · 3 lessons · 4 sources')).toBeVisible();
   await expect(wiki.getByRole('button', { name: /Give a new idea a few seconds on screen/ })).toBeVisible();
   await wiki.getByRole('button', { name: /Recording: tips & checks/ }).click();
   await expect(wiki.getByRole('heading', { name: 'Recording: tips & checks', level: 2 })).toBeVisible();
