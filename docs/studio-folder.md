@@ -163,8 +163,8 @@ editor's own read, or a lesson with no page). A lesson that is a rule on a picke
 page's title (WL-2g); files written before leave it out. Every value is plain words and is only ever drawn as text. The newest
 file is the one shown; a note set aside with "Doesn't apply" is a file in `prescreen/`, its `lesson` the screening
 file's name without `.json`, `#` and the note's place in it (`20261228T100000123Z_k2m9qa7x#0`). Undo after pasting
-removes the file. Discard assistant's notes (WL-4) writes a file with no notes (`"notes": []`), its name's time 1 ms
-after the answer it discards, so nothing shows until a newer answer is pasted; Undo removes that file.
+removes the file. Discard assistant's notes (WL-4) writes a file with no notes (`"notes": []`), its name
+that of the answer it discards with `_` and one more random id, so it sorts right after it: nothing shows until a newer answer is pasted; Undo removes that file.
 
 ## screenpages/: wiki pages to screen against (WL-2g)
 

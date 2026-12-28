@@ -131,17 +131,14 @@ export class PastLessons {
   async discard(who: string): Promise<(() => Promise<void>) | null> {
     const { dir } = this.where();
     const flags = this.#flags;
-    if (!flags.length || this.#writing.has('flags')) return async () => {}; // a second press: already done
-    this.#writing.add('flags');
     try {
       const name = await discardScreening(dir, flags[0].id.split('#')[0], who);
-      this.#reads++;
-      this.#flags = [];
+      this.#reads++; // a read that began before the write would bring them back
+      if (this.#flags === flags) this.#flags = []; // a newer answer read in the meantime stays
+      screened.n++;
       return async () => (await removeScreening(dir, name), void screened.n++);
     } catch {
       return null;
-    } finally {
-      this.#writing.delete('flags');
     }
   }
 }

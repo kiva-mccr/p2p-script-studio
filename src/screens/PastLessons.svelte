@@ -30,10 +30,13 @@
     undo.offer({ what: `Set aside for row ${numbers.get(m.row)}. Undo brings it back.`, back });
   }
   // Every note of the pasted answer at once (WL-4), so an updated one can be pasted later; the app's matches stay.
+  let discarding = $state(false);
   async function discard() {
     failed = '';
+    discarding = true;
     const n = flags.length;
     const back = await past.discard(me);
+    discarding = false;
     if (!back) return void (failed = 'discard');
     undo.offer({ what: n === 1 ? "The assistant's note discarded." : `The assistant's ${n} notes discarded.`, back });
   }
@@ -54,7 +57,7 @@
   {#if open}
     <div class="group" in:grow>
       <p class="quiet help">Rows that share words with a saved lesson or a suggestion accepted before{#if flags.length}, and what an assistant flagged{/if}. A first pass, so some won't fit.</p>
-      {#if flags.length}<button class="link" onclick={() => void discard()}>Discard assistant's notes</button>{/if}
+      {#if flags.length}<button class="link" disabled={discarding} onclick={() => void discard()}>Discard assistant's notes</button>{/if}
       {#if failed}<Notice small>Couldn't {failed === 'aside' ? 'set it aside' : 'discard the notes'}. The folder may be busy: try again.</Notice>{/if}
       {#each list as m (`${m.past.id} ${m.row}`)}
         <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_noninteractive_element_interactions -->

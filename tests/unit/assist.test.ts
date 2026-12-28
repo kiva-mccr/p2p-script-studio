@@ -133,24 +133,21 @@ describe('the pasted answer in the folder', () => {
     expect((await latestScreening(dir)).map((n) => n.note)).toEqual(['Vague.']);
   });
 
-  it('is discarded whole, whatever the clock says, without touching an answer pasted since; Undo brings it back', async () => {
+  it('is discarded whole, without touching an answer pasted since; Undo brings it back', async () => {
     const dir = await memFolder(`screening-${Math.random()}`);
     const [first] = readAnswer('ROW 1 | food | Vague. | - | EDITOR', rows, numbers, lessons).notes;
-    await addScreening(dir, [first], 'Sam', new Date('2026-12-28T09:00:00.000Z'));
-    const shown = (await addScreening(dir, [first], 'Sam', new Date('2026-12-28T10:00:00.999Z'))).slice(0, -5);
-    const behind = new Date('2026-12-28T08:00:00.000Z'); // this computer's clock runs behind
-    const gone = await discardScreening(dir, shown, 'Ana', behind);
-    expect(gone).toMatch(/^20261228T100001000Z_/);
-    expect(await latestScreening(dir)).toEqual([]); // nor does the answer before it come back
+    const [second] = readAnswer('ROW 2 | simple | Plain. | everyday | L-g0001', rows, numbers, lessons).notes;
+    await addScreening(dir, [first], 'Sam', new Date('2090-12-28T09:00:00.000Z'));
+    // Its time is ahead of this computer's clock: discarded all the same, and the answer before it doesn't come back.
+    const shown = (await addScreening(dir, [first], 'Sam', new Date('2090-12-28T10:00:00.000Z'))).slice(0, -5);
+    const gone = await discardScreening(dir, shown, 'Ana');
+    expect(await latestScreening(dir)).toEqual([]);
     await removeScreening(dir, gone);
     expect(await latestScreening(dir)).toHaveLength(1);
 
     // Another answer came in from another computer and isn't on this screen yet: it stays.
-    const [second] = readAnswer('ROW 2 | simple | Plain. | everyday | L-g0001', rows, numbers, lessons).notes;
-    await addScreening(dir, [second], 'Jo', new Date('2026-12-28T10:05:00.000Z'));
+    await addScreening(dir, [second], 'Jo', new Date('2090-12-28T10:00:00.001Z'));
     await discardScreening(dir, shown, 'Ana');
     expect((await latestScreening(dir)).map((n) => n.note)).toEqual(['Plain.']);
-    // A file named by hand has no time in its name: the clock is used.
-    expect(await discardScreening(dir, 'mine', 'Ana', behind)).toMatch(/^20261228T080000000Z_/);
   });
 });

@@ -15,26 +15,24 @@ const shelved = shelf<Screening>({
   whole: (s) => s.v === 1 && Array.isArray(s.notes) && s.notes.every((n) => n && [n.row, n.words, n.note, n.swap, n.lesson, n.path, n.page ?? ''].every(text) && n.swap.split(/\s+/).filter(Boolean).length <= SWAP_WORDS),
 });
 
-/** Keeps a pasted answer's flags. Gives the file's name, for Undo. */
-export async function addScreening(dir: FileSystemDirectoryHandle, notes: Note[], who: string, now = new Date()): Promise<string> {
-  const when = now.toISOString();
-  const name = `${when.replace(/[-:.]/g, '')}_${randomId()}.json`;
-  await shelved.write(dir, name, { v: 1, who, when, notes });
+/** Keeps a pasted answer's flags, in the file `name`. Gives the file's name, for Undo. */
+export async function addScreening(dir: FileSystemDirectoryHandle, notes: Note[], who: string, now = new Date(), name = `${now.toISOString().replace(/[-:.]/g, '')}_${randomId()}.json`): Promise<string> {
+  await shelved.write(dir, name, { v: 1, who, when: now.toISOString(), notes });
   await announce(dir, 'screening');
   return name;
 }
 
-/** Discards the answer in the file `shown` (WL-4) for everyone: an answer with no notes, named a moment after it. Gives
- *  the file's name, for Undo. Named by that file and not by the clock: it clears the answer the person saw, however this
- *  computer's clock runs, and never one pasted since on another computer. */
-export async function discardScreening(dir: FileSystemDirectoryHandle, shown: string, who: string, now = new Date()): Promise<string> {
-  const [, day, h, m, s, ms] = /^(\d{4}\d{2}\d{2})T(\d{2})(\d{2})(\d{2})(\d{3})Z_/.exec(shown) ?? [];
-  const at = Date.parse(`${day?.slice(0, 4)}-${day?.slice(4, 6)}-${day?.slice(6)}T${h}:${m}:${s}.${ms}Z`);
-  // A file named by hand has no time to go by: the clock's.
-  return addScreening(dir, [], who, Number.isNaN(at) ? now : new Date(at + 1));
-}
+/** Discards the answer in the file `shown` (its name without `.json`) for everyone (WL-4): an answer with no notes,
+ *  named to come right after it. Gives the file's name, for Undo. By that name and not by the clock: it clears the
+ *  answer the person saw, however this computer's clock runs, and never one pasted since on another computer. */
+export const discardScreening = (dir: FileSystemDirectoryHandle, shown: string, who: string): Promise<string> =>
+  addScreening(dir, [], who, undefined, `${shown}_${randomId()}.json`);
 
-export const removeScreening = (dir: FileSystemDirectoryHandle, name: string) => shelved.remove(dir, name);
+/** Takes an answer, or a discard, back (Undo). */
+export async function removeScreening(dir: FileSystemDirectoryHandle, name: string): Promise<void> {
+  await shelved.remove(dir, name);
+  await announce(dir, 'screening');
+}
 
 /** The newest answer's flags, each with an id of its own (the file and its place in it); none when nothing was pasted. */
 export async function latestScreening(dir: FileSystemDirectoryHandle): Promise<(Note & { id: string })[]> {
