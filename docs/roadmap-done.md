@@ -3866,6 +3866,22 @@ in it while paused), the length and mute. Sounds show their waveform as the bar,
   https://claude.ai/artifact/DdFhZgwc8iLS26VJCbzGwU): a last button, F and a double-click; not on the small video in
   Images and files.
 
+### Working while the drive is down (Kiva, 2026-12-28: the network drive was down, "but that shouldn't matter"; mock-up https://claude.ai/artifact/1Zorrdq4kNhZ88WqQuNCoE; picks: open and edit, only scripts opened here, edits sent by themselves; Go 2026-12-28 17:20Z)
+
+This is LF-1's level C, and takes back AP-26's "working offline matters less". Library check: none keeps two folder
+handles in step (yjs, Automerge and RxDB would replace the format), so it uses the app's own change files and merge.
+
+- [x] **LF-2a** The scripts opened here are kept in the folder on this computer: text, comments, History, small files
+  (lib/mirror.md).
+- [x] **LF-2b** When the drive can't be reached, the list and the scripts open from there, and edits are saved there. One
+  line on the list says so and as of when; scripts not kept are grey. Deleting and renaming files, joining branches and the wiki wait.
+  Built with no single "as of" time: each script has its own (lib/awayfolder.md, lib/drive.svelte.md).
+- [x] **LF-2c** When the drive is back, the edits go to it by themselves, row by row. Pitfalls: a change file over a minute
+  older than script.md is taken to be in it already (`STALE_AFTER`, lib/saving.svelte.ts), so what is sent needs a new
+  time; change files made here are never tidied away before they are sent; script.md from here never replaces the drive's. (lib/sendback.md; one PR with LF-2b, so no edit could be stuck here.)
+
+Live 2026-12-28 (PRs 996 and 997), checked on the live site with a made-up outage.
+
 ## Last (the user's order: these wait until everything above is done)
 
 - [x] **AS-1** A shared asset browser between scripts (asked by the user): browse and reuse the files of every
