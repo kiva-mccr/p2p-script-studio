@@ -205,7 +205,8 @@
     if (text === null) return;
     const line = `\n\n![[${name}]]\n`;
     // Into the box itself: its tables may be lined up, so a place in it is not the same place in `text`.
-    if (box) return box.dispatch({ changes: { from: box.state.doc.lineAt(box.state.selection.main.to).to, insert: line } });
+    // (Versions open: that box is gone, and the file goes at the page's end.)
+    if (box?.dom.isConnected) return box.dispatch({ changes: { from: box.state.doc.lineAt(box.state.selection.main.to).to, insert: line } });
     text += line;
     changed();
   }

@@ -27,7 +27,8 @@ each script, how many edits went, whether a place must be picked, and why it cou
 - An empty file of the same name with no `.crswap` beside it was cut short on its way: it is written over, not passed by.
   One the drive dropped with its `.crswap` left behind is taken for someone's: the file goes under the next name.
 - Typing not saved here yet goes into the `unsent:` text and is kept there as `typed` too: after a try that failed its own
-  key is gone, and the next try started again from the saved text without it.
+  key is gone, and the next try started again from the saved text without it. `on` is the text that outage began with, as an
+  older question may be waiting under `unsent:` too.
 - Opened here again before the question was asked, `unsent:` stays (`in`, lib/saving.svelte.ts): the copy here may still
   be this person's text, which clashes with nothing, and the teammate's would have come back with no question.
 - Takes: the newest recording of a row stays, as with the drive up. A take removed here goes from there only if it is

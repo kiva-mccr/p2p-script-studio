@@ -43,8 +43,9 @@ export type Status = 'saved' | 'waiting' | 'saving' | 'failed' | 'conflict' | 'l
 export type Clash = { merged: Merged; heading: string; mineLabel: string; theirsLabel: string; combined: string; copy?: string; name?: string; unsent?: boolean };
 
 /** Typing not in the folder yet, kept in this browser: `text`, typed on `base`. Of the edits made while the drive was
- * down: `typed`, what of them was never saved here; `in`, they are in the copy on this computer already. */
-export type Backup = { base: string; text: string; typed?: Backup; in?: true };
+ * down: `typed`, what of them was never saved here, `on` the text that outage began with; `in`, they are in the copy
+ * on this computer already. */
+export type Backup = { base: string; text: string; typed?: Backup & { on: string }; in?: true };
 export const backupKey = (folder: FileSystemDirectoryHandle, path: string[], branch: string) => `unsaved:${folder.name}/${path.join('/')}${branch && `#${branch}`}`;
 /** Edits made while the drive was down (lib/sendback.ts), under a key of their own: they go once they are saved or
  * picked between, never for newer typing. */
@@ -148,6 +149,8 @@ export class Saving {
     await this.sync();
     const unsent = readBackup(this.#unsentKey);
     if (!unsent?.in || !isAway(this.folder)) this.#restoreBackup(unsent, true);
+    // Asked about here: the copy on this computer is then made anew from this folder, without them.
+    if (unsent?.in && !isAway(this.folder) && this.clash?.unsent) localStorage.setItem(this.#unsentKey, JSON.stringify({ ...unsent, in: undefined }));
     this.#restoreBackup(kept);
     return true;
   }

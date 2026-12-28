@@ -101,4 +101,14 @@ test('a file added under a table goes after the line clicked, though the table w
   await page.getByRole('menuitem', { name: 'Choose a file…' }).click();
   await (await chooser).setFiles({ name: 'leaf.svg', mimeType: 'image/svg+xml', buffer: Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" width="10" height="10"/>') });
   await expect.poll(() => readFile(page, 'wiki/Glossary.md')).toMatch(/More text after the table\.\n\n!\[\[leaf\.svg\]\]\n+Last line\./);
+
+  // With Versions open there is no box to put it in: it goes at the end.
+  await wiki.getByRole('button', { name: 'More for this page' }).click();
+  await page.getByRole('menuitem', { name: /^Versions/ }).click();
+  await expect(box).toHaveCount(0);
+  await wiki.getByRole('button', { name: 'Add to this page' }).click();
+  const again = page.waitForEvent('filechooser');
+  await page.getByRole('menuitem', { name: 'Choose a file…' }).click();
+  await (await again).setFiles({ name: 'root.svg', mimeType: 'image/svg+xml', buffer: Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" width="10" height="10"/>') });
+  await expect.poll(() => readFile(page, 'wiki/Glossary.md')).toMatch(/Last line\.\n+!\[\[root\.svg\]\]\n$/);
 });

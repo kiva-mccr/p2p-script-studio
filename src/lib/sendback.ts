@@ -297,7 +297,7 @@ async function sendText(theirs: string, script: string, from: Dir, to: Dir, key:
   const before: Backup | null = JSON.parse(localStorage.getItem(kept) ?? 'null');
   // Typed last, and not saved here yet: now, or as a try to send that failed found it (its own key is gone by then).
   const saved = mine;
-  if (before?.typed && before.base === base) mine = withEdits(mine, before.typed.base, before.typed.text);
+  if (before?.typed?.on === base) mine = withEdits(mine, before.typed.base, before.typed.text);
   const typedKey = backupKey(team, [script], branch);
   const typed: Backup | null = JSON.parse(localStorage.getItem(typedKey) ?? 'null');
   if (typed) mine = withEdits(mine, typed.base, typed.text);
@@ -314,7 +314,7 @@ async function sendText(theirs: string, script: string, from: Dir, to: Dir, key:
   }
   // Edits of an earlier outage not picked between yet stay a question: these go on top of them.
   const unsent: Backup = before && before.base !== base ? { base: before.base, text: withEdits(before.text, base, mine) } : { base, text: mine };
-  if (mine !== saved) unsent.typed = { base: saved, text: mine };
+  if (mine !== saved) unsent.typed = { base: saved, text: mine, on: base };
   localStorage.setItem(kept, JSON.stringify(unsent));
   if (typed) localStorage.removeItem(typedKey);
   const file = new Saving(team, () => me, () => {}, () => {});

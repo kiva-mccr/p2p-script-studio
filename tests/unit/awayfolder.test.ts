@@ -323,6 +323,28 @@ describe('edits sent when the drive is back (LF-2c)', () => {
     await back.open(['One']);
     expect(back.status).toBe('conflict');
     back.stop();
+    // Not answered, and the copy here now has the teammate's words: the next outage asks too.
+    await put(kept, 'One/script.md', script('Hello from Ana.', 'Bye.'));
+    await (await (await kept.getDirectoryHandle('One')).getDirectoryHandle('.studio')).removeEntry('changes', { recursive: true }).catch(() => {});
+    const next = new Saving(here, () => 'Sam', () => {}, () => {});
+    await next.open(['One']);
+    expect(next.status).toBe('conflict');
+    next.stop();
+  });
+
+  it('keeps that typing too when an earlier outage’s question is still open', async () => {
+    const { team, kept, here, send } = await down();
+    await put(team, 'One/script.md', script('Hello from Ana.', 'Bye.'));
+    const before = script('Hello.', 'Bye.');
+    localStorage.setItem(`unsent:unsaved:${team.name}/One`, JSON.stringify({ base: script('Hi.', 'Bye.'), text: script('Hi from me.', 'Bye.') }));
+    await save(here, 'One', before, script('Hello there.', 'Bye.'));
+    localStorage.setItem(`unsaved:${team.name}/One`, JSON.stringify({ base: script('Hello there.', 'Bye.'), text: script('Hello there, all.', 'Bye.') }));
+    const opening = vi.spyOn(Saving.prototype, 'open').mockRejectedValueOnce(new Error('refused'));
+    expect((await send())[0].failed).toBeTruthy();
+    opening.mockRestore();
+    expect((await send())[0].ask).toBe('');
+    expect(JSON.parse(stored.get(`unsent:unsaved:${team.name}/One`)!).text).toContain('Hello there, all.');
+    expect(await edited(kept)).toEqual([]);
   });
 
   it('asks this computer’s folder for the OK, which the browser can take back', async () => {
