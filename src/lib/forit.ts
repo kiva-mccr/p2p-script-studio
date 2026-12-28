@@ -98,7 +98,7 @@ export function forIt(sealed: boolean): Section[] {
       ['One folder, read and write', 'The folder you pick, nothing above or beside it. The browser asks, and asks again after a restart.', 'File System Access'],
       ['A second folder, optional', 'A folder on the same computer, if the person picks one. Their settings are kept there as `settings.json`, and the pictures, videos and voice takes of scripts they open are copied there (`copies/`, 10 GB at most to start) so they are read over the network once. The copies stay on that computer until cleared in Settings. Nothing from the folder goes to the team\'s folder or anywhere else.', 'File System Access'],
       ['Microphone', 'Only when you record a take or turn on Follow my voice. The sound is saved to the folder or heard on the computer, never sent.', code('getUserMedia')],
-      ['Clipboard', 'Writes when you press a Copy button; reads only when you paste.', 'Clipboard'],
+      ['Clipboard', 'Writes when you press a Copy button; reads only when you paste. One Copy button (Screen with an assistant) copies the script\'s text and the team\'s lessons, for the person to paste into an assistant their workplace has approved: the app itself sends it nowhere.', 'Clipboard'],
       sealed
         ? ['Everything else', "Never asked for. A file opened from the computer can't carry a Permissions-Policy header, so this one rests on the code, which is public.", '']
         : ['Everything else', `Refused by the site's own header: ${refused().join(', ')}.`, code('Permissions-Policy')],

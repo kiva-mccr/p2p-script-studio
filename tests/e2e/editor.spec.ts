@@ -444,8 +444,8 @@ test('Export / Share holds Copy link above the exports; menus close on Esc or a 
   await exportButton.click();
   await expect(exportButton).toHaveAttribute('aria-expanded', 'true');
   await expect(page.locator('.menu > button')).toHaveText(
-    ['Print…', 'Storyboard…', 'Fountain (.fountain)', 'Final Draft (.fdx)', 'Voice-over (.mp3, .wav)', 'Resolve / Premiere (.zip)', 'Video (.mp4)', 'Subtitles (.srt, .vtt)', 'Published video']);
-  await expect(page.locator('.menu .group')).toHaveText(['Export']);
+    ['Print…', 'Storyboard…', 'Fountain (.fountain)', 'Final Draft (.fdx)', 'Voice-over (.mp3, .wav)', 'Resolve / Premiere (.zip)', 'Video (.mp4)', 'Subtitles (.srt, .vtt)', 'Published video', 'Screen with an assistant…']); // the last: WL-2f
+  await expect(page.locator('.menu .group')).toHaveText(['Export', 'Pre-screen']);
   await expect(page.locator('.menu .share .label')).toHaveText(['Link', 'Teams message']);
   await page.keyboard.press('Escape');
   await expect(page.locator('.menu')).toHaveCount(0);

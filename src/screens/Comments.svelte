@@ -2,7 +2,7 @@
   import Icon from './Icon.svelte';
   import SetAside from './SetAside.svelte';
   import PastLessonsList from './PastLessons.svelte';
-  import { PastLessons } from '../lib/pastlessons.svelte';
+  import { PastLessons, screened } from '../lib/pastlessons.svelte';
   import IcChevronDown from '@lucide/svelte/icons/chevron-down';
   import IcChevronRight from '@lucide/svelte/icons/chevron-right';
   import { opens } from '../lib/opening.svelte';
@@ -134,7 +134,7 @@
   }
   // The pre-screen (WL-2a): rows whose words match a past lesson or an accepted suggestion, folded under the comments.
   const past = new PastLessons(() => ({ root, dir }), () => ({ title, rows, threads: all, numbers }));
-  $effect(() => (void looks, past.read()));
+  $effect(() => (void looks, void screened.n, past.read()));
   $effect(() => past.look());
   const lesson = (t: Thread) => lessonKit(root, title, me, t, rows, numbers.get(t.comment.row ?? '') ?? 0);
 

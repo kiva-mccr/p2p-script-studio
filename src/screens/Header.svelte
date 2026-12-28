@@ -46,7 +46,7 @@
   import { linkWords } from '../lib/replyquote';
 
   type Mode = 'write' | 'review' | 'history' | 'assets';
-  let { folder, root, title, branch = '', branched = false, reviewed = null, elsewhere = false, onElsewhere = () => {}, ready, locked = false, archive = '', onArchive = () => {}, outThere = null, mode, writeCount = 0, reviewCount = 0, loose, missingCount, filesChecked = true, going = '', voiceText, voiceWpm, play, editors, seen = [], folding = '', reviewStatus, stateAge = null, heldCount = 0, status, problem = '', onAllow, onLoose, onMode, onStatus, onFind, onPrompt, onCredits, onPlugins, onExport, onShare, onPlay, nextVersion, backMenu, closed = '', onQuick = () => {}, under }: {
+  let { folder, root, title, branch = '', branched = false, reviewed = null, elsewhere = false, onElsewhere = () => {}, ready, locked = false, archive = '', onArchive = () => {}, outThere = null, mode, writeCount = 0, reviewCount = 0, loose, missingCount, filesChecked = true, going = '', voiceText, voiceWpm, play, editors, seen = [], folding = '', reviewStatus, stateAge = null, heldCount = 0, status, problem = '', onAllow, onLoose, onMode, onStatus, onFind, onPrompt, onCredits, onPlugins, onExport, onAssist, onShare, onPlay, nextVersion, backMenu, closed = '', onQuick = () => {}, under }: {
     folder: string; root?: FileSystemDirectoryHandle; title: string; branch?: string; reviewed?: Reviewed | null; elsewhere?: boolean;
     branched?: boolean; // the script has open named branches: the working line shows its name too (#780)
     ready: boolean; mode: Mode;
@@ -69,6 +69,7 @@
     onFind: () => void; // ⋯ › Find and replace, in Write (AP-32)
     onCredits: () => void; // ⋯ › Credits (AP-31)
     onPlugins: () => void; // ⋯ › Plugins (PL-1a)
+    onAssist: () => void; // Export / Share › Screen with an assistant (WL-2f)
     onExport: (to: Format) => void; onShare: () => Promise<Shared>;
     nextVersion: (series: 'r' | 'ap') => Promise<{ name: string; still: boolean }>; // what Send for review or Approve makes (RV-9, #240)
     under?: Snippet; // a bar of its own under the top bar, counted in --bar-h (an older save looked at, HI-12)
@@ -343,6 +344,8 @@
             {#if copied === 'failed'}<Notice small --notice-margin="4px 12px">Couldn't copy. Try again.</Notice>{/if}
             <span class="group rule">Export</span>
             {#each EXPORTS as [to, name] (to)}<button onclick={() => ((menu = ''), onExport(to))}>{name}</button>{/each}
+            <span class="group rule">Pre-screen</span>
+            <button onclick={() => ((menu = ''), onAssist())}>Screen with an assistant…</button>
           </div>
         {/if}
       </span>

@@ -12,3 +12,4 @@ script. One file per match set aside in the script's `.studio/prescreen/` (docs/
   one, and one left behind would hide it again for everyone at the next read. Nothing else takes one out. A row deleted leaves its files behind,
   harmlessly: they name a row no longer there.
 - The file names the comment the lesson came from, not the lesson's page: renaming the page keeps it set aside.
+- WL-2f: `lesson` is also an assistant's flag's id (lib/screening.md), set aside the same way.

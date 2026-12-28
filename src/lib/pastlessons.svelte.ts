@@ -7,6 +7,8 @@ import { heads } from './lessons.svelte';
 import { hideKey, matches, pastFrom, pastOf, pasts, type Match, type Past } from './prescreen';
 import { addHide, readHides, removeHide } from './prescreenhides';
 import type { Row } from './script';
+import { hasWords, type Note } from './assist';
+import { latestScreening } from './screening';
 
 type Where = { root: FileSystemDirectoryHandle; dir: FileSystemDirectoryHandle };
 type Now = { title: string; rows: Row[]; threads: Thread[]; numbers: Map<string, number> };
@@ -27,12 +29,34 @@ async function acceptedIn(root: FileSystemDirectoryHandle) {
   return found;
 }
 
+/** Everything past reviews taught, for the text copied to an assistant (lib/assist.ts): the wiki's lessons as last
+ *  read (`readLessons`) and every script's accepted suggestions as first read for the folder. */
+export async function everyPast(root: FileSystemDirectoryHandle): Promise<Past[]> {
+  const all = everywhere.get(root) ?? everywhere.set(root, acceptedIn(root)).get(root)!;
+  const scripts = await all.catch(() => (everywhere.delete(root), []));
+  return pasts([...heads].flatMap(([path, head]) => pastOf(head, path) ?? []), scripts.flatMap((s) => s.past));
+}
+
+/** Counts the answers pasted in on this computer (screens/Assistant.svelte): the list reads the folder again. */
+export const screened = $state({ n: 0 });
+export type Flag = Note & { id: string };
+
 const WAIT = 400; // after the last change, as the quote marks wait (lib/quotemarks.md)
 
 export class PastLessons {
   found = $state<Match[]>([]);
   #elsewhere = $state<Past[]>([]);
   #hidden = $state<ReadonlySet<string>>(new Set());
+  #flags = $state<Flag[]>([]);
+  /** The assistant's flags (WL-2f) still to show: not set aside, and on a row that still has the words flagged. */
+  readonly flags = $derived.by(() => {
+    const rows = new Map(this.now().rows.map((row) => [row.id, row]));
+    return this.#flags.filter((f) => {
+      const row = rows.get(f.row);
+      if (!row || this.#hidden.has(hideKey(f.id, f.row))) return false;
+      return !f.words || hasWords(row, f.words);
+    });
+  });
   #run = 0;
   #reads = 0; // a read of what was set aside that started before a Doesn't apply or its Undo is dropped
   #writing = new Set<string>();
@@ -45,6 +69,7 @@ export class PastLessons {
     const { root, dir } = this.where();
     const reading = ++this.#reads;
     void readHides(dir).then((hidden) => reading === this.#reads && (this.#hidden = hidden), () => {});
+    void latestScreening(dir).then((flags) => reading === this.#reads && (this.#flags = flags), () => {});
     const all = everywhere.get(root) ?? everywhere.set(root, acceptedIn(root)).get(root)!;
     void all.then(async (scripts) => {
       // This script's too: its other branches' (the comments here are the open branch's). A row is only its own
@@ -78,18 +103,19 @@ export class PastLessons {
   }
 
   /** "Doesn't apply": sets the match aside for everyone. Gives the way back (Undo), or null when it couldn't be written. */
-  async hide(m: Match, who: string): Promise<(() => Promise<void>) | null> {
+  async hide(m: Match | Flag, who: string): Promise<(() => Promise<void>) | null> {
     const { dir } = this.where();
-    const key = hideKey(m.past.id, m.row);
+    const id = 'past' in m ? m.past.id : m.id;
+    const key = hideKey(id, m.row);
     if (this.#writing.has(key) || this.#hidden.has(key)) return async () => {}; // a second press: already done
     this.#writing.add(key);
     try {
-      await addHide(dir, m.past.id, m.row, who);
+      await addHide(dir, id, m.row, who);
       this.#reads++;
       this.#hidden = new Set([...this.#hidden, key]);
       this.found = this.found.filter((f) => f !== m); // gone at once, not after the next look
       return async () => {
-        await removeHide(dir, m.past.id, m.row);
+        await removeHide(dir, id, m.row);
         this.#reads++;
         this.#hidden = new Set([...this.#hidden].filter((k) => k !== key));
       };

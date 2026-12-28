@@ -2968,6 +2968,18 @@ One PR each, in this order.
   the front matter is the app's own one-line kind (yaml and js-yaml are kept but more than this needs; gray-matter and
   front-matter have had no release since 2023).
   Then, with LM-1's live box, a lesson's front matter showed on top of its page: hidden like the title line (2026-12-11).
+- [x] **WL-2f** Screen with an assistant, by copy and paste (the user, 2026-12-26: "seems really helpful", "we do have
+  approved LLMs at work", "NO WRITING", "suggestions sometimes, but full out writing, hell no"; mock-up
+  https://claude.ai/artifact/HevxzPWTSBoRy3JRYdpp5h; picks and Go 2026-12-28: the answer as cards under Past lessons,
+  swaps of 8 words at most). Built so (lib/assist.md, lib/screening.md, screens/Assistant.md): Export / Share ›
+  Screen with an assistant… opens one window. Copy puts the script's rows, the lessons and accepted suggestions, the
+  brief (the wiki page "Screening guide", or a built-in one) and the instructions on the clipboard, for the person to
+  paste into an assistant their workplace has approved; speakers' names only when ticked, never who commented. The
+  pasted answer is read as plain words, line by line: flags show as cards "from the assistant" under Past lessons,
+  a swap over 8 words is left out, and nothing on a card changes the script. Kept for everyone in
+  `.studio/screening/` (the newest answer shows); Doesn't apply and Undo as WL-2a. The app itself still sends
+  nothing. Not as the plan said: one menu item and one window with both steps, not two items. No library: the
+  browser's clipboard, and a line reader of our own (an answer format of ours, nothing to reuse).
 - [x] **WL-2a** The pre-screen, by words (WL-2's first step; options https://claude.ai/artifact/KVPLKq6Y9ARoGhiisULMAB,
   mock-up https://claude.ai/artifact/3kDfH3y1623JeKp1yikPBB; the user picked, 2026-12-25: match lessons by words, learn
   from saved lessons plus accepted suggestions, keep everything in the folder, show it folded in the Comments tab).

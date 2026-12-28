@@ -20,3 +20,8 @@ what was set aside, and `found`, the matches for the rows as they are now.
 - A read of what was set aside that began before a Doesn't apply or its Undo is dropped (`#reads`), or the card came
   back; a second press while the first is being written does nothing (`#writing`).
 - A lesson saved from a comment still open in this script is left out: its card is already in the list.
+- WL-2f: `flags` are an assistant's notes (lib/screening.md), the newest pasted answer's, read with what was set
+  aside. One is shown while its row is there, it isn't set aside and, when it names words, the row still has them:
+  typing the words away takes the card with them, as a match's. `hide` takes a match or a flag.
+- `everyPast` is the same lessons and accepted suggestions for the copied text (screens/Assistant.md); suggestions
+  accepted since the folder was first read on this page are only in it after a reload.

@@ -19,6 +19,7 @@ Episode 03 - How Photosynthesis Works/
     notes/      the reviewers' notes for the writer, and the writer's ticks on them (#248)
     words/      the script's own words for the spell check, one file per word added (SP-1)
     prescreen/  past lessons set aside for a row with "Doesn't apply", one file each (WL-2a)
+    screening/  an assistant's flags, one file per answer pasted in (WL-2f)
 ```
 
 The picked folder itself has a `.studio/` too, for what every script shares (AP-31):
@@ -143,6 +144,24 @@ takes a word out yet (deleting its file does).
 
 `lesson` is the id of the comment the lesson or accepted suggestion came from, `row` the row's id. While the file is
 there the match is hidden for everyone; Undo removes the file.
+
+## screening/: an assistant's pasted answer (WL-2f)
+
+Export / Share › Screen with an assistant: each answer pasted in is one file,
+`screening/20261228T100000123Z_k2m9qa7x.json` (time, a random id):
+
+```json
+{ "v": 1, "who": "Sam", "when": "2026-12-28T10:00:00.123Z",
+  "notes": [{ "row": "p8x2m", "words": "simple", "note": "The team says \"everyday\" for this.", "swap": "everyday",
+              "lesson": "Say everyday", "path": "Lessons/say-everyday" }] }
+```
+
+A note is one flag: the row's id, the row's words it is about (`""` for the whole row), what is wrong, a swap of 8
+words at most (`""` for none), and the lesson it goes by in one line with its wiki page (`""` for the screening
+editor's own read, or a lesson with no page). Every value is plain words and is only ever drawn as text. The newest
+file is the one shown; a note set aside with "Doesn't apply" is a file in `prescreen/`, its `lesson` the screening
+file's name without `.json`, `#` and the note's place in it (`20261228T100000123Z_k2m9qa7x#0`). Undo after pasting
+removes the file.
 
 ## changes/: saving (FX-2)
 

@@ -142,6 +142,10 @@ was on (its quote, or the row's Dialogue and On screen for a comment on a whole 
 those words gets the lesson under "Past lessons" in Write's Comments tab. Changing those lines on the page changes
 what is matched.
 
+A page named **Screening guide** (at the wiki's top level) is the brief for Screen with an assistant (WL-2f, Export /
+Share): its text is copied to the assistant in place of the built-in brief, so the team decides what a screening
+editor looks for.
+
 ```markdown
 ---
 lesson: Name where the oxygen goes
