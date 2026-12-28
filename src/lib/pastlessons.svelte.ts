@@ -72,7 +72,9 @@ export class PastLessons {
   readonly flags = $derived(this.#judged.filter((f) => !f.how));
   readonly resolved = $derived(this.#judged.filter((f) => f.how));
   #run = 0;
-  #reads = 0; // a read of what was set aside that started before a Doesn't apply or its Undo is dropped
+  #reads = 0; // a read of the notes that started before a discard is dropped
+  #asides = 0; // and one of what was set aside, before a Doesn't apply or its Undo
+  #looking = false; // such a read is going
   #writing = new Set<string>();
 
   // Two getters, so reading the folder doesn't follow the typing.
@@ -82,7 +84,7 @@ export class PastLessons {
   read(): void {
     const { root, dir } = this.where();
     const reading = ++this.#reads;
-    void readHides(dir).then((hidden) => reading === this.#reads && (this.#hidden = hidden), () => {});
+    this.#readAsides(dir);
     void latestScreening(dir).then((flags) => reading === this.#reads && (this.#flags = flags), () => {});
     const all = everywhere.get(root) ?? everywhere.set(root, acceptedIn(root)).get(root)!;
     void all.then(async (scripts) => {
@@ -92,6 +94,13 @@ export class PastLessons {
       for (const s of scripts) others.push(...((await s.dir.isSameEntry(dir)) ? s.past : s.past.map((p) => ({ ...p, row: '' }))));
       if (this.where().dir === dir) this.#elsewhere = others;
     }, () => everywhere.delete(root));
+  }
+
+  #readAsides(dir: FileSystemDirectoryHandle): void {
+    const reading = ++this.#asides;
+    this.#looking = true;
+    void readHides(dir).then((hidden) => reading === this.#asides && (this.#hidden = hidden), () => {})
+      .finally(() => reading === this.#asides && (this.#looking = false));
   }
 
   /** Finds the matches again a moment after the rows, the lessons or the comments change. From an `$effect`. */
@@ -144,7 +153,7 @@ export class PastLessons {
   async #back(dir: FileSystemDirectoryHandle, id: string, row: string, how?: Hide['how']): Promise<void> {
     await removeHide(dir, id, row, how);
     const left = await readHides(dir); // an earlier decision counts again, and a file the drive kept still does
-    this.#reads++;
+    this.#asides++;
     if (this.where().dir === dir) this.#hidden = left;
   }
 
@@ -161,8 +170,9 @@ export class PastLessons {
       // After the one before it, however this computer's clock runs: the newest counts.
       const now = new Date(Math.max(Date.now(), (Date.parse(had?.when ?? '') || 0) + 1));
       const end = await addHide(dir, id, m.row, who, now, how);
-      this.#reads++;
+      this.#asides++;
       this.#hidden = new Map([...this.#hidden, [key, end]]);
+      if (this.#looking && this.where().dir === dir) this.#readAsides(dir); // the read just dropped, again
       this.found = this.found.filter((f) => f !== m); // gone at once, not after the next look
       return () => this.#back(dir, id, m.row, how);
     } catch {

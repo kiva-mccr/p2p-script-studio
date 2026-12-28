@@ -33,7 +33,8 @@ shown read-only with `lib/wikitext.ts`) and Bring this version back.
   now as a version first.
 - The ways to add are one Add dropdown by the title (WK-2, issue #776, the user's pick B; `AddMenu`): Choose a file…
   copies a file from the computer into wiki/assets; Reuse a file… opens the asset browser in its wiki mode; Build a
-  calculator… opens its brief. A file goes in as `![[name]]` on its own line after the caret's line. Versions sits in
+  calculator… opens its brief. A file goes in as `![[name]]` on its own line after the caret's line, put into the box itself:
+  with a table lined up on screen only (LM-4), a place in the box isn't that place in `text`. Versions sits in
   the line under the title, beside Save as a major version: the page has no row of tools of its own.
 - Each HTML piece is wrapped in `data-hide`, not the whole page, so a calculator's caption (the app's words) shows in
   Feedback's picture.

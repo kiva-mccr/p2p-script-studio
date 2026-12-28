@@ -2,6 +2,7 @@
 // lessons saved in the wiki (lib/lessons.ts) and the suggestions accepted before, and a row that shares enough
 // words with one points at it. Words only, no AI: MiniSearch finds them, fetched when first needed.
 
+import { hasWhole } from './assist';
 import type { Thread } from './comments';
 import { frontOf, frontValue, type Row } from './script';
 import { plain, shown } from './shown';
@@ -58,11 +59,11 @@ export function pastFrom(t: Thread, script: string, n = 0): Past | null {
 }
 
 /** `lessons` and `accepted` as one list, each comment once: a suggestion saved as a lesson is the lesson (which
- *  keeps the suggestion's row), and a comment saved twice is its first page. */
+ *  keeps the suggestion's row: its own number is from the day it was saved), and a comment saved twice is its first page. */
 export function pasts(lessons: Past[], accepted: Past[]): Past[] {
   const by = new Map<string, Past>();
   for (const p of lessons) if (!by.has(p.id)) by.set(p.id, p);
-  for (const p of accepted) by.set(p.id, by.has(p.id) ? { ...by.get(p.id)!, row: by.get(p.id)!.row || p.row } : p);
+  for (const p of accepted) by.set(p.id, by.has(p.id) ? { ...by.get(p.id)!, row: p.row || by.get(p.id)!.row } : p);
   return [...by.values()];
 }
 
@@ -82,7 +83,7 @@ export async function matches(rows: Row[], past: Past[], hidden: ReadonlySet<str
   });
   const docs = rows.map((row) => ({ id: row.id, said: shown(row).said, seen: shown(row).seen }));
   index.addAll(docs);
-  const text = new Map(docs.map((d) => [d.id, `${d.said}\n${d.seen}`.toLowerCase()]));
+  const byId = new Map(rows.map((row) => [row.id, row]));
   const found = new Map<string, { m: Match; score: number }[]>();
   for (const p of past) {
     const terms = telling(p.watch);
@@ -91,7 +92,7 @@ export async function matches(rows: Row[], past: Past[], hidden: ReadonlySet<str
     // A longer word also matches where it goes on ("simple" in "simpler").
     for (const hit of index.search(p.watch, { combineWith: p.whole ? 'OR' : 'AND', prefix: (term) => term.length > 3 })) {
       if (hit.queryTerms.length < need || hit.id === p.row || hidden.has(hideKey(p.id, hit.id))) continue;
-      if (p.fixed && text.get(hit.id)!.includes(p.fixed.toLowerCase())) continue;
+      if (p.fixed && hasWhole(byId.get(hit.id)!, p.fixed)) continue;
       const list = found.get(hit.id) ?? found.set(hit.id, []).get(hit.id)!;
       list.push({ m: { past: p, row: hit.id, on: hit.terms }, score: hit.score });
     }

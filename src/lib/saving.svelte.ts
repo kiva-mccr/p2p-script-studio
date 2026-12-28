@@ -42,8 +42,10 @@ export type Status = 'saved' | 'waiting' | 'saving' | 'failed' | 'conflict' | 'l
 // `name`: the other person's or the copy's name, wherever it shows, covered in Feedback's picture.
 export type Clash = { merged: Merged; heading: string; mineLabel: string; theirsLabel: string; combined: string; copy?: string; name?: string; unsent?: boolean };
 
-/** Typing not in the folder yet, kept in this browser: `text`, typed on `base`. */
-export type Backup = { base: string; text: string };
+/** Typing not in the folder yet, kept in this browser: `text`, typed on `base`. Of the edits made while the drive was
+ * down: `typed`, what of them was never saved here, `on` the text that outage began with; `in`, they are in the copy
+ * on this computer already. */
+export type Backup = { base: string; text: string; typed?: Backup & { on: string }; in?: true };
 export const backupKey = (folder: FileSystemDirectoryHandle, path: string[], branch: string) => `unsaved:${folder.name}/${path.join('/')}${branch && `#${branch}`}`;
 /** Edits made while the drive was down (lib/sendback.ts), under a key of their own: they go once they are saved or
  * picked between, never for newer typing. */
@@ -86,6 +88,7 @@ export class Saving {
   #ended = false;
   #unsentKey = '';
   #settling = false; // the edits under it are in the page: they go once that is saved
+  #picked = false; // and were picked between
   #backupKey = ''; // where typing not saved yet is kept in this browser, in case the page closes first
   #backupTimer: ReturnType<typeof setTimeout> | undefined;
 
@@ -144,7 +147,10 @@ export class Saving {
     await this.#lookForCopies(work, text);
     // In line with saves (KP-34): typing while a slow folder opened saved beside this sync, and both made a History entry.
     await this.sync();
-    this.#restoreBackup(readBackup(this.#unsentKey), true);
+    const unsent = readBackup(this.#unsentKey);
+    if (!unsent?.in || !isAway(this.folder)) this.#restoreBackup(unsent, true);
+    // Asked about here: the copy on this computer is then made anew from this folder, without them.
+    if (unsent?.in && !isAway(this.folder) && this.clash?.unsent) localStorage.setItem(this.#unsentKey, JSON.stringify({ ...unsent, in: undefined }));
     this.#restoreBackup(kept);
     return true;
   }
@@ -245,7 +251,7 @@ export class Saving {
   // The person's picks in Conflict.svelte.
   resolve(picks: Record<string, Side>) {
     const clash = this.clash;
-    if (clash?.unsent) this.#settling = true;
+    if (clash?.unsent) this.#settling = this.#picked = true;
     if (clash) this.#take(clash.merged.text(picks), clash.copy);
   }
 
@@ -604,7 +610,10 @@ export class Saving {
     if (!this.#settling) return;
     this.#settling = false;
     try {
-      localStorage.removeItem(this.#unsentKey);
+      const { base, text } = readBackup(this.#unsentKey) ?? {};
+      // Saved on this computer isn't in the folder: what a teammate changed there may still have to be asked about.
+      if (isAway(this.folder) && !this.#picked && base !== undefined) localStorage.setItem(this.#unsentKey, JSON.stringify({ base, text, in: true }));
+      else localStorage.removeItem(this.#unsentKey);
     } catch {
       // Storage blocked: nothing was kept there.
     }

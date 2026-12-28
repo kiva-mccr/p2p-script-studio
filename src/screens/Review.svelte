@@ -277,7 +277,8 @@
   const folds = $derived.by(() => {
     const label = new Map<string, string>();
     const skip = new Set<string>();
-    if (!marks || !onlyChanged) return { label, skip };
+    // An approval starts the marks again: with nothing changed since, the tick is gone and so is the folding.
+    if (!marks || !onlyChanged || (since && !changed)) return { label, skip };
     let run: Row[] = [];
     const end = () => {
       if (!run.length) return;

@@ -25,5 +25,7 @@ match, never at start-up.
   the script being looked at: a copied script has the same row ids), a row that already has a suggestion's new words
   (`fixed`: "the cell" → "the plant cell" kept flagging the fixed row), and the halves of "don't" and "it's" (the
   index drops exactly what `telling` drops, or `need` and the hits count different words).
+- `fixed` is looked for as whole words (`hasWhole`): "use" in "because" passed for the fix. A lesson saved from a suggestion
+  goes by the suggestion's row, not its own number, which is from the day it was saved.
 - A whole-row lesson's row is read plain (`plain`): the page keeps formatting and links, whose addresses counted as
   telling words and raised `need`.

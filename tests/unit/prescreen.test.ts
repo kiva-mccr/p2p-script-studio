@@ -42,6 +42,15 @@ describe('what the pre-screen looks for', () => {
     expect(telling('It is the one that was simple, Simple')).toEqual(['one', 'simple']);
   });
 
+  it('a new word inside a longer one is not the fix, and a lesson keeps the suggestion’s own row (audit 2026-12-28)', async () => {
+    const t = { ...accepted, comment: { ...accepted.comment, quote: 'utilize', replace: 'use' } };
+    const p = pastFrom(t, 'Volcanoes', 2)!;
+    const rows = [row('r7', 'Plants utilize light because it is there.'), row('r8', 'They use what others utilize.')];
+    expect((await matches(rows, [p])).map((m) => m.row)).toEqual(['r7']);
+    // Its number, 2, is another row's by now.
+    expect(pasts([{ ...p, path: 'Lessons/use', row: 'r7' }], [p])[0]).toMatchObject({ path: 'Lessons/use', row: 'r2' });
+  });
+
   it('takes an accepted suggestion, and no other thread', () => {
     expect(pastFrom(accepted, 'Volcanoes', 2)).toEqual({ id: 's1', title: 'Say “everyday”, not “simple”', watch: 'simple', whole: false, script: 'Volcanoes', n: '2', path: '', fixed: 'everyday', row: 'r2' });
     expect(pastFrom({ ...accepted, comment: { ...accepted.comment, replace: '' } }, 'V')!.title).toBe('Take out “simple”');

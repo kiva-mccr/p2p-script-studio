@@ -108,195 +108,9 @@ live site. Ranked by how much they could hurt; the user picks which to fix (mock
 Mock-ups agreed by the user (2026-11-15): board 72 (Undo toasts, but the × in Outdated stays as it is), 73, 74, 75.
 Fixes with no new look (UX-3, 5, 6, 8, 9) need no board.
 
-- [x] **AS-16** The asset browser up to modern editors (Kiva, 2026-12-13: "make sure it has all the features someone
-  would expect from a modern editor"). Mock-up https://claude.ai/artifact/AFXYLLyV5izy86qxVaK93S; Kiva's picks: all
-  four steps, one PR each; no tile sizes (Grid / List only); no Sort menu, List's headings sort; no details pane, the
-  details are List's columns and Space opens a file big in our own previews (not GLightbox); Find forgives typos
-  (uFuzzy). Libraries: uFuzzy, TanStack Table, wavesurfer.js, Tabster (for the arrow keys), bits-ui (in). Not taken: SVAR File
-  Manager (a folder-tree explorer with its own look), PhotoSwipe (no release since 2024), exifr (none since 2022).
-  - [x] **AS-16a** Kind chips (All, Pictures, Videos, Sound, Documents, Links, Not in any row; one with none left out)
-    and Find over a file's name and its rows' words, typos forgiven (lib/browse.ts, uFuzzy 1.0.19), in Reuse a file
-    and the Assets tab. Recorded takes are never listed (they are in `voice/`; Kiva: "sounds should only be the
-    manually uploaded ones"). Also: browse-only Files no longer says "Shift+click ticks a run".
-  - [x] **AS-16b** Space or Look opens a file big in our own previews (screens/LookBig.svelte: the photo itself, a
-    video or sound in the one player, a PDF's page 1, a text's first lines), ← → go through the files, Enter ticks, Esc
-    closes only the look; arrow keys move across the tiles by Tabster's Mover (lib/tabgrid.ts; roving-tabindex was
-    checked and left: a fixed column count, an unreachable last row, a debug log in its published file); Ctrl+A ticks
-    every file shown.
-  - [x] **AS-16c** Grid / List in Reuse a file; List (screens/FileList.svelte, TanStack Table) shows kind, length,
-    pixels, file size and the rows, read from each file's start only (lib/fileinfo.ts: image-size for pictures,
-    Mediabunny for video and sound); its headings sort on a click and reverse on a second. Right-click a file: Look,
-    Tick, Open. Rename in the Assets tab (Kiva's card, Claude's pick: there only), F2 or right-click, every row
-    rewritten, one Undo (AS-10's `renameAsset`).
-  - [x] **AS-16d** Sound tiles: a waveform, hover to hear and scrub (screens/SoundWave.svelte: wavesurfer.js 8.1.2,
-    BSD-3, and its Hover plugin, playing through MediaPlayer; its one `<style>` allowed by hash in the policy).
-  - [x] **AS-17** Clearer controls (Kiva, 2026-12-13: "I don't like the 'Look' button for assets, I feel like the
-    controls need to be more intuitive"; mock-up https://claude.ai/artifact/UeyNW1pL1jxPbmq8Pax9go). Kiva's picks: B,
-    a click picks and a double-click shows it big (a double-click added one file before); the Assets tab and Files
-    show a file big on a click (a new browser tab before); Lucide icons with tooltips (`@lucide/svelte` 1.91.0, ISC;
-    tooltips by Bits UI, already in: screens/IconButton.svelte) for See it big (the word "Look" before), Grid / List
-    and the big view's arrows, × and open in a new tab; and "view should just view": the big view has no Tick or Add.
-    Not taken: Tabler and Phosphor icons (as good, Lucide is the most used), our own drawn icons (more of our code).
-  - [x] **AS-18** Quick-add missing assets (Kiva, 2026-12-14: "assets still to find or fill should have a quick add
-    feature to add them in"; mock-up https://claude.ai/artifact/6y7zEg1CAirZTadsYYsNfK). Kiva's picks: A, an Add button
-    on each note still to find in the Assets tab (Choose a file…, Reuse a file…, Paste a link; or drop a file on the
-    note), filling every row that has the note, one Undo; the file named after the note; missing files too (Find it…
-    copies a file in under the missing name, so no row changes). screens/QuickAdd.svelte, screens/AddMenu.svelte
-    (Bits UI's menu), lib/fill.ts. No new library: Uppy, FilePond and browser-fs-access are made for uploading to a
-    server. Not taken: B, a "Fill one by one" window; Add on the note's chip in Write.
-  - [x] **AS-19** Done 2026-12-16 (Kiva, 2026-12-14: "I adore the add dropdown style, we should use it more
-    elsewhere"; the user's pick A, mock-up https://claude.ai/artifact/4LoL1jYoAZxX3Bzy4zKDSd): a row's + Add in Write
-    is the Add dropdown (AddMenu): Choose a file…, Reuse a file…, Paste a link, Describe what to find. The last two
-    open one small box in the cell; nothing else unfolds. It shows on the row's hover, as + Add did; drop and Ctrl+V
-    work as before. A helper since 2026-12-17 (Kiva: "Maybe as a helper??"): `row-add` in Settings › Help and
-    helpers, off = the plain grey + Add with its form. Pick B (the same button for + Add row / + Add section under the script) is left for later.
-  - [x] **AS-20** Speed a clip to a length, or fit it to its row (Kiva, 2026-12-14: "duration selection for speed up,
-    maybe even allowing locking the duration to the auto extracted based off audio or the read time"; mock-up
-    https://claude.ai/artifact/MtjGmuR7Cf2UpNauZnebYQ). Kiva's picks: B, Speed / Length / Fit the row in the Edit
-    window; fitting slows a short clip down too; past 4× it plays at 4× and the row's clip choice covers the rest.
-    Built so: Length works out a plain speed from the seconds typed; Fit the row writes `fit row` and plays the cut
-    in its row's voice-over, else read time, or its turn in a sequence or collage, worked out wherever it plays (tile,
-    timeline, preview, video export, Resolve / Premiere's Time Remap) so it follows a new take or new words; Review's
-    tiles too. A row with no take and no dialogue fits to its placeholder length, as the timeline lays it out. No
-    library: one division. Not taken: A
-    (a length typed once only), C (a length box with a lock).
-  - [x] **AS-24** Uncap a clip's speed (Kiva, 2026-12-14: "Uncap the speed please"; was 0.25× to 4×, AS-20's "past
-    4× stays 4×" pick changed by it). Guards only: 0.05× to 1000× (never 0 or less), on the slider's typed value,
-    Length and Fit the row. Past what a browser element plays (1/16× to 16×) the timeline's preview, Preview and the
-    Edit window step the paused video by seeks on their clock (on time, choppier). The MP4 export decodes the frames
-    it needs at any speed; its sound is stretched (WSOLA) at any rate; Resolve / Premiere get the Time Remap speed
-    (their box takes up to 100000%). The script's playback speed stays 0.25× to 4×. No library: guards and a branch.
-  Ideas left out (unranked): tags / bins / favourites / a Recent group; dragging a tile straight onto a row (the window
-  covers the page); dropping files into the browser without a row; a "same file in 3 scripts" badge.
-  - [x] **AS-22** An inset track of clips (Kiva, 2026-12-14: "I need a feature to inset essentially another timeline
-    worth of clips"; mock-up https://claude.ai/artifact/3HsmZJ5VJM88NjRZhgXMPT). Kiva's picks: A, its own track (not B,
-    an inset per row, nor C, another script as the inset); four corners and S / M / L now, free drag later; sound off.
-    Built so: a lane "Inset" under the voice-over; each clip starts where it is put and runs its own length across
-    rows; drag to move (it goes to the row under it, its Files line with it), drag its end to trim, ← → and Delete;
-    + Add puts a picture or clip at the playhead. Kept on the row where it starts: its file a Files line marked for the
-    timeline (its cut, speed, crop there as any clip's) and `inset <path> from 1.5 s for 6 s top left small` in the
-    Timeline line. It plays muted in a box over the timeline's preview, in the MP4, and on a track of its own above
-    the others in the Resolve / Premiere zip (`insetBox`, lib/collage.ts). No library: the preview's own player, the
-    export's own drawing and the XML's stacked tracks already did each part.
-    - [x] **AS-22b** Reuse a file for an inset (Kiva, 2026-12-14: "The inset needs to be able to reuse from the asset
-      browser"): the inset track's Add is the Add dropdown, Choose a file… or Reuse a file… (one file).
-    - [x] **AS-22c** Inset quick fixes before the rework (Kiva, 2026-12-14, mock-up
-      https://claude.ai/artifact/BHy2yHa9knCqD262s3chsj): snapping to row starts, run-on ends, the playhead and other
-      insets (Alt drags freely); a delay box; an inset waits for a clip running on under its row (`over run-on` when
-      unticked); Edit… on the inset panel.
-    - [ ] **AS-22d** (side idea, Kiva 2026-12-14: "save that for later if we ever add interview support") Inset clips
-      also snap to each spoken word of the voice-over. Not built.
-  - [x] **AS-23** Drag and resize the inset box freely on the preview (Kiva's pick 2026-12-14: "corners now, free drag
-    later"). Done by AS-30d (clips on top dragged and sized on the big preview). Inset sound, a second inset track
-    and other box looks (round, shadow) are not asked for.
-  - [x] **AS-25** Several inset clips at once, each in its own place, and a place set by hand (Kiva, 2026-12-16: a
-    main clip with little clips on top "depending on the inset place", "common patterns but also custom placement").
-    Clips in different places show together (the preview, the MP4, Resolve / Premiere: a track for each place); of
-    two in one place the later shows, so clips one after another in a place are a sequence cut at a time. The inset's
-    panel has the frame in small: drag the box anywhere, its corner to size it (`at 12% 8% size 30%`); the corners
-    and S / M / L stay the common places. Dragging on the preview itself is still AS-23.
-  - [x] **AS-26** The inset clips on the timeline, built way A, "little clips stacked on the main clip" (Kiva's ask
-    and drawing, 2026-12-16: "a main clip and then lil clips that can lie on top depending on the inset place … if
-    you hover over it [it] expands upwards so you can select and drag and edit"; one of three ways built that night
-    for Kiva to pick). The separate inset lane is gone: each clip is a thin strip on the Pictures track's tiles, along
-    the top for a place high in the picture, along the bottom for one low, places in a band stepped apart. Pointing at
-    a strip (or focusing it, picking it, a tap on a touch screen) opens the stack upward: a line for each place, named
-    ("Top left · small", "Placed by hand"), where a clip is picked, dragged, trimmed and keyed as on the old lane; it
-    closes a quarter second after the pointer leaves with nothing picked. Add stays on a slim Inset line under the
-    voice-over and in the open stack's corner.
-  - [x] **AS-27** One switch for running on, for any place (unification step 1, Kiva's go 2026-12-16; plan in the
-    morning's decisions, "a row's picture is a set of places … any place can run under the next rows"). A clip on top
-    that lasts past its row's end gets the row clip's choice, in the same words and the same buttons (`RunOn.svelte`):
-    "Run on under the next row" (its default, as since AS-22) or "Stop at the row’s end" (` stops` on its `inset`
-    part: cut at the row's end in the preview, the MP4 and Resolve / Premiere alike).
-  - [x] **AS-28** Cuts at a time for a row's own sequence (unification step 2, Kiva's go 2026-12-16; Kiva 2026-12-14:
-    "sequence via a duration marker as well as words"): under Cut on a word, Cut at a time is a bar of the row's
-    pictures with a line where each starts; drag a line (or ← →) to cut there at a time, Delete takes it off. Written
-    among the words, `cuts at "water" 4.5 s`; a time cut needs no take or word timings.
-  - [x] **AS-29** Handier stacked insets (Kiva 2026-12-16: "any quality of life changes we could make?"; mock-up
-    https://claude.ai/artifact/RsbhotP5jsD5AiF1YcTJVd; Kiva's picks and go 15:36Z). Two steps:
-    - [x] **AS-29a** Editing the stack: opens on a click only (a hover shows its name, place and length); Esc, a press
-      outside or × Close closes it; Pin keeps it open, remembered on this computer; the playhead runs up through it;
-      pointing at a clip outlines its box on the preview (dashed when not on show then); closed, a "Now" badge by the
-      playhead picks a clip on show; a file dragged in from the computer lands on the line under the pointer; a clip
-      dragged along its line or onto another (its place changes), lifted with a dashed landing box; both ends trim;
-      no two clips overlap in one line (a moved one slides to the nearest gap, a trimmed end stops at the next clip).
-    - [x] **AS-29b** Lines as layers: the top line in front in the picture (preview, MP4, XML), kept in the front
-      matter (`layers: [...]`, front first); a line picked up and dragged up or down (the others slide, its clips go
-      with it), or chosen and moved with ↑ ↓ in the header (a picked clip's line too, and its right-click menu);
-      "+ Line placed by hand" adds an empty line on top, its box dragged on the preview (a place set by hand moves
-      there with all its clips); an empty line can be taken off. (The "+ Line placed by hand" button went on Kiva's
-      ask, 2026-12-17.)
-    - [x] **AS-29d** The open lines' names stay at the timeline's left edge as it scrolls, a small tag in front of
-      the clips that a press goes through (Kiva 2026-12-17, pick B; mock-up
-      https://claude.ai/artifact/9S7uBpWW2EM9jVtj6xf1VE); the header's Add and Close stay in view too.
-    - [x] **AS-29c** The Now badge moved up onto the ruler, just right of the playhead's red dot, so it is easier to
-      see (Kiva 2026-12-16, same-size chips; mock-up https://claude.ai/artifact/Fq7kDD8Xn9xnSBy38rvb2i).
-  - [x] **AS-30** Clip unification steps 3 to 7 (Kiva's go 2026-12-16 16:40Z, "Do B and go"; mock-up
-    https://claude.ai/artifact/GTU9yViQ2HuSj6VVpgZ1GY; spec /mnt/project-files/unify-3-7/handoff.md). Five steps:
-    - [x] **AS-30a** (step 3) A collage's places from ready-made layouts (two places: eight; three: five; the app's own
-      first, wide or upright) or set by hand from the panel (Where: a spot card of the places, numbered and coloured,
-      a click on another swaps; H and V; Size: S M L Full with a marker, or a number); + Save layout keeps one for
-      everyone in the folder (`.studio/layouts/`), × or right-click deletes it, Undo brings it back. Written
-      `collage big and small`, `a.mp4 at 0% 25% size 50%`; a collage without them is drawn as before. Panel
-      arrangement B (Where | Size | Arrange). Not decided yet: layouts for four places or more; renaming a saved one.
-    - [x] **AS-30b** (step 5) One snapping rule on the timeline (lib/snaps.ts): a row's length, a cut at a time and a
-      clip on top snap to rows' edges, the playhead, cut markers and clips' ends within 8 px (never spoken words);
-      Alt is exact; a dashed blue guide shows the point.
-    - [x] **AS-30c** (step 4) Speed | Length | Fit its turn for clips on top: Speed from a list (a picture has none),
-      Length typed (`for`; a video sped to fit), Fit its turn (`(edit: fit turn)`: until the next clip in its place
-      starts, else its row's end), with a short note of what each does. Changed in AS-30d (Kiva 18:42Z, "choose for
-      me based on other video editor behavior"): Fit its turn fills the gap to the next clip in its place like an
-      editor's fit to fill, across rows while the clip runs on (the default), to its row's end when none follows;
-      with "Stops at the row's end" it ends there at most. A use with its own length keeps it.
-    - [x] **AS-30d** (step 7, AS-23) Clips on top and collage places dragged and sized on the big preview
-      (PreviewBoxes.svelte): a click picks (its panel opens) and shows four corner handles (sizing from the opposite
-      corner) and a middle dot (sizing around the middle); a click on the picture away lets go; box snapping to
-      ¼ ⅓ ½ ⅔ ¾ full, the edges, the 4% margin, thirds, the middle and other boxes, with a yellow line, Alt exact
-      (lib/boxsnap.ts). A collage place shows "1 · name" in its colour and lights in the panel. The clip-on-top panel
-      in arrangement B: Where (nine spots or Custom, H, V) | Size (S M L Full, marker, number) | Timing; the small
-      frame retired. Old words (`top left small`) are kept wherever a box is exactly one of them. Not built: the
-      keyboard on the preview's boxes (the panel's numbers do it), handles in the small docked preview are tiny.
-    - [x] **AS-30e** (step 6) The format word `place`; only rows changed get the new words (lib/placewords.ts):
-      `place fills: a then b at "w"`, `place shares[ at X% Y% size W%]: a then b at 2.5 s`, `place on top[ left small |
-      at X% Y% size W%]: a from 1 s for 4 s then b at 6 s`. Old words still read, a row nobody changes keeps them; a
-      row changed is written whole in the new words. Each cut stays its own clip with its own time or word (for
-      BD-1). Kept in the old words: cuts mixing words and times (`cuts at "w" 4.5 s`), a picture left in `same place`
-      that no place lists. Place keys did not change, so `layers:` needs no rename. The inset edits moved to
-      lib/insetedit.ts (timeline.ts at its ceiling).
-  - [x] **AS-31** Swap a clip between the row's pictures and the clips on top (Kiva 2026-12-16 19:59Z: "easy ways to
-    swap stuff between being used as a collage/sequence or inset"; mock-up https://claude.ai/artifact/BjUKe7nm4uyMfsZuWmCRtB;
-    her picks: Use as and drag, "stays where it was"; Go 20:06Z). Two steps:
-    - [x] **AS-31a** Use as (lib/swap.ts, UseAs.svelte, the add dropdown's style): on a clip on top's panel and a row's
-      pictures line, and as "Use as: …" on the right-click of a clip on top's strip, a picture in the row panel, a chip
-      in the Order line and a box on the big preview. A clip on top becomes its own place in the collage (where it
-      showed, set by hand) or joins a place (plays last there); a picture goes on top at its box, from its turn for its
-      turn, stopping at the row's end (a picture that filled the frame: top right, small), or the whole place goes as one
-      line; a picture leaves a shared place for one of its own (layout for the new count). The other places keep where
-      they showed when the count changes. Its Files line is untouched; one Undo step.
-    - [x] **AS-31b** One picture line in the row panel (Kiva 21:20Z: the panel's Use as, every picture × every way, was
-      "in no way usable"; 21:22Z merge the two picture displays first; mock-up https://claude.ai/artifact/CEYc4XzQaMAtni8PCqsqf4,
-      her pick B "grouped by place", Go 22:50Z). PictureLine.svelte replaces the file chips and the order line: places
-      as boxes in their colour, chains split, the grey join joins, drag onto a picture reorders, into a box joins, onto
-      "Drop here: own place" splits out; + Add. The picked picture's bar: what it is, In the timeline, Use as with only
-      its ways, Sequence/Collage, Play from here. Where lost its place tabs and names.
-    - [x] **AS-31c** Clips on top as one more box at the end of the line, after a divider (line + layers mark): drag a
-      picture or a place's name in, a clip out into a place or own place; a ↳ mark at the start of a wrapped line
-      (measured rows, lib/linewrap.ts, no end mark). A clip on top's click opens its own panel (Where, Size, Timing).
-      The first try's strip-to-zones drag (branch claude/project-thread-456qog) was left out: the box does the same
-      from the row panel, and the strips keep Use as on their right-click.
-  - [x] **AS-32** Pick several files and add them as the row already is (Kiva 2026-12-16 19:59Z: "I desperately need file
-    selection to allow me to select more than one without selecting a group"; 21:13Z "if there is a sequence it goes in
-    the sequence, if only a collage it adds to the collage"; mock-up https://claude.ai/artifact/7fr3czfj1L9c9G4Aqg4ZRL;
-    Go with Add as 21:14Z). lib/addas.ts: files added to a row join its sequence, or its collage a place each (an empty
-    row or one picture given several: a collage); Reuse a file has "Add as: Sequence / Collage / On top" beside Add,
-    starting on what the row is. Clips on top's Add (Choose a file… and Reuse a file…) takes several, at the
-    playhead, each in its own small corner (it kept one before).
-  - [x] **AS-33** Replace a picture with a newer version (Kiva 2026-12-16 21:58Z: "a replace feature in the edit mode of
-    pictures ... to just quickly replace it with a newer version"; mock-up https://claude.ai/artifact/GqsXUoungJY57un2EccUxG;
-    picks: a menu with From this computer… / Reuse a file…, turn and crop kept, other rows "give me a choice"; Go
-    22:04Z). lib/replace.svelte.ts: the row keeps its place, timing, credit and edit, only the path changes (as a
-    rename does); the old file stays; the note has Undo and, when other rows use the old file, "Replace it there too".
+- [ ] **AS-22d** (side idea, Kiva 2026-12-14: "save that for later if we ever add interview support") Inset clips
+  also snap to each spoken word of the voice-over. Not built.
+
 - [-] **UX-5** Clicking a section name on the unpinned timeline still jumps the page to its first row, as clips did
   before PR #166. Fix: the same rule as the clips (jump only while pinned; "↑ Go to the row" otherwise).
   Dropped 2026-11-15: the timeline drawer (SB-4, agreed by the user) replaces Pin / Unpin, so there is no unpinned timeline.
@@ -449,58 +263,11 @@ What the rebuild did not reach, or reached only with shared helpers and no speed
 by Claude (only AR-1's place is the user's pick); each starts by measuring, and the order is redone from the numbers.
 One at a time, each merged and checked live. A step with anything visible gets its mock-up agreed first.
 
-- [x] **AR-5** Recording and takes (2026-12-09; measured first, perf/ar-5 in the project files; the user picked "through
-  the shared player"). A take plays in the one `<audio>` (lib/takesound.ts, drawn by `MediaPlayer`), led by the script's
-  player: no whole-take decode before each ▶, the browser keeps the pitch at other speeds, and the voice store's second
-  player is gone. The timeline makes waveforms only near its view, two at a time. lib/stretch.ts stays for the video
-  export alone. Recording itself was quick and is as it was. Not looked at, and ideas for the user to rank:
-  - [ ] **AR-5a** Speech (Follow my voice, word times): never measured (the models can't run in Claude's container);
-    its two workers repeated the same set-up (graphics card first, then the processor). The set-up is now shared
-    (2026-12-10, lib/speechstart.md); measuring is still open, so the step stays unticked.
-    Risk: how slow speech is on the work PC is unknown until it is measured there (KP-7).
-  - [x] **AR-5b** Follow my voice opens the computer's default microphone, not the one picked in Settings.
-    Built (Kiva's go, 2026-12-10): `lib/listen.ts` opens the chosen mic through `openMic` (lib/mic.ts) like a take;
-    `openMic`'s third argument overrides a take's sound settings, so listening keeps echo cancellation and auto gain.
-    When the picked mic is unplugged the default listens and the teleprompter says so, in a take's words. No library:
-    one browser call.
-  - [x] **AR-5c** Keep each take's waveform with the take, so the timeline never decodes a take to draw it.
-    Built (Kiva's go, 2026-12-10; no library: wavesurfer.js, waveform-data and peaks.js would add code and still need
-    saved points): a take's JSON keeps `wave`, the loudest sample of every 25 ms of the whole recording, made in the
-    same decode as its measure (lib/cleanup.svelte.ts `waveOf`). The timeline crops and evens it out as Settings says
-    when it draws (lib/waveform.ts `keptPeaks`), so the crop and the switches need no new one. Takes from before get
-    theirs once, from `levelAll`, the rest of their note kept; until then, or in a folder that can't be written, the
-    timeline decodes them as before.
-- Code a library could replace (Kiva, 2026-12-10: "any parts of the codebase that would really benefit from being
-  replaced by a library"). A survey of src/ (about 36,500 lines): most hand-written code is the app's own logic, and
-  earlier steps already checked libraries for most machinery. Two small wins were found, for Kiva to rank:
-  - [x] **AR-14** The four IndexedDB wrappers as idb-keyval (Apache-2.0, 6.3.0 of 2026-07-08, about 0.5 KB gzipped):
-    `browserStore` in lib/versioncache.ts (History, comments, thumbs, drafts), the folder store in lib/remember.ts,
-    the models store in lib/sealedmodels.ts and the record store inside lib/memfolder.ts. About 90 lines fewer. The
-    database names stay, so the picked folder and kept copies survive; "a new version empties the store" becomes a
-    new name (lib/formernames.ts already deletes old ones). Low risk, small effort.
-    Done (Kiva's go, 2026-12-10): `idbStore` in lib/versioncache.ts is the one opening, turning a throw on open into a
-    refused promise; memfolder's own write queue went too (IndexedDB runs them in order). 152 lines out, 70 in.
-  - [x] **AR-15** The hand-made zip code as fflate (MIT, 0.8.4 of 2026-12-07, about 6 KB gzipped, loaded only with the
-    Resolve / Premiere export and Word previews): lib/zip.ts (writing, stored) and `unzipEntry` in lib/preview.ts.
-    About 80 lines fewer, and a read zip's checksums get checked. `zipIndex` in lib/sealedmodels.ts stays: it reads
-    the large models zip in place by slices, and fflate would load all of it into memory. Low risk, small effort.
-    Waiting (Kiva, 2026-12-10: "delay AR-15 until we are done touching the deploy, then reevaluate"): lib/zip.ts
-    also writes speech-models.zip at deploy (scripts/models.ts), byte for byte the same for a lock, and its SHA-256 is
-    published against a release made once; fflate writes other bytes, so the deploy would need a new release. A
-    draft of the rest is in the project files (library-survey/ar15-fflate-draft.patch).
-    Done (Kiva's go, 2026-12-10, after BX-7): the export's zip and the Word previews' unzip are fflate, a 10 KB chunk
-    fetched only then. fflate's zip differs from ours only by the UTF-8 flag on plain-ASCII names (4 bytes a file,
-    no option to set it), so the models' zip keeps its own writer in scripts/storedzip.ts, never shipped, with a test
-    holding a known zip's SHA-256: the published checksum and release stay as they are.
-  - Checked and not worth it: OverlayScrollbars or SimpleBar for lib/glide.ts (they jump to the mouse, and the glide
-    was the point of UX-17); the browser's own private file system for lib/memfolder.ts (tried: Chrome refuses it
-    on a file:// page, where the sealed app runs); zip.js for all three zip readers (about 72 KB gzipped);
-    markdown-it, marked or micromark for lib/format.ts and lib/wikitext.ts (the app's own marks and `[[links]]`,
-    and lib/find.ts mirrors `toHtml` letter for letter); citation-js for lib/cite.ts (a CSL engine many times the
-    size of four styles); soundtouchjs for lib/stretch.ts (LGPL, and only the video export uses it);
-    @floating-ui/dom for the tour card (its avoid and floor rules are its own; about 6 KB to save ten lines);
-    node-diff3 for lib/merge.ts (it merges rows by id and field, not lines of text); wavefile for lib/wav.ts and
-    textarea-caret for lib/caret.ts (neither released since 2022).
+- [ ] **AR-5a** Speech (Follow my voice, word times): never measured (the models can't run in Claude's container);
+  its two workers repeated the same set-up (graphics card first, then the processor). The set-up is now shared
+  (2026-12-10, lib/speechstart.md); measuring is still open, so the step stays unticked.
+  Risk: how slow speech is on the work PC is unknown until it is measured there (KP-7).
+
 Pruning the leftover dead code is done: CR-11 (PR 483), with knip in Tests keeping it out.
 
 ### Known problems (asked by the user, 2026-12-11: "let's add more problems to the roadmap in general"; unranked)
@@ -533,9 +300,6 @@ each carry a one-line "Risk:".
   (PRs 687, 699).
 - [ ] **KP-11** Time: learning mode's fading over weeks and a two-month gap (HP-6), a tab left open across a real
   deploy (CR-12), the remembered folder after Chrome takes access back (AP-25): only made up in tests.
-  - [x] **KP-11a** A tab left open across a deploy (2026-12-11): a test swaps the site under an open tab (the old build's
-    files answer 404); the voice-over's worker broke quietly. Now a part that can't be fetched, or the tab coming back,
-    checks the site, and "A new version of the studio is live" offers Reload, which saves first (lib/newversion.md).
 - [ ] **KP-12** Speed on the work PC: PB-23 (heavy shots at 10 to 12 frames a second) and the sensor's cost (PB-17d)
   wait on a reading there; CI's ceilings (RL-2) come from a runner with no graphics card.
   Read 2026-12-14 (Kiva, Erissi, Edge, the whole big example with both sensors): seen working there: row 11's
@@ -543,10 +307,6 @@ each carry a one-line "Risk:".
   black after row 19 (PB-21), every stand after a cut 2 to 49 ms (PB-18, PB-25), clips put back on their row's time
   (PB-24; every wait had 4 to 47 s of file loaded, so the card or decoder, not the drive). Not fixed: PB-23 (KP-41),
   and row 1's start (KP-42).
-
-Found by a code audit (2026-12-11, PRs 648 to 665 read against their notes; nothing here was run in a browser):
-
-Found by a code audit (2026-12-12, PRs 666 to 697 read against their notes; nothing here was run in a browser):
 
 - [ ] **KP-31** The locked box can't switch off WebRTC (found 2026-12-12, PL-1a; seen in test Chromium): no policy
   directive covers it, so HTML run in sandbox.html (a wiki calculator, a plugin) could send what it is handed to a
@@ -580,7 +340,6 @@ Found by a code audit (2026-12-12, PRs 666 to 697 read against their notes; noth
   waits for the cursor and sees the words in it before the switch, so a typing lost on the way in (a likely cause)
   can't fail it, and a fail at line 172 now is the app's. Watch for a third time.
 
-
 Found by a site crawl (2026-12-18: every button on Write, Review, History and Assets clicked in the example at 1024,
 1280 and 1920 wide, the first visit and tour walked; test Chromium only). KP-72 to KP-76 were fixed in its PR
 (docs/roadmap-done.md). Screenshots: the project files' site-crawl-1218/. Kiva ranked them 2026-12-18: KP-77 to KP-83 "Fix next", all done
@@ -596,7 +355,6 @@ fixed in the audit's PR): all done, in docs/roadmap-done.md.
 Found by a code audit (2026-12-17 evening, PRs 861 to 878 read against their notes; nothing here was run in a browser.
 KP-68's four slips were fixed in the audit's PR):
 
-
 Found by a code audit (2026-12-23, PRs 880 to 964 read against their notes; nothing here was run in a browser). Three
 were fixed in the audit's PR: words pasted from a row (RL-1) showed as `[words](#row/id)` in History and in Approve's
 Still open list; in full screen the player bar stayed faded after a pause with the mouse at rest; Images and files
@@ -606,6 +364,24 @@ kept making shared pictures after the script was left (they stayed in memory unt
   (lib/madecopy.ts, `psdPicture`); those files can be hundreds of MB. The full-size flattened picture sits at the
   file's end, so reading less means Photoshop's own small thumbnail (about 160 px): blurrier tiles, a look for Kiva to
   agree (for example, only for files over 100 MB). Keynote and PowerPoint were fixed 2026-12-23 (PR below, KP-96..98).
+
+Found by a code audit (2026-12-28, PRs 965 to 998 read against their notes). Ten were fixed in the audit's PR
+(docs/roadmap-done.md, Known problems); two change what a person sees or decides, for Kiva to rank:
+
+- [ ] **KP-119** The published-video page (title, description, thumbnail) after a drive outage: a field you changed
+  meanwhile replaces a teammate's newer one without asking (lib/sendback.ts, `saveVideo`), and `video.md` has no
+  History to get it back from. With the drive up the same rule leaves a gap of seconds; after an outage it is hours.
+  Ways: keep theirs and say so, or ask as for a row.
+- [ ] **KP-120** (low) Settings › This computer: before the browser's OK is given again after a restart, Change folder…
+  and Stop using it can be pressed though edits made while the drive was down may wait in that folder (it can't be
+  looked into yet). They stay on disk and are found when the same folder is picked again. Way: one line that says so.
+  Turning the buttons off instead would trap someone whose folder has moved.
+- [ ] **KP-121** (low) Left over from the review of 2026-12-18 (PR 901), read in the code again on 2026-12-28: a wiki
+  page with a rule of 12 or more dashes shows as plain lines (lib/wikitext.ts `DEEP` counts them as nesting); a lesson
+  saved from a comment with a link to a row keeps the link's Markdown; an MIT licence that lists an Apache notice reads
+  as Apache (lib/pluginzip.ts `licenceOf`); a plugin whose adding fails halfway leaves its folder behind
+  (`putPlugin`). And the yellow line under commented words (`--comment-line`) is 2.0:1 on white, under the 3:1 the
+  contrast test holds elsewhere: a look for Kiva.
 
 ### Improvement ideas (overnight survey, 2026-12-12; the user: "check for any opportunities to better the UX/UI, functionality, speed"; unranked, nothing built)
 
@@ -737,14 +513,6 @@ What changed in two weeks: the code grew from 30,000 to 48,000 lines (317 to 526
   memory growing about 0.3 MB a round, the same on both builds. The page's own scroll bar (lib/glide.ts) was a
   fifth of the scroll profile, but drawing without it made no difference: the browser lays the page out anyway.
 
-- [x] **PF-23** The start-up download is at 259.3 of its 260 kB ceiling (`npm run size`), and carries what only a
-  window opened later needs: Settings (70 files, through List.svelte), the Files window (38 files: the table library,
-  the fuzzy search), Feedback (with perfect-freehand), For IT, and the voice store (the list only needs a take's
-  length). Plan: fetch each when first opened, as the Editor already does (lib/lazy.ts); move the list's two take
-  helpers out of voice.svelte.ts; an import rule keeps them out of the start. Can't change: what any screen shows.
-  Checked by: `npm run size` before and after, the locked pictures and a pixel-exact pass of each window, the e2e
-  suite. Estimated 80 to 110 kB less. Done (2026-12-23): 259 → 149 kB; Settings, Files and For IT load when opened
-  (Feedback stays: its tour steps register as it loads); the ceiling is 155 kB and an import rule holds it.
 - [ ] **PF-24** Icons cost most of a row's making: while scrolling the long script slowed 4×, Lucide's icon part
   (`@lucide/svelte`, which builds each icon's SVG piece by piece) was 1.2 s of the 2.7 s spent making rows; a row has
   ten icons. Plan: Icon.svelte draws each icon from one ready-made SVG (Lucide's own sprite or static SVGs, library

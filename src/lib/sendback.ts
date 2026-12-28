@@ -6,7 +6,7 @@ import { awayFolder, isChange, workOf } from './awayfolder';
 import { currentText } from './currenttext';
 import { diff, fold } from './changes';
 import { subpath } from './dirs';
-import { patiently, writeFile, writeText } from './files';
+import { patiently, writeText } from './files';
 import { edited, editsOf, noteWritten, type Journal } from './journal';
 import { sentFrom, SHARED, skipped, type Kept } from './mirror';
 import { renameInRows } from './naming';
@@ -25,13 +25,13 @@ type Home = { kept: Dir; list: (script: string) => Promise<Kept | null> };
  * the same place meanwhile: its text waits in this browser and is asked about when it is next opened. */
 type Sent = { script: string; edits: number; ask: string | null };
 // What is being sent. `beat` is called at each step: it throws once the sending was given up on (a drive that hangs),
-// so what it was waiting for does nothing more when it comes at last.
-type Job = { team: Dir; kept: Dir; me: string; beat: () => void };
+// so what it was waiting for does nothing more when it comes at last. `longer`: ms the next step may take besides.
+type Job = { team: Dir; kept: Dir; me: string; beat: (longer?: number) => void };
 /** `was`: its name here. `failed`: why it couldn't be sent; its edits stay noted, for the next time. */
 export type Result = Sent & { was: string; failed?: unknown };
 
 /** Sends every script's edits to `team`. Throws when the drive goes again; what wasn't sent stays noted. */
-export async function sendBack(team: Dir, home: Home, copies: Dir | null, me: string, beat = () => {}): Promise<Result[]> {
+export async function sendBack(team: Dir, home: Home, copies: Dir | null, me: string, beat: Job['beat'] = () => {}): Promise<Result[]> {
   const job: Job = { team, kept: home.kept, me, beat };
   const here = awayFolder(team.name, home.kept, copies, home.list);
   const sent: Result[] = [];
@@ -70,10 +70,8 @@ async function copy(from: Dir, to: Dir, key: string, { beat }: Job): Promise<voi
   if (!file) return;
   const [folders, name] = split(key);
   const at = await subpath(to, folders, true);
-  if ((await names(at)).has(name) && (await sameBytes(file, await readFile(at, name)))) return;
-  beat();
-  await patiently(() => writeFile(at, name, file));
-  beat();
+  if ((await names(at)).has(name) && (await sameBytes(file, await readFile(at, name), beat))) return;
+  await sendFile(at, name, file, beat);
 }
 
 async function sendShared(from: Dir, edits: Journal, job: Job): Promise<Sent> {
@@ -194,23 +192,49 @@ async function putFile(from: Dir, to: Dir, key: string, { beat }: Job): Promise<
   const [folders, own] = split(key);
   const at = await subpath(to, folders, true);
   const there = new Map([...(await names(at))].map((name) => [name.toLowerCase(), name]));
+  let sent = false;
   const name = await freeName(own, async (tried) => {
     const other = there.get(tried.toLowerCase());
-    return !!other && !(await sameBytes(file, await readFile(at, other)));
+    if (!other) return false;
+    const found = await readFile(at, other);
+    // Empty, and nobody is writing it (the browser's unfinished .crswap beside it): cut short on its way, so it is free.
+    const writing = [...there.keys()].some((name) => name.startsWith(`${tried.toLowerCase()}.`) && name.endsWith('.crswap'));
+    if (!found.size && file.size && !writing) return false;
+    return !(sent = await sameBytes(file, found, beat));
   });
-  const other = there.get(name.toLowerCase());
+  const as = there.get(name.toLowerCase()) ?? name;
+  if (!sent) await sendFile(at, as, file, beat);
+  return [...folders, as].join('/');
+}
+
+// Written in pieces, each one a sign that the drive answers: a big video takes longer than a drive that hangs is given.
+async function sendFile(at: Dir, name: string, file: File, beat: Job['beat']): Promise<void> {
+  await patiently(async () => {
+    beat();
+    const writable = await (await at.getFileHandle(name, { create: true })).createWritable();
+    const began = Date.now();
+    try {
+      for (let from = 0; from < file.size; from += PIECE) {
+        await writable.write(file.slice(from, from + PIECE));
+        beat();
+      }
+      beat(2 * (Date.now() - began)); // the browser checks the whole file before it puts it in place, with no word meanwhile
+      await writable.close();
+    } catch (e) {
+      await writable.abort().catch(() => {});
+      throw e;
+    }
+  });
   beat();
-  if (!other) await patiently(() => writeFile(at, name, file));
-  beat();
-  return [...folders, other ?? name].join('/');
 }
 
 const PIECE = 4 * 1024 * 1024;
-async function sameBytes(a: File, b: File): Promise<boolean> {
+async function sameBytes(a: File, b: File, beat: Job['beat']): Promise<boolean> {
   if (a.size !== b.size) return false;
   for (let at = 0; at < a.size; at += PIECE) {
     const [x, y] = await Promise.all([a, b].map(async (file) => new Uint8Array(await file.slice(at, at + PIECE).arrayBuffer())));
     if (x.some((byte, i) => byte !== y[i])) return false;
+    beat();
   }
   return true;
 }
@@ -241,9 +265,7 @@ async function sendTakes(from: Dir, to: Dir, edits: Journal, list: Kept, { beat 
     for (const part of [sound, key]) {
       if (!edits.files.includes(part)) continue;
       const file = await mineAt(from, part);
-      beat();
-      if (file) await patiently(() => writeFile(at, split(part)[1], file));
-      beat();
+      if (file) await sendFile(at, split(part)[1], file, beat);
     }
     count++;
   }
@@ -271,12 +293,19 @@ async function sendText(theirs: string, script: string, from: Dir, to: Dir, key:
     for (const [was, now] of renamed) renameInRows(parsed, was, now);
     mine = writeScript(parsed);
   }
-  // Typed last, and not saved here yet.
+  const kept = unsentKey(team, [theirs], branch);
+  const before: Backup | null = JSON.parse(localStorage.getItem(kept) ?? 'null');
+  // Typed last, and not saved here yet: now, or as a try to send that failed found it (its own key is gone by then).
+  const saved = mine;
+  if (before?.typed?.on === base) mine = withEdits(mine, before.typed.base, before.typed.text);
   const typedKey = backupKey(team, [script], branch);
   const typed: Backup | null = JSON.parse(localStorage.getItem(typedKey) ?? 'null');
   if (typed) mine = withEdits(mine, typed.base, typed.text);
   const delta = diff(base, mine);
-  if (!delta) return { rows: 0, ask: null };
+  if (!delta) {
+    if (before?.base === base) localStorage.removeItem(kept); // all taken back since
+    return { rows: 0, ask: null };
+  }
   const rows = Object.keys(delta.rows).length || 1;
   if (branch && !(await isThere(to, key))) {
     beat();
@@ -284,9 +313,8 @@ async function sendText(theirs: string, script: string, from: Dir, to: Dir, key:
     return { rows, ask: null };
   }
   // Edits of an earlier outage not picked between yet stay a question: these go on top of them.
-  const kept = unsentKey(team, [theirs], branch);
-  const before: Backup | null = JSON.parse(localStorage.getItem(kept) ?? 'null');
   const unsent: Backup = before && before.base !== base ? { base: before.base, text: withEdits(before.text, base, mine) } : { base, text: mine };
+  if (mine !== saved) unsent.typed = { base: saved, text: mine, on: base };
   localStorage.setItem(kept, JSON.stringify(unsent));
   if (typed) localStorage.removeItem(typedKey);
   const file = new Saving(team, () => me, () => {}, () => {});

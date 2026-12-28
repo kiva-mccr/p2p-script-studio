@@ -17,5 +17,6 @@ tells it from a real folder.
   is the text everyone had before (`currentText`), taken at the first change file or script.md written.
 - Renaming, moving and deleting the team's files is refused (`WAITS`), but for a take. `prune.ts` `move` asks `isAway`
   before it copies, or a refused rename would leave a second file behind to be sent.
+- It answers for the browser's OK as the folder on this computer does: always "granted" left a save failing for ever.
 - No wiki: it isn't kept here, and a page written now would hide the team's.
 - History isn't packed here (lib/saving.svelte.ts): packing removes version files, which are the drive's.

@@ -24,7 +24,7 @@ shared with Write's Comments tab (RV-13). Approve / Send back (RV-3) are in `Hea
 - What's changed (RV-4, mock-up 28): rows changed since `reviewedAt` (the last Sent back or Approved, from
   `Editor.svelte`) get `.changed` and a "Changed"/"New" tag; removed rows a grey line after the row they followed.
   Always on (RM-2 took away its tick, and Settings' line): "Show edits" is kept per computer (`review-edits`),
-  "Only changed" is not. Show the edits puts the old text in its own element above the cell, never inside it,
+  "Only changed" is not, and folds only while its tick shows (an approval starts the marks again). Show the edits puts the old text in its own element above the cell, never inside it,
   so quotes and highlights still match the cell. The highlights effect reruns on each toggle (the cells are redrawn).
 - Read only: editing happens in Write. Comments come from `Editor.svelte`, which reloads them every 5 s.
 - A selection counts only if it starts and ends inside one cell (`mouseup` on the cell, `selecting`, through

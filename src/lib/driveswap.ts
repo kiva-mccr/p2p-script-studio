@@ -12,7 +12,7 @@ import { copyingIn, inUse } from './leaving';
 import { local } from './localfolder.svelte';
 import { AWAY, keptOf } from './mirror';
 import { problem } from './problems';
-import { askAccess } from './remember';
+import { askAccess, hasAccess } from './remember';
 import { parseRoute, routeHash } from './route';
 import { chooseBranch } from './branches';
 import { stopSaving } from './saving.svelte';
@@ -143,6 +143,8 @@ async function look(): Promise<void> {
     const at = await reach(team);
     if (at === 'asks') ask(team);
     if (at !== 'there' || !team || !calm()) return;
+    // Its OK for the folder on this computer: without it nothing kept here can be read, let alone sent.
+    if (local.folder && !(await hasAccess(local.folder).catch(() => true))) return ask(local.folder);
     tabs?.postMessage('back');
     await back(team);
   } finally {
@@ -150,7 +152,7 @@ async function look(): Promise<void> {
   }
 }
 
-// The browser took back its OK with the drive: the next click asks for it.
+// The browser took back its OK, with the drive or by itself: the next click asks for it.
 function ask(folder: Dir) {
   if (asking) return;
   asking = true;
@@ -195,12 +197,12 @@ async function back(folder: Dir): Promise<void> {
 }
 
 // `work` until it has done nothing for STALLED: then it is given up on, and does nothing more should it go on.
-async function unlessStalled<T>(work: (beat: () => void) => Promise<T>): Promise<T> {
+async function unlessStalled<T>(work: (beat: (longer?: number) => void) => Promise<T>): Promise<T> {
   let last = Date.now();
   let over = false;
-  const beat = () => {
+  const beat = (longer = 0) => {
     if (over) throw new Error('The sending was given up on');
-    last = Date.now();
+    last = Date.now() + longer;
   };
   let watch: ReturnType<typeof setInterval> | undefined;
   try {

@@ -1,5 +1,5 @@
 import { expect, test, type Page } from './base';
-import { EXAMPLE, listFiles, readFile } from './folder';
+import { EXAMPLE, listFiles, readFile, writeFile } from './folder';
 
 // The pre-screen (WL-2a, Kiva's picks 2026-12-25): rows whose words match a saved lesson or a suggestion accepted
 // before, in this script or another, as one folded line under Write's comments; "Doesn't apply" sets one aside.
@@ -264,6 +264,30 @@ test('the words a past lesson matched on are marked too, and go as they are type
 
 // Discard (WL-4, Kiva's picks and Go 2026-12-28): the pasted notes go at once, for everyone, the app's own matches
 // stay, Undo brings them back, and an updated answer can be added after.
+test('an answer goes by the row numbers it was given, though the script was left and changed since', async ({ page, studio, context }) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  await studio.open(files);
+  await page.getByRole('button', { name: 'Export / Share' }).click();
+  await page.getByRole('button', { name: 'Screen with an assistant…' }).click();
+  const win = page.getByRole('dialog', { name: 'Screen with an assistant' });
+  await win.getByRole('button', { name: 'Copy for an assistant' }).click();
+  await expect(win.getByRole('button', { name: 'Copied' })).toBeVisible();
+  // Off to the list, where a colleague's new first row arrives; then back.
+  await page.evaluate(() => void (location.hash = '#/'));
+  await expect(page.getByRole('link', { name: /How Volcanoes Erupt/ })).toBeVisible();
+  await writeFile(page, 'Episode 03/script.md', draft.replace('## 1 <!--', '## 1 <!-- id: newr1 -->\nDialogue:\nWelcome back.\n\n## 2 <!--'), { outside: true });
+  await page.evaluate(() => void (location.hash = '#/Episode%2003'));
+  await expect(page.getByLabel('Dialogue, row 1')).toHaveValue('Welcome back.');
+  await page.getByRole('button', { name: 'Export / Share' }).click();
+  await page.getByRole('button', { name: 'Screen with an assistant…' }).click();
+  await win.getByLabel("The assistant's answer").fill('ROW 2 | simple | A fancy word. | - | EDITOR');
+  await win.getByRole('button', { name: 'Add the note' }).click();
+  await page.getByRole('button', { name: '1 open comment on row 2' }).click();
+  const panel = page.getByRole('complementary', { name: 'Comments' });
+  await panel.getByRole('button', { name: /^Past lessons/ }).click();
+  await expect(panel.getByRole('article', { name: "Assistant's note for row 3" })).toContainText('A fancy word.');
+});
+
 test("the assistant's notes are discarded at once, with Undo, and a new answer shows as usual", async ({ page, studio }) => {
   await studio.open(files);
   const paste = async (answer: string) => {

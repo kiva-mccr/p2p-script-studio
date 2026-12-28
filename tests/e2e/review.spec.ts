@@ -601,11 +601,15 @@ test('rows changed since the last review are marked; the reviewer can show the e
   await expect(bar.getByLabel('Show edits')).toBeChecked();
   await expect(bar.getByLabel('Only changed')).not.toBeChecked();
   await expect(page.getByLabel('Dialogue before, row 3')).toBeVisible();
-  // Approving ends the review: the marks start again from here.
+  // Approving ends the review: the marks start again from here, and nothing stays folded with its tick gone.
+  await bar.getByLabel('Only changed').check();
+  await expect(page.getByText('Rows 1–2 unchanged')).toBeVisible();
   await page.getByRole('button', { name: 'Approve' }).click();
   // Nothing changed since: the strip has no What's changed part.
   await expect(bar).toHaveCount(0);
   await expect(page.getByText('Changed', { exact: true })).toHaveCount(0);
+  await expect(page.getByText(/^Rows? .* unchanged$/)).toHaveCount(0);
+  await expect(page.getByLabel('Dialogue, row 1')).toBeVisible();
 });
 
 test('a first review marks nothing (RV-4)', async ({ page }) => {
