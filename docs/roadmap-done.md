@@ -2979,6 +2979,12 @@ One PR each, in this order.
   click unfolds it in the list, its page like a comment card, rules with no comment as one list page). Built so
   (screens/LessonList.md, screens/LessonView.md, lib/lessonread.md): the lesson files are unchanged; which pages count
   as rules is WL-2g's own list. No library: the page's shape is our own.
+- [x] **WL-2e** Past lessons mark the words they are about (the user, 2026-12-28: "past lessons from the assistant need to
+  highlight what they are concerned about"; mock-up https://claude.ai/artifact/2efTxNmzTW295efknNZ4g1; picks and Go the
+  same day: blue with a dashed line, every card's words while the list is open, the clicked card's stronger). Built so
+  (lib/notemarks.svelte.md): in Dialogue and On screen and on the card, for the matches by words too; a note on a whole
+  row gets a line at the row's edge. No library: the browser's CSS highlights, as the comments' marks. The same line in
+  Review's comments, WL-2e's other half, is an idea on ROADMAP.md.
 - [x] **WL-2g** Wiki pages in Screen with an assistant (the user, 2026-12-28: "add an option to include wikipages for
   wording rules or a style guide"; mock-up https://claude.ai/artifact/P65Y8Uz8v1mZGrvrRRuFBC; picks and Go the same
   day: an Add a page button, remembered for everyone in the folder; then "these could be treated as lessons just

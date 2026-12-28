@@ -23,12 +23,13 @@
   import { plain } from '../lib/format';
   import { QuoteMarks, quotesOf } from '../lib/quotemarks';
   import { markName } from '../lib/markcolours';
+  import { cardIn, noteMarks, wordsIn } from '../lib/notemarks.svelte';
   import { who } from '../lib/who.svelte';
   import { SpokenMark } from '../lib/spoken';
   import type { Marks } from '../lib/visit';
   import type { Words } from '../lib/started';
   import type { Seek } from '../lib/route';
-  import type { Flag, Thread } from '../lib/comments';
+  import type { Field, Flag, Thread } from '../lib/comments';
   import type { Player } from '../lib/play.svelte';
   import { Folds } from '../lib/folds.svelte';
   import { speakers } from '../lib/people';
@@ -295,8 +296,10 @@
   // Typing redoes only the fields that changed, once it pauses (PF-5, `lib/quotemarks.ts`).
   // Put aside (TS-1), it marks nothing: Review's quotes use the same highlights.
   const said = $derived(new Map(talk.map((t) => [t.comment.id, t.comment])));
+  const fieldAt = (table: HTMLElement, row: string, field: Field): HTMLElement | null =>
+    field === 'files' ? null : table.querySelector(`[data-row="${row}"] .${field === 'on_screen' ? 'screen' : 'dialogue'} .shown`);
   const quotes = new QuoteMarks(() => (shown ? table : undefined), () => quotesOf(talk), {
-    cell: (table, row, field) => (field === 'files' ? null : table.querySelector(`[data-row="${row}"] .${field === 'on_screen' ? 'screen' : 'dialogue'} .shown`)),
+    cell: fieldAt,
     name: (id) => markName(who.pick(said.get(id)?.who ?? ''), id === talking), // each writer's colour (ME-2)
     names: ['comment', 'comment-on'],
     rank: (id) => (id === talking ? Infinity : Date.parse(said.get(id)?.when ?? '') || 0),
@@ -323,6 +326,25 @@
     if (shown) untrack(() => quotes.paint());
   });
   $effect(() => () => quotes.stop());
+  // The words Past lessons' cards are about (WL-2e), under the comments' own marks (lib/notemarks.svelte.md).
+  const notes = new QuoteMarks(() => (shown ? table : undefined), () => noteMarks.quotes, {
+    cell: fieldAt,
+    name: (id) => (cardIn(id) === noteMarks.on ? 'note-on' : 'note'),
+    names: ['note', 'note-on'],
+    rank: (id) => (cardIn(id) === noteMarks.on ? 1 : 0),
+    find: wordsIn,
+    priority: -1,
+  });
+  $effect(() => {
+    void [shown, noteMarks.quotes, rowsById, folds.folded];
+    for (const q of noteMarks.quotes) void isFar(q.row);
+    untrack(() => notes.soon(50)); // the list is made again as a row is typed in: once, not on every key
+  });
+  $effect(() => {
+    void noteMarks.on;
+    if (shown) untrack(() => notes.paint());
+  });
+  $effect(() => () => notes.stop());
   // The word being said lit while the script plays (AU-14, lib/spoken.ts).
   const spoken = new SpokenMark(() => player, () => voice.takes, (id) => rowsById.get(id)?.dialogue ?? '',
     (id) => table?.querySelector<HTMLElement>(`[data-row="${id}"] .dialogue .shown`) ?? null);

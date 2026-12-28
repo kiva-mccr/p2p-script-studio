@@ -11,7 +11,7 @@ on and the script it came from, with Open lesson (a lesson with a page, in Write
 ## Rules and pitfalls
 
 - Nothing is drawn while there is no match: no empty line.
-- A click on a card goes to its row (`onShow`); the buttons stop the click there.
+- A click on a card goes to its row (`onShow`) and marks its words stronger there (WL-2e, lib/notemarks.svelte.md); the buttons stop the click there.
 - Doesn't apply offers the one Undo; a write that fails says so in a Notice.
 - The lesson, the matched words and the script's name are people's words: `data-hide`.
 - Not in Review: its comments list has no line for this yet.
@@ -19,6 +19,8 @@ on and the script it came from, with Open lesson (a lesson with a page, in Write
   the open-comment counts), after the matches, tagged "from the assistant" with a sparkles mark. Its words are drawn
   as text only; a swap is shown as words with no button: nothing on the card changes the script.
 - WL-2g: a flag that goes by a rule of a picked wiki page says "lesson from" the page's title and the rule, with Open page.
+- WL-2e: while the list is open, the words its cards are about are marked in the rows, blue and dashed as on the card
+  (`.words`); an assistant's note with no words says "On the whole row" and its row gets a line at its edge.
 - WL-4 (Kiva's picks 2026-12-28, mock-up https://claude.ai/artifact/2gJwa1pJjYsrxtvgqy8MmW): Discard assistant's notes,
   at the top of the open list and only while it has any, clears the pasted notes for everyone, with the one Undo and
   no question first. The app's own matches stay: they come from saved lessons and can't be pasted again.

@@ -5,7 +5,8 @@ the card being read, `suggestion` in Review), and Review's drafts (RV-32: `comme
 so that typing doesn't find every quote again on every key (PF-5). Each screen says where a field's drawn text is and
 which highlight a quote goes in (`look`); `quotesOf` turns comments into the words to mark.
 
-- **Used by:** `screens/Write.svelte`, `screens/Review.svelte` (one for comments, one for drafts; AR-1).
+- **Used by:** `screens/Write.svelte` (one for comments, one for Past lessons' words with a finder of its own, `find`,
+  lib/notemarks.svelte.md), `screens/Review.svelte` (one for comments, one for drafts; AR-1).
   **Tests:** `tests/e2e/comments.spec.ts` (quotes marked; typing redoes only the field typed in),
   `longreview.spec.ts` (a key in the comment box and a card picked keep the marks; a row drawn late is marked).
 

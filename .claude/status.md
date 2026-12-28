@@ -5,6 +5,8 @@ step is ticked in ROADMAP.md (search by its ID), not listed here. Rewritten shor
 history is in git (`git log -- .claude/status.md`).
 
 ## Now
+- WL-2e is done (Kiva's picks and Go 2026-12-28, mock-up https://claude.ai/artifact/2efTxNmzTW295efknNZ4g1): the words
+  Past lessons' cards are about are marked in the rows, blue and dashed, while the list is open (lib/notemarks.svelte.md).
 - WL-4 is done (Kiva's picks and Go 2026-12-28, mock-up https://claude.ai/artifact/2gJwa1pJjYsrxtvgqy8MmW): Discard
   assistant's notes, at the top of the open Past lessons list, clears the pasted notes for everyone, with Undo.
 - WL-3 is done (Kiva's picks and Go 2026-12-28, mock-up https://claude.ai/artifact/87SKuMBD5ZQ248VnXcafsB): the wiki
@@ -19,7 +21,7 @@ history is in git (`git log -- .claude/status.md`).
   the script). The guardrail now reads "the app never uploads; a person may copy out".
 - WL-2a is done (Kiva's picks and Go 2026-12-25, mock-up https://claude.ai/artifact/3kDfH3y1623JeKp1yikPBB): the
   pre-screen matches rows by words against saved lessons and accepted suggestions, one folded line in Write's
-  Comments tab, Doesn't apply with Undo (`.studio/prescreen/`). WL-2b..e wait for Kiva's ranking (ROADMAP.md).
+  Comments tab, Doesn't apply with Undo (`.studio/prescreen/`). WL-2b..d wait for Kiva's ranking (ROADMAP.md).
 - CM-12 is done (Kiva's pick and Go 2026-12-24 03:26Z, mock-up https://claude.ai/artifact/MfYjZHxiqnFaYHn53Lkhpq): a
   whole-row comment resolved by hand shows each column of its row that changed, marked as CM-3's line. Timeline-block
   comments still keep nothing (Kiva's card on them left open).

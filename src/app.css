@@ -64,6 +64,9 @@ button.busy { display: inline-flex; align-items: center; gap: 6px; cursor: progr
 ::highlight(spoken) { background: var(--accent-tint-strong); color: var(--accent-dark); text-decoration: underline 2px var(--accent-dark); } /* the word being said (AU-14) */
 ::highlight(comment-draft) { background: var(--comment-on); } /* the words a new comment is on, while its box is open (RV-31) */
 ::highlight(draft) { background: var(--comment); text-decoration: underline dashed 1px var(--comment-line); } /* your folded drafts' words (RV-32) */
+/* The words Past lessons' cards are about (WL-2e): blue and dashed, as the cards are; the clicked card's stronger. */
+::highlight(note) { background: var(--accent-tint); text-decoration: underline dashed 2px var(--accent); }
+::highlight(note-on) { background: var(--accent-tint-strong); text-decoration: underline dashed 2px var(--accent); }
 /* Find and replace (AP-32): every match, and the one you're on. */
 ::highlight(find) { background: var(--find); } /* stronger than a comment's #fff1c2, so a match in a quote shows (#215) */
 ::highlight(find-on) { background: var(--find-on); }

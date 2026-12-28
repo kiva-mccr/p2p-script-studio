@@ -22,6 +22,9 @@ type Look = {
   // Where marks in different highlights share words, the higher is drawn there (ME-2: the newest comment, the one
   // being read above all); without it, the later in the list.
   rank?: (id: string) => number;
+  // Where a quote's words are in the drawn text (`rangeOf`, the exact words, without it).
+  find?: (shown: HTMLElement, quote: string) => Range | null;
+  priority?: number; // against another QuoteMarks' highlights on the same words: the higher is on top (0 without it)
 };
 
 export class QuoteMarks {
@@ -69,7 +72,7 @@ export class QuoteMarks {
       });
     }
     for (const name of this.#painted) if (!marks.has(name)) CSS.highlights.delete(name);
-    for (const [name, ranges] of marks) CSS.highlights.set(name, new Highlight(...ranges));
+    for (const [name, ranges] of marks) CSS.highlights.set(name, Object.assign(new Highlight(...ranges), { priority: this.#look.priority ?? 0 }));
     this.#painted = new Set(marks.keys());
   }
 
@@ -119,7 +122,7 @@ export class QuoteMarks {
       const marks = new Map(same ? [...was.marks].filter(([id]) => ids.has(id)) : []);
       for (const q of quotes) {
         if (marks.has(q.id)) continue;
-        const range = rangeOf(shown, q.quote);
+        const range = (this.#look.find ?? rangeOf)(shown, q.quote);
         if (range) marks.set(q.id, new StaticRange(range));
       }
       const field = { shown, first: shown.firstChild, text, marks };

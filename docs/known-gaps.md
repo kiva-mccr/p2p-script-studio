@@ -646,6 +646,8 @@ drive (SMB) rather than OneDrive: where a line says "real OneDrive", read "the r
   going from another's open list; an Undo the drive refuses (as with every Undo of a `.studio/` file, nothing says so).
 - The wiki's Lessons (WL-3, 2026-12-28): seen in the test browser with made-up lessons. Not seen: Kiva's own lessons on
   the shared drive (one changed by hand shows as text), a real page of 20 rules.
+- The words Past lessons' cards are about marked in the rows (WL-2e, 2026-12-28): seen in the test browser with made-up
+  notes. Not seen: how often a real assistant's quoted words can be found (one that quotes part of a word marks nothing).
 - Wiki pages in Screen with an assistant (WL-2g, 2026-12-28): seen in the test browser with made-up rules. Not seen: how
   well a real assistant keeps to a long list of rules, or skips the ones it can't judge from words; a page picked on
   one computer showing on another.

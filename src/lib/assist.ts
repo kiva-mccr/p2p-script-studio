@@ -36,7 +36,7 @@ export const codeOf = (p: Past) => `L-${p.id.replace(/[^a-z0-9]/gi, '').slice(-5
 // A row's words as they are copied: on one line, and with no | (the answer's fields are split on it).
 const oneLine = (text: string) => text.replace(/\|/g, '/').replace(/\s+/g, ' ').trim();
 // For finding quoted words in a row: as copied, and whatever the assistant did to the case and the quote marks.
-const loose = (text: string) => oneLine(text).toLowerCase().replace(/[‘’]/g, "'").replace(/[“”]/g, '"');
+export const loose = (text: string) => oneLine(text).toLowerCase().replace(/[‘’]/g, "'").replace(/[“”]/g, '"');
 /** Whether the row still has `words` (in its dialogue or on screen), as an assistant would quote them. */
 export const hasWords = (row: Row, words: string) => loose(`${shown(row).said}\n${shown(row).seen}`).includes(loose(words));
 const EXAMPLE = 'ROW 2 | utilize | Plain words are easier to say aloud. | use | L-ab12c';
