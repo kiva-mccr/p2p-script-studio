@@ -19,6 +19,13 @@ while the drive is down. `watchKept` is told the team's folder and the open scri
   yet is left for next time, or the half would be kept for good.
 - Big files (64 KB and over) are left to lib/localcopies.svelte.ts and only noted (`big`). `script.md`, other `.md`
   files at the top and `.studio/` records are kept whatever their size.
-- `when` moves on only when everything was read: it is what the app says the copy is up to date as of.
+- `when` moves on only when a full look read everything: it is what the app says the copy is up to date as of. The open
+  script gets a full look every 2 minutes, so others' new pictures and takes come too.
+- What is about to be copied is written down first, with '' for its date: a copy cut short by a closed tab would
+  otherwise look like an edit made here (found by the fresh-eyes review). '' means the file may not be here.
+- Two folders of one name (two teams' "Video Scripts") are told apart by this browser's memory of the handle
+  (`kept:<name>`); another browser on this computer takes the name as it finds it. A drive's top folder has no name a
+  folder can have, so it is "Drive".
 - A limit of 0 GB in Settings keeps nothing, and Clear removes these too. The size shown there is the big files' only.
 - One job at a time across this browser's tabs (`navigator.locks`): each would write the list without the other's files.
+  The lock is taken only after the drive answered, and Clear takes it over after 5 s, so a drive that hangs can't hold it.

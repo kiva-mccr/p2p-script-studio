@@ -61,7 +61,16 @@ test('Clear in Settings removes the scripts kept here, and a limit of 0 keeps no
   await expect.poll(async () => Object.keys(await kept(page))).toContain('One/script.md');
   await page.getByRole('button', { name: 'More', exact: true }).click();
   await page.getByRole('menuitem', { name: 'Settings' }).click();
-  const limit = page.getByRole('dialog', { name: 'Settings' }).getByLabel('Copies of scripts you open');
+  const window = page.getByRole('dialog', { name: 'Settings' });
+  // No big files here: Clear is there for the text alone.
+  await window.getByRole('button', { name: 'Clear' }).click();
+  await expect.poll(() => kept(page)).toEqual({});
+  await expect(window.getByRole('button', { name: 'Clear' })).toBeDisabled();
+  await page.reload();
+  await expect.poll(async () => Object.keys(await kept(page))).toContain('One/script.md');
+  await page.getByRole('button', { name: 'More', exact: true }).click();
+  await page.getByRole('menuitem', { name: 'Settings' }).click();
+  const limit = window.getByLabel('Copies of scripts you open');
   await limit.fill('0');
   await limit.blur();
   await expect.poll(() => kept(page)).toEqual({});

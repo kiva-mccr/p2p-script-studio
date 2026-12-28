@@ -8,13 +8,14 @@
   import { sizeText } from '../lib/time';
   import { clearCopies, copies, LIMIT_GB, LIMIT_MAX, measure, setLimit } from '../lib/localcopies.svelte';
 
-  import { clearMirror } from '../lib/mirror';
+  import { anyKept, clearMirror } from '../lib/mirror';
 
   // team: the team's folder, which this one can't be (or be inside).
   let { team }: { team?: FileSystemDirectoryHandle } = $props();
   let error = $state('');
 
-  $effect(() => void (local.ok && measure()));
+  let texts = $state(false); // scripts are kept here (LF-2a), whatever the big files take
+  $effect(() => void (local.ok && (measure(), anyKept().then((any) => (texts = any)))));
   // 380 MB, 2.3 GB: what the copies take.
 
   async function choose() {
@@ -26,7 +27,7 @@
     }
   }
 
-  const clear = () => Promise.all([clearCopies(), clearMirror()]);
+  const clear = async () => (await Promise.all([clearCopies(), clearMirror()]), (texts = await anyKept()));
 
   async function allow() {
     error = (await allowLocal()) ? '' : 'The browser needs your OK to use the folder. Click Allow again, or choose the folder again if it has moved.';
@@ -46,9 +47,9 @@
     <div class="row">
       <span class="took" role="status">{copies.bytes < 0 ? 'Counting…' : sizeText(copies.bytes)} of</span>
       <input id="copies-limit" type="number" min="0" max={LIMIT_MAX} step="1" value={copies.limitGb}
-        onchange={(e) => { setLimit(Number(e.currentTarget.value)); if (!copies.limitGb) void clearMirror(); e.currentTarget.value = String(copies.limitGb); }} />
+        onchange={(e) => { setLimit(Number(e.currentTarget.value)); if (!copies.limitGb) void clear(); e.currentTarget.value = String(copies.limitGb); }} />
       <span class="took">GB</span>
-      <button class="outline" disabled={copies.bytes === 0} onclick={clear}>Clear</button>
+      <button class="outline" disabled={copies.bytes === 0 && !texts} onclick={clear}>Clear</button>
     </div>
     {#if copies.waiting}<p class="hint" role="status">Copying {copies.waiting} {copies.waiting === 1 ? 'file' : 'files'} to this computer…</p>{/if}
     <p class="hint help">A file is copied the first time its script is open, and read from here after, so only the first visit waits on the team's folder. The oldest copies go at the limit; {LIMIT_GB} to start, 0 turns it off. Clearing never touches the team's folder.</p>

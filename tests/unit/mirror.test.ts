@@ -71,6 +71,7 @@ describe('scripts kept on this computer (LF-2a)', () => {
     expect(await tree(to)).toEqual({
       'script.md': 'One and two', 'assets/a.svg': 'a', '.studio/changes/2.json': '{}', '.studio/changes/3.json': '{}', '.studio/changes/mine.json': '{"mine":1}',
     });
+    expect(second.when).toBe(first.when); // assets/ wasn't looked at
     expect(second.files['assets/a.svg']).toBe(first.files['assets/a.svg']);
     await (await from.getDirectoryHandle('assets')).removeEntry('a.svg');
     await bring(from, to, second, true);
@@ -81,6 +82,7 @@ describe('scripts kept on this computer (LF-2a)', () => {
     const { from, to } = await folders({ 'script.md': 'One', '.studio/comments/1.json': '{"v":1,', '.studio/comments/2.json': '' });
     const first = await bring(from, to, none, true);
     expect(Object.keys(await tree(to))).toEqual(['script.md']);
+    expect(first.when).toBe(''); // still on its way: not up to date
     await put(from, '.studio/comments/1.json', '{"v":1}');
     await bring(from, to, first, false);
     expect((await tree(to))['.studio/comments/1.json']).toBe('{"v":1}');
@@ -92,6 +94,17 @@ describe('scripts kept on this computer (LF-2a)', () => {
     const gone = { values: () => { throw new DOMException('gone', 'NotFoundError'); } } as unknown as Dir;
     await expect(bring(gone, to, kept, true)).rejects.toThrow();
     expect(Object.keys(await tree(to)).sort()).toEqual(['.studio/comments/1.json', 'script.md']);
+  });
+
+  it('writes down what it is about to copy, so a copy cut short is not taken for an edit made here', async () => {
+    const { from, to } = await folders({ 'script.md': 'One', '.studio/changes/1.json': '{}' });
+    let noted = none as Parameters<typeof bring>[2];
+    await bring(from, to, none, true, async (kept) => void (noted = kept));
+    expect(noted.files).toEqual({ 'script.md': '', '.studio/changes/1.json': '' });
+    // The tab closed there: the change is tidied away on the drive, and its copy goes with it.
+    await (await (await from.getDirectoryHandle('.studio')).getDirectoryHandle('changes')).removeEntry('1.json');
+    await bring(from, to, noted, true);
+    expect(await tree(to)).toEqual({ 'script.md': 'One' });
   });
 
   it('says it is behind when a file could not be read', async () => {

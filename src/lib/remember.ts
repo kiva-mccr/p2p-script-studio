@@ -15,7 +15,8 @@ type Folder = FileSystemDirectoryHandle & {
 };
 type Picker = (options: { id: string; mode: 'readwrite' }) => Promise<FileSystemDirectoryHandle>;
 // Which remembered folder: the team's ('folder'), or this computer's own (LF-1, lib/localfolder.svelte.ts).
-type Which = 'folder' | 'local';
+// 'kept:<name>': whose scripts are kept on this computer under that name (LF-2a, lib/mirror.ts).
+type Which = 'folder' | 'local' | `kept:${string}`;
 
 // Only Chrome and Edge on a computer can open a folder (Safari, Firefox and phones cannot).
 export function canOpenFolders(win: object = window): boolean {
