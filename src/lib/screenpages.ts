@@ -1,11 +1,11 @@
 // Wiki pages to screen against (WL-2g, Kiva's picks and Go 2026-12-28): a style guide or wording rules, each rule on
 // it a lesson without a comment, for the text copied to an assistant (lib/assist.ts), and which pages those are, kept for everyone in the
 // picked folder: `.studio/screenpages/`, one file per change, the newest counts (docs/studio-folder.md).
-import { uncite } from './cite';
 import { randomId } from './files';
 import { inTurn } from './inturn';
 import { shelf } from './records';
 import { frontOf, frontValue } from './script';
+import { marked } from './shown';
 import type { Page } from './wiki';
 import { bodyOf, filesOn } from './wikilines';
 
@@ -25,7 +25,7 @@ const ITEM = /^(\s*)(?:[-*+]|\d+[.)])\s+(?:\[[ xX]\]\s+)?(.*)$/;
 const words = (text: string) => text.split(/\s+/).filter(Boolean).length;
 // A line as plain words. Only marks in pairs are taken off (not `plain`, lib/shown.ts, which takes every * and $): a
 // rule may be about the sign itself.
-const flat = (text: string) => uncite(text)
+const flat = (text: string) => marked(text)
   .replace(/\[\[([^\]\n|]+)(?:\|([^\]\n]+))?\]\]/g, (_, to, as) => as ?? to)
   .replace(/\[([^\]\n]+)\]\([^)\s]+\)/g, '$1')
   .replace(/(\*\*|__|~~|`)(?=\S)(.+?)\1/g, '$2')
