@@ -23,5 +23,6 @@ Between the two, Wiki pages to check against (WL-2g): `AssistantPages.svelte`.
 - Add the notes waits for the lessons to be read (a lesson's code would name nothing), and Copied goes back to Copy
   when the names tick changes. Not offered on an older save (the Editor says so): its rows aren't the script's now.
 - The rules of every wiki page are known at the paste, not only the picked ones': an answer still names its rule after
-  the picks change. The wiki's pages are read once, as the window opens.
+  the picks change. The picked ones come first, for a rule that is on two pages. If the wiki can't be read the window says
+  so, and the brief is still read on its own. The wiki's pages are read once, as the window opens.
 - The brief is found as `wiki/Screening guide.md` or as + New page names it, `wiki/screening-guide.md`.

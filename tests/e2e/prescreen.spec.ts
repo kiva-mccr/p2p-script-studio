@@ -164,9 +164,12 @@ test('a wiki page of wording rules is added to the copy, remembered, and named o
   await find.press('Escape'); // the box, not the window
   await expect(find).toHaveCount(0);
   await add.click();
+  await win.locator('.item').first().press('Escape'); // from a page in it too
+  await expect(find).toHaveCount(0);
+  await add.click();
   await find.fill('word');
   await find.press('Enter');
-  await expect(win).toContainText('2 lessons, about 9 words.');
+  await expect(win).toContainText('2 lessons, about 7 words.');
   await win.getByRole('button', { name: 'Copy for an assistant' }).click();
   await expect(win.getByRole('button', { name: 'Copied' })).toBeVisible();
   const copied = await page.evaluate(() => navigator.clipboard.readText());

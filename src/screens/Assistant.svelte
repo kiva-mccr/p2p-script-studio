@@ -20,7 +20,7 @@
   import { pickable, readPicked, rulesOf } from '../lib/screenpages';
   import type { Row } from '../lib/script';
   import { undo } from '../lib/undo.svelte';
-  import { listPages, newPageName, type Page } from '../lib/wiki';
+  import { listPages, newPageName, readPage, type Page } from '../lib/wiki';
 
   let { root, dir, title, rows, me, onClose }: {
     root: FileSystemDirectoryHandle; dir: FileSystemDirectoryHandle; title: string; rows: Row[]; me: string; onClose: () => void;
@@ -33,6 +33,7 @@
   let guide = $state('');
   let pages = $state.raw<Page[]>([]); // the wiki's pages that can be picked (WL-2g)
   let picked = $state.raw<string[]>([]); // the picked ones' paths, the same for everyone in the folder
+  let unread = $state(false); // the wiki's pages couldn't be read: said, and none are copied
   let names = $state(false);
   let copied = $state<'' | 'copied' | 'failed'>('');
   let answer = $state('');
@@ -42,17 +43,18 @@
   $effect(() => {
     // The brief by its title's file name, or as + New page names it (lib/wiki.ts `newPageName`).
     const briefs = [GUIDE_PAGE, newPageName(GUIDE_PAGE, [])];
-    const read = listPages(root).catch(() => []);
-    void Promise.all([readLessons(root).then(() => everyPast(root)), read, readPicked(root).catch(() => [])]).then(([all, found, paths]) => {
-      guide = briefs.map((path) => found.find((p) => p.path === path)?.text).find((text) => text) ?? '';
-      pages = pickable(found, briefs);
-      picked = paths;
+    const brief = readPage(root, briefs[0]).then((text) => text ?? readPage(root, briefs[1]));
+    const wiki = Promise.all([listPages(root), readPicked(root)]).catch(() => null);
+    void Promise.all([readLessons(root).then(() => everyPast(root)), brief, wiki]).then(([all, text, found]) => {
+      guide = text ?? '';
+      if (found) (pages = pickable(found[0], briefs)), (picked = found[1]);
+      else unread = true;
       past = all;
     });
   });
 
   const chosen = $derived(picked.flatMap((path) => pages.filter((p) => p.path === path)).map(rulesOf));
-  const rules = $derived(pages.flatMap((p) => rulesOf(p).rules)); // every page's: the picks may change before the paste
+  const rules = $derived([...chosen, ...pages.map(rulesOf)].flatMap((p) => p.rules)); // every page's: the picks may change before the paste
   async function copy() {
     if (!past) return;
     try {
@@ -96,7 +98,8 @@
       <li>The brief: {guide ? `the wiki page “${GUIDE_PAGE}”` : `the built-in one (a wiki page named “${GUIDE_PAGE}” replaces it)`}</li>
       <li>Instructions: flag problems, swaps of {SWAP_WORDS} words at most, no rewriting</li>
     </ul>
-    <AssistantPages {root} {pages} bind:picked {me} ready={!!past} onChange={() => (copied = '')} />
+    {#if unread}<Notice small>The wiki's pages couldn't be read, so none are copied. Check the folder is still open, then open this window again.</Notice>
+    {:else}<AssistantPages {root} {pages} bind:picked {me} ready={!!past} onChange={() => (copied = '')} />{/if}
     <p class="quiet">Left out: who commented, files and notes.</p>
     {#if speakers}<label class="tick"><input type="checkbox" bind:checked={names} onchange={() => (copied = '')} /> Include the speakers' names</label>{/if}
     <Notice small --notice-margin="0">Only paste this into an assistant your workplace has approved for this material.</Notice>

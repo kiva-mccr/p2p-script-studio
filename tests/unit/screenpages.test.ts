@@ -20,6 +20,13 @@ How we **write**.
   not "folk"
 - [ ] See [[Glossary|the word list]] | always
   1. No *fancy* words
+- Write "dollars", never "$" or 2 * 3
+
+Never say:
+
+- blorp
+- Any of:
+  - zib
 
 ![[chart.png]]
 After the picture.
@@ -27,16 +34,18 @@ After the picture.
 
 describe('a page as rules', () => {
   const read = rulesOf(page(text));
+  const coded = (r: { code: string; text: string }) => `[${r.code}] ${r.text}`;
 
   it('makes each list item a rule with a code, keeps the other words, and leaves out pictures and front matter', () => {
-    expect(read.rules.map((r) => r.text)).toEqual(['Say "people", not "folk"', 'See the word list / always', 'No fancy words']);
-    expect(read.lines).toEqual(['How we write.', 'Words', ...read.rules.map((r) => `[${r.code}] ${r.text}`), 'After the picture.']);
-    expect(new Set(read.rules.map((r) => r.code)).size).toBe(3);
+    expect(read.rules.map((r) => r.text)).toEqual(['Say "people", not "folk"', 'See the word list / always', 'See the word list / always: No fancy words',
+      'Write "dollars", never "$" or 2 * 3', 'Never say: blorp', 'Never say: Any of: zib']);
+    expect(read.lines).toEqual(['How we write.', 'Words', ...read.rules.slice(0, 4).map(coded), 'Never say:', coded(read.rules[4]), 'Never say: Any of:', coded(read.rules[5]), 'After the picture.']);
+    expect(new Set(read.rules.map((r) => r.code)).size).toBe(6);
     for (const r of read.rules) expect(r.code).toMatch(/^L-[a-z0-9]{5}$/);
   });
 
   it('gives a rule the same code wherever it sits on the page', () => {
-    expect(rulesOf(page('- A new one\n- No *fancy* words')).rules[1].code).toBe(read.rules[2].code);
+    expect(rulesOf(page('- A new one\n\nNever say:\n- blorp')).rules[1].code).toBe(read.rules[4].code);
   });
 
   it('is copied as lessons, and an answer names its rule and page, kept in the folder', async () => {
@@ -58,7 +67,7 @@ describe('a page as rules', () => {
 });
 
 it('offers every page but the brief and the saved lessons', () => {
-  const pages = [page('# A', 'A'), page('---\nlesson: x\ncomment: c1\n---\n# B', 'Lessons/b'), page('# G', 'screening-guide')];
+  const pages = [page('# A', 'A'), page('---\nlesson: x\ncomment: c1\n---\n# B', 'Lessons/b'), page('# G', 'screening-Guide')];
   expect(pickable(pages, ['Screening guide', 'screening-guide']).map((p) => p.path)).toEqual(['A']);
 });
 
@@ -70,4 +79,15 @@ it('keeps the picks for the folder: the newest counts, even from a computer whos
   expect(await readPicked(root)).toEqual(['A', 'B']);
   await Promise.all([pickPage(root, 'A', false, 'Sam', new Date('2026-12-28T10:00:00Z')), pickPage(root, 'C', true, 'Sam', new Date('2026-12-28T10:00:00Z'))]);
   expect(await readPicked(root)).toEqual(['B', 'C']);
+});
+
+it('changes nothing while the newest picks are still being brought in', async () => {
+  const root = await memFolder(`half-${Math.random()}`);
+  await pickPage(root, 'A', true, 'Sam', new Date('2026-12-28T10:00:00Z'));
+  const at = await (await root.getDirectoryHandle('.studio')).getDirectoryHandle('screenpages');
+  const half = await (await at.getFileHandle('20261228T110000000Z_zzzzzzzz.json', { create: true })).createWritable();
+  await half.write('{ "v": 1, "pag');
+  await half.close();
+  await expect(pickPage(root, 'B', true, 'Sam')).rejects.toThrow();
+  expect(await readPicked(root)).toEqual(['A']);
 });

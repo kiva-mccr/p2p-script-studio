@@ -44,9 +44,13 @@
     query = '';
     button?.focus();
   }
-  function key(e: KeyboardEvent) {
+  // Esc closes the box, from its input or a page in it, never the window (and the answer pasted there).
+  function esc(e: KeyboardEvent) {
     if (e.key === 'Escape') (e.preventDefault(), e.stopPropagation(), close());
-    else if (e.key === 'Enter' && found[0]) (e.preventDefault(), pick(found[0].path, true));
+  }
+  function key(e: KeyboardEvent) {
+    esc(e);
+    if (e.key === 'Enter' && found[0]) (e.preventDefault(), pick(found[0].path, true));
   }
 </script>
 
@@ -69,7 +73,7 @@
       <input bind:value={query} onkeydown={key} placeholder="Find a page" aria-label="Find a page" autocomplete="off" {@attach focusNow} />
       <div class="list" {@attach glide}>
         {#each found as page (page.path)}
-          <button class="item" onclick={() => pick(page.path, true)}><span class="name" data-hide>{shownPath(page)}</span><span class="quiet">{count(read.get(page.path)?.words ?? 0)}</span></button>
+          <button class="item" onkeydown={esc} onclick={() => pick(page.path, true)}><span class="name" data-hide>{shownPath(page)}</span><span class="quiet">{count(read.get(page.path)?.words ?? 0)}</span></button>
         {:else}
           <p class="quiet none">{query.trim() ? 'No other page by that name.' : 'No pages to add. Write one in the Wiki, such as a style guide.'}</p>
         {/each}
