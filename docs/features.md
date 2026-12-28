@@ -16,8 +16,8 @@ The whole of P2P Script Studio, part by part. The [README](../README.md) is the 
 - **Review:** comments and suggestions that writers accept or reject. The comments scroll on their own, with the new
   comment box and "Open · n" kept at the top, beside the script or under it. Click a card to go to its words in the
   script, or the highlighted words to go to their card. Comments, replies and reasons are typed the same way as the
-  plan (formatted as you type, the line you are on showing its Markdown) and shown formatted. A suggestion that puts
-  back words an accepted one changed says so, with a link to it, and "Pick from before" lists the words' earlier wordings.
+  plan (formatted as you type, the line you are on showing its Markdown) and shown formatted. On a
+  suggestion, "Pick from before" lists the words' earlier wordings.
   Write and Review take turns: while a script is in review Write is locked, and a draft has Review locked; a click on
   the locked tab says why and points at Send back to writer or Send for review (the try-it example never locks). "Make a quick fix" opens Write for a typo
   during review: History names the save, and Review tags the row "Changed during review".
@@ -407,7 +407,7 @@ Status: a first working version. What it does today:
   clicked), or comment on a
   whole row; click a comment's yellow words to go to its card (when several share the words, all are lit and each click goes to the next); reply, resolve, reopen; accept or reject suggestions (accepting changes the script, Undo puts it
   back). Deleting a row resolves its comments ("Resolved when Sam deleted the row"), keeping the row's words on the
-  card and, if reopened, the card where the row was; replacing the words a comment is on resolves it with the old and new words. Resolving a comment by hand keeps how its line changed since the comment was made, only the changed words marked ("Resolved by Kiva · the line changed: … running a ~~tiny~~ food factory"), or says the line didn't change. A new comment on words an earlier comment or suggestion put in warns that it may undo it, with See it and the line's earlier wordings in the same box; clicking one turns your comment into a suggestion of those words, your comment becoming its reason.
+  card and, if reopened, the card where the row was; replacing the words a comment is on resolves it with the old and new words. Resolving a comment by hand keeps how its line changed since the comment was made, only the changed words marked ("Resolved by Kiva · the line changed: … running a ~~tiny~~ food factory"), or says the line didn't change.
   Undo brings them back open. What opens (the comment box, a reply box, On hold, Resolved, the review note, rows shown again) grows into
   place rather than jumping in, unless the computer is set to reduce motion. Put on hold shelves a comment or suggestion for later (here and in Write's Comments tab): after 5 seconds
   with Undo it slides into a folded "On hold" list, isn't counted as open, and comes back into the open list, marked

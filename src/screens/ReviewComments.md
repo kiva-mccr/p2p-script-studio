@@ -39,14 +39,9 @@ or Suggest a change, files through `AttachBox.svelte`), "Open · n" with the sor
   `active`, so Review opens a folded column) and scrolls the card and its row (`[data-play]`, Review's row) into view.
 - Sorted (RV-16): `lib/commentsort.ts`; the switch (`SortSwitch.svelte`) is beside "Open · n", sharing Write's
   remembered choice. By Type, an `h3.kind` heading starts each kind in the open list.
-- A suggestion's new words carry `SuggestPast` under them (CM-8): a note when they undo an accepted suggestion, with
-  See it (`see`: Resolved opened, the card picked and flashed), and Pick from before, from `past` (the line's versions).
+- A suggestion's new words carry `SuggestPast` under them (CM-8): Pick from before, from `past` (the line's versions).
   It sits in `{#key}` on the draft's id (KP-62): Continue on a folded suggestion draft switches drafts without closing
   the box, and a kept SuggestPast would offer the first draft's wordings.
-- A comment on words carries `UndoWarn` under its box (#787): a warning when the words are ones an earlier comment's
-  or suggestion's change put in, with the line's earlier wordings inside it; a pick (`pickWording`) switches to
-  Suggest a change with those words, the comment as typed becoming the Why. While suggesting, the same warning
-  (without the wordings: Pick from before has them) shows only when CM-8's note doesn't.
 - A suggestion's reason (RV-27): "+ Add a reason" opens "Why (optional)" (focused); it is sent as `text` only when
   not blank, and Cancel or sending clears and folds it again.
 - What is typed is kept (UX-9): a draft's `said` holds the comment while suggesting, `changed` the new words while back

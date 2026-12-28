@@ -33,8 +33,6 @@
   import { endLessons, lessonKit, readLessons } from '../lib/lessons.svelte';
   import SortSwitch from './SortSwitch.svelte';
   import SuggestPast from './SuggestPast.svelte';
-  import UndoWarn from './UndoWarn.svelte';
-  import { undoes } from '../lib/undoes';
   import type { Version } from '../lib/history';
   import Loading from './Loading.svelte';
   import Spin from './Spin.svelte';
@@ -175,13 +173,8 @@
     flash(card);
   }
 
-  // A suggestion's cell as it reads (CM-8), and See it: the earlier suggestion's card, with Resolved opened.
+  // A suggestion's cell as it reads (CM-8).
   const cellOf = (d: Draft) => { const r = rows.find((r) => r.id === d.row); return r ? plain(fieldText(r, d.field)) : ''; };
-  async function see(id: string) {
-    showResolved = true;
-    active = id;
-    await show(id);
-  }
 
   // The first card on the row being played, else on the next row with one, is brought to the top of the list.
   $effect(() => {
@@ -261,15 +254,6 @@
     queueMicrotask(() => box.focus());
   }
 
-  // #787 (the user's idea): an earlier wording picked under the warning turns the comment into a suggestion of those
-  // words; what was typed as the comment becomes its reason. Comment takes it back to the comment, as typed.
-  function pickWording(words: string) {
-    const d = cur!;
-    suggest(true);
-    d.text = words;
-    if (d.said.trim()) (d.why = d.said.trim()), (d.whyOpen = true);
-  }
-
   // Sent: that draft goes (the box may have moved on while it was being written).
   function finish(id: string) {
     drafts = drafts.filter((d) => d.id !== id);
@@ -327,18 +311,12 @@
           <textarea {@attach glide} bind:this={area} bind:value={cur!.text} oninput={() => (draftMissing = '')} aria-label="Replace with" rows="3"></textarea>
           <!-- KP-62: a fresh one per draft, so Pick from before never offers another draft's wordings. -->
           {#key cur!.id}
-            <SuggestPast list={all} cell={cellOf(cur!)} row={cur!.row} field={cur!.field} quote={cur!.quote} bind:text={cur!.text} {past} onSee={see} />
+            <SuggestPast cell={cellOf(cur!)} row={cur!.row} field={cur!.field} quote={cur!.quote} bind:text={cur!.text} {past} />
           {/key}
-          <!-- #787: a change made for a comment says so too, unless CM-8's note above already does. -->
-          {#if !undoes(all, cellOf(cur!), cur!.row, cur!.field, cur!.quote, cur!.text)}{@render warn(false)}{/if}
         {:else}
           <MarkdownBox bind:box={live} bind:value={cur!.text} oninput={() => (draftMissing = '')} label="Comment" lines={3} autofocus={takeFocus} onpaste={quoteIn} />
-          {@render warn(true)}
         {/if}
         {#if draftMissing}<Notice small>{draftMissing}</Notice>{/if}
-      {/snippet}
-      {#snippet warn(words: boolean)}
-        {#if cur!.quote && cur!.field !== 'files'}<UndoWarn list={all} {me} cell={cellOf(cur!)} row={cur!.row} field={cur!.field} quote={cur!.quote} {words} {past} onSee={see} onPick={pickWording} />{/if}
       {/snippet}
       {#snippet buttons()}
         <button class="primary small" class:busy={adding} type="submit" disabled={adding}>{#if adding}<Spin />Adding…{:else}{cur!.suggesting ? 'Add suggestion' : 'Add comment'}{/if}</button>
