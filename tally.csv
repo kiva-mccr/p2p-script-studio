@@ -297,3 +297,4 @@ date,commit,pr,files,lines,functions,tokens_k,sensors,title
 2026-12-25,6d02af2,989,540,48922,9098,1181,105,"WL-2a: the pre-screen matches rows by words against past lessons and accepted suggestions"
 2026-12-28,a923f8e,990,543,49187,9149,1188,106,"WL-2f: screen with an assistant by copy and paste"
 2026-12-28,06fc1f6,991,545,49398,9193,1192,106,"WL-2g: wiki pages in Screen with an assistant, each rule a lesson"
+2026-12-28,67fd707,992,549,49682,9238,1198,106,"WL-3: lessons in a group of their own, and a page like the comment it came from"
