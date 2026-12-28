@@ -5,7 +5,7 @@ behind `lib/read.ts` (`readThrough`): every file read passes it, and a big one i
 read from its copy when there is one, or is queued for copying when its script is open. `copies` (`$state`) is what
 Settings shows: files waiting, bytes taken, the limit.
 
-- **Used by:** `App.svelte` (`watchCopies`: the team's folder and the open script), `screens/LocalSettings.svelte`.
+- **Used by:** `lib/mirror.ts` (`watchCopies`: the team's folder and the open script; `copies`, `worthCopy`), `screens/LocalSettings.svelte`.
   **Tests:** `tests/e2e/localcopies.spec.ts`, `tests/unit/localcopies.test.ts`.
 
 ## Rules and pitfalls

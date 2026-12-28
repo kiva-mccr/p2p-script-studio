@@ -29,11 +29,16 @@ type Note = { v: 1; script: string; what: string; when: string };
 const notes = shelf<Note>({ folder: 'news', whole: (n) => n.v === 1, text: line, patient: true });
 const newsFolder = (root: FileSystemDirectoryHandle) => subpath(root, ['.studio', 'news'], false);
 
+// Told of each note this tab writes: the scripts kept on this computer follow it (lib/mirror.ts). Set from outside.
+let told: ((root: FileSystemDirectoryHandle, script: string, what: string) => void) | undefined;
+export const heard = (listener: typeof told): void => void (told = listener);
+
 /** A note that `dir` changed: `<time>_<random>_<script folder>.json`. Never throws: a missed note is caught by the
  * next full look. */
 export async function announce(dir: FileSystemDirectoryHandle, what: string): Promise<void> {
   const { root, script } = roots.get(dir) ?? {};
   if (!root) return;
+  told?.(root, script!, what);
   try {
     const when = new Date();
     const name = `${stamp(when)}_${randomId(6)}_${script}.json`;

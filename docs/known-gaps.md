@@ -645,6 +645,8 @@ drive (SMB) rather than OneDrive: where a line says "real OneDrive", read "the r
 - Learning from an assistant's notes (WL-5, 2026-12-28): seen in the test browser with made-up notes. Not seen: whether a
   real assistant leaves alone what was set aside, or goes quiet on things that matter; a note resolved on one computer
   folding on another; the first read of every script's set-aside notes on the network drive (not timed).
+- Scripts kept on this computer (LF-2a, 2026-12-28): seen in the test browser only. Not seen: how long the first copy of
+  a script with a long History takes on the network drive, and whether it slows the opening it follows.
 - Discard assistant's notes (WL-4, 2026-12-28): seen in the test browser. Not seen: notes discarded on one computer
   going from another's open list; an Undo the drive refuses (as with every Undo of a `.studio/` file, nothing says so).
 - The wiki's Lessons (WL-3, 2026-12-28): seen in the test browser with made-up lessons. Not seen: Kiva's own lessons on

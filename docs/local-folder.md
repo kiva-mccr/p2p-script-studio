@@ -16,6 +16,15 @@ P2P Script Studio/        any empty folder the person picks, not one that is syn
       voice/
         k3f9a.webm/
           1765251000000-310000.webm
+  scripts/                the scripts this person opened, laid out as in the team's folder
+    Video Scripts/        the team's folder, by its name
+      .studio/            people, layouts and the pages to screen against
+      .kept/              what is kept of each script, and as of when
+        Episode 03.json
+      Episode 03/
+        script.md
+        assets/           files under 64 KB
+        .studio/          comments, History, branches …
 ```
 
 ## Picking it
@@ -65,6 +74,20 @@ its new date or size is another name, the old copy is removed and a new one made
   removes them). Over the limit, the copies made longest ago go first. Clear removes them all; nothing here is ever
   the only copy of anything.
 - Nothing is ever written from here to the team's folder.
+
+## scripts/: the scripts you opened (LF-2a)
+
+A script opened here is kept here, and stays in step while it is open: your own saves within seconds, others' when the
+app sees them. It is what will let scripts open while the drive is down (LF-2b); until then nothing reads it.
+
+- Everything in the script's folder but files of 64 KB or more (those are in `copies/`), who is editing now and the
+  script list's summaries. A script never opened on this computer isn't kept (Kiva's pick, 2026-12-28).
+- `.kept/<script>.json` lists each file with its date (ms) and size in the team's folder, and when all of it was last
+  the same: `{ "v": 1, "when": "2026-12-28T16:52:00.000Z", "files": { "script.md": "1766940000000-2310" }, "big": {} }`.
+  `big` lists the files left to `copies/`.
+- A file removed from the team's folder goes from here too, and so does a script that is no longer in it.
+- Clear, or a limit of 0, removes it all. Its size isn't counted in the limit: a script's text and records are small
+  beside its videos.
 
 ## What stays in the browser
 

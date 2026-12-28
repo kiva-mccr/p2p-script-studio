@@ -5,6 +5,9 @@ step is ticked in ROADMAP.md (search by its ID), not listed here. Rewritten shor
 history is in git (`git log -- .claude/status.md`).
 
 ## Now
+- LF-2, working while the drive is down (Kiva's picks and Go 2026-12-28, mock-up
+  https://claude.ai/artifact/1Zorrdq4kNhZ88WqQuNCoE): LF-2a keeps the scripts you open on this computer; next LF-2b opens
+  them when the drive can't be reached, then LF-2c sends the edits back (ROADMAP.md).
 - WL-5 is done (Kiva's picks and Go 2026-12-28, mock-up https://claude.ai/artifact/32D35Rr7dDLETnUhEwjnzx): an
   assistant's notes teach as comments do: Resolve, the bookmark, used swaps, and "Doesn't apply" in the next copy
   (lib/notelearn.md).

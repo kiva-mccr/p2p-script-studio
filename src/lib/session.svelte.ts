@@ -4,6 +4,7 @@
 import { Away } from './away';
 import { knob } from './knobs';
 import { closing, saver } from './leaving';
+import { looked } from './mirror';
 import { News } from './news';
 import { Saving } from './saving.svelte';
 import type { Version } from './history';
@@ -114,6 +115,7 @@ export class Session {
       await file.sync();
       await parts.counts(file.listed());
       await files;
+      looked(file.dir.name);
     } finally {
       this.#checking = false;
     }
