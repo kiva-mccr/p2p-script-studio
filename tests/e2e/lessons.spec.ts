@@ -40,11 +40,20 @@ test('the bookmark saves a comment as a lesson page in the wiki, and then opens 
   await card.getByRole('button', { name: 'Saved as a lesson: open it' }).click();
   const wiki = page.getByRole('complementary', { name: 'Wiki' });
   await expect(wiki.getByRole('heading', { name: 'Name where the oxygen goes', level: 2 })).toBeVisible();
+  // As the comment it came from (WL-3), its facts and headings left out; Edit page gives the text.
+  await expect(wiki).toContainText('How Photosynthesis Works, row 4 · ');
+  await expect(wiki).toContainText('Dialogue They turn it into sugar');
+  await expect(wiki).toContainText('Say where the oxygen goes too.');
+  await expect(wiki).toContainText('Still open when it was saved.');
+  await expect(wiki.getByRole('heading', { name: 'How it ended' })).toHaveCount(0);
+  await wiki.getByRole('button', { name: 'Edit page' }).click();
   await expect(wiki.getByRole('heading', { name: 'How it ended' })).toBeVisible();
-  // Its facts (the front matter) and the title line that repeats the page's title stay hidden in the live box.
+  // The front matter and the title line that repeats the page's title stay hidden in the live box.
   await expect(wiki.getByText('comment: ben00001')).toHaveCount(0);
   await expect(wiki.getByText('## The row')).toHaveCount(0);
   await expect(wiki.getByText('The row', { exact: true })).toBeVisible();
+  await wiki.getByRole('button', { name: 'Done' }).click();
+  await expect(wiki.getByRole('button', { name: 'Edit page' })).toBeVisible();
 });
 
 test('a saved lesson is known on opening; the right-click menu saves too; Review shows it saved', async ({ page, studio }) => {
@@ -92,4 +101,86 @@ test('a lesson saved while its comment was open says how it ended once it is res
   const text = await readFile(page, 'wiki/Lessons/name-where-the-oxygen-goes.md');
   expect(text).toMatch(/## How it ended\n\nResolved by Sam, \d{4}-\d\d-\d\d\.\n\n## Notes\n\nKiva added this\.\n/);
   expect(text).not.toContain('Still open');
+});
+
+// The wiki's Lessons (WL-3, Kiva's picks 2026-12-28): a group of their own, the newest three, each unfolding in place.
+const page3 = (title: string, n: number, saved: string, quote = '') => `---\nlesson: ${title}\ncomment: c${n}\nkind: comment\nscript: Leaves\nrow: ${n}\nfield: Dialogue\nfrom: Ben\noutcome: resolved\nsaved: ${saved}\n---\n
+# ${title}\n\n## The row\n\nFrom **Leaves**, row ${n}.\n\n- **Dialogue:** A leaf is a tiny factory.\n- **On screen:** A leaf.\n\n## The comment\n
+**Ben** commented ${quote ? `on “${quote}” ` : ''}(Dialogue):\n\n> Is it, though?\n\n## Replies\n\n- **Ana:** Close enough.\n\n## How it ended\n\nResolved by Ana, ${saved}.\n`;
+const four = {
+  'wiki/Lessons/a.md': page3('Oldest of them', 1, '2025-03-01'), 'wiki/Lessons/b.md': page3('Newest of them', 2, '2025-03-09', 'tiny factory'),
+  'wiki/Lessons/c.md': page3('Second of them', 3, '2025-03-08'), 'wiki/Lessons/d.md': page3('Third of them', 4, '2025-03-07'),
+  'wiki/glossary.md': '# Glossary\n', 'wiki/wording-rules.md': '# Wording rules\n\n- Say petal, not leaf thing\n- One name for each part\n',
+};
+const openWiki = async (page: import('@playwright/test').Page) => {
+  await page.getByRole('button', { name: 'Open the wiki' }).click();
+  return page.getByRole('complementary', { name: 'Wiki' });
+};
+
+test('the wiki lists lessons apart from its pages, newest first, and one unfolds where it is (WL-3)', async ({ page, studio }) => {
+  await studio.open(files(four));
+  const wiki = await openWiki(page);
+  const lessons = wiki.locator('button.lesson');
+  await expect(wiki).toContainText('2 pages · 4 lessons');
+  await expect(lessons).toHaveText([/^\s*Newest of them\s*Leaves, row 2 · Mar 9, 2025$/, /^\s*Second/, /^\s*Third/]);
+  await expect(wiki.getByText('Lessons/')).toHaveCount(0);
+  await wiki.getByRole('button', { name: 'Show all 4' }).click();
+  await expect(lessons).toHaveCount(4);
+  await lessons.first().click();
+  await expect(lessons.first()).toHaveAttribute('aria-expanded', 'true');
+  await expect(wiki.locator('mark')).toHaveText('tiny factory');
+  await expect(wiki).toContainText('Is it, though?');
+  await expect(wiki).not.toContainText('Close enough.'); // replies: on the page
+  await wiki.getByRole('button', { name: 'Open page' }).click();
+  await expect(wiki.getByRole('heading', { name: 'Newest of them', level: 2 })).toBeVisible();
+  await expect(wiki).toContainText('Close enough.');
+  await expect(wiki).toContainText('Resolved by Ana, Mar 9, 2025.');
+  await expect(wiki.locator('mark')).toHaveText('tiny factory');
+  // A search finds a lesson past the newest three, by the words on its page too.
+  await wiki.getByRole('button', { name: '‹ Wiki' }).click();
+  await wiki.getByLabel('Search the wiki').fill('oldest');
+  await expect(lessons).toHaveText([/^\s*Oldest/]);
+});
+
+test('a page counts as lessons from its ⋯ menu, for everyone, and stops again (WL-3)', async ({ page, studio }) => {
+  await studio.open(files({ 'wiki/wording-rules.md': four['wiki/wording-rules.md'], 'wiki/Lessons/a.md': four['wiki/Lessons/a.md'] }));
+  const wiki = await openWiki(page);
+  await expect(wiki).toContainText('1 page · 1 lesson');
+  await wiki.getByRole('button', { name: /^Wording rules/ }).click();
+  await wiki.getByRole('button', { name: 'More for this page' }).click();
+  await page.getByRole('menuitem', { name: 'Count its list as lessons' }).click();
+  await expect(wiki).toContainText('Each line of its lists is a lesson');
+  await expect.poll(() => listFiles(page, '.studio/screenpages')).toHaveLength(1);
+  expect(await readFile(page, 'wiki/wording-rules.md')).toBe(four['wiki/wording-rules.md']); // the page isn't touched
+  await wiki.getByRole('button', { name: '‹ Wiki' }).click();
+  await expect(wiki.locator('button.lesson')).toHaveText([/^\s*Oldest/, /^\s*Say petal, not leaf thing\s*Wording rules$/, /^\s*One name for each part/]);
+  await wiki.locator('button.lesson').nth(1).click();
+  await wiki.getByRole('button', { name: 'Open page' }).click();
+  await expect(wiki.getByRole('heading', { name: 'Wording rules', level: 2 })).toBeVisible();
+  await wiki.getByRole('button', { name: 'More for this page' }).click();
+  await page.getByRole('menuitem', { name: 'Stop counting its list as lessons' }).click();
+  await expect(wiki).not.toContainText('Each line of its lists is a lesson');
+  await wiki.getByRole('button', { name: '‹ Wiki' }).click();
+  await expect(wiki).toContainText('1 page · 1 lesson');
+});
+
+test('what someone added to a lesson shows under its card, links and all; typing never takes the box away (WL-3)', async ({ page, studio }) => {
+  const added = `${four['wiki/Lessons/a.md']}\n## Notes\n\nSee [[Glossary]].\n`;
+  await studio.open(files({ 'wiki/glossary.md': '# Glossary\n', 'wiki/Lessons/a.md': added, 'wiki/Lessons/b.md': four['wiki/Lessons/b.md'].replace('# Newest of them\n', '# Newest of them\n\nx\n') }));
+  const wiki = await openWiki(page);
+  await wiki.getByRole('button', { name: /Newest of them/ }).click();
+  await wiki.getByRole('button', { name: 'Open page' }).click();
+  // A line of its own under the title: the text box. Taking it out makes the page a lesson's again, box and cursor kept.
+  await wiki.getByText('x', { exact: true }).click();
+  await page.keyboard.press('End');
+  await page.keyboard.press('Backspace');
+  await expect(wiki.getByRole('button', { name: 'Done' })).toBeVisible();
+  await expect(wiki.locator('.cm-content').first()).toBeFocused();
+  await wiki.getByRole('button', { name: 'Done' }).click();
+  await expect(wiki.getByRole('button', { name: 'Edit page' })).toBeVisible();
+  await wiki.getByRole('button', { name: '‹ Wiki' }).click();
+  await wiki.getByRole('button', { name: /Oldest of them/ }).click();
+  await wiki.getByRole('button', { name: 'Open page' }).click();
+  await wiki.getByRole('link', { name: 'Glossary' }).or(wiki.getByRole('button', { name: 'Glossary' })).click();
+  await expect(wiki.getByRole('heading', { name: 'Glossary', level: 2 })).toBeVisible();
 });

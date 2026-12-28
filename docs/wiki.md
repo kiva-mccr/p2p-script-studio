@@ -137,6 +137,8 @@ What to build
 A comment card's bookmark ("Save as a lesson", WL-1) asks for the lesson in one line and writes a page in
 `wiki/Lessons/`, named from the lesson like a source's key and never over another. It is an ordinary page after that.
 Its front matter holds the facts, one line each, for a program to read; the page shows the same in words.
+The wiki shows it as the comment it came from (WL-3), as long as the four sections keep the shape below; a section
+added after them shows under it, and a page changed past that shape shows as text.
 The pre-screen (WL-2a) reads `lesson`, `comment`, `script` and `row` from it, and from the page the words the comment
 was on (its quote, or the row's Dialogue and On screen for a comment on a whole row): a row in any script that shares
 those words gets the lesson under "Past lessons" in Write's Comments tab. Changing those lines on the page changes

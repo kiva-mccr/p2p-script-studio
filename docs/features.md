@@ -477,7 +477,10 @@ Status: a first working version. What it does today:
 - **Lessons:** the bookmark in a comment card's corner (Write's Comments tab and Review, open or done; also on its
   right-click menu) saves the comment as a lesson: type the lesson in one line, and a page in the wiki's Lessons folder
   keeps it with the row as it was, the comment, its replies and how it ended. The bookmark then shows a + and, in
-  Write, opens the page. A lesson saved while its comment is still open fills in how it ended by itself later. Words copied from the script and pasted into a reply become a quote with a link to their row (Ctrl+Z makes them plain words).  Past lessons (the pre-screen): when a row shares words with a saved lesson, or with a suggestion that was
+  Write, opens the page. The wiki lists lessons in a group of their own, the newest three and Show all: a click unfolds the row
+  and the comment there, and Open page shows it as the comment it came from (Edit page for its text). A page of rules
+  counts too: "Count its list as lessons" in its ⋯ menu makes each line of its lists a lesson, with no comment behind
+  it, there and in Screen with an assistant…. A lesson saved while its comment is still open fills in how it ended by itself later. Words copied from the script and pasted into a reply become a quote with a link to their row (Ctrl+Z makes them plain words).  Past lessons (the pre-screen): when a row shares words with a saved lesson, or with a suggestion that was
   accepted before in any script of the folder, Write's Comments tab shows one folded line under the comments, "Past
   lessons · 3 may apply". Open it for a card per match: the row, the lesson, the words it matched on and the script it
   came from. Open lesson shows its wiki page; Doesn't apply sets it aside for that row, for everyone (with Undo). It

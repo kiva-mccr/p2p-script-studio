@@ -15,6 +15,8 @@ Write's side panel (a Wiki tab, `Planning.svelte`) and in `WikiWindow.svelte` fr
   and "cited in" for `allCitations`, started only once the pages show: begun together, its parsing of every script
   held the pages back (95 → 63 ms, 563 → 368 ms slowed 4×, beside the long script). A later read's citations win.
 - Going back keeps the old counts until the new ones are read; empty `citing` on a page or source shows nothing.
+- Lessons (`wiki/Lessons/`) are a group of their own under Pages (WL-3, screens/LessonList.md), not in the pages' count
+  or list; `linkedFrom` still reads all of them.
 - A `[[link]]` names a page by its path or its title, any case; a page that isn't there opens empty, and Edit makes it.
 - Never in Review (the user): the Editor passes the Wiki tab only in Write.
 - Titles, page text and people are `data-hide` (Feedback's Cover); the app's words aren't.
