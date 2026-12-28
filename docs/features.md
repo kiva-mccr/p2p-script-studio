@@ -488,7 +488,8 @@ Status: a first working version. What it does today:
   other words is missed. For a closer read, Export / Share › Screen with an assistant… copies the script, the
   lessons, any wiki pages you add there (a style guide, wording rules: each rule counts as a lesson, and the pages are
   remembered for everyone) and a brief (the wiki page "Screening guide", if there is one) for you to paste into an assistant your
-  workplace has approved; paste its answer back and its flags show as cards under Past lessons too. The app sends
+  workplace has approved; paste its answer back and its flags show as cards under Past lessons too.
+  Discard assistant's notes, at the top of the open list, clears them all for everyone (with Undo), ready for an updated answer. The app sends
   nothing itself, the assistant may flag and offer a swap of 8 words at most, and nothing it says changes the
   script.
 - **Flags:** flag a row to come back to it (the flag under its number, shown when you point at the row), with an

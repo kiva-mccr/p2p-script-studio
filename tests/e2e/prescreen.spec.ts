@@ -199,3 +199,45 @@ test('a wiki page of wording rules is added to the copy, remembered, and named o
   await expect(win).toContainText('each rule counts as a lesson');
   await expect.poll(() => listFiles(page, '.studio/screenpages')).toHaveLength(2);
 });
+
+// Discard (WL-4, Kiva's picks and Go 2026-12-28): the pasted notes go at once, for everyone, the app's own matches
+// stay, Undo brings them back, and an updated answer can be added after.
+test("the assistant's notes are discarded at once, with Undo, and a new answer shows as usual", async ({ page, studio }) => {
+  await studio.open(files);
+  const paste = async (answer: string) => {
+    await page.getByRole('button', { name: 'Export / Share' }).click();
+    await page.getByRole('button', { name: 'Screen with an assistant…' }).click();
+    const win = page.getByRole('dialog', { name: 'Screen with an assistant' });
+    await win.getByLabel("The assistant's answer").fill(answer);
+    await win.getByRole('button', { name: 'Add the notes' }).click();
+    await expect(win).toHaveCount(0);
+  };
+  await page.getByRole('button', { name: '1 open comment on row 1' }).click();
+  const panel = page.getByRole('complementary', { name: 'Comments' });
+  const fold = panel.getByRole('button', { name: /^Past lessons/ });
+  const discard = panel.getByRole('button', { name: "Discard assistant's notes" });
+  await fold.click();
+  await expect(fold).toHaveText(/2 may apply/);
+  await expect(discard).toHaveCount(0); // nothing from an assistant yet
+
+  await paste('ROW 2 | simple | Too plain. | everyday | EDITOR\nROW 5 | - | Two ideas at once. | - | EDITOR');
+  await expect(fold).toHaveText(/4 may apply/);
+  await discard.click();
+  await expect(page.getByText("The assistant's 2 notes discarded.")).toBeVisible();
+  await expect(fold).toHaveText(/2 may apply/);
+  await expect(panel.getByRole('article', { name: /^Assistant's note/ })).toHaveCount(0);
+  await expect(panel.getByRole('article', { name: /^Past lesson/ })).toHaveCount(2);
+  await expect(discard).toHaveCount(0);
+  await page.getByRole('button', { name: 'Undo' }).click();
+  await expect(fold).toHaveText(/4 may apply/);
+
+  // Discarded again, it stays so after a reload; an updated answer shows as usual.
+  await discard.click();
+  await expect(fold).toHaveText(/2 may apply/);
+  await page.reload();
+  await fold.click();
+  await expect(fold).toHaveText(/2 may apply/);
+  await paste('ROW 2 | simple | Still too plain. | - | EDITOR');
+  await expect(fold).toHaveText(/3 may apply/);
+  await expect(panel.getByRole('article', { name: "Assistant's note for row 2" })).toContainText('Still too plain.');
+});
