@@ -5,6 +5,7 @@ import type { Delta } from './changes';
 import { randomId, stamp } from './files';
 import { fileName } from './editing';
 import { announce } from './news';
+import { readFile } from './read';
 import { line, shelf } from './records';
 
 export type Change = { v: 1; id: string; who: string; when: string; delta: Delta };
@@ -59,3 +60,15 @@ export async function writeFolded(dir: FileSystemDirectoryHandle, folded: Omit<F
 // one line of JSON each.
 const changes = shelf<Change>({ folder: 'changes', whole: (c) => c.v === 1 && !!c.delta, text: line, patient: true });
 const folds = shelf<Folded>({ folder: 'changes', whole: (f) => f.v === 1, text: line, patient: true });
+
+const STALE_AFTER = 60 * 1000; // a change this much older than script.md was surely folded in already
+
+/** Whether a change was written well before script.md was: script.md most likely holds it already. */
+export const isStale = async (dir: FileSystemDirectoryHandle, name: string): Promise<boolean> =>
+  Date.parse(fromStamp(name)) < (await readFile(dir, 'script.md').then((file) => file.lastModified, () => 0)) - STALE_AFTER;
+
+// A change file's time, from its name (20261113T204500123Z_…): as an ISO date.
+export function fromStamp(name: string): string {
+  const t = name.slice(0, name.indexOf('_'));
+  return `${t.slice(0, 4)}-${t.slice(4, 6)}-${t.slice(6, 8)}T${t.slice(9, 11)}:${t.slice(11, 13)}:${t.slice(13, 15)}.${t.slice(15, 18)}Z`;
+}

@@ -11,6 +11,7 @@
   import LocalOffer from './screens/LocalOffer.svelte';
   import { askAtFirstClick, loadAgain, local, offerLocal, startLocal } from './lib/localfolder.svelte';
   import { watchKept } from './lib/mirror';
+  import { drive, lookForEdits, openAway, settled, watchDrive } from './lib/drive.svelte';
   import { openExample, SCRIPT as EXAMPLE_SCRIPT, startOver } from './lib/example';
   import { helpers } from './lib/helpers.svelte';
   import Welcome from './screens/Welcome.svelte';
@@ -151,7 +152,11 @@
   }
 
   // The open script is kept on this computer (LF-1c, LF-2a), never the example's.
-  $effect(() => watchKept(screen === 'open' && !example ? folder : null, route));
+  $effect(() => watchKept(screen === 'open' && !example && !drive.away ? folder : null, route));
+
+  // The drive down (LF-2b, lib/drive.svelte.md): the scripts kept here open in the folder's place, and back once it is there.
+  watchDrive({ folder: () => (screen === 'open' && !example ? folder : null), use: (dir) => ((folder = dir), (screen = 'open')), swap, me: () => name });
+  $effect(() => void (local.ok && screen === 'open' && !example && untrack(lookForEdits)));
 
   // The folder on this computer wants the browser's OK again and Welcome back didn't get it: the first click asks.
   $effect(() => (screen === 'open' && local.folder && !local.ok ? askAtFirstClick() : undefined));
@@ -179,6 +184,7 @@
       new Promise<'late'>((resolve) => setTimeout(() => resolve('late'), checkFor())),
     ]);
     if (found === 'late') {
+      if (remembered && (await openAway(remembered).catch(() => false))) return;
       unreachable = (remembered as FileSystemDirectoryHandle | null)?.name ?? 'your scripts folder';
       screen = 'setup';
       return;
@@ -199,6 +205,7 @@
   async function open(picked: FileSystemDirectoryHandle, typed: string) {
     // Remembered before the list shows, so a reload straight after still finds the folder.
     await saveFolder(picked).catch(() => {}); // Storage blocked: asked again next visit.
+    settled();
     folder = picked;
     name = typed;
     saveName(typed);
@@ -321,11 +328,12 @@
   }
 
   // The open script is closed and has saved before the folder changes under it (lib/leaving.md).
-  async function swap<T>(change: () => Promise<T>): Promise<T> {
+  // `limit`: how long that may take, for a drive that no longer answers; what was typed is kept in this browser too.
+  async function swap<T>(change: () => Promise<T>, limit = Infinity): Promise<T> {
     swapping = true;
     try {
       await tick();
-      await closed();
+      await (limit === Infinity ? closed() : Promise.race([closed(), new Promise((r) => setTimeout(r, limit))]));
       return await change();
     } finally {
       swapping = false;
@@ -361,6 +369,8 @@
   {/if}
 {:else if screen === 'setup'}
   <Setup {name} remembered={needsOk ? folder : null} {unreachable} onOpen={open} onExample={seeExample} />
+{:else if swapping}
+  <Loading text={drive.sending ? 'The drive is back. Sending your edits…' : 'Opening your scripts from this computer…'} big />
 {:else if screen === 'open' && folder && offering}
   <LocalOffer team={folder} onDone={() => (offering = false)} />
 {:else if screen === 'open' && folder}

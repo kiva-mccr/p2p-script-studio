@@ -36,6 +36,7 @@ export const DATABASES: Record<string, { what: string; sealed?: true }> = {
 /** The kinds of keys the app keeps in localStorage that name or hold a script (the rest are settings). */
 export const LOCAL_KEYS: Record<string, string> = {
   'branch:': "Which branch of a script this person works in, under the folder's and script's names.",
+  'unsent:': "Edits made while the team's folder couldn't be reached that someone else's clash with, under the folder's and script's names. Removed once you have picked.",
   'unsaved:': "Typing not saved to the folder yet, in case the tab closes first, under the folder's and script's names. Removed once saved.",
   'seen-': 'When you last looked at each tab of a script, under the folder and script names (for the counts on the tabs).',
   'plugins:': "Which plugins from the folder's `plugins/` you agreed to run, each with its file fingerprint, under the folder's name.",
@@ -96,7 +97,7 @@ export function forIt(sealed: boolean): Section[] {
       : 'The arrows are the only ways data moves. The website is downloaded like any page and never receives anything from the app: no form, no upload, no analytics.' }] },
     { id: 'permissions', title: 'What it asks permission for', blocks: [{ table: { head: ['Permission', 'Why, and when', 'Browser feature'], rows: [
       ['One folder, read and write', 'The folder you pick, nothing above or beside it. The browser asks, and asks again after a restart.', 'File System Access'],
-      ['A second folder, optional', 'A folder on the same computer, if the person picks one. Their settings are kept there as `settings.json`, and the pictures, videos and voice takes of scripts they open are copied there (`copies/`, 10 GB at most to start) so they are read over the network once. The scripts they open are kept there too, with their comments, History and small files (`scripts/`): script text, as in the team\'s folder. The copies stay on that computer until cleared in Settings. Nothing from the folder goes to the team\'s folder or anywhere else.', 'File System Access'],
+      ['A second folder, optional', 'A folder on the same computer, if the person picks one. Their settings are kept there as `settings.json`, and the pictures, videos and voice takes of scripts they open are copied there (`copies/`, 10 GB at most to start) so they are read over the network once. The scripts they open are kept there too, with their comments, History and small files (`scripts/`): script text, as in the team\'s folder. When that folder can\'t be reached they are opened and edited there, and the edits are sent to the team\'s folder when it is back. The copies stay on that computer until cleared in Settings. Nothing from the folder goes to the team\'s folder or anywhere else.', 'File System Access'],
       ['Microphone', 'Only when you record a take or turn on Follow my voice. The sound is saved to the folder or heard on the computer, never sent.', code('getUserMedia')],
       ['Clipboard', 'Writes when you press a Copy button; reads only when you paste. One Copy button (Screen with an assistant) copies the script\'s text, the team\'s lessons and the wiki pages picked there, for the person to paste into an assistant their workplace has approved: the app itself sends it nowhere.', 'Clipboard'],
       sealed

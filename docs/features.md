@@ -36,7 +36,7 @@ on its first open, or later in its Settings. It's checked file by file and kept 
 **A folder on this computer (optional):** after you pick the team's folder the website offers a second folder, on your
 own computer. It is best when the team's folder is on a network drive: the pictures, videos and takes of a script you
 open are copied there and read from there after, so only the first visit waits on the drive (a file changed on the
-drive is noticed and copied again); the top bar says "Getting 3 new files…" while it copies. The scripts you open are kept there as well, with their comments and History (working from them while the drive is down is on its way). Your settings and keyboard shortcuts are kept there too (`settings.json`), so
+drive is noticed and copied again); the top bar says "Getting 3 new files…" while it copies. The scripts you open are kept there as well, with their comments and History: when the drive can't be reached they open from there, you go on editing, and your edits are sent by themselves when it is back (scripts you never opened here are grey till then; renaming or deleting files, joining branches and the wiki wait). If someone changed the same place meanwhile, opening the script asks which to keep. Your settings and keyboard shortcuts are kept there too (`settings.json`), so
 Chrome and Edge share them. Skip it and everything works as before; choose, change or stop using it in ⋯ > Settings >
 This computer, which also shows what the copies take, a limit (10 GB to start) and Clear. Pick an empty folder that
 isn't synced. Nothing in it is shared with the team. What it holds: [docs/local-folder.md](local-folder.md).

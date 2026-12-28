@@ -8,14 +8,17 @@
   import { sizeText } from '../lib/time';
   import { clearCopies, copies, LIMIT_GB, LIMIT_MAX, measure, setLimit } from '../lib/localcopies.svelte';
 
-  import { anyKept, clearMirror } from '../lib/mirror';
+  import { drive } from '../lib/drive.svelte';
+  import { anyKept, anyWaiting, clearMirror } from '../lib/mirror';
 
   // team: the team's folder, which this one can't be (or be inside).
   let { team }: { team?: FileSystemDirectoryHandle } = $props();
   let error = $state('');
 
+  let waiting = $state(false); // edits made while the drive was down aren't sent yet (LF-2c): they are in this folder
   let texts = $state(false); // scripts are kept here (LF-2a), whatever the big files take
-  $effect(() => void (local.ok && (measure(), anyKept().then((any) => (texts = any)))));
+  $effect(() => void (local.ok && (measure(), anyKept().then((any) => (texts = any)), anyWaiting().then((any) => (waiting = any)))));
+  const stay = $derived(drive.away || waiting);
   // 380 MB, 2.3 GB: what the copies take.
 
   async function choose() {
@@ -39,7 +42,7 @@
   <div class="row">
     <p class="name"><span data-hide>{local.folder.name}</span>{#if !local.ok}<small>The browser asks once more before using it.</small>{/if}</p>
     {#if !local.ok}<button class="outline" onclick={allow}>Allow</button>{/if}
-    <button class="outline" onclick={choose}>Change folder…</button>
+    <button class="outline" disabled={stay} onclick={choose}>Change folder…</button>
   </div>
   {#if local.ok}
     <p class="hint">Kept there: your settings and shortcuts ({SETTINGS_FILE}), and copies of scripts you open, with their pictures, videos and takes. Nothing in it is shared with the team.</p>
@@ -55,7 +58,8 @@
     <p class="hint help">A file is copied the first time its script is open, and read from here after, so only the first visit waits on the team's folder. The oldest copies go at the limit; {LIMIT_GB} to start, 0 turns it off. Clearing never touches the team's folder.</p>
     {#if local.found}<p class="hint" role="status">Settings found in this folder are used from the next time the app opens.</p>{/if}
   {/if}
-  <button class="link stop" onclick={forgetLocal}>Stop using it</button>
+  {#if stay}<p class="hint" role="status">This folder can be changed once the edits you made while the drive was down are sent.</p>{/if}
+  <button class="link stop" disabled={stay} onclick={forgetLocal}>Stop using it</button>
 {:else}
   <LocalWhy />
   <button class="outline choose" onclick={choose}>Choose a folder…</button>

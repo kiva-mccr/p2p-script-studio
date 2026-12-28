@@ -22,11 +22,12 @@ describe('the file reader', () => {
     expect(filesRead()).toBe(before);
   });
 
+  // The folder kept on this computer (lib/awayfolder.ts) is a folder itself, as memfolder is: readers reach it through read.ts.
   it('is the only place a file is read from a folder', () => {
     const files = (dir: string): string[] =>
       readdirSync(dir, { withFileTypes: true }).flatMap((f) => (f.isDirectory() ? files(`${dir}/${f.name}`) : [`${dir}/${f.name}`]));
     const bad = files('src').filter(
-      (f) => /\.(ts|svelte)$/.test(f) && !/lib\/(read|memfolder)\.ts$/.test(f) && /\.getFile\b/.test(readFileSync(f, 'utf8')),
+      (f) => /\.(ts|svelte)$/.test(f) && !/lib\/(read|memfolder|awayfolder)\.ts$/.test(f) && /\.getFile\b/.test(readFileSync(f, 'utf8')),
     );
     expect(bad, 'read a file with readFile, readText or fileOf (lib/read.ts)').toEqual([]);
   });
@@ -43,7 +44,7 @@ describe('the file reader', () => {
       readdirSync(dir, { withFileTypes: true }).flatMap((f) => (f.isDirectory() ? files(`${dir}/${f.name}`) : [`${dir}/${f.name}`]));
     // The copies on this computer are the copier's own disk (lib/localcopies.svelte.md), like plainFile.
     const bad = files('src').filter(
-      (f) => /\.(ts|svelte)$/.test(f) && !/lib\/(read|memfolder|localcopies\.svelte)\.ts$/.test(f) && /for await \(.*\.(keys|values|entries)\(\)/.test(readFileSync(f, 'utf8')),
+      (f) => /\.(ts|svelte)$/.test(f) && !/lib\/(read|memfolder|awayfolder|localcopies\.svelte)\.ts$/.test(f) && /for await \(.*\.(keys|values|entries)\(\)/.test(readFileSync(f, 'utf8')),
     );
     expect(bad, 'list a folder with listing (lib/read.ts)').toEqual([]);
   });

@@ -4,7 +4,8 @@
 here" file), so the example's Start over and Undo (`App.svelte`) can wait for it before swapping the folder.
 
 `saver(save)` and `saved()`: each open script's way to save what is waiting (lib/session.svelte.ts registers it from the
-start of opening, NV-1), so "New version" Reload (KP-11) saves before the page goes.
+start of opening, NV-1), so "New version" Reload (KP-11) saves before the page goes. Its `busy` says when the screen can't be closed (`inUse()`,
+asked by lib/driveswap.ts before it does), and `during(work)` counts files being copied in (`copyingIn()`).
 
 - **Used by:** `screens/Editor.svelte`, `lib/session.svelte.ts`, `App.svelte`. **Tests:** `tests/e2e/example.spec.ts` (Start over, with Undo), `tests/e2e/newversion.spec.ts` (Reload saves first).
 

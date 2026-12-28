@@ -4,7 +4,7 @@ The files in a script's `.studio/changes/` (FX-2, docs/studio-folder.md): each p
 `listChanges`, `readChange`, `removeChange`) and the keeper's note of which of them script.md holds (`writeFolded`,
 `readFolded`).
 
-- **Used by:** `lib/saving.svelte.ts`. **Tests:** `tests/e2e/conflict.spec.ts`, `handoff.spec.ts`,
+- **Used by:** `lib/saving.svelte.ts`, `lib/currenttext.ts`. **Tests:** `tests/e2e/conflict.spec.ts`, `handoff.spec.ts`,
   `editor.spec.ts`; tests write others' change files with `changeFile` / `writeChange` (`tests/e2e/folder.ts`).
 
 ## Rules and pitfalls

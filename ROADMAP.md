@@ -862,11 +862,12 @@ handles in step (yjs, Automerge and RxDB would replace the format), so it uses t
 
 - [x] **LF-2a** The scripts opened here are kept in the folder on this computer: text, comments, History, small files
   (lib/mirror.md).
-- [ ] **LF-2b** When the drive can't be reached, the list and the scripts open from there, and edits are saved there. One
-  line on the list says so and as of when; scripts not kept are grey. Deleting and renaming files and joining branches wait.
-- [ ] **LF-2c** When the drive is back, the edits go to it by themselves, row by row. Pitfalls: a change file over a minute
+- [x] **LF-2b** When the drive can't be reached, the list and the scripts open from there, and edits are saved there. One
+  line on the list says so and as of when; scripts not kept are grey. Deleting and renaming files, joining branches and the wiki wait.
+  Built with no single "as of" time: each script has its own (lib/awayfolder.md, lib/drive.svelte.md).
+- [x] **LF-2c** When the drive is back, the edits go to it by themselves, row by row. Pitfalls: a change file over a minute
   older than script.md is taken to be in it already (`STALE_AFTER`, lib/saving.svelte.ts), so what is sent needs a new
-  time; change files made here are never tidied away before they are sent; script.md from here never replaces the drive's.
+  time; change files made here are never tidied away before they are sent; script.md from here never replaces the drive's. (lib/sendback.md; one PR with LF-2b, so no edit could be stuck here.)
 
 ## Last (the user's order: these wait until everything above is done)
 

@@ -14,6 +14,7 @@
   import { onDestroy, onMount, tick, untrack } from 'svelte';
   import { typing } from '../lib/typingcell.svelte';
   import { assetList, missingFiles } from '../lib/assets';
+  import { drive } from '../lib/drive.svelte';
   import { bringBack } from '../lib/prune';
   import { Playing } from '../lib/playing.svelte';
   import { takePlayer } from '../lib/takesound';
@@ -329,7 +330,7 @@
   onMount(async () => {
     const opened = new Date().toISOString().replace(/\.\d+Z$/, 'Z');
     try {
-      const parts = { takes: voice, notes: noted, files: checkFiles, counts: readCounts, busy: () => playing.sounding || prompting };
+      const parts = { takes: voice, notes: noted, files: checkFiles, counts: readCounts, busy: () => playing.sounding || !!voice.saving || prompting };
       if (row) chooseBranch(folder.name, path, row.branch); // a row link opens in the branch it was copied in
       else if (searched) chooseBranch(folder.name, path, ''); // the list's search read script.md (IM-2)
       const wanted = chosenBranch(folder.name, path);
@@ -561,6 +562,7 @@
   // by opening the script in that branch with the join waiting (`land`), where `joinHere` makes it.
   type Joining = { text: string; from: string[]; close: Branch[] } & ({ onto: string } | { fresh: string; base: Version });
   async function join(j: Joining) {
+    if (drive.away) return void (notice = "The drive can't be reached. Joining branches waits until it is back.");
     const close = j.close.map((b) => b.id);
     // A join into the published branch is an edit of it: it waits for Unpublish (YT-1c).
     if ('onto' in j && (j.onto === file.branch ? locked : outThere?.branch === j.onto)) return void (notice = 'That branch is published, so it is locked. Unpublish to join lines into it.');
@@ -1033,7 +1035,7 @@
   {#if missing}
     <div class="empty">
       <h1>No script called "<span data-hide>{path.join(' / ')}</span>"</h1>
-      <p>It isn't in <span data-hide>{folder.name}</span>. It may have been renamed, or the shared folder may still be bringing it to this computer.</p>
+      <p>{#if drive.away}The drive can't be reached, and this script hasn't been open on this computer.{:else}It isn't in <span data-hide>{folder.name}</span>. It may have been renamed, or the shared folder may still be bringing it to this computer.{/if}</p>
       <p><a href="#/">Back to the list</a></p>
     </div>
   {:else if clash}

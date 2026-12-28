@@ -70,6 +70,46 @@ test('a take the folder refuses is kept and saved once the folder lets it', asyn
   expect(JSON.parse(await readFile(page, 'Episode 03/voice/row-k3f9a.json'))).toMatchObject({ by: 'Sam' });
 });
 
+// The drive went as a take was saved, and the row was recorded again meanwhile (LF-2c): the page's older take, tried
+// again once the folder lets it, stays out.
+test('a take kept on the page never replaces a newer one', async ({ page }) => {
+  await page.addInitScript(() => {
+    const w = window as unknown as { letIn?: boolean; asked: number };
+    w.asked = 0;
+    const real = FileSystemFileHandle.prototype.createWritable;
+    FileSystemFileHandle.prototype.createWritable = function (this: FileSystemFileHandle, ...args: Parameters<typeof real>) {
+      if (this.name.startsWith('row-') && !w.letIn) return Promise.reject(new DOMException('Not now', 'NoModificationAllowedError'));
+      return real.apply(this, args);
+    };
+    const get = FileSystemFileHandle.prototype.getFile;
+    FileSystemFileHandle.prototype.getFile = function (this: FileSystemFileHandle) {
+      if (this.name === 'row-k3f9a.json' && w.letIn) w.asked++;
+      return get.call(this);
+    };
+  });
+  await openExample(page);
+  await page.getByRole('button', { name: 'Record row 1', exact: true }).click();
+  await page.getByRole('button', { name: 'Stop recording row 1' }).click();
+  await expect(page.getByText(/couldn.t be saved in the script.s folder yet, so it.s kept here/)).toBeVisible({ timeout: 15000 });
+  const newer = JSON.stringify({ by: 'Ana', at: Date.now() + 60_000, seconds: 1, text: 'Hi' });
+  await page.evaluate(async (newer) => {
+    const w = window as unknown as { letIn: boolean };
+    let dir = await navigator.storage.getDirectory();
+    for (const part of ['Video Scripts', 'Episode 03', 'voice']) dir = await dir.getDirectoryHandle(part, { create: true });
+    const file = await dir.getFileHandle('row-k3f9a.json', { create: true });
+    w.letIn = true; // for this one call: the page's own retry is still refused
+    const opening = file.createWritable();
+    w.letIn = false;
+    const writable = await opening;
+    await writable.write(newer);
+    await writable.close();
+    w.letIn = true;
+  }, newer);
+  await expect.poll(() => page.evaluate(() => (window as unknown as { asked: number }).asked), { timeout: 15000 }).toBeGreaterThan(0);
+  await page.waitForTimeout(1000); // a wrong write would follow the look at the note at once
+  expect(await readFile(page, 'Episode 03/voice/row-k3f9a.json')).toBe(newer);
+});
+
 // A stopped take is measured and written after the button turns back: a row recorded meanwhile keeps recording when
 // that save ends (its end once cleared the new recording, and play.spec's SB-22 test timed out on CI).
 test('a take recorded while the one before is still saving keeps recording', async ({ page }) => {

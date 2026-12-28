@@ -103,3 +103,7 @@ back, `onEntry` says a status change's entry was written. `script`, `dir`, `stat
   `shelve(false)` puts that back from this person's newest "Archived" entry (a draft when none is found). Unarchive makes
   no official version (no r, ap or p) even when it puts back in review, approved or published: the series is skipped
   for the note "Unarchived".
+- Edits made while the drive was down that clash with someone's (lib/sendback.ts) wait under `unsent:`, apart from
+  `unsaved:`: typing while the script opened would have replaced them. They go once saved or picked between.
+- `stopSaving(folder)` ends every saver made for it so far (a drive that went), `stop()` this one: a retry later would
+  write old text over newer.

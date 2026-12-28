@@ -2,6 +2,7 @@
 // fingerprint of its files (names and dates, no file opened), so a script is read again only when its files changed.
 // Scripts on screen are read first.
 
+import { isAway } from './isaway';
 import { fileOf, listing } from './read';
 import { assetList, countMissing, findsBy } from './assets';
 import { eachAtOnce } from './atonce';
@@ -148,6 +149,7 @@ export function hash(text: string): string {
 
 export class ScriptList {
   entries = $state.raw<Record<string, Entry>>({}); // by folder name
+  here = $state.raw<Set<string> | null>(null); // the scripts in the folder, once looked at
   ready = $state(false); // every script's title and status is known (from this browser or its files)
   busy = $state(false); // checking the scripts' files
   #root: FileSystemDirectoryHandle;
@@ -207,7 +209,9 @@ export class ScriptList {
       if (entry.kind === 'directory' && !entry.name.startsWith('.')) folders.push(await known(this.#root, entry as FileSystemDirectoryHandle));
     }
     const here = new Set(folders.map((f) => f.name));
-    this.entries = Object.fromEntries(Object.entries(this.entries).filter(([name]) => here.has(name)));
+    this.here = here;
+    // The drive down (LF-2b): scripts not kept on this computer stay on the list, as this browser last knew them.
+    if (!isAway(this.#root)) this.entries = Object.fromEntries(Object.entries(this.entries).filter(([name]) => here.has(name)));
     // Scripts this browser hasn't seen: whole from their shared summary when it still matches their files (PF-12),
     // otherwise their title and status first, all of them, so the list shows whole.
     const unknown = folders.filter((f) => !this.entries[f.name]);
@@ -317,6 +321,7 @@ export class ScriptList {
   #keep() {
     clearTimeout(this.#saving);
     this.#saving = undefined;
+    if (isAway(this.#root)) return; // what is remembered is the team's folder, not the copy here
     const here = new Set(Object.keys(this.entries));
     for (const name of Object.keys(this.#kept)) if (!here.has(name)) delete this.#kept[name];
     keep(this.#key, JSON.stringify(this.#kept));

@@ -1,7 +1,7 @@
 // Voice-over per line (AU-1, mock-up 13): one take per row, recorded in the browser and kept in the script's folder
 // as voice/row-<id>.webm, beside voice/row-<id>.json (who, when, how long). By the row's id, so moving a row keeps
 // its take. OneDrive shares them like any asset; nothing is uploaded anywhere else.
-import { fileOf, listing, readFile } from './read';
+import { fileOf, listing, readFile, readText } from './read';
 import { cleaning, measure, played, span, waveOf, type Measure } from './cleanup.svelte';
 import { chosenMic, openMic } from './mic';
 import { countWords, rowWords } from './readtime.svelte';
@@ -475,6 +475,12 @@ export class VoiceOver {
       for (const [id, kept] of [...this.#kept]) {
         if (this.#kept.get(id) !== kept) continue;
         try {
+          // Recorded again meanwhile, here or by someone else (LF-2c): the newer take stays.
+          const there = await readText(await subdir(kept.dir, FOLDER, true), `row-${id}.json`).then(readTake).catch(() => null);
+          if (there && there.at > kept.take.at) {
+            this.#forget(id);
+            continue;
+          }
           await this.#write(kept.dir, id, kept.sound, kept.take, []);
         } catch {
           continue;

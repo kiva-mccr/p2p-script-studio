@@ -4,6 +4,7 @@
 
 import { eachAtOnce } from './atonce';
 import { readJson, writeFile, writeText } from './files';
+import { edited, editsOf, forgetEdits } from './journal';
 import { knob } from './knobs';
 import { copies, watchCopies, worthCopy } from './localcopies.svelte';
 import { local } from './localfolder.svelte';
@@ -16,11 +17,12 @@ type Dir = FileSystemDirectoryHandle;
 // What is kept of one script (or of the picked folder's own `.studio/`, under SHARED). `files`: each file's path and
 // its date and size in the team's folder when it was copied ('' until its copy is made). `big`: the same for the files
 // left to the copies of big files. `when`: the last time everything was as in the team's folder.
-type Kept = { v: 1; when: string; files: Record<string, string>; big: Record<string, string> };
+export type Kept = { v: 1; when: string; files: Record<string, string>; big: Record<string, string> };
 
 const DIR = 'scripts';
 const INDEX = '.kept'; // beside the scripts, one file each: a name starting with a dot is never taken for a script
-const SHARED = '.studio';
+/** The picked folder's own records, kept as if they were a script. */
+export const SHARED = '.studio';
 const SHARED_FOLDERS = ['people', 'layouts', 'screenpages'];
 const FULL_EVERY = 2 * 60 * 1000; // others' new files and takes are looked for this often, as the app's own full look
 const SYNCING = 10 * 60 * 1000; // a record not whole for longer than this is broken, not on its way
@@ -42,9 +44,10 @@ const writtenOnce = (path: string[]) => path[0] === '.studio' && path.at(-1) !==
 /** Brings `to` in step with `from`, a script's folder, given what was kept before; hands back what is kept now.
  * `full` looks at every file's date; otherwise only at the text's, and at names not seen before in `.studio/`.
  * `starting` is given the list to write down before anything is copied: a copy cut short is then known to be one, not
- * an edit made here. Throws, with nothing removed, when the folder can't be listed. */
+ * an edit made here. `still` is asked before each change here: once
+ * false, it stops. Throws, with nothing removed, when the folder can't be listed. */
 export async function bring(from: Dir, to: Dir, before: Kept, full: boolean, starting: (kept: Kept) => Promise<void> = async () => {},
-  want: (path: string[]) => boolean = () => true): Promise<Kept> {
+  want: (path: string[]) => boolean = () => true, still: () => Promise<boolean> = async () => true): Promise<Kept> {
   const small = knob('copies-from', 64 * 1024);
   const found: { path: string[]; handle: FileSystemFileHandle }[] = [];
   const walk = async (dir: Dir, at: string[]): Promise<void> => {
@@ -86,6 +89,7 @@ export async function bring(from: Dir, to: Dir, before: Kept, full: boolean, sta
         if (Date.now() - file.lastModified < SYNCING) missed = true; // still being written or synced: next time
         return;
       }
+      if (!(await still())) return;
       await writeFile(await folderAt(to, path.slice(0, -1)), file.name, file);
       now.files[key] = stamp;
     } catch {
@@ -94,6 +98,7 @@ export async function bring(from: Dir, to: Dir, before: Kept, full: boolean, sta
     }
   }, AT_ONCE);
 
+  if (!(await still())) throw new Error('The copy was stopped');
   for (const key of Object.keys(before.files)) {
     if (key in now.files) continue;
     const path = key.split('/');
@@ -140,10 +145,10 @@ export function watchKept(folder: Dir | null, script: string[]): void {
 /** The open script was just looked at for others' changes (lib/session.svelte.ts): it is brought in step too. */
 export const looked = (script: string): void => void (script === open && want(script, Date.now() - (fullAt.get(script) ?? 0) >= FULL_EVERY));
 
-const on = (): boolean => local.ok && local.folder !== null && team !== null && copies.limitGb > 0;
+const on = (): boolean => local.ok && local.folder !== null && copies.limitGb > 0;
 
 function want(script: string, full: boolean) {
-  if (!on()) return;
+  if (!team || !on()) return;
   due.set(script, full || !!due.get(script));
   timer ??= setTimeout(() => void work(), knob('mirror-after', 5000));
 }
@@ -159,15 +164,21 @@ async function work() {
 // One at a time in this browser: two tabs, or Clear, would each write a list of what is kept without the other's.
 const LOCK = 'scripts-kept';
 
-async function keepScript(script: string, full: boolean) {
-  if (!on()) return;
-  const root = team!;
+/** Held (shared) by each tab that works on the scripts kept here, the drive being down (lib/drive.svelte.ts). */
+export const AWAY = 'scripts-away';
+const anyAway = async () => !!(await navigator.locks.query()).held?.some((lock) => lock.name === AWAY && lock.mode === 'shared');
+
+async function keepScript(script: string, full: boolean, root = team) {
+  if (!root || !on()) return;
   const from = await root.getDirectoryHandle(script);
   await from.getFileHandle('script.md'); // not a script (a link to one that is gone): nothing is kept
   // The lock is taken only once the drive answered: one that hangs would keep every tab waiting.
   await navigator.locks.request(LOCK, async () => {
     const at = cleared;
     const top = await folderAt(local.folder!, [DIR, await nameOf(root)]);
+    // Edits made here while the drive was down go to it first (lib/sendback.ts): copying over them would lose them.
+    const still = async () => at === cleared && !(await anyAway());
+    if (!(await still()) || (await editsOf(top, script))) return;
     const index = await folderAt(top, [INDEX]);
     const to = await folderAt(top, [script]);
     // Its copy removed by hand, or cut short before its text: everything is copied again, over what is there.
@@ -175,7 +186,7 @@ async function keepScript(script: string, full: boolean) {
     const before = await readJson<Kept>(index, `${script}.json`);
     const all = full || !before || !there;
     const write = async (kept: Kept) => void (at === cleared && (await writeText(index, `${script}.json`, JSON.stringify(kept))));
-    await write(await bring(from, to, there && before ? before : again(before ?? none()), all, write));
+    await write(await bring(from, to, there && before ? before : again(before ?? none()), all, write, undefined, still));
     if (all) fullAt.set(script, Date.now());
     if (all) await keepShared(root, top, index, at);
   });
@@ -204,8 +215,9 @@ async function keepShared(root: Dir, top: Dir, index: Dir, at: number) {
   const before = (await readJson<Kept>(index, `${SHARED}.json`)) ?? none();
   const wanted = (path: string[]) => path[0] === SHARED && (path.length === 1 || SHARED_FOLDERS.includes(path[1]));
   const write = async (kept: Kept) => void (at === cleared && (await writeText(index, `${SHARED}.json`, JSON.stringify(kept))));
-  await write(await bring(root, top, before, true, write, wanted));
-  const here = new Set((await listing(root)).map((entry) => entry.name));
+  if (await editsOf(top, SHARED)) return;
+  await write(await bring(root, top, before, true, write, wanted, async () => at === cleared && !(await anyAway())));
+  const here = new Set([...(await listing(root)).map((entry) => entry.name), ...(await edited(top))]);
   for (const { name } of await listing(index)) {
     const script = name.replace(/\.json$/, '');
     if (!name.endsWith('.json') || script === SHARED || here.has(script)) continue;
@@ -217,12 +229,67 @@ async function keepShared(root: Dir, top: Dir, index: Dir, at: number) {
 /** Whether any script is kept here, for Settings' Clear. */
 export const anyKept = async (): Promise<boolean> => !!local.folder && local.folder.getDirectoryHandle(DIR).then(() => true, () => false);
 
-/** Removes every script kept here (Settings › Clear). The team's folder is never touched. A look still going gets 5 s
- * to finish, then is cut off: it may be waiting on a drive that no longer answers. */
+/** The scripts kept of `root`'s, and what is kept of each; null when none is. */
+export async function keptOf(root: Dir): Promise<{ kept: Dir; list: (script: string) => Promise<Kept | null> } | null> {
+  if (!local.ok || !local.folder) return null;
+  try {
+    const kept = await (await local.folder.getDirectoryHandle(DIR)).getDirectoryHandle(await nameOf(root));
+    return { kept, list: async (script) => readJson<Kept>(await kept.getDirectoryHandle(INDEX), `${script}.json`).catch(() => null) };
+  } catch {
+    return null;
+  }
+}
+
+/** `script`'s edits were sent: its copy is brought in step with the team's folder, `now` its name there. */
+export async function sentFrom(root: Dir, kept: Dir, script: string, now: string): Promise<void> {
+  const index = await folderAt(kept, [INDEX]);
+  const edits = await editsOf(kept, script);
+  const list = await readJson<Kept>(index, `${script}.json`);
+  if (!list) {
+    await forgetEdits(kept, script);
+    await kept.removeEntry(script, { recursive: true }).catch(() => {}); // made here: copied again from there
+  } else {
+    // The saves made here are in the text now; left behind, the next outage would put them in again.
+    for (const work of ['', ...new Set(Object.keys(list.files).flatMap((key) => /^\.studio\/branches\/[^/]+\//.exec(key)?.[0] ?? []))]) {
+      await folderAt(kept, script === SHARED ? [SHARED] : [script, ...`${work}.studio`.split('/')])
+        .then((dir) => dir.removeEntry('changes', { recursive: true })).catch(() => {});
+    }
+    // Files added here come back from there: a big one belongs in the copies, and would be shown in place of a newer.
+    for (const key of edits?.files ?? []) {
+      const path = script === SHARED ? key.split('/') : [script, ...key.split('/')];
+      if (!(key in list.files)) await folderAt(kept, path.slice(0, -1)).then((dir) => dir.removeEntry(path.at(-1)!)).catch(() => {});
+    }
+    await writeText(index, `${script}.json`, JSON.stringify(again(list)));
+    await forgetEdits(kept, script); // last: cut short before, it is all sent once more, which changes nothing
+  }
+  if (script !== SHARED) await keepScript(now, true, root).catch(() => {}); // the drive went again: at the next look
+}
+
+/** Whether edits made while the drive was down wait in any team's folder kept here. */
+export async function anyWaiting(): Promise<boolean> {
+  const all = await local.folder?.getDirectoryHandle(DIR).catch(() => null);
+  if (!all) return false;
+  for (const entry of await listing(all)) if (entry.kind === 'directory' && (await edited(entry as Dir)).length) return true;
+  return false;
+}
+
+/** Removes every script kept here (Settings › Clear), but for a folder's with edits not sent yet. The team's folder is
+ * never touched. A look still going gets 5 s to finish, then is cut off: it may be waiting on a drive that no longer
+ * answers. */
 export async function clearMirror(): Promise<void> {
   due.clear();
   fullAt.clear();
-  const remove = async () => void (cleared++, await local.folder?.removeEntry(DIR, { recursive: true }).catch(() => {}));
+  const remove = async () => {
+    cleared++;
+    const all = await local.folder?.getDirectoryHandle(DIR).catch(() => null);
+    if (!all) return;
+    let left = false;
+    for (const entry of await listing(all)) {
+      if (entry.kind === 'directory' && ((await edited(entry as Dir)).length || (await anyAway()))) left = true;
+      else await all.removeEntry(entry.name, { recursive: true }).catch(() => {});
+    }
+    if (!left) await local.folder!.removeEntry(DIR, { recursive: true }).catch(() => {});
+  };
   await navigator.locks.request(LOCK, { signal: AbortSignal.timeout(5000) }, remove)
     .catch(() => navigator.locks.request(LOCK, { steal: true }, remove));
 }
