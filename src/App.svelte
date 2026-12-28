@@ -10,7 +10,7 @@
   import Setup from './screens/Setup.svelte';
   import LocalOffer from './screens/LocalOffer.svelte';
   import { askAtFirstClick, loadAgain, local, offerLocal, startLocal } from './lib/localfolder.svelte';
-  import { watchCopies } from './lib/localcopies.svelte';
+  import { watchKept } from './lib/mirror';
   import { openExample, SCRIPT as EXAMPLE_SCRIPT, startOver } from './lib/example';
   import { helpers } from './lib/helpers.svelte';
   import Welcome from './screens/Welcome.svelte';
@@ -150,8 +150,8 @@
     location.reload();
   }
 
-  // Copies on this computer (LF-1c) are made of the open script's files only, never the example's.
-  $effect(() => watchCopies(screen === 'open' && !example ? folder : null, route));
+  // The open script is kept on this computer (LF-1c, LF-2a), never the example's.
+  $effect(() => watchKept(screen === 'open' && !example ? folder : null, route));
 
   // The folder on this computer wants the browser's OK again and Welcome back didn't get it: the first click asks.
   $effect(() => (screen === 'open' && local.folder && !local.ok ? askAtFirstClick() : undefined));

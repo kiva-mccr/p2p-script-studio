@@ -22,5 +22,6 @@ about (Saving.open does it); `News.look()` lists that folder and says which scri
   in its listing of the picked folder anyway.
 - Tests: `writeFile` in `tests/e2e/folder.ts` drops a note for any file in a script folder, as another computer's app
   would; `{ outside: true }` stands for Notepad or Explorer.
+- `heard` tells one listener of each note as it is written (the scripts kept on this computer, lib/mirror.md).
 - A branch's working copy (HI-4c) is followed under its script's name (`follow(root, work, script)`): its own
   folder name is the branch's id, which no list or Editor looks for.
