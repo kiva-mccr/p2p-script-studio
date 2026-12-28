@@ -35,7 +35,7 @@ and suggestions, keeps every version, and exports them for production.
   Mock-up first.
   Risk: screenshots of other services go stale as their sites change, and each sync service treats the app's
   small files differently ("online only" placeholders are unseen even on OneDrive, KP-3).
-- [-] **AP-26** Dropped by the user (2026-11-13), axed for good (2026-11-14): the scripts now live on a network drive, so working offline matters less. Opens without wifi (asked by the user; explore first): keep the whole app in the browser (a service
+- [-] **AP-26** Dropped by the user (2026-11-13), axed for good (2026-11-14; working through a drive outage came back as LF-2, done): the scripts now live on a network drive, so working offline matters less. Opens without wifi (asked by the user; explore first): keep the whole app in the browser (a service
   worker caching its files) so it opens and works offline. The scripts are already on the computer through the synced
   folder; OneDrive catches up once back online. To explore: how an update reaches people (a new version on the next
   visit), and what stays online-only (Follow my voice's first model download, links, Copy for Teams).
@@ -854,20 +854,6 @@ how much of each screen is bars and panels against the script itself, and what p
 - Idea from WL-2g, unranked: the picked pages' rules in WL-2a's matching by words too, without an assistant (a rule's
   quoted words, such as a word not to say, are what could match).
 - Idea from WL-2f and WL-2a, unranked: the Past lessons line, the assistant's notes with it, in Review's comments too, and a count of them beside the row.
-
-### Working while the drive is down (Kiva, 2026-12-28: the network drive was down, "but that shouldn't matter"; mock-up https://claude.ai/artifact/1Zorrdq4kNhZ88WqQuNCoE; picks: open and edit, only scripts opened here, edits sent by themselves; Go 2026-12-28 17:20Z)
-
-This is LF-1's level C, and takes back AP-26's "working offline matters less". Library check: none keeps two folder
-handles in step (yjs, Automerge and RxDB would replace the format), so it uses the app's own change files and merge.
-
-- [x] **LF-2a** The scripts opened here are kept in the folder on this computer: text, comments, History, small files
-  (lib/mirror.md).
-- [x] **LF-2b** When the drive can't be reached, the list and the scripts open from there, and edits are saved there. One
-  line on the list says so and as of when; scripts not kept are grey. Deleting and renaming files, joining branches and the wiki wait.
-  Built with no single "as of" time: each script has its own (lib/awayfolder.md, lib/drive.svelte.md).
-- [x] **LF-2c** When the drive is back, the edits go to it by themselves, row by row. Pitfalls: a change file over a minute
-  older than script.md is taken to be in it already (`STALE_AFTER`, lib/saving.svelte.ts), so what is sent needs a new
-  time; change files made here are never tidied away before they are sent; script.md from here never replaces the drive's. (lib/sendback.md; one PR with LF-2b, so no edit could be stuck here.)
 
 ## Last (the user's order: these wait until everything above is done)
 
