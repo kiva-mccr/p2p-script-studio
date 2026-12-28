@@ -3908,6 +3908,9 @@ mutation testing (Stryker: too slow for every pull request), ESLint for import r
   mock-up https://claude.ai/artifact/WxH1FyjC9GnnbgHQFJ8wCr): CM-1's round bar now counts comments on hold, a yellow
   (`--comment-line`) stretch after the green, "64 of 70 from this round resolved · 3 on hold". Only holds left is
   done (pick A): full bar, "All dealt with. Send it back for review when ready." lib/roundprogress.ts `dealtWith`.
+- [x] **CM-13** Done 2026-12-28 (the user: "Could we sunset this?", "Let's remove it but leave the see past wordings.
+  Like a history feature."): the warnings that a suggestion or a comment may undo an earlier change are gone (CM-8's
+  note, all of CM-10). Pick from before (CM-8) stays in the suggestion box. lib/undoes.ts is now lib/wordings.ts.
 - [x] **CM-12** Done 2026-12-24 (Kiva's ask 2026-12-23 "A comment on a row that is resolved manually should log what
   changed in the row", pick and Go 2026-12-24 03:26Z, mock-up https://claude.ai/artifact/MfYjZHxiqnFaYHn53Lkhpq):
   like CM-3 for words, a comment on a whole row keeps its row (`cells`: speaker, dialogue, on screen, file names) and a
