@@ -302,3 +302,4 @@ date,commit,pr,files,lines,functions,tokens_k,sensors,title
 2026-12-28,8f87478,994,550,49795,9270,1201,106,"WL-2e: the words Past lessons' cards are about, marked in the rows"
 2026-12-28,4f016cb,995,552,49965,9329,1206,106,"WL-5: learn from an assistant's notes, like comments"
 2026-12-28,a669448,996,553,50148,9382,1210,106,"LF-2a: the scripts you open are kept on this computer"
+2026-12-28,b8673ef,997,561,50963,9579,1226,106,"LF-2b, LF-2c: work while the drive is down, edits sent back when it returns"

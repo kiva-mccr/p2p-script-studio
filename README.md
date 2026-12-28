@@ -1,6 +1,6 @@
 # Script Studio: steps, what shipped, and the numbers
 
-Written on every merge to main (newest: PR 996, 2026-12-28). The numbers are in [tally.csv](tally.csv) (the app's size) and [index.csv](index.csv) (the speed session).
+Written on every merge to main (newest: PR 997, 2026-12-28). The numbers are in [tally.csv](tally.csv) (the app's size) and [index.csv](index.csv) (the speed session).
 
 ## Steps
 
@@ -22,6 +22,7 @@ A step drops off once a merged PR names its ID.
 
 ## Merged
 
+- 2026-12-28 · [PR 997](https://github.com/kiva-mccr/p2p-script-studio/pull/997): LF-2b, LF-2c: work while the drive is down, edits sent back when it returns
 - 2026-12-28 · [PR 996](https://github.com/kiva-mccr/p2p-script-studio/pull/996): LF-2a: the scripts you open are kept on this computer
 - 2026-12-28 · [PR 995](https://github.com/kiva-mccr/p2p-script-studio/pull/995): WL-5: learn from an assistant's notes, like comments
 - 2026-12-28 · [PR 994](https://github.com/kiva-mccr/p2p-script-studio/pull/994): WL-2e: the words Past lessons' cards are about, marked in the rows
@@ -61,7 +62,6 @@ A step drops off once a merged PR names its ID.
 - 2026-12-21 · [PR 957](https://github.com/kiva-mccr/p2p-script-studio/pull/957): AS-38a: PDF and TIFF thumbnails in Reuse a file; kind icons and labels on tiles
 - 2026-12-21 · [PR 956](https://github.com/kiva-mccr/p2p-script-studio/pull/956): TS-4: pictures made once and shared by every view (quick-lru)
 - 2026-12-21 · [PR 954](https://github.com/kiva-mccr/p2p-script-studio/pull/954): TL-2a: the Storyboard layout spans the window's whole width
-- 2026-12-20 · [PR 953](https://github.com/kiva-mccr/p2p-script-studio/pull/953): KP-90..92: a picture listed twice no longer blanks Write; tight crops sharp on the storyboard; Big example text
 
 ## The app's size
 
