@@ -16,6 +16,7 @@
   import { opens } from '../lib/opening.svelte';
   import { everyPast, screened } from '../lib/pastlessons.svelte';
   import type { Past } from '../lib/prescreen';
+  import { keepUsed } from '../lib/notelearn';
   import { addScreening, removeScreening } from '../lib/screening';
   import { pickable, readPicked, rulesOf } from '../lib/screenpages';
   import type { Row } from '../lib/script';
@@ -74,6 +75,7 @@
     busy = true;
     failed = false;
     try {
+      await keepUsed(dir, rows, me); // the answer this one replaces
       const name = await addScreening(dir, read.notes, me);
       screened.n++;
       const n = read.notes.length;

@@ -148,7 +148,7 @@ there the match is hidden for everyone; Undo removes the file.
 
 An assistant's note (below) is decided on the same way, `lesson` its id. One resolved has `"how": "resolved"`, and one
 whose suggested words were used `"how": "used"` (WL-5); without `how` it was "Doesn't apply". The newest file about a
-note counts; Reopen removes them.
+note counts; Undo and Reopen remove the files that say the same.
 
 ## screening/: an assistant's pasted answer (WL-2f)
 

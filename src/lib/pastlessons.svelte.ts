@@ -4,7 +4,7 @@
 import { listNotes, threads, type Thread } from './comments';
 import { findScript, listScripts } from './folder';
 import { heads } from './lessons.svelte';
-import { howOf, judge, learntIn, usedOf, type Flag, type Judged, type Learnt } from './notelearn';
+import { judge, keepUsed, learntIn, usedOf, type Flag, type Judged, type Learnt } from './notelearn';
 import { hideKey, matches, pastFrom, pastOf, pasts, type Match, type Past } from './prescreen';
 import { addHide, readHides, removeHide, type Hide } from './prescreenhides';
 import type { Row } from './script';
@@ -12,7 +12,7 @@ import type { Aside } from './assist';
 import { discardScreening, latestScreening, removeScreening } from './screening';
 
 type Where = { root: FileSystemDirectoryHandle; dir: FileSystemDirectoryHandle };
-type Now = { title: string; rows: Row[]; threads: Thread[]; numbers: Map<string, number> };
+type Now = { title: string; rows: Row[]; threads: Thread[]; numbers: Map<string, number>; older: boolean }; // `older`: an older save is shown
 
 // Every script's accepted suggestions and what its assistant's notes taught (WL-5), read once for the picked folder
 // while the page is open: one script after another, so the shared folder is never asked for much at once. Comments already read are kept by the browser.
@@ -45,8 +45,10 @@ export async function everyPast(root: FileSystemDirectoryHandle, dir: FileSystem
   const scripts = await all.catch(() => (everywhere.delete(root), []));
   const others: Taught[] = [];
   for (const s of scripts) if (!(await s.dir.isSameEntry(dir))) others.push(s);
-  const here = await taught(dir, title);
-  const used = usedOf(judge(await latestScreening(dir), rows, await readHides(dir)), title); // one just typed isn't kept yet (`learn`)
+  // Read again, or as first read while the folder doesn't answer. `used`: one just typed isn't kept yet (`learn`).
+  const [here, used] = await Promise.all([taught(dir, title), Promise.all([latestScreening(dir), readHides(dir)])])
+    .then(([t, [notes, ends]]) => [t, usedOf(judge(notes, rows, ends), title)] as const)
+    .catch(() => [scripts.find((s) => !others.includes(s)) ?? { past: [], aside: [] }, []] as const);
   return {
     past: pasts([...heads].flatMap(([path, head]) => pastOf(head, path) ?? []), [...here.past, ...used, ...others.flatMap((s) => s.past)]),
     aside: here.aside,
@@ -95,8 +97,8 @@ export class PastLessons {
   /** Finds the matches again a moment after the rows, the lessons or the comments change. From an `$effect`. */
   look(): () => void {
     const { title, rows, threads: all, numbers } = this.now();
-    // A lesson saved from a comment still open here is that comment: its card is already in the list.
-    const open = new Set(all.filter((t) => !t.resolved && !t.decision).map((t) => t.comment.id));
+    // A lesson saved from a comment, or a note, still open here is that one: its card is already in the list.
+    const open = new Set([...all.filter((t) => !t.resolved && !t.decision).map((t) => t.comment.id), ...this.flags.map((f) => f.id)]);
     const rowAt = new Map([...numbers].map(([id, n]) => [String(n), id]));
     const lessons = [...heads]
       .flatMap(([path, head]) => pastOf(head, path) ?? [])
@@ -117,15 +119,14 @@ export class PastLessons {
 
   /** Resolves an assistant's note by hand, for everyone (WL-5). Gives the way back, or null when it couldn't be written. */
   resolve(f: Judged, who: string): Promise<(() => Promise<void>) | null> {
-    const row = this.now().rows.find((r) => r.id === f.row);
-    return this.hide(f, who, row ? howOf(f, row) : 'resolved');
+    return this.hide(f, who, 'resolved');
   }
 
   /** Opens a note resolved by hand again; false when it couldn't be. */
   async reopen(f: Judged): Promise<boolean> {
     try {
-      await this.#back(this.where().dir, f.id, f.row);
-      return true;
+      await this.#back(this.where().dir, f.id, f.row, f.end?.how);
+      return this.#hidden.get(hideKey(f.id, f.row))?.how !== f.end?.how;
     } catch {
       return false;
     }
@@ -135,15 +136,16 @@ export class PastLessons {
    *  sees it first. From an `$effect`: written once it has stood a moment. */
   learn(who: string): (() => void) | void {
     const used = this.resolved.filter((f) => f.how === 'used' && !f.end);
-    if (!used.length) return;
+    if (!used.length || this.now().older) return; // an older save's rows say nothing about now
     const timer = setTimeout(() => used.forEach((f) => void this.hide(f, who, 'used')), SETTLE);
     return () => clearTimeout(timer);
   }
 
-  async #back(dir: FileSystemDirectoryHandle, id: string, row: string): Promise<void> {
-    await removeHide(dir, id, row);
+  async #back(dir: FileSystemDirectoryHandle, id: string, row: string, how?: Hide['how']): Promise<void> {
+    await removeHide(dir, id, row, how);
+    const left = await readHides(dir); // an earlier decision counts again, and a file the drive kept still does
     this.#reads++;
-    this.#hidden = new Map([...this.#hidden].filter(([k]) => k !== hideKey(id, row)));
+    if (this.where().dir === dir) this.#hidden = left;
   }
 
   /** "Doesn't apply": sets the match aside for everyone; `how` for a note resolved instead. Gives the way back (Undo),
@@ -156,11 +158,13 @@ export class PastLessons {
     if (this.#writing.has(key) || (had && had.how === how)) return async () => {}; // a second press: already done
     this.#writing.add(key);
     try {
-      const end = await addHide(dir, id, m.row, who, undefined, how);
+      // After the one before it, however this computer's clock runs: the newest counts.
+      const now = new Date(Math.max(Date.now(), (Date.parse(had?.when ?? '') || 0) + 1));
+      const end = await addHide(dir, id, m.row, who, now, how);
       this.#reads++;
       this.#hidden = new Map([...this.#hidden, [key, end]]);
       this.found = this.found.filter((f) => f !== m); // gone at once, not after the next look
-      return () => this.#back(dir, id, m.row);
+      return () => this.#back(dir, id, m.row, how);
     } catch {
       return null;
     } finally {
@@ -173,7 +177,9 @@ export class PastLessons {
   async discard(who: string): Promise<(() => Promise<void>) | null> {
     const { dir } = this.where();
     const flags = this.#flags;
+    const { rows, older } = this.now();
     try {
+      if (!older) await keepUsed(dir, rows, who);
       const name = await discardScreening(dir, flags[0].id.split('#')[0], who);
       this.#reads++; // a read that began before the write would bring them back
       if (this.#flags === flags) this.#flags = []; // a newer answer read in the meantime stays

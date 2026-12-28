@@ -27,8 +27,9 @@ export async function addHide(dir: FileSystemDirectoryHandle, lesson: string, ro
   return hide;
 }
 
-/** Takes a decision back (Undo, Reopen): every file about that card, since two computers may each have written one. */
-export async function removeHide(dir: FileSystemDirectoryHandle, lesson: string, row: string): Promise<void> {
-  const about = (await shelved.readAll(dir)).filter(([, h]) => h.lesson === lesson && h.row === row);
+/** Takes a decision back (Undo, Reopen): every file that says the same about that card, since two computers may each have
+ *  written one. An earlier, other decision counts again. */
+export async function removeHide(dir: FileSystemDirectoryHandle, lesson: string, row: string, how?: Hide['how']): Promise<void> {
+  const about = (await shelved.readAll(dir)).filter(([, h]) => h.lesson === lesson && h.row === row && h.how === how);
   await Promise.all(about.map(([name]) => shelved.remove(dir, name)));
 }

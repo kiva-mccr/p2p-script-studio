@@ -134,13 +134,14 @@
     return row && was.includes(c.quote) ? changed(was, plain(fieldText(row, cell.field)), c.quote) : null;
   }
   // The pre-screen (WL-2a): rows whose words match a past lesson or an accepted suggestion, folded under the comments.
-  const past = new PastLessons(() => ({ root, dir }), () => ({ title, rows, threads: all, numbers }));
+  const past = new PastLessons(() => ({ root, dir }), () => ({ title, rows, threads: all, numbers, older }));
   $effect(() => (void looks, void screened.n, past.read()));
   $effect(() => past.look());
-  $effect(() => (older ? undefined : past.learn(me)));
-  const noteThread = (f: Judged) => threadOf(f, rows.find((r) => r.id === f.row), me);
-  // A lesson saved while its comment, or its note, was open fills in how it ended (CM-6).
-  $effect(() => endLessons(root, [...all, ...past.resolved.map(noteThread)]));
+  $effect(() => past.learn(me));
+  const noteThread = (f: Judged) => threadOf(f, rows.find((r) => r.id === f.row));
+  // A lesson saved while its comment was open fills in how it ended (CM-6), or its note: only by what was decided
+  // for everyone, since words may be missing only from the save or the branch shown (WL-5).
+  $effect(() => endLessons(root, [...all, ...past.resolved.filter((f) => f.end).map(noteThread)]));
   const lesson = (t: Thread) => lessonKit(root, title, me, t, rows, numbers.get(t.comment.row ?? '') ?? 0);
 
   function where(c: Note) {

@@ -3,9 +3,9 @@ import { pack, readAnswer, type Aside, type Note } from '../../src/lib/assist';
 import { readLesson } from '../../src/lib/lessonread';
 import { lessonPage } from '../../src/lib/lessons';
 import { memFolder } from '../../src/lib/memfolder';
-import { howOf, judge, learntIn, threadOf, type Judged } from '../../src/lib/notelearn';
+import { judge, keepUsed, learntIn, threadOf, type Judged } from '../../src/lib/notelearn';
 import { hideKey, pastOf } from '../../src/lib/prescreen';
-import { addHide, readHides, type Hide } from '../../src/lib/prescreenhides';
+import { addHide, readHides, removeHide, type Hide } from '../../src/lib/prescreenhides';
 import { addScreening } from '../../src/lib/screening';
 import { blankRow, type Row } from '../../src/lib/script';
 
@@ -33,23 +33,29 @@ describe('how a note stands', () => {
     expect(judge([plain], [row('other', 'We utilize a pump.')], new Map())).toEqual([]);
   });
 
-  it('counts a swap that keeps the old words as used only when it is there', () => {
-    const f = note({ words: 'pump', swap: 'hand pump' });
-    expect(howOf(f, row('r1', 'We use a hand pump.'))).toBe('used');
-    expect(howOf(f, row('r1', 'We use a pump.'))).toBe('resolved');
+  it('never counts a swap as used while the flagged words stand, however alike they are', () => {
+    const stands = (words: string, swap: string, text: string) => judge([{ ...note({ words, swap }), id: 'f#0' }], [row('r1', text)], new Map())[0].how;
+    expect(stands('pump', 'the pump', 'Turn on the pump.')).toBe('');
+    expect(stands('internet', 'Internet', 'The internet is big.')).toBe('');
+    expect(stands('art', 'drawing', 'The drawing starts here.')).toBe('used'); // "art" only inside "starts"
   });
 });
 
 it("a note saved as a lesson is a page the wiki and the pre-screen read like a comment's", () => {
   const at = row('r1', 'We begin.', 'They utilize a pump.');
   const [open] = judge([plain], [at], new Map());
-  const page = lessonPage({ lesson: 'Say it plainly', script: 'Wells', row: at, n: 1, t: threadOf(open, at, 'Sam'), saver: 'Sam', when: new Date(2026, 11, 28) });
+  const page = lessonPage({ lesson: 'Say it plainly', script: 'Wells', row: at, n: 1, t: threadOf(open, at), saver: 'Sam', when: new Date(2026, 11, 28) });
   expect(page).toContain('**The assistant** suggested replacing “utilize” with “use” (On screen).');
   expect(page).toContain('Still open when it was saved.');
   expect(readLesson(page)).toMatchObject({ who: 'The assistant', quote: 'utilize', replace: 'use', text: 'Too stiff.' });
   expect(pastOf(page, 'Lessons/say-it-plainly')).toMatchObject({ id: 'f#0', title: 'Say it plainly', watch: 'utilize', fixed: 'use' });
   const whole: Judged = { ...note({ note: 'Two ideas.' }), id: 'f#1', how: 'resolved', gone: false, end: end('resolved', 'f#1').get(hideKey('f#1', 'r1')) };
-  expect(lessonPage({ lesson: 'One idea', script: 'Wells', row: at, n: 1, t: threadOf(whole, at, 'Sam'), saver: 'Sam', when: new Date() })).toContain('Resolved by Ana, 2026-12-28.');
+  expect(lessonPage({ lesson: 'One idea', script: 'Wells', row: at, n: 1, t: threadOf(whole, at), saver: 'Sam', when: new Date() })).toContain('Resolved by Ana, 2026-12-28.');
+  // Resolved by an edit: no name, since only whose computer saw it is known.
+  const [edited] = judge([plain], [row('r1', 'They use a pump.')], new Map());
+  const after = lessonPage({ lesson: 'L', script: 'Wells', row: at, n: 1, t: threadOf(edited, at), saver: 'Sam', when: new Date() });
+  expect(after).toContain('Resolved when the words were replaced: “utilize” → “use”.');
+  expect(after).not.toContain('decided-by');
 });
 
 it('a script teaches its used swaps and what was set aside, from older answers too', async () => {
@@ -69,6 +75,9 @@ it('a script teaches its used swaps and what was set aside, from older answers t
   // The newest decision about a card counts.
   await addHide(dir, `${old}#1`, 'r1', 'Ana', new Date('2026-12-28T13:00:00Z'), 'resolved');
   expect((await readHides(dir)).get(hideKey(`${old}#1`, 'r1'))).toMatchObject({ how: 'resolved', who: 'Ana' });
+  await removeHide(dir, `${old}#1`, 'r1', 'resolved'); // its Undo: the decision before it counts again
+  expect((await readHides(dir)).get(hideKey(`${old}#1`, 'r1'))?.how).toBeUndefined();
+  expect((await readHides(dir)).size).toBe(5);
 });
 
 it('the copied text says what was set aside, and a chat pasted back reads none of it as flags', () => {
@@ -87,4 +96,13 @@ it('the copied text says what was set aside, and a chat pasted back reads none o
   expect(text).not.toContain('edited away');
   expect(readAnswer(text, rows, numbers, past)).toEqual({ notes: [], swaps: 0, unread: 0 });
   expect(pack({ ...base, aside: [], elsewhere: [] })).toBe(pack(base)); // nothing set aside: the text as it was
+});
+
+it('a used swap is kept before its answer is replaced, once', async () => {
+  const dir = await memFolder(`keep-${Math.random()}`);
+  await addScreening(dir, [note({ words: 'utilize', swap: 'use' }), note({ words: 'pump', note: 'Which?' })], 'Sam');
+  await keepUsed(dir, [row('r1', 'We use a well.')], 'Sam');
+  await keepUsed(dir, [row('r1', 'We use a well.')], 'Sam');
+  expect([...(await readHides(dir)).values()].map((h) => h.how)).toEqual(['used']);
+  expect((await learntIn(dir, 'Wells')).used).toHaveLength(1);
 });
