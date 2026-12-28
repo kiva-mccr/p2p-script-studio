@@ -146,6 +146,10 @@ A page named **Screening guide** (at the wiki's top level) is the brief for Scre
 Share): its text is copied to the assistant in place of the built-in brief, so the team decides what a screening
 editor looks for.
 
+Any other page can be added there as a page to check against (WL-2g), such as a style guide or wording rules: each
+item of its lists is copied as a lesson of its own, its other words go along, its pictures and calculators don't.
+Keep one rule to a list item, so that a note can name it.
+
 ```markdown
 ---
 lesson: Name where the oxygen goes

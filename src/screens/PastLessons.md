@@ -18,3 +18,4 @@ on and the script it came from, with Open lesson (a lesson with a page, in Write
 - WL-2f: an assistant's flags are cards in the same list (Kiva's pick 2026-12-28: never comments, so they stay out of
   the open-comment counts), after the matches, tagged "from the assistant" with a sparkles mark. Its words are drawn
   as text only; a swap is shown as words with no button: nothing on the card changes the script.
+- WL-2g: a flag that goes by a rule of a picked wiki page says "lesson from" the page's title and the rule, with Open page.

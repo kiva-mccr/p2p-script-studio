@@ -15,8 +15,11 @@ reads the assistant's answer back as flags (`Note`). No AI in the app and nothin
   isn't read. Never loosen the limit in the instructions alone.
 - The answer is read as plain words, line by line, only lines in the asked form (`ROW n | words | note | swap |
   lesson`); the rest is passed over. Nothing in it is ever markup, a link or an action: the screens draw it as text.
-- What is copied: rows' dialogue and on screen as plain words, the lessons' one-line titles, the brief, the script's
+- What is copied: rows' dialogue and on screen as plain words, the lessons' one-line titles, the brief, the picked wiki
+  pages' words (WL-2g, lib/screenpages.md), the script's
   title. Speakers' names only when ticked. Never who commented, files, notes or anything from `.studio/`.
+- With no page picked the text is the one from before WL-2g, word for word. With pages, the assistant is told to skip a
+  rule it can't judge from words (Kiva's own list has rules on inflection and pauses), or it guesses at them.
 - A lesson's code (`codeOf`) comes from its comment's id, not its place in the list: an answer pasted after more
   lessons were saved still names the right ones. Two lessons whose ids end alike share a code; the first wins.
 - Words the assistant quotes that aren't in the row (it reworded them) make the flag one on the whole row, not a

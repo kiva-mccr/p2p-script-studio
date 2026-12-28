@@ -34,7 +34,7 @@
     { name: "Doesn't apply", run: () => void hide(m) },
   ];
   const flagActs = (f: Flag) => () => [
-    lessonOf(f) && { name: 'Open the lesson', run: () => openInWiki(`wiki/${f.path}`) },
+    lessonOf(f) && { name: f.page ? 'Open the page' : 'Open the lesson', run: () => openInWiki(`wiki/${f.path}`) },
     { name: "Doesn't apply", run: () => void hide(f) },
   ];
 </script>
@@ -66,9 +66,9 @@
           <p class="where">row {numbers.get(f.row)} · from the assistant</p>
           <p class="title"><span class="mark"><Icon of={IcSparkles} /></span><span data-hide>{f.note}</span></p>
           {#if f.swap}<p class="swap">Suggests “<span data-hide>{f.swap}</span>”</p>{/if}
-          <p class="quiet">{#if f.words}On “<span data-hide>{f.words}</span>”{' · '}{/if}{#if f.lesson}{'lesson: '}<span data-hide>{f.lesson}</span>{:else}screening editor{/if}</p>
+          <p class="quiet">{#if f.words}On “<span data-hide>{f.words}</span>”{' · '}{/if}{#if f.lesson}lesson{#if f.page}{' from '}<span data-hide>{f.page}</span>{/if}{': '}<span data-hide>{f.lesson}</span>{:else}screening editor{/if}</p>
           <div class="acts">
-            {#if lessonOf(f)}<button class="outline small" onclick={(e) => (e.stopPropagation(), openInWiki(`wiki/${f.path}`))}>Open lesson</button>{/if}
+            {#if lessonOf(f)}<button class="outline small" onclick={(e) => (e.stopPropagation(), openInWiki(`wiki/${f.path}`))}>{f.page ? 'Open page' : 'Open lesson'}</button>{/if}
             <button class="link" onclick={(e) => (e.stopPropagation(), void hide(f))}>Doesn't apply</button>
           </div>
         </article>

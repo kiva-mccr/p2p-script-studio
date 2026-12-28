@@ -3,6 +3,7 @@
 // The app sends nothing itself. Kiva's rule: flags and a swap of a few words at most, never writing ("NO WRITING").
 
 import type { Past } from './prescreen';
+import type { Rule, RulePage } from './screenpages';
 import type { Row } from './script';
 import { shown } from './shown';
 
@@ -12,8 +13,9 @@ export type Note = {
   words: string; // the row's words it is about ('' for the whole row)
   note: string; // what is wrong
   swap: string; // a few words to say instead ('' for none)
-  lesson: string; // the lesson it goes by, in one line ('' for the screening editor's own read)
-  path: string; // that lesson's page ('' when it has none)
+  lesson: string; // the lesson or the page's rule it goes by, in one line ('' for the screening editor's own read)
+  path: string; // the wiki page of that lesson or rule ('' when it has none)
+  page?: string; // that page's title, when the lesson is a rule on a picked page (WL-2g)
 };
 export type Answer = { notes: Note[]; swaps: number; unread: number }; // `swaps`: left out for being too long
 
@@ -39,8 +41,8 @@ const loose = (text: string) => oneLine(text).toLowerCase().replace(/[‘’]/g,
 export const hasWords = (row: Row, words: string) => loose(`${shown(row).said}\n${shown(row).seen}`).includes(loose(words));
 const EXAMPLE = 'ROW 2 | utilize | Plain words are easier to say aloud. | use | L-ab12c';
 
-/** The text to copy. `names`: each row's speaker goes with it. Who commented, files and notes never do. */
-export function pack(o: { title: string; rows: Row[]; numbers: Map<string, number>; past: Past[]; guide: string; names: boolean }): string {
+/** The text to copy. `pages`: the wiki pages picked to check against (WL-2g). `names`: each row's speaker goes with it. Who commented, files and notes never do. */
+export function pack(o: { title: string; rows: Row[]; numbers: Map<string, number>; past: Past[]; guide: string; names: boolean; pages?: RulePage[] }): string {
   const lessons = o.past.map((p) => `[${codeOf(p)}] ${oneLine(p.title)}${p.whole || p.fixed ? '' : ` (about the words “${oneLine(p.watch)}”)`}`);
   const rows = o.rows.flatMap((row) => {
     const { said, seen } = shown(row);
@@ -48,9 +50,15 @@ export function pack(o: { title: string; rows: Row[]; numbers: Map<string, numbe
     const who = o.names && row.speaker ? ` (${oneLine(row.speaker)})` : '';
     return [`ROW ${o.numbers.get(row.id)}${who}\nDialogue: ${oneLine(said)}\nOn screen: ${oneLine(seen)}`];
   });
+  const pages = o.pages ?? [];
+  const also = pages.length
+    ? `
+   The team's own rules are lessons too. Skip one that can't be judged from the words alone (how a line is spoken,
+   how long a picture stays up). A swap you offer must keep to them.`
+    : '';
   return `You are screening a draft video script before people review it.
 
-1. Check each row against the LESSONS below: things past reviews taught this team.
+1. Check each row against the LESSONS below: things past reviews taught this team.${also}
 2. Then read it as a screening editor, following the GUIDE.
 
 Only flag problems. You may offer a swap of at most ${SWAP_WORDS} words for the words you flag. Never rewrite a row and
@@ -64,7 +72,7 @@ ${EXAMPLE}
 
 LESSONS
 ${lessons.join('\n') || '(none saved yet)'}
-
+${pages.map((p) => `\nLESSONS from “${oneLine(p.title)}”\n${p.lines.join('\n')}\n`).join('')}
 GUIDE
 ${o.guide.trim() || GUIDE}
 
@@ -78,14 +86,17 @@ ${rows.join('\n\n')}
 const bare = (field: string) => field.replace(/[\u0000-\u001f\u007f]+/g, ' ').trim().replace(/^[*_`"'“”‘’\s]+|[*_`"'“”‘’\s]+$/g, '');
 const count = (text: string) => text.split(/\s+/).filter(Boolean).length;
 
-/** The assistant's answer as flags. `numbers`: the rows' numbers as they were when the text was copied, when known.
+/** The assistant's answer as flags. `rules`: every wiki page's, so an answer still reads after the
+ *  picks change. `numbers`: the rows' numbers as they were when the text was copied, when known.
  *  Only lines in the asked form are read, as plain words: anything else it wrote
  *  is passed over, a swap over ${SWAP_WORDS} words is left out (its flag stays), and a line naming a row that isn't
  *  there, or with a note too long to be a flag, isn't read. */
-export function readAnswer(text: string, rows: Row[], numbers: Map<string, number>, past: Past[]): Answer {
+export function readAnswer(text: string, rows: Row[], numbers: Map<string, number>, past: Past[], rules: Rule[] = []): Answer {
   const byNumber = new Map(rows.map((row) => [numbers.get(row.id), row]));
-  const byCode = new Map<string, Past>();
-  for (const p of past) if (!byCode.has(codeOf(p))) byCode.set(codeOf(p), p);
+  const byCode = new Map<string, Pick<Note, 'lesson' | 'path' | 'page'>>();
+  const known = (code: string, by: Pick<Note, 'lesson' | 'path' | 'page'>) => byCode.has(code.toLowerCase()) || byCode.set(code.toLowerCase(), by);
+  for (const p of past) known(codeOf(p), { lesson: p.title, path: p.path });
+  for (const r of rules) known(r.code, { lesson: r.text, path: r.path, page: r.page });
   const answer: Answer = { notes: [], swaps: 0, unread: 0 };
   const seen = new Set<string>();
   for (const line of text.split(/\r?\n/)) {
@@ -105,11 +116,11 @@ export function readAnswer(text: string, rows: Row[], numbers: Map<string, numbe
     const offered = /^[-–—]*$|^(none|n\/a)$/i.test(swap) ? '' : swap;
     const short = count(offered) <= SWAP_WORDS;
     if (!short) answer.swaps++;
-    const lesson = byCode.get(/\bL-[a-z0-9]{1,5}\b/i.exec(from)?.[0].toLowerCase().replace(/^l/, 'L') ?? '');
+    const by = byCode.get(/\bL-[a-z0-9]{1,5}\b/i.exec(from)?.[0].toLowerCase() ?? '') ?? { lesson: '', path: '' };
     const key = `${row.id}\n${has ? words.toLowerCase() : ''}\n${note.toLowerCase()}`;
     if (seen.has(key)) continue;
     seen.add(key);
-    answer.notes.push({ row: row.id, words: has ? words : '', note, swap: short ? offered : '', lesson: lesson?.title ?? '', path: lesson?.path ?? '' });
+    answer.notes.push({ row: row.id, words: has ? words : '', note, swap: short ? offered : '', ...by });
   }
   return answer;
 }

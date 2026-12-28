@@ -483,7 +483,8 @@ Status: a first working version. What it does today:
   came from. Open lesson shows its wiki page; Doesn't apply sets it aside for that row, for everyone (with Undo). It
   matches by words alone, with no AI, and nothing leaves the folder, so some matches won't fit and a mistake made in
   other words is missed. For a closer read, Export / Share › Screen with an assistant… copies the script, the
-  lessons and a brief (the wiki page "Screening guide", if there is one) for you to paste into an assistant your
+  lessons, any wiki pages you add there (a style guide, wording rules: each rule counts as a lesson, and the pages are
+  remembered for everyone) and a brief (the wiki page "Screening guide", if there is one) for you to paste into an assistant your
   workplace has approved; paste its answer back and its flags show as cards under Past lessons too. The app sends
   nothing itself, the assistant may flag and offer a swap of 8 words at most, and nothing it says changes the
   script.
