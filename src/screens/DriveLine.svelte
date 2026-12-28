@@ -19,5 +19,7 @@
   {#each drive.done.ask as script (script)}
     <Notice kind="note" --notice-margin="0 0 24px">The drive is back. You and someone else changed the same place in <a href={routeHash([script])} data-hide>{script}</a>: open it to pick which to keep.</Notice>
   {/each}
-  {#if drive.done.failed}<Notice details={drive.done.failed} --notice-margin="0 0 24px">{drive.done.failed}</Notice>{/if}
+  {#if drive.done.failed}<Notice details={drive.done.failed} --notice-margin="0 0 24px"><span data-hide>{drive.done.failed}</span></Notice>{/if}
+{:else if drive.waiting}
+  <Notice kind="note" --notice-margin="0 0 24px">Edits you made while the drive was down are still on this computer. They are sent as soon as they can be.</Notice>
 {/if}

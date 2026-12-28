@@ -6,6 +6,7 @@ import { diff } from '../../src/lib/changes';
 import { edited, editsOf } from '../../src/lib/journal';
 import { memFolder } from '../../src/lib/memfolder';
 import { bring, type Kept } from '../../src/lib/mirror';
+import { Saving, stopSaving } from '../../src/lib/saving.svelte';
 import { sendBack } from '../../src/lib/sendback';
 
 // The drive down and back (LF-2b, LF-2c), against folders in memory: a script kept here, edited here, and sent.
@@ -72,7 +73,7 @@ async function save(here: Dir, name: string, before: string, after: string) {
   await writeChange(await here.getDirectoryHandle(name), 'Sam', diff(before, after)!);
   await put(here, `${name}/script.md`, after);
 }
-const backups = () => [...stored.keys()].filter((key) => key.startsWith('unsaved:'));
+const backups = () => [...stored.keys()].filter((key) => key.startsWith('uns'));
 
 describe('the folder kept here, in the place of the team’s (LF-2b)', () => {
   it('shows the scripts kept here with the dates they have there, and the big files from their copies', async () => {
@@ -110,7 +111,7 @@ describe('edits sent when the drive is back (LF-2c)', () => {
     await save(here, 'One', script('Hello.', 'Bye.'), script('Hello there.', 'Bye.'));
     await put(team, 'One/script.md', script('Hello.', 'Bye now.'));
     await put(here, 'One/.studio/comments/20261228T100000Z_sam00001.json', '{"v":1}');
-    expect(await send()).toEqual([{ was: 'One', script: 'One', edits: 2, ask: false }]);
+    expect(await send()).toEqual([{ was: 'One', script: 'One', edits: 2, ask: null }]);
     const now = await read(team, 'One/script.md');
     expect(now).toContain('Hello there.');
     expect(now).toContain('Bye now.');
@@ -124,10 +125,10 @@ describe('edits sent when the drive is back (LF-2c)', () => {
     const { team, here, send } = await down();
     await save(here, 'One', script('Hello.', 'Bye.'), script('Hello from me.', 'Bye.'));
     await put(team, 'One/script.md', script('Hello from Ana.', 'Bye.'));
-    expect((await send())[0].ask).toBe(true);
+    expect((await send())[0].ask).toBe('');
     expect(await read(team, 'One/script.md')).toContain('Hello from Ana.');
     expect(backups()).toHaveLength(1);
-    expect(JSON.parse(localStorage.getItem(backups()[0])!)).toMatchObject({ away: true, text: expect.stringContaining('Hello from me.') });
+    expect(JSON.parse(localStorage.getItem(backups()[0])!)).toMatchObject({ text: expect.stringContaining('Hello from me.') });
   });
 
   it('sends a save script.md does not hold yet, and typing not saved yet', async () => {
@@ -175,7 +176,7 @@ describe('edits sent when the drive is back (LF-2c)', () => {
     await put(here, 'Two/assets/a.svg', 'a');
     await put(team, 'Two/script.md', script('Ana’s.', 'Bye.'));
     const edits = await read(kept, '.edits/Two.json');
-    expect(await send()).toEqual([{ was: 'Two', script: 'Two 2', edits: 2, ask: false }]);
+    expect(await send()).toEqual([{ was: 'Two', script: 'Two 2', edits: 2, ask: null }]);
     expect(await read(team, 'Two/script.md')).toContain('Ana’s.');
     expect(await read(team, 'Two 2/assets/a.svg')).toBe('a');
     // Cut short before it was let go of: sent again, nothing is made twice.
@@ -183,6 +184,81 @@ describe('edits sent when the drive is back (LF-2c)', () => {
     await put(kept, '.edits/Two.json', edits);
     await send();
     expect(await has(team, 'Two 3/script.md')).toBe(false);
+  });
+
+  it('writes again what was cut short on its way, and never waits on it (review of LF-2c)', async () => {
+    const { team, here, send } = await down();
+    const note = 'One/.studio/comments/20261228T100000Z_sam00001.json';
+    await put(here, note, '{"v":1}');
+    await put(here, 'One/voice/row-aaaa1.webm', 'mine');
+    await put(here, 'One/voice/row-aaaa1.json', take(5, 'Sam'));
+    await save(here, 'One', script('Hello.', 'Bye.'), script('Hello there.', 'Bye.'));
+    await put(team, note, '');
+    await put(team, 'One/voice/row-aaaa1.json', '');
+    expect((await send())[0].failed).toBeUndefined();
+    expect(await read(team, note)).toBe('{"v":1}');
+    expect(await read(team, 'One/voice/row-aaaa1.json')).toBe(take(5, 'Sam'));
+    expect(await read(team, 'One/script.md')).toContain('Hello there.');
+  });
+
+  it('sends what was added to a new branch after its first text went', async () => {
+    const { team, kept, here, send } = await down();
+    const text = 'One/.studio/branches/ab12cd34/script.md';
+    await put(here, text, script('Branch.', 'Bye.'));
+    await put(team, text, script('Branch.', 'Bye.')); // sent, then the drive went
+    await put(kept, '.edits/One.json', JSON.stringify({ v: 1, files: ['.studio/branches/ab12cd34/script.md'], gone: [], base: { '.studio/branches/ab12cd34/script.md': script('Branch.', 'Bye.') } }));
+    await put(here, text, script('Branch, longer.', 'Bye.'));
+    await send();
+    expect(await read(team, text)).toContain('Branch, longer.');
+  });
+
+  it('takes a script whose name differs in capitals for the same name, as Windows does', async () => {
+    const { team, here, send } = await down();
+    await here.getDirectoryHandle('Leaf', { create: true });
+    await put(here, 'Leaf/script.md', script('Mine.', 'Bye.'));
+    await put(team, 'leaf/script.md', script('Ana’s.', 'Bye.'));
+    expect((await send())[0].script).toBe('Leaf 2');
+  });
+
+  it('typing while the script opens leaves the edits to pick between alone', async () => {
+    const { team, here, send } = await down();
+    await save(here, 'One', script('Hello.', 'Bye.'), script('Hello from me.', 'Bye.'));
+    await put(team, 'One/script.md', script('Hello from Ana.', 'Bye.'));
+    await send();
+    const file = new Saving(team, () => 'Sam', () => {}, () => {});
+    const opening = file.open(['One']);
+    while (!file.script) await Promise.resolve(); // the moment it shows, well before opening is done
+    expect(file.status).toBe('saved');
+    (file.script!.blocks[1] as { dialogue: string }).dialogue = 'Bye, typed early.';
+    file.changed();
+    await opening;
+    expect(file.status).toBe('conflict');
+    file.resolve(Object.fromEntries(file.clash!.merged.clashes.map((c) => [c.key, 'theirs'])));
+    await vi.waitUntil(() => file.status === 'saved');
+    const now = await read(team, 'One/script.md');
+    expect(now).toContain('Hello from me.');
+    expect(now).toContain('Bye, typed early.');
+    expect(backups()).toEqual([]);
+    file.stop();
+  });
+
+  it('a script closed because the drive went writes nothing more when it is back', async () => {
+    const { team } = await down();
+    const file = new Saving(team, () => 'Sam', () => {}, () => {});
+    await file.open(['One']);
+    (file.script!.blocks[0] as { dialogue: string }).dialogue = 'Old words.';
+    file.changed();
+    stopSaving(team);
+    await file.save();
+    await file.sync();
+    expect(await read(team, 'One/script.md')).not.toContain('Old words.');
+    const next = new Saving(team, () => 'Sam', () => {}, () => {});
+    await next.open(['One']);
+    (next.script!.blocks[0] as { dialogue: string }).dialogue = 'New words.';
+    next.changed();
+    await next.save();
+    expect(await read(team, 'One/script.md')).toContain('New words.');
+    next.stop();
   });
 
   it('keeps the edits when the drive goes again, or when one script can’t be sent', async () => {

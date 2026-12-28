@@ -40,12 +40,19 @@ export type Stand = 'draft' | 'in review' | 'approved' | 'published' | 'archived
 export type Status = 'saved' | 'waiting' | 'saving' | 'failed' | 'conflict' | 'locked';
 
 // `name`: the other person's or the copy's name, wherever it shows, covered in Feedback's picture.
-export type Clash = { merged: Merged; heading: string; mineLabel: string; theirsLabel: string; combined: string; copy?: string; name?: string };
+export type Clash = { merged: Merged; heading: string; mineLabel: string; theirsLabel: string; combined: string; copy?: string; name?: string; unsent?: boolean };
 
-/** Typing not in the folder yet, kept in this browser: `text`, typed on `base`. `away`: edits made while the drive was
- * down (lib/sendback.ts), which the next opening asks about when someone else changed the same place. */
-export type Backup = { base: string; text: string; away?: true };
+/** Typing not in the folder yet, kept in this browser: `text`, typed on `base`. */
+export type Backup = { base: string; text: string };
 export const backupKey = (folder: FileSystemDirectoryHandle, path: string[], branch: string) => `unsaved:${folder.name}/${path.join('/')}${branch && `#${branch}`}`;
+/** Edits made while the drive was down (lib/sendback.ts), under a key of their own: they go once they are saved or
+ * picked between, never for newer typing. */
+export const unsentKey = (folder: FileSystemDirectoryHandle, path: string[], branch: string) => `unsent:${backupKey(folder, path, branch)}`;
+
+// The savers of screens closed because their drive went (LF-2b) write nothing more: a retry once it is back would put
+// the text as it was then over what others wrote meanwhile. Counted for each folder; a saver made after is a new one.
+const stops = new WeakMap<FileSystemDirectoryHandle, number>();
+export const stopSaving = (folder: FileSystemDirectoryHandle): void => void stops.set(folder, (stops.get(folder) ?? 0) + 1);
 
 export class Saving {
   dir = $state<FileSystemDirectoryHandle | null>(null);
@@ -75,6 +82,10 @@ export class Saving {
   // ("Changed the status") beside it.
   #changingStatus: Promise<void> = Promise.resolve();
   #since = new Date().toISOString();
+  #stopsAt = 0; // `stops` when this one was made
+  #ended = false;
+  #unsentKey = '';
+  #settling = false; // the edits under it are in the page: they go once that is saved
   #backupKey = ''; // where typing not saved yet is kept in this browser, in case the page closes first
   #backupTimer: ReturnType<typeof setTimeout> | undefined;
 
@@ -85,7 +96,19 @@ export class Saving {
     private name: () => string,
     private notice: (message: string) => void,
     private onEntry: () => void,
-  ) {}
+  ) {
+    this.#stopsAt = stops.get(folder) ?? 0;
+  }
+
+  /** Nothing more is written, whatever is still waiting. */
+  stop() {
+    this.#ended = true;
+    clearTimeout(this.#timer);
+    clearTimeout(this.#backupTimer);
+  }
+  get #stopped(): boolean {
+    return this.#ended || (stops.get(this.folder) ?? 0) !== this.#stopsAt;
+  }
 
   // Opens the script: false when there is none at that path. Throws when it can't be read (mid-sync).
   // `branch`: the branch to work in; one that isn't in the folder (any more) opens script.md instead.
@@ -104,7 +127,8 @@ export class Saving {
     follow(this.folder, work, dir.name);
     // Set before the page shows, since typing can start before opening is done; what was kept is read first.
     this.#backupKey = backupKey(this.folder, path, this.branch);
-    const kept = this.#readBackup();
+    this.#unsentKey = unsentKey(this.folder, path, this.branch);
+    const kept = readBackup(this.#backupKey);
     // script.md as finding the folder just got it (TS-3: two drive calls fewer); read again if it changed meanwhile.
     const text = work === dir ? await found.file.text().catch(() => readScript(work)) : await readScript(work);
     const folded = await readFolded(work).catch(() => null);
@@ -120,6 +144,7 @@ export class Saving {
     await this.#lookForCopies(work, text);
     // In line with saves (KP-34): typing while a slow folder opened saved beside this sync, and both made a History entry.
     await this.sync();
+    this.#restoreBackup(readBackup(this.#unsentKey), true);
     this.#restoreBackup(kept);
     return true;
   }
@@ -195,14 +220,14 @@ export class Saving {
   }
 
   // Shows a combination, or takes it straight away when nothing clashes.
-  async #offer(merged: Merged, o: { heading: string; mineLabel: string; theirsLabel: string; mineName: string; theirsName: string; copy?: string; name?: string }) {
+  async #offer(merged: Merged, o: { heading: string; mineLabel: string; theirsLabel: string; mineName: string; theirsName: string; copy?: string; name?: string; unsent?: boolean }) {
     if (!merged.clashes.length) return this.#take(merged.text({}), o.copy);
     const parts = [
       ...merged.onlyTheirs.map((n) => `row ${n} (only ${o.theirsName} changed it)`),
       ...merged.onlyMine.map((n) => `row ${n} (only ${o.mineName} changed it)`),
     ];
     this.clash = {
-      merged, heading: o.heading, mineLabel: o.mineLabel, theirsLabel: o.theirsLabel, copy: o.copy, name: o.name,
+      merged, heading: o.heading, mineLabel: o.mineLabel, theirsLabel: o.theirsLabel, copy: o.copy, name: o.name, unsent: o.unsent,
       combined: parts.length ? `Also combined: ${parts.join(', ')}.` : '',
     };
     this.status = 'conflict';
@@ -212,7 +237,7 @@ export class Saving {
   async #take(text: string, copy?: string) {
     this.clash = null;
     this.#show(text);
-    if (this.status !== 'waiting') return;
+    if (this.status !== 'waiting') return this.#sent(); // theirs picked everywhere: nothing to save
     await this.save();
     if (copy && (this.status as Status) === 'saved') await this.work?.removeEntry(copy).catch(() => {}); // only once it is saved
   }
@@ -220,6 +245,7 @@ export class Saving {
   // The person's picks in Conflict.svelte.
   resolve(picks: Record<string, Side>) {
     const clash = this.clash;
+    if (clash?.unsent) this.#settling = true;
     if (clash) this.#take(clash.merged.text(picks), clash.copy);
   }
 
@@ -341,7 +367,7 @@ export class Saving {
   // removed.
   async #keep(leaving = false) {
     const dir = this.work;
-    if (!dir || this.status === 'conflict' || this.status === 'locked' || !this.#keeper()) return;
+    if (!dir || this.status === 'conflict' || this.status === 'locked' || this.#stopped || !this.#keeper()) return;
     try {
       const now = await readScript(dir);
       if (now !== this.#wrote && now !== this.shared && (await readFolded(dir))?.sha256 !== (await sha256(now))) {
@@ -361,6 +387,7 @@ export class Saving {
           await this.#record(now, OUTSIDE, true);
         }
       }
+      if (this.#stopped) return; // the drive went and came back while script.md was read
       if (now !== this.shared) {
         await writeScriptFile(dir, this.shared);
         await writeFolded(dir, { sha256: await sha256(this.shared), changes: [...this.#seen] });
@@ -572,22 +599,27 @@ export class Saving {
     }
   }
 
-  #readBackup(): Backup | null {
+  // The edits made while the drive was down are in the folder, or were picked between.
+  #sent() {
+    if (!this.#settling) return;
+    this.#settling = false;
     try {
-      return JSON.parse(localStorage.getItem(this.#backupKey) ?? 'null');
+      localStorage.removeItem(this.#unsentKey);
     } catch {
-      return null;
+      // Storage blocked: nothing was kept there.
     }
   }
 
-  #restoreBackup(kept: Backup | null) {
+  #restoreBackup(kept: Backup | null, unsent = false) {
     try {
       const delta = kept && diff(kept.base, kept.text);
-      if (!delta || this.status !== 'saved') return;
+      if (!delta || this.status === 'conflict' || this.status === 'locked') return; // typing while it opened keeps its own place
       const merged = fold(delta, this.#pageText(false));
-      if (merged.clashes.length && kept.away) return void this.#offer(merged, { heading: 'You and someone else changed the same place while the drive was down', mineLabel: 'Theirs', theirsLabel: 'Yours', mineName: 'someone else', theirsName: 'you' });
+      if (merged.clashes.length && unsent) return void this.#offer(merged, { heading: 'You and someone else changed the same place while the drive was down', mineLabel: 'Theirs', theirsLabel: 'Yours', mineName: 'someone else', theirsName: 'you', unsent });
       if (merged.clashes.length) return void this.#offer(merged, { heading: 'What you typed last time and a later change both changed the same place', mineLabel: 'Now', theirsLabel: 'Typed last time', mineName: 'the script now', theirsName: 'you, last time' });
+      this.#settling ||= unsent;
       this.#show(merged.text({}));
+      if ((this.status as Status) === 'saved') this.#sent(); // it was all in already
     } catch {
       // Nothing usable kept.
     }
@@ -622,7 +654,7 @@ export class Saving {
 
   // Saves what changed since `shared` as a new change file (never a file someone else could be reading).
   async #write() {
-    if (!this.work || !this.script || this.status === 'conflict' || this.status === 'locked') return;
+    if (this.#stopped || !this.work || !this.script || this.status === 'conflict' || this.status === 'locked') return;
     clearTimeout(this.#timer);
     this.#timer = undefined;
     this.status = 'saving';
@@ -640,11 +672,14 @@ export class Saving {
       }
       this.problem = '';
       this.#backup();
+      this.#sent();
       await this.#keep(); // before Saved shows, so on the keeper's computer Saved means script.md too
       // Edits typed while saving start another save.
       if (this.status === 'saving') this.status = 'saved';
     } catch (e) {
       // Retrying can't bring back a lost OK (the browser asks only from a click), so that waits for Allow editing.
+      if (this.#stopped) return;
+      this.#backup();
       if (!(await hasAccess(this.folder).catch(() => true))) return void (this.status = 'locked');
       this.problem = `Writing your changes: ${errorText(e)}`;
       problem(SAVE_FAILED, 'writing your changes', e);
@@ -700,5 +735,13 @@ export class Saving {
     await this.saveWaiting();
     const versions = this.dir ? await listVersions(this.dir).catch(() => []) : [];
     return series === 'r' ? sendVersion(versions, this.shared) : { name: nextName(versions, 'ap'), still: false };
+  }
+}
+
+function readBackup(key: string): Backup | null {
+  try {
+    return JSON.parse(localStorage.getItem(key) ?? 'null');
+  } catch {
+    return null;
   }
 }

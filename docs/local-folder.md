@@ -102,6 +102,7 @@ the wiki wait for the drive.
 - When the drive answers again the edits are sent by themselves: text row by row, like any save; comments, versions,
   takes and new files copied. A place someone else changed too is asked about when the script is opened. The list is
   removed once all of it is there.
+- This folder can't be changed in Settings while edits wait in it.
 - The app closed meanwhile: they are sent the next time it opens with the drive there.
 
 ## What stays in the browser

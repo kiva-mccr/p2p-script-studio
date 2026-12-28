@@ -30,5 +30,14 @@ export async function saved(): Promise<void> {
   await Promise.all([...open.keys()].map((save) => save().catch(() => {})));
 }
 
+let jobs = 0;
+/** `work`, which closing the script screen would cut short: a file being copied in (`copyingIn` while it runs). */
+export function during<T>(work: Promise<T>): Promise<T> {
+  jobs++;
+  return work.finally(() => jobs--);
+}
+
+export const copyingIn = (): boolean => jobs > 0;
+
 /** Whether an open script is in the middle of something its screen can't be closed for. */
 export const inUse = (): boolean => [...open.values()].some((busy) => busy());

@@ -36,6 +36,7 @@ export const DATABASES: Record<string, { what: string; sealed?: true }> = {
 /** The kinds of keys the app keeps in localStorage that name or hold a script (the rest are settings). */
 export const LOCAL_KEYS: Record<string, string> = {
   'branch:': "Which branch of a script this person works in, under the folder's and script's names.",
+  'unsent:': "Edits made while the team's folder couldn't be reached that someone else's clash with, under the folder's and script's names. Removed once you have picked.",
   'unsaved:': "Typing not saved to the folder yet, in case the tab closes first, under the folder's and script's names. Removed once saved.",
   'seen-': 'When you last looked at each tab of a script, under the folder and script names (for the counts on the tabs).',
   'plugins:': "Which plugins from the folder's `plugins/` you agreed to run, each with its file fingerprint, under the folder's name.",

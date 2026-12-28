@@ -4,9 +4,10 @@
 type Dir = FileSystemDirectoryHandle;
 type Done = { edits: number; ask: string[]; failed: string }; // `ask`: scripts with a place to pick. `failed`: a message
 
-// away: working from this computer. sending: the edits are on their way. done: what the last return did, until the
+// away: working from this computer. sending: the edits are on their way. waiting: edits of
+// an earlier visit are still here, with the team's folder open. done: what the last return did, until the
 // list has shown it.
-export const drive = $state({ away: false, sending: false, done: null as Done | null });
+export const drive = $state({ away: false, sending: false, waiting: false, done: null as Done | null });
 
 export type Host = {
   drive: typeof drive;

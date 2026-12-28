@@ -8,12 +8,14 @@ import type { Host } from './drive.svelte';
 import { edited } from './journal';
 import { keys } from './keys';
 import { knob } from './knobs';
-import { inUse } from './leaving';
+import { copyingIn, inUse } from './leaving';
 import { local } from './localfolder.svelte';
 import { AWAY, keptOf } from './mirror';
 import { problem } from './problems';
 import { askAccess } from './remember';
 import { parseRoute, routeHash } from './route';
+import { chooseBranch } from './branches';
+import { stopSaving } from './saving.svelte';
 import { sendBack } from './sendback';
 
 type Dir = FileSystemDirectoryHandle;
@@ -27,7 +29,8 @@ let release: (() => void) | undefined;
 const ANSWER = knob('check-for', 5000); // a drive that takes longer than this to answer is taken for down
 const EVERY = knob('drive-every', 15_000); // asked this often whether it is back
 const QUIET = knob('drive-quiet', 10_000); // no key for this long before the script is closed to go back
-const CLOSING = 8000; // the open script's last save gets this long on a drive that went
+const CLOSING = 8000; // the open script's last save gets this long: on a drive that went it may never end
+const STALLED = knob('drive-stalled', 5 * 60_000); // sending gets nothing done for this long: the drive hangs
 const OTHERS = 20_000; // other tabs get this long to close their scripts too
 
 const later = (ms: number) => new Promise<'late'>((done) => setTimeout(() => done('late'), ms));
@@ -41,6 +44,7 @@ async function reach(dir: Dir): Promise<'there' | 'asks' | 'down'> {
   }
 }
 
+let tries = 0;
 /** Something couldn't be read or saved: is it the drive? */
 export async function doubt(app: Host): Promise<void> {
   ({ drive } = (host = app));
@@ -49,25 +53,31 @@ export async function doubt(app: Host): Promise<void> {
   going = true;
   try {
     if ((await reach(folder)) !== 'down') return;
-    if (inUse()) return void setTimeout(() => void doubt(host), 5000); // a take being recorded, the teleprompter
+    // A take being recorded, the teleprompter: asked again, a minute at most (a take may never be saved on this drive).
+    if (inUse() && tries++ < 12) return void setTimeout(() => void doubt(host), 5000);
+    tries = 0;
     await openAway(host, folder);
   } finally {
     going = false;
   }
 }
 
+// Made again after each try to send: it remembers what is kept, and that changes as it is sent.
+const copiesFolder = () => local.folder!.getDirectoryHandle('copies').catch(() => null);
+const keptFolder = async (folder: Dir, home: NonNullable<Awaited<ReturnType<typeof keptOf>>>) => awayFolder(folder.name, home.kept, await copiesFolder(), home.list);
+
 /** Opens the scripts kept of `folder`'s in its place. False when none are. */
 export async function openAway(app: Host, folder: Dir): Promise<boolean> {
   ({ drive } = (host = app));
   const home = await keptOf(folder);
   if (!home) return false;
-  const copies = await local.folder!.getDirectoryHandle('copies').catch(() => null);
   await hold();
   await host.swap(async () => {
+    stopSaving(folder);
     team = folder;
     drive.away = true;
     drive.done = null;
-    host.use(awayFolder(folder.name, home.kept, copies, home.list));
+    host.use(await keptFolder(folder, home));
   }, CLOSING);
   listen();
   return true;
@@ -79,25 +89,33 @@ export function settled(): void {
   release?.();
   release = undefined;
   team = null;
-  Object.assign(drive, { away: false, sending: false, done: null });
+  Object.assign(drive, { away: false, sending: false, waiting: false, done: null });
 }
 
-let looked: Dir | null = null;
-/** The team's folder is open: edits left on this computer by an earlier visit are sent, or, if it couldn't be read, the
- * scripts kept here open now that the folder on this computer can be. */
+let looked: Dir | null = null; // the team's folder with nothing left to send to it
+let again: ReturnType<typeof setTimeout> | undefined;
+/** The team's folder is open: edits left on this computer by an earlier visit are sent, now or as soon as that can be;
+ * or, if it couldn't be read, the scripts kept here open now that the folder on this computer can be. */
 export async function lookForEdits(app: Host): Promise<void> {
   ({ drive } = (host = app));
+  clearTimeout(again);
   const folder = host.folder();
   if (!folder || drive.away || going || looked === folder) return;
-  looked = folder;
   const home = await keptOf(folder);
   if (!home) return;
   const at = await reach(folder);
   if (at === 'down') return doubt(host);
-  if (at === 'asks' || going || !(await edited(home.kept)).length) return;
-  if ((await navigator.locks.query()).held?.some((lock) => lock.name === AWAY)) return; // another tab is at it
-  going = true;
-  await back(folder).finally(() => (going = false));
+  const waiting = await edited(home.kept);
+  if (going || drive.away || host.folder() !== folder) return;
+  if (!waiting.length) return void ((looked = folder), (drive.waiting = false));
+  const elsewhere = (await navigator.locks.query()).held?.some((lock) => lock.name === AWAY); // another tab is at it
+  if (at === 'there' && !elsewhere && calm()) {
+    going = true;
+    await back(folder).finally(() => (going = false));
+  }
+  if (looked === folder) return;
+  drive.waiting = true;
+  again = setTimeout(() => void lookForEdits(host), Math.max(EVERY, wait - Date.now()));
 }
 
 // Held while this tab works on the scripts kept here: no tab copies over them or sends them meanwhile.
@@ -110,17 +128,21 @@ const hold = () => new Promise<void>((held) => {
 });
 
 let wait = 0; // not before this time, after sending didn't work
-let keyAt = 0;
+let touchAt = 0;
+const touched = () => void (touchAt = Date.now());
+keys.watch(touched, { capture: true });
+addEventListener('pointerdown', touched, { capture: true });
+// Not under someone's hands: a word being typed, a take, a file being copied in, a window open over the script.
+const calm = () => !inUse() && !copyingIn() && Date.now() - touchAt >= QUIET && !document.querySelector('[role=dialog], dialog[open]');
 let asking = false;
 
 async function look(): Promise<void> {
-  if (!team || going || Date.now() < wait) return;
+  if (!team || going || Date.now() < wait || !host.folder()) return; // no folder: in the example, or picking another
   going = true;
   try {
     const at = await reach(team);
     if (at === 'asks') ask(team);
-    // Not under someone's hands: a word being typed, a take, a window open over the script.
-    if (at !== 'there' || !team || inUse() || Date.now() - keyAt < QUIET || document.querySelector('[role=dialog], dialog[open]')) return;
+    if (at !== 'there' || !team || !calm()) return;
     tabs?.postMessage('back');
     await back(team);
   } finally {
@@ -138,19 +160,24 @@ function ask(folder: Dir) {
 // Sends what waits and opens `folder` again. The drive gone once more, or another tab still at it: as it was.
 async function back(folder: Dir): Promise<void> {
   drive.sending = true;
-  try {
-    await host.swap(async () => {
-      const home = await keptOf(folder);
+  await host.swap(async () => {
+    const home = await keptOf(folder);
+    const away = team !== null && host.folder();
+    if (away) stopSaving(away);
+    try {
       if (!home) throw new Error("The folder on this computer couldn't be read");
-      const copies = await local.folder!.getDirectoryHandle('copies').catch(() => null);
       release?.();
       release = undefined;
-      const sent = await navigator.locks.request(AWAY, { signal: AbortSignal.timeout(OTHERS) }, () => sendBack(folder, home, copies, host.me()));
+      const copies = await copiesFolder();
+      const sent = await navigator.locks.request(AWAY, { signal: AbortSignal.timeout(OTHERS) },
+        () => unlessStalled((beat) => sendBack(folder, home, copies, host.me(), beat)));
       settled();
       const failed = sent.filter((one) => one.failed);
+      const ask = sent.filter((one) => one.ask !== null);
+      for (const one of ask) chooseBranch(folder.name, [one.script], one.ask!); // where the question is
       drive.done = {
         edits: sent.reduce((sum, one) => sum + one.edits, 0),
-        ask: sent.flatMap((one) => (one.ask ? [one.script] : [])),
+        ask: ask.map((one) => one.script),
         failed: failed.length ? problem(`Your edits to ${failed.map((one) => one.script).join(', ')} couldn't be sent yet. They are safe on this computer and are tried again when the app next opens.`, 'sending edits made while the drive was down', failed[0].failed) : '',
       };
       // A script made here whose name was taken meanwhile is open under its new one.
@@ -158,17 +185,34 @@ async function back(folder: Dir): Promise<void> {
       if (moved) location.hash = routeHash([moved.script]);
       looked = folder;
       host.use(folder);
-    });
-  } catch {
-    wait = Date.now() + 60_000;
-    if (team) await hold();
+    } catch {
+      wait = Date.now() + 60_000;
+      if (!away) return;
+      await hold();
+      if (home) host.use(await keptFolder(folder, home));
+    }
+  }, CLOSING).finally(() => (drive.sending = false));
+}
+
+// `work` until it has done nothing for STALLED: then it is given up on, and does nothing more should it go on.
+async function unlessStalled<T>(work: (beat: () => void) => Promise<T>): Promise<T> {
+  let last = Date.now();
+  let over = false;
+  const beat = () => {
+    if (over) throw new Error('The sending was given up on');
+    last = Date.now();
+  };
+  let watch: ReturnType<typeof setInterval> | undefined;
+  try {
+    return await Promise.race([work(beat), new Promise<never>((_, fail) => {
+      watch = setInterval(() => Date.now() - last > STALLED && ((over = true), fail(new Error('The drive stopped answering'))), 1000);
+    })]);
   } finally {
-    drive.sending = false;
+    clearInterval(watch);
   }
 }
 
 let timer: ReturnType<typeof setInterval> | undefined;
-let unwatch = () => {};
 let tabs: BroadcastChannel | undefined;
 const onLook = () => void look();
 
@@ -176,7 +220,6 @@ function listen() {
   stop();
   timer = setInterval(onLook, EVERY);
   addEventListener('focus', onLook);
-  unwatch = keys.watch(() => void (keyAt = Date.now()), { capture: true });
   // A tab behind this one asks rarely (the browser slows it): told, it closes its script at once.
   tabs = new BroadcastChannel('drive');
   tabs.onmessage = onLook;
@@ -185,7 +228,6 @@ function listen() {
 function stop() {
   clearInterval(timer);
   removeEventListener('focus', onLook);
-  unwatch();
   tabs?.close();
   tabs = undefined;
 }

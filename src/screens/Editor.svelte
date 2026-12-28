@@ -330,7 +330,7 @@
   onMount(async () => {
     const opened = new Date().toISOString().replace(/\.\d+Z$/, 'Z');
     try {
-      const parts = { takes: voice, notes: noted, files: checkFiles, counts: readCounts, busy: () => playing.sounding || prompting };
+      const parts = { takes: voice, notes: noted, files: checkFiles, counts: readCounts, busy: () => playing.sounding || !!voice.saving || prompting };
       if (row) chooseBranch(folder.name, path, row.branch); // a row link opens in the branch it was copied in
       else if (searched) chooseBranch(folder.name, path, ''); // the list's search read script.md (IM-2)
       const wanted = chosenBranch(folder.name, path);

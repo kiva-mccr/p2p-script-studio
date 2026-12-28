@@ -1,6 +1,7 @@
 // Reading and writing inside the picked folder: the scripts in it, one script's script.md, and its assets.
 // See docs/script-format.md for the layout.
 
+import { during } from './leaving';
 import { listing, readFile, readText } from './read';
 import { findSame } from './samefile';
 import { addVersion, lastSave } from './history';
@@ -152,7 +153,8 @@ export type Copying = { onProgress?: (done: number) => void; signal?: AbortSigna
 // the same (AS-4: same bytes, or the same picture with other metadata) is used instead, and nothing is copied. With `onProgress`, the file is
 // written in pieces and the bytes written so far are reported after each one; with `signal`, the copy can be stopped,
 // and the half-written file is taken away.
-export async function addAsset(dir: FileSystemDirectoryHandle, file: File, copying: Copying = {}): Promise<string> {
+export const addAsset = (dir: FileSystemDirectoryHandle, file: File, copying: Copying = {}): Promise<string> => during(addAssetNow(dir, file, copying));
+async function addAssetNow(dir: FileSystemDirectoryHandle, file: File, copying: Copying): Promise<string> {
   const assets = await subdir(dir, 'assets', true);
   // `fresh` (PL-1b, what a plugin made): always a new file, even when one there looks the same (the same picture with
   // its metadata taken out is the point of some tools).

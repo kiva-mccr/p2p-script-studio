@@ -243,6 +243,7 @@ export async function keptOf(root: Dir): Promise<{ kept: Dir; list: (script: str
 /** `script`'s edits were sent: its copy is brought in step with the team's folder, `now` its name there. */
 export async function sentFrom(root: Dir, kept: Dir, script: string, now: string): Promise<void> {
   const index = await folderAt(kept, [INDEX]);
+  const edits = await editsOf(kept, script);
   const list = await readJson<Kept>(index, `${script}.json`);
   if (!list) {
     await forgetEdits(kept, script);
@@ -253,10 +254,23 @@ export async function sentFrom(root: Dir, kept: Dir, script: string, now: string
       await folderAt(kept, script === SHARED ? [SHARED] : [script, ...`${work}.studio`.split('/')])
         .then((dir) => dir.removeEntry('changes', { recursive: true })).catch(() => {});
     }
+    // Files added here come back from there: a big one belongs in the copies, and would be shown in place of a newer.
+    for (const key of edits?.files ?? []) {
+      const path = script === SHARED ? key.split('/') : [script, ...key.split('/')];
+      if (!(key in list.files)) await folderAt(kept, path.slice(0, -1)).then((dir) => dir.removeEntry(path.at(-1)!)).catch(() => {});
+    }
     await writeText(index, `${script}.json`, JSON.stringify(again(list)));
     await forgetEdits(kept, script); // last: cut short before, it is all sent once more, which changes nothing
   }
   if (script !== SHARED) await keepScript(now, true, root).catch(() => {}); // the drive went again: at the next look
+}
+
+/** Whether edits made while the drive was down wait in any team's folder kept here. */
+export async function anyWaiting(): Promise<boolean> {
+  const all = await local.folder?.getDirectoryHandle(DIR).catch(() => null);
+  if (!all) return false;
+  for (const entry of await listing(all)) if (entry.kind === 'directory' && (await edited(entry as Dir)).length) return true;
+  return false;
 }
 
 /** Removes every script kept here (Settings › Clear), but for a folder's with edits not sent yet. The team's folder is
