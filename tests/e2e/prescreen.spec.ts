@@ -1,4 +1,4 @@
-import { expect, test } from './base';
+import { expect, test, type Page } from './base';
 import { EXAMPLE, listFiles, readFile } from './folder';
 
 // The pre-screen (WL-2a, Kiva's picks 2026-12-25): rows whose words match a saved lesson or a suggestion accepted
@@ -198,4 +198,66 @@ test('a wiki page of wording rules is added to the copy, remembered, and named o
   await win.getByRole('button', { name: 'Take off Wording rules' }).click();
   await expect(win).toContainText('each rule counts as a lesson');
   await expect.poll(() => listFiles(page, '.studio/screenpages')).toHaveLength(2);
+});
+
+// The words a card is about are marked in the rows (WL-2e, Kiva's picks 2026-12-28): blue and dashed while the list is
+// open, the clicked card's stronger, a note on a whole row as a line at the row's edge.
+const flag = (row: string, words: string, text: string) => ({ row, words, note: text, swap: '', lesson: '', path: '' });
+const marked = (page: Page, name: string) => page.evaluate((name) => [...(CSS.highlights.get(name) ?? [])].map((mark) => {
+  const range = document.createRange();
+  range.setStart(mark.startContainer, mark.startOffset);
+  range.setEnd(mark.endContainer, mark.endOffset);
+  return range.toString();
+}).sort(), name);
+
+test("the words the cards are about are marked in the rows while the list is open, the clicked card's stronger", async ({ page, studio }) => {
+  await studio.open({
+    'Episode 03/script.md': draft
+      .replace('three simple ingredients', 'three **simple** ingredients')
+      .replace('now [@how-leaves-make-food].', 'now [@how-leaves-make-food], “free”.')
+      .replace('A glucose molecule builds', 'With $x^2$ it builds'),
+    ...note('Episode 03', '20261110T090200Z_open0001', { id: 'open0001', kind: 'comment', who: 'Ben', when: '2026-11-10T09:02:00Z', row: id(1), field: 'dialogue', quote: '', text: 'Nice opening.' }),
+    'Episode 03/.studio/screening/20261228T150000Z_abc12345.json': JSON.stringify({ v: 1, who: 'Ana', when: '2026-12-28T15:00:00Z', notes: [
+      flag(id(1), '', 'Two ideas in one row.'),
+      flag(id(2), 'Three simple  ingredients', 'It takes more.'), // other case and spacing, across bold
+      flag(id(4), 'x^2 it', 'What is this?'), // an equation, and never the "it" inside "With"
+      flag(id(5), 'now, "free"', 'Odd word.'), // past a citation, straight quote marks
+    ] }),
+  });
+  await page.getByRole('button', { name: '1 open comment on row 1' }).click();
+  const panel = page.getByRole('complementary', { name: 'Comments' });
+  const fold = panel.getByRole('button', { name: 'Past lessons · 4 may apply' });
+  await expect(fold).toBeVisible();
+  expect(await marked(page, 'note')).toEqual([]);
+  await fold.click();
+  await expect.poll(() => marked(page, 'note')).toHaveLength(3);
+  const all = await marked(page, 'note');
+  expect(all).toContain('three simple ingredients');
+  expect(all.some((words) => words.startsWith('now') && words.endsWith('“free”'))).toBe(true);
+  const row = (n: number) => page.locator(`[data-row="${id(n)}"]`);
+  await expect(row(1)).toHaveClass(/\bnoted\b/);
+  await expect(row(2)).not.toHaveClass(/\bnoted\b/);
+  await expect(panel.getByRole('article', { name: "Assistant's note for row 1" })).toContainText('On the whole row · screening editor');
+
+  await panel.getByRole('article', { name: "Assistant's note for row 2" }).click();
+  await expect.poll(() => marked(page, 'note-on')).toEqual(['three simple ingredients']);
+  await expect.poll(() => marked(page, 'note')).toHaveLength(2);
+
+  // Set aside, its mark goes; folded, they all do.
+  await panel.getByRole('article', { name: "Assistant's note for row 2" }).getByRole('button', { name: "Doesn't apply" }).click();
+  await expect.poll(() => marked(page, 'note-on')).toEqual([]);
+  await panel.getByRole('button', { name: 'Past lessons · 3 may apply' }).click();
+  await expect.poll(() => marked(page, 'note')).toEqual([]);
+  await expect(row(1)).not.toHaveClass(/\bnoted\b/);
+});
+
+test('the words a past lesson matched on are marked too, and go as they are typed away', async ({ page, studio }) => {
+  await studio.open(files);
+  await page.getByRole('button', { name: '1 open comment on row 1' }).click();
+  const panel = page.getByRole('complementary', { name: 'Comments' });
+  await panel.getByRole('button', { name: 'Past lessons · 2 may apply' }).click();
+  await expect.poll(() => marked(page, 'note')).toEqual(['breath', 'breathing', 'deep', 'simple']);
+  await page.getByLabel('Dialogue, row 2').fill('It needs three ingredients.');
+  await page.getByLabel('Dialogue, row 2').blur();
+  await expect.poll(() => marked(page, 'note')).toEqual(['breath', 'breathing', 'deep']);
 });

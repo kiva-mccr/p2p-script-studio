@@ -11,15 +11,22 @@
   import { undo } from '../lib/undo.svelte';
   import { openInWiki, wikiNav } from '../lib/wikinav.svelte';
   import IcSparkles from '@lucide/svelte/icons/sparkles';
+  import { cardOf, noteMarks } from '../lib/notemarks.svelte';
   import type { Flag, PastLessons } from '../lib/pastlessons.svelte';
   import type { Match } from '../lib/prescreen';
 
   let { past, numbers, me, onShow }: { past: PastLessons; numbers: Map<string, number>; me: string; onShow: (row: string) => void } = $props();
   let open = $state(false);
   let failed = $state(false);
+  let picked = $state(''); // the card clicked: its words are marked stronger in the rows (WL-2e)
   const list = $derived(past.found.filter((m) => numbers.has(m.row)));
   // What an assistant flagged (WL-2f), in the rows' order: the same cards, never comments (Kiva's pick 2026-12-28).
   const flags = $derived(past.flags.filter((f) => numbers.has(f.row)).sort((a, b) => numbers.get(a.row)! - numbers.get(b.row)!));
+
+  // While the list is open, the words its cards are about are marked in Write's rows (Kiva's picks 2026-12-28).
+  $effect(() => (open ? noteMarks.show(list, flags, picked) : noteMarks.show([], [], '')));
+  $effect(() => () => noteMarks.show([], [], ''));
+  const pick = (m: Match | Flag) => ((picked = cardOf(m)), onShow(m.row));
 
   const openable = (m: Match) => !!m.past.path && wikiNav.here;
   const lessonOf = (f: Flag) => !!f.path && wikiNav.here;
@@ -49,10 +56,10 @@
       {#if failed}<Notice small>Couldn't set it aside. The folder may be busy: try again.</Notice>{/if}
       {#each list as m (`${m.past.id} ${m.row}`)}
         <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_noninteractive_element_interactions -->
-        <article class="past" aria-label="Past lesson for row {numbers.get(m.row)}" onclick={() => onShow(m.row)} {@attach acts(cardActs(m))}>
+        <article class="past" class:picked={cardOf(m) === picked} aria-label="Past lesson for row {numbers.get(m.row)}" onclick={() => pick(m)} {@attach acts(cardActs(m))}>
           <p class="where">row {numbers.get(m.row)}</p>
           <p class="title"><span class="mark"><Icon of={IcBookmark} /></span><span data-hide>{m.past.title}</span></p>
-          <p class="quiet">Matched on “<span data-hide>{m.on.join(' … ')}</span>”{#if m.past.script}{' · from '}<span data-hide>{m.past.script}</span>{#if m.past.n}, row {m.past.n}{/if}{/if}</p>
+          <p class="quiet">Matched on “{#each m.on as word, i (word)}{#if i}{' … '}{/if}<span class="words" data-hide>{word}</span>{/each}”{#if m.past.script}{' · from '}<span data-hide>{m.past.script}</span>{#if m.past.n}, row {m.past.n}{/if}{/if}</p>
           <div class="acts">
             {#if openable(m)}<button class="outline small" onclick={(e) => (e.stopPropagation(), openInWiki(`wiki/${m.past.path}`))}>Open lesson</button>{/if}
             <button class="link" onclick={(e) => (e.stopPropagation(), void hide(m))}>Doesn't apply</button>
@@ -62,11 +69,11 @@
       {#each flags as f (f.id)}
         <!-- The assistant's words are drawn as plain text: never as markup, a link or a button that changes the script. -->
         <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_noninteractive_element_interactions -->
-        <article class="past" aria-label="Assistant's note for row {numbers.get(f.row)}" onclick={() => onShow(f.row)} {@attach acts(flagActs(f))}>
+        <article class="past" class:picked={cardOf(f) === picked} aria-label="Assistant's note for row {numbers.get(f.row)}" onclick={() => pick(f)} {@attach acts(flagActs(f))}>
           <p class="where">row {numbers.get(f.row)} · from the assistant</p>
           <p class="title"><span class="mark"><Icon of={IcSparkles} /></span><span data-hide>{f.note}</span></p>
           {#if f.swap}<p class="swap">Suggests “<span data-hide>{f.swap}</span>”</p>{/if}
-          <p class="quiet">{#if f.words}On “<span data-hide>{f.words}</span>”{' · '}{/if}{#if f.lesson}lesson{#if f.page}{' from '}<span data-hide>{f.page}</span>{/if}{': '}<span data-hide>{f.lesson}</span>{:else}screening editor{/if}</p>
+          <p class="quiet">{#if f.words}On “<span class="words" data-hide>{f.words}</span>”{:else}On the whole row{/if}{' · '}{#if f.lesson}lesson{#if f.page}{' from '}<span data-hide>{f.page}</span>{/if}{': '}<span data-hide>{f.lesson}</span>{:else}screening editor{/if}</p>
           <div class="acts">
             {#if lessonOf(f)}<button class="outline small" onclick={(e) => (e.stopPropagation(), openInWiki(`wiki/${f.path}`))}>{f.page ? 'Open page' : 'Open lesson'}</button>{/if}
             <button class="link" onclick={(e) => (e.stopPropagation(), void hide(f))}>Doesn't apply</button>
@@ -82,6 +89,9 @@
   .link { align-self: flex-start; }
   .quiet { margin: 0; font-size: var(--text-s); color: var(--muted); overflow-wrap: anywhere; }
   .past { display: flex; flex-direction: column; gap: 4px; padding: 12px 14px; border: 1px dashed var(--line-strong); border-radius: var(--radius-l); cursor: pointer; }
+  .past.picked { box-shadow: 0 0 0 2px var(--accent-line); }
+  .words { background: var(--accent-tint); color: var(--ink); text-decoration: underline dashed 2px var(--accent); }
+  .picked .words { background: var(--accent-tint-strong); }
   .swap { margin: 0; overflow-wrap: anywhere; }
   .where { margin: 0; font-size: var(--text-s); color: var(--muted); }
   .title { display: flex; gap: 6px; margin: 0; font-weight: 600; overflow-wrap: anywhere; }

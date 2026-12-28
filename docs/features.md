@@ -483,7 +483,8 @@ Status: a first working version. What it does today:
   it, there and in Screen with an assistant…. A lesson saved while its comment is still open fills in how it ended by itself later. Words copied from the script and pasted into a reply become a quote with a link to their row (Ctrl+Z makes them plain words).  Past lessons (the pre-screen): when a row shares words with a saved lesson, or with a suggestion that was
   accepted before in any script of the folder, Write's Comments tab shows one folded line under the comments, "Past
   lessons · 3 may apply". Open it for a card per match: the row, the lesson, the words it matched on and the script it
-  came from. Open lesson shows its wiki page; Doesn't apply sets it aside for that row, for everyone (with Undo). It
+  came from. While the list is open those words are marked in the rows too, in blue with a dashed line, and the card you
+  click is marked stronger; an assistant's note on a whole row gets a line at the row's edge. Open lesson shows its wiki page; Doesn't apply sets it aside for that row, for everyone (with Undo). It
   matches by words alone, with no AI, and nothing leaves the folder, so some matches won't fit and a mistake made in
   other words is missed. For a closer read, Export / Share › Screen with an assistant… copies the script, the
   lessons, any wiki pages you add there (a style guide, wording rules: each rule counts as a lesson, and the pages are

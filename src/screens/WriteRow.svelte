@@ -59,6 +59,7 @@
   import RowCopied from './RowCopied.svelte';
   import { byLetter, speakerList } from '../lib/speakerlist.svelte';
   import { tintOf } from '../lib/whoshown';
+  import { noteMarks } from '../lib/notemarks.svelte';
 
   // One row of Write (mock-up 3): its number and tools, mic, the three columns, and its flag's note.
   // block: the row, edited in place (onChange). i: its index in the script's blocks (data-block); n: its number.
@@ -219,7 +220,7 @@
 </script>
 
 <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
-<div class="row grid" onclick={pickLine} style:grid-template-columns={columns} class:here class:lit class:carried class:stepped={flag && stepped} class:talking
+<div class="row grid" onclick={pickLine} style:grid-template-columns={columns} class:here class:lit class:carried class:stepped={flag && stepped} class:talking class:noted={noteMarks.rows.has(block.id)}
   class:visited={by} class:visit-on={by && visit?.on === block.id} style:--down="{(said.length ? 34 : 0) + (by ? 58 : 0)}px" style:--notes-from={3}
   {@attach near} {@attach acts(rowActs)} {@attach place} data-row={block.id} data-block={i} data-visit={by ? block.id : undefined} data-tour="row">
   <div class="num">
@@ -414,6 +415,7 @@
   /* No height of its own: the line sits in the row's bottom padding, and shows only while a text box of the row has the cursor. */
   .keys { height: 0; }
   .row:has(:global(textarea:focus)) .keys :global(.row-keys) { display: flex; transform: translateY(2px); }
+  .row.noted { box-shadow: inset 3px 0 0 var(--accent); } /* a Past lessons note on the whole row (WL-2e) */
   .row.carried { background: var(--ground); box-shadow: var(--lift-shadow); cursor: grabbing; }
   .num { position: relative; font-size: var(--text-m); color: var(--muted); padding-top: 3px; }
   /* Row tools sit over the gutter below the number, so they never make a row taller. */
