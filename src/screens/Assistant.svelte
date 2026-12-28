@@ -1,0 +1,116 @@
+<script lang="ts">
+  // "Screen with an assistant" (WL-2f, Kiva's Go 2026-12-28), from Export / Share: copy the script, the lessons and
+  // the brief to paste into an assistant the workplace has approved, then paste its answer back. See Assistant.md.
+  import Notice from './Notice.svelte';
+  import Spin from './Spin.svelte';
+  import Window from './Window.svelte';
+  import { GUIDE_PAGE, SWAP_WORDS, pack, readAnswer } from '../lib/assist';
+  import { readLessons } from '../lib/lessons.svelte';
+  import { opens } from '../lib/opening.svelte';
+  import { everyPast, screened } from '../lib/pastlessons.svelte';
+  import type { Past } from '../lib/prescreen';
+  import { addScreening, removeScreening } from '../lib/screening';
+  import type { Row } from '../lib/script';
+  import { undo } from '../lib/undo.svelte';
+  import { readPage } from '../lib/wiki';
+
+  let { root, dir, title, rows, me, onClose }: {
+    root: FileSystemDirectoryHandle; dir: FileSystemDirectoryHandle; title: string; rows: Row[]; me: string; onClose: () => void;
+  } = $props();
+  opens('window: Screen with an assistant');
+
+  const numbers = $derived(new Map(rows.map((row, i) => [row.id, i + 1])));
+  const speakers = $derived(rows.some((row) => row.speaker));
+  let past = $state<Past[] | null>(null); // null until the folder is read
+  let guide = $state('');
+  let names = $state(false);
+  let copied = $state<'' | 'copied' | 'failed'>('');
+  let answer = $state('');
+  let busy = $state(false);
+  let failed = $state(false);
+
+  $effect(() => {
+    void Promise.all([readLessons(root).then(() => everyPast(root)), readPage(root, GUIDE_PAGE)]).then(([all, page]) => {
+      past = all;
+      guide = page ?? '';
+    });
+  });
+
+  async function copy() {
+    if (!past) return;
+    try {
+      await navigator.clipboard.writeText(pack({ title, rows, numbers, past, guide, names }));
+      copied = 'copied';
+    } catch {
+      copied = 'failed';
+    }
+  }
+
+  const read = $derived(readAnswer(answer, rows, numbers, past ?? []));
+  async function add() {
+    if (!read.notes.length || busy) return;
+    busy = true;
+    failed = false;
+    try {
+      const name = await addScreening(dir, read.notes, me);
+      screened.n++;
+      const n = read.notes.length;
+      undo.offer({
+        what: `${n} ${n === 1 ? 'note' : 'notes'} added under Past lessons, in Comments.`,
+        back: async () => (await removeScreening(dir, name), void screened.n++),
+      });
+      onClose();
+    } catch {
+      failed = true;
+    }
+    busy = false;
+  }
+</script>
+
+<Window labelledby="assistant-title" width={560} canClose={!busy} {onClose} data-assistant>
+  {#snippet top()}<h2 id="assistant-title">Screen with an assistant</h2>{/snippet}
+  <div class="body">
+    <h3>1. Copy</h3>
+    <p class="quiet">Copies the text below for you to paste into an assistant. The app sends nothing itself.</p>
+    <ul class="quiet">
+      <li>The script: {rows.length} {rows.length === 1 ? 'row' : 'rows'}, dialogue and on screen</li>
+      <li>{#if past}{past.length} past {past.length === 1 ? 'lesson' : 'lessons'} and accepted suggestions{:else}Past lessons and accepted suggestions…{/if}</li>
+      <li>The brief: {guide ? `the wiki page “${GUIDE_PAGE}”` : `the built-in one (a wiki page named “${GUIDE_PAGE}” replaces it)`}</li>
+      <li>Instructions: flag problems, swaps of {SWAP_WORDS} words at most, no rewriting</li>
+    </ul>
+    <p class="quiet">Left out: who commented, files and notes.</p>
+    {#if speakers}<label class="tick"><input type="checkbox" bind:checked={names} /> Include the speakers' names</label>{/if}
+    <Notice small --notice-margin="0">Only paste this into an assistant your workplace has approved for this material.</Notice>
+    <div class="actions">
+      {#if copied === 'failed'}<span class="quiet" role="status">Couldn't copy. Try again.</span>{/if}
+      <button class="primary" disabled={!past} onclick={copy}>{copied === 'copied' ? 'Copied' : 'Copy for an assistant'}</button>
+    </div>
+
+    <h3>2. Paste the answer</h3>
+    <textarea rows="6" bind:value={answer} aria-label="The assistant's answer" placeholder="ROW 2 | words | what is wrong | swap or - | lesson or EDITOR" spellcheck="false"></textarea>
+    <p class="quiet" role="status">
+      {#if answer.trim()}
+        {read.notes.length} {read.notes.length === 1 ? 'note' : 'notes'} read.
+        {#if read.swaps}{read.swaps} {read.swaps === 1 ? 'suggestion' : 'suggestions'} over {SWAP_WORDS} words left out.{/if}
+        {#if read.unread}{read.unread} {read.unread === 1 ? "line couldn't" : "lines couldn't"} be read.{/if}
+      {:else}
+        Read as plain words. Notes show as cards under Past lessons, in Comments: nothing changes the script.
+      {/if}
+    </p>
+    {#if failed}<Notice small --notice-margin="0">The notes couldn't be added. Check the folder is still open, then try again.</Notice>{/if}
+    <div class="actions">
+      <button class="link" onclick={onClose} disabled={busy}>Close</button>
+      <button class="primary" disabled={!read.notes.length || busy} class:busy onclick={add}>{#if busy}<Spin />Adding…{:else}Add the notes{/if}</button>
+    </div>
+  </div>
+</Window>
+
+<style>
+  .body { display: flex; flex-direction: column; gap: 8px; padding: 12px 20px 20px; }
+  h3 { margin: 8px 0 0; font-size: var(--text-m); }
+  .quiet { margin: 0; font-size: var(--text-m); color: var(--muted); }
+  ul { padding-left: 18px; }
+  .tick { display: flex; align-items: center; gap: 6px; font-size: var(--text-m); }
+  textarea { font: inherit; font-size: var(--text-m); padding: 9px 11px; border: 1px solid var(--line-strong); border-radius: var(--radius-l); resize: vertical; }
+  .actions { display: flex; justify-content: flex-end; align-items: center; gap: 8px; }
+</style>

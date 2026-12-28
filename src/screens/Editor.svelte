@@ -154,6 +154,7 @@
   });
   let prompting = $state(false); // the teleprompter is open (EX-2)
   let crediting = $state(false); // the Credits window is open (AP-31)
+  let assisting = $state(false); // Screen with an assistant is open (WL-2f)
   let promptFrom = $state(0); // the block it opens at (AU-7)
   let cursorBlock = -1; // the block the cursor was last in, in Write
   // The teleprompter opens at the block the cursor was last in, or else the first one on screen (AU-7). The cursor's
@@ -304,7 +305,7 @@
   });
   // The script's sound (lib/playing.svelte.ts): its takes, the one player, the top bar's length and "Back to row N".
   const playing = new Playing({ get script() { return script; }, get dir() { return dir; }, get tab() { return mode; }, get clash() { return !!clash; },
-    get busy() { return prompting || crediting || !!exporting || !!printing || !!boarding; } });
+    get busy() { return prompting || crediting || assisting || !!exporting || !!printing || !!boarding; } });
   const { voice, player, play } = playing;
   voice.onLate = () => (notice = 'The take that was kept on this page is saved in the script’s folder now.');
   // PB-27: the browser paused the take itself (headphones or speakers disconnected): the script paused with it, and
@@ -428,6 +429,7 @@
   const boardScreen = lazy(() => import('./Storyboard.svelte'), unfetched(() => (boarding = null)));
   const promptScreen = lazy(() => import('./Teleprompter.svelte'), unfetched(() => (prompting = false)));
   const creditsScreen = lazy(() => import('./Credits.svelte'), unfetched(() => (crediting = false)));
+  const assistScreen = lazy(() => import('./Assistant.svelte'), unfetched(() => (assisting = false)));
   const tourScreen = lazy(() => import('./Tour.svelte'), unfetched());
   const wikiScreen = lazy(() => import('./Wiki.svelte'), unfetched());
   const pluginsScreen = lazy(() => import('./Plugins.svelte'), unfetched(() => (plugs.managing = false)));
@@ -985,6 +987,7 @@
   {#await promptScreen() then { default: Teleprompter }}<Teleprompter {script} from={promptFrom} onClose={() => (prompting = false)} />{:catch}{/await}
 {/if}
 
+{#if assisting && script && dir}{#await assistScreen() then { default: Assistant }}<Assistant root={folder} {dir} title={title ?? ''} rows={rows(script)} me={name} onClose={() => (assisting = false)} />{:catch}{/await}{/if}
 {#if crediting && script}
   {#await creditsScreen() then { default: Credits }}<Credits root={folder} bind:script={() => script!, keepScript} me={name} onChange={changed} onClose={() => (crediting = false)} />{:catch}{/await}
 {/if}
@@ -1019,7 +1022,7 @@
 <Header {closed} onQuick={quickFix} folder={folder.name} root={folder} title={title ?? ''} branch={branchNamed} branched={branched && !file.branch} reviewed={out} elsewhere={!!elsewhere} onElsewhere={reviewThere} ready={!!script} locked={frozen} archive={viewing || file.branch ? '' : archived ? 'unarchive' : 'archive'} onArchive={archive} outThere={outThere && outName ? { on: publishedOn(outThere.published), name: outName, named: !!outThere.branch } : null} {mode} writeCount={mode === 'write' ? 0 : fresh.write} reviewCount={mode === 'review' ? 0 : fresh.review} {loose} missingCount={lostFiles.size} {filesChecked} {going} voiceText={playing.length} voiceWpm={takesSpeed(voice.takes)} editors={file.editors} seen={file.seen} folding={file.folding} {reviewStatus} stateAge={fresh.age} heldCount={noted.held} {status} problem={file.problem}
   play={canPlay ? { time: player.started ? `${clock(player.time)} / ${clock(player.total)}` : '', on: player.on, only: player.only ? playing.number : 0 } : null} onPlay={() => play()}
   onMode={switchMode} under={viewing && dir && !missing && !clash && mode !== 'history' ? older : undefined}
-  onAllow={() => file.allow()} onStatus={setStatus} onLoose={showLoose} onExport={openExport} onShare={shareNow} nextVersion={(series) => file.nextVersion(series)} {backMenu} onFind={() => (switchMode('write'), (finding = true))} onCredits={() => (crediting = true)} onPlugins={() => (plugs.managing = true)} onPrompt={() => (status === 'waiting' && save(), player.stop(), (promptFrom = whereAmI()), (prompting = true))} />
+  onAllow={() => file.allow()} onStatus={setStatus} onLoose={showLoose} onExport={openExport} onShare={shareNow} nextVersion={(series) => file.nextVersion(series)} {backMenu} onFind={() => (switchMode('write'), (finding = true))} onCredits={() => (crediting = true)} onAssist={() => (status === 'waiting' && save(), (assisting = true))} onPlugins={() => (plugs.managing = true)} onPrompt={() => (status === 'waiting' && save(), player.stop(), (promptFrom = whereAmI()), (prompting = true))} />
 
 <div class="page">
 <!-- Every take plays in these two (AR-5, PB-2, lib/takesound.md), taking turns: the next row's take is made ready in

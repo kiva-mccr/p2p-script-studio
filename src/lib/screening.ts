@@ -1,0 +1,34 @@
+// An assistant's pasted answer (WL-2f, lib/assist.ts), kept for everyone who opens the script: `.studio/screening/`,
+// one file per answer pasted in (docs/studio-folder.md). Only the newest is shown: a new answer takes the place of
+// the one before. Undo takes the file away.
+import type { Note } from './assist';
+import { randomId } from './files';
+import { announce } from './news';
+import { shelf } from './records';
+
+type Screening = { v: 1; who: string; when: string; notes: Note[] };
+
+const text = (x: unknown) => typeof x === 'string';
+// `.studio/screening/`: <time>_<random>.json, indented.
+const shelved = shelf<Screening>({
+  folder: 'screening',
+  whole: (s) => s.v === 1 && Array.isArray(s.notes) && s.notes.every((n) => n && [n.row, n.words, n.note, n.swap, n.lesson, n.path].every(text)),
+});
+
+/** Keeps a pasted answer's flags. Gives the file's name, for Undo. */
+export async function addScreening(dir: FileSystemDirectoryHandle, notes: Note[], who: string, now = new Date()): Promise<string> {
+  const when = now.toISOString();
+  const name = `${when.replace(/[-:.]/g, '')}_${randomId()}.json`;
+  await shelved.write(dir, name, { v: 1, who, when, notes });
+  await announce(dir, 'screening');
+  return name;
+}
+
+export const removeScreening = (dir: FileSystemDirectoryHandle, name: string) => shelved.remove(dir, name);
+
+/** The newest answer's flags, each with an id of its own (the file and its place in it); none when nothing was pasted. */
+export async function latestScreening(dir: FileSystemDirectoryHandle): Promise<(Note & { id: string })[]> {
+  const name = (await shelved.names(dir)).at(-1);
+  const found = name ? await shelved.read(dir, name) : null;
+  return found ? found.notes.map((n, i) => ({ ...n, id: `${name!.slice(0, -5)}#${i}` })) : [];
+}

@@ -5,6 +5,10 @@ step is ticked in ROADMAP.md (search by its ID), not listed here. Rewritten shor
 history is in git (`git log -- .claude/status.md`).
 
 ## Now
+- WL-2f is done (Kiva's picks and Go 2026-12-28, mock-up https://claude.ai/artifact/HevxzPWTSBoRy3JRYdpp5h): Export /
+  Share › Screen with an assistant… copies the script, lessons and brief for a workplace-approved assistant, and its
+  pasted answer shows as cards under Past lessons (`.studio/screening/`; swaps of 8 words at most, nothing changes
+  the script). The guardrail now reads "the app never uploads; a person may copy out".
 - WL-2a is done (Kiva's picks and Go 2026-12-25, mock-up https://claude.ai/artifact/3kDfH3y1623JeKp1yikPBB): the
   pre-screen matches rows by words against saved lessons and accepted suggestions, one folded line in Write's
   Comments tab, Doesn't apply with Undo (`.studio/prescreen/`). WL-2b..e wait for Kiva's ranking (ROADMAP.md).

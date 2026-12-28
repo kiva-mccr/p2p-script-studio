@@ -1,0 +1,105 @@
+// Screening with an assistant (WL-2f, Kiva's Go 2026-12-28): the script, the team's lessons and a brief as one text
+// a person copies into an assistant their workplace has approved, and the assistant's answer read back as flags.
+// The app sends nothing itself. Kiva's rule: flags and a swap of a few words at most, never writing ("NO WRITING").
+
+import type { Past } from './prescreen';
+import type { Row } from './script';
+import { shown } from './shown';
+
+/** One flag from the assistant, as it is kept (lib/screening.ts): everything a card needs, as plain words. */
+export type Note = {
+  row: string; // the row's id
+  words: string; // the row's words it is about ('' for the whole row)
+  note: string; // what is wrong
+  swap: string; // a few words to say instead ('' for none)
+  lesson: string; // the lesson it goes by, in one line ('' for the screening editor's own read)
+  path: string; // that lesson's page ('' when it has none)
+};
+export type Answer = { notes: Note[]; swaps: number; unread: number }; // `swaps`: left out for being too long
+
+export const SWAP_WORDS = 8; // Kiva's pick 2026-12-28: "Short swaps, up to 8 words"
+const NOTE_WORDS = 60; // a note longer than this is writing, not a flag
+const MOST = 100;
+export const GUIDE_PAGE = 'Screening guide'; // the wiki page that replaces the built-in brief
+
+export const GUIDE = `Read as an editor screening a draft of a short educational video before people review it.
+Look for: a row that tries to say more than one idea; words the audience may not know, left unexplained; a claim
+with nothing on screen to show it; dialogue and on screen that say different things; a long or tangled sentence that
+is hard to say aloud.`;
+
+/** How a lesson is named in the copied text, and by the assistant in its answer: the same for a lesson whenever
+ *  it is copied, so an answer still reads after more lessons are saved. */
+export const codeOf = (p: Past) => `L-${p.id.replace(/[^a-z0-9]/gi, '').slice(-5).toLowerCase()}`;
+
+const oneLine = (text: string) => text.replace(/\s+/g, ' ').trim();
+
+/** The text to copy. `names`: each row's speaker goes with it. Who commented, files and notes never do. */
+export function pack(o: { title: string; rows: Row[]; numbers: Map<string, number>; past: Past[]; guide: string; names: boolean }): string {
+  const lessons = o.past.map((p) => `[${codeOf(p)}] ${oneLine(p.title)}${p.whole || p.fixed ? '' : ` (about the words “${oneLine(p.watch)}”)`}`);
+  const rows = o.rows.flatMap((row) => {
+    const { said, seen } = shown(row);
+    if (!said.trim() && !seen.trim()) return [];
+    const who = o.names && row.speaker ? ` (${oneLine(row.speaker)})` : '';
+    return [`ROW ${o.numbers.get(row.id)}${who}\nDialogue: ${oneLine(said)}\nOn screen: ${oneLine(seen)}`];
+  });
+  return `You are screening a draft video script before people review it.
+
+1. Check each row against the LESSONS below: things past reviews taught this team.
+2. Then read it as a screening editor, following the GUIDE.
+
+Only flag problems. You may offer a swap of at most ${SWAP_WORDS} words for the words you flag. Never rewrite a row and
+never write new script text. If a row is fine, say nothing about it.
+
+Answer with one line per flag and nothing else, in this form:
+ROW <number> | <the exact words from the row> | <what is wrong, in a sentence> | <a swap of at most ${SWAP_WORDS} words, or -> | <the lesson's code, or EDITOR>
+
+Example:
+ROW 2 | utilize | Plain words are easier to say aloud. | use | L-ab12c
+
+LESSONS
+${lessons.join('\n') || '(none saved yet)'}
+
+GUIDE
+${o.guide.trim() || GUIDE}
+
+SCRIPT: ${oneLine(o.title)}
+
+${rows.join('\n\n')}
+`;
+}
+
+// What an assistant wraps a field in: quote marks, bold, code.
+const bare = (field: string) => field.replace(/[\u0000-\u001f\u007f]+/g, ' ').trim().replace(/^[*_`"'“”‘’\s]+|[*_`"'“”‘’\s]+$/g, '');
+const count = (text: string) => text.split(/\s+/).filter(Boolean).length;
+
+/** The assistant's answer as flags. Only lines in the asked form are read, as plain words: anything else it wrote
+ *  is passed over, a swap over ${SWAP_WORDS} words is left out (its flag stays), and a line naming a row that isn't
+ *  there, or with a note too long to be a flag, isn't read. */
+export function readAnswer(text: string, rows: Row[], numbers: Map<string, number>, past: Past[]): Answer {
+  const byNumber = new Map(rows.map((row) => [numbers.get(row.id), row]));
+  const byCode = new Map<string, Past>();
+  for (const p of past) if (!byCode.has(codeOf(p))) byCode.set(codeOf(p), p);
+  const answer: Answer = { notes: [], swaps: 0, unread: 0 };
+  const seen = new Set<string>();
+  for (const line of text.split(/\r?\n/)) {
+    const m = /^[\s>*\-•\d.)`]*\**ROW\s+#?(\d+)\**\s*\|(.*)$/i.exec(line);
+    if (!m) continue;
+    const row = byNumber.get(Number(m[1]));
+    const [words = '', note = '', swap = '', from = ''] = m[2].split('|').map(bare);
+    if (!row || !note || count(note) > NOTE_WORDS || answer.notes.length >= MOST) {
+      answer.unread++;
+      continue;
+    }
+    const { said, seen: onScreen } = shown(row);
+    const has = !!words && `${said}\n${onScreen}`.toLowerCase().includes(words.toLowerCase());
+    const offered = /^[-–—]*$|^(none|n\/a)$/i.test(swap) ? '' : swap;
+    const short = count(offered) <= SWAP_WORDS;
+    if (!short) answer.swaps++;
+    const lesson = byCode.get(/\bL-[a-z0-9]{1,5}\b/i.exec(from)?.[0].toLowerCase().replace(/^l/, 'L') ?? '');
+    const key = `${row.id}\n${note.toLowerCase()}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    answer.notes.push({ row: row.id, words: has ? words : '', note, swap: short ? offered : '', lesson: lesson?.title ?? '', path: lesson?.path ?? '' });
+  }
+  return answer;
+}

@@ -15,3 +15,6 @@ on and the script it came from, with Open lesson (a lesson with a page, in Write
 - Doesn't apply offers the one Undo; a write that fails says so in a Notice.
 - The lesson, the matched words and the script's name are people's words: `data-hide`.
 - Not in Review: its comments list has no line for this yet.
+- WL-2f: an assistant's flags are cards in the same list (Kiva's pick 2026-12-28: never comments, so they stay out of
+  the open-comment counts), after the matches, tagged "from the assistant" with a sparkles mark. Its words are drawn
+  as text only; a swap is shown as words with no button: nothing on the card changes the script.

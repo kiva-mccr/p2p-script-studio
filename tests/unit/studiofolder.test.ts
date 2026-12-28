@@ -13,6 +13,7 @@ import { removePerson, savePerson } from '../../src/lib/people';
 import { writeSummary } from '../../src/lib/summary';
 import { addWord } from '../../src/lib/words';
 import { addHide } from '../../src/lib/prescreenhides';
+import { addScreening } from '../../src/lib/screening';
 
 // Every kind of file the app writes in `.studio/` (docs/studio-folder.md), written with a fixed clock and fixed random
 // ids, and compared byte for byte with the folder as the app wrote it before the record store (CR-8, the plan agreed
@@ -81,6 +82,8 @@ describe('the .studio folder, byte for byte', () => {
     await addWord(dir, 'Zorbleton', 'Sam', new Date(clock)); // after, for the same reason (SP-1)
     vi.setSystemTime(tick());
     await addHide(dir, 'ben00001', 'k3f9a', 'Sam', new Date(clock)); // and after that (WL-2a)
+    vi.setSystemTime(tick());
+    await addScreening(dir, [{ row: 'k3f9a', words: 'simple', note: 'The team says "everyday" for this.', swap: 'everyday', lesson: 'Say everyday', path: 'Lessons/say-everyday' }], 'Sam', new Date(clock)); // WL-2f
 
     const now = { ...(await files(root)) };
     if (process.env.UPDATE_GOLDEN) writeFileSync(GOLDEN, JSON.stringify(now, null, 2) + '\n');

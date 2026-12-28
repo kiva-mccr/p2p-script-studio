@@ -1,0 +1,20 @@
+# `src/screens/Assistant.svelte`
+
+"Screen with an assistant" (WL-2f, Kiva's Go 2026-12-28; mock-up https://claude.ai/artifact/HevxzPWTSBoRy3JRYdpp5h):
+a window from Export / Share with two steps. 1 Copy: what is copied is listed, then the script, the lessons and the
+brief go to the clipboard for the person to paste into an assistant their workplace has approved. 2 Paste the
+answer: it is read as it is typed or pasted, and Add the notes keeps its flags for the Comments tab's Past lessons.
+
+- **Used by:** `screens/Editor.svelte` (from `Header`'s Export / Share menu). **Tests:** `tests/e2e/prescreen.spec.ts`.
+- **Tour:** none.
+
+## Rules and pitfalls
+
+- The app sends nothing: the only way out is the Copy button, and the window says what it copies and that the
+  assistant must be one the workplace has approved. The roadmap's guardrail was reworded for this step; ask before
+  adding any way out that isn't a person's own copy.
+- The answer is never drawn as markup, and nothing here or on the cards writes to the script (lib/assist.md).
+- Speakers' names are left out unless ticked; the tick shows only when a row names a speaker.
+- Adding offers Undo (the file is removed) and bumps `screened` (lib/pastlessons.svelte.ts), so an open Comments tab
+  reads the folder again at once.
+- One window with both steps, not two menu items: fewer things in the menu (Kiva: small and simple).

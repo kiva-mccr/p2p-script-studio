@@ -15,7 +15,9 @@ and suggestions, keeps every version, and exports them for production.
   side and fold away, DK-1), no nested menus.
 - Free to run: GitHub Pages only. No server, no database, no sign-in, no paid service.
 - Private content: scripts and assets stay in the team's shared folder (a Windows mapped network drive;
-  OneDrive works too), never in this (public) repo, never uploaded anywhere. Captions run in the browser.
+  OneDrive works too), never in this (public) repo, and the app never uploads them anywhere. A person may copy a
+  script's text out by hand for an assistant their workplace has approved (WL-2f; the user, 2026-12-28, reversing
+  2026-12-25's "keep everything in the folder"). Captions run in the browser.
 
 ### Constraints that shape the plan
 
@@ -839,7 +841,7 @@ how much of each screen is bars and panels against the script itself, and what p
   timeline unfolded, 71 to 76 in the Export / Share pop-up (against 18 on the scripts list). Six common row actions
   (add, delete, section, flag, add a file, edit a clip) are hidden until the row is hovered.
 
-### The pre-screen: more ways to catch repeat mistakes (Kiva, 2026-12-23: "take all of this comment and lesson data and use it to make a pre-screen system"; options https://claude.ai/artifact/KVPLKq6Y9ARoGhiisULMAB; WL-2a, matching by words, is done; unranked, nothing built)
+### The pre-screen: more ways to catch repeat mistakes (Kiva, 2026-12-23: "take all of this comment and lesson data and use it to make a pre-screen system"; options https://claude.ai/artifact/KVPLKq6Y9ARoGhiisULMAB; WL-2a, matching by words, and WL-2f, an assistant by copy and paste, are done; the rest unranked, nothing built)
 
 - [ ] **WL-2b** Watch-for underlines: a lesson can carry a phrase to watch for, underlined like a spelling slip with
   the lesson on its card. Unverified: whether Harper 3.2.0 takes our own rules in the browser (its Weir rule language).
@@ -849,8 +851,9 @@ how much of each screen is bars and panels against the script itself, and what p
   matching by words misses too much in real use. Risk: the one option with a real download; the sealed app grows.
 - [ ] **WL-2e** WL-2a's leftovers: tint the matched words in the row while its card is open (in the mock-up, not
   built), and the same folded line in Review's comments.
-- Left out (the user, 2026-12-25: "Keep everything in the folder"): copying the script out to an outside assistant,
-  and any cloud AI service.
+- Left out: any cloud AI service the app itself would send to (it breaks "free to run" and "the app never uploads").
+  Copying the script out by hand was left out on 2026-12-25 and let in on 2026-12-28 (WL-2f, done).
+- Idea from WL-2f, unranked: the assistant's notes in Review's comments too, and a count of them beside the row.
 
 ## Last (the user's order: these wait until everything above is done)
 

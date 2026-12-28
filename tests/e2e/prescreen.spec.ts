@@ -1,5 +1,5 @@
 import { expect, test } from './base';
-import { EXAMPLE, listFiles } from './folder';
+import { EXAMPLE, listFiles, readFile } from './folder';
 
 // The pre-screen (WL-2a, Kiva's picks 2026-12-25): rows whose words match a saved lesson or a suggestion accepted
 // before, in this script or another, as one folded line under Write's comments; "Doesn't apply" sets one aside.
@@ -71,4 +71,71 @@ test('a lesson opens in the Wiki, and a click on its card goes to the row', asyn
   await expect(page.getByRole('menuitem', { name: "Doesn't apply" })).toBeVisible();
   await page.getByRole('menuitem', { name: 'Open the lesson' }).click();
   await expect(page.getByRole('complementary', { name: 'Wiki' }).getByRole('heading', { name: 'Show the real thing, not an actor', level: 2 })).toBeVisible();
+});
+
+// Screening with an assistant (WL-2f, Kiva's Go 2026-12-28): the script, the lessons and the brief are copied by
+// hand, and the pasted answer comes back as cards under Past lessons. Flags and swaps of 8 words at most; the
+// answer is plain words and never changes the script.
+test('the script is copied for an assistant, and its pasted answer shows as cards that change nothing', async ({ page, studio, context }) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  await studio.open({ ...files, 'wiki/Screening guide.md': '# Screening guide\n\nCheck the tone is warm.\n' });
+  await page.getByRole('button', { name: 'Export / Share' }).click();
+  await page.getByRole('button', { name: 'Screen with an assistant…' }).click();
+  const win = page.getByRole('dialog', { name: 'Screen with an assistant' });
+  await expect(win).toContainText('2 past lessons and accepted suggestions');
+  await expect(win).toContainText('The brief: the wiki page “Screening guide”');
+  await expect(win).toContainText('Only paste this into an assistant your workplace has approved');
+  await win.getByRole('button', { name: 'Copy for an assistant' }).click();
+  await expect(win.getByRole('button', { name: 'Copied' })).toBeVisible();
+  const copied = await page.evaluate(() => navigator.clipboard.readText());
+  expect(copied).toContain('Never rewrite a row');
+  expect(copied).toContain('[L-00001] Show the real thing, not an actor (about the words “deep breath”)');
+  expect(copied).toContain('[L-g0001] Say “everyday”, not “simple”');
+  expect(copied).toContain('Check the tone is warm.');
+  expect(copied).toContain('SCRIPT: How Photosynthesis Works');
+  expect(copied).toMatch(/ROW 2\nDialogue: .*simple/);
+  expect(copied).not.toContain('Ben'); // who commented stays in the folder
+
+  // The answer: one flag by a lesson with a short swap, one whole rewrite (its swap is left out), one line for a
+  // row that isn't there, and markup that must stay words.
+  const before = await readFile(page, 'Episode 03/script.md');
+  const add = win.getByRole('button', { name: 'Add the notes' });
+  await expect(add).toBeDisabled();
+  await win.getByLabel("The assistant's answer").fill([
+    'Here are my flags:',
+    'ROW 2 | simple | The team says everyday for this. | everyday | L-g0001',
+    'ROW 5 | deep breath | <img src=x onerror="document.title=1"> Show the forest. | Instead the whole forest breathes in and out slowly all day long | EDITOR',
+    'ROW 99 | x | No such row. | - | EDITOR',
+  ].join('\n'));
+  await expect(win.getByRole('status')).toContainText("2 notes read. 1 suggestion over 8 words left out. 1 line couldn't be read.");
+  await add.click();
+  await expect(win).toHaveCount(0);
+  await expect(page.getByText('2 notes added under Past lessons, in Comments.')).toBeVisible();
+
+  await page.getByRole('button', { name: '1 open comment on row 1' }).click();
+  const panel = page.getByRole('complementary', { name: 'Comments' });
+  await panel.getByRole('button', { name: 'Past lessons · 4 may apply' }).click();
+  const two = panel.getByRole('article', { name: "Assistant's note for row 2" });
+  await expect(two).toContainText('row 2 · from the assistant');
+  await expect(two).toContainText('The team says everyday for this.');
+  await expect(two).toContainText('Suggests “everyday”');
+  await expect(two).toContainText('On “simple” · lesson: Say “everyday”, not “simple”');
+  const five = panel.getByRole('article', { name: "Assistant's note for row 5" });
+  await expect(five).toContainText('<img src=x onerror="document.title=1"> Show the forest.'); // as words
+  await expect(five.locator('img')).toHaveCount(0);
+  await expect(five).not.toContainText('Suggests');
+  await expect(five).toContainText('On “deep breath” · screening editor');
+  // A note has only Doesn't apply: nothing on it writes to the script.
+  await expect(two.getByRole('button')).toHaveText(["Doesn't apply"]);
+  expect(await readFile(page, 'Episode 03/script.md')).toBe(before);
+  await expect.poll(() => listFiles(page, 'Episode 03/.studio/screening')).toHaveLength(1);
+
+  // Set aside, for everyone and after a reload; typing the flagged words away takes the other with them.
+  await two.getByRole('button', { name: "Doesn't apply" }).click();
+  await expect(two).toHaveCount(0);
+  await expect.poll(() => listFiles(page, HIDES)).toHaveLength(1);
+  await page.reload();
+  await expect(panel.getByRole('button', { name: 'Past lessons · 3 may apply' })).toBeVisible();
+  await page.getByLabel('On screen, row 5').fill('Cut to the forest canopy.');
+  await expect(panel.getByRole('button', { name: 'Past lessons · 1 may apply' })).toBeVisible();
 });
