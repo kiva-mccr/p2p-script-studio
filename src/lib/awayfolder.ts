@@ -10,6 +10,7 @@ import { skipped, type Kept } from './mirror';
 import { readText } from './read';
 
 type Dir = FileSystemDirectoryHandle;
+type Asked = Record<'queryPermission' | 'requestPermission', (mode: { mode: 'readwrite' }) => Promise<PermissionState>>;
 
 // `kept`: the folder the scripts are in. `copies`: the big files' folder, null with none. `list`: what is kept of a
 // script, null for one made here.
@@ -152,9 +153,9 @@ class AwayDir {
 
   isSameEntry = async (other: unknown) => other instanceof AwayDir && other.script === this.script && other.path.join('/') === this.path.join('/');
   resolve = async () => null;
-  // This computer's folder has the browser's OK, or this one would not have been opened.
-  queryPermission = async (): Promise<PermissionState> => 'granted';
-  requestPermission = async (): Promise<PermissionState> => 'granted';
+  // The OK is this computer's folder's: the browser can take that back too, and Allow editing then asks for it.
+  queryPermission = (mode: { mode: 'readwrite' }) => (this.home.kept as unknown as Asked).queryPermission(mode);
+  requestPermission = (mode: { mode: 'readwrite' }) => (this.home.kept as unknown as Asked).requestPermission(mode);
 }
 
 const top = async (home: Home, script: string): Promise<Dir> =>

@@ -27,6 +27,8 @@ screens show. drive.svelte.ts is the part in the start-up download; driveswap.ts
   (BroadcastChannel) and close theirs; one that can't in 20 s means trying again a minute later.
 - While any tab is away, lib/mirror.ts copies nothing over what is here.
 - The browser asking for its OK again (`NotAllowedError`) isn't the drive being down.
+- The OK for the folder on this computer can be taken back too: the script then shows Allow editing (lib/awayfolder.ts asks
+  the real folder), and going back waits for a click that asks for it, or the script closed and opened every minute.
 - The folder on this computer can't be changed while edits wait in it (screens/LocalSettings.svelte).
 - A take whose own saving failed as the drive went is still held by the page and written to the drive when it is back
   (lib/voice.svelte.ts), unless the row has a newer one by then; it doesn't show here meanwhile.

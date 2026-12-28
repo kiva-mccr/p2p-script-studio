@@ -203,9 +203,10 @@
   // A file goes in on a line of its own, after the caret's line.
   function insertFile(name: string) {
     if (text === null) return;
-    const at = box ? text.indexOf('\n', box.state.selection.main.to) : -1;
-    const cut = at < 0 ? text.length : at;
-    text = `${text.slice(0, cut)}\n\n![[${name}]]\n${text.slice(cut)}`;
+    const line = `\n\n![[${name}]]\n`;
+    // Into the box itself: its tables may be lined up, so a place in it is not the same place in `text`.
+    if (box) return box.dispatch({ changes: { from: box.state.doc.lineAt(box.state.selection.main.to).to, insert: line } });
+    text += line;
     changed();
   }
   let picker: HTMLInputElement;

@@ -664,3 +664,6 @@ drive (SMB) rather than OneDrive: where a line says "real OneDrive", read "the r
   seen: how well matching by words does on the real lessons and scripts (too many matches, or too few), the first
   read of every script's comments on the network drive (once per computer, one script at a time, not timed), or a
   match set aside on one computer disappearing on another.
+- Sending after an outage, as fixed by the audit of 2026-12-28: seen in unit tests with a folder in memory. Not seen: a
+  video of over 5 minutes' upload on the real drive (the browser's own check before it closes the file gets twice the time
+  the writing took), or Edge taking back its OK to the folder on this computer during an outage.

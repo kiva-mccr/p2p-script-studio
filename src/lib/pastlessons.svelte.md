@@ -17,8 +17,8 @@ what was set aside, and `found`, the matches for the rows as they are now.
 - `look` waits 0.4 s after the last change and builds the index again; a slower answer never replaces a newer one (`#run`).
 - `everywhere` includes this script: its other branches' accepted suggestions (the tab's own threads are the open
   branch's); `pasts` keeps each comment once.
-- A read of what was set aside that began before a Doesn't apply or its Undo is dropped (`#reads`), or the card came
-  back; a second press while the first is being written does nothing (`#writing`).
+- A read of what was set aside that began before a Doesn't apply or its Undo is dropped (`#asides`), or the card came
+  back, and begun again; the notes have a count of their own (`#reads`), as that press says nothing about them. A second press while the first is being written does nothing (`#writing`).
 - A lesson saved from a comment still open in this script is left out: its card is already in the list.
 - WL-2f: `flags` are an assistant's notes (lib/screening.md), the newest pasted answer's, read with what was set
   aside. One is open while its row is there, nothing was decided on it and, when it names words, the row still has them:

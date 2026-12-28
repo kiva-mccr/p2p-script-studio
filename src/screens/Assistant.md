@@ -27,3 +27,5 @@ Between the two, Wiki pages to check against (WL-2g): `AssistantPages.svelte`.
   so, and the brief is still read on its own. The wiki's pages are read once, as the window opens.
 - The brief is found as `wiki/Screening guide.md` or as + New page names it, `wiki/screening-guide.md`.
 - What was set aside with "Doesn't apply" goes with the copy and is listed in the window (WL-5, lib/notelearn.md).
+- The row numbers of the last Copy are kept by the script's folder names while the page is open (`copiedAt`): its handle is
+  a new one each time it opens. After a reload, today's numbers count.

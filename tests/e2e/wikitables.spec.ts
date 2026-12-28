@@ -16,6 +16,8 @@ Words we say on camera.
 | stomata | **STOH-muh-tuh** |
 
 More text after the table.
+
+Last line.
 `;
 
 // A click puts a small editor in the cell a moment later: keys before it are lost.
@@ -84,4 +86,19 @@ test('a table is saved only when typed in: someone else\'s save, read on clickin
   const saved = await readFile(page, 'wiki/Glossary.md');
   expect(saved).toContain('by Sam.');
   expect(saved.match(/chlorophyll/g)).toHaveLength(1);
+});
+
+test('a file added under a table goes after the line clicked, though the table was lined up on screen only', async ({ page }) => {
+  const box = await openPage(page);
+  const grid = box.locator('table');
+  await grid.getByText('stomata', { exact: true }).click(); // lined up, nothing typed
+  await inCell(grid);
+  await page.keyboard.press('Escape');
+  await box.getByText('More text after the table.').click();
+  const wiki = page.getByRole('complementary', { name: 'Wiki' });
+  await wiki.getByRole('button', { name: 'Add to this page' }).click();
+  const chooser = page.waitForEvent('filechooser');
+  await page.getByRole('menuitem', { name: 'Choose a file…' }).click();
+  await (await chooser).setFiles({ name: 'leaf.svg', mimeType: 'image/svg+xml', buffer: Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" width="10" height="10"/>') });
+  await expect.poll(() => readFile(page, 'wiki/Glossary.md')).toMatch(/More text after the table\.\n\n!\[\[leaf\.svg\]\]\n+Last line\./);
 });

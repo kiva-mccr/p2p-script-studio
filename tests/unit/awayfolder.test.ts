@@ -6,6 +6,7 @@ import { diff } from '../../src/lib/changes';
 import { edited, editsOf } from '../../src/lib/journal';
 import { memFolder } from '../../src/lib/memfolder';
 import { bring, type Kept } from '../../src/lib/mirror';
+import { hasAccess } from '../../src/lib/remember';
 import { Saving, stopSaving } from '../../src/lib/saving.svelte';
 import { sendBack } from '../../src/lib/sendback';
 
@@ -259,6 +260,76 @@ describe('edits sent when the drive is back (LF-2c)', () => {
     await next.save();
     expect(await read(team, 'One/script.md')).toContain('New words.');
     next.stop();
+  });
+
+  it('sends a file again under its own name when its copy was cut short, unless someone is writing one (audit 2026-12-28)', async () => {
+    const { team, here, send } = await down();
+    await put(here, 'One/assets/clip.mp4', 'mine');
+    await put(here, 'One/assets/pic.jpg', 'mine too');
+    await put(team, 'One/assets/clip.mp4', '');
+    await put(team, 'One/assets/pic.jpg', '');
+    await put(team, 'One/assets/pic.jpg.crswap', 'half'); // a teammate's, on its way
+    await send();
+    expect(await read(team, 'One/assets/clip.mp4')).toBe('mine');
+    expect(await has(team, 'One/assets/clip 2.mp4')).toBe(false);
+    expect(await read(team, 'One/assets/pic 2.jpg')).toBe('mine too');
+  });
+
+  it('a big file on its way counts as the drive answering, and stops when it is given up on', async () => {
+    const { team, kept, copies, here, home } = await down();
+    await put(here, 'One/assets/clip.mp4', 'x'.repeat(9 * 1024 * 1024)); // three pieces
+    let over = 0;
+    const stop = () => { if (++over >= 3) throw new Error('given up'); };
+    vi.useFakeTimers({ toFake: ['setTimeout'], shouldAdvanceTime: true, advanceTimeDelta: 500 });
+    const cut = await sendBack(team, home, copies, 'Sam', stop).catch((e: Error) => e);
+    vi.useRealTimers();
+    expect(cut).toMatchObject({ message: 'given up' });
+    expect((await file(team, 'One/assets/clip.mp4')).size).toBe(0);
+    let beats = 0;
+    await sendBack(team, home, copies, 'Sam', () => void beats++);
+    expect(beats).toBeGreaterThan(4);
+    expect((await file(team, 'One/assets/clip.mp4')).size).toBe(9 * 1024 * 1024);
+    expect(await edited(kept)).toEqual([]);
+  });
+
+  it('typing not saved here yet is still sent after a first try that failed', async () => {
+    const { team, here, send } = await down();
+    await save(here, 'One', script('Hello.', 'Bye.'), script('Hello there.', 'Bye.'));
+    localStorage.setItem(`unsaved:${team.name}/One`, JSON.stringify({ base: script('Hello there.', 'Bye.'), text: script('Hello there, all.', 'Bye.') }));
+    const opening = vi.spyOn(Saving.prototype, 'open').mockRejectedValueOnce(new Error('refused'));
+    expect((await send())[0].failed).toBeTruthy();
+    opening.mockRestore();
+    await send();
+    expect(await read(team, 'One/script.md')).toContain('Hello there, all.');
+    expect(backups()).toEqual([]);
+  });
+
+  it('opened here before they were picked between, the edits are still asked about on the drive', async () => {
+    const { team, kept, here, send } = await down();
+    await save(here, 'One', script('Hello.', 'Bye.'), script('Hello from me.', 'Bye.'));
+    await put(team, 'One/script.md', script('Hello from Ana.', 'Bye.'));
+    expect((await send())[0].ask).toBe('');
+    // The drive goes again before the copy here is brought in step: it still has this person's words.
+    expect(await read(kept, 'One/script.md')).toContain('Hello from me.');
+    for (let i = 0; i < 2; i++) {
+      const away = new Saving(here, () => 'Sam', () => {}, () => {});
+      await away.open(['One']);
+      expect(away.clash).toBeNull();
+      await away.saveWaiting();
+      away.stop();
+      expect(backups()).toHaveLength(1);
+    }
+    const back = new Saving(team, () => 'Sam', () => {}, () => {});
+    await back.open(['One']);
+    expect(back.status).toBe('conflict');
+    back.stop();
+  });
+
+  it('asks this computer’s folder for the OK, which the browser can take back', async () => {
+    const { kept, here } = await down();
+    expect(await hasAccess(here)).toBe(true);
+    (kept as unknown as { queryPermission: () => Promise<string> }).queryPermission = async () => 'prompt';
+    expect(await hasAccess(here)).toBe(false);
   });
 
   it('keeps the edits when the drive goes again, or when one script can’t be sent', async () => {

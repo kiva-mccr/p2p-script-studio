@@ -22,6 +22,14 @@ each script, how many edits went, whether a place must be picked, and why it cou
 - A script made here, or deleted from the team's folder meanwhile, goes whole (under the next free name if taken).
 - Names are compared without capitals (`sameName`): Windows would open "leaf" for "Leaf" and write over it.
 - `beat` at every step: after 5 minutes with none the sending is given up on, and what was waiting stops at its next step.
+  A file is written and compared in pieces of 4 MB, a `beat` each (`sendFile`): one of over 5 minutes was given up on and
+  begun again under a new name, for ever. The browser's check before it closes a file gives no word, so it gets longer.
+- An empty file of the same name with no `.crswap` beside it was cut short on its way: it is written over, not passed by.
+  One the drive dropped with its `.crswap` left behind is taken for someone's: the file goes under the next name.
+- Typing not saved here yet goes into the `unsent:` text and is kept there as `typed` too: after a try that failed its own
+  key is gone, and the next try started again from the saved text without it.
+- Opened here again before the question was asked, `unsent:` stays (`in`, lib/saving.svelte.ts): the copy here may still
+  be this person's text, which clashes with nothing, and the teammate's would have come back with no question.
 - Takes: the newest recording of a row stays, as with the drive up. A take removed here goes from there only if it is
   still the one that was removed.
 - One script that can't be sent doesn't hold up the others; its edits stay noted and are tried when the app next opens.

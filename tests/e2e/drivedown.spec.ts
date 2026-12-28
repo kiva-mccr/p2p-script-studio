@@ -145,5 +145,6 @@ test('the same place changed by two people is asked about, not picked', async ({
   await expect(page.getByText('Hello from me.')).toBeVisible();
   await page.getByRole('radio', { name: /Yours/ }).or(page.getByRole('button', { name: /Yours/ })).first().click();
   await page.getByRole('button', { name: /^Save/ }).click();
-  await expect.poll(() => teamFile(page, 'One/script.md')).toContain('Hello from me.');
+  // Read as it is being replaced, it is missing for a moment.
+  await expect.poll(() => teamFile(page, 'One/script.md').catch(() => '')).toContain('Hello from me.');
 });

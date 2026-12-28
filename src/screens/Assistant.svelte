@@ -1,7 +1,7 @@
 <script lang="ts" module>
-  // The rows' numbers as last copied, per script: an answer names rows by the numbers it was given, and rows may
-  // be added or moved before it is pasted (the window may be closed in between).
-  const copiedAt = new WeakMap<FileSystemDirectoryHandle, Map<string, number>>();
+  // The rows' numbers as last copied, by the script's folder names (its handle is a new one each time it opens): an
+  // answer names rows by the numbers it was given, and rows may be added or moved before it is pasted.
+  const copiedAt = new Map<string, Map<string, number>>();
 </script>
 
 <script lang="ts">
@@ -28,6 +28,7 @@
   } = $props();
   opens('window: Screen with an assistant');
 
+  const script = $derived(`${root.name}/${dir.name}`);
   const numbers = $derived(new Map(rows.map((row, i) => [row.id, i + 1])));
   const speakers = $derived(rows.some((row) => row.speaker));
   let past = $state<Past[] | null>(null); // null until the folder is read
@@ -62,14 +63,14 @@
     if (!past) return;
     try {
       await navigator.clipboard.writeText(pack({ title, rows, numbers, past, guide, names, pages: chosen, aside, elsewhere }));
-      copiedAt.set(dir, numbers);
+      copiedAt.set(script, numbers);
       copied = 'copied';
     } catch {
       copied = 'failed';
     }
   }
 
-  const read = $derived((void copied, readAnswer(answer, rows, copiedAt.get(dir) ?? numbers, past ?? [], rules)));
+  const read = $derived((void copied, readAnswer(answer, rows, copiedAt.get(script) ?? numbers, past ?? [], rules)));
   async function add() {
     if (!past || !read.notes.length || busy) return;
     busy = true;
