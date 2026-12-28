@@ -26,3 +26,4 @@ Between the two, Wiki pages to check against (WL-2g): `AssistantPages.svelte`.
   the picks change. The picked ones come first, for a rule that is on two pages. If the wiki can't be read the window says
   so, and the brief is still read on its own. The wiki's pages are read once, as the window opens.
 - The brief is found as `wiki/Screening guide.md` or as + New page names it, `wiki/screening-guide.md`.
+- What was set aside with "Doesn't apply" goes with the copy and is listed in the window (WL-5, lib/notelearn.md).

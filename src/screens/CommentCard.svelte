@@ -1,6 +1,5 @@
 <script lang="ts">
   import { focusNow } from '../lib/focusnow';
-  import IcBookmark from '@lucide/svelte/icons/bookmark';
   import Icon from './Icon.svelte';
   import IcChevronRight from '@lucide/svelte/icons/chevron-right';
   import PersonDot from './PersonDot.svelte';
@@ -18,8 +17,9 @@
   import NoteText from './NoteText.svelte';
   import type { RowPeek } from '../lib/replyquote';
   import { math, toHtml } from '../lib/format';
+  import LessonMark from './LessonMark.svelte';
   import LineChange from './LineChange.svelte';
-  import { asking, type LessonKit } from '../lib/lessons.svelte';
+  import { askLesson, type LessonKit } from '../lib/lessons.svelte';
   import { keepTyped, typedOf } from '../lib/typed';
   import { untrack } from 'svelte';
 
@@ -189,15 +189,7 @@
     ];
   };
 
-  // Save as a lesson (WL-1): the window (drawn by the Editor, `asking`) asks for the lesson; once saved the bookmark has a + and opens it (Write).
-  const lessoning = $derived(!!asking.kit && asking.id === t.comment.id);
-  const startLesson = () => void (lesson && ((asking.kit = lesson), (asking.id = t.comment.id)));
-  function bookmark(e: MouseEvent) {
-    e.stopPropagation();
-    if (!lesson) return;
-    if (!lesson.saved) startLesson();
-    else lesson.open?.();
-  }
+  const startLesson = () => void (lesson && askLesson(lesson, t.comment.id)); // the bookmark's window (WL-1)
 
   let replyFocus = $state(false); // Reply puts the cursor in its box, a reply kept open doesn't take it (KP-94)
   function startReply() {
@@ -212,7 +204,7 @@
 <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_noninteractive_element_interactions -->
 <article class="card" data-id={t.comment.id} class:active class:done={t.resolved} class:held={t.held && !recent} class:leaving={!!leaving} aria-label="{suggestion ? 'Suggestion' : 'Comment'} by {t.comment.who}"
   onclick={onActivate} {@attach acts(cardActs)}>
-  <div class="who"><span class="head" title="{t.comment.who} · {where}"><PersonDot name={t.comment.who} /> <strong data-hide>{t.comment.who}</strong> <span>· {where}</span></span><span class="corner">{#if lesson}{@render mark(lesson)}{/if}{@render time(t.comment)}</span></div>
+  <div class="who"><span class="head" title="{t.comment.who} · {where}"><PersonDot name={t.comment.who} /> <strong data-hide>{t.comment.who}</strong> <span>· {where}</span></span><span class="corner">{#if lesson}<LessonMark kit={lesson} id={t.comment.id} />{/if}{@render time(t.comment)}</span></div>
   <!-- It came into this branch with a join (HI-4d): the branch it was made in. -->
   {#if t.comment.from}<span class="from">from <span data-hide>{t.comment.from}</span></span>{/if}
   {#if t.back}<p class="back-tag">Back from hold · put on hold by <span data-hide>{t.back}</span></p>{/if}
@@ -305,16 +297,6 @@
   {/if}
 {/snippet}
 
-{#snippet mark(kit: LessonKit)}
-  <!-- WL-1 (Kiva's pick): a plain bookmark, a bookmark with a + once saved. Before the time, not after it: the ⋯ helper
-       (HP-1) sits in the card's top right corner. -->
-  {@const label = kit.saved ? (kit.open ? 'Saved as a lesson: open it' : 'Saved as a lesson in the wiki') : 'Save as a lesson'}
-  <button class="bookmark" class:saved={!!kit.saved} aria-label={label} title={label} aria-expanded={kit.saved ? undefined : lessoning}
-    aria-disabled={!!kit.saved && !kit.open} onclick={bookmark}>
-    <Icon of={IcBookmark} size={16} on={!!kit.saved} />
-  </button>
-{/snippet}
-
 {#snippet act(key: string, text: string, doing: string)}{#if busy === key}<Spin />{doing}{:else}{text}{/if}{/snippet}
 
 {#snippet time(n: Note)}
@@ -392,11 +374,5 @@
   .was-head { display: block; margin-bottom: 2px; font-size: var(--text-s); }
   .was s { color: var(--ink-2); }
   .corner { display: inline-flex; align-items: center; gap: 4px; flex: none; }
-  .bookmark { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; margin: -6px 0; padding: 0;
-    border: 0; border-radius: var(--radius-m); background: none; color: var(--muted); cursor: pointer; }
-  .bookmark:hover { background: color-mix(in srgb, var(--muted) 12%, transparent); color: var(--ink); }
-  .bookmark.saved { color: var(--accent); }
-  .bookmark[aria-disabled='true'] { cursor: default; }
-  .bookmark[aria-disabled='true']:hover { background: none; }
   .gone { display: inline-flex; align-items: center; flex: 1; font-size: var(--text-s); }
 </style>

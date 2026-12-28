@@ -16,6 +16,8 @@ export type LessonKit = {
 // The card whose "Save as a lesson" window is open: drawn by the Editor, over the whole page (a window drawn inside the
 // side panel sat under Write's column heads).
 export const asking = $state<{ kit: LessonKit | null; id: string }>({ kit: null, id: '' });
+/** Opens that window for the card with this id. */
+export const askLesson = (kit: LessonKit, id: string): void => void ((asking.kit = kit), (asking.id = id));
 
 // By comment id: the page's path. One list for the picked folder: comment ids are random, so scripts never clash.
 const saved = new SvelteMap<string, string>();

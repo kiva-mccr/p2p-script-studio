@@ -1,7 +1,7 @@
 // The words Past lessons' cards are about, marked in Write's rows (WL-2e): screens/PastLessons.svelte says which
 // (`noteMarks`), screens/Write.svelte marks them through QuoteMarks with `wordsIn` as its finder. See notemarks.svelte.md.
 import { loose } from './assist';
-import type { Flag } from './pastlessons.svelte';
+import type { Flag } from './notelearn';
 import type { Match } from './prescreen';
 import type { Quote } from './quotemarks';
 

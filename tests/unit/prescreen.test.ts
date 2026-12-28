@@ -120,12 +120,13 @@ describe('what never matches', () => {
 describe("Doesn't apply", () => {
   it('is a file in .studio/prescreen/ that Undo takes away', async () => {
     const dir = await memFolder(`prescreen-${Math.random()}`);
-    expect(await readHides(dir)).toEqual(new Set());
+    const keys = async () => new Set((await readHides(dir)).keys());
+    expect(await keys()).toEqual(new Set());
     await addHide(dir, 'q1', 'c', 'Sam', new Date('2026-12-25T20:00:00.123Z'));
     await addHide(dir, 'q1', 'c', 'Ana', new Date('2026-12-25T20:00:01.000Z')); // another computer, the same match
     await addHide(dir, 'q1', 'd', 'Sam', new Date('2026-12-25T20:00:02.000Z'));
-    expect(await readHides(dir)).toEqual(new Set([hideKey('q1', 'c'), hideKey('q1', 'd')]));
+    expect(await keys()).toEqual(new Set([hideKey('q1', 'c'), hideKey('q1', 'd')]));
     await removeHide(dir, 'q1', 'c'); // both files about it
-    expect(await readHides(dir)).toEqual(new Set([hideKey('q1', 'd')]));
+    expect(await keys()).toEqual(new Set([hideKey('q1', 'd')]));
   });
 });

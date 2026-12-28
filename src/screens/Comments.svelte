@@ -21,6 +21,7 @@
   import { ago } from '../lib/when';
   import CommentCard from './CommentCard.svelte';
   import { linkFor, peekAt } from '../lib/replyquote';
+  import { threadOf, type Judged } from '../lib/notelearn';
   import { endLessons, lessonKit, readLessons } from '../lib/lessons.svelte';
   import SortSwitch from './SortSwitch.svelte';
   import { heading, newestResolved, sortThreads, toSort, SORT_KEY } from '../lib/commentsort';
@@ -46,6 +47,7 @@
     back,
     since = '',
     looks = 0,
+    older = false,
     active = $bindable(),
     goTo = 0,
     lit = [],
@@ -65,6 +67,7 @@
     back?: Version; // the send back (its notes at the top), while the script is a draft again
     since?: string; // when it was last sent for review: the round's comments are the ones made since (CM-1)
     looks?: number; // the Editor's rounds that looked inside the script: the notes' ticks are read again then
+    older?: boolean; // an older save is shown: nothing is kept about its rows (WL-5)
     active: string; // the card being read; its quote is marked darker in Write
     goTo?: number; // bumped each time Write asks for `active` (a bubble or a quote), even the same one again (RV-17)
     lit?: string[]; // the cards whose quote was clicked in Write (RV-29), lit with `active`
@@ -120,8 +123,6 @@
   // A pasted row link's hover card (RL-1).
   const peek = (row: string) => peekAt(rows, row, plain);
   $effect(() => void readLessons(root));
-  // A lesson saved while its comment was open fills in how it ended (CM-6).
-  $effect(() => endLessons(root, all));
   // Its words typed over in the cell still being typed in (CM-2, the user's pick B): the card stays, faded, showing
   // the old and new words it will be resolved with when the cell is left.
   function leaving(t: Thread): [string, string] | null {
@@ -136,6 +137,10 @@
   const past = new PastLessons(() => ({ root, dir }), () => ({ title, rows, threads: all, numbers }));
   $effect(() => (void looks, void screened.n, past.read()));
   $effect(() => past.look());
+  $effect(() => (older ? undefined : past.learn(me)));
+  const noteThread = (f: Judged) => threadOf(f, rows.find((r) => r.id === f.row), me);
+  // A lesson saved while its comment, or its note, was open fills in how it ended (CM-6).
+  $effect(() => endLessons(root, [...all, ...past.resolved.map(noteThread)]));
   const lesson = (t: Thread) => lessonKit(root, title, me, t, rows, numbers.get(t.comment.row ?? '') ?? 0);
 
   function where(c: Note) {
@@ -271,7 +276,7 @@
       </div>
     {/if}
   {/if}
-  <PastLessonsList {past} {numbers} {me} {onShow} />
+  <PastLessonsList {past} {numbers} {me} {onShow} lesson={(f) => lesson(noteThread(f))} />
   <p class="quiet help">Click a card to go to its row. New comments are started in Review.</p>
 </div>
 

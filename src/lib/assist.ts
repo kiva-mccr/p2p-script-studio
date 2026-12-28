@@ -17,6 +17,8 @@ export type Note = {
   path: string; // the wiki page of that lesson or rule ('' when it has none)
   page?: string; // that page's title, when the lesson is a rule on a picked page (WL-2g)
 };
+/** Something set aside with "Doesn't apply" (WL-5): an assistant's note, or one of the app's own matches (`lesson`, its id). */
+export type Aside = { row: string; words: string; note: string; lesson: string };
 export type Answer = { notes: Note[]; swaps: number; unread: number }; // `swaps`: left out for being too long
 
 export const SWAP_WORDS = 8; // Kiva's pick 2026-12-28: "Short swaps, up to 8 words"
@@ -39,10 +41,14 @@ const oneLine = (text: string) => text.replace(/\|/g, '/').replace(/\s+/g, ' ').
 export const loose = (text: string) => oneLine(text).toLowerCase().replace(/[‘’]/g, "'").replace(/[“”]/g, '"');
 /** Whether the row still has `words` (in its dialogue or on screen), as an assistant would quote them. */
 export const hasWords = (row: Row, words: string) => loose(`${shown(row).said}\n${shown(row).seen}`).includes(loose(words));
+const LETTER = '[\\p{L}\\p{N}]';
+/** As `hasWords`, but never inside a longer word: "use" isn't in "because". */
+export const hasWhole = (row: Row, words: string) =>
+  new RegExp(`(?<!${LETTER})${loose(words).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?!${LETTER})`, 'u').test(loose(`${shown(row).said}\n${shown(row).seen}`));
 const EXAMPLE = 'ROW 2 | utilize | Plain words are easier to say aloud. | use | L-ab12c';
 
-/** The text to copy. `pages`: the wiki pages picked to check against (WL-2g). `names`: each row's speaker goes with it. Who commented, files and notes never do. */
-export function pack(o: { title: string; rows: Row[]; numbers: Map<string, number>; past: Past[]; guide: string; names: boolean; pages?: RulePage[] }): string {
+/** The text to copy. `pages`: the wiki pages picked to check against (WL-2g). `aside`, `elsewhere`: what was set aside in this script and in others (WL-5). `names`: each row's speaker goes with it. Who commented, files and notes never do. */
+export function pack(o: { title: string; rows: Row[]; numbers: Map<string, number>; past: Past[]; guide: string; names: boolean; pages?: RulePage[]; aside?: Aside[]; elsewhere?: Aside[] }): string {
   const lessons = o.past.map((p) => `[${codeOf(p)}] ${oneLine(p.title)}${p.whole || p.fixed ? '' : ` (about the words “${oneLine(p.watch)}”)`}`);
   const rows = o.rows.flatMap((row) => {
     const { said, seen } = shown(row);
@@ -56,6 +62,23 @@ export function pack(o: { title: string; rows: Row[]; numbers: Map<string, numbe
    The team's own rules are lessons too. Skip one that can't be judged from the words alone (how a line is spoken,
    how long a picture stays up). A swap you offer must keep to them.`
     : '';
+  // Never as "ROW 2 | …" lines: a whole chat pasted back would read them as flags.
+  const on = (a: Aside) => (a.words ? `“${oneLine(a.words)}”` : 'the whole row');
+  const here = (o.aside ?? []).flatMap((a) => {
+    const row = o.rows.find((r) => r.id === a.row);
+    const by = a.lesson && o.past.find((p) => p.id === a.lesson);
+    if (!row || (a.lesson ? !by : a.words && !hasWords(row, a.words))) return [];
+    return [by ? `[${codeOf(by)}] in row ${o.numbers.get(a.row)}` : `On ${on(a)} in row ${o.numbers.get(a.row)}: ${oneLine(a.note)}`];
+  });
+  const list = (lines: string[]) => [...new Set(lines)].join('\n');
+  const judged = `${here.length ? `
+ALREADY JUDGED: a person read these about this script and they don't apply. Don't flag them again.
+${list(here)}
+` : ''}${o.elsewhere?.length ? `
+NOT A PROBLEM FOR THIS TEAM: flags set aside in other scripts. Don't raise the same kind of thing here, unless a lesson
+above asks for it.
+${list(o.elsewhere.map((a) => `On ${on(a)}: ${oneLine(a.note)}`))}
+` : ''}`;
   return `You are screening a draft video script before people review it.
 
 1. Check each row against the LESSONS below: things past reviews taught this team.${also}
@@ -72,7 +95,7 @@ ${EXAMPLE}
 
 LESSONS
 ${lessons.join('\n') || '(none saved yet)'}
-${pages.map((p) => `\nLESSONS from “${oneLine(p.title)}”\n${p.lines.join('\n')}\n`).join('')}
+${pages.map((p) => `\nLESSONS from “${oneLine(p.title)}”\n${p.lines.join('\n')}\n`).join('')}${judged}
 GUIDE
 ${o.guide.trim() || GUIDE}
 

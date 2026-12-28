@@ -2968,6 +2968,11 @@ One PR each, in this order.
   the front matter is the app's own one-line kind (yaml and js-yaml are kept but more than this needs; gray-matter and
   front-matter have had no release since 2023).
   Then, with LM-1's live box, a lesson's front matter showed on top of its page: hidden like the title line (2026-12-11).
+- [x] **WL-5** Learn from the assistant's notes (the user, 2026-12-28: "they need to be able to be learned from just like
+  comments"; mock-up https://claude.ai/artifact/32D35Rr7dDLETnUhEwjnzx; picks and Go the same day: bookmarked notes and
+  used swaps teach, "Doesn't apply" is remembered in every script, resolved notes fold under Resolved). Built so
+  (lib/notelearn.md, screens/PastLessons.md): Resolve and a comment's bookmark on each note, and the next copy says what
+  was set aside (the newest 30 from other scripts). No library: comments' own lesson window, pages and matching.
 - [x] **WL-4** Discard the assistant's notes (the user, 2026-12-28: "a way to discard all the past lessons that way someone
   can go add them again later with whatever updates"; mock-up https://claude.ai/artifact/2gJwa1pJjYsrxtvgqy8MmW; picks
   and Go the same day: only the assistant's notes, the button at the top of the opened list). Built so

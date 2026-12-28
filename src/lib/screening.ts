@@ -34,12 +34,21 @@ export async function removeScreening(dir: FileSystemDirectoryHandle, name: stri
   await announce(dir, 'screening');
 }
 
+const idOf = (file: string, i: number) => `${file.slice(0, -5)}#${i}`;
+
+/** The notes with these ids, whichever answer they came in (WL-5); an id that names none is passed over. */
+export async function notesOf(dir: FileSystemDirectoryHandle, ids: string[]): Promise<Map<string, Note & { id: string }>> {
+  const files = [...new Set(ids.filter((id) => id.includes('#')).map((id) => `${id.split('#')[0]}.json`))];
+  if (!files.length) return new Map();
+  return new Map((await shelved.readAll(dir, files)).flatMap(([name, s]) => s.notes.map((n, i) => [idOf(name, i), { ...n, id: idOf(name, i) }] as const)));
+}
+
 /** The newest answer's flags, each with an id of its own (the file and its place in it); none when nothing was pasted. */
 export async function latestScreening(dir: FileSystemDirectoryHandle): Promise<(Note & { id: string })[]> {
   // The newest that can be read: one half-written, or still being brought in by the shared folder, hides nothing.
   for (const name of (await shelved.names(dir)).reverse()) {
     const found = await shelved.read(dir, name);
-    if (found) return found.notes.map((n, i) => ({ ...n, id: `${name.slice(0, -5)}#${i}` }));
+    if (found) return found.notes.map((n, i) => ({ ...n, id: idOf(name, i) }));
   }
   return [];
 }
