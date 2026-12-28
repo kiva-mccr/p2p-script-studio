@@ -15,6 +15,8 @@
   import { shows } from '../lib/opening.svelte';
   import SharedFiles from './SharedFiles.svelte';
   import MarkdownBox from './MarkdownBox.svelte';
+  import LessonView from './LessonView.svelte';
+  import { isLesson, lessonFrom, readLesson } from '../lib/lessonread';
   import CalcHelp from './CalcHelp.svelte';
   import type { FileView } from '../lib/livemd';
   import AddMenu from './AddMenu.svelte';
@@ -24,15 +26,17 @@
   import IcCalculator from '@lucide/svelte/icons/calculator';
   import IcDots from '@lucide/svelte/icons/ellipsis';
   import IcHistory from '@lucide/svelte/icons/history';
+  import IcBookmark from '@lucide/svelte/icons/bookmark';
   import IcSave from '@lucide/svelte/icons/save';
   import { helpers } from '../lib/helpers.svelte';
 
   // One wiki page (AP-69, board B): shown with its pictures and calculators, its links to other pages, and where it is
   // cited and linked from. The page is its own box of live Markdown (LM-1, MarkdownBox): formatted, the marks showing
   // only on the caret's lines; saved 1.5 s after typing (someone else's save meanwhile is combined, as the plan's is). No History for every save: "Save as a major version" keeps one, and Versions lists them.
-  let { root, path, heading = '', me, named = '', edited = 0, citing = [], linkedFrom = [], onPage, onSaved }: {
+  let { root, path, heading = '', me, named = '', edited = 0, citing = [], linkedFrom = [], counted = false, onCount, onPage, onSaved }: {
     root: FileSystemDirectoryHandle; path: string; heading?: string; me: string; named?: string; edited?: number;
-    citing?: Citing[]; linkedFrom?: { path: string; name: string }[]; onPage: (path: string, heading?: string) => void; onSaved: () => void;
+    citing?: Citing[]; linkedFrom?: { path: string; name: string }[];
+    counted?: boolean; onCount?: (path: string, on: boolean) => Promise<void>; onPage: (path: string, heading?: string) => void; onSaved: () => void;
   } = $props();
 
   const SAVE_AFTER = 1500;
@@ -67,6 +71,12 @@
 
   // Until the page is read, the title the wiki's list read (`named`), so the file's name doesn't flash first.
   const title = $derived(text === null ? named || (path.split('/').at(-1) ?? path) : titleOf(text, path.split('/').at(-1) ?? path));
+
+  // A lesson's page shows as the comment it came from (WL-3), until Edit page; one opened at a heading, or changed by
+  // hand past its written shape, is the text box as any page.
+  let asText = $state(false); // from the first click in the box too: a page typed back into shape mustn't take the box away
+  const lesson = $derived(!asText && !heading && showing === 'page' && text !== null && isLesson(path) ? readLesson(text) : null);
+  const from = $derived(lesson && lessonFrom(text!));
 
   // The heading a link asked for: found in the text, as the box draws only the lines near the view. The box is made a
   // moment after the text is read (CodeMirror is fetched then), so it waits for the box.
@@ -160,6 +170,18 @@
     }
   }
 
+  // Its list lines as lessons (WL-3, Kiva's pick "One list page"), for everyone in the folder.
+  const countName = $derived(counted ? 'Stop counting its list as lessons' : 'Count its list as lessons');
+  async function count() {
+    const on = !counted;
+    try {
+      await onCount?.(path, on);
+      kept = '';
+    } catch (e) {
+      kept = problem("That couldn't be saved. If the shared folder is still syncing, try again in a moment.", 'counting a page as lessons', e);
+    }
+  }
+
   async function look(v: Version) {
     const t = await readVersion(root, path, v.name);
     old = t === null ? null : { v, text: t };
@@ -206,27 +228,30 @@
        "A and B, pair of helpers": `wiki-add` is that Add dropdown (on to begin with) and `wiki-dots` (on to begin
        with) a ⋯ by the title holding Versions and Save as a major version, and the ways to add when Add is off. Both off,
        the ways to add are the row of outlined buttons of before WK-2. -->
-  {#if !addMenu && !dots}
+  {#if !addMenu && !dots && !lesson}
     <div class="tools">
       {#each adds as way (way.name)}<button class="outline small" onclick={way.run}>{way.name}</button>{/each}
     </div>
   {/if}
   <div class="head">
-    <h2 data-hide>{title}</h2>
-    {#if addMenu}<AddMenu label="Add" icon={IcPlus} head="Add to this page" what="to this page" ways={adds} />{/if}
+    <h2 class:lesson={isLesson(path)} data-hide>{title}</h2>
+    {#if addMenu && !lesson}<AddMenu label="Add" icon={IcPlus} head="Add to this page" what="to this page" ways={adds} />{/if}
     {#if dots}<AddMenu label="More" icon={IcDots} plain head="This page" what="for this page" ways={[
-      ...(addMenu ? [] : adds),
+      ...(addMenu || lesson ? [] : adds),
       { name: `Versions · ${versions.length}`, icon: IcHistory, run: toggleVersions },
       { name: 'Save as a major version', icon: IcSave, run: keepVersion },
+      ...(onCount ? [{ name: countName, icon: IcBookmark, run: count }] : []),
     ]} />{/if}
     <input type="file" hidden bind:this={picker} onchange={picked} />
   </div>
   <p class="meta">
-    <span aria-live="polite">{status === 'failed' ? failed : status === 'saving' ? 'Saving…' : status === 'waiting' ? 'Editing…' : edited ? `Edited ${ago(edited)}` : 'Saved'}</span>
+    {#if from && status === 'saved'}<span data-hide>{from.script}</span>{from.rest}{:else}<span aria-live="polite">{status === 'failed' ? failed : status === 'saving' ? 'Saving…' : status === 'waiting' ? 'Editing…' : edited ? `Edited ${ago(edited)}` : 'Saved'}</span>{/if}
     {#if !dots}
       · <button class="link" aria-pressed={showing === 'versions'} onclick={toggleVersions}>Versions · {versions.length}</button>
       · <button class="link" onclick={keepVersion}>Save as a major version</button>
+      {#if onCount}· <button class="link" onclick={count}>{countName}</button>{/if}
     {/if}
+    {#if counted}<span> · Each line of its lists is a lesson</span>{/if}
     {#if kept}<span aria-live="polite"> · {kept}</span>{/if}
   </p>
 
@@ -249,11 +274,15 @@
     </section>
   {:else if text === null}
     <p class="help">Opening…</p>
+  {:else if lesson}
+    <LessonView {root} parts={lesson} {onPage} />
+    <button class="link edit" onclick={() => (asText = true)}>Edit page</button>
   {:else}
     {#key path}
-      <MarkdownBox bind:value={text} bind:box oninput={changed} onfocus={fresh} label="The page" {title} file={fileView} {onPage} scriptWords={false} tables
+      <MarkdownBox bind:value={text} bind:box oninput={changed} onfocus={() => ((asText = true), fresh())} label="The page" {title} file={fileView} {onPage} scriptWords={false} tables
         placeholder="This page is empty. Write here: # heading, **bold**, - list, [[Page]] links, ![[file]] on its own line." />
     {/key}
+    {#if asText && isLesson(path) && readLesson(text)}<button class="link edit" onclick={() => (asText = false)}>Done</button>{/if}
     <p class="help">Click any line to see and change its Markdown. [[Page]] links to a page; ![[file]] on its own line shows a picture or runs a calculator. A table is a grid: click a row's or column's edge to add, move or sort.</p>
   {/if}
 
@@ -286,6 +315,8 @@
   .head { display: flex; align-items: flex-start; gap: 12px; }
   .head :global(.add-button) { flex: none; margin-top: 6px; }
   h2 { flex: 1; min-width: 0; margin: 0; font-size: var(--text-6xl); font-weight: 600; overflow-wrap: anywhere; }
+  h2.lesson { font-size: var(--text-4xl); line-height: 1.3; }
+  .edit { align-self: flex-start; padding: 0; color: var(--accent); }
   .meta { margin: 0; font-size: var(--text-m); color: var(--muted); }
   .meta .link { padding: 0; min-height: 0; }
   .meta .link[aria-pressed='true'] { font-weight: 600; text-decoration: underline; }

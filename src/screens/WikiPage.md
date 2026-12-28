@@ -10,6 +10,11 @@ shown read-only with `lib/wikitext.ts`) and Bring this version back.
 
 ## Rules and pitfalls
 
+- A lesson's page (WL-3) is drawn by `LessonView.svelte` until Edit page (Done goes back); its file is the same text.
+  Opened at a heading, or changed past its written shape (`readLesson` null), it is the text box as any page. While it
+  shows as a card there is no Add: a file goes in at the caret.
+- "Count its list as lessons" (WL-3) adds the page to Screen with an assistant's own list (lib/screenpages.md), so each
+  line of its lists is a lesson in the wiki and in the copy; never a mark on the page itself.
 - WK-2's pair of helpers (Kiva 2026-12-17): `wiki-add` on is the Add dropdown by the title; `wiki-dots` on (on to
   begin with) is a ⋯ beside it holding Versions and Save as a major version, and the ways to add first when Add is
   off; with it on, the line under the title has neither link. Both off, the ways to add are the row of outlined

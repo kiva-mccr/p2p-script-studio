@@ -11,6 +11,7 @@ card's `LessonKit` (what it carries, Save, Open).
 
 ## Rules and pitfalls
 
+- What `lessonPage` writes is read back by `readLesson` (lib/lessonread.ts, WL-3) for the page's look: change both together.
 - A lesson is written once as a new page, never over another (`keyFor` with the folder's names); after that it is an
   ordinary wiki page anyone may edit. The front matter's `comment:` is how a card knows it is saved: editing that line
   away makes the bookmark plain again.

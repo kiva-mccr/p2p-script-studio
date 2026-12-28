@@ -11,6 +11,10 @@
   import { wikiNav } from '../lib/wikinav.svelte';
   import { ago } from '../lib/when';
   import { problem } from '../lib/problems';
+  import LessonList from './LessonList.svelte';
+  import { isLesson, lessonsOf } from '../lib/lessonread';
+  import { GUIDE_PAGE } from '../lib/assist';
+  import { pickable, pickPage, readPicked, rulesOf } from '../lib/screenpages';
   import WikiPage from './WikiPage.svelte';
   import WikiSource from './WikiSource.svelte';
   import SourceForm from './SourceForm.svelte';
@@ -35,6 +39,8 @@
   // The pages show as soon as they are read (AR-10f). The sources (`cites`, kept for the whole folder and already read
   // when a script opens) fill in beside them, and what cites each page and source after, once every script is read.
   let sourcesRead = $state(false);
+  // The pages whose list lines are lessons (WL-3): the ones Screen with an assistant checks against (lib/screenpages.ts).
+  let picked = $state<string[]>([]);
   let reads = 0;
   async function load() {
     const seq = ++reads;
@@ -45,6 +51,7 @@
       unread(e);
       pages ??= [];
     }
+    readPicked(root).then((p) => seq === reads && (picked = p), unread);
     allCitations(root).then((c) => seq === reads && (citations = c), unread);
   }
   $effect(() => {
@@ -73,7 +80,20 @@
   const home = () => ((view = { kind: 'home' }), load());
 
   const q = $derived(query.trim().toLowerCase());
-  const shownPages = $derived((pages ?? []).filter((p) => !q || p.title.toLowerCase().includes(q) || searchText(p.text).includes(q)));
+  const has = (p: Page) => !q || p.title.toLowerCase().includes(q) || searchText(p.text).includes(q);
+  // A list someone keeps in the Lessons folder by hand, once it counts, is a page of rules like any other.
+  const lessons = $derived(lessonsOf((pages ?? []).filter((p) => !picked.includes(p.path))));
+  const plainPages = $derived((pages ?? []).filter((p) => !isLesson(p.path) || picked.includes(p.path)));
+  const shownPages = $derived(plainPages.filter(has));
+  // Lessons are a list of their own (WL-3), the rules on a page that counts after the ones saved from comments.
+  const rules = $derived(plainPages.filter((p) => picked.includes(p.path)).flatMap((p) => rulesOf(p).rules.map((r, i) => ({ ...r, id: `${p.path} ${i}` }))));
+  const shownLessons = $derived(lessons.filter(has));
+  const shownRules = $derived(rules.filter((r) => !q || r.text.toLowerCase().includes(q)));
+  const canCount = (path: string) => pickable(pages ?? [], [GUIDE_PAGE, newPageName(GUIDE_PAGE, [])]).some((p) => p.path === path);
+  async function countRules(path: string, on: boolean) {
+    await pickPage(root, path, on, me);
+    picked = await readPicked(root);
+  }
   const shownSources = $derived(q ? search(cites.sources, q) : cites.sources);
   const rowsCiting = (key: string) => (citations?.get(key) ?? []).reduce((n, c) => n + c.rows.length, 0);
   const runs = (p: Page) => embedsOf(p.text).some((f) => RUNS.test(f));
@@ -110,7 +130,7 @@
 
   {#if view.kind === 'home'}
     <div class="top">
-      {#if pages}<span class="sum">{`${pages.length} ${pages.length === 1 ? 'page' : 'pages'}`}{sourcesRead ? ` · ${cites.sources.length} ${cites.sources.length === 1 ? 'source' : 'sources'}` : ''}</span>{:else}<Loading text="Reading the wiki…" />{/if}
+      {#if pages}<span class="sum">{`${plainPages.length} ${plainPages.length === 1 ? 'page' : 'pages'}`}{lessons.length + rules.length ? ` · ${lessons.length + rules.length} ${lessons.length + rules.length === 1 ? 'lesson' : 'lessons'}` : ''}{sourcesRead ? ` · ${cites.sources.length} ${cites.sources.length === 1 ? 'source' : 'sources'}` : ''}</span>{:else}<Loading text="Reading the wiki…" />{/if}
     </div>
     <label class="find">
       <Icon of={IcSearch} size={14} />
@@ -127,6 +147,7 @@
         </button></li>
       {/each}
     </ul>
+    {#if shownLessons.length + shownRules.length}<LessonList lessons={shownLessons} rules={shownRules} every={!!q} onPage={(path) => (view = { kind: 'page', path })} />{/if}
     <h3>Sources · {cites.sources.length}</h3>
     {#if sourcesRead && !shownSources.length}<p class="help">{q ? `No source has "${query.trim()}".` : 'No sources yet. A source added here or with Cite is kept once for every script.'}</p>{/if}
     <ul>
@@ -153,7 +174,7 @@
   {:else if view.kind === 'page'}
     {#key view.path}
       <WikiPage {root} path={view.path} heading={view.heading} {me} named={here?.title} edited={here?.edited ?? 0}
-        citing={citations?.get(citeTarget(`wiki/${view.path}`)) ?? []} {linkedFrom} onPage={toPage} onSaved={load} />
+        citing={citations?.get(citeTarget(`wiki/${view.path}`)) ?? []} {linkedFrom} counted={picked.includes(view.path)} onCount={canCount(view.path) ? countRules : undefined} onPage={toPage} onSaved={load} />
     {/key}
   {:else if view.kind === 'source'}
     <WikiSource {root} key={view.key} citing={citations?.get(view.key) ?? []} onPage={toPage} />

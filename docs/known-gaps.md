@@ -642,6 +642,8 @@ drive (SMB) rather than OneDrive: where a line says "real OneDrive", read "the r
   row's words exactly and names lessons by their codes), a script long enough to pass an assistant's limit, or an
   answer pasted on one computer showing on another (the newest goes by each computer's own clock, so one running
   behind could lose to an older answer).
+- The wiki's Lessons (WL-3, 2026-12-28): seen in the test browser with made-up lessons. Not seen: Kiva's own lessons on
+  the shared drive (one changed by hand shows as text), a real page of 20 rules.
 - Wiki pages in Screen with an assistant (WL-2g, 2026-12-28): seen in the test browser with made-up rules. Not seen: how
   well a real assistant keeps to a long list of rules, or skips the ones it can't judge from words; a page picked on
   one computer showing on another.

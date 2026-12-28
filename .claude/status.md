@@ -5,6 +5,9 @@ step is ticked in ROADMAP.md (search by its ID), not listed here. Rewritten shor
 history is in git (`git log -- .claude/status.md`).
 
 ## Now
+- WL-3 is done (Kiva's picks and Go 2026-12-28, mock-up https://claude.ai/artifact/87SKuMBD5ZQ248VnXcafsB): the wiki
+  lists lessons in a group of their own (newest three, unfolding), a lesson's page looks like its comment card, and a
+  page's list lines count as lessons from its ⋯ menu (WL-2g's picks, one list for both).
 - WL-2g is done (Kiva's picks and Go 2026-12-28, mock-up https://claude.ai/artifact/P65Y8Uz8v1mZGrvrRRuFBC): Screen with
   an assistant… has Add a page; each rule on a picked wiki page is copied as a lesson, the picks kept for everyone
   (`.studio/screenpages/`).
