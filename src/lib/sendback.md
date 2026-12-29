@@ -33,4 +33,5 @@ each script, how many edits went, whether a place must be picked, and why it cou
   be this person's text, which clashes with nothing, and the teammate's would have come back with no question.
 - Takes: the newest recording of a row stays, as with the drive up. A take removed here goes from there only if it is
   still the one that was removed.
+- video.md can't be edited in an outage any more (KP-119); edits left from before go by lib/videokept.md's rule.
 - One script that can't be sent doesn't hold up the others; its edits stay noted and are tried when the app next opens.

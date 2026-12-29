@@ -17,6 +17,7 @@ import { parseRoute, routeHash } from './route';
 import { chooseBranch } from './branches';
 import { stopSaving } from './saving.svelte';
 import { sendBack } from './sendback';
+import { sendAllTyped, videoPage } from './videokept';
 
 type Dir = FileSystemDirectoryHandle;
 
@@ -45,18 +46,19 @@ async function reach(dir: Dir): Promise<'there' | 'asks' | 'down'> {
 }
 
 let tries = 0;
-/** Something couldn't be read or saved: is it the drive? */
-export async function doubt(app: Host): Promise<void> {
+/** Something couldn't be read or saved: is it the drive? True when it doesn't answer. */
+export async function doubt(app: Host): Promise<boolean> {
   ({ drive } = (host = app));
   const folder = host.folder();
-  if (!folder || drive.away || going) return;
+  if (!folder || drive.away || going) return drive.away;
   going = true;
   try {
-    if ((await reach(folder)) !== 'down') return;
+    if ((await reach(folder)) !== 'down') return false;
     // A take being recorded, the teleprompter: asked again, a minute at most (a take may never be saved on this drive).
-    if (inUse() && tries++ < 12) return void setTimeout(() => void doubt(host), 5000);
+    if (inUse() && tries++ < 12) return !!setTimeout(() => void doubt(host), 5000);
     tries = 0;
     await openAway(host, folder);
+    return true;
   } finally {
     going = false;
   }
@@ -72,7 +74,10 @@ export async function openAway(app: Host, folder: Dir): Promise<boolean> {
   const home = await keptOf(folder);
   if (!home) return false;
   await hold();
+  const page = videoPage.open; // the Published video page is opened again after, locked
   await host.swap(async () => {
+    videoPage.again = page;
+    videoPage.outages++;
     stopSaving(folder);
     team = folder;
     drive.away = true;
@@ -104,7 +109,8 @@ export async function lookForEdits(app: Host): Promise<void> {
   const home = await keptOf(folder);
   if (!home) return;
   const at = await reach(folder);
-  if (at === 'down') return doubt(host);
+  if (at === 'down') return void doubt(host);
+  if (at === 'there') void sendAllTyped(folder);
   const waiting = await edited(home.kept);
   if (going || drive.away || host.folder() !== folder) return;
   if (!waiting.length) return void ((looked = folder), (drive.waiting = false));
@@ -162,7 +168,9 @@ function ask(folder: Dir) {
 // Sends what waits and opens `folder` again. The drive gone once more, or another tab still at it: as it was.
 async function back(folder: Dir): Promise<void> {
   drive.sending = true;
+  const page = videoPage.open;
   await host.swap(async () => {
+    videoPage.again = page;
     const home = await keptOf(folder);
     const away = team !== null && host.folder();
     if (away) stopSaving(away);
@@ -172,7 +180,11 @@ async function back(folder: Dir): Promise<void> {
       release = undefined;
       const copies = await copiesFolder();
       const sent = await navigator.locks.request(AWAY, { signal: AbortSignal.timeout(OTHERS) },
-        () => unlessStalled((beat) => sendBack(folder, home, copies, host.me(), beat)));
+        () => unlessStalled(async (beat) => {
+          const edits = await sendBack(folder, home, copies, host.me(), beat);
+          await sendAllTyped(folder);
+          return edits;
+        }));
       settled();
       const failed = sent.filter((one) => one.failed);
       const ask = sent.filter((one) => one.ask !== null);

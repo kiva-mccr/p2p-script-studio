@@ -63,7 +63,7 @@
   // The published video's page (YT-1, video.md): read as the screen opens, for the top bar's date; what is still
   // waiting to be saved goes as the screen closes.
   // svelte-ignore state_referenced_locally (the page lasts as long as the export screen)
-  const page = new VideoPage(dir);
+  const page = new VideoPage(dir, folder);
   $effect(() => () => page.leave());
   const date = $derived(publishedOn(page.video.published));
 

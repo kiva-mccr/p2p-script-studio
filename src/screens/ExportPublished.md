@@ -23,3 +23,6 @@ from the sections", "Add the credits", the files to upload, the link (needed to 
 - The typed title, description, link and the thumbnail's name are the person's words: `data-hide`.
 - `elsewhere` (YT-1c): another branch is the published one, so in place of Publish the page says where the video
   was made. One video.md per script: two branches published at once would leave one of them locked for good.
+- While the drive is down everything that changes video.md is greyed, Publish and Unpublish too, and the line at the top
+  says why (KP-119, Kiva's picks, mock-up https://claude.ai/artifact/VuoCiNN1BpKw2hvC74e71i). Copying and the files to
+  upload still work. The drive's going and coming back closes the script; the Editor opens this page again after.

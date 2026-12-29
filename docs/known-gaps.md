@@ -649,6 +649,9 @@ drive (SMB) rather than OneDrive: where a line says "real OneDrive", read "the r
   seen: a real network drive going (Windows may hang for a while before it says so), whether Edge asks for its OK to the
   folder again after an outage or when it opens during one (the first screen may then ask for a folder it can't open),
   two tabs or two computers coming back at once, and two people naming an official version alike ("r3") meanwhile.
+- The Published video page locked while the drive is down (KP-119, 2026-12-29): seen in the test browser with a folder made
+  to fail. Not seen: a real network drive going while someone types there (a drive that hangs is asked after 8 s), and two
+  computers changing the same title around an outage.
 - Scripts kept on this computer (LF-2a, 2026-12-28): seen in the test browser only. Not seen: how long the first copy of
   a script with a long History takes on the network drive, and whether it slows the opening it follows.
 - Discard assistant's notes (WL-4, 2026-12-28): seen in the test browser. Not seen: notes discarded on one computer

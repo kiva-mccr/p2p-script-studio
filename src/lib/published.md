@@ -19,3 +19,5 @@ link and thumbnail, with when it was published and in which branch. `parseVideo`
 - A value that starts and ends with the same quote is written inside another pair, or `frontValue` would drop them.
 - Whether the script is published is its `status` in script.md and History's "Published" entry; `published` here is
   the date the list and the top bar show.
+- `videoNow` is `readVideo` for anyone about to write: "not there" is checked by listing the folder, which fails when the
+  drive is gone (KP-119). `readVideo` alone is for showing.

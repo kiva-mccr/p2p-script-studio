@@ -15,3 +15,9 @@ the saving stands (`state`: reading, saved, saving, failed, unread). `changed()`
 - `unread`: video.md is there and couldn't be read. Nothing can be typed until Try again reads it, so it is never
   written over blind.
 - `video-save-after` (lib/knobs.ts) shortens the wait in tests.
+- `away` (KP-119): the drive is down and nothing can be changed. Either the script was opened from this computer, or a
+  save failed (or took over 8 s) and the drive didn't answer; without scripts kept here the page asks for it itself.
+- What is typed is kept in the browser until it is saved (lib/videokept.md); after a failed save the next one lets a
+  teammate's change stay, as time has passed.
+- Read through `videoNow`, never `readVideo`: a drive that is gone says "not there" too, and the page came up blank.
+- A save begun before an outage is given up if the drive answers only after it (`videoPage.outages`).

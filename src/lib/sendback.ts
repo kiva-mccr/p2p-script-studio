@@ -12,11 +12,12 @@ import { sentFrom, SHARED, skipped, type Kept } from './mirror';
 import { renameInRows } from './naming';
 import { announce, follow } from './news';
 import { combinePlans, readPlan, writePlan } from './planning';
-import { parseVideo, readVideo, saveVideo } from './published';
+import { parseVideo, readVideo } from './published';
 import { freeName } from './folder';
 import { listing, readFile, readText } from './read';
 import { Saving, backupKey, unsentKey, type Backup } from './saving.svelte';
 import { parseVersion, writeScript } from './script';
+import { sendVideo } from './videokept';
 
 type Dir = FileSystemDirectoryHandle;
 type Home = { kept: Dir; list: (script: string) => Promise<Kept | null> };
@@ -108,10 +109,10 @@ async function sendScript(here: Dir, script: string, edits: Journal, list: Kept 
     const plan = combinePlans(edits.base['plan.md'], await readPlan(from), now);
     if (plan !== now) (await writePlan(there, plan), count++);
   }
-  if ('video.md' in edits.base) {
+  if ('video.md' in edits.base) { // from before its page was locked in an outage (KP-119)
     const mine = await readVideo(from);
     const thumbnail = renamed.find(([was]) => was === mine.thumbnail)?.[1] ?? mine.thumbnail;
-    await saveVideo(there, parseVideo(edits.base['video.md']), { ...mine, thumbnail });
+    await sendVideo(there, team.name, theirs!, parseVideo(edits.base['video.md']), { ...mine, thumbnail });
     count++;
   }
   job.beat();

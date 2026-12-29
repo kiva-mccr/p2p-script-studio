@@ -73,17 +73,18 @@ const kept = (page: Page) => page.evaluate(async () => {
   }
 });
 
-async function start(page: Page) {
-  await fakeFolder(page, FILES);
+async function start(page: Page, files: Record<string, string> = {}, local = true) {
+  if (!local) await page.addInitScript(() => localStorage.setItem('local-folder', 'skipped'));
+  await fakeFolder(page, { ...FILES, ...files });
   await breakable(page);
   await page.goto('./');
   await page.getByLabel('Your name').fill('Sam');
   await page.getByRole('button', { name: 'Choose folder' }).click();
-  await page.getByRole('button', { name: 'Choose a folder…' }).click();
+  if (local) await page.getByRole('button', { name: 'Choose a folder…' }).click();
   await expect(page.getByRole('link', { name: /One/ })).toBeVisible();
   await page.goto('./#/One');
   await expect(page.getByLabel('Dialogue, row 1')).toBeVisible();
-  await expect.poll(() => kept(page)).toBe(true);
+  if (local) await expect.poll(() => kept(page)).toBe(true);
 }
 const status = (page: Page) => page.locator('[data-tour=saved]');
 const AWAY = /The drive can't be reached, so you're working from this computer/;
@@ -148,3 +149,79 @@ test('the same place changed by two people is asked about, not picked', async ({
   // Read as it is being replaced, it is missing for a moment.
   await expect.poll(() => teamFile(page, 'One/script.md').catch(() => '')).toContain('Hello from me.');
 });
+
+// The published video's page (KP-119): video.md has no History, so nothing on it can be changed in an outage.
+const LOCKED = /The drive can't be reached, so the video's page can't be changed until it is back/;
+const VIDEO = 'One/video.md';
+const videoText = (title: string) => `---\ntitle: ${title}\nlink: https://videos.example/a\n---\n\nHow leaves eat.\n`;
+const titleBox = (page: Page) => page.getByRole('textbox', { name: 'Title', exact: true });
+async function openVideo(page: Page) {
+  await page.getByRole('button', { name: 'Export / Share' }).click();
+  await page.getByRole('button', { name: 'Published video' }).click();
+}
+
+test('the published video’s page is locked while the drive is down, and says why', async ({ page }) => {
+  await start(page, { [VIDEO]: videoText('Leaves') });
+  await drive(page, 'down');
+  await page.goto('./#/');
+  await expect(page.getByText(AWAY)).toBeVisible({ timeout: 20000 });
+  await page.getByRole('link', { name: /One/ }).click();
+  await openVideo(page);
+  await expect(page.getByText(LOCKED)).toBeVisible();
+  await expect(page.getByText('for everyone, as you type')).toHaveCount(0);
+  await expect(titleBox(page)).toHaveValue('Leaves');
+  await expect(titleBox(page)).toBeDisabled();
+  await expect(page.getByRole('textbox', { name: 'Description' })).toBeDisabled();
+  await expect(page.getByRole('textbox', { name: /Link to the video/ })).toBeDisabled();
+  for (const name of ['Publish', 'Choose…', 'Add chapters from the sections']) await expect(page.getByRole('button', { name, exact: true })).toBeDisabled();
+  await expect(page.getByRole('button', { name: 'Copy the title' })).toBeEnabled();
+  // Back: it unlocks by itself, on the same page, with what a teammate wrote.
+  await teamFile(page, VIDEO, videoText('Leaves, from Ana'));
+  await drive(page, 'up');
+  await expect(titleBox(page)).toBeEnabled({ timeout: 20000 });
+  await expect(titleBox(page)).toHaveValue('Leaves, from Ana');
+});
+
+test('a published script can’t be unpublished while the drive is down', async ({ page }) => {
+  await start(page, { 'One/script.md': script('One').replace('draft', 'published'), [VIDEO]: videoText('Leaves') });
+  await drive(page, 'down');
+  await page.goto('./#/');
+  await expect(page.getByText(AWAY)).toBeVisible({ timeout: 20000 });
+  await page.getByRole('link', { name: /One/ }).click();
+  await page.getByRole('button', { name: 'Unpublish to edit' }).click();
+  await expect(page.getByText("The drive can't be reached. Unpublishing waits until it is back.")).toBeVisible();
+});
+
+test('a title typed as the drive goes is kept, the page locks, and it is saved when the drive is back', async ({ page }) => {
+  await start(page, { [VIDEO]: videoText('Leaves') });
+  await openVideo(page);
+  await expect(titleBox(page)).toHaveValue('Leaves');
+  await drive(page, 'down');
+  await titleBox(page).fill('Leaves, mine');
+  await expect(page.getByText(LOCKED)).toContainText('Your last change is kept and is saved then.', { timeout: 20000 });
+  await expect(titleBox(page)).toHaveValue('Leaves, mine');
+  await expect(titleBox(page)).toBeDisabled();
+  await drive(page, 'up');
+  await expect(titleBox(page)).toBeEnabled({ timeout: 20000 });
+  await expect(titleBox(page)).toHaveValue('Leaves, mine');
+  expect(await teamFile(page, VIDEO)).toBe(videoText('Leaves, mine'));
+});
+
+for (const local of [true, false]) {
+  test(`a teammate changed the title meanwhile: theirs stays and yours is there to copy (${local ? 'scripts kept here' : 'no folder on this computer'})`, async ({ page }) => {
+    await start(page, { [VIDEO]: videoText('Leaves') }, local);
+    await openVideo(page);
+    await expect(titleBox(page)).toHaveValue('Leaves');
+    await drive(page, 'down');
+    await titleBox(page).fill('Leaves, mine');
+    await expect(page.getByText(LOCKED)).toContainText('Your last change is kept', { timeout: 20000 });
+    await teamFile(page, VIDEO, videoText('Leaves, from Ana'));
+    await drive(page, 'up');
+    await expect(titleBox(page)).toBeEnabled({ timeout: 20000 });
+    await expect(titleBox(page)).toHaveValue('Leaves, from Ana');
+    await expect(page.getByText('Someone else changed the title while yours couldn’t be saved'.replace('’', "'"))).toContainText('Leaves, mine');
+    expect(await teamFile(page, VIDEO)).toBe(videoText('Leaves, from Ana'));
+    await page.getByRole('button', { name: 'Dismiss' }).click();
+    await expect(page.getByText('Leaves, mine')).toHaveCount(0);
+  });
+}

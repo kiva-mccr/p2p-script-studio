@@ -32,3 +32,5 @@ screens show. drive.svelte.ts is the part in the start-up download; driveswap.ts
 - The folder on this computer can't be changed while edits wait in it (screens/LocalSettings.svelte).
 - A take whose own saving failed as the drive went is still held by the page and written to the drive when it is back
   (lib/voice.svelte.ts), unless the row has a newer one by then; it doesn't show here meanwhile.
+- The Published video page is locked meanwhile (KP-119) and is opened again after each swap (`videoPage`, lib/videokept.md).
+- Going back waits for a video being made (`during`, lib/videomake.svelte.ts): closing the script would have ended it.

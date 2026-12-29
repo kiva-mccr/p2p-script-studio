@@ -368,10 +368,6 @@ kept making shared pictures after the script was left (they stayed in memory unt
 Found by a code audit (2026-12-28, PRs 965 to 998 read against their notes). Ten were fixed in the audit's PR
 (docs/roadmap-done.md, Known problems); two change what a person sees or decides, for Kiva to rank:
 
-- [ ] **KP-119** The published-video page (title, description, thumbnail) after a drive outage: a field you changed
-  meanwhile replaces a teammate's newer one without asking (lib/sendback.ts, `saveVideo`), and `video.md` has no
-  History to get it back from. With the drive up the same rule leaves a gap of seconds; after an outage it is hours.
-  Ways: keep theirs and say so, or ask as for a row.
 - [ ] **KP-120** (low) Settings › This computer: before the browser's OK is given again after a restart, Change folder…
   and Stop using it can be pressed though edits made while the drive was down may wait in that folder (it can't be
   looked into yet). They stay on disk and are found when the same folder is picked again. Way: one line that says so.

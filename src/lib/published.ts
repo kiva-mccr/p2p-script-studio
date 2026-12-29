@@ -5,7 +5,7 @@ import { writeFile } from './files';
 import { creditLine } from './fountain';
 import { announce } from './news';
 import { shownCredits } from './people';
-import { readText } from './read';
+import { listing, readText } from './read';
 import { frontValue, setFrontValue } from './script';
 import { clock } from './time';
 import type { Lane } from './timeline';
@@ -52,6 +52,14 @@ export async function readVideo(dir: FileSystemDirectoryHandle): Promise<Video> 
   }
 }
 
+// The same before typing or writing over it. A drive that is gone says NotFoundError as well (KP-119): its folder can't
+// be listed either, which throws, so an outage is never taken for a blank page.
+export async function videoNow(dir: FileSystemDirectoryHandle): Promise<Video> {
+  const video = await readVideo(dir);
+  if (!videoText(video) && (await listing(dir)).some((entry) => entry.name === FILE)) return parseVideo(await readText(dir, FILE));
+  return video;
+}
+
 // Two people on the page at once: each field you changed since `base` is yours, the rest are theirs.
 export function mergeVideo(base: Video, mine: Video, theirs: Video): Video {
   const out = { ...theirs };
@@ -62,8 +70,12 @@ export function mergeVideo(base: Video, mine: Video, theirs: Video): Video {
 // Saves what was typed: the file is read first, so someone else's change to another field since `base` is kept.
 // Returns the file as it now is.
 export async function saveVideo(dir: FileSystemDirectoryHandle, base: Video, mine: Video): Promise<Video> {
-  const theirs = await readVideo(dir);
-  const out = mergeVideo(base, mine, theirs);
+  const theirs = await videoNow(dir);
+  return writeVideo(dir, mergeVideo(base, mine, theirs), theirs);
+}
+
+// Writes `out` over `theirs`, the file as just read, unless they are the same. Returns the file as it now is.
+export async function writeVideo(dir: FileSystemDirectoryHandle, out: Video, theirs: Video): Promise<Video> {
   if (videoText(out) !== videoText(theirs)) {
     await writeFile(dir, FILE, videoText(out));
     await announce(dir, 'video');

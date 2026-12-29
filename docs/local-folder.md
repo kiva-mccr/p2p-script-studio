@@ -94,8 +94,8 @@ app sees them. It is what opens while the drive is down (below).
 ### While the drive is down (LF-2b, LF-2c)
 
 When the team's folder can't be read or saved to and doesn't answer, the app works from here: the list says so, scripts
-not kept here are grey, and a script says "Saved on this computer". Renaming and deleting files, joining branches and
-the wiki wait for the drive.
+not kept here are grey, and a script says "Saved on this computer". Renaming and deleting files, joining branches,
+the wiki and the Published video page wait for the drive.
 
 - Edits are saved in the same files, and noted in `.edits/<script>.json`: the files written, the takes removed, and the
   text as it was before the first edit. `{ "v": 1, "files": ["script.md"], "gone": [], "base": { "script.md": "…" } }`
