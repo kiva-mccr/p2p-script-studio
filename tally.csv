@@ -306,3 +306,4 @@ date,commit,pr,files,lines,functions,tokens_k,sensors,title
 2026-12-28,a6ae354,999,561,51006,9583,1228,106,"Clean-up: ten bugs from the 2026-12-28 code audit, roadmap tidied"
 2026-12-29,a1d8f08,1000,560,50869,9558,1225,106,"Take out the undo warnings in Review, keep Pick from before (CM-13)"
 2026-12-29,7ad9606,1001,560,51076,9593,1229,106,"What came before: how words or a row changed, by whom and why (CM-14)"
+2026-12-29,bb929a0,1002,561,51307,9641,1234,106,"Lock the Published video page while the drive is down (KP-119)"

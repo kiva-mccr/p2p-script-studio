@@ -1,6 +1,6 @@
 # Script Studio: steps, what shipped, and the numbers
 
-Written on every merge to main (newest: PR 1001, 2026-12-29). The numbers are in [tally.csv](tally.csv) (the app's size) and [index.csv](index.csv) (the speed session).
+Written on every merge to main (newest: PR 1002, 2026-12-29). The numbers are in [tally.csv](tally.csv) (the app's size) and [index.csv](index.csv) (the speed session).
 
 ## Steps
 
@@ -22,6 +22,7 @@ A step drops off once a merged PR names its ID.
 
 ## Merged
 
+- 2026-12-29 · [PR 1002](https://github.com/kiva-mccr/p2p-script-studio/pull/1002): Lock the Published video page while the drive is down (KP-119)
 - 2026-12-29 · [PR 1001](https://github.com/kiva-mccr/p2p-script-studio/pull/1001): What came before: how words or a row changed, by whom and why (CM-14)
 - 2026-12-29 · [PR 1000](https://github.com/kiva-mccr/p2p-script-studio/pull/1000): Take out the undo warnings in Review, keep Pick from before (CM-13)
 - 2026-12-28 · [PR 999](https://github.com/kiva-mccr/p2p-script-studio/pull/999): Clean-up: ten bugs from the 2026-12-28 code audit, roadmap tidied
@@ -61,7 +62,6 @@ A step drops off once a merged PR names its ID.
 - 2026-12-21 · [PR 960](https://github.com/kiva-mccr/p2p-script-studio/pull/960): TL-2c: the drawer only follows along; changing a clip happens in Full
 - 2026-12-21 · [PR 959](https://github.com/kiva-mccr/p2p-script-studio/pull/959): AS-38c: HEIC, Photoshop, Keynote, Illustrator and text thumbnails
 - 2026-12-21 · [PR 958](https://github.com/kiva-mccr/p2p-script-studio/pull/958): AS-38b: PowerPoint, web page and 3D splat thumbnails
-- 2026-12-21 · [PR 955](https://github.com/kiva-mccr/p2p-script-studio/pull/955): TL-2b: in Full and Big preview the lines for clips on top are always there
 
 ## The app's size
 
