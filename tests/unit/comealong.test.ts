@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { closeBranch, splitOff } from '../../src/lib/branches';
 import { comeAlong, followers } from '../../src/lib/comealong';
-import { addNote, flags, isOpen, listNotes, notesIn, threads, type Note } from '../../src/lib/comments';
+import { addNote, flags, isOpen, listNotes, markedOf, notesIn, threads, type Note } from '../../src/lib/comments';
 import { addVersion, type Version } from '../../src/lib/history';
 import { memFolder } from '../../src/lib/memfolder';
 
@@ -167,6 +167,8 @@ describe('splitFollowers and asideFollowers (#780)', () => {
     const t = threads(notesIn(after, '')).find((x) => x.comment.id === 'c3')!;
     expect(t.aside).toBe('Shorter cut');
     expect(isOpen(t)).toBe(false);
+    expect(markedOf([t], '')).toEqual([]);
+    expect(markedOf([t], t.comment.id)).toEqual([t]); // its card picked: its words are marked (KP-123)
     // Already shown here (it came along with the join): not set aside twice.
     expect(asideFollowers(after, ['cut00001'], '', nameOf)).toEqual([]);
     // A later join that takes its cell brings it along open.

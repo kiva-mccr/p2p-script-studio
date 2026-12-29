@@ -109,6 +109,8 @@
   // Put on hold here (RV-19): in place with Undo for 5 seconds, then into On hold, sliding away.
   const holding = new Linger();
   onDestroy(() => holding.clear());
+  // Put on hold, it is no longer the one picked: its words lose their mark until its card is clicked again (KP-123).
+  const onHeld = (id: string) => (holding.add(id), id === active && (active = ''));
 
   // Deleted ones are kept only while they are in `gone`.
   const all = $derived(
@@ -400,7 +402,7 @@
 {#snippet card(t: Thread)}
   {#if cards.isFar(t.comment.id)}<div class="far-card" style:height="{cards.heightOf(t.comment.id)}px"></div>{:else}
   <CommentCard {t} {dir} {me} quote={quoteIn} onRow={onShow} {peek} lesson={lessonKit(root, title, me, t, rows, numbers.get(t.comment.row ?? '') ?? 0)} where={where(t)} gone={quoteGone(t.comment, rows)} active={t.comment.id === active || (!t.resolved && !t.held && lit.includes(t.comment.id))} recent={recent.includes(t.comment.id) || holding.has(t.comment.id)}
-    onActivate={(e) => activate(t, e)} {onAdd} {onApply} onDecided={(id) => (recent = [...recent, id])} onHeld={(id) => holding.add(id)} onGone={setGone} />
+    onActivate={(e) => activate(t, e)} {onAdd} {onApply} onDecided={(id) => (recent = [...recent, id])} {onHeld} onGone={setGone} />
   {/if}
 {/snippet}
 

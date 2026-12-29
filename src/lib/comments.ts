@@ -86,6 +86,8 @@ export type Thread = {
 };
 /** Open and counted: not resolved, not on hold (RV-19), not set aside from a closed branch (#780). */
 export const isOpen = (t: Thread) => !t.resolved && !t.held && !t.aside;
+/** The comments whose words a screen marks: the open ones, and the card picked when it is on hold or set aside (KP-123). */
+export const markedOf = (all: Thread[], picked: string) => all.filter((t) => !t.deleted && (isOpen(t) || (t.comment.id === picked && !t.resolved)));
 export type Flag = { row: string; text: string; who: string; when: string };
 
 // Every note, oldest first. Files that can't be read (half-synced) are skipped.

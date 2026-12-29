@@ -49,6 +49,8 @@ deleting, keys, the flag bar, find, quotes marked, removed rows, the word count 
 - Text areas grow with their text through `field-sizing: content` (Chrome and Edge only, like the app).
 - Folded columns are this browser's choice (`write-folded`, a `Folds` from `lib/folds.svelte.ts`; headings `FoldHeads.svelte`), for every
   script; never in the script, so nothing syncs. The grid's columns are set on each row (`columns`), not in the CSS.
+- `talk` is the open comments (the bubbles); `marked` is those whose words are marked and row tinted: `talk` and the picked
+  card, on hold or set aside too (KP-123, `markedOf`).
 - Review comments (RV-13, board 37; the bubble and the quote click are `WriteRow.svelte`'s): a row with open ones (`talk`, from the Editor) shows a blue bubble with the count
   under its number (`.bubble`, `display: flex` or it sat over the number); the row tools, flag and § move down to
   clear it (`--down`), so such a row is a little taller. Quotes are marked with CSS highlights on the field's

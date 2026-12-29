@@ -4619,6 +4619,10 @@ Live 2026-12-28 (PRs 996 and 997), checked on the live site with a made-up outag
   a field changed in an outage replaced a teammate's newer one, and `video.md` has no History. Now the page is greyed and
   says why; what was typed just before is saved after, unless a teammate changed that field: theirs stays and yours is
   shown to copy (lib/videokept.md). Library check: none needed.
+- [x] **KP-123** Clicking an on-hold comment went to its row, but lit nothing there, in Write and in Review (Kiva, 2026-12-29:
+  "lines aren't highlighted when navigating to them using on hold comments"; Go the same day). Only open comments were
+  marked. Now the card picked lights its row and words while it is the one picked, on hold or set aside from a closed
+  branch; other held comments stay unmarked, and putting one on hold still takes its mark away. `hold.spec` "KP-123".
 
 ### Three examples (Kiva, 2026-12-29: "I want only 3 examples that each show different feature sets"; mock-up https://claude.ai/artifact/RbhqP66C3qRZ1VRzSzNuBz, Go 2026-12-29)
 

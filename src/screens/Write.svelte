@@ -65,16 +65,16 @@
   // root and folderName: the picked folder and this script's folder name, for "Reuse a file…" (AS-1, #262).
   // talk: the open comments and suggestions (RV-13): a bubble on their rows, their quotes marked; talking is the one
   // read in the Comments tab; onTalk opens the tab at one (from a bubble), or at the next of those whose quote was
-  // clicked, all of them lit (RV-29).
+  // clicked, all of them lit (RV-29). marked: talk and the card picked, on hold too (KP-123): whose words are marked.
   // finding: the find and replace bar is open (AP-32; Ctrl+F, or ⋯ in the top bar). seek: words to find, from the script
   // list's search (IM-2), started at a row.
   // visit: rows others changed since this person last looked (RV-15), marked; the rows stay editable as ever.
   // came: a file just added to a row from a comment (RV-12), named under its chip.
   // started: each row's words when the script was opened (AP-38), shown under a cell you changed; Put it back.
-  let { script = $bindable(), finding = $bindable(), seek = null, onSought, shown = true, room = null, dir, root, folderName, voice, player, canPlay, name, flagged, talk, talking, visit, came = null, started, onChange, onDeleted, onUndo, onStep, onAct, onNotice, onPlayFrom, onFlag, onTalk, onPrintBoard }: {
+  let { script = $bindable(), finding = $bindable(), seek = null, onSought, shown = true, room = null, dir, root, folderName, voice, player, canPlay, name, flagged, talk, marked, talking, visit, came = null, started, onChange, onDeleted, onUndo, onStep, onAct, onNotice, onPlayFrom, onFlag, onTalk, onPrintBoard }: {
     script: Script; finding: boolean; seek?: Seek | null; onSought?: () => void; shown?: boolean; room?: number | null; dir: FileSystemDirectoryHandle; root: FileSystemDirectoryHandle; folderName: string; voice: VoiceOver; player: Player; canPlay: boolean; name: string;
     flagged: Map<string, Flag>; onFlag: (row: string, note: string | null) => Promise<boolean>;
-    talk: Thread[]; talking: string; onTalk: (id: string | string[]) => void; visit: Marks | null; started: ReadonlyMap<string, Words>;
+    talk: Thread[]; marked: Thread[]; talking: string; onTalk: (id: string | string[]) => void; visit: Marks | null; started: ReadonlyMap<string, Words>;
     came?: { row: string; line: string; from: string } | null;
     onChange: (apart?: boolean) => void; onPlayFrom: (id: string) => void;
     onDeleted: (what: string) => void; onUndo: (offer: Offer) => void; onNotice: (message: string) => void;
@@ -292,13 +292,13 @@
     for (const t of talk) if (t.comment.row) map.set(t.comment.row, [...(map.get(t.comment.row) ?? []), t]);
     return map;
   });
-  const talkRow = $derived(talk.find((t) => t.comment.id === talking)?.comment.row ?? '');
+  const talkRow = $derived(marked.find((t) => t.comment.id === talking)?.comment.row ?? '');
   // Typing redoes only the fields that changed, once it pauses (PF-5, `lib/quotemarks.ts`).
   // Put aside (TS-1), it marks nothing: Review's quotes use the same highlights.
-  const said = $derived(new Map(talk.map((t) => [t.comment.id, t.comment])));
+  const said = $derived(new Map(marked.map((t) => [t.comment.id, t.comment])));
   const fieldAt = (table: HTMLElement, row: string, field: Field): HTMLElement | null =>
     field === 'files' ? null : table.querySelector(`[data-row="${row}"] .${field === 'on_screen' ? 'screen' : 'dialogue'} .shown`);
-  const quotes = new QuoteMarks(() => (shown ? table : undefined), () => quotesOf(talk), {
+  const quotes = new QuoteMarks(() => (shown ? table : undefined), () => quotesOf(marked), {
     cell: fieldAt,
     name: (id) => markName(who.pick(said.get(id)?.who ?? ''), id === talking), // each writer's colour (ME-2)
     names: ['comment', 'comment-on'],
@@ -306,11 +306,11 @@
   });
   const rowsById = $derived(sense('write: rowsById', () => new Map(script.blocks.flatMap((b) => (b.type === 'row' ? [[b.id, b] as const] : [])))));
   $effect(() => {
-    void [talk, rowsById, folds.folded]; // the comments, the rows' order and which columns are drawn
+    void [marked, rowsById, folds.folded]; // the comments, the rows' order and which columns are drawn
     tick().then(() => quotes.now());
   });
   $effect(() => {
-    for (const t of talk) { // the quoted fields' text
+    for (const t of marked) { // the quoted fields' text
       const row = t.comment.row ? rowsById.get(t.comment.row) : undefined;
       void (t.comment.field === 'on_screen' ? row?.onScreen : row?.dialogue);
     }
@@ -318,7 +318,7 @@
   });
   $effect(() => {
     // A quoted row drawn as it comes near the screen (lib/rowwindow.md): its quote is looked for a moment later.
-    for (const t of talk) if (t.comment.row) void isFar(t.comment.row);
+    for (const t of marked) if (t.comment.row) void isFar(t.comment.row);
     untrack(() => quotes.soon(100));
   });
   $effect(() => {

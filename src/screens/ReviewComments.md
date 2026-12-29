@@ -22,6 +22,8 @@ or Suggest a change, files through `AttachBox.svelte`), "Open · n" with the sor
 - Never `contain: paint` on `.list` (tried in AR-1b for speed, taken out the same day): it cut the picked card's
   ring 3 px short at the right edge, beside the scroll bar, and the gain was within the measurement's noise.
 - A suggestion decided here stays in the open list with Undo until the screen is left (`recent`).
+- Put on hold, the picked card is let go of (`onHeld`), so its words lose their mark; a click on it under On hold marks
+  them again (KP-123).
 - On hold (RV-19): Put on hold keeps the card with Undo for 5 seconds (`holding`, a `Linger`), then it slides into
   "On hold · n" between the open cards and Resolved. "Open · n" leaves held ones out, and the ones set aside from a
   closed branch (#780, `setAside`, folded by `SetAside.svelte` after On hold): every count goes through `isOpen`. Every card is in a `.slot`
