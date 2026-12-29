@@ -4,7 +4,7 @@ Collage layouts saved by someone, for everyone in the shared folder (clip unific
 "+ Save layout"; a delete is easy, a small × or right-click, and Undo brings it back). `.studio/layouts/` at the top of
 the picked folder, one file per save or delete (docs/studio-folder.md).
 
-- **Used by:** `screens/TimelinePanel.svelte`. **Tests:** `tests/unit/layouts.test.ts`, `tests/e2e/collage.spec.ts`.
+- **Used by:** `screens/TimelinePanel.svelte`. **Tests:** `tests/unit/places.test.ts`, `tests/e2e/collage.spec.ts`.
 
 ## Rules and pitfalls
 

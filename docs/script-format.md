@@ -109,7 +109,7 @@ Each row has three fields, each starting with its label at the start of a line, 
   Write's Files shows it as a small thumbnail in one line under the row's own files (TL-4); everything else reads it without the mark.
 - A video may carry an edit (AS-5), set with ✎ Edit on its tile, right after the file and before a credit and
   ` (timeline)`: `- assets/drone.mp4 (edit: 0:03 to 0:12.5, 2×, muted, reversed, crop 15% 9% 72% 82%)`. Its parts,
-  separated by commas, any of: the cut (`0:03 to 0:12.5`, or `from 0:03`, or `to 0:12.5`), a speed (`0.25×` to `4×`) or `fit row`
+  separated by commas, any of: the cut (`0:03 to 0:12.5`, or `from 0:03`, or `to 0:12.5`), a speed (`0.05×` to `1000×`) or `fit row`
   (AS-20: the speed that plays the cut in its turn in the row, worked out wherever it plays), or for a clip on top
   `fit turn` (step 4: it fills the gap until the next clip in its place starts, across rows (with none, its row's end); with ` stops`, its row's end at most; at the speed that fits; a use with its own `for` (trimmed, or the same file twice in the row) keeps that length),
   `repeats` (AS-21: shorter than its turn, the cut plays again and again until the turn ends, in place of holding
@@ -165,7 +165,7 @@ Files:
   Premiere, Fountain and Final Draft leave them out. Print shows them as an option, with a Sources list at the end;
   plain wiki pages are left out of print (they are the team's own).
 
-
+### The Timeline line
 
 A row may end with one `Timeline:` line, after Files, holding only what differs from the default (a sequence of
 every image and video in the row's Files, sharing the row's time equally, nothing after it). Its parts, separated

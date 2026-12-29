@@ -28,7 +28,7 @@ shows where it lands, the others slide, its clips ride with it), or a press with
 clip's line first) with ↑ ↓ and, when empty, × to take it off ("+ Line placed by hand" went on Kiva's ask, 2026-12-17). Every change is `onLayers`, the whole order, front first. A clip's right-click menu has
 "Its line further in front / back".
 
-Its header is `StackHead.svelte`; the Now badge (`NowBadge.svelte`) is drawn by TimelineTracks beside the playhead's dot and picks or points through `pickNow` / `pointNow`; and the tiles are held still by the drawer growing upward (`lift`) and lib/keepat.ts.
+Its header is `StackHead.svelte`; the Now badge (`NowBadge.svelte`) is drawn by TimelineTracks beside the playhead's dot and picks or points through `pickNow` / `pointNow`.
 
 - **Used by:** `screens/TimelineTracks.svelte`, which does every change (lib/timeline.ts `placeInset`, `changeInset`,
   `dropInset`): `onPlace` for a move, a move to another line and a left-end trim (start and length together). **Tests:** `tests/e2e/inset.spec.ts`; `tests/unit/inset.test.ts`, `tests/unit/insetstack.test.ts`.

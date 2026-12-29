@@ -7,7 +7,7 @@ with the played part in blue; a video's is a plain line under the picture (PX-2)
 
 - **Used by:** `screens/VoicePreview.svelte` (Export > Voice-over), `Preview.svelte` (a sound in Images and files),
   `LookBig.svelte` (a sound or video shown big), `VideoPreview.svelte` (Export > Video's saved video),
-  `Subtitles.svelte` (Export > Subtitles' video); `Preview.svelte` also for a video in Images and files. **Tests:** `tests/e2e/playerbar.spec.ts`, `previews.spec.ts`, `voice.spec.ts`,
+  `Subtitles.svelte` (Export > Subtitles' video); `Preview.svelte` also for a video in Images and files. **Tests:** `tests/e2e/previews.spec.ts`, `voice.spec.ts`,
   `tests/unit/waveturn.test.ts`.
 - **Tour:** none.
 
