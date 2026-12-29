@@ -3298,6 +3298,15 @@ One PR each, in this order.
   the front matter is the app's own one-line kind (yaml and js-yaml are kept but more than this needs; gray-matter and
   front-matter have had no release since 2023).
   Then, with LM-1's live box, a lesson's front matter showed on top of its page: hidden like the title line (2026-12-11).
+- [x] **WL-6** A team rulebook the assistant keeps up to date (the user, 2026-12-29: "research and experiment internally to
+  figure out which methods of recording and learning from comment and revision data work best for creating a ever
+  improving assistant system"; research and experiments https://claude.ai/artifact/SmfXoo2dozSY6h3DBjJYAV, mock-up
+  https://claude.ai/artifact/GbkkqwCUVqdKvhVRweGUJk; picks and Go the same day: learns from every script in the folder,
+  each change ticked before it is saved). On made-up scripts a rulebook caught 25 of 25 planted slips, bookmarked lessons
+  14. Built so (lib/rulebook.md, screens/AssistantBook.md): Screen with an assistant's second tab copies the wiki page
+  "Team rulebook" and every comment ended since the last update; the answer's NEW and CHANGE lines are ticked and
+  saved to the page, with each rule's raised and set-aside counts, and screening reads it. The brief now says never to
+  flag quoted words. No library: the copy-and-paste window, picked pages and the plain-line reader were already there.
 - [x] **WL-5** Learn from the assistant's notes (the user, 2026-12-28: "they need to be able to be learned from just like
   comments"; mock-up https://claude.ai/artifact/32D35Rr7dDLETnUhEwjnzx; picks and Go the same day: bookmarked notes and
   used swaps teach, "Doesn't apply" is remembered in every script, resolved notes fold under Resolved). Built so

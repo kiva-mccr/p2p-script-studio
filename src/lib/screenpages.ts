@@ -21,6 +21,8 @@ function codeFor(text: string): string {
   return `L-${h.toString(36).padStart(5, '0').slice(-5)}`;
 }
 
+// What the team rulebook (WL-6, lib/rulebook.ts) writes after a rule: how often it was raised and set aside.
+const COUNTS = /\s*\(raised \d+(?: · set aside \d+)?\)/g;
 const ITEM = /^(\s*)(?:[-*+]|\d+[.)])\s+(?:\[[ xX]\]\s+)?(.*)$/;
 const words = (text: string) => text.split(/\s+/).filter(Boolean).length;
 // A line as plain words. Only marks in pairs are taken off (not `plain`, lib/shown.ts, which takes every * and $): a
@@ -71,7 +73,7 @@ export function rulesOf(page: Pick<Page, 'path' | 'title' | 'text'>): RulePage {
     const said = flat(l.text);
     if (!said || (!i && said.toLowerCase() === page.title.trim().toLowerCase())) return; // the title heads the page already
     if (!l.rule || (said.endsWith(':') && found.some((f) => f.under === l))) return void lines.push(l.rule ? full(l) : said);
-    const text = full(l);
+    const text = full(l).replace(COUNTS, ''); // the team rulebook's counts change at each update; the rule doesn't
     const code = codeFor(text);
     lines.push(`[${code}] ${text}`);
     rules.push({ code, text, page: page.title, path: page.path });

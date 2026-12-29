@@ -398,3 +398,53 @@ test("an assistant's notes are resolved, saved as lessons and learned from in th
   expect(copied).toContain('On “tiny factory”: Too cute.');
   expect(copied).not.toContain('Two ideas in one row.'); // open: it teaches nothing yet
 });
+
+// The team rulebook (WL-6, Kiva's picks and Go 2026-12-29): every comment that ended, in every script, is copied with
+// the rulebook; the assistant's changes come back, each is ticked by a person before it is saved to the wiki page.
+test('the team rulebook learns from every comment that ended, and only ticked changes are saved', async ({ page, studio, context }) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  await studio.open({
+    ...files,
+    ...note('Episode 03', '20261110T091000Z_done0001', { id: 'done0001', kind: 'comment', who: 'Ben', when: '2026-11-10T09:10:00Z', row: id(3), field: 'dialogue', quote: '', text: 'No exclamation marks, please.', line: 'Wow!' }),
+    ...note('Episode 03', '20261110T092000Z_rslv0001', { id: 'rslv0001', kind: 'resolve', who: 'Ana', when: '2026-11-10T09:20:00Z', about: 'done0001' }),
+  });
+  await page.getByRole('button', { name: 'Export / Share' }).click();
+  await page.getByRole('button', { name: 'Screen with an assistant…' }).click();
+  const win = page.getByRole('dialog', { name: 'Screen with an assistant' });
+  await win.getByRole('button', { name: 'Update the rulebook' }).click();
+  await expect(win).toContainText('2 comments have ended since the last update, in 2 scripts.');
+  await expect(win).toContainText('No rulebook yet: saving makes the wiki page “Team rulebook”');
+  const box = win.getByLabel("The assistant's changes");
+  await expect(box).toBeDisabled(); // the answer names the comments as copied
+  await win.getByRole('button', { name: 'Copy for an assistant' }).click();
+  await expect(win.getByRole('button', { name: 'Copied' })).toBeVisible();
+  const copied = await page.evaluate(() => navigator.clipboard.readText());
+  expect(copied).toContain('RULEBOOK (with how often the assistant raised each rule, and how often that was set aside)\n(none yet)');
+  expect(copied).toContain('C1. In “How Volcanoes Erupt”, on “simple”');
+  expect(copied).toContain('Ended: suggestion accepted');
+  expect(copied).toContain('C2. In “How Photosynthesis Works”, on the whole row in: “Wow!”\n   Comment: No exclamation marks, please.\n   Ended: resolved');
+  expect(copied).not.toContain('Nice opening.'); // still open
+  for (const name of ['Ana', 'Ben', 'Jo']) expect(copied).not.toContain(name); // who commented or decided stays in the folder
+
+  await box.fill([
+    'NEW | Leave exclamation marks out of dialogue. | a quote | C2',
+    'NEW | Say "everyday", not "simple". | - | C1',
+    'NEW | Warmer colours. | - | C9',
+  ].join('\n'));
+  await expect(win).toContainText("2 changes read. 1 line couldn't be read.");
+  const save = win.getByRole('button', { name: /^Save/ });
+  await expect(save).toBeDisabled(); // nothing is saved until a person ticks it
+  await win.getByRole('checkbox', { name: /Leave exclamation marks/ }).check();
+  await expect(save).toHaveText('Save 1 change');
+  await save.click();
+  await expect(win).toHaveCount(0);
+  await expect.poll(() => readFile(page, 'wiki/team-rulebook.md')).toContain('- Leave exclamation marks out of dialogue.\n  Not when: a quote\n');
+  expect(await readFile(page, 'wiki/team-rulebook.md')).not.toContain('everyday');
+  await expect.poll(() => listFiles(page, '.studio/rulebook')).toHaveLength(1);
+  await expect.poll(async () => (await listFiles(page, '.studio/screenpages')).length).toBe(1); // screening reads it now
+
+  // Undo takes the page and the taken-in comments back.
+  await page.getByRole('button', { name: 'Undo' }).click();
+  await expect.poll(() => listFiles(page, '.studio/rulebook')).toHaveLength(0);
+  await expect.poll(() => readFile(page, 'wiki/team-rulebook.md')).toBe('# Team rulebook\n');
+});

@@ -528,7 +528,7 @@ how much of each screen is bars and panels against the script itself, and what p
   timeline unfolded, 71 to 76 in the Export / Share pop-up (against 18 on the scripts list). Six common row actions
   (add, delete, section, flag, add a file, edit a clip) are hidden until the row is hovered.
 
-### The pre-screen: more ways to catch repeat mistakes (Kiva, 2026-12-23: "take all of this comment and lesson data and use it to make a pre-screen system"; options https://claude.ai/artifact/KVPLKq6Y9ARoGhiisULMAB; WL-2a, matching by words, WL-2f, an assistant by copy and paste, WL-2g, wiki pages in it, and WL-2e, the words marked in the rows, are done, as is WL-5, learning from an assistant's notes; the rest unranked, nothing built)
+### The pre-screen: more ways to catch repeat mistakes (Kiva, 2026-12-23: "take all of this comment and lesson data and use it to make a pre-screen system"; options https://claude.ai/artifact/KVPLKq6Y9ARoGhiisULMAB; WL-2a, matching by words, WL-2f, an assistant by copy and paste, WL-2g, wiki pages in it, and WL-2e, the words marked in the rows, are done, as are WL-5, learning from an assistant's notes, and WL-6, the team rulebook; the rest unranked, nothing built)
 
 - [ ] **WL-2b** Watch-for underlines: a lesson can carry a phrase to watch for, underlined like a spelling slip with
   the lesson on its card. Unverified: whether Harper 3.2.0 takes our own rules in the browser (its Weir rule language).

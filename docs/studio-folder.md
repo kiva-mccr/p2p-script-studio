@@ -30,6 +30,7 @@ Video Scripts/
     people/     one file per person added, or change to one: name, usual role, email, LinkedIn, colour, earlier names, picture
     news/       a tiny note for each write in any script, so others know where to look (PF-15)
     screenpages/  the wiki pages Screen with an assistant checks against, one file per change (WL-2g)
+    rulebook/     the comments each team rulebook update took in, one file per update (WL-6)
     layouts/    collage layouts someone saved, for everyone (step 3): one file per save or delete
 ```
 
@@ -182,6 +183,18 @@ by Screen with an assistant, the same for everyone. Each page added or taken off
 
 `pages` are paths in `wiki/` without `.md`, in the order they were added. The newest file that can be read counts, and
 a new one's time is always later than the one before it.
+
+## rulebook/: comments taken into the team rulebook (WL-6)
+
+In the picked folder's own `.studio/`: each update of the wiki page "Team rulebook" saved from Screen with an
+assistant › Update the rulebook is one file, `rulebook/20261229T140000123Z_k2m9qa7x.json` (time, a random id), naming
+the comments it took in, so the next update copies only comments that ended since:
+
+```json
+{ "v": 1, "comments": ["k2m9qa", "x7p3vb"], "who": "Sam", "when": "2026-12-29T14:00:00.123Z" }
+```
+
+`comments` are comment ids (comments/), from any script. Undo removes the file.
 
 ## changes/: saving (FX-2)
 

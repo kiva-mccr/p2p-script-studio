@@ -1,0 +1,111 @@
+import { describe, expect, it } from 'vitest';
+import type { Note, Thread } from '../../src/lib/comments';
+import { memFolder } from '../../src/lib/memfolder';
+import { BOOK, addTaken, applyChanges, bookPack, countsOf, endedIn, readChanges, removeTaken, takenIn, type Ended } from '../../src/lib/rulebook';
+import { rulesOf } from '../../src/lib/screenpages';
+
+// WL-6 (Kiva's picks and Go 2026-12-29): the team rulebook, learnt from every comment that ended. Made-up rules only.
+const note = (o: Partial<Note>): Note => ({ v: 1, id: 'c1', kind: 'comment', who: 'Ana', when: '2026-12-01T10:00:00.000Z', ...o });
+const thread = (o: Partial<Thread> & { comment: Note }): Thread => ({ replies: [], resolved: true, ...o });
+const page = (text: string) => ({ path: 'team-rulebook', title: BOOK, text });
+const book = `# ${BOOK}
+
+Intro words.
+
+- Cut filler words. _(raised 3 · set aside 1)_
+  Not when: a quote
+- Name who says so.
+`;
+
+describe('what ended', () => {
+  it('takes resolved comments and decided suggestions, with the row as it was and the replies, never who', () => {
+    const all = [
+      thread({ comment: note({ id: 'a', quote: 'basically', text: 'Cut it.', line: 'It basically | works.' }), replies: [note({ id: 'r', kind: 'reply', text: 'Done' })] }),
+      thread({ comment: note({ id: 'b', kind: 'suggestion', quote: 'we', replace: 'you' }), decision: 'rejected', done: '2026-12-02T00:00:00.000Z' }),
+      thread({ comment: note({ id: 'c', text: 'Still open' }), resolved: false }),
+      thread({ comment: note({ id: 'd', text: 'Gone' }), deleted: true }),
+      thread({ comment: note({ id: 'e', text: '', cells: { dialogue: 'Hi', on_screen: '' } }) }),
+    ];
+    const ended = endedIn(all, 'Clouds');
+    expect(ended.map((e) => [e.id, e.how, e.was, e.replies])).toEqual([['a', 'resolved', 'It basically / works.', ['Done']], ['b', 'rejected', '', []]]);
+    expect(JSON.stringify(ended)).not.toContain('Ana');
+  });
+});
+
+describe('the copied text', () => {
+  const rules = rulesOf(page(book)).rules;
+  const ended: Ended[] = [{ id: 'a', script: 'Clouds', quote: 'basically', was: 'It basically works.', text: 'Cut it.', how: 'accepted', replace: '', replies: ['Yes'], when: '' }];
+
+  it('reads the rules without their counts, so a rule keeps its code from one update to the next', () => {
+    expect(rules.map((r) => r.text)).toEqual(['Cut filler words. Not when: a quote', 'Name who says so.']);
+    expect(rulesOf(page(book.replace('(raised 3 · set aside 1)', '(raised 9 · set aside 4)'))).rules[0].code).toBe(rules[0].code);
+  });
+
+  it('numbers the comments, gives each rule its code and counts, and what was set aside', () => {
+    const text = bookPack({ rules, counts: new Map([[rules[0].code, { raised: 3, aside: 1 }]]), aside: [{ row: 'r', words: 'wow', note: 'Too loud', lesson: '' }], ended });
+    expect(text).toContain(`[${rules[0].code}] Cut filler words. Not when: a quote (raised 3, set aside 1)`);
+    expect(text).toContain(`[${rules[1].code}] Name who says so.\n`);
+    expect(text).toContain('- On “wow”: Too loud');
+    expect(text).toContain('C1. In “Clouds”, on “basically” in: “It basically works.”\n   Comment: Cut it.\n   Suggested: “” in place of “basically”\n   Ended: suggestion accepted. Replies: “Yes”');
+    expect(bookPack({ rules: [], counts: new Map(), aside: [], ended })).toContain('RULEBOOK (with how often the assistant raised each rule, and how often that was set aside)\n(none yet)');
+  });
+
+  it('reads the answer as plain lines: new rules, changes to rules there, and nothing else', () => {
+    const answer = [
+      'Sure! Here are the changes:',
+      'NEW | Leave exclamation marks out of dialogue. | a quote | C1',
+      `**CHANGE** | ${rules[1].code} | Name who says so, not "experts". | - | C1 C9`,
+      'CHANGE | L-zzzzz | No such rule. | - | C1',
+      'NEW | No comment named. | - | -',
+      `NEW | ${'word '.repeat(41)} | - | C1`,
+      'NEW | Give every chart a title that says its point. | - | C2 C9',
+      'NEW | Leave exclamation marks out of dialogue. | a quote | C1',
+    ].join('\n');
+    const read = readChanges(answer, rules, 1);
+    expect(read.changes).toEqual([
+      { kind: 'new', code: '', was: '', rule: 'Leave exclamation marks out of dialogue.', not: 'a quote', from: [1] },
+      { kind: 'change', code: rules[1].code, was: 'Name who says so.', rule: 'Name who says so, not "experts".', not: '', from: [1] },
+    ]);
+    expect(read.unread).toBe(3);
+  });
+});
+
+describe('saving', () => {
+  const rules = rulesOf(page(book)).rules;
+  it('changes the rule in place, adds new ones at the end and writes each rule its counts', () => {
+    const out = applyChanges(book, [
+      { kind: 'change', code: rules[1].code, was: '', rule: 'Name who says so, not "experts".', not: 'a quote', from: [1] },
+      { kind: 'new', code: '', was: '', rule: 'No exclamation marks.', not: '', from: [1] },
+    ], new Map([[rules[0].code, { raised: 4, aside: 1 }], [rules[1].code, { raised: 2, aside: 0 }]]));
+    expect(out).toBe(`# ${BOOK}
+
+Intro words.
+
+- Cut filler words. _(raised 4 · set aside 1)_
+  Not when: a quote
+- Name who says so, not "experts". _(raised 2 · set aside 0)_
+  Not when: a quote
+- No exclamation marks.
+`);
+  });
+
+  it('starts the page when there is none, and adds a change it can no longer find as a new rule', () => {
+    const out = applyChanges(null, [{ kind: 'change', code: 'L-gone1', was: 'x', rule: 'Kept anyway.', not: '', from: [1] }], new Map());
+    expect(out.startsWith(`# ${BOOK}\n\n`)).toBe(true);
+    expect(out.endsWith('\n\n- Kept anyway.\n')).toBe(true);
+    expect(rulesOf(page(out)).rules.map((r) => r.text)).toEqual(['Kept anyway.']);
+  });
+
+  it('matches counts to rules by their words', () => {
+    expect(countsOf(rules, new Map([['Name who says so.', { raised: 1, aside: 1 }]]))).toEqual(new Map([[rules[1].code, { raised: 1, aside: 1 }]]));
+  });
+
+  it('remembers which comments were taken in, for everyone in the folder, until Undo', async () => {
+    const root = await memFolder('team');
+    const name = await addTaken(root, ['a', 'b'], 'Sam');
+    await addTaken(root, ['c'], 'Ana');
+    expect(await takenIn(root)).toEqual(new Set(['a', 'b', 'c']));
+    await removeTaken(root, name);
+    expect(await takenIn(root)).toEqual(new Set(['c']));
+  });
+});

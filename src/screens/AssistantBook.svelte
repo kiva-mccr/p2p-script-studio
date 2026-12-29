@@ -1,0 +1,167 @@
+<script lang="ts" module>
+  // The comments last copied, by the picked folder's name: the answer names them C1, C2… in that order, and the window
+  // may be closed while the assistant works.
+  const copiedAt = new Map<string, { ids: string[]; codes: string[] }>();
+</script>
+
+<script lang="ts">
+  // "Update the rulebook", the second tab of Screen with an assistant (WL-6, Kiva's picks and Go 2026-12-29): copy the
+  // team rulebook and every comment ended since the last update, paste the assistant's answer back, tick each change
+  // that is right, and save it to the wiki page. See AssistantBook.md.
+  import Notice from './Notice.svelte';
+  import { glide } from '../lib/glide';
+  import Spin from './Spin.svelte';
+  import type { Aside } from '../lib/assist';
+  import { BOOK, MOST, addTaken, applyChanges, bookPack, countsOf, gather, readChanges, removeTaken, takenIn, type Change, type Gathered } from '../lib/rulebook';
+  import { pickPage, rulesOf } from '../lib/screenpages';
+  import { undo } from '../lib/undo.svelte';
+  import { newPageName, readPage, saveVersion, writePage, type Page } from '../lib/wiki';
+
+  let { root, pages, picked, aside, me, onClose }: {
+    root: FileSystemDirectoryHandle; pages: Page[] | null; picked: string[]; aside: Aside[]; me: string; onClose: () => void;
+  } = $props();
+
+  const book = $derived(pages?.find((p) => p.title.trim().toLowerCase() === BOOK.toLowerCase()) ?? null);
+  const rules = $derived(book ? rulesOf(book).rules : []);
+  let found = $state.raw<Gathered | null>(null);
+  let taken = $state.raw<Set<string> | null>(null);
+  let unread = $state(false);
+  let copied = $state<'' | 'copied' | 'failed'>('');
+  let answer = $state('');
+  let ticked = $state.raw<Set<number>>(new Set());
+  let busy = $state(false);
+  let failed = $state(false);
+
+  $effect(() => {
+    if (!pages) return;
+    const path = book?.path ?? '';
+    void Promise.all([gather(root, path), takenIn(root)]).then(([g, t]) => ((found = g), (taken = t)), () => (unread = true));
+  });
+
+  const fresh = $derived(found && taken ? found.ended.filter((e) => !taken!.has(e.id)) : null);
+  const sending = $derived(fresh?.slice(0, MOST) ?? []);
+  const counts = $derived(found ? countsOf(rules, found.counts) : new Map());
+  // svelte-ignore state_referenced_locally
+  let last = $state.raw(copiedAt.get(root.name) ?? null); // a window's folder never changes
+
+  async function copy() {
+    if (!fresh?.length) return;
+    try {
+      await navigator.clipboard.writeText(bookPack({ rules, counts, aside, ended: sending }));
+      last = { ids: sending.map((e) => e.id), codes: rules.map((r) => r.code) };
+      copiedAt.set(root.name, last);
+      copied = 'copied';
+      ticked = new Set();
+    } catch {
+      copied = 'failed';
+    }
+  }
+
+  // Read against the rules and the comments as they were copied: an answer names them by those.
+  const read = $derived.by(() => {
+    const at = last;
+    return at ? readChanges(answer, rules.filter((r) => at.codes.includes(r.code)), at.ids.length) : { changes: [], unread: 0 };
+  });
+  const chosen = $derived(read.changes.filter((_, i) => ticked.has(i)));
+  const tick = (i: number, on: boolean) => (ticked = new Set([...ticked].filter((n) => n !== i).concat(on ? [i] : [])));
+  const many = (n: number, one: string, more = `${one}s`) => `${n} ${n === 1 ? one : more}`;
+
+  async function save() {
+    if (!last || !chosen.length || busy) return;
+    busy = true;
+    failed = false;
+    try {
+      const path = book?.path ?? newPageName(BOOK, (pages ?? []).map((p) => p.path));
+      const was = await readPage(root, path);
+      if (was !== null) await saveVersion(root, path, was, me); // the page as it was, kept in its versions
+      await writePage(root, path, applyChanges(was, chosen, counts));
+      const name = await addTaken(root, last.ids, me);
+      if (!picked.includes(path)) await pickPage(root, path, true, me); // screening reads it from now on
+      copiedAt.delete(root.name);
+      const n = chosen.length;
+      undo.offer({
+        what: `${many(n, 'change')} saved to the wiki page “${BOOK}”.`,
+        back: async () => {
+          await writePage(root, path, was ?? `# ${BOOK}\n`);
+          await removeTaken(root, name);
+        },
+      });
+      onClose();
+    } catch {
+      failed = true;
+    }
+    busy = false;
+  }
+  const label = (c: Change) => (c.kind === 'new' ? 'New' : 'Change');
+</script>
+
+<div class="body" data-rulebook>
+  <h3>1. Copy</h3>
+  {#if unread}
+    <Notice small>The scripts couldn't all be read. Check the folder is still open, then open this window again.</Notice>
+  {:else if !fresh}
+    <p class="quiet"><Spin />Reading every script's comments…</p>
+  {:else}
+    <p class="quiet" role="status">
+      {#if fresh.length}{many(fresh.length, 'comment has', 'comments have')} ended since the last update, in {many(found!.scripts, 'script')}.{#if fresh.length > MOST}{' '}The oldest {MOST} are copied now, the rest next time.{/if}
+      {:else}No comments have ended since the last update.{/if}
+    </p>
+    <ul class="quiet">
+      <li>{book ? `The rulebook as it stands: ${many(rules.length, 'rule')}, with how often each was raised and set aside` : `No rulebook yet: saving makes the wiki page “${BOOK}”`}</li>
+      <li>The comments: the row's words, the comment, how it ended and any replies</li>
+      {#if aside.length}<li>The assistant's notes set aside with “Doesn't apply”</li>{/if}
+    </ul>
+    <p class="quiet">Left out: who commented or decided, and files.</p>
+  {/if}
+  <Notice small --notice-margin="0">Only paste this into an assistant your workplace has approved for this material.</Notice>
+  <div class="actions">
+    {#if copied === 'failed'}<span class="quiet" role="status">Couldn't copy. Try again.</span>{/if}
+    <button class="primary" disabled={!fresh?.length} onclick={copy}>{copied === 'copied' ? 'Copied' : 'Copy for an assistant'}</button>
+  </div>
+
+  <h3>2. Paste the changes back</h3>
+  <textarea rows="5" bind:value={answer} aria-label="The assistant's changes" placeholder="NEW | rule | not when or - | C1 C4" spellcheck="false" disabled={!last}></textarea>
+  {#if !last}
+    <p class="quiet help">Copy first: the answer names the comments as they were copied.</p>
+  {:else if answer.trim()}
+    {#if read.changes.length}
+      <p class="quiet">Tick the ones that are right. Nothing is saved until you do.</p>
+      <ul class="changes" aria-label="Changes the assistant suggests" {@attach glide}>
+        {#each read.changes as c, i (i)}
+          <li>
+            <label>
+              <input type="checkbox" checked={ticked.has(i)} onchange={(e) => tick(i, e.currentTarget.checked)} />
+              <span><span class="tag" class:new={c.kind === 'new'}>{label(c)}</span><span data-hide>{c.rule}</span>
+                <span class="quiet small" data-hide>{#if c.not}Not when: {c.not} · {/if}{#if c.kind === 'change' && c.was !== c.rule}was “{c.was}” · {/if}from {many(c.from.length, 'comment')}</span>
+              </span>
+            </label>
+          </li>
+        {/each}
+      </ul>
+    {/if}
+    <p class="quiet" role="status">{many(read.changes.length, 'change')} read.{#if read.unread}{' '}{many(read.unread, "line couldn't", "lines couldn't")} be read.{/if}</p>
+  {:else}
+    <p class="quiet help">Read as plain words. Ticked changes go to the wiki page “{BOOK}”; nothing changes a script.</p>
+  {/if}
+  {#if failed}<Notice small --notice-margin="0">The changes couldn't be saved. Check the folder is still open, then try again.</Notice>{/if}
+  <div class="actions">
+    <button class="link" onclick={onClose} disabled={busy}>Close</button>
+    <button class="primary" disabled={!chosen.length || busy} class:busy onclick={save}>{#if busy}<Spin />Saving…{:else}Save {many(chosen.length, 'change')}{/if}</button>
+  </div>
+</div>
+
+<style>
+  .body { display: flex; flex-direction: column; gap: 8px; padding: 12px 20px 20px; }
+  h3 { margin: 8px 0 0; font-size: var(--text-m); }
+  .quiet { margin: 0; font-size: var(--text-m); color: var(--muted); }
+  .small { display: block; font-size: var(--text-s); }
+  ul { margin: 0; padding-left: 18px; }
+  textarea { font: inherit; font-size: var(--text-m); padding: 9px 11px; border: 1px solid var(--line-strong); border-radius: var(--radius-l); resize: vertical; }
+  .changes { list-style: none; padding: 0; max-height: 280px; overflow-y: auto; overscroll-behavior: contain; }
+  .changes li { border-top: 1px solid var(--line); padding: 8px 0; font-size: var(--text-m); }
+  .changes label { display: flex; gap: 8px; align-items: flex-start; }
+  .changes input { margin-top: 4px; }
+  .tag { display: inline-block; margin-right: 6px; padding: 0 7px; border: 1px solid var(--line-strong); border-radius: var(--pill); font-size: var(--text-s); color: var(--muted); }
+  .tag.new { color: var(--accent); border-color: var(--accent); }
+  .actions { display: flex; justify-content: flex-end; align-items: center; gap: 8px; }
+</style>

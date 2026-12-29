@@ -5,7 +5,8 @@ a window from Export / Share with two steps. 1 Copy: what is copied is listed, t
 brief go to the clipboard for the person to paste into an assistant their workplace has approved. 2 Paste the
 answer: it is read as it is typed or pasted, and Add the notes keeps its flags for the Comments tab's Past lessons.
 
-Between the two, Wiki pages to check against (WL-2g): `AssistantPages.svelte`.
+Between the two, Wiki pages to check against (WL-2g): `AssistantPages.svelte`. A second tab, Update the rulebook
+(WL-6): `AssistantBook.svelte`.
 
 - **Used by:** `screens/Editor.svelte` (from `Header`'s Export / Share menu). **Tests:** `tests/e2e/prescreen.spec.ts`.
 - **Tour:** none.

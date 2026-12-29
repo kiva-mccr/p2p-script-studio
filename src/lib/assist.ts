@@ -29,7 +29,7 @@ export const GUIDE_PAGE = 'Screening guide'; // the wiki page that replaces the 
 export const GUIDE = `Read as an editor screening a draft of a short educational video before people review it.
 Look for: a row that tries to say more than one idea; words the audience may not know, left unexplained; a claim
 with nothing on screen to show it; dialogue and on screen that say different things; a long or tangled sentence that
-is hard to say aloud.`;
+is hard to say aloud. Never flag words someone else is quoted as saying: a quote stays as they said it.`;
 
 /** How a lesson is named in the copied text, and by the assistant in its answer: the same for a lesson whenever
  *  it is copied, so an answer still reads after more lessons are saved. */
