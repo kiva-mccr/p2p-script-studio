@@ -484,8 +484,8 @@ One example in place of the small and the big one, its three scripts one per sta
 Works (writing and reviewing), Where Does the Rain Go? (pictures, sound and the timeline) and Why Is the Sky Blue?
 (finishing and publishing). The other twelve scripts go; Git keeps them.
 
-- [ ] **BX-24a** Lighter footage (Kiva: "can we make the footage more lightweight?"): 720p, the planet from orbit at 1080p
-  in place of 4K, each clip only as long as its rows use.
+- [x] **BX-24a** Lighter footage (Kiva: "can we make the footage more lightweight?"): 720p, the planet from orbit at 1080p
+  in place of 4K, each clip only as long as its rows use. Built 2026-12-29: the whole folder 229 MB to about 100 MB.
 - [ ] **BX-24b** One example, three scripts: the Short in the app, the sea salt script's review story moved into
   Photosynthesis, the rain script approved, every feature with one home, the rest taken out. How the footage arrives
   (a button on its row, Settings, or by itself): Kiva's card.
