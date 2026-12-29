@@ -1,6 +1,6 @@
 # Script Studio: steps, what shipped, and the numbers
 
-Written on every merge to main (newest: PR 999, 2026-12-28). The numbers are in [tally.csv](tally.csv) (the app's size) and [index.csv](index.csv) (the speed session).
+Written on every merge to main (newest: PR 1000, 2026-12-29). The numbers are in [tally.csv](tally.csv) (the app's size) and [index.csv](index.csv) (the speed session).
 
 ## Steps
 
@@ -22,6 +22,7 @@ A step drops off once a merged PR names its ID.
 
 ## Merged
 
+- 2026-12-29 · [PR 1000](https://github.com/kiva-mccr/p2p-script-studio/pull/1000): Take out the undo warnings in Review, keep Pick from before (CM-13)
 - 2026-12-28 · [PR 999](https://github.com/kiva-mccr/p2p-script-studio/pull/999): Clean-up: ten bugs from the 2026-12-28 code audit, roadmap tidied
 - 2026-12-28 · [PR 997](https://github.com/kiva-mccr/p2p-script-studio/pull/997): LF-2b, LF-2c: work while the drive is down, edits sent back when it returns
 - 2026-12-28 · [PR 996](https://github.com/kiva-mccr/p2p-script-studio/pull/996): LF-2a: the scripts you open are kept on this computer
@@ -61,7 +62,6 @@ A step drops off once a merged PR names its ID.
 - 2026-12-21 · [PR 958](https://github.com/kiva-mccr/p2p-script-studio/pull/958): AS-38b: PowerPoint, web page and 3D splat thumbnails
 - 2026-12-21 · [PR 955](https://github.com/kiva-mccr/p2p-script-studio/pull/955): TL-2b: in Full and Big preview the lines for clips on top are always there
 - 2026-12-21 · [PR 957](https://github.com/kiva-mccr/p2p-script-studio/pull/957): AS-38a: PDF and TIFF thumbnails in Reuse a file; kind icons and labels on tiles
-- 2026-12-21 · [PR 956](https://github.com/kiva-mccr/p2p-script-studio/pull/956): TS-4: pictures made once and shared by every view (quick-lru)
 
 ## The app's size
 

@@ -304,3 +304,4 @@ date,commit,pr,files,lines,functions,tokens_k,sensors,title
 2026-12-28,a669448,996,553,50148,9382,1210,106,"LF-2a: the scripts you open are kept on this computer"
 2026-12-28,b8673ef,997,561,50963,9579,1226,106,"LF-2b, LF-2c: work while the drive is down, edits sent back when it returns"
 2026-12-28,a6ae354,999,561,51006,9583,1228,106,"Clean-up: ten bugs from the 2026-12-28 code audit, roadmap tidied"
+2026-12-29,a1d8f08,1000,560,50869,9558,1225,106,"Take out the undo warnings in Review, keep Pick from before (CM-13)"
