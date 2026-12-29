@@ -83,6 +83,8 @@
   // (RV-18, RV-19), sliding away (`slideAway`). Undo within that time leaves it open.
   const recent = new Linger();
   onDestroy(() => recent.clear());
+  // Put on hold, it is no longer the one read: its words lose their mark until its card is clicked again (KP-123).
+  const onHeld = (id: string) => (recent.add(id), id === active && (active = ''));
   let gone = $state<string[]>([]); // deleted here: kept as "… deleted. Undo"
   let showResolved = $state(false);
   let showHeld = $state(false);
@@ -225,7 +227,7 @@
       {#if cards.isFar(t.comment.id)}{@render far(t.comment.id)}{:else}
       <CommentCard {t} {dir} {me} quote={quoteIn} onRow={onShow} {peek} lesson={lesson(t)} where={where(t.comment)} gone={quoteGone(t.comment, rows)} leaving={leaving(t)} active={t.comment.id === active || lit.includes(t.comment.id)}
         recent={recent.has(t.comment.id)} undoResolve use={t.resolved ? undefined : use(t.comment)} onActivate={() => ((active = t.comment.id), t.comment.row && onShow(t.comment.row))}
-        {onAdd} {onApply} onDecided={(id) => recent.add(id)} onHeld={(id) => recent.add(id)}
+        {onAdd} {onApply} onDecided={(id) => recent.add(id)} {onHeld}
         onGone={(id, deleted) => (gone = deleted ? [...gone, id] : gone.filter((g) => g !== id))} />
       {/if}
     </div>
@@ -255,7 +257,7 @@
       {#if cards.isFar(t.comment.id)}{@render far(t.comment.id)}{:else}
       <CommentCard {t} {dir} {me} quote={quoteIn} onRow={onShow} {peek} lesson={lesson(t)} where={where(t.comment)} gone={quoteGone(t.comment, rows)} leaving={leaving(t)} active={t.comment.id === active}
         recent={recent.has(t.comment.id)} undoResolve use={use(t.comment)} onActivate={() => ((active = t.comment.id), t.comment.row && onShow(t.comment.row))}
-        {onAdd} {onApply} onDecided={(id) => recent.add(id)} onHeld={(id) => recent.add(id)} onGone={() => {}} />
+        {onAdd} {onApply} onDecided={(id) => recent.add(id)} {onHeld} onGone={() => {}} />
       {/if}
     </div>
   {/snippet}</SetAside>

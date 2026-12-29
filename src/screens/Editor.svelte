@@ -65,7 +65,7 @@
   import { choices } from '../lib/choices.svelte';
   import { VisitMarks } from '../lib/visitmarks.svelte';
   import { TabNew } from '../lib/tabnew.svelte';
-  import type { Attachment, Field } from '../lib/comments';
+  import { markedOf, type Attachment, type Field } from '../lib/comments';
   import { Notes } from '../lib/notes.svelte';
   import { nextOf } from '../lib/quotehit';
   import { undo, type Offer } from '../lib/undo.svelte';
@@ -1084,7 +1084,7 @@
   {#if script && dir && !missing && (writeKept || writeShown)}
     <div class="write" {@attach aside(writeShown)}>
       <Write {room} bind:script={() => script!, keepScript} bind:finding {seek} onSought={() => (seek = null)} shown={writeShown} {dir} root={folder} folderName={path[0]} {voice} {player} canPlay={canPlay} onPlayFrom={play} {name} {flagged} onFlag={flag} onChange={changed} onDeleted={deleted} onUndo={offer} onStep={step} onAct={(a) => file.steps.act(a)} onNotice={(m) => (notice = m)} onPrintBoard={printBoard}
-        talk={noted.open} {talking} onTalk={showComment} visit={marks} {came} started={file.started.rows} />
+        talk={noted.open} marked={markedOf(noted.threads, talking)} {talking} onTalk={showComment} visit={marks} {came} started={file.started.rows} />
     </div>
   {/if}
 </main>
