@@ -13,6 +13,6 @@ release instead.
 - The work is in `lib/bigexample.ts`; Open, Remove, and Start over while it is open go through the App (`big` in
   `lib/help.svelte.ts`), which closes the open script first, as for the small example.
 - Start over while it is closed runs here, with the same bar as Get and Undo in place of Start over for 10 s: it
-  copies the old one for Undo and fetches 150 MB again, and done in the App it showed nothing for minutes, then opened
+  copies the old one for Undo and fetches it all again, and done in the App it showed nothing for minutes, then opened
   it (bug, 2026-12-10). Undo shows a status too, so Open can't open it half put back.
 - A failure shows in the page (a `Notice`), never a browser dialog.

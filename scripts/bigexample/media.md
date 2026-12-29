@@ -1,10 +1,13 @@
 # `scripts/bigexample/media.ts`
 
 The big example's footage and photos (BX-1): each NASA item in `SOURCES`, cut and encoded with ffmpeg (H.264 and VP9
-at 720p or 1080p, one ProRes .mov, the 4K clip copied as filmed), and `CREDITS.md` listing each file with its source.
+at 720p, the planet from orbit at 1080p, one ProRes .mov), and `CREDITS.md` listing each file with its source.
 
 ## Rules and pitfalls
 
+- Kept light (BX-24, Kiva 2026-12-29: "can we make the footage more lightweight?"): H.264 at CRF 27 and VP9 at CRF 42,
+  each clip only as long as its rows use, plus about a second, and no 4K. That took the footage from 175 MB to about
+  50 MB with no difference seen in stills side by side. A row that shows more of a clip needs its `seconds` raised here.
 - Videos are read in place from NASA's masters with `-ss` before `-i`: only the part needed is downloaded (the 4K
   master is 3.9 GB). Photos are kept in `.bigexample-cache/`.
 - Each source was checked by hand for third-party footage, logos and music before it went in (Hurricane Matthew's

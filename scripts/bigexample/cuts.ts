@@ -11,7 +11,7 @@ export function cutTimes(log: string): number[] {
   return [...log.matchAll(/pts_time:(\d+(?:\.\d+)?)/g)].map((m) => Number(m[1]));
 }
 
-// The cuts in a video file, read at 640 wide (the 4K clip too: the scores barely change and it is ten times quicker).
+// The cuts in a video file, read at 640 wide (the scores barely change and it is quicker).
 export function cutsIn(file: string): number[] {
   // showinfo writes to stderr, which execFileSync doesn't return on success.
   const run = spawnSync('ffmpeg', ['-hide_banner', '-nostats', '-i', file, '-an', '-vf',

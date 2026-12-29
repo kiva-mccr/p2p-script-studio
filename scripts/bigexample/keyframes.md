@@ -9,4 +9,4 @@ a clip's gap is over 1.1 s, as it does for a shot cut.
 - `-force_key_frames expr:gte(t,n_forced)` rather than `-g`: `-g` counts frames, so it would need each clip's frame
   rate (25, 30 and 60 here); the expression is in seconds and works for libx264 and libvpx-vp9 alike.
 - Read the packets' `K` flag, not `-skip_frame nokey`: ffprobe's VP9 decoder ignores skip_frame and lists every frame.
-- Not checked: the 4K clip (copied as filmed, NASA's own key frames) and the ProRes file (every frame is a key frame).
+- Not checked: the ProRes file (every frame is a key frame).
