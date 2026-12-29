@@ -23,4 +23,6 @@ folder (`.studio/screenpages/`, docs/studio-folder.md).
 - The picks are the folder's, not a script's: `root`, never `dir`. A change goes on top of the newest file, and its time
   is always later than that file's, whatever this computer's clock says.
 - A page renamed or deleted stays in the picks under its old path: the window shows it as not found, to take off.
+- The team rulebook's counts after a rule (WL-6, lib/rulebook.md) are left out of its words and its code, so the code
+  stays the same when the counts change.
 - Real wording rules never go in this repo's tests or docs: made-up ones only.

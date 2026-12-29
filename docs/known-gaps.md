@@ -636,6 +636,9 @@ drive (SMB) rather than OneDrive: where a line says "real OneDrive", read "the r
 - Learning from an assistant's notes (WL-5, 2026-12-28): seen in the test browser with made-up notes. Not seen: whether a
   real assistant leaves alone what was set aside, or goes quiet on things that matter; a note resolved on one computer
   folding on another; the first read of every script's set-aside notes on the network drive (not timed).
+- The team rulebook (WL-6, 2026-12-29): seen in the test browser with a made-up answer typed by hand; in the experiments
+  a stand-in assistant wrote good rules from made-up comments. Not seen: a real work assistant's answer to the copy,
+  the first read of every script's comments on the network drive (not timed), two people updating it at once.
 - Working while the drive is down (LF-2b, LF-2c, 2026-12-28): seen in the test browser with a folder made to fail. Not
   seen: a real network drive going (Windows may hang for a while before it says so), whether Edge asks for its OK to the
   folder again after an outage or when it opens during one (the first screen may then ask for a folder it can't open),

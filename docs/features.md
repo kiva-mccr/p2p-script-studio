@@ -492,7 +492,12 @@ Status: a first working version. What it does today:
   A note works like a comment: Resolve it (it folds under Resolved, with Reopen; editing its words away resolves it by
   itself) or save it as a lesson with its bookmark. The next copy learns from them: saved lessons, suggestions you
   used, and what you set aside with Doesn't apply in any script, so it isn't raised again.
-  Discard assistant's notes, at the top of the open list, clears them all for everyone (with Undo), ready for an updated answer. The app sends
+  Discard assistant's notes, at the top of the open list, clears them all for everyone (with Undo), ready for an updated answer.
+  The same window's second tab, Update the rulebook, keeps the wiki page "Team rulebook": it copies the rulebook and
+  every comment that ended since the last update, in every script (the row's words, the comment, how it ended and the
+  replies; never who), for the assistant to suggest new rules and changes. Paste its answer back, tick the ones that
+  are right and Save: the page gets them, with how often each rule was raised and set aside, and screening checks
+  against it from then on (with Undo). The app sends
   nothing itself, the assistant may flag and offer a swap of 8 words at most, and nothing it says changes the
   script.
 - **Flags:** flag a row to come back to it (the flag under its number, shown when you point at the row), with an

@@ -25,6 +25,8 @@ reads the assistant's answer back as flags (`Note`). No AI in the app and nothin
   lessons were saved still names the right ones. Two lessons whose ids end alike share a code; the first wins.
 - Words the assistant quotes that aren't in the row (it reworded them) make the flag one on the whole row, not a
   line that can't be read: the flag is still worth seeing.
+- The built-in brief says never to flag someone else's quoted words (WL-6): in the 12-29 experiment every way of
+  remembering still flagged a forecaster's quote about twice a run.
 - The brief is the wiki page `Screening guide` (docs/wiki.md) when there is one, else `GUIDE`.
 - The example line in the instructions uses no word of the example script: a word the app's own text shares with
   the example stops being a giveaway for Feedback's cover test (cover.spec.ts failed on "everyday").

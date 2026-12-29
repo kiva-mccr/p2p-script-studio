@@ -5,7 +5,8 @@ step is ticked in ROADMAP.md (search by its ID), not listed here. Rewritten shor
 history is in git (`git log -- .claude/status.md`), cut again on 2026-12-28.
 
 ## Now
-- Nothing half-built. Last landed (2026-12-29): BX-24, three small examples, each with its part of the tour, and a
+- Nothing half-built. Last landed (2026-12-29): WL-6, the team rulebook (Screen with an assistant's second tab), after
+  research and experiments on how the assistant learns best. Before it, BX-24, three small examples, each with its part of the tour, and a
   lighter big example.
 - The documentation was checked against the site and corrected on 2026-12-29, through PR 1005.
 - Before that (2026-12-28): the pre-screen's lessons and assistant notes (WL-2e to WL-5) and working

@@ -14,6 +14,7 @@ import { writeSummary } from '../../src/lib/summary';
 import { addWord } from '../../src/lib/words';
 import { addHide } from '../../src/lib/prescreenhides';
 import { addScreening } from '../../src/lib/screening';
+import { addTaken } from '../../src/lib/rulebook';
 import { pickPage } from '../../src/lib/screenpages';
 
 // Every kind of file the app writes in `.studio/` (docs/studio-folder.md), written with a fixed clock and fixed random
@@ -89,6 +90,8 @@ describe('the .studio folder, byte for byte', () => {
     await pickPage(root, 'Style guide', true, 'Sam', new Date(clock)); // WL-2g
     vi.setSystemTime(tick());
     await addHide(dir, '20261228T100000123Z_k2m9qa7x#0', 'k3f9a', 'Sam', new Date(clock), 'used');
+    vi.setSystemTime(tick());
+    await addTaken(root, ['n1', 'n2'], 'Sam', new Date(clock)); // WL-6
 
     const now = { ...(await files(root)) };
     if (process.env.UPDATE_GOLDEN) writeFileSync(GOLDEN, JSON.stringify(now, null, 2) + '\n');

@@ -7,6 +7,7 @@
 <script lang="ts">
   // "Screen with an assistant" (WL-2f, Kiva's Go 2026-12-28), from Export / Share: copy the script, the lessons and
   // the brief to paste into an assistant the workplace has approved, then paste its answer back. See Assistant.md.
+  import AssistantBook from './AssistantBook.svelte';
   import AssistantPages from './AssistantPages.svelte';
   import Notice from './Notice.svelte';
   import Spin from './Spin.svelte';
@@ -38,6 +39,8 @@
   let pages = $state.raw<Page[]>([]); // the wiki's pages that can be picked (WL-2g)
   let picked = $state.raw<string[]>([]); // the picked ones' paths, the same for everyone in the folder
   let unread = $state(false); // the wiki's pages couldn't be read: said, and none are copied
+  let wikiRead = $state(false);
+  let tab = $state<'script' | 'book'>('script'); // WL-6: the second tab updates the team rulebook
   let names = $state(false);
   let copied = $state<'' | 'copied' | 'failed'>('');
   let answer = $state('');
@@ -53,8 +56,9 @@
       guide = text ?? '';
       if (found) (pages = pickable(found[0], briefs)), (picked = found[1]);
       else unread = true;
+      wikiRead = true;
       ({ past, aside, elsewhere } = all);
-    });
+    }, () => ((unread = true), (wikiRead = true))); // said in both tabs, rather than reading on for ever
   });
 
   const chosen = $derived(picked.flatMap((path) => pages.filter((p) => p.path === path)).map(rulesOf));
@@ -94,6 +98,13 @@
 
 <Window labelledby="assistant-title" width={560} canClose={!busy} {onClose} data-assistant>
   {#snippet top()}<h2 id="assistant-title">Screen with an assistant</h2>{/snippet}
+  <div class="switch" role="group" aria-label="What to do">
+    <button type="button" aria-pressed={tab === 'script'} onclick={() => (tab = 'script')} disabled={busy}>Screen this script</button>
+    <button type="button" aria-pressed={tab === 'book'} onclick={() => (tab = 'book')} disabled={busy}>Update the rulebook</button>
+  </div>
+  {#if tab === 'book'}
+    <AssistantBook {root} pages={wikiRead && !unread ? pages : null} wikiUnread={unread} {picked} aside={[...aside, ...elsewhere]} {me} {onClose} />
+  {:else}
   <div class="body">
     <h3>1. Copy</h3>
     <p class="quiet">Copies the text below for you to paste into an assistant. The app sends nothing itself.</p>
@@ -131,9 +142,13 @@
       <button class="primary" disabled={!past || !read.notes.length || busy} class:busy onclick={add}>{#if busy}<Spin />Adding…{:else}Add the notes{/if}</button>
     </div>
   </div>
+  {/if}
 </Window>
 
 <style>
+  .switch { display: flex; gap: 2px; margin: 12px 20px 0; padding: 3px; border-radius: var(--radius-l); background: var(--tray); align-self: flex-start; width: fit-content; }
+  .switch button { min-height: 32px; padding: 0 12px; border: 0; border-radius: var(--radius-m); background: none; color: var(--muted); font-size: var(--text-m); }
+  .switch button[aria-pressed='true'] { background: var(--white); color: var(--ink); box-shadow: var(--shadow-1); }
   .body { display: flex; flex-direction: column; gap: 8px; padding: 12px 20px 20px; }
   h3 { margin: 8px 0 0; font-size: var(--text-m); }
   .quiet { margin: 0; font-size: var(--text-m); color: var(--muted); }
