@@ -54,13 +54,28 @@ export async function openExample(): Promise<FileSystemDirectoryHandle> {
   try {
     return await root.getDirectoryHandle(NAME);
   } catch {
-    return fill(await root.getDirectoryHandle(NAME, { create: true }));
+    return make(root);
+  }
+}
+
+// The pieces of the app only the example uses, fetched before any folder is made or removed (BX-24): a tab left open
+// over a deploy can't fetch them any more, and an example half made would open empty ever after.
+const pieces = () => Promise.all([import('./examplefiles'), import('./exampleparts'), import('./branches'), import('./lessons')]);
+
+async function make(root: FileSystemDirectoryHandle): Promise<FileSystemDirectoryHandle> {
+  await pieces();
+  try {
+    return await fill(await root.getDirectoryHandle(NAME, { create: true }));
+  } catch (error) {
+    await removeWhenFree(root, NAME).catch(() => {}); // nothing half made is left for the next visit
+    throw error;
   }
 }
 
 // Puts the example back as new. The old copy is kept until the next start over, so `undo` can bring it back.
 export async function startOver(): Promise<Restarted> {
-  return startOverIn(await home(), NAME, BEFORE, async (root) => fill(await root.getDirectoryHandle(NAME, { create: true })));
+  await pieces(); // before the old one goes
+  return startOverIn(await home(), NAME, BEFORE, make);
 }
 
 export type Restarted = { folder: FileSystemDirectoryHandle; undo: () => Promise<FileSystemDirectoryHandle> };

@@ -1,6 +1,6 @@
 import { expect, test, type Page } from './base';
 import { readsDone, exampleTag } from './folder';
-import { globSync, readdirSync, readFileSync } from 'node:fs';
+import { globSync, readFileSync } from 'node:fs';
 import ts from 'typescript';
 
 // Feedback's Cover on every screen (AP-65): it hides only what is marked as the script's or a person's, so the app's
@@ -28,7 +28,7 @@ const literals: string[] = [];
   if (ts.isStringLiteralLike(node)) literals.push(node.text);
   ts.forEachChild(node, strings);
 })(ts.createSourceFile('example.ts', exampleTs, ts.ScriptTarget.Latest));
-const files = [...readdirSync(`${DIR}/assets`), 'leaf-from-my-garden.jpg', 'reading-time.png']; // the last: the picture Take a picture names after the example's calculator (WK-1)
+const files = [...globSync('docs/example/*/assets/*').map((f) => f.split('/').at(-1)!), 'leaf-from-my-garden.jpg', 'reading-time.png']; // the last: the picture Take a picture names after the example's calculator (WK-1)
 const texts = files.filter((f) => f.endsWith('.txt')).map((f) => read(`${DIR}/assets/${f}`));
 // A file's name shows changed too: an .svg drawn as zoom-sketch.png, a video's leaf-push-in-last-frame.png.
 const stems = files.map((f) => f.replace(/\.[^.]+$/, ''));

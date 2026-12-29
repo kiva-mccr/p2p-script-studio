@@ -86,3 +86,5 @@ Start over and its Undo, and whether the offer on the first-time screen is folde
   and Sam rejects the suggestion with a reason, and row 4's recipe is Maya's, on a line of
   its own ("The whole recipe") split off, joined back and closed. Sam's later save touches row 4 too: a row changed only
   on a joined line isn't in Review's count (KP-122). The archived scripts and the template went.
+- What only the example uses is fetched (`pieces`) before a folder is made or removed, and a folder whose making fails is
+  removed: otherwise a tab left open over a deploy left an empty example that every later visit opened (review of BX-24b).

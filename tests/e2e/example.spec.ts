@@ -306,3 +306,23 @@ test("the photosynthesis example's review has a rejected suggestion two reviewer
   await page.getByRole('button', { name: /changes since r1/ }).click(); // folded under r2 (BX-15a)
   await expect(page.getByRole('navigation', { name: 'Versions' }).getByText('Joined lines')).toBeVisible();
 });
+
+// Found in the review of BX-24b: a tab left open over a deploy can't fetch the example's own pieces.
+for (const [what, blocked] of [['its words', /examplefiles/], ['one of its pictures', /leaf-closeup/]] as const) {
+  test(`an example that cannot fetch ${what} leaves nothing behind, and opens whole on the next try`, async ({ page }) => {
+    await page.route(blocked, (route) => route.abort());
+    await page.goto('./');
+    const failed = page.waitForEvent('requestfailed', (request) => blocked.test(request.url()));
+    await page.getByRole('button', { name: 'Open the example' }).click();
+    await failed;
+    await expect.poll(() => page.evaluate(async () => {
+      const names: string[] = [];
+      for await (const name of (await navigator.storage.getDirectory()).keys()) names.push(name);
+      return names.includes('Example');
+    })).toBe(false);
+    await page.unroute(blocked);
+    await page.reload();
+    await page.getByRole('button', { name: 'Open the example' }).click();
+    await expect(page.locator('a.row')).toHaveCount(3);
+  });
+}
