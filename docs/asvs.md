@@ -128,7 +128,7 @@ In all: 23 met, 1 partly, 46 not applicable, of 70.
 | Requirement | Status | How |
 | --- | --- | --- |
 | **V12.1.1** Only the latest recommended versions of the TLS protocol are enabled, such as TLS 1.2 and TLS 1.3. The latest version of the TLS protocol must be the preferred option. | Met | Cloudflare's minimum TLS version is 1.2 and TLS 1.3 is on (zone settings, seen 2026-11-20). |
-| **V12.2.1** TLS is used for all connectivity between a client and external facing, HTTP-based services, and does not fall back to insecure or unencrypted communications. | Met | Always Use HTTPS and HSTS; the page connects only to its own HTTPS address (`connect-src 'self'`). The sealed file connects to nothing. |
+| **V12.2.1** TLS is used for all connectivity between a client and external facing, HTTP-based services, and does not fall back to insecure or unencrypted communications. | Met | Always Use HTTPS and HSTS; the page connects only to two HTTPS addresses, its own and its files site (`connect-src`, BX-9). The sealed file connects to nothing. |
 | **V12.2.2** External facing services use publicly trusted TLS certificates. | Met | Publicly trusted certificates (Cloudflare at the edge, GitHub Pages behind it). |
 
 ## V13 Configuration

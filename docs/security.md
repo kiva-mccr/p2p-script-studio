@@ -16,10 +16,8 @@ Content Security Policy (`src/lib/csp.ts`), so the browser enforces that:
 - Every e2e test fails if a feature breaks the policy (`tests/e2e/base.ts`).
 
 Found while doing SE-1: when a speech model started, ONNX Runtime's code and WebAssembly were loaded from
-cdn.jsdelivr.net. They now come from the app's own files (`src/lib/models.ts`).
-
-Opening a script with cuts on a word (the example has some) downloads Whisper's files from Hugging Face by itself.
-Hugging Face sees the computer's IP address and which model, never the script or the sound.
+cdn.jsdelivr.net. They now come from the app's own files (`src/lib/models.ts`), and since SE-5 the models themselves
+come from the files site: the app never asks Hugging Face for anything (only the build that fills the files site does).
 
 ## Why 100/100 needs headers
 
@@ -49,8 +47,9 @@ X-Content-Type-Options (-5) are lost: about 55 at best.
    **SE-9** (asked by the user) Integrity hashes on the app's own script and stylesheet. Done 2026-11-18.
 5. **SE-5** Speech models served from the app (D2, agreed by the user 2026-11-18, built when there's room): the deploy
    downloads pinned model files from Hugging Face, checks their SHA-256 and publishes them with the app (never in
-   the repo). The policy then becomes `connect-src 'self'`. Done 2026-11-19 (models.lock.json, scripts/models.ts; the
-   sealed app takes them as a zip in Settings).
+   the repo). The policy then became `connect-src 'self'`; since BX-9 the models are on the files site, the one other
+   address it names. Done 2026-11-19 (models.lock.json, scripts/models.ts; the sealed app takes them as a zip in
+   Settings).
 6. **SE-6** Offline app (PWA): replaced by SE-10 (the user, 2026-11-18: the website, or a fully sealed file; no installed app).
    **SE-10** The sealed app: one HTML file whose policy names no address, built and attested by each deploy, offered on
    ? › Download sealed with five checks for IT. Done 2026-11-18; the speech models as its second file came with SE-5.

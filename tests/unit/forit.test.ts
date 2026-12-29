@@ -38,11 +38,17 @@ describe('the For IT page', () => {
     expect(all).toMatch(/backupKey = .*`unsaved:\$\{/); // unsaved typing (lib/saving.svelte.ts)
     expect(all).toMatch(/`seen-\$\{tab\}:\$\{folder\}/); // tab counts (lib/tabcounts.ts)
     for (const key of Object.keys(LOCAL_KEYS)) expect(text(false)).toContain(`localStorage ${key}`);
+    // Any key named for a folder (`word:${folder}…`), such as `visit:` and `script-list:`, which the page once left out.
+    const named = [...all.matchAll(/(?:`|KEPT = ')([a-z-]+:)(?:\$\{(?:folder|folder\.name|root\.name|this\.#root\.name)\}|')/g)].map((m) => m[1]);
+    expect(named.length).toBeGreaterThan(7);
+    for (const key of named) expect(Object.keys(LOCAL_KEYS)).toContain(key);
   });
 
   it('names sessionStorage, the only other storage the app uses', () => {
     const keys = new Set([...all.matchAll(/sessionStorage\.\w+\('([^']+)'/g)].map((m) => m[1]));
     for (const key of keys) expect(text(false)).toContain(`sessionStorage ${key}`);
+    expect(all).toContain("UPDATED = 'studio.updated'"); // the sealed file's, after an update (lib/selfupdate.ts)
+    expect(text(true)).toContain('sessionStorage studio.updated');
     expect(all).not.toMatch(/document\.cookie|caches\.open/);
   });
 

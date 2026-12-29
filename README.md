@@ -16,7 +16,7 @@ no install.
 - **Review built in.** Comments and suggestions that the writer accepts or rejects, each person's marked in their own colour; a resolved comment keeps how its words or row changed.
 - **Every version kept.** See who changed what, branch, join and restore.
 - **Ready for production.** Print, teleprompter, Fountain, Final Draft, subtitles, Resolve / Premiere and video.
-- **Locked down.** It talks only to its own site; IT gets one page to check it.
+- **Locked down.** It talks only to its own two addresses and sends them nothing; IT gets one page to check it.
 
 | | |
 |---|---|
@@ -42,11 +42,12 @@ you pick, and ? › Update… swaps in a new version.
 ### A slow network drive
 
 Pick a second folder on your own computer and the pictures, videos and takes you open are copied there, so only the
-first visit waits on the drive ([docs/local-folder.md](docs/local-folder.md)).
+first visit waits on the drive. The scripts you open are kept there too: if the drive goes down you go on editing, and
+your edits are sent when it is back ([docs/local-folder.md](docs/local-folder.md)).
 
 ### For IT
 
-? › For IT is one page to send on: where the data goes, the one address it talks to, how to check the files it serves
+? › For IT is one page to send on: where the data goes, the two addresses it talks to, how to check the files it serves
 against GitHub's signed build, and the Chrome and Edge policies IT can set. The same text is
 [docs/for-it.md](docs/for-it.md); problems are reported privately as [SECURITY.md](SECURITY.md) says.
 

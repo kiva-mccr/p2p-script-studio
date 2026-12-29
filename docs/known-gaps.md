@@ -100,8 +100,8 @@ drive (SMB) rather than OneDrive: where a line says "real OneDrive", read "the r
   counting as out only when the script is opened again. The script list's For me lists a branch out for review
   (HI-4h), tested in one browser only.
 - Comments per branch (HI-4d, second part): one browser only. An older open copy of the app does not know
-  branches' comments: it shows every branch's comments on script.md until it is reloaded. Flags on rows are still
-  every branch's. History places a branch's comments on the versions of every branch, not only its own.
+  branches' comments: it shows every branch's comments on script.md until it is reloaded. History places
+  a branch's comments on the versions of every branch, not only its own.
 - A join onto another branch (HI-4c, second part) while someone is typing in that branch: a join saves over the
   branch's text as a restore does, so typing they had not saved to History yet is only in the version before. A
   branch closed while someone has it open: they keep working in it until they open the script again.
@@ -162,7 +162,8 @@ drive (SMB) rather than OneDrive: where a line says "real OneDrive", read "the r
 - Feedback mode (AP-48) in real Chrome/Edge: the issue link was only caught in tests (no GitHub here); pasting the
   copied picture into a real GitHub issue and the `feedback` label (applied only for people who may label) are unseen.
 - The policy (SE-1) in real Chrome/Edge with the real speech models: only a tiny ONNX session was seen loading the
-  runtime from the app's own files; a real model download from Hugging Face under the policy is unseen.
+  runtime from the app's own files; a real model download under the policy (from the files site since BX-9) is
+  unseen in Edge on Windows.
 - Dragging the playhead (SB-12) with a real take and a real mouse or touch screen: a take starting part way was only
   played as the fake WAV; nothing was heard here.
 - Comments resolved by deleting a row or replacing words (RV-24) with two real computers: only one person's saves
@@ -282,9 +283,9 @@ drive (SMB) rather than OneDrive: where a line says "real OneDrive", read "the r
 - The big example (BX-1, 2026-12-09) was checked only by the app's own parser (19 rows, every named file there) and
   by looking at frames: it was never opened in a browser here, and its zip from the workflow was not seen before it
   merged. Its takes' words are left for the app to hear.
-- Settings › Big example (BX-2, 2026-12-09) was tested with made-up files routed in the test browser; the 150 MB
-  download into real Chrome's private storage, and the deploy step that puts the release beside the site, are seen
-  only on the live site.
+- Settings › Big example (BX-2, 2026-12-09) was tested with made-up files routed in the test browser; the
+  download (150 MB then, about 45 MB since BX-24) into real Chrome's private storage, and the deploy step that puts the
+  release beside the site, are seen only on the live site.
 - Smooth tab switching (TS-1): Write kept while another tab is shown was measured in test Chromium with the processor
   slowed 4×, not on a real work laptop; how much memory a kept 1,000-row Write holds on a real machine is unseen.
 - Feedback's picture (AR-10a): a part taller than the window drawn only where it shows, and one copy for both

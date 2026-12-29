@@ -35,7 +35,7 @@ look at the files can hold it (`tests/unit/rules.test.ts`).
   A long list of comment cards is windowed the same way (AR-1b, lib/cardwindow.md): code that looks for a card in
   the page calls `await drawCard(id)` first; a third long list uses `NearWindow` (lib/nearwindow.md), never its own.
   Quoted words are marked through `QuoteMarks` (lib/quotemarks.md), kept per cell, never found again on a key.
-- Settings is fifteen sections in five groups by where a person looks (ST-1, `GROUPS` in screens/Settings.md: the order and the groups' names are the user's pick; You first, ME-1: screens/YouSettings.md; six list other screens' choices, AR-8b, screens/ScreenChoices.md: a choice a
+- Settings is sixteen sections in five groups by where a person looks (ST-1, `GROUPS` in screens/Settings.md: the order and the groups' names are the user's pick; You first, ME-1: screens/YouSettings.md; six list other screens' choices, AR-8b, screens/ScreenChoices.md: a choice a
   screen remembers gets a line there and is read through `choices` where the screen can be open behind the window,
   lib/choices.svelte.md; Big example, BX-2; Help and helpers, AR-7, where every helper has a switch and two working
   pictures, off and on: lib/helpers.svelte.md; a new helper is tried by the user in a working mock-up and agreed

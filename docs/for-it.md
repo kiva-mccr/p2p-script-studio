@@ -26,7 +26,7 @@ The arrows are the only ways data moves. The website is downloaded like any page
 | Permission | Why, and when | Browser feature |
 | --- | --- | --- |
 | One folder, read and write | The folder you pick, nothing above or beside it. The browser asks, and asks again after a restart. | File System Access |
-| A second folder, optional | A folder on the same computer, if the person picks one. Their settings are kept there as `settings.json`, and the pictures, videos and voice takes of scripts they open are copied there (`copies/`, 10 GB at most to start) so they are read over the network once. The scripts they open are kept there too, with their comments, History and small files (`scripts/`): script text, as in the team's folder. When that folder can't be reached they are opened and edited there, and the edits are sent to the team's folder when it is back. The copies stay on that computer until cleared in Settings. Nothing from the folder goes to the team's folder or anywhere else. | File System Access |
+| A second folder, optional | A folder on the same computer, if the person picks one. Their settings are kept there as `settings.json`, and the pictures, videos and voice takes of scripts they open are copied there (`copies/`, 10 GB at most to start) so they are read over the network once. The scripts they open are kept there too, with their comments, History and small files (`scripts/`): script text, as in the team's folder. When that folder can't be reached they are opened and edited there, and the edits are sent to the team's folder when it is back. The copies stay on that computer until cleared in Settings. Nothing else in it goes to the team's folder, and nothing goes anywhere else. | File System Access |
 | Microphone | Only when you record a take or turn on Follow my voice. The sound is saved to the folder or heard on the computer, never sent. | `getUserMedia` |
 | Clipboard | Writes when you press a Copy button; reads only when you paste. One Copy button (Screen with an assistant) copies the script's text, the team's lessons and the wiki pages picked there, for the person to paste into an assistant their workplace has approved: the app itself sends it nowhere. | Clipboard |
 | Everything else | Refused by the site's own header: camera, location, payments, USB, serial ports, HID devices, MIDI. | `Permissions-Policy` |
@@ -59,6 +59,11 @@ On this computer, for this site only. Clearing the site's data (the padlock in t
 | `localStorage branch:…` | Which branch of a script this person works in, under the folder's and script's names. |
 | `localStorage unsent:…` | Edits made while the team's folder couldn't be reached that someone else's clash with, under the folder's and script's names. Removed once you have picked. |
 | `localStorage unsaved:…` | Typing not saved to the folder yet, in case the tab closes first, under the folder's and script's names. Removed once saved. |
+| `localStorage unsaved-video:…` | What was typed on Export's Published video as the team's folder stopped answering, under the folder's and script's names. Removed once saved. |
+| `localStorage lost-video:…` | The same, where someone else changed the same field meanwhile: kept to show you both, until you dismiss it. |
+| `localStorage script-list:…` | Under the folder's name: the script list as last seen (titles, status, who edited last, counts, the first words of replies to you), so it shows right away. |
+| `localStorage replies-seen:…` | Which replies on the script list you have opened, under the folder's name. No text. |
+| `localStorage visit:…` | When you last opened each script, under the folder and script names (for the rows marked as changed since). |
 | `localStorage seen-…` | When you last looked at each tab of a script, under the folder and script names (for the counts on the tabs). |
 | `localStorage plugins:…` | Which plugins from the folder's `plugins/` you agreed to run, each with its file fingerprint, under the folder's name. |
 | `localStorage studio.name` | Your name, as you typed it. |
@@ -71,7 +76,7 @@ On this computer, for this site only. Clearing the site's data (the padlock in t
 
 ## How to check it
 
-1. **Watch the network.** Press F12, open the Network tab and use the app: every request goes to `p2p-script-studio.kivamccr.xyz`. [Chrome DevTools: Network](https://developer.chrome.com/docs/devtools/network)
+1. **Watch the network.** Press F12, open the Network tab and use the app: every request goes to `p2p-script-studio.kivamccr.xyz` or `p2p-files.kivamccr.xyz`. [Chrome DevTools: Network](https://developer.chrome.com/docs/devtools/network)
 2. **Read the rules.** The policy is the first tag in the page and a response header. Paste it into Google's evaluator. [CSP Evaluator](https://csp-evaluator.withgoogle.com/)
 3. **Grade the headers.** MDN's HTTP Observatory on `p2p-script-studio.kivamccr.xyz`. The app's own check runs daily and fails if a header changes. [HTTP Observatory](https://developer.mozilla.org/observatory)
 4. **Scan it.** An OWASP ZAP baseline scan, or the scanner you already use: `zap-baseline.py -t https://p2p-script-studio.kivamccr.xyz/` [ZAP baseline scan](https://www.zaproxy.org/docs/docker/baseline-scan/)
@@ -136,7 +141,7 @@ The file opens from the computer, and the app talks only to the folder you pick.
 | Permission | Why, and when | Browser feature |
 | --- | --- | --- |
 | One folder, read and write | The folder you pick, nothing above or beside it. The browser asks, and asks again after a restart. | File System Access |
-| A second folder, optional | A folder on the same computer, if the person picks one. Their settings are kept there as `settings.json`, and the pictures, videos and voice takes of scripts they open are copied there (`copies/`, 10 GB at most to start) so they are read over the network once. The scripts they open are kept there too, with their comments, History and small files (`scripts/`): script text, as in the team's folder. When that folder can't be reached they are opened and edited there, and the edits are sent to the team's folder when it is back. The copies stay on that computer until cleared in Settings. Nothing from the folder goes to the team's folder or anywhere else. | File System Access |
+| A second folder, optional | A folder on the same computer, if the person picks one. Their settings are kept there as `settings.json`, and the pictures, videos and voice takes of scripts they open are copied there (`copies/`, 10 GB at most to start) so they are read over the network once. The scripts they open are kept there too, with their comments, History and small files (`scripts/`): script text, as in the team's folder. When that folder can't be reached they are opened and edited there, and the edits are sent to the team's folder when it is back. The copies stay on that computer until cleared in Settings. Nothing else in it goes to the team's folder, and nothing goes anywhere else. | File System Access |
 | Microphone | Only when you record a take or turn on Follow my voice. The sound is saved to the folder or heard on the computer, never sent. | `getUserMedia` |
 | Clipboard | Writes when you press a Copy button; reads only when you paste. One Copy button (Screen with an assistant) copies the script's text, the team's lessons and the wiki pages picked there, for the person to paste into an assistant their workplace has approved: the app itself sends it nowhere. | Clipboard |
 | Everything else | Never asked for. A file opened from the computer can't carry a Permissions-Policy header, so this one rests on the code, which is public. |  |
@@ -163,6 +168,11 @@ On this computer, for this site only. Clearing the site's data (the padlock in t
 | `localStorage branch:…` | Which branch of a script this person works in, under the folder's and script's names. |
 | `localStorage unsent:…` | Edits made while the team's folder couldn't be reached that someone else's clash with, under the folder's and script's names. Removed once you have picked. |
 | `localStorage unsaved:…` | Typing not saved to the folder yet, in case the tab closes first, under the folder's and script's names. Removed once saved. |
+| `localStorage unsaved-video:…` | What was typed on Export's Published video as the team's folder stopped answering, under the folder's and script's names. Removed once saved. |
+| `localStorage lost-video:…` | The same, where someone else changed the same field meanwhile: kept to show you both, until you dismiss it. |
+| `localStorage script-list:…` | Under the folder's name: the script list as last seen (titles, status, who edited last, counts, the first words of replies to you), so it shows right away. |
+| `localStorage replies-seen:…` | Which replies on the script list you have opened, under the folder's name. No text. |
+| `localStorage visit:…` | When you last opened each script, under the folder and script names (for the rows marked as changed since). |
 | `localStorage seen-…` | When you last looked at each tab of a script, under the folder and script names (for the counts on the tabs). |
 | `localStorage plugins:…` | Which plugins from the folder's `plugins/` you agreed to run, each with its file fingerprint, under the folder's name. |
 | `localStorage studio.name` | Your name, as you typed it. |
@@ -170,6 +180,7 @@ On this computer, for this site only. Clearing the site's data (the padlock in t
 | localStorage, other keys | Settings: hide help text, the timeline open, the playback speed, print and teleprompter choices, the microphone picked, the tour seen, which big example was downloaded. |
 | `sessionStorage studio.example` | Whether this tab is in the example. Gone when the tab closes. |
 | `sessionStorage local-taken` | That this tab already loaded again with the settings from the folder on this computer, so it never does twice. Gone when the tab closes. |
+| `sessionStorage studio.updated` | Which version an update replaced, for the note after the page loads again. Removed once shown. |
 
 ### How to check it
 

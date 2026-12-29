@@ -7,8 +7,8 @@ add box, a collage layout's name, Who finds or films it, a subtitle line, a sugg
 - **Used by:** `screens/List.svelte`, `screens/LessonSave.svelte`, `screens/Credits.svelte`, `screens/QuickAdd.svelte`,
   `screens/FilesCell.svelte`, `screens/CollagePlaces.svelte`, `screens/Finders.svelte`, `screens/Subtitles.svelte`,
   `screens/CommentCard.svelte`.
-  **Tests:** `tests/e2e/list.spec.ts`, `tests/e2e/lessons.spec.ts`, `tests/e2e/credits.spec.ts`,
-  `tests/e2e/focusnow.spec.ts`; `tests/unit/rules.test.ts` refuses a new `autofocus`.
+  **Tests:** `tests/e2e/list.spec.ts`, `tests/e2e/lessons.spec.ts`, `tests/e2e/credits.spec.ts`;
+  `tests/unit/rules.test.ts` refuses a new `autofocus`.
 
 ## Rules and pitfalls
 
