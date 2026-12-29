@@ -27,6 +27,7 @@ history is in git (`git log -- .claude/status.md`), cut again on 2026-12-28.
   (docs/known-gaps.md).
 - AP-36: which pop-up opened away from where they looked (they don't remember; open until seen again).
 - LF-2: a real outage of the network drive in Edge on Windows.
+- GP-1 to GP-6 (holes in the roadmap, 2026-12-29, four with mock-ups): Kiva to rank; cards in the thread "Find and mock up roadmap gaps".
 - Unranked, all in ROADMAP.md: KP-99 (Photoshop's half), KP-117, KP-118, KP-120, KP-121, WL-2b to WL-2d, SW-3, DR-4, BX-19, PL-2, SM-5,
   TA-1, PF-24 to PF-29, OR-1, OR-2, OR-4, OR-5.
 
