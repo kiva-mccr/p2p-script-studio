@@ -13,6 +13,9 @@ changed since stays theirs, and yours is kept apart (`lost-video:…`) for the p
 - video.md has no History: what is written over is gone. So the page refuses changes in an outage (Kiva, 2026-12-29:
   "Refuse changes"), and what was typed just before never replaces a teammate's (Kiva: "Keep and save them later").
 - With the drive up the last to type still wins (`mergeVideo`); this rule is only for what waited.
-- Sent from three places, each safe to repeat: the drive coming back, the app opening, and the page opening.
+- Sent from three places, each safe to repeat: the drive coming back, the app or the script opening, and
+  the page opening (or still asking after the drive, once left).
 - What waits is let go of only if it is still what was sent: more may have been typed meanwhile.
+- Named by the folder's name, as unsaved typing is (`backupKey`): two shared folders of one name with a script of one name
+  would share it.
 - `published` and `branch` go together, theirs when either changed.

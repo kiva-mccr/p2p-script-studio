@@ -20,4 +20,11 @@ the saving stands (`state`: reading, saved, saving, failed, unread). `changed()`
 - What is typed is kept in the browser until it is saved (lib/videokept.md); after a failed save the next one lets a
   teammate's change stay, as time has passed.
 - Read through `videoNow`, never `readVideo`: a drive that is gone says "not there" too, and the page came up blank.
-- A save begun before an outage is given up if the drive answers only after it (`videoPage.outages`).
+- A drive that hangs answers late, or never (found by the fresh-eyes review): a save or a read begun before the page was
+  locked is given up (`#turn`, `videoPage.outages`), asked once more just before the file is put in place, or it wrote
+  the old text over a teammate's; whoever waited for it is let go (`#giveUp`), or no later save ever ran; and each try
+  to unlock has a time limit.
+- A key typed during a write: the kept copy is cleared only when nothing newer is typed, and a field a teammate won takes
+  their value even while you type in it, or the next save put yours over theirs.
+- What waits but can't be written while the file can be read is shown as "Couldn't save", never as unread.
+- `stand`: the script is Published already when its date is written, so a lock in between keeps the date to send.

@@ -77,6 +77,9 @@
   }
 
   let picking = $state(false);
+  $effect(() => {
+    if (!open) picking = false; // locked under the open window: a picture picked now couldn't be saved
+  });
   let busy = $state(false);
   let failed = $state('');
   const NOT_PUBLISHED = "It couldn't be published. If the shared folder is busy, wait a moment and try again.";
@@ -90,9 +93,7 @@
       await page.save();
       if (page.state === 'failed' || page.state === 'away') return;
       if (!(await (on ? onPublish(link) : onUnpublish()))) return void (failed = on ? NOT_PUBLISHED : NOT_UNPUBLISHED);
-      page.video.published = on ? new Date().toISOString().replace(/\.\d+Z$/, 'Z') : '';
-      page.video.branch = on ? branch : '';
-      await page.save();
+      await page.stand(on ? new Date().toISOString().replace(/\.\d+Z$/, 'Z') : '', on ? branch : '');
     } finally {
       busy = false;
     }
@@ -222,7 +223,7 @@
 {/snippet}
 
 {#if picking}
-  <ThumbnailPick {script} {dir} chosen={video.thumbnail} onPick={(path) => ((page.video.thumbnail = path), void page.save())} onClose={() => (picking = false)} />
+  <ThumbnailPick {script} {dir} chosen={video.thumbnail} onPick={(path) => open && ((page.video.thumbnail = path), void page.save())} onClose={() => (picking = false)} />
 {/if}
 
 <style>

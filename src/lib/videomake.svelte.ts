@@ -7,7 +7,6 @@ import { download } from './download';
 import { EDIT, plan } from './editxml';
 import { kept } from './exportkept.svelte';
 import type { ExportSession } from './exportsession.svelte';
-import { during } from './leaving';
 import { problem } from './problems';
 import type { Script } from './script';
 import { HOW } from './subtitles';
@@ -66,7 +65,7 @@ export class VideoMake {
     v.stills = [];
     v.failed = false;
     try {
-      const out = await during(makeVideo(dir, planned, $state.snapshot(how), this.shape, this.words, (done) => (v.progress = done), () => v.stop)); // the drive coming back waits for it
+      const out = await makeVideo(dir, planned, $state.snapshot(how), this.shape, this.words, (done) => (v.progress = done), () => v.stop);
       if (out) {
         if (v.made) URL.revokeObjectURL(v.made.url);
         v.made = { url: URL.createObjectURL(out.video), mp4: out.mp4 };

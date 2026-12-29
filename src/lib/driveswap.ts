@@ -54,6 +54,7 @@ export async function doubt(app: Host): Promise<boolean> {
   going = true;
   try {
     if ((await reach(folder)) !== 'down') return false;
+    videoPage.outages++;
     // A take being recorded, the teleprompter: asked again, a minute at most (a take may never be saved on this drive).
     if (inUse() && tries++ < 12) return !!setTimeout(() => void doubt(host), 5000);
     tries = 0;

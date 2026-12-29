@@ -7,12 +7,13 @@ import { isAway } from './isaway';
 import { knob } from './knobs';
 import { problem } from './problems';
 import { mergeVideo, NO_VIDEO, videoNow, writeVideo, type Video } from './published';
-import { keepLost, keepTyped, lostOf, sendTyped, settleVideo, typedOf, videoPage, type Lost } from './videokept';
+import { keepLost, keepTyped, lostOf, sendTyped, settleVideo, sinceNow, typedOf, type Lost } from './videokept';
 
 /** Typing is saved this long after the last key. Tests shorten it. */
 const SAVE_AFTER = knob('video-save-after', 800);
-const SLOW = 8000; // a save that takes longer: is the drive there?
+const SLOW = knob('video-slow', 8000); // a save that takes longer: is the drive there?
 const EVERY = knob('drive-every', 15_000); // locked with no scripts kept on this computer: asked this often if it is back
+const ANSWER = knob('video-answer', 20_000);
 export const VIDEO_UNREAD = "The video's page couldn't be read. If the shared folder is busy, wait a moment and try again.";
 export const VIDEO_UNSAVED = "Couldn't save. If the shared folder is busy, wait a moment: it is tried again when you type.";
 const FIELDS = ['title', 'description', 'link', 'thumbnail', 'published', 'branch'] as const;
@@ -32,6 +33,8 @@ export class VideoPage {
   #writing: Promise<void> = Promise.resolve();
   #failed = false; // a save failed since the last that worked: time has passed, so a teammate's change stays
   #left = false;
+  #turn = 0; // raised when the page locks and when it is read: what began before no longer counts
+  #giveUp = () => {}; // lets go of whoever waits for a save that may never end
 
   // `folder`: the shared folder's name.
   constructor(dir: FileSystemDirectoryHandle, folder: string) {
@@ -53,15 +56,31 @@ export class VideoPage {
 
   // Shows the file, once what waits from an outage is in it; from this computer's copy, what waits over it.
   async #open() {
-    const [dir, name] = [this.#dir, this.#dir.name];
+    const [dir, name, still] = [this.#dir, this.#dir.name, this.#turnOver()];
     const away = isAway(dir);
-    this.#base = (!away && (await sendTyped(dir, this.#folder, name))) || (await videoNow(dir));
-    const kept = away ? typedOf(this.#folder, name) : null;
-    this.video = kept ? mergeVideo(kept.base, kept.mine, this.#base) : { ...this.#base };
+    const kept = typedOf(this.#folder, name);
+    const sent = kept && !away ? await sendTyped(dir, this.#folder, name, still).catch(() => null) : null;
+    const now = sent ?? (await videoNow(dir));
+    if (!still()) return;
+    clearTimeout(this.#retry);
+    const waits = !sent && kept; // away, or it can be read and not written to
+    this.#base = waits ? kept.base : now;
+    this.video = waits ? (away ? mergeVideo(kept.base, kept.mine, now) : { ...kept.mine }) : { ...now };
     this.lost = lostOf(this.#folder, name);
-    this.waiting = !!kept;
-    this.#failed = false;
-    this.state = away ? 'away' : 'saved';
+    this.#failed = this.waiting = !!waits;
+    this.state = away ? 'away' : waits ? 'failed' : 'saved';
+  }
+
+  // What was begun before is given up, should the drive answer it at last. Returns whether what begins now still counts.
+  #turnOver(): () => boolean {
+    this.#turn++;
+    this.#giveUp();
+    this.#writing = Promise.resolve();
+    return this.#sinceNow();
+  }
+  #sinceNow(): () => boolean {
+    const [turn, there] = [this.#turn, sinceNow()];
+    return () => turn === this.#turn && there();
   }
 
   // A field was typed in.
@@ -78,55 +97,70 @@ export class VideoPage {
   }
   #keep = () => keepTyped(this.#folder, this.#dir.name, { base: this.#base, mine: $state.snapshot(this.video) });
 
-  // Saves now what is typed (Publish, and leaving the screen). One write at a time.
+  // Saves now what is typed (Publish, and leaving the screen). One write at a time; done, too, once it is given up.
   save(): Promise<void> {
     clearTimeout(this.#timer);
     this.#timer = undefined;
     if (this.#locked) return Promise.resolve();
     this.#keep();
-    return (this.#writing = this.#writing.then(() => this.#write()));
+    const still = this.#sinceNow();
+    const given = new Promise<void>((done) => {
+      const before = this.#giveUp;
+      this.#giveUp = () => (before(), done());
+    });
+    return (this.#writing = Promise.race([this.#writing.then(() => (still() ? this.#write(still) : undefined)), given]));
   }
 
-  // Leaving: only what is still waiting.
+  /** Published or unpublished: the script already says so, so should the drive have gone just now, this waits for it. */
+  async stand(published: string, branch: string) {
+    Object.assign(this.video, { published, branch });
+    if (!this.#locked) return this.save();
+    this.#keep();
+    this.waiting = true;
+  }
+
+  // Leaving: only what is still waiting. Locked with something kept, it still asks after the drive, to send it.
   leave() {
     if (this.#timer !== undefined) void this.save();
     this.#left = true;
-    clearTimeout(this.#retry);
+    if (!this.waiting) clearTimeout(this.#retry);
   }
 
   /** What was typed in `field` and lost to a teammate's is copied, or not wanted. */
   putAway(field: keyof Lost) {
-    this.lost = { ...this.lost, [field]: undefined };
-    keepLost(this.#folder, this.#dir.name, JSON.parse(JSON.stringify(this.lost)));
+    const { [field]: _, ...rest } = this.lost;
+    keepLost(this.#folder, this.#dir.name, (this.lost = rest));
   }
 
-  async #write() {
-    if (this.#locked) return; // the drive went while this waited its turn: it is kept
+  async #write(still: () => boolean) {
     const mine = $state.snapshot(this.video);
-    const outages = videoPage.outages;
+    const turn = this.#turn;
     this.state = 'saving';
     const slow = setTimeout(() => void this.#ask(), SLOW); // a drive that hangs may never say that it failed
     try {
       const theirs = await videoNow(this.#dir);
-      // Answered only once the drive was back: what was typed is kept, and goes by the rule for that.
-      if (outages !== videoPage.outages) throw new Error('The drive went meanwhile');
-      const { out: merged, lost } = this.#failed ? settleVideo(this.#base, mine, theirs) : { out: mergeVideo(this.#base, mine, theirs), lost: {} };
-      const out = await writeVideo(this.#dir, merged, theirs);
-      if (Object.keys(lost).length) keepLost(this.#folder, this.#dir.name, (this.lost = { ...this.lost, ...lost }));
+      if (!still()) throw new Error('The drive went meanwhile');
+      const { out: merged, lost } = this.#failed ? settleVideo(this.#base, mine, theirs) : { out: mergeVideo(this.#base, mine, theirs), lost: {} as Lost };
+      const out = await writeVideo(this.#dir, merged, theirs, still);
+      if (!still()) throw new Error('The drive went meanwhile');
       // What was typed during the write stays; the rest is the file's, with anyone else's change to another field.
+      // Where a teammate's stayed, all that you typed there is handed back.
+      for (const k of Object.keys(lost) as (keyof Lost)[]) [lost[k], this.video[k]] = [this.video[k], out[k]];
+      if (Object.keys(lost).length) keepLost(this.#folder, this.#dir.name, (this.lost = { ...this.lost, ...lost }));
+      const more = FIELDS.some((k) => !(k in lost) && this.video[k] !== mine[k]);
       for (const k of FIELDS) if (this.video[k] === mine[k]) this.video[k] = out[k];
       this.video.more = out.more;
       this.#base = out;
       this.#failed = this.waiting = false;
-      clearTimeout(this.#retry);
-      if (this.#timer === undefined) {
-        keepTyped(this.#folder, this.#dir.name, null);
-        this.state = 'saved';
-      } else this.#keep();
+      if (more || this.#timer !== undefined) return this.#keep(); // its own save is on its way
+      keepTyped(this.#folder, this.#dir.name, null);
+      this.state = 'saved';
     } catch (e) {
+      if (turn !== this.#turn || this.#left) return; // locked, or closed by the drive's going: what was typed is kept already
       problem(VIDEO_UNSAVED, "saving the video's page", e);
+      this.#keep();
       this.#failed = true;
-      if (!this.#locked) this.state = 'failed';
+      this.state = 'failed';
       void this.#ask();
     } finally {
       clearTimeout(slow);
@@ -140,11 +174,16 @@ export class VideoPage {
     clearTimeout(this.#timer);
     this.#timer = undefined;
     this.#keep();
+    this.#turnOver();
     this.#failed = this.waiting = true;
     this.state = 'away';
     this.#wait();
   }
+  // Each try gets so long: on a drive that hangs one may never end.
   #wait() {
-    this.#retry = setTimeout(() => void this.#open().catch(() => void (this.#left || this.#wait())), EVERY);
+    this.#retry = setTimeout(() => {
+      const late = new Promise((_, fail) => setTimeout(() => fail(new Error('No answer')), ANSWER));
+      Promise.race([this.#open(), late]).catch(() => this.#wait());
+    }, EVERY);
   }
 }

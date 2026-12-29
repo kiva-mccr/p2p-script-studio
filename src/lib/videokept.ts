@@ -10,7 +10,7 @@ const SHOWN = ['title', 'description', 'thumbnail', 'link'] as const; // the per
 export type Lost = Partial<Record<(typeof SHOWN)[number], string>>;
 
 /** The page being open: its script's folder name, and `again` once the drive's going or coming closed it, for the
- * script screen to open it again. `outages` counts the times the drive went: a save begun before one is given up. */
+ * script screen to open it again. `outages` counts the times the drive was found gone: a save begun before one is given up. */
 export const videoPage = { open: '', again: '', outages: 0 };
 
 const typedKey = (folder: string, script: string) => `unsaved-video:${folder}/${script}`;
@@ -52,20 +52,27 @@ export function settleVideo(base: Video, typed: Video, theirs: Video): { out: Vi
   return { out, lost };
 }
 
+/** Whether what is begun now may still write: not once the drive was found gone. */
+export function sinceNow(): () => boolean {
+  const { outages } = videoPage;
+  return () => outages === videoPage.outages;
+}
+
 /** Saves `mine` by that rule, and keeps what lost. `folder` and `script` name the team's folder and the script's. */
-export async function sendVideo(dir: Dir, folder: string, script: string, base: Video, mine: Video): Promise<Video> {
+export async function sendVideo(dir: Dir, folder: string, script: string, base: Video, mine: Video, still = sinceNow()): Promise<Video> {
   const theirs = await videoNow(dir);
+  if (!still()) throw new Error('The drive went meanwhile');
   const { out, lost } = settleVideo(base, mine, theirs);
-  const saved = await writeVideo(dir, out, theirs);
+  const saved = await writeVideo(dir, out, theirs, still);
   if (Object.keys(lost).length) keepLost(folder, script, { ...lostOf(folder, script), ...lost });
   return saved;
 }
 
 /** Sends what waits for one script. The file as it then is; null when nothing waited. */
-export async function sendTyped(dir: Dir, folder: string, script: string): Promise<Video | null> {
+export async function sendTyped(dir: Dir, folder: string, script: string, still = sinceNow()): Promise<Video | null> {
   const kept = typedOf(folder, script);
   if (!kept) return null;
-  const saved = await sendVideo(dir, folder, script, kept.base, kept.mine);
+  const saved = await sendVideo(dir, folder, script, kept.base, kept.mine, still);
   if (JSON.stringify(typedOf(folder, script)) === JSON.stringify(kept)) keepTyped(folder, script, null);
   return saved;
 }

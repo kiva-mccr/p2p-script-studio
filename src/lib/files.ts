@@ -28,10 +28,12 @@ export async function writeText(folder: FileSystemDirectoryHandle, name: string,
 }
 
 // Writes a file once, without trying again (writeText tries again). A write that fails is aborted, as above.
-async function writeFileNow(folder: FileSystemDirectoryHandle, name: string, data: string | Blob): Promise<void> {
+// `still`: asked last, before the file is put in place: false when a drive that hung answers too late (KP-119).
+async function writeFileNow(folder: FileSystemDirectoryHandle, name: string, data: string | Blob, still = () => true): Promise<void> {
   const writable = await (await folder.getFileHandle(name, { create: true })).createWritable();
   try {
     await writable.write(data);
+    if (!still()) throw new Error('Too late: the drive went meanwhile');
     await writable.close();
   } catch (e) {
     await writable.abort().catch(() => {});

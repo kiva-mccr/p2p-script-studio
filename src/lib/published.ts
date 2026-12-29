@@ -75,9 +75,10 @@ export async function saveVideo(dir: FileSystemDirectoryHandle, base: Video, min
 }
 
 // Writes `out` over `theirs`, the file as just read, unless they are the same. Returns the file as it now is.
-export async function writeVideo(dir: FileSystemDirectoryHandle, out: Video, theirs: Video): Promise<Video> {
+// `still`: whether it may still be written (lib/files.ts).
+export async function writeVideo(dir: FileSystemDirectoryHandle, out: Video, theirs: Video, still?: () => boolean): Promise<Video> {
   if (videoText(out) !== videoText(theirs)) {
-    await writeFile(dir, FILE, videoText(out));
+    await writeFile(dir, FILE, videoText(out), still);
     await announce(dir, 'video');
   }
   return parseVideo(videoText(out));
