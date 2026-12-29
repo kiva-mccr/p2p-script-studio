@@ -7,16 +7,15 @@ on hold, one resolved, one with a file) and Ana's last visit (AP-47), all by mad
 several can be (#213): Leo's note on Ana's send back, Ana's note waiting this round, two people on the park shot, Leo's
 visit before Ana's; one where only one can (one sender, Jordan alone on the real leaf). Also the folder's people
 with made-up contacts (example.org, no LinkedIn: a made-up profile could be someone real) and the script's credits,
-its plan (`plan.md` beside it in docs/example), a flag on row 5, a template (`Template - Science explainer`), and two
-archived scripts (BX-17, Episode 01 and 02 in docs/example, `fillArchived`, which the big example gets too). Also
+its plan (`plan.md` beside it in docs/example) and a flag on row 5. Two more scripts come with it, each for its own
+part of the work (BX-24, `exampleparts.md`). Also
 Start over and its Undo, and whether the offer on the first-time screen is folded.
 
 - **Used by:** `App.svelte`, `screens/Setup.svelte`. **Tests:** `tests/e2e/example.spec.ts`.
 
 ## Rules and pitfalls
 
-- A new folder in docs/example needs its own lines in `fill`/`fillScripts`: only the episode, the template and
-  `ARCHIVED_SCRIPTS` are written. A change to them reaches the big example only with a new release (a push that
+- A new folder in docs/example needs its own lines in `fill`/`fillScripts`: only the three scripts are written. A change to them reaches the big example only with a new release (a push that
   touches scripts/bigexample/).
 
 - The sealed app (SE-10) has no private storage (Chrome gives a file opened from disk none): its example is a
@@ -40,8 +39,7 @@ Start over and its Undo, and whether the offer on the first-time screen is folde
 - An example made before files were added keeps its old copy until Start over.
 - The credits go into every version's front matter (`credited`), so History shows no change for them; the people's
   ids are random, made when the example is.
-- docs/example's other folder is the template: the assets loop writes everything into the episode, so a template
-  with files of its own would need that loop changed.
+- The assets loop writes each file into its own script's folder in docs/example (`<script>/assets|voice/<name>`).
 - It opens on Sam's version (`samsVersion`, AP-47): docs/example's `script.md` is the text as first sent for review,
   kept so for the many tests that read it, and Sam's edits (the `Timeline:` lines, the timeline-only sketch, a slower
   zoom, the equation in row 4) are made to it here. Never change the dialogue there: the takes were recorded from it. If an edit no longer
@@ -67,7 +65,7 @@ Start over and its Undo, and whether the offer on the first-time screen is folde
   Row 5's dialogue cites its source (`[@how-leaves-make-food]`, AP-8, added in CU-1), so the example shows a mark,
   its card and a Sources page. Tests that rebuild the example's words from script.md drop the tag (subtitles.spec),
   and Cover counts the marks and references as the script's (cover.spec).
-- `fillScripts` (the plan, History, comments, visits, script and template) is also run by the big example's build
+- `fillScripts` (the plan, History, comments, visits and the other two scripts) is also run by the big example's build
   (scripts/bigexample/build.test.ts, BX-12) in Node, on a folder on disk that already holds the episode's files: keep it
   free of fetch, `import.meta.glob` `?url` reads and anything only a browser has.
 - Since BX-13a (2026-12-17), Sam's version also shows the clip features: row 3 is a collage in the "big and small"
@@ -84,6 +82,9 @@ Start over and its Undo, and whether the offer on the first-time screen is folde
   on the same rows as the one before folds into its dot. The saves between r1 and r2 (Ana's send back with Leo's note)
   are folded in the Versions list under "N changes since r1". `savesBefore` and `edited` also make the big
   example's History (BX-15b, scripts/bigexample/build.test.ts): keep them free of anything only a browser has.
-- Since BX-20 (2026-12-19) `fillScripts` ends by making a fourth script, "Why Is the Sea Salty?", mid-review
-  (`lib/examplesalt.md`, loaded with `import()` to stay out of the start download): the list has two live scripts,
-  the wiki four sources and two more lessons.
+- Since BX-24 (2026-12-29) the review story of the old sea salt example is here: Leo and Ana disagree on a word in row 5
+  and Sam rejects the suggestion with a reason, and row 4's recipe is Maya's, on a line of
+  its own ("The whole recipe") split off, joined back and closed. Sam's later save touches row 4 too: a row changed only
+  on a joined line isn't in Review's count (KP-122). The archived scripts and the template went.
+- What only the example uses is fetched (`pieces`) before a folder is made or removed, and a folder whose making fails is
+  removed: otherwise a tab left open over a deploy left an empty example that every later visit opened (review of BX-24b).

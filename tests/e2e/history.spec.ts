@@ -876,7 +876,7 @@ test('a button that can\'t be pressed looks it: Back to my newest save at the ne
   await expect(back).toBeDisabled();
   await expect(back).toHaveCSS('opacity', '0.4');
   await expect(back).toHaveCSS('cursor', 'default');
-  await expect(page.getByRole('button', { name: 'Split Off' })).toHaveCSS('opacity', '1');
+  await expect(page.getByRole('button', { name: 'Split Off', exact: true })).toHaveCSS('opacity', '1');
 });
 
 test('leaving Write gives the preview\'s drawing context back once, with no WebGL warning (site crawl, 2026-12-18)', async ({ page }) => {
@@ -887,9 +887,9 @@ test('leaving Write gives the preview\'s drawing context back once, with no WebG
   await page.getByText('How Photosynthesis Works').first().click();
   await expect(page.getByRole('button', { name: 'Play leaf-push-in.mp4 here' })).toBeVisible();
   await page.getByRole('button', { name: 'History', exact: true }).click();
-  await expect(page.getByRole('button', { name: 'Split Off' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Split Off', exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'Write', exact: true }).click();
   await page.getByRole('button', { name: 'History', exact: true }).click();
-  await expect(page.getByRole('button', { name: 'Split Off' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Split Off', exact: true })).toBeVisible();
   expect(warned).toEqual([]);
 });
