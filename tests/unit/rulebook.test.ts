@@ -109,3 +109,31 @@ Intro words.
     expect(await takenIn(root)).toEqual(new Set(['c']));
   });
 });
+
+describe('the fresh-eyes review’s finds', () => {
+  it('never copies the speaker’s name or the files of a row', () => {
+    const all = [
+      thread({ comment: note({ id: 'a', text: 'Too long.', cells: { speaker: 'Narrator Zed', dialogue: 'Hello there', on_screen: 'Title', files: 'clip.mp4' } }) }),
+      thread({ comment: note({ id: 'b', text: 'Wrong clip.', field: 'files', line: 'secret-path.mp4' }) }),
+    ];
+    const text = JSON.stringify(endedIn(all, 'Clouds'));
+    expect(text).toContain('Hello there / Title');
+    for (const left of ['Narrator Zed', 'clip.mp4', 'secret-path']) expect(text).not.toContain(left);
+  });
+
+  it('keeps a quote mark inside a rule, and strips only marks that wrap the whole field', () => {
+    const { changes } = readChanges('NEW | Never write "basically" | - | C1\nNEW | **“Say what it shows.”** | - | C1', [], 1);
+    expect(changes.map((c) => c.rule)).toEqual(['Never write "basically"', 'Say what it shows.']);
+  });
+
+  it('finds a rule under a lead-in line by the code screening gives it, and one that goes on unindented', () => {
+    const lead = `# ${BOOK}\n\nIn dialogue:\n- Cut filler words.\n- Name who says so\nwhen quoting.\n`;
+    const [a, b] = rulesOf(page(lead)).rules;
+    const changes = [
+      { kind: 'change' as const, code: a.code, was: a.text, rule: 'Cut every filler word.', not: '', from: [1] },
+      { kind: 'change' as const, code: b.code, was: b.text, rule: 'Name the source.', not: '', from: [1] },
+    ];
+    const out = applyChanges(lead, changes, new Map([[a.code, { raised: 2, aside: 0 }]]));
+    expect(out).toBe(`# ${BOOK}\n\nIn dialogue:\n- Cut every filler word. _(raised 2 · set aside 0)_\n- Name the source.\n`);
+  });
+});

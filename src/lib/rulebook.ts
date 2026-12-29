@@ -26,6 +26,7 @@ export type Count = { raised: number; aside: number };
 /** A change the assistant suggests: a new rule, or one of the rulebook's reworded. `from`: the comments' numbers. */
 export type Change = { kind: 'new' | 'change'; code: string; was: string; rule: string; not: string; from: number[] };
 
+const WORDS = ['dialogue', 'on_screen'] as const;
 const oneLine = (text: string) => text.replace(/\|/g, '/').replace(/\s+/g, ' ').trim();
 const count = (text: string) => text.split(/\s+/).filter(Boolean).length;
 
@@ -36,7 +37,8 @@ export function endedIn(all: Thread[], script: string): Ended[] {
     if (!t.resolved || t.deleted || (c.kind !== 'comment' && c.kind !== 'suggestion')) return [];
     const text = c.text?.trim() ?? '';
     if (!text && c.kind !== 'suggestion') return [];
-    const was = c.line ?? Object.values(c.cells ?? {}).filter((v) => v.trim()).join(' / ');
+    // The row's words only: never the speaker's name or the files (names and paths stay in the folder).
+    const was = c.field === 'files' ? '' : (c.line ?? WORDS.map((f) => c.cells?.[f] ?? '').filter((v) => v.trim()).join(' / '));
     const replies = t.replies.filter((r) => !r.deleted && r.text?.trim()).map((r) => oneLine(r.text!));
     return [{ id: c.id, script, quote: oneLine(c.quote ?? ''), was: oneLine(was), text: oneLine(text), how: t.decision ?? 'resolved', replace: oneLine(c.replace ?? ''), replies, when: t.done ?? c.when }];
   });
@@ -86,7 +88,21 @@ ${ended.join('\n')}
 }
 
 // What an assistant wraps a field in: quote marks, bold, code.
-const bare = (field: string) => field.replace(/[\u0000-\u001f\u007f]+/g, ' ').trim().replace(/^[*_`"'“”‘’\s]+|[*_`"'“”‘’\s]+$/g, '');
+const WRAPS: [string, string][] = [['**', '**'], ['*', '*'], ['_', '_'], ['`', '`'], ['"', '"'], ["'", "'"], ['“', '”'], ['‘', '’']];
+function bare(field: string): string {
+  let f = field.replace(/[\u0000-\u001f\u007f]+/g, ' ').trim();
+  for (let again = true; again; ) {
+    again = false;
+    for (const [a, b] of WRAPS) {
+      // Only a pair that wraps the whole field, and only when nothing inside opens or closes the same mark.
+      if (f.length > a.length + b.length && f.startsWith(a) && f.endsWith(b) && !f.slice(a.length, -b.length).includes(a) && !f.slice(a.length, -b.length).includes(b)) {
+        f = f.slice(a.length, -b.length).trim();
+        again = true;
+      }
+    }
+  }
+  return f;
+}
 const none = (field: string) => /^[-–—]*$|^(none|n\/a)$/i.test(field);
 
 /** The assistant's answer as changes, read as plain words, line by line: only lines in the asked form count. A rule
@@ -126,13 +142,18 @@ const suffix = (c?: Count) => (c?.raised ? ` _(raised ${c.raised} · set aside $
 export function applyChanges(page: string | null, changes: Change[], counts: Map<string, Count>): string {
   const lines = (page ?? `# ${BOOK}\n\nRules learnt from the comments that ended, kept up to date from Export / Share › Screen with an assistant › Update the rulebook. Edit them like any page.\n`).replace(/\s+$/, '').split('\n');
   // The page's top-level list items, each with the lines that go on from it, and its rule's code as screening sees it.
+  // The code is the whole page's (a lead-in line ending in ":" is part of the rule), found by the item's own words.
+  const whole = rulesOf({ path: '', title: BOOK, text: lines.join('\n') }).rules;
+  let from = 0;
   const spans: { at: number; end: number; code: string }[] = [];
   lines.forEach((line, i) => {
     if (!ITEM.test(line)) return;
-    let end = i + 1;
-    while (end < lines.length && lines[end].trim() && /^\s/.test(lines[end]) && !ITEM.test(lines[end].trim())) end++;
-    const code = rulesOf({ path: '', title: '', text: lines.slice(i, end).join('\n') }).rules[0]?.code ?? '';
-    spans.push({ at: i, end, code });
+    let end = i + 1; // the lines that go on from it, indented or not, as screening reads them
+    while (end < lines.length && lines[end].trim() && !/^\s*#/.test(lines[end]) && !ITEM.test(lines[end].trim())) end++;
+    const own = rulesOf({ path: '', title: '', text: lines.slice(i, end).join('\n') }).rules[0]?.text ?? '';
+    const k = own ? whole.findIndex((r, j) => j >= from && (r.text === own || r.text.endsWith(` ${own}`))) : -1;
+    if (k >= 0) from = k + 1;
+    spans.push({ at: i, end, code: whole[k]?.code ?? '' });
   });
   const changed = new Map(changes.filter((c) => c.kind === 'change').map((c) => [c.code, c]));
   const out: string[] = [];

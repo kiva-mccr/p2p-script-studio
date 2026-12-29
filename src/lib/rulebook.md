@@ -31,3 +31,9 @@ every script. `gather` reads the folder, `bookPack` is the text a person copies,
   marked taken in.
 - Only the rulebook's top-level list items are rules it changes. Lines indented under an item ("Not when: …") are part
   of it, as `rulesOf` reads them.
+- A row's words are only its dialogue and on-screen text: never the speaker's name or the files, and a comment on
+  the files column copies no words of the row (fresh-eyes review, 2026-12-29).
+- `bare` strips only a pair of marks that wraps the whole field: `Never write "basically"` keeps both quote marks.
+- `applyChanges` takes each item's code from the whole page's `rulesOf` (a lead-in line ending in ":" is part of the
+  rule, and unindented lines go on from an item), matched by the item's own words: a code worked out from the item
+  alone would miss its CHANGE and duplicate the rule.

@@ -1,7 +1,7 @@
 <script lang="ts" module>
   // The comments last copied, by the picked folder's name: the answer names them C1, C2… in that order, and the window
   // may be closed while the assistant works.
-  const copiedAt = new Map<string, { ids: string[]; codes: string[] }>();
+  const copiedAt = new Map<string, { ids: string[]; rules: Rule[] }>();
 </script>
 
 <script lang="ts">
@@ -13,12 +13,12 @@
   import Spin from './Spin.svelte';
   import type { Aside } from '../lib/assist';
   import { BOOK, MOST, addTaken, applyChanges, bookPack, countsOf, gather, readChanges, removeTaken, takenIn, type Change, type Gathered } from '../lib/rulebook';
-  import { pickPage, rulesOf } from '../lib/screenpages';
+  import { pickPage, rulesOf, type Rule } from '../lib/screenpages';
   import { undo } from '../lib/undo.svelte';
   import { newPageName, readPage, saveVersion, writePage, type Page } from '../lib/wiki';
 
-  let { root, pages, picked, aside, me, onClose }: {
-    root: FileSystemDirectoryHandle; pages: Page[] | null; picked: string[]; aside: Aside[]; me: string; onClose: () => void;
+  let { root, pages, wikiUnread, picked, aside, me, onClose }: {
+    root: FileSystemDirectoryHandle; pages: Page[] | null; wikiUnread: boolean; picked: string[]; aside: Aside[]; me: string; onClose: () => void;
   } = $props();
 
   const book = $derived(pages?.find((p) => p.title.trim().toLowerCase() === BOOK.toLowerCase()) ?? null);
@@ -48,7 +48,7 @@
     if (!fresh?.length) return;
     try {
       await navigator.clipboard.writeText(bookPack({ rules, counts, aside, ended: sending }));
-      last = { ids: sending.map((e) => e.id), codes: rules.map((r) => r.code) };
+      last = { ids: sending.map((e) => e.id), rules };
       copiedAt.set(root.name, last);
       copied = 'copied';
       ticked = new Set();
@@ -57,33 +57,36 @@
     }
   }
 
-  // Read against the rules and the comments as they were copied: an answer names them by those.
-  const read = $derived.by(() => {
-    const at = last;
-    return at ? readChanges(answer, rules.filter((r) => at.codes.includes(r.code)), at.ids.length) : { changes: [], unread: 0 };
-  });
+  // Read against the rules and the comments as they were copied: an answer names them by those. A rule edited since is
+  // still read, and its change is added as a new rule on Save.
+  const read = $derived(last ? readChanges(answer, last.rules, last.ids.length) : { changes: [], unread: 0 });
   const chosen = $derived(read.changes.filter((_, i) => ticked.has(i)));
   const tick = (i: number, on: boolean) => (ticked = new Set([...ticked].filter((n) => n !== i).concat(on ? [i] : [])));
   const many = (n: number, one: string, more = `${one}s`) => `${n} ${n === 1 ? one : more}`;
 
   async function save() {
     if (!last || !chosen.length || busy) return;
+    const { ids } = last;
+    const saving = chosen;
     busy = true;
     failed = false;
     try {
       const path = book?.path ?? newPageName(BOOK, (pages ?? []).map((p) => p.path));
       const was = await readPage(root, path);
+      if (book && was === null) throw new Error('unread'); // never write the ticked changes over a page that couldn't be read
       if (was !== null) await saveVersion(root, path, was, me); // the page as it was, kept in its versions
-      await writePage(root, path, applyChanges(was, chosen, counts));
-      const name = await addTaken(root, last.ids, me);
-      if (!picked.includes(path)) await pickPage(root, path, true, me); // screening reads it from now on
+      await writePage(root, path, applyChanges(was, saving, counts));
+      // The page is saved: nothing after this may fail the save, or a second Save would add the rules twice.
       copiedAt.delete(root.name);
-      const n = chosen.length;
+      last = null;
+      const name = await addTaken(root, ids, me).catch(() => '');
+      if (!picked.includes(path)) await pickPage(root, path, true, me).catch(() => {}); // screening reads it from now on
+      const n = saving.length;
       undo.offer({
         what: `${many(n, 'change')} saved to the wiki page “${BOOK}”.`,
         back: async () => {
           await writePage(root, path, was ?? `# ${BOOK}\n`);
-          await removeTaken(root, name);
+          if (name) await removeTaken(root, name);
         },
       });
       onClose();
@@ -97,8 +100,8 @@
 
 <div class="body" data-rulebook>
   <h3>1. Copy</h3>
-  {#if unread}
-    <Notice small>The scripts couldn't all be read. Check the folder is still open, then open this window again.</Notice>
+  {#if unread || wikiUnread}
+    <Notice small>The wiki or the scripts couldn't all be read. Check the folder is still open, then open this window again.</Notice>
   {:else if !fresh}
     <p class="quiet"><Spin />Reading every script's comments…</p>
   {:else}
@@ -120,7 +123,7 @@
   </div>
 
   <h3>2. Paste the changes back</h3>
-  <textarea rows="5" bind:value={answer} aria-label="The assistant's changes" placeholder="NEW | rule | not when or - | C1 C4" spellcheck="false" disabled={!last}></textarea>
+  <textarea rows="5" bind:value={answer} oninput={() => (ticked = new Set())} aria-label="The assistant's changes" placeholder="NEW | rule | not when or - | C1 C4" spellcheck="false" disabled={!last}></textarea>
   {#if !last}
     <p class="quiet help">Copy first: the answer names the comments as they were copied.</p>
   {:else if answer.trim()}

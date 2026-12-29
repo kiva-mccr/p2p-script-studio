@@ -58,7 +58,7 @@
       else unread = true;
       wikiRead = true;
       ({ past, aside, elsewhere } = all);
-    });
+    }, () => ((unread = true), (wikiRead = true))); // said in both tabs, rather than reading on for ever
   });
 
   const chosen = $derived(picked.flatMap((path) => pages.filter((p) => p.path === path)).map(rulesOf));
@@ -103,7 +103,7 @@
     <button type="button" aria-pressed={tab === 'book'} onclick={() => (tab = 'book')} disabled={busy}>Update the rulebook</button>
   </div>
   {#if tab === 'book'}
-    <AssistantBook {root} pages={wikiRead && !unread ? pages : null} {picked} aside={[...aside, ...elsewhere]} {me} {onClose} />
+    <AssistantBook {root} pages={wikiRead && !unread ? pages : null} wikiUnread={unread} {picked} aside={[...aside, ...elsewhere]} {me} {onClose} />
   {:else}
   <div class="body">
     <h3>1. Copy</h3>
