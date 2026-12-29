@@ -554,8 +554,9 @@ Approve).
   uses, on this computer), with a still of the frame. Today a script's reviews stop at Approve. Medium.
   Risk: a cut that rewords or reorders lines lines up less well; KP-7 (no real voice here) applies.
 - [?] **GP-2** Learning goals in the rows (mock-up https://claude.ai/artifact/H6xEh5wkamK6fCPUDdhvFR): Planning's
-  goals numbered, a row (or a section) tagged with the goals it teaches, and a goal no row teaches marked in amber.
-  Small-medium. Risk: one more thing on each row (KP-118, busy screens); hidden until a script has goals.
+  goals numbered, a row tied to the goals it teaches, and a goal no row teaches marked in amber. Kiva's pick (2026-12-29): the
+  quiet way, only in Planning: nothing on the rows; click a goal to light its rows, then click rows to tie or untie them.
+  Small-medium. Risk: a missed goal is seen only by someone who opens Planning.
 - [?] **GP-3** Said aloud? (mock-up https://claude.ai/artifact/N1NYYvVZtRfJKdfFc1ZPCb): words and numbers in On
   screen that the dialogue never says are marked, with Say it, Describe it or Not needed; descriptions export as a
   .vtt of kind "descriptions". Kiva's pick (2026-12-29): "Only in export, as the .vtt", no marks in Write or Review. The site has nothing yet for blind and low-vision viewers, which WCAG 2.1 AA (audio
