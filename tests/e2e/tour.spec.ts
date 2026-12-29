@@ -1,16 +1,16 @@
 import { expect, test, type Page } from './base';
 import { still, exampleMenu, exampleTag } from './folder';
-import { DEMOS, TABS, type Demo, type Tab } from '../../src/lib/tour';
-import { MEET, TOURS } from '../toursteps';
+import { DEMOS, PARTS, TABS, type Demo, type Tab } from '../../src/lib/tour';
+import { MEET, TOURS, toursOf } from '../toursteps';
 
 // The guided tour in the example (AP-34, board 53). It plays only after Take the tour (KP-114): these start with it
 // taken. Every helper has introduced itself (HP-8), so no intro's card follows a tour here.
 test.use({ storageState: { cookies: [], origins: [{ origin: 'http://localhost:4173', localStorage: [{ name: 'tour-taken', value: 'yes' }, { name: 'helpers-met', value: 'dots row-keys wheel-zoom row-hold grip pencils speaker-list join' }] }] } });
 
-async function openExample(page: Page) {
+async function openExample(page: Page, script = 'How Photosynthesis Works') {
   await page.goto('./');
   await page.getByRole('button', { name: 'Open the example' }).click();
-  await page.getByText('How Photosynthesis Works').click();
+  await page.getByText(script, { exact: true }).click();
 }
 
 const card = (page: Page) => page.getByRole('dialog', { name: 'Tour' });
@@ -48,6 +48,39 @@ test('every tab plays its tour by itself once, each step on screen, then hands o
   await expect(card(page)).toHaveCount(0);
 });
 
+// BX-24c (Kiva 2026-12-29: "different smaller examples for different things or parts of the tutorial"): each small
+// example is named with its part on the list, plays only its own cards, and its last card names the next part.
+for (const [n, script, next] of [[2, 'Follow One Raindrop', 'Why Is the Sky Blue?'], [3, 'Why Is the Sky Blue?', 'the whole tour']] as const) {
+  test(`Part ${n} of the tour plays its own cards on ${script}`, async ({ page }) => {
+    await page.goto('./');
+    await page.getByRole('button', { name: 'Open the example' }).click();
+    for (const { what } of Object.values(PARTS)) await expect(page.getByText(what, { exact: true })).toBeVisible();
+    await page.getByText(script, { exact: true }).click();
+    for (const [tab, steps] of Object.entries(toursOf(n)) as [Tab, (typeof TOURS)[Tab]][]) {
+      if (tab !== 'write') await page.getByRole('button', { name: new RegExp(`^${TABS[tab]}`) }).first().click();
+      for (const [i, step] of steps.entries()) {
+        await expect(card(page)).toContainText(`${TABS[tab]} · ${i + 1} of ${steps.length}`);
+        await expect(card(page).getByRole('heading', { name: step.title })).toBeVisible();
+        const part = page.locator(`[data-tour="${step.target}"]`).first();
+        await expect(part).toHaveClass(/tour-on/);
+        await expect(part).toBeInViewport();
+        await card(page).getByRole('button', { name: 'Next' }).click();
+      }
+      await expect(card(page).getByRole('heading', { name: 'Your turn' })).toBeVisible();
+      if (tab === Object.keys(toursOf(n)).at(-1)) await expect(card(page)).toContainText(next);
+      await card(page).getByRole('button', { name: 'Start playing' }).click();
+      await expect(card(page)).toHaveCount(0);
+    }
+    // A tab this part has no cards for plays none by itself; Take the tour there starts the part on Write.
+    await page.getByRole('button', { name: 'History', exact: true }).click();
+    await expect(page.getByRole('navigation', { name: 'Versions' })).toBeVisible();
+    await page.waitForTimeout(500); // a window: a tour would have shown
+    await expect(card(page)).toHaveCount(0);
+    await exampleMenu(page, 'Take the tour');
+    await expect(card(page)).toContainText('Write · 1 of');
+  });
+}
+
 test('Skip tour stops the tours on every tab, and Take the tour plays one again', async ({ page }) => {
   await openExample(page);
   await expect(card(page)).toBeVisible();
@@ -60,13 +93,13 @@ test('Skip tour stops the tours on every tab, and Take the tour plays one again'
   await expect(card(page)).toContainText('Write · 1 of');
   await card(page).getByRole('button', { name: 'Skip tour' }).click();
   await expect(card(page)).toHaveCount(0);
-  for (const tab of ['Review', 'History', 'Assets']) {
+  for (const tab of ['Review', 'Assets', 'History']) {
     await page.getByRole('button', { name: new RegExp(`^${tab}`) }).first().click();
     await page.waitForTimeout(500); // a window: the tour would have shown
     await expect(card(page)).toHaveCount(0);
   }
   await exampleMenu(page, 'Take the tour');
-  await expect(card(page)).toContainText('Assets · 1 of');
+  await expect(card(page)).toContainText('History · 1 of');
   await page.keyboard.press('Escape');
   await expect(card(page)).toHaveCount(0);
 });
@@ -81,8 +114,8 @@ test('the tour only shows in the example', async ({ page }) => {
 
 // The timeline's step opens its drawer to talk about it, and leaving the step folds it again, if it was folded.
 test('the timeline step unfolds the drawer, and folds it again after', async ({ page }) => {
-  await openExample(page);
-  const steps = TOURS.write;
+  await openExample(page, 'Follow One Raindrop');
+  const steps = toursOf(2).write;
   const at = steps.findIndex((s) => s.target === 'timeline');
   const last = steps.findLastIndex((s) => s.target === 'timeline'); // two steps on it since KP-80; the drawer stays open between
   const bar = page.locator('[data-tour="timeline"] .foldbar');
@@ -320,6 +353,7 @@ test('the Feedback step keeps the same shadow parts, so nothing flashes, and lig
   const ring = (await ringed.boundingBox())!;
   // The step plays through: the pointer lands on the row, then the sample Feedback box shows beside it.
   await expect(page.getByRole('region', { name: 'Feedback, a sample' })).toHaveClass(/shown/);
+  await expect(page.locator('.panel.demo .picture.shot img')).toBeVisible(); // the row's real picture, words covered (TR-5)
   const pointer = (await page.locator('svg.pointer').boundingBox())!;
   expect(pointer.y).toBeGreaterThan(ring.y);
   expect(pointer.y).toBeLessThan(ring.y + ring.height);
@@ -461,8 +495,8 @@ test('History\'s tour shows the drawing, the ring and Split Off', async ({ page 
 // TR-5 (Kiva: "Watching it play doesn't show it's playing"): the card plays the script with the sound off, and the
 // player stops and the sound is as it was once the card goes.
 test('Watching it play plays the script without sound, and stops after', async ({ page }) => {
-  await openExample(page);
-  const at = TOURS.write.findIndex((s) => s.title === 'Watching it play');
+  await openExample(page, 'Follow One Raindrop');
+  const at = toursOf(2).write.findIndex((s) => s.title === 'Watching it play');
   await expect(card(page)).toContainText('Write · 1 of');
   for (let i = 0; i < at; i++) await card(page).getByRole('button', { name: 'Next' }).click();
   await expect(card(page).getByRole('heading', { name: 'Watching it play' })).toBeVisible();
@@ -470,9 +504,6 @@ test('Watching it play plays the script without sound, and stops after', async (
   await expect(page.getByRole('button', { name: 'Sound on' })).toBeVisible();
   await card(page).getByRole('button', { name: 'Next' }).click();
   await expect(page.getByRole('button', { name: 'Play the script' })).toBeVisible();
-  // …and the Feedback mode card's sample box shows the row's real picture, words covered (TR-5).
-  while (!(await card(page).getByRole('heading', { name: 'Feedback mode' }).isVisible())) await card(page).getByRole('button', { name: 'Next' }).click();
-  await expect(page.locator('.panel.demo .picture.shot img')).toBeVisible();
 });
 
 test.describe('with reduced motion', () => {

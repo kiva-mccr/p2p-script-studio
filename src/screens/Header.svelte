@@ -4,6 +4,7 @@
 
   // This part's own cards in the guided tour (TR-1, lib/tour.md): the tour is made of what the screens declare.
   tourStep('write', 90, { target: 'actions', title: 'Play, share and export', text: 'Play the script, copy a link, print, or export. ⋯ has Find and replace, Teleprompter, Credits and Settings, where you can change the keyboard shortcuts or hide help text like this.' });
+  tourStep('write', 230, { on: 3, target: 'actions', title: 'Export for what comes next', text: 'Export / Share makes what the others need: the timeline for Resolve or Premiere, an MP4, subtitles, a print or a storyboard. Copy the link to send someone the script itself.' });
   tourStep('review', 70, { target: 'actions', title: 'Approve or send back', text: 'When you are done, approve the script, or send it back to the writer with a note.' });
   tourStep('helpers', 95, { helper: 'replies-ask', target: 'list', peek: 'replies', title: 'Where replies to you show', text: 'On the script list (this button), For me lists replies to your comments, like this. The first time, a card asks where they should live; Settings › Script list changes it.' });
 

@@ -8,15 +8,16 @@
   import { helpers } from '../lib/helpers.svelte';
   import { feedback, meet, settingsAsk } from '../lib/help.svelte';
   import { fileDrag } from '../lib/filedrag.svelte';
-  import { skipTours, TABS, tourDue, tourSeen, tourSteps, tourTaken, YOUR_TURN, type Demo, type Step, type Tab } from '../lib/tour';
+  import { skipTours, TABS, tourDue, tourSeen, TOURED, tourSteps, tourTaken, yourTurn, type Demo, type PartNo, type Step, type Tab } from '../lib/tour';
   import Pointer from './Pointer.svelte';
   import TourDemo from './TourDemo.svelte';
   import RepliesPeek from './RepliesPeek.svelte';
 
   // The guided tour in the example (AP-34, board 53). tab: the open tab; again: goes up when Take the tour is clicked;
   // onTab: shows another tab (the helpers part plays on Write).
+  // part: which part of the tour the script is for (BX-24c, lib/tour.ts's PARTS).
   // again is undefined outside the example (TR-4): only Meet the helpers plays there, never a tab's tour.
-  let { tab, again, onTab }: { tab: Tab; again?: number; onTab: (to: Tab) => void } = $props();
+  let { tab, again, part = 0, onTab }: { tab: Tab; again?: number; part?: PartNo; onTab: (to: Tab) => void } = $props();
 
   const PAD = 6; // room around the part shown
   const GAP = 12; // between it and the card
@@ -59,10 +60,11 @@
     } else if (meeting) {
       return;
     } else if (again !== seenAgain) {
+      if (!TOURED[part].includes(now)) return void onTab('write'); // this part has nothing on the open tab: it starts on Write
       seenAgain = again;
       tourTaken();
       start(now);
-    } else if (again !== undefined && playing !== now && tourDue(now) && helpers.all) start(now);
+    } else if (again !== undefined && playing !== now && tourDue(now, part) && helpers.all) start(now);
   });
   $effect(() => () => void (meet.playing = false));
 
@@ -71,11 +73,11 @@
   // off screen. A later step's part is looked for when its step comes (show()), not waited for here.
   async function start(which: Tab) {
     // The cards are what the tab's screens declare (TR-1, lib/tour.md), read once they are drawn: none, no tour.
-    let list = tourSteps(which);
+    let list = tourSteps(which, part);
     const until = performance.now() + 5000;
     while (!find(list[0]) && performance.now() < until) {
       await frame();
-      list = tourSteps(which);
+      list = tourSteps(which, part);
     }
     if (which !== tab || !list.length) return;
     helpers.welcomed(); // a tour is an answer to the welcome (HP-7): its card never sits beside the tour's
@@ -391,7 +393,7 @@
 
   function finish() {
     showing++;
-    if (playing) tourSeen(playing);
+    if (playing) tourSeen(playing, part);
     drawer(false);
     wikiTab(false);
     feedback.tour = null;
@@ -456,7 +458,7 @@
       <p class="count">{end ? `${TABS[playing]} tour` : `${meeting ? 'Helpers' : TABS[playing]} · ${at + 1} of ${steps.length}`}
         {#if acting && !prefersReducedMotion.current}<button class="again" onclick={() => demoEl?.again()} title="Show it again"><Icon of={IcRotateCw} /> Again</button>{/if}</p>
       <h2>{end ? 'Your turn' : steps[at].title}</h2>
-      <p class="text">{end ? YOUR_TURN[playing] : steps[at].text}</p>
+      <p class="text">{end ? yourTurn(playing, part) : steps[at].text}</p>
       {#if !end && steps[at].peek === 'replies'}<RepliesPeek />{/if}
       <div class="buttons">
         {#if meeting && !end}<button class="skip link" onclick={turnOff}>Turn this helper off…</button>

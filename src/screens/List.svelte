@@ -16,6 +16,8 @@
   import { glide } from '../lib/glide';
   import HelpMenu from './HelpMenu.svelte';
   import ExampleTag from './ExampleTag.svelte';
+  import { exampleBar } from '../lib/examplebar.svelte';
+  import { PARTS } from '../lib/tour';
   import ModelsOffer from './ModelsOffer.svelte';
   import { doubt, drive } from '../lib/drive.svelte';
   import DriveLine from './DriveLine.svelte';
@@ -328,7 +330,7 @@
           <!-- A published row (YT-1) is taller: the thumbnail, and the video's title and date under the script's name. -->
           <div class="line" class:out={isOut(script)} class:found={hits.length}>
           <a class="row" class:off href={off ? undefined : routeHash(script.path)} aria-disabled={off || undefined} data-name={script.path[0]} use:watch onclick={() => off || open(script)} {@attach resting(() => readAhead(folder, script.path))}>
-            <span class="title-cell">{#if isOut(script)}<span class="thumb">{#if at?.video.thumbnail}<Thumbnail dir={at.dir} path={at.video.thumbnail} small />{/if}</span>{/if}<span class="names"><span class="title" data-hide>{#if found?.get(script)}<Marked pieces={found.get(script)!.name} />{:else}{script.title}{/if}</span>{#if at && (at.video.title || at.video.published)}<span class="video">{#if at.video.title}<span class="video-title" data-hide>{at.video.title}</span>{/if}{#if publishedOn(at.video.published)}<span class="video-date">{at.video.title ? ' · ' : ''}{publishedOn(at.video.published)}</span>{/if}</span>{/if}</span>{#if off}<span class="not-here">Not on this computer</span>{/if}{#if hits.length}<span class="mine">{hits.length === 1 ? '1 row' : `${hits.length} rows`}</span>{/if}{#if script.counts?.flagged}<span class="flagged"><FlagIcon size={12} />{script.counts.flagged} flagged</span>{/if}{#if script.counts?.missing}<span class="missing">{script.counts.missing} missing</span>{/if}{#if me?.review}<span class="mine"><Icon of={IcEye} size={12} />Your review</span>{/if}{#if me?.branch}<span class="mine"><Icon of={IcEye} size={12} />Your review{' · '}<span data-hide>{me.branch.name}</span></span>{/if}{#if me?.replies}<span class="mine"><Icon of={IcMessageCircle} size={12} />{me.replies === 1 ? '1 reply' : `${me.replies} replies`}</span>{/if}{#if me?.back}<span class="mine"><Icon of={IcUndo2} size={12} />Sent back to you</span>{/if}{#if me?.finds}<span class="mine"><Icon of={IcSearch} size={12} />{me.finds} to find</span>{/if}</span>
+            <span class="title-cell">{#if isOut(script)}<span class="thumb">{#if at?.video.thumbnail}<Thumbnail dir={at.dir} path={at.video.thumbnail} small />{/if}</span>{/if}<span class="names"><span class="title" data-hide>{#if found?.get(script)}<Marked pieces={found.get(script)!.name} />{:else}{script.title}{/if}</span>{#if exampleBar.on && PARTS[script.path[0]]}<span class="part">{PARTS[script.path[0]].what}</span>{/if}{#if at && (at.video.title || at.video.published)}<span class="video">{#if at.video.title}<span class="video-title" data-hide>{at.video.title}</span>{/if}{#if publishedOn(at.video.published)}<span class="video-date">{at.video.title ? ' · ' : ''}{publishedOn(at.video.published)}</span>{/if}</span>{/if}</span>{#if off}<span class="not-here">Not on this computer</span>{/if}{#if hits.length}<span class="mine">{hits.length === 1 ? '1 row' : `${hits.length} rows`}</span>{/if}{#if script.counts?.flagged}<span class="flagged"><FlagIcon size={12} />{script.counts.flagged} flagged</span>{/if}{#if script.counts?.missing}<span class="missing">{script.counts.missing} missing</span>{/if}{#if me?.review}<span class="mine"><Icon of={IcEye} size={12} />Your review</span>{/if}{#if me?.branch}<span class="mine"><Icon of={IcEye} size={12} />Your review{' · '}<span data-hide>{me.branch.name}</span></span>{/if}{#if me?.replies}<span class="mine"><Icon of={IcMessageCircle} size={12} />{me.replies === 1 ? '1 reply' : `${me.replies} replies`}</span>{/if}{#if me?.back}<span class="mine"><Icon of={IcUndo2} size={12} />Sent back to you</span>{/if}{#if me?.finds}<span class="mine"><Icon of={IcSearch} size={12} />{me.finds} to find</span>{/if}</span>
             {#if script.template}
               <span class="status"><span class="dot template" aria-hidden="true"></span>Template</span>
             {:else if isOut(script)}
@@ -371,6 +373,7 @@
   .line :global(.watch) { left: 64px; top: calc(50% - 18.5px); }
   .thumb { flex: none; display: block; width: 80px; height: 45px; border-radius: var(--radius-m); background: var(--line); overflow: hidden; }
   .names { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+  .part { font-size: var(--text-s); color: var(--muted); white-space: nowrap; }
   .video { display: flex; font-size: var(--text-s); color: var(--muted); white-space: nowrap; }
   .video-title { overflow: hidden; text-overflow: ellipsis; }
   .video-date { flex: none; white-space: pre; }
