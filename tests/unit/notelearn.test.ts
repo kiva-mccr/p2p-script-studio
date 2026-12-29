@@ -106,3 +106,27 @@ it('a used swap is kept before its answer is replaced, once', async () => {
   expect([...(await readHides(dir)).values()].map((h) => h.how)).toEqual(['used']);
   expect((await learntIn(dir, 'Wells')).used).toHaveLength(1);
 });
+
+it('a note said to apply stays open with its reason, resolved or not, until it is set aside (WL-7)', async () => {
+  const dir = await memFolder(`applies-${Math.random()}`);
+  const file = (await addScreening(dir, [note({ words: 'utilize', note: 'Too stiff.' })], 'Ana', new Date('2026-12-29T10:00:00Z'))).slice(0, -5);
+  const id = `${file}#0`;
+  const at = (n: number) => new Date(`2026-12-29T11:00:0${n}Z`);
+  const stand = async (text: string) => judge([{ ...note({ words: 'utilize', note: 'Too stiff.' }), id }], [row('r1', text)], await readHides(dir))[0];
+  await addHide(dir, id, 'r1', 'Sam', at(0), 'applies');
+  await addHide(dir, id, 'r1', 'Sam', at(1), 'applies', { why: 'Again' });
+  expect(await stand('We utilize it.')).toMatchObject({ how: '', applied: { why: 'Again' } });
+  expect((await stand('We utilize it.')).end).toBeUndefined();
+  expect((await stand('We run it.')).how).toBe('resolved'); // fixed
+  await addHide(dir, id, 'r1', 'Ben', new Date('2026-12-29T11:00:01.500Z'), 'applies'); // a colleague, with no reason: Sam's stays
+  expect((await stand('We utilize it.')).applied?.why).toBe('Again');
+  await addHide(dir, id, 'r1', 'Sam', at(2), 'resolved');
+  expect(await stand('We utilize it.')).toMatchObject({ how: 'resolved', applied: { why: 'Again' } });
+  expect((await learntIn(dir, 'Wells')).applied).toMatchObject([{ words: 'utilize', note: 'Too stiff.', why: 'Again', done: true }]);
+  await addHide(dir, 'old1', 'r2', 'Sam', at(3), undefined, { why: 'A quote', title: 'Cut filler', words: 'well' });
+  await addHide(dir, id, 'r1', 'Sam', at(4)); // changed their mind
+  expect(await stand('We utilize it.')).toBeUndefined();
+  const learnt = await learntIn(dir, 'Wells');
+  expect(learnt.applied).toEqual([]);
+  expect(learnt.aside).toMatchObject([{ note: 'Too stiff.', why: '' }, { lesson: 'old1', note: 'Cut filler', words: 'well', why: 'A quote' }]);
+});

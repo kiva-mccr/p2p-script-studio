@@ -127,6 +127,7 @@ async function folderAt(dir: Dir, path: string[]): Promise<Dir> {
 let team: Dir | null = null;
 let open = ''; // the open script's folder name
 const fullAt = new Map<string, number>(); // when each script was last looked at in full
+const misses = new Map<string, number>(); // full looks in a row that couldn't read everything
 let cleared = 0; // counts each Clear: a look it interrupted writes nothing more
 const due = new Map<string, boolean>(); // scripts to bring in step, and whether to look at every file
 let timer: ReturnType<typeof setTimeout> | undefined;
@@ -135,7 +136,7 @@ let timer: ReturnType<typeof setTimeout> | undefined;
  * big files by lib/localcopies.svelte.ts. */
 export function watchKept(folder: Dir | null, script: string[]): void {
   watchCopies(folder, script);
-  if (folder !== team) (due.clear(), fullAt.clear());
+  if (folder !== team) (due.clear(), fullAt.clear(), misses.clear());
   team = folder;
   open = folder && script.length ? script[0] : '';
   heard((root, name, what) => void (root === team && want(name, what === 'take' || what === 'file')));
@@ -186,8 +187,14 @@ async function keepScript(script: string, full: boolean, root = team) {
     const before = await readJson<Kept>(index, `${script}.json`);
     const all = full || !before || !there;
     const write = async (kept: Kept) => void (at === cleared && (await writeText(index, `${script}.json`, JSON.stringify(kept))));
-    await write(await bring(from, to, there && before ? before : again(before ?? none()), all, write, undefined, still));
-    if (all) fullAt.set(script, Date.now());
+    const kept = await bring(from, to, there && before ? before : again(before ?? none()), all, write, undefined, still);
+    await write(kept);
+    if (all) {
+      // A record still being written as the script opens: looked at in full again soon, later each time it goes on.
+      const missed = kept.when === (before?.when ?? '') ? (misses.get(script) ?? 0) + 1 : 0;
+      misses.set(script, missed);
+      fullAt.set(script, Date.now() - (missed ? Math.max(0, FULL_EVERY - 500 * 2 ** missed) : 0));
+    }
     if (all) await keepShared(root, top, index, at);
   });
 }

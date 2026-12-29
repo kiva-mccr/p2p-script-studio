@@ -3298,6 +3298,13 @@ One PR each, in this order.
   the front matter is the app's own one-line kind (yaml and js-yaml are kept but more than this needs; gray-matter and
   front-matter have had no release since 2023).
   Then, with LM-1's live box, a lesson's front matter showed on top of its page: hidden like the title line (2026-12-11).
+- [x] **WL-7** Say whether a lesson applies, and why (the user, 2026-12-29: "a way to say the lesson does or doesn't
+  apply and why so it can be used as data to get better"; mock-up https://claude.ai/artifact/DMNi2qzTWGxycS33WNs23u;
+  picks: one line you can skip, over ready-made reasons and a required one; the card stays until the row is fixed, over
+  folding away). Built so: Applies beside Doesn't apply on every card under Past lessons, kept in `.studio/prescreen/`
+  for everyone. The next copy for the assistant says what applied, what didn't and why, here and in other scripts; the
+  rulebook's update takes each answer with a reason as a review, so it can lead to a "not when". Never who said it.
+  Libraries: feedback tools (Langfuse, Label Studio) need a server, so the app's own shelf and cards.
 - [x] **WL-6** A team rulebook the assistant keeps up to date (the user, 2026-12-29: "research and experiment internally to
   figure out which methods of recording and learning from comment and revision data work best for creating a ever
   improving assistant system"; research and experiments https://claude.ai/artifact/SmfXoo2dozSY6h3DBjJYAV, mock-up

@@ -636,6 +636,8 @@ drive (SMB) rather than OneDrive: where a line says "real OneDrive", read "the r
 - Learning from an assistant's notes (WL-5, 2026-12-28): seen in the test browser with made-up notes. Not seen: whether a
   real assistant leaves alone what was set aside, or goes quiet on things that matter; a note resolved on one computer
   folding on another; the first read of every script's set-aside notes on the network drive (not timed).
+- Applies, Doesn't apply and why (WL-7, 2026-12-29): seen in the test browser with made-up lessons. Not seen: what a
+  real assistant does with the reasons, two computers answering the same card, the shared drive.
 - The team rulebook (WL-6, 2026-12-29): seen in the test browser with a made-up answer typed by hand; in the experiments
   a stand-in assistant wrote good rules from made-up comments. Not seen: a real work assistant's answer to the copy,
   the first read of every script's comments on the network drive (not timed), two people updating it at once.

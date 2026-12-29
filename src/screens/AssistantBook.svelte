@@ -39,6 +39,9 @@
   });
 
   const fresh = $derived(found && taken ? found.ended.filter((e) => !taken!.has(e.id)) : null);
+  const many = (n: number, one: string, more = `${one}s`) => `${n} ${n === 1 ? one : more}`;
+  const answers = $derived(fresh?.filter((e) => e.how === 'applies' || e.how === 'aside').length ?? 0); // lessons judged, with why (WL-7)
+  const said = $derived([...(fresh && fresh.length > answers ? [many(fresh.length - answers, 'comment has', 'comments have') + ' ended'] : []), ...(answers ? [many(answers, 'lesson was', 'lessons were') + ' judged, with why,'] : [])].join(' and '));
   const sending = $derived(fresh?.slice(0, MOST) ?? []);
   const counts = $derived(found ? countsOf(rules, found.counts) : new Map());
   // svelte-ignore state_referenced_locally
@@ -62,7 +65,6 @@
   const read = $derived(last ? readChanges(answer, last.rules, last.ids.length) : { changes: [], unread: 0 });
   const chosen = $derived(read.changes.filter((_, i) => ticked.has(i)));
   const tick = (i: number, on: boolean) => (ticked = new Set([...ticked].filter((n) => n !== i).concat(on ? [i] : [])));
-  const many = (n: number, one: string, more = `${one}s`) => `${n} ${n === 1 ? one : more}`;
 
   async function save() {
     if (!last || !chosen.length || busy) return;
@@ -106,12 +108,13 @@
     <p class="quiet"><Spin />Reading every script's comments…</p>
   {:else}
     <p class="quiet" role="status">
-      {#if fresh.length}{many(fresh.length, 'comment has', 'comments have')} ended since the last update, in {many(found!.scripts, 'script')}.{#if fresh.length > MOST}{' '}The oldest {MOST} are copied now, the rest next time.{/if}
+      {#if fresh.length}{said} since the last update, in {many(found!.scripts, 'script')}.{#if fresh.length > MOST}{' '}The oldest {MOST} are copied now, the rest next time.{/if}
       {:else}No comments have ended since the last update.{/if}
     </p>
     <ul class="quiet">
       <li>{book ? `The rulebook as it stands: ${many(rules.length, 'rule')}, with how often each was raised and set aside` : `No rulebook yet: saving makes the wiki page “${BOOK}”`}</li>
       <li>The comments: the row's words, the comment, how it ended and any replies</li>
+      {#if answers}<li>The lessons and notes said to apply or not, and why</li>{/if}
       {#if aside.length}<li>The assistant's notes set aside with “Doesn't apply”</li>{/if}
     </ul>
     <p class="quiet">Left out: who commented or decided, and files.</p>

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Note, Thread } from '../../src/lib/comments';
 import { memFolder } from '../../src/lib/memfolder';
-import { BOOK, addTaken, applyChanges, bookPack, countsOf, endedIn, readChanges, removeTaken, takenIn, type Ended } from '../../src/lib/rulebook';
+import { BOOK, addTaken, applyChanges, bookPack, countsOf, endedIn, judgedIn, readChanges, removeTaken, takenIn, type Ended } from '../../src/lib/rulebook';
 import { rulesOf } from '../../src/lib/screenpages';
 
 // WL-6 (Kiva's picks and Go 2026-12-29): the team rulebook, learnt from every comment that ended. Made-up rules only.
@@ -136,4 +136,20 @@ describe('the fresh-eyes review’s finds', () => {
     const out = applyChanges(lead, changes, new Map([[a.code, { raised: 2, aside: 0 }]]));
     expect(out).toBe(`# ${BOOK}\n\nIn dialogue:\n- Cut every filler word. _(raised 2 · set aside 0)_\n- Name the source.\n`);
   });
+});
+
+it('takes what was said to apply or not into the update when there is a reason, never who (WL-7)', () => {
+  const rules = rulesOf(page(book)).rules;
+  const hide = (o: object) => ({ v: 1 as const, lesson: 'f#0', row: 'r1', who: 'Ana', when: '2026-12-29T10:00:00.000Z', ...o });
+  const flag = { id: 'f#0', row: 'r1', words: 'basically', note: 'Filler.', swap: '', lesson: rules[0].text, path: 'team-rulebook' };
+  const applies = hide({ lesson: 'c9', row: 'r2', how: 'applies', why: 'Seen before', title: 'Show it', words: 'pump' });
+  const got = judgedIn([
+    hide({ why: 'It is a | quote' }), hide({ row: 'r3' }), hide({ row: 'r4', how: 'resolved' }), { ...applies, applied: applies },
+  ], new Map([['f#0', flag]]), 'Clouds');
+  expect(got.map((e) => [e.how, e.rule, e.replies])).toEqual([['aside', rules[0].text, ['It is a / quote']], ['applies', 'Show it', ['Seen before']]]);
+  const text = bookPack({ rules, counts: new Map([[rules[0].code, { raised: 4, aside: 1, applied: 2 }]]), aside: [{ row: 'r1', words: 'basically', note: 'Filler.', lesson: '', why: 'x' }, { row: 'r1', words: '', note: '', lesson: 'c9' }], ended: got });
+  expect(text).toContain('(raised 4, said to apply 2, set aside 1)');
+  expect(text).toContain(`C1. In “Clouds”, on “basically”\n   The assistant's note: Filler.\n   By the rule [${rules[0].code}]\n   Ended: a person said it doesn't apply. Why: It is a / quote`);
+  expect(text).not.toContain('SET ASIDE:'); // it is review C1, not said twice
+  expect(text).not.toContain('Ana');
 });

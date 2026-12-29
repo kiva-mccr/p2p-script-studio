@@ -18,7 +18,7 @@ Episode 03 - How Photosynthesis Works/
     summary/    what the script list shows, for computers new to the folder (PF-12)
     notes/      the reviewers' notes for the writer, and the writer's ticks on them (#248)
     words/      the script's own words for the spell check, one file per word added (SP-1)
-    prescreen/  past lessons set aside for a row with "Doesn't apply", and an assistant's notes resolved, one file each (WL-2a, WL-5)
+    prescreen/  past lessons set aside for a row with "Doesn't apply", or said to apply, with why, and an assistant's notes resolved, one file each (WL-2a, WL-5, WL-7)
     screening/  an assistant's flags, one file per answer pasted in (WL-2f)
 ```
 
@@ -150,6 +150,15 @@ there the match is hidden for everyone; Undo removes the file.
 An assistant's note (below) is decided on the same way, `lesson` its id. One resolved has `"how": "resolved"`, and one
 whose suggested words were used `"how": "used"` (WL-5); without `how` it was "Doesn't apply". The newest file about a
 note counts; Undo and Reopen remove the files that say the same.
+
+"Applies" on either has `"how": "applies"` (WL-7): nothing is hidden. A reason given with Applies or Doesn't apply is
+`why`, in a second file written after the first. For a past lesson matched by its words, `title` is the lesson's line
+and `words` the row's words it matched on:
+
+```json
+{ "v": 1, "lesson": "ben00001", "row": "p8x2m", "who": "Sam", "when": "2026-12-29T21:00:00.123Z", "how": "applies",
+  "why": "Same mistake again", "title": "Say everyday", "words": "simple" }
+```
 
 ## screening/: an assistant's pasted answer (WL-2f)
 

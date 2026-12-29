@@ -29,3 +29,11 @@ on and the script it came from, with Open lesson (a lesson with a page, in Write
   notes fold under "Resolved" at the list's end, still to save as a lesson. Reopen only while the row has the words:
   with them edited away the note would be resolved again at once. The words marked in the rows are the open notes' only.
 - With only resolved notes left the line says "Past lessons · 2 resolved", or there would be no way to them.
+- WL-7 (Kiva's picks 2026-12-29, mock-up https://claude.ai/artifact/DMNi2qzTWGxycS33WNs23u): Applies beside Doesn't
+  apply on every card, each asking why in one line that can be skipped (LessonWhy.svelte). The answer is kept at the
+  press; a second file adds the reason. A card that applies stays, ticked, until its row is fixed; Resolve shows only
+  then, so resolving a note by hand is two presses (Kiva saw that on the card). A card set aside stays in the list
+  while its line is open (`withAsked`), then goes, and the Undo toast is offered: after the reason is written, or Undo
+  would leave that file behind.
+- A reason typed and not saved is kept when another card is answered, the list folds or the panel closes (`done`).
+  Answers, reasons and Undo run one at a time (`inTurn`): on a slow drive an Undo would else miss a file on its way.

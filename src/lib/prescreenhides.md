@@ -16,3 +16,10 @@ script. One file per match set aside in the script's `.studio/prescreen/` (docs/
 - WL-5: `how` says an assistant's note was `resolved`, or resolved by its swap being `used`; without it, "Doesn't apply",
   as every file before. `readHides` gives the newest decision about each card. An app from before WL-5 reads any of
   them as set aside, which hides the card too.
+- WL-7: `how: "applies"` says the lesson or note applies, and `why` is the reason given with it or with Doesn't apply.
+  The card stays, so it never hides anything: whoever reads "is it set aside" must leave `applies` out. A note resolved
+  later still applied: `readHides` hands that on as `applied`, or the newest file alone would lose it from the counts
+  and the copies. `title` and `words` are kept for the app's own matches only, so other scripts' copies can say them.
+- The reason's file is dated 1 ms after its answer's, not when it was typed: a colleague's Resolve in between still
+  counts. The same answer given again without a reason keeps the earlier reason.
+- An app from before WL-7, still open, hides a card said to apply until it is loaded again.
