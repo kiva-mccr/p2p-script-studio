@@ -1,4 +1,4 @@
-import { expect, test, type Page } from './base';
+import { expect, test, type Locator, type Page } from './base';
 import { EXAMPLE, listFiles, readFile, writeFile } from './folder';
 
 // The pre-screen (WL-2a, Kiva's picks 2026-12-25): rows whose words match a saved lesson or a suggestion accepted
@@ -21,6 +21,17 @@ const files = {
   ...note('Episode 04', '20261109T115900Z_acpt0001', { id: 'acpt0001', kind: 'accept', who: 'Jo', when: '2026-11-09T11:59:00Z', about: 'sugg0001' }),
 };
 const HIDES = 'Episode 03/.studio/prescreen';
+// Doesn't apply, and past the line for why (WL-7).
+const setAside = async (card: Locator) => {
+  await card.getByRole('button', { name: "Doesn't apply" }).click();
+  await card.getByRole('button', { name: 'Save', exact: true }).click();
+};
+// Resolve comes once a note is said to apply (WL-7).
+const resolveNote = async (card: Locator) => {
+  await card.getByRole('button', { name: 'Applies' }).click();
+  await card.getByRole('button', { name: 'Save', exact: true }).click();
+  await card.getByRole('button', { name: 'Resolve' }).click();
+};
 
 test('rows that match a past lesson or an accepted suggestion fold under the comments; one can be set aside', async ({ page, studio }) => {
   await studio.open(files);
@@ -41,7 +52,7 @@ test('rows that match a past lesson or an accepted suggestion fold under the com
   await expect(five).toContainText('Matched on “deep … breath … breathing” · from How Soil Forms, row 7'); // "breathing" in Dialogue goes on from "breath"
 
   // Doesn't apply: gone for this row, a file for everyone, and Undo brings it back.
-  await two.getByRole('button', { name: "Doesn't apply" }).click();
+  await setAside(two);
   await expect(two).toHaveCount(0);
   await expect(panel.getByRole('button', { name: 'Past lessons · 1 may apply' })).toBeVisible();
   await expect.poll(() => listFiles(page, HIDES)).toHaveLength(1);
@@ -50,7 +61,7 @@ test('rows that match a past lesson or an accepted suggestion fold under the com
   await expect.poll(() => listFiles(page, HIDES)).toHaveLength(0);
 
   // Set aside again, and it stays aside after a reload.
-  await two.getByRole('button', { name: "Doesn't apply" }).click();
+  await setAside(two);
   await expect(two).toHaveCount(0);
   await expect.poll(() => listFiles(page, HIDES)).toHaveLength(1);
   await page.reload();
@@ -126,12 +137,12 @@ test('the script is copied for an assistant, and its pasted answer shows as card
   await expect(five).not.toContainText('Suggests');
   await expect(five).toContainText('On “deep breath” · screening editor');
   // Nothing on a note writes to the script (the first button is the bookmark, WL-5).
-  await expect(two.getByRole('button')).toHaveText(['', 'Resolve', "Doesn't apply"]);
+  await expect(two.getByRole('button')).toHaveText(['', 'Applies', "Doesn't apply"]);
   expect(await readFile(page, 'Episode 03/script.md')).toBe(before);
   await expect.poll(() => listFiles(page, 'Episode 03/.studio/screening')).toHaveLength(1);
 
   // Set aside, for everyone and after a reload; typing the flagged words away takes the other with them.
-  await two.getByRole('button', { name: "Doesn't apply" }).click();
+  await setAside(two);
   await expect(two).toHaveCount(0);
   await expect.poll(() => listFiles(page, HIDES)).toHaveLength(1);
   await page.reload();
@@ -244,7 +255,7 @@ test("the words the cards are about are marked in the rows while the list is ope
   await expect.poll(() => marked(page, 'note')).toHaveLength(2);
 
   // Set aside, its mark goes; folded, they all do.
-  await panel.getByRole('article', { name: "Assistant's note for row 2" }).getByRole('button', { name: "Doesn't apply" }).click();
+  await setAside(panel.getByRole('article', { name: "Assistant's note for row 2" }));
   await expect.poll(() => marked(page, 'note-on')).toEqual([]);
   await panel.getByRole('button', { name: 'Past lessons · 3 may apply' }).click();
   await expect.poll(() => marked(page, 'note')).toEqual([]);
@@ -353,7 +364,7 @@ test("an assistant's notes are resolved, saved as lessons and learned from in th
   const done = panel.getByRole('button', { name: /^Resolved · \d/ });
 
   // Resolve: into the fold, for everyone, with Undo and Reopen.
-  await card(1).getByRole('button', { name: 'Resolve' }).click();
+  await resolveNote(card(1));
   await expect(card(1)).toHaveCount(0);
   await expect(done).toHaveText(/Resolved · 1/);
   await page.getByRole('button', { name: 'Undo' }).click();
@@ -376,11 +387,11 @@ test("an assistant's notes are resolved, saved as lessons and learned from in th
   const win = page.getByRole('dialog', { name: 'Save as a lesson' });
   await expect(win).toContainText("The assistant's comment");
   await win.getByLabel('The lesson, in one line').fill('Explain a new word');
-  await win.getByRole('button', { name: 'Save' }).click();
+  await win.getByRole('button', { name: 'Save', exact: true }).click();
   await expect(card(3).getByRole('button', { name: 'Saved as a lesson: open it' })).toBeVisible();
   expect(await readFile(page, 'wiki/Lessons/explain-a-new-word.md')).toContain('**The assistant** commented on “chloroplasts” (Dialogue):');
 
-  await card(4).getByRole('button', { name: "Doesn't apply" }).click();
+  await setAside(card(4));
   await expect(card(4)).toHaveCount(0);
 
   // The next copy has the lesson, the used swap, and what was set aside here and in the other script.
@@ -396,7 +407,7 @@ test("an assistant's notes are resolved, saved as lessons and learned from in th
   expect(copied).toContain('Say “three ingredients”, not “three simple ingredients”');
   expect(copied).toContain('On the whole row in row 4: Slow row.');
   expect(copied).toContain('On “tiny factory”: Too cute.');
-  expect(copied).not.toContain('Two ideas in one row.'); // open: it teaches nothing yet
+  expect(copied).toContain('Flag them again while they still do.\nOn the whole row in row 1: Two ideas in one row.'); // resolved and opened again: it applies (WL-7)
 });
 
 // The team rulebook (WL-6, Kiva's picks and Go 2026-12-29): every comment that ended, in every script, is copied with
@@ -447,4 +458,82 @@ test('the team rulebook learns from every comment that ended, and only ticked ch
   await page.getByRole('button', { name: 'Undo' }).click();
   await expect.poll(() => listFiles(page, '.studio/rulebook')).toHaveLength(0);
   await expect.poll(() => readFile(page, 'wiki/team-rulebook.md')).toBe('# Team rulebook\n');
+});
+
+// Applies or doesn't, and why (WL-7, Kiva's picks and Go 2026-12-29): kept at once, one line for why that can be
+// skipped, the card stays until the row is fixed, and both the next copy and the rulebook's update say it.
+test("a lesson is said to apply or not, with why, and the assistant's next copies learn it", async ({ page, studio, context }) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  await studio.open({
+    ...files,
+    'Episode 03/.studio/screening/20261228T150000Z_abc12345.json': JSON.stringify({ v: 1, who: 'Ana', when: '2026-12-28T15:00:00Z', notes: [flag(id(3), 'chloroplasts', 'Nobody knows this word.')] }),
+  });
+  await page.getByRole('button', { name: '1 open comment on row 1' }).click();
+  const panel = page.getByRole('complementary', { name: 'Comments' });
+  const fold = panel.getByRole('button', { name: /^Past lessons/ });
+  await fold.click();
+  await expect(fold).toHaveText(/3 may apply/);
+  const two = panel.getByRole('article', { name: 'Past lesson for row 2' });
+  const three = panel.getByRole('article', { name: "Assistant's note for row 3" });
+  const five = panel.getByRole('article', { name: 'Past lesson for row 5' });
+  const why = (card: Locator) => card.getByLabel(/Why\?/);
+
+  // Applies: kept before anything is typed, the line has the cursor, and the card stays.
+  await three.getByRole('button', { name: 'Applies' }).click();
+  await expect(why(three)).toBeFocused();
+  await expect.poll(() => listFiles(page, HIDES)).toHaveLength(1);
+  await why(three).fill('We always explain a new word');
+  await why(three).press('Enter');
+  await expect(three).toContainText('Applies: We always explain a new word');
+  await expect(three.getByRole('button', { name: 'Resolve' })).toBeVisible();
+  await expect(fold).toHaveText(/3 may apply/);
+
+  // Undo takes an answer back; one of the app's own matches is answered the same way.
+  await two.getByRole('button', { name: 'Applies' }).click();
+  await two.getByRole('button', { name: 'Undo' }).click();
+  await expect(two.getByRole('button', { name: "Doesn't apply" })).toBeVisible();
+  await expect.poll(() => listFiles(page, HIDES)).toHaveLength(2); // row 3's two
+
+  // A reason typed and left is kept when another card is answered.
+  await five.getByRole('button', { name: "Doesn't apply" }).click();
+  await why(five).fill('No people in this one');
+  await two.getByRole('button', { name: 'Applies' }).click();
+  await expect(five).toHaveCount(0);
+  await two.getByRole('button', { name: 'Save', exact: true }).click(); // skipped: no reason
+  await expect(two).toContainText('Applies');
+  await expect.poll(() => listFiles(page, HIDES)).toHaveLength(5);
+
+  // For everyone, after a reload.
+  await page.reload();
+  await fold.click();
+  await expect(fold).toHaveText(/2 may apply/);
+  await expect(three).toContainText('Applies: We always explain a new word');
+  await expect(two).toContainText('Applies');
+
+  await page.getByRole('button', { name: 'Export / Share' }).click();
+  await page.getByRole('button', { name: 'Screen with an assistant…' }).click();
+  const win = page.getByRole('dialog', { name: 'Screen with an assistant' });
+  await expect(win).toContainText('What was said to apply');
+  const copy = async () => {
+    await win.getByRole('button', { name: 'Copy for an assistant' }).click();
+    await expect(win.getByRole('button', { name: 'Copied' })).toBeVisible();
+    return page.evaluate(() => navigator.clipboard.readText());
+  };
+  const copied = await copy();
+  expect(copied).toContain("Don't flag them again.\n[L-00001] in row 5. Why: No people in this one\n");
+  expect(copied).toMatch(/JUDGED TO APPLY: .*\n(.*\n)?On “chloroplasts” in row 3: Nobody knows this word\. Why: We always explain a new word\n/);
+  expect(copied).not.toContain('Sam'); // never who said it
+
+  await win.getByRole('button', { name: 'Update the rulebook' }).click();
+  await expect(win).toContainText('1 comment has ended and 2 lessons were judged, with why, since the last update, in 2 scripts.');
+  const book = await copy();
+  expect(book).toContain("The assistant's note: Nobody knows this word.\n   Ended: a person said it applies. Why: We always explain a new word");
+  expect(book).toContain("By the lesson “Show the real thing, not an actor”\n   Ended: a person said it doesn't apply. Why: No people in this one");
+  expect(book).not.toContain('Sam');
+  await win.getByRole('button', { name: 'Close', exact: true }).last().click();
+
+  // Fixing the row resolves the note by itself; what was said stays on it.
+  await page.getByLabel('Dialogue, row 3').fill('Each cell catches the light.');
+  await panel.getByRole('button', { name: 'Resolved · 1' }).click();
+  await expect(three).toContainText('Applies: We always explain a new word');
 });

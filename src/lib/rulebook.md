@@ -37,3 +37,7 @@ every script. `gather` reads the folder, `bookPack` is the text a person copies,
 - `applyChanges` takes each item's code from the whole page's `rulesOf` (a lead-in line ending in ":" is part of the
   rule, and unindented lines go on from an item), matched by the item's own words: a code worked out from the item
   alone would miss its CHANGE and duplicate the rule.
+- WL-7: a lesson or note said to apply or not, with why, is a review of the update like a comment that ended
+  (`judgedIn`), so it has a C number a CHANGE can name (its "not when" would not be read without one), is taken in
+  once, and lets an update be copied when no comment ended. One without a reason only counts. The page's own counts
+  stay "raised · set aside"; how often a rule was said to apply goes in the copy only.

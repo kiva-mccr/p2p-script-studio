@@ -7,7 +7,8 @@ import { loose, type Aside } from './assist';
 import { listNotes, threads, type Thread } from './comments';
 import { randomId } from './files';
 import { findScript, listScripts } from './folder';
-import { readHides } from './prescreenhides';
+import type { Flag } from './notelearn';
+import { readHides, type Decided } from './prescreenhides';
 import { shelf } from './records';
 import { notesOf } from './screening';
 import { rulesOf, type Rule } from './screenpages';
@@ -16,13 +17,16 @@ export const BOOK = 'Team rulebook'; // the wiki page's title
 export const MOST = 150; // comments in one copy: the rest go in the next
 const RULE_WORDS = 40; // longer is writing, not a rule
 
-/** A comment or suggestion that ended, as it is copied. Never who made it or decided it. */
+/** A comment or suggestion that ended, as it is copied, or a lesson or an assistant's note someone said applies or
+ *  doesn't, with why (WL-7: `rule` is the lesson it went by, `text` what the note said, `replies` the reason). Never
+ *  who made it or decided it. */
 export type Ended = {
   id: string; script: string; quote: string; was: string; text: string;
-  how: 'resolved' | 'accepted' | 'rejected'; replace: string; replies: string[]; when: string;
+  how: 'resolved' | 'accepted' | 'rejected' | 'applies' | 'aside'; replace: string; replies: string[]; when: string; rule?: string;
 };
-/** How often the assistant's notes that went by a rule were decided on, and how many of those were set aside. */
-export type Count = { raised: number; aside: number };
+/** How often the assistant's notes that went by a rule were decided on, and how many of those were set aside
+ *  or said to apply. */
+export type Count = { raised: number; aside: number; applied?: number };
 /** A change the assistant suggests: a new rule, or one of the rulebook's reworded. `from`: the comments' numbers. */
 export type Change = { kind: 'new' | 'change'; code: string; was: string; rule: string; not: string; from: number[] };
 
@@ -44,7 +48,20 @@ export function endedIn(all: Thread[], script: string): Ended[] {
   });
 }
 
-const ENDED = { resolved: 'resolved', accepted: 'suggestion accepted', rejected: 'suggestion rejected' };
+/** What was said about lessons and notes in a script, with a reason: the bare ones only count (`Count`). */
+export function judgedIn(ends: Iterable<Decided>, notes: Map<string, Flag>, script: string): Ended[] {
+  return [...ends].flatMap((h) => {
+    const said = h.applied ?? (h.how ? undefined : h);
+    if (!said?.why?.trim()) return [];
+    const f = notes.get(h.lesson)?.row === h.row ? notes.get(h.lesson) : undefined; // on another row it is the lesson saved from it
+    const rule = f ? f.lesson : (said.title ?? '');
+    if (!f && !rule) return [];
+    return [{ id: `${h.lesson} ${h.row} ${said.when}`, script, quote: oneLine(f ? f.words : (said.words ?? '')), was: '', text: oneLine(f?.note ?? ''), how: h.applied ? 'applies' as const : 'aside' as const, replace: '', replies: [oneLine(said.why)], when: said.when, rule }];
+  });
+}
+
+const ENDED = { resolved: 'resolved', accepted: 'suggestion accepted', rejected: 'suggestion rejected', applies: 'a person said it applies', aside: "a person said it doesn't apply" };
+const judged = (e: Ended) => e.how === 'applies' || e.how === 'aside';
 const EXAMPLE = 'NEW | Give every chart a title that says its point. | - | C2 C9';
 
 /** The text a person copies into the assistant: the instructions, the rulebook with its counts, what was set aside,
@@ -52,10 +69,17 @@ const EXAMPLE = 'NEW | Give every chart a title that says its point. | - | C2 C9
 export function bookPack(o: { rules: Rule[]; counts: Map<string, Count>; aside: Aside[]; ended: Ended[] }): string {
   const rules = o.rules.map((r) => {
     const c = o.counts.get(r.code);
-    return `[${r.code}] ${oneLine(r.text)}${c?.raised ? ` (raised ${c.raised}, set aside ${c.aside})` : ''}`;
+    return `[${r.code}] ${oneLine(r.text)}${c?.raised ? ` (raised ${c.raised}, ${c.applied ? `said to apply ${c.applied}, ` : ''}set aside ${c.aside})` : ''}`;
   });
-  const aside = [...new Set(o.aside.map((a) => `- On ${a.words ? `“${oneLine(a.words)}”` : 'the whole row'}: ${oneLine(a.note)}`))];
-  const ended = o.ended.map((e, i) => [
+  // One of the app's own matches, or one with a reason, is not listed here: with a reason it is a review below.
+  const aside = [...new Set(o.aside.filter((a) => !a.lesson && !a.why).map((a) => `- On ${a.words ? `“${oneLine(a.words)}”` : 'the whole row'}: ${oneLine(a.note)}`))];
+  const byRule = new Map(o.rules.map((r) => [r.text, r.code]));
+  const ended = o.ended.map((e, i) => judged(e) ? [
+    `C${i + 1}. In “${oneLine(e.script)}”, ${e.quote ? `on “${e.quote}”` : 'on the whole row'}`,
+    ...(e.text ? [`   The assistant's note: ${e.text}`] : []),
+    ...(e.rule ? [`   By the ${byRule.has(e.rule) ? `rule [${byRule.get(e.rule)}]` : `lesson “${oneLine(e.rule)}”`}`] : []),
+    `   Ended: ${ENDED[e.how]}. Why: ${e.replies.join(' ')}`,
+  ].join('\n') : [
     `C${i + 1}. In “${oneLine(e.script)}”, ${e.quote ? `on “${e.quote}”` : 'on the whole row'}${e.was && e.was !== e.quote ? ` in: “${e.was}”` : ''}`,
     ...(e.text ? [`   Comment: ${e.text}`] : []),
     ...(e.how !== 'resolved' || e.replace ? [`   Suggested: “${e.replace}” in place of “${e.quote}”`] : []),
@@ -69,6 +93,8 @@ Update it with the NEW REVIEWS below, in small edits. Never start over and never
   words, but no wider than the reviews show.
 - CHANGE: a rule the reviews refine, or one that needs a "not when" from comments rejected, set aside or answered
   with a reason. Keep what it means.
+- Some reviews are lessons or the assistant's own notes that a person said apply, or don't, and why. One that doesn't
+  apply may need a "not when" on its rule; one that applies with no rule behind it may be a rule that is missing.
 - One person's taste, a picture swapped, praise or a one-off ("warmer colours", "Nice!") is NOT a rule: leave it out.
 - A rule is one sentence about the script's words or what is on screen. Never write script text.
 
@@ -195,7 +221,8 @@ export const removeTaken = (root: FileSystemDirectoryHandle, name: string): Prom
 
 export type Gathered = { ended: Ended[]; counts: Map<string, Count>; scripts: number };
 
-/** Reads every script of the folder, one after another: the comments that ended, and how the assistant's notes that
+/** Reads every script of the folder, one after another: the comments that ended, what was said to apply or not and
+ *  why, and how the assistant's notes that
  *  went by a rule of `book` (its path) were decided. A script the shared folder is still bringing in is left out. */
 export async function gather(root: FileSystemDirectoryHandle, book: string): Promise<Gathered> {
   const found: Gathered = { ended: [], counts: new Map(), scripts: 0 };
@@ -207,12 +234,14 @@ export async function gather(root: FileSystemDirectoryHandle, book: string): Pro
       found.ended.push(...endedIn(threads(await listNotes(dir)), info.title));
       const ends = [...(await readHides(dir)).values()];
       const notes = await notesOf(dir, ends.map((h) => h.lesson));
+      found.ended.push(...judgedIn(ends, notes, info.title));
       for (const h of ends) {
         const f = notes.get(h.lesson);
         if (!f || f.row !== h.row || !book || f.path !== book || !f.lesson) continue;
         const c = byText.get(f.lesson) ?? byText.set(f.lesson, { raised: 0, aside: 0 }).get(f.lesson)!;
         c.raised++;
         if (!h.how) c.aside++;
+        if (h.applied) c.applied = (c.applied ?? 0) + 1;
       }
       found.scripts++;
     } catch {

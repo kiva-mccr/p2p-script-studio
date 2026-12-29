@@ -28,3 +28,5 @@ taught, for the pre-screen and the next copied text.
   `ELSEWHERE`), only for an assistant's notes: a lesson that didn't fit one row elsewhere stays in its own script.
 - The id of a lesson saved from a note is the note's: set aside on another row, it is that lesson and not the note.
 - Discard teaches nothing: the notes' files stay, and what was decided on them before still counts.
+- WL-7: what was said to apply teaches too (`applied`), with its reason; one resolved since (`done`) isn't copied as
+  still to flag in its own script. From other scripts, one of the app's own matches goes along only with a reason.

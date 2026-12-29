@@ -483,19 +483,20 @@ Status: a first working version. What it does today:
   accepted before in any script of the folder, Write's Comments tab shows one folded line under the comments, "Past
   lessons · 3 may apply". Open it for a card per match: the row, the lesson, the words it matched on and the script it
   came from. While the list is open those words are marked in the rows too, in blue with a dashed line, and the card you
-  click is marked stronger; an assistant's note on a whole row gets a line at the row's edge. Open lesson shows its wiki page; Doesn't apply sets it aside for that row, for everyone (with Undo). It
+  click is marked stronger; an assistant's note on a whole row gets a line at the row's edge. Open lesson shows its wiki page; Applies keeps the card, ticked, until
+  the row is fixed, and Doesn't apply sets it aside for that row, for everyone (with Undo); each asks why, in one line you can skip. It
   matches by words alone, with no AI, and nothing leaves the folder, so some matches won't fit and a mistake made in
   other words is missed. For a closer read, Export / Share › Screen with an assistant… copies the script, the
   lessons, any wiki pages you add there (a style guide, wording rules: each rule counts as a lesson, and the pages are
   remembered for everyone) and a brief (the wiki page "Screening guide", if there is one) for you to paste into an assistant your
   workplace has approved; paste its answer back and its flags show as cards under Past lessons too.
-  A note works like a comment: Resolve it (it folds under Resolved, with Reopen; editing its words away resolves it by
+  A note works like a comment: once it applies, Resolve it (it folds under Resolved, with Reopen; editing its words away resolves it by
   itself) or save it as a lesson with its bookmark. The next copy learns from them: saved lessons, suggestions you
-  used, and what you set aside with Doesn't apply in any script, so it isn't raised again.
+  used, and what you said applies or doesn't in any script, with why (never who), so what didn't isn't raised again.
   Discard assistant's notes, at the top of the open list, clears them all for everyone (with Undo), ready for an updated answer.
   The same window's second tab, Update the rulebook, keeps the wiki page "Team rulebook": it copies the rulebook and
   every comment that ended since the last update, in every script (the row's words, the comment, how it ended and the
-  replies; never who), for the assistant to suggest new rules and changes. Paste its answer back, tick the ones that
+  replies; never who) and every lesson judged with a reason, for the assistant to suggest new rules and changes. Paste its answer back, tick the ones that
   are right and Save: the page gets them, with how often each rule was raised and set aside, and screening checks
   against it from then on (with Undo). The app sends
   nothing itself, the assistant may flag and offer a swap of 8 words at most, and nothing it says changes the

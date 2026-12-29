@@ -17,8 +17,9 @@ export type Note = {
   path: string; // the wiki page of that lesson or rule ('' when it has none)
   page?: string; // that page's title, when the lesson is a rule on a picked page (WL-2g)
 };
-/** Something set aside with "Doesn't apply" (WL-5): an assistant's note, or one of the app's own matches (`lesson`, its id). */
-export type Aside = { row: string; words: string; note: string; lesson: string };
+/** Something set aside with "Doesn't apply" (WL-5): an assistant's note, or one of the app's own matches (`lesson`, its id;
+ *  `note`, the lesson's line, for one judged since WL-7). Also what was said to apply. `why`: the reason given. */
+export type Aside = { row: string; words: string; note: string; lesson: string; why?: string };
 export type Answer = { notes: Note[]; swaps: number; unread: number }; // `swaps`: left out for being too long
 
 export const SWAP_WORDS = 8; // Kiva's pick 2026-12-28: "Short swaps, up to 8 words"
@@ -47,8 +48,8 @@ export const hasWhole = (row: Row, words: string) =>
   new RegExp(`(?<!${LETTER})${loose(words).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?!${LETTER})`, 'u').test(loose(`${shown(row).said}\n${shown(row).seen}`));
 const EXAMPLE = 'ROW 2 | utilize | Plain words are easier to say aloud. | use | L-ab12c';
 
-/** The text to copy. `pages`: the wiki pages picked to check against (WL-2g). `aside`, `elsewhere`: what was set aside in this script and in others (WL-5). `names`: each row's speaker goes with it. Who commented, files and notes never do. */
-export function pack(o: { title: string; rows: Row[]; numbers: Map<string, number>; past: Past[]; guide: string; names: boolean; pages?: RulePage[]; aside?: Aside[]; elsewhere?: Aside[] }): string {
+/** The text to copy. `pages`: the wiki pages picked to check against (WL-2g). `aside`, `elsewhere`: what was set aside in this script and in others (WL-5); `applied`, `appliedElsewhere`: what was said to apply (WL-7). `names`: each row's speaker goes with it. Who commented, files and notes never do. */
+export function pack(o: { title: string; rows: Row[]; numbers: Map<string, number>; past: Past[]; guide: string; names: boolean; pages?: RulePage[]; aside?: Aside[]; elsewhere?: Aside[]; applied?: Aside[]; appliedElsewhere?: Aside[] }): string {
   const lessons = o.past.map((p) => `[${codeOf(p)}] ${oneLine(p.title)}${p.whole || p.fixed ? '' : ` (about the words “${oneLine(p.watch)}”)`}`);
   const rows = o.rows.flatMap((row) => {
     const { said, seen } = shown(row);
@@ -64,12 +65,16 @@ export function pack(o: { title: string; rows: Row[]; numbers: Map<string, numbe
     : '';
   // Never as "ROW 2 | …" lines: a whole chat pasted back would read them as flags.
   const on = (a: Aside) => (a.words ? `“${oneLine(a.words)}”` : 'the whole row');
-  const here = (o.aside ?? []).flatMap((a) => {
+  const why = (a: Aside) => (a.why ? ` Why: ${oneLine(a.why)}` : '');
+  const inScript = (all: Aside[] = []) => all.flatMap((a) => {
     const row = o.rows.find((r) => r.id === a.row);
     const by = a.lesson && o.past.find((p) => p.id === a.lesson);
     if (!row || (a.lesson ? !by : a.words && !hasWords(row, a.words))) return [];
-    return [by ? `[${codeOf(by)}] in row ${o.numbers.get(a.row)}` : `On ${on(a)} in row ${o.numbers.get(a.row)}: ${oneLine(a.note)}`];
+    return [by ? `[${codeOf(by)}] in row ${o.numbers.get(a.row)}${a.why ? `.${why(a)}` : ''}` : `On ${on(a)} in row ${o.numbers.get(a.row)}: ${oneLine(a.note)}${why(a)}`];
   });
+  const elsewhere = (all: Aside[] = []) => all.map((a) => `On ${on(a)}: ${oneLine(a.note)}${why(a)}`);
+  const here = inScript(o.aside);
+  const fits = inScript(o.applied);
   const list = (lines: string[]) => [...new Set(lines)].join('\n');
   const judged = `${here.length ? `
 ALREADY JUDGED: a person read these about this script and they don't apply. Don't flag them again.
@@ -77,7 +82,13 @@ ${list(here)}
 ` : ''}${o.elsewhere?.length ? `
 NOT A PROBLEM FOR THIS TEAM: flags set aside in other scripts. Don't raise the same kind of thing here, unless a lesson
 above asks for it.
-${list(o.elsewhere.map((a) => `On ${on(a)}: ${oneLine(a.note)}`))}
+${list(elsewhere(o.elsewhere))}
+` : ''}${fits.length ? `
+JUDGED TO APPLY: a person read these about this script and they do apply. Flag them again while they still do.
+${list(fits)}
+` : ''}${o.appliedElsewhere?.length ? `
+A PROBLEM FOR THIS TEAM: flags people agreed with in other scripts. Look for the same kind of thing here.
+${list(elsewhere(o.appliedElsewhere))}
 ` : ''}`;
   return `You are screening a draft video script before people review it.
 

@@ -35,6 +35,8 @@
   let past = $state<Past[] | null>(null); // null until the folder is read
   let aside = $state.raw<Aside[]>([]); // set aside in this script, so it isn't raised again (WL-5)
   let elsewhere = $state.raw<Aside[]>([]); // and in the other scripts, the newest
+  let applied = $state.raw<Aside[]>([]); // said to apply, the same two ways (WL-7)
+  let appliedElsewhere = $state.raw<Aside[]>([]);
   let guide = $state('');
   let pages = $state.raw<Page[]>([]); // the wiki's pages that can be picked (WL-2g)
   let picked = $state.raw<string[]>([]); // the picked ones' paths, the same for everyone in the folder
@@ -57,7 +59,7 @@
       if (found) (pages = pickable(found[0], briefs)), (picked = found[1]);
       else unread = true;
       wikiRead = true;
-      ({ past, aside, elsewhere } = all);
+      ({ past, aside, elsewhere, applied, appliedElsewhere } = all);
     }, () => ((unread = true), (wikiRead = true))); // said in both tabs, rather than reading on for ever
   });
 
@@ -66,7 +68,7 @@
   async function copy() {
     if (!past) return;
     try {
-      await navigator.clipboard.writeText(pack({ title, rows, numbers, past, guide, names, pages: chosen, aside, elsewhere }));
+      await navigator.clipboard.writeText(pack({ title, rows, numbers, past, guide, names, pages: chosen, aside, elsewhere, applied, appliedElsewhere }));
       copiedAt.set(script, numbers);
       copied = 'copied';
     } catch {
@@ -112,6 +114,7 @@
       <li>The script: {rows.length} {rows.length === 1 ? 'row' : 'rows'}, dialogue and on screen</li>
       <li>{#if past}{past.length} past {past.length === 1 ? 'lesson' : 'lessons'} and accepted suggestions{:else}Past lessons and accepted suggestions…{/if}</li>
       {#if aside.length + elsewhere.length}<li>What was set aside with “Doesn't apply”{elsewhere.length ? ', here and in other scripts' : ''}, so it isn't raised again</li>{/if}
+      {#if applied.length + appliedElsewhere.length}<li>What was said to apply{appliedElsewhere.length ? ', here and in other scripts' : ''}</li>{/if}
       <li>The brief: {guide ? `the wiki page “${GUIDE_PAGE}”` : `the built-in one (a wiki page named “${GUIDE_PAGE}” replaces it)`}</li>
       <li>Instructions: flag problems, swaps of {SWAP_WORDS} words at most, no rewriting</li>
     </ul>

@@ -6,7 +6,7 @@ import { findScript, listScripts } from './folder';
 import { heads } from './lessons.svelte';
 import { judge, keepUsed, learntIn, usedOf, type Flag, type Judged, type Learnt } from './notelearn';
 import { hideKey, matches, pastFrom, pastOf, pasts, type Match, type Past } from './prescreen';
-import { addHide, readHides, removeHide, type Hide } from './prescreenhides';
+import { addHide, after, readHides, removeHide, type Decided, type Hide } from './prescreenhides';
 import type { Row } from './script';
 import type { Aside } from './assist';
 import { discardScreening, latestScreening, removeScreening } from './screening';
@@ -16,11 +16,11 @@ type Now = { title: string; rows: Row[]; threads: Thread[]; numbers: Map<string,
 
 // Every script's accepted suggestions and what its assistant's notes taught (WL-5), read once for the picked folder
 // while the page is open: one script after another, so the shared folder is never asked for much at once. Comments already read are kept by the browser.
-type Taught = { dir: FileSystemDirectoryHandle; past: Past[]; aside: Learnt['aside'] };
+type Taught = { dir: FileSystemDirectoryHandle; past: Past[] } & Pick<Learnt, 'aside' | 'applied'>;
 const everywhere = new WeakMap<FileSystemDirectoryHandle, Promise<Taught[]>>();
 const taught = async (dir: FileSystemDirectoryHandle, title: string): Promise<Taught> => {
-  const { used, aside } = await learntIn(dir, title);
-  return { dir, past: [...threads(await listNotes(dir)).flatMap((t) => pastFrom(t, title) ?? []), ...used], aside };
+  const { used, aside, applied } = await learntIn(dir, title);
+  return { dir, past: [...threads(await listNotes(dir)).flatMap((t) => pastFrom(t, title) ?? []), ...used], aside, applied };
 };
 async function acceptedIn(root: FileSystemDirectoryHandle) {
   const found: Taught[] = [];
@@ -35,12 +35,12 @@ async function acceptedIn(root: FileSystemDirectoryHandle) {
   return found;
 }
 
-const ELSEWHERE = 30; // the newest notes set aside in other scripts: enough to show the team's taste, and a short text
+const ELSEWHERE = 30; // the newest notes set aside in other scripts, and as many said to apply: enough to show the team's taste, and a short text
 
 /** Everything past reviews taught, for the text copied to an assistant (lib/assist.ts): the wiki's lessons as last
- *  read (`readLessons`), and every script's accepted suggestions, used swaps and notes set aside, as first read for
+ *  read (`readLessons`), and every script's accepted suggestions, used swaps and notes judged, as first read for
  *  the folder; the open script's (`dir`) are read again. */
-export async function everyPast(root: FileSystemDirectoryHandle, dir: FileSystemDirectoryHandle, title: string, rows: Row[]): Promise<{ past: Past[]; aside: Aside[]; elsewhere: Aside[] }> {
+export async function everyPast(root: FileSystemDirectoryHandle, dir: FileSystemDirectoryHandle, title: string, rows: Row[]): Promise<{ past: Past[]; aside: Aside[]; elsewhere: Aside[]; applied: Aside[]; appliedElsewhere: Aside[] }> {
   const all = everywhere.get(root) ?? everywhere.set(root, acceptedIn(root)).get(root)!;
   const scripts = await all.catch(() => (everywhere.delete(root), []));
   const others: Taught[] = [];
@@ -48,12 +48,16 @@ export async function everyPast(root: FileSystemDirectoryHandle, dir: FileSystem
   // Read again, or as first read while the folder doesn't answer. `used`: one just typed isn't kept yet (`learn`).
   const [here, used] = await Promise.all([taught(dir, title), Promise.all([latestScreening(dir), readHides(dir)])])
     .then(([t, [notes, ends]]) => [t, usedOf(judge(notes, rows, ends), title)] as const)
-    .catch(() => [scripts.find((s) => !others.includes(s)) ?? { past: [], aside: [] }, []] as const);
+    .catch(() => [scripts.find((s) => !others.includes(s)) ?? { past: [], aside: [], applied: [] }, []] as const);
+  // Only an assistant's notes, or a lesson with a reason: one that didn't fit a row somewhere else says nothing about
+  // this script by itself.
+  const newest = (all: Learnt['aside']) => all.filter((a) => !a.lesson || (a.why && a.note)).sort((a, b) => b.when.localeCompare(a.when)).slice(0, ELSEWHERE);
   return {
     past: pasts([...heads].flatMap(([path, head]) => pastOf(head, path) ?? []), [...here.past, ...used, ...others.flatMap((s) => s.past)]),
     aside: here.aside,
-    // Only an assistant's notes: a lesson that didn't fit one row somewhere else says nothing about this script.
-    elsewhere: others.flatMap((s) => s.aside).filter((a) => !a.lesson).sort((a, b) => b.when.localeCompare(a.when)).slice(0, ELSEWHERE),
+    applied: here.applied.filter((a) => !a.done), // one put right isn't to be flagged again
+    elsewhere: newest(others.flatMap((s) => s.aside)),
+    appliedElsewhere: newest(others.flatMap((s) => s.applied)),
   };
 }
 
@@ -65,7 +69,7 @@ const WAIT = 400; // after the last change, as the quote marks wait (lib/quotema
 export class PastLessons {
   found = $state<Match[]>([]);
   #elsewhere = $state<Past[]>([]);
-  #hidden = $state.raw<ReadonlyMap<string, Hide>>(new Map());
+  #hidden = $state.raw<ReadonlyMap<string, Decided>>(new Map());
   #flags = $state<Flag[]>([]);
   /** The assistant's notes (WL-2f) to show, open and resolved (WL-5, lib/notelearn.ts). */
   readonly #judged = $derived.by(() => judge(this.#flags, this.now().rows, this.#hidden));
@@ -121,7 +125,7 @@ export class PastLessons {
     for (const row of rows) void (row.dialogue, row.onScreen); // found again when a row's words change
     const timer = setTimeout(() => {
       const run = ++this.#run;
-      void matches(rows, past, new Set(hidden.keys())).then((found) => run === this.#run && (this.found = found), () => {});
+      void matches(rows, past, new Set([...hidden].flatMap(([key, h]) => (h.how === 'applies' ? [] : [key])))).then((found) => run === this.#run && (this.found = found), () => {});
     }, WAIT);
     return () => clearTimeout(timer);
   }
@@ -129,6 +133,22 @@ export class PastLessons {
   /** Resolves an assistant's note by hand, for everyone (WL-5). Gives the way back, or null when it couldn't be written. */
   resolve(f: Judged, who: string): Promise<(() => Promise<void>) | null> {
     return this.hide(f, who, 'resolved');
+  }
+
+  /** What was said about one of the app's own matches: that it applies (WL-7), and why. */
+  applied(m: Match): Hide | undefined {
+    return this.#hidden.get(hideKey(m.past.id, m.row))?.applied;
+  }
+
+  /** Takes back that a lesson or a note applies (or doesn't); false when it couldn't be. */
+  async unsay(m: Match | Flag, how?: 'applies'): Promise<boolean> {
+    try {
+      const id = 'past' in m ? m.past.id : m.id;
+      await this.#back(this.where().dir, id, m.row, how);
+      return this.#hidden.get(hideKey(id, m.row))?.how !== how || !this.#hidden.has(hideKey(id, m.row));
+    } catch {
+      return false;
+    }
   }
 
   /** Opens a note resolved by hand again; false when it couldn't be. */
@@ -157,23 +177,23 @@ export class PastLessons {
     if (this.where().dir === dir) this.#hidden = left;
   }
 
-  /** "Doesn't apply": sets the match aside for everyone; `how` for a note resolved instead. Gives the way back (Undo),
-   *  or null when it couldn't be written. */
-  async hide(m: Match | Flag, who: string, how?: Hide['how']): Promise<(() => Promise<void>) | null> {
+  /** "Doesn't apply": sets the match aside for everyone; `how` for a note resolved, or either said to
+   *  apply, instead; `why`, the reason given. Gives the way back (Undo), or null when it couldn't be written. */
+  async hide(m: Match | Flag, who: string, how?: Hide['how'], why = ''): Promise<(() => Promise<void>) | null> {
     const { dir } = this.where();
     const id = 'past' in m ? m.past.id : m.id;
     const key = hideKey(id, m.row);
     const had = this.#hidden.get(key);
-    if (this.#writing.has(key) || (had && had.how === how)) return async () => {}; // a second press: already done
+    if (this.#writing.has(key) || (had && had.how === how && (!why || had.why === why))) return async () => {}; // a second press: already done
     this.#writing.add(key);
     try {
       // After the one before it, however this computer's clock runs: the newest counts.
       const now = new Date(Math.max(Date.now(), (Date.parse(had?.when ?? '') || 0) + 1));
-      const end = await addHide(dir, id, m.row, who, now, how);
+      const end = await addHide(dir, id, m.row, who, now, how, { why, ...('past' in m ? { title: m.past.title, words: m.on.join(' … ') } : {}) });
       this.#asides++;
-      this.#hidden = new Map([...this.#hidden, [key, end]]);
+      this.#hidden = new Map([...this.#hidden, [key, after(had, end)]]);
       if (this.#looking && this.where().dir === dir) this.#readAsides(dir); // the read just dropped, again
-      this.found = this.found.filter((f) => f !== m); // gone at once, not after the next look
+      if (how !== 'applies') this.found = this.found.filter((f) => f !== m); // gone at once, not after the next look
       return () => this.#back(dir, id, m.row, how);
     } catch {
       return null;

@@ -92,6 +92,8 @@ describe('the .studio folder, byte for byte', () => {
     await addHide(dir, '20261228T100000123Z_k2m9qa7x#0', 'k3f9a', 'Sam', new Date(clock), 'used');
     vi.setSystemTime(tick());
     await addTaken(root, ['n1', 'n2'], 'Sam', new Date(clock)); // WL-6
+    vi.setSystemTime(tick());
+    await addHide(dir, 'ben00001', 'k3f9a', 'Sam', new Date(clock), 'applies', { why: 'Same mistake', title: 'Say everyday', words: 'simple' }); // WL-7
 
     const now = { ...(await files(root)) };
     if (process.env.UPDATE_GOLDEN) writeFileSync(GOLDEN, JSON.stringify(now, null, 2) + '\n');
