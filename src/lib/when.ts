@@ -36,5 +36,12 @@ export function sinceDay(time: number, now = Date.now()): string {
   return `since ${date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: sameYear ? undefined : 'numeric' })}`;
 }
 
+// "Nov 10" (and the year if not this one).
+export function day(when: string, now = Date.now()): string {
+  const date = new Date(when);
+  const sameYear = date.getFullYear() === new Date(now).getFullYear();
+  return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: sameYear ? undefined : 'numeric' });
+}
+
 // "2:41 pm".
 const timeOf = (date: Date) => date.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }).replace(' AM', ' am').replace(' PM', ' pm');

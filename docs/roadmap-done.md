@@ -3910,7 +3910,12 @@ mutation testing (Stryker: too slow for every pull request), ESLint for import r
   done (pick A): full bar, "All dealt with. Send it back for review when ready." lib/roundprogress.ts `dealtWith`.
 - [x] **CM-13** Done 2026-12-28 (the user: "Could we sunset this?", "Let's remove it but leave the see past wordings.
   Like a history feature."): the warnings that a suggestion or a comment may undo an earlier change are gone (CM-8's
-  note, all of CM-10). Pick from before (CM-8) stays in the suggestion box. lib/undoes.ts is now lib/wordings.ts.
+  note, all of CM-10). Pick from before (CM-8) stays in the suggestion box. lib/undoes.ts is now lib/wordings.ts (lib/camebefore.ts since CM-14).
+- [x] **CM-14** Done 2026-12-29 (the user: "Could we rework it? Make mockups to make it alil history like", picks and Go
+  2026-12-29 00:13Z, mock-up https://claude.ai/artifact/RU8wejXWW8cLf7JrQ79Mby): "What came before" in the comment and
+  suggestion boxes, in place of Pick from before (CM-8): how the selected words, or the whole row, changed, newest
+  first on a line, with who, how and why, from History and the comments (lib/camebefore.md). Clicking a wording
+  suggests it; a comment becomes a suggestion and keeps what was typed as its reason.
 - [x] **CM-12** Done 2026-12-24 (Kiva's ask 2026-12-23 "A comment on a row that is resolved manually should log what
   changed in the row", pick and Go 2026-12-24 03:26Z, mock-up https://claude.ai/artifact/MfYjZHxiqnFaYHn53Lkhpq):
   like CM-3 for words, a comment on a whole row keeps its row (`cells`: speaker, dialogue, on screen, file names) and a
