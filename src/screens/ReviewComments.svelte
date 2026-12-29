@@ -32,7 +32,7 @@
   import { plain } from '../lib/format';
   import { endLessons, lessonKit, readLessons } from '../lib/lessons.svelte';
   import SortSwitch from './SortSwitch.svelte';
-  import SuggestPast from './SuggestPast.svelte';
+  import CameBefore, { type Seen } from './CameBefore.svelte';
   import type { Version } from '../lib/history';
   import Loading from './Loading.svelte';
   import Spin from './Spin.svelte';
@@ -78,7 +78,7 @@
     onAdd: (note: Omit<Note, 'v' | 'id' | 'when' | 'who'>, files?: File[]) => Promise<boolean>;
     onApply: (row: string, field: Field, from: string, to: string) => boolean;
     onShow: (row: string) => void; // a card clicked: the script goes to its row
-    past: () => Promise<Version[]>; // this line's versions, for a suggestion's earlier wordings (CM-8)
+    past: () => Promise<Version[]>; // this line's versions, for What came before (CM-14)
   } = $props();
 
   // Save as a lesson (WL-1): which comments are saved is read when Review opens.
@@ -254,6 +254,22 @@
     queueMicrotask(() => box.focus());
   }
 
+  // What came before (CM-14), kept per draft: a box on other words starts folded and unread (KP-62).
+  const seen = $derived.by(() => {
+    void cur;
+    const kept = $state<Seen>({ open: false, row: false, found: null });
+    return kept;
+  });
+  // A wording picked there: a comment becomes a suggestion of it, what was typed kept as its reason.
+  function pickWording(words: string) {
+    const d = cur!;
+    if (!d.suggesting) {
+      suggest(true);
+      if (d.said.trim() && !d.why.trim()) (d.why = d.said.trim()), (d.whyOpen = true);
+    }
+    d.text = words;
+  }
+
   // Sent: that draft goes (the box may have moved on while it was being written).
   function finish(id: string) {
     drafts = drafts.filter((d) => d.id !== id);
@@ -294,7 +310,7 @@
 
 <svelte:document onmousedown={pressed} />
 <aside aria-label="Comments" data-tour="review-cards" class:under={!beside} bind:this={aside}>
-  <div class="top">
+  <div class="top" class:tall={cur && seen.open} {@attach glide}>
   {#if cur}
     <form class="card compose" bind:this={form} aria-label="New comment" novalidate onsubmit={send} in:grow>
       <div class="who">{cur.suggesting ? 'Suggest a change to' : 'Comment on'} row {numbers.get(cur.row)}{cur.quote ? ` · ${LABELS[cur.field]}` : cur.on === 'timeline' ? ', on the timeline' : ''}</div>
@@ -309,14 +325,11 @@
         {#if cur!.suggesting}
           <!-- The new words are the script's own, not a comment: a plain box (LM-3). -->
           <textarea {@attach glide} bind:this={area} bind:value={cur!.text} oninput={() => (draftMissing = '')} aria-label="Replace with" rows="3"></textarea>
-          <!-- KP-62: a fresh one per draft, so Pick from before never offers another draft's wordings. -->
-          {#key cur!.id}
-            <SuggestPast cell={cellOf(cur!)} row={cur!.row} field={cur!.field} quote={cur!.quote} bind:text={cur!.text} {past} />
-          {/key}
         {:else}
           <MarkdownBox bind:box={live} bind:value={cur!.text} oninput={() => (draftMissing = '')} label="Comment" lines={3} autofocus={takeFocus} onpaste={quoteIn} />
         {/if}
         {#if draftMissing}<Notice small>{draftMissing}</Notice>{/if}
+        <CameBefore {seen} cell={cellOf(cur!)} row={cur!.row} field={cur!.field} quote={cur!.quote} threads={all} {past} chosen={cur!.suggesting ? cur!.text : undefined} onPick={pickWording} />
       {/snippet}
       {#snippet buttons()}
         <button class="primary small" class:busy={adding} type="submit" disabled={adding}>{#if adding}<Spin />Adding…{:else}{cur!.suggesting ? 'Add suggestion' : 'Add comment'}{/if}</button>
@@ -399,6 +412,9 @@
   aside.under { max-height: calc(100vh - var(--bar-h, 0px) - var(--drawer, 0px) - 32px); }
   .top, .list { display: flex; flex-direction: column; gap: 12px; }
   .top { flex: none; padding-bottom: 12px; border-bottom: 1px solid var(--line); }
+  /* With What came before open the box can be taller than the window: the cards give way first, then it scrolls. */
+  .top.tall { flex: 0 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+  .top.tall ~ .list { flex-shrink: 1000; }
   .list { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; margin: -12px -4px 0; padding: 12px 4px 4px; }
   h2 { margin: 0; font-size: var(--text-l); font-weight: 600; }
   .open { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 8px; }

@@ -249,60 +249,110 @@ test('suggest a change; accepting updates the script, and Undo puts it back', as
   await expect.poll(() => readFile(page, SCRIPT)).toBe(example);
 });
 
-test('Pick from before lists the earlier wordings of a suggestion’s words; nothing warns of an earlier change (CM-8, CM-13)', async ({ page }) => {
-  const text = example;
-  const base = JSON.stringify({ v: 1, id: 'base0000', parents: [], who: 'Kiva', when: '2026-11-09T10:00:00Z', kind: 'edit', note: '', sha256: createHash('sha256').update(text).digest('hex'), text });
-  await openReview(page, { 'Episode 03/.studio/versions/20261109T100000Z_base0000.json': base });
-  await suggestOn(page, 'Dialogue, row 3', 'catch', 'absorb');
-  const card = page.getByRole('article', { name: 'Suggestion by Sam' });
-  await card.getByRole('button', { name: 'Accept' }).click();
-  await expect(page.getByLabel('Dialogue, row 3')).toContainText('chloroplasts absorb the light');
-  await expect.poll(async () => (await readJsonFiles(page, 'Episode 03/.studio/versions')).some((v) => v.text.includes('absorb the light'))).toBe(true);
-  // On words an accepted suggestion put in, neither a comment nor a suggestion that puts the old ones back is warned about.
-  await commentOn(page, 'Dialogue, row 3', 'chloroplasts absorb');
+// Versions and notes put in the folder beforehand, for What came before (CM-14).
+const savedVersion = (id: string, who: string, when: string, text: string) => [`Episode 03/.studio/versions/${when.replace(/[-:]/g, '')}_${id}.json`,
+  JSON.stringify({ v: 1, id, parents: [], who, when, kind: 'edit', note: '', sha256: createHash('sha256').update(text).digest('hex'), text })];
+const savedNote = (o: Record<string, string>) => [`${COMMENTS}/${o.when.replace(/[-:]/g, '').replace(/\.\d+Z$/, 'Z')}_${o.id}.json`, JSON.stringify({ v: 1, ...o })];
+
+test('What came before lists how the selected words, or the whole row, changed, by whom and why; a comment that picks a wording becomes a suggestion (CM-14)', async ({ page }) => {
+  const little = example.replace('a tiny factory', 'a little factory');
+  const food = little.replace('a little factory', 'a food factory');
+  const row1 = example.match(/## 1 <!-- id: (\w+) -->/)![1];
+  const line = 'Every leaf you have ever seen is running a little factory.';
+  const draft = (text: string) => text.replace('status: in review', 'status: draft');
+  await openReview(page, Object.fromEntries([
+    [SCRIPT, food],
+    savedVersion('base0000', 'Kiva', '2025-11-09T10:00:00Z', draft(example)),
+    savedVersion('litt0000', 'Sam', '2025-11-10T10:00:00Z', draft(little)),
+    savedVersion('food0000', 'Ben', '2025-11-12T10:00:00Z', food),
+    savedNote({ id: 'ana00001', kind: 'comment', who: 'Ana', when: '2025-11-11T11:00:00.000Z', row: row1, field: 'dialogue', quote: 'little', text: 'Say what it makes.', line }),
+    savedNote({ id: 'res00001', kind: 'resolve', who: 'Kiva', when: '2025-11-12T10:01:00.000Z', about: 'ana00001', was: line, now: line.replace('little', 'food') }),
+  ]));
   const form = newComment(page);
-  await expect(form.getByLabel('Comment', { exact: true })).toBeVisible();
+  await commentOn(page, 'Dialogue, row 1', 'food factory');
+  // Folded until opened, and nothing warns.
+  const toggle = form.getByRole('button', { name: 'What came before' });
+  await expect(toggle).toHaveAttribute('aria-expanded', 'false');
   await expect(form.getByRole('status')).toHaveCount(0);
-  await form.getByRole('button', { name: 'Suggest a change' }).click();
-  await form.getByLabel('Replace with').fill('chloroplasts catch');
-  await expect(form.getByRole('button', { name: 'Pick from before' })).toBeVisible();
-  await expect(form.getByRole('status')).toHaveCount(0);
-  // Pick from before: History's wordings of the selected words, the words now last; a pick fills the box.
-  await form.getByLabel('Replace with').fill('chloroplasts absorb');
-  await form.getByRole('button', { name: 'Pick from before' }).click();
-  const picks = form.getByRole('list', { name: 'Earlier wordings' }).getByRole('button');
-  await expect(picks).toHaveCount(2);
-  await expect(picks.nth(0)).toContainText('chloroplasts catch');
-  await expect(picks.nth(0)).toContainText('Kiva');
-  await expect(picks.nth(1)).toContainText('now');
-  await picks.nth(0).click();
-  await expect(form.getByLabel('Replace with')).toHaveValue('chloroplasts catch');
+  await toggle.click();
+  await expect(form.getByText('Changed 2 times by 2 people, Nov 10, 2025 to Nov 12, 2025. 1 came from a review.')).toBeVisible();
+  const list = form.getByRole('list', { name: 'What came before' });
+  const items = list.getByRole('listitem');
+  await expect(items).toHaveCount(3);
+  await expect(items.nth(0).locator('del')).toHaveText('little');
+  await expect(items.nth(0).locator('ins')).toHaveText('food');
+  await expect(items.nth(0)).toContainText('now');
+  await expect(items.nth(0)).toContainText('Ben · After Ana’s comment · Nov 12, 2025');
+  await expect(items.nth(0)).toContainText('Say what it makes.');
+  await expect(items.nth(1)).toContainText('Sam · Typed in Write');
+  await expect(items.nth(2)).toContainText('tiny factory');
+  await expect(items.nth(2)).toContainText('Written with the row');
+  // The whole row: each column that changed, only looked at.
+  await form.getByRole('button', { name: 'Whole row' }).click();
+  await expect(items.nth(0)).toContainText('Dialogue');
+  await expect(items.nth(2)).toContainText('Row written');
+  await expect(list.getByRole('button')).toHaveCount(0);
+  await form.getByRole('button', { name: 'These words' }).click();
+  // The words as they are now can't be picked from a comment; an earlier wording can, and the list stays open.
+  await expect(list.getByRole('button')).toHaveCount(2);
+  await form.getByLabel('Comment', { exact: true }).fill('Tiny was friendlier.');
+  await items.nth(2).getByRole('button').click();
+  await expect(form.getByLabel('Replace with')).toHaveValue('tiny factory');
+  await expect(form.locator('.why')).toContainText('Tiny was friendlier.');
+  await expect(items.nth(2).getByRole('button')).toHaveAttribute('aria-current', 'true');
   await form.getByRole('button', { name: 'Add suggestion' }).click();
   await expect(form).toHaveCount(0);
-  await expect(page.getByRole('article', { name: 'Suggestion by Sam' }).filter({ hasText: 'with “chloroplasts catch”' })).toBeVisible();
+  await expect.poll(async () => (await readJsonFiles(page, COMMENTS)).find((n) => n.kind === 'suggestion')).toMatchObject({ quote: 'food factory', replace: 'tiny factory', text: 'Tiny was friendlier.' });
 });
 
-test('Pick from before lists the open draft’s own wordings after switching to another suggestion (KP-62)', async ({ page }) => {
-  const text = example.replace('running a tiny factory', 'running a small factory').replace('chloroplasts catch', 'chloroplasts grab');
-  const base = JSON.stringify({ v: 1, id: 'base0000', parents: [], who: 'Kiva', when: '2026-11-09T10:00:00Z', kind: 'edit', note: '', sha256: createHash('sha256').update(text).digest('hex'), text });
-  await openReview(page, { 'Episode 03/.studio/versions/20261109T100000Z_base0000.json': base });
+test('What came before names an accepted suggestion and who accepted it (CM-14)', async ({ page }) => {
+  await openReview(page, Object.fromEntries([savedVersion('base0000', 'Kiva', '2026-11-09T10:00:00Z', example)]));
   const form = newComment(page);
-  // A suggestion started on row 3, then one on row 1 with its earlier wordings open.
+  // A comment on a whole row has no words to follow: the row's changes, no switch.
+  await page.getByRole('button', { name: 'Comment on row 3' }).click();
+  await form.getByRole('button', { name: 'What came before' }).click();
+  await expect(form.getByText('This row hasn’t changed.')).toBeVisible();
+  await expect(form.getByText('Row written')).toBeVisible();
+  await expect(form.getByRole('button', { name: 'These words' })).toHaveCount(0);
+  await form.getByRole('button', { name: 'Cancel' }).click();
+  await suggestOn(page, 'Dialogue, row 3', 'catch', 'absorb');
+  await page.getByRole('article', { name: 'Suggestion by Sam' }).getByRole('button', { name: 'Accept' }).click();
+  await expect(page.getByLabel('Dialogue, row 3')).toContainText('chloroplasts absorb the light');
+  await expect.poll(async () => (await readJsonFiles(page, 'Episode 03/.studio/versions')).some((v) => v.text.includes('absorb the light'))).toBe(true);
+  await commentOn(page, 'Dialogue, row 3', 'chloroplasts absorb');
+  await form.getByRole('button', { name: 'Suggest a change' }).click();
+  await form.getByRole('button', { name: 'What came before' }).click();
+  const items = form.getByRole('list', { name: 'What came before' }).getByRole('listitem');
+  await expect(items).toHaveCount(2);
+  await expect(items.nth(0)).toContainText('Sam’s suggestion, accepted by Sam');
+  await items.nth(1).getByRole('button').click();
+  await expect(form.getByLabel('Replace with')).toHaveValue('chloroplasts catch');
+});
+
+test('What came before is the open draft’s own after switching to another one (KP-62)', async ({ page }) => {
+  const text = example.replace('running a tiny factory', 'running a small factory').replace('chloroplasts catch', 'chloroplasts grab');
+  await openReview(page, Object.fromEntries([savedVersion('base0000', 'Kiva', '2026-11-09T10:00:00Z', text)]));
+  const form = newComment(page);
+  const toggle = form.getByRole('button', { name: 'What came before' });
+  const items = form.getByRole('list', { name: 'What came before' }).getByRole('listitem');
+  // A blank box opened on row 3, then moved to row 1's words: folded and read afresh.
   await commentOn(page, 'Dialogue, row 3', 'chloroplasts catch');
-  await form.getByRole('button', { name: 'Suggest a change' }).click();
-  await form.getByLabel('Replace with').fill('chloroplasts take');
+  await toggle.click();
+  await expect(items.last()).toContainText('chloroplasts grab');
   await commentOn(page, 'Dialogue, row 1', 'tiny factory');
-  await form.getByRole('button', { name: 'Suggest a change' }).click();
-  await form.getByRole('button', { name: 'Pick from before' }).click();
-  const picks = form.getByRole('list', { name: 'Earlier wordings' }).getByRole('button');
-  await expect(picks.nth(0)).toContainText('small factory');
-  // Back to row 3's draft: the list is row 3's, never row 1's.
-  await page.getByRole('group', { name: 'Your draft, row 3' }).getByRole('button', { name: 'Continue' }).click();
-  await expect(form.getByLabel('Replace with')).toHaveValue('chloroplasts take');
-  await expect(form.getByRole('button', { name: 'Pick from before' })).toHaveAttribute('aria-expanded', 'false');
-  await form.getByRole('button', { name: 'Pick from before' }).click();
-  await expect(picks.nth(0)).toContainText('chloroplasts grab');
-  await expect(form.getByText('small factory')).toHaveCount(0);
+  await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+  await toggle.click();
+  await expect(items.last()).toContainText('small factory');
+  await expect(form.getByText('chloroplasts grab')).toHaveCount(0);
+  // A started draft folds; the next one's list is its own, and so is the first one's on going back.
+  await form.getByLabel('Comment', { exact: true }).fill('Hm.');
+  await commentOn(page, 'Dialogue, row 3', 'chloroplasts catch');
+  await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+  await form.getByLabel('Comment', { exact: true }).fill('Hm too.');
+  await page.getByRole('group', { name: 'Your draft, row 1' }).getByRole('button', { name: 'Continue' }).click();
+  await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+  await toggle.click();
+  await expect(items.last()).toContainText('small factory');
 });
 
 test('a suggestion can carry a reason, folded to one line on its card (#242)', async ({ page }) => {

@@ -667,3 +667,5 @@ drive (SMB) rather than OneDrive: where a line says "real OneDrive", read "the r
 - Sending after an outage, as fixed by the audit of 2026-12-28: seen in unit tests with a folder in memory. Not seen: a
   video of over 5 minutes' upload on the real drive (the browser's own check before it closes the file gets twice the time
   the writing took), or Edge taking back its OK to the folder on this computer during an outage.
+- What came before (CM-14, 2026-12-29): seen in the test browser with made-up versions and comments. Not seen: a script
+  with months of History on the shared drive (how long the first opening takes, how well the reasons match).
