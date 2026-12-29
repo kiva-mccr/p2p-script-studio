@@ -69,7 +69,8 @@ shared with Write's Comments tab (RV-13). Approve / Send back (RV-3) are in `Hea
   `.quoted`, set by `mousemove`, so it is `:global` in the style.
 - The comment box is opened through `ReviewComments`' `start` (a row's Comment, or words selected);
   `active` is bound both ways, since a card picked there brightens its quote here. The open comments for the
-  highlights are worked out here from `notes` too (leaving out deleted, resolved and held ones), not taken from it.
+  highlights are worked out here from `notes` too (leaving out deleted, resolved and held ones, except
+  a held one whose card is picked: `markedOf`, KP-123), not taken from it.
 - The storyboard timeline (SB-1) comes after the rows, read only (`Timeline.svelte` with `readOnly`): a click on a
   block opens a comment on its row "on the timeline" (`on: 'timeline'` in the note).
 - The review note and each row grow in (`in:grow`, issue #214): a row only when it's shown again (Only changed rows

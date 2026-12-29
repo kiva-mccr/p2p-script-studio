@@ -45,6 +45,8 @@ rows (AP-9) are kept here too (`flag`, `unflag`; `flags()` says which rows are f
   `threads(notes, withDeleted, ends)` ends a hold made before one of `ends` (sends for review and official versions,
   `holdEnds` in `lib/history.ts`), and marks the thread `back` with who had held it. Nothing is written when it
   comes back. Callers without `ends` see every hold as still on.
+- `markedOf(threads, picked)` is whose words Write and Review mark: the open ones, and the card picked when it is on hold
+  or set aside. With only the open ones, a held card went to its row and nothing there was lit (KP-123).
 - Flags: the newest `flag` or `unflag` about a row wins, by `when` (file names keep only seconds, so a flag and its
   note written in the same second sort at random by name; a test caught this). Flags are not threads.
 - `listNotes` keeps what it read per script folder (in memory, by file name) and opens only new names (PF-1): notes

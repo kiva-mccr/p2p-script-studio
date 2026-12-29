@@ -65,7 +65,7 @@
   // root and folderName: the picked folder and this script's folder name, for "Reuse a file…" (AS-1, #262).
   // talk: the open comments and suggestions (RV-13): a bubble on their rows, their quotes marked; talking is the one
   // read in the Comments tab; onTalk opens the tab at one (from a bubble), or at the next of those whose quote was
-  // clicked, all of them lit (RV-29).
+  // clicked, all of them lit (RV-29). marked: talk and the card picked, on hold too (KP-123): whose words are marked.
   // finding: the find and replace bar is open (AP-32; Ctrl+F, or ⋯ in the top bar). seek: words to find, from the script
   // list's search (IM-2), started at a row.
   // visit: rows others changed since this person last looked (RV-15), marked; the rows stay editable as ever.

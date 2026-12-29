@@ -231,6 +231,9 @@ test('a resolved or decided card waits 5 seconds with Undo, then moves into Reso
 
   // Undo within the wait keeps it open, and a later wait does not take it away.
   await panel.getByRole('button', { name: 'Resolved · 2' }).click();
+  // The list grows open: a press on Reopen meanwhile can land beside it (KP-71).
+  await expect(panel.getByRole('article', { name: 'Comment by Ben' })).toBeVisible();
+  await panel.evaluate((el) => Promise.all(el.getAnimations({ subtree: true }).map((a) => a.finished.catch(() => {})))); // (or cancelled)
   // (Each step a second apart: notes are put in order by their time, and the clock is stopped.)
   await panel.getByRole('article', { name: 'Comment by Ben' }).getByRole('button', { name: 'Reopen' }).click();
   const again = panel.getByRole('article', { name: 'Comment by Ben' });

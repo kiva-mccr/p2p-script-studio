@@ -94,3 +94,38 @@ test('in Review: held comments are under On hold, and Put on hold works there to
   await expect(aside.getByRole('article', { name: 'Comment by Ben' })).toContainText('On hold · Ana');
   await expect(ana).toContainText('On hold · Sam');
 });
+
+// KP-123: a held comment's card took you to its row, but only open comments were marked, so nothing there was lit.
+const LEO = note({ id: 'leo00001', kind: 'comment', who: 'Leo', when: '2026-11-10T09:03:00Z', row: id(2), field: 'dialogue', quote: 'three simple ingredients', text: 'Show them as a list?' });
+const LEO_HELD = note({ id: 'ana00008', kind: 'hold', who: 'Ana', when: '2026-11-10T09:06:00Z', about: 'leo00001' });
+const marked = (page: Page, name: string) => page.evaluate((name) => [...(CSS.highlights.get(name) ?? [])].map((r) => {
+  const range = document.createRange();
+  range.setStart(r.startContainer, r.startOffset);
+  range.setEnd(r.endContainer, r.endOffset);
+  return range.toString();
+}), name);
+for (const tab of ['Write', 'Review'])
+  test(`KP-123: in ${tab}, a held comment's card lights its row and words while it is the one picked`, async ({ page }) => {
+    await open(page, [ANA, LEO, LEO_HELD], tab === 'Write' ? draft : example);
+    await page.getByRole('button', { name: tab === 'Write' ? /^Open comments/ : /^Review/ }).click();
+    const panel = page.getByRole('complementary', { name: 'Comments' });
+    const lit = page.locator('.row.talking, .row.active');
+    await expect.poll(() => marked(page, 'comment')).toEqual(['sunlit leaf']); // held, not picked: no mark
+    await panel.getByRole('button', { name: 'On hold · 1' }).click();
+    // The list grows open: a press meanwhile can land beside the card (KP-71).
+    await expect(panel.getByText('Show them as a list?')).toBeVisible();
+    await panel.evaluate((el) => Promise.all(el.getAnimations({ subtree: true }).map((a) => a.finished.catch(() => {})))); // (or cancelled)
+    await panel.getByText('Show them as a list?').click();
+    await expect.poll(() => marked(page, 'comment-on')).toEqual(['three simple ingredients']);
+    await expect(lit).toHaveCount(1);
+    await expect(lit).toContainText('three simple ingredients');
+    // Another card picked: the held one's words go plain again.
+    await panel.getByText('Could we shoot a real leaf?').click();
+    await expect.poll(() => marked(page, 'comment-on')).toEqual(['sunlit leaf']);
+    expect(await marked(page, 'comment')).toEqual([]);
+    await expect(lit).toContainText('sunlit leaf');
+    // The picked one put on hold: its mark goes with it.
+    await panel.getByRole('article', { name: 'Comment by Ana' }).getByRole('button', { name: 'Put on hold' }).click();
+    await expect.poll(() => marked(page, 'comment-on')).toEqual([]);
+    await expect(lit).toHaveCount(0);
+  });
