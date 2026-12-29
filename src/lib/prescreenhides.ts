@@ -28,8 +28,12 @@ export async function readHides(dir: FileSystemDirectoryHandle): Promise<Map<str
 
 /** A decision made after `before`: a note resolved still applied; one set aside doesn't any more. */
 export function after(before: Decided | undefined, now: Hide): Decided {
-  const applied = now.how === 'applies' ? now : now.how ? before?.applied : undefined;
-  return applied ? { ...now, applied } : now;
+  if (now.how === 'applies') {
+    const applied = !now.why && before?.applied?.why ? before.applied : now; // the same said again without a reason keeps it
+    return { ...now, applied };
+  }
+  if (now.how) return before?.applied ? { ...now, applied: before.applied } : now;
+  return !now.why && before && !before.how && before.why ? before : now;
 }
 
 /** Keeps a decision about a card. */

@@ -12,6 +12,7 @@
   import { acts } from '../lib/acts';
   import { grow } from '../lib/slide';
   import { undo } from '../lib/undo.svelte';
+  import { parseRoute } from '../lib/route';
   import { openInWiki, wikiNav } from '../lib/wikinav.svelte';
   import IcSparkles from '@lucide/svelte/icons/sparkles';
   import { cardOf, noteMarks } from '../lib/notemarks.svelte';
@@ -28,7 +29,7 @@
   let showResolved = $state(false);
   // The card just answered, while its line for why is open (WL-7). The answer is kept at once; a set-aside card stays
   // in the list until the line is done with. `at`: its place among the cards of its kind.
-  let asking = $state.raw<{ card: Match | Judged; applies: boolean; at: number; back: () => Promise<void> } | null>(null);
+  let asking = $state.raw<{ card: Match | Judged; applies: boolean; at: number; n?: number; said: Hide; dir: FileSystemDirectoryHandle; script: string; back: () => Promise<void> } | null>(null);
   let why = $state('');
   const askedNow = (m: Match | Flag) => !!asking && cardOf(asking.card) === cardOf(m);
   const withAsked = <T extends Match | Judged>(all: T[], kind: (m: Match | Judged) => boolean): T[] =>
@@ -47,34 +48,41 @@
 
   const openable = (m: Match) => !!m.past.path && wikiNav.here;
   const lessonOf = (f: Flag) => !!f.path && wikiNav.here;
+  // One at a time: a second answer, or an Undo, waits for the write before it, or it would miss that file.
+  let last: Promise<void> = Promise.resolve();
+  const inTurn = (run: () => Promise<void>) => (last = last.then(run, run));
+  const script = () => parseRoute(location.hash).join('/');
   /** Applies, or Doesn't apply: kept at once, then the card asks why. */
-  async function say(m: Match | Judged, applies: boolean) {
-    await done();
+  const say = (m: Match | Judged, applies: boolean) => inTurn(async () => {
+    await finish();
     failed = '';
     const at = (isMatch(m) ? list : flags).findIndex((c) => cardOf(c) === cardOf(m));
     const back = await past.hide(m, me, applies ? 'applies' : undefined);
-    if (!back) return void (failed = applies ? 'keep that it applies' : 'set it aside');
+    const said = past.decided(m);
+    if (!back || !said) return void (failed = applies ? 'keep that it applies' : 'set it aside');
     why = '';
-    asking = { card: m, applies, at: Math.max(at, 0), back };
-  }
+    asking = { card: m, applies, at: Math.max(at, 0), n: numbers.get(m.row), said, dir: past.where().dir, script: script(), back: () => inTurn(back) };
+  });
   /** Done with the line: what was typed is kept, and a set-aside card goes. Also when the list folds, another card is
-   *  answered or the panel closes. */
-  async function done() {
+   *  answered or the panel closes. `stay`: a reason that couldn't be kept leaves the line open, to try again. */
+  async function finish(stay = false) {
     if (!asking) return;
-    const { card, applies, back } = asking;
-    const reason = why.trim();
-    asking = null;
-    const row = numbers.get(card.row);
-    if (reason && !(await past.hide(card, me, applies ? 'applies' : undefined, reason))) failed = 'keep the reason';
-    if (!applies && !closed) undo.offer({ what: `Set aside for row ${row}. Undo brings it back.`, back }); // after the write, or Undo would miss it
-  }
-  async function unsay(m: Match | Judged, applies: boolean) {
+    const { card, applies, n, said, dir, script: from, back } = asking;
     failed = '';
+    if (why.trim() && !(await past.explain(dir, card, said, why.trim(), me))) {
+      failed = 'keep the reason';
+      if (stay) return;
+    }
     asking = null;
-    if (!(await past.unsay(m, applies ? 'applies' : undefined))) failed = 'take it back';
+    // Offered after the write, or Undo would miss it; on another tab of the script too, never on another script.
+    if (!applies && script() === from) undo.offer({ what: `Set aside for row ${n}. Undo brings it back.`, back });
   }
-  let closed = false; // an offer then would show on the next screen
-  $effect(() => () => ((closed = true), void done()));
+  const done = (stay = false) => inTurn(() => finish(stay));
+  const unsay = (m: Match | Judged, applies: boolean) => inTurn(async () => {
+    failed = (await past.unsay(m, applies ? 'applies' : undefined)) ? '' : 'take it back';
+    if (!failed) asking = null;
+  });
+  $effect(() => () => void done());
   async function resolve(f: Judged) {
     failed = '';
     const back = await past.resolve(f, me);
@@ -188,7 +196,7 @@
   {/if}
 {/snippet}
 {#snippet ask(m: Match | Judged)}
-  {#if asking && askedNow(m)}<LessonWhy applies={asking.applies} bind:why onDone={() => void done()} onUndo={() => void unsay(m, asking!.applies)} />{/if}
+  {#if asking && askedNow(m)}<LessonWhy applies={asking.applies} bind:why onDone={() => void done(true)} onUndo={() => void unsay(m, asking!.applies)} />{/if}
 {/snippet}
 
 <style>

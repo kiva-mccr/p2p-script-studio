@@ -503,6 +503,19 @@ test("a lesson is said to apply or not, with why, and the assistant's next copie
   await expect(two).toContainText('Applies');
   await expect.poll(() => listFiles(page, HIDES)).toHaveLength(5);
 
+  // Set aside, then off to another tab before the line is done with: Undo is still offered.
+  await two.getByRole('button', { name: 'Undo' }).click();
+  await two.getByRole('button', { name: "Doesn't apply" }).click();
+  await expect(why(two)).toBeFocused();
+  await panel.getByRole('button', { name: 'Planning' }).click();
+  await page.getByRole('button', { name: 'Undo' }).click();
+  await expect.poll(() => listFiles(page, HIDES)).toHaveLength(4);
+  await page.getByRole('button', { name: 'Comments · 1' }).click();
+  await fold.click();
+  await two.getByRole('button', { name: 'Applies' }).click();
+  await two.getByRole('button', { name: 'Save', exact: true }).click();
+  await expect(two).toContainText('Applies');
+
   // For everyone, after a reload.
   await page.reload();
   await fold.click();

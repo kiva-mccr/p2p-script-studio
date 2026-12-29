@@ -118,6 +118,8 @@ it('a note said to apply stays open with its reason, resolved or not, until it i
   expect(await stand('We utilize it.')).toMatchObject({ how: '', applied: { why: 'Again' } });
   expect((await stand('We utilize it.')).end).toBeUndefined();
   expect((await stand('We run it.')).how).toBe('resolved'); // fixed
+  await addHide(dir, id, 'r1', 'Ben', new Date('2026-12-29T11:00:01.500Z'), 'applies'); // a colleague, with no reason: Sam's stays
+  expect((await stand('We utilize it.')).applied?.why).toBe('Again');
   await addHide(dir, id, 'r1', 'Sam', at(2), 'resolved');
   expect(await stand('We utilize it.')).toMatchObject({ how: 'resolved', applied: { why: 'Again' } });
   expect((await learntIn(dir, 'Wells')).applied).toMatchObject([{ words: 'utilize', note: 'Too stiff.', why: 'Again', done: true }]);

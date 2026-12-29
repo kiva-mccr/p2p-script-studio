@@ -36,3 +36,4 @@ on and the script it came from, with Open lesson (a lesson with a page, in Write
   while its line is open (`withAsked`), then goes, and the Undo toast is offered: after the reason is written, or Undo
   would leave that file behind.
 - A reason typed and not saved is kept when another card is answered, the list folds or the panel closes (`done`).
+  Answers, reasons and Undo run one at a time (`inTurn`): on a slow drive an Undo would else miss a file on its way.

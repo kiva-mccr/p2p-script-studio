@@ -51,7 +51,7 @@ export function threadOf(f: Flag & Partial<Judged>, row: Row | undefined): Threa
 export const usedOf = (notes: Judged[], script: string, numbers?: Map<string, number>): Past[] =>
   notes.filter((f) => f.how === 'used').flatMap((f) => pastFrom({ ...threadOf(f, undefined), decision: 'accepted' }, script, numbers?.get(f.row) ?? 0) ?? []);
 
-type Said = Aside & { when: string; done?: boolean }; // `done`: said to apply, and resolved since
+type Said = Aside & { when: string; id: string; done?: boolean }; // `done`: said to apply, and resolved since
 export type Learnt = { used: Past[]; aside: Said[]; applied: Said[] };
 
 /** What a script's notes have taught so far, whichever answer they came in: the swaps used, what was set aside,
@@ -65,7 +65,7 @@ export async function learntIn(dir: FileSystemDirectoryHandle, script: string): 
     const f = notes.get(h.lesson)?.row === h.row ? notes.get(h.lesson) : undefined;
     if (h.how === 'used' && f) learnt.used.push(...usedOf([{ ...f, how: 'used', gone: true, end: h }], script));
     const said = h.applied ?? (h.how ? undefined : h);
-    if (said) (h.applied ? learnt.applied : learnt.aside).push({ row: h.row, words: f?.words ?? said.words ?? '', note: f?.note ?? said.title ?? '', lesson: f ? '' : h.lesson, why: said.why ?? '', when: said.when, ...(h.applied && h.how !== 'applies' ? { done: true } : {}) });
+    if (said) (h.applied ? learnt.applied : learnt.aside).push({ id: h.lesson, row: h.row, words: f?.words ?? said.words ?? '', note: f?.note ?? said.title ?? '', lesson: f ? '' : h.lesson, why: said.why ?? '', when: said.when, ...(h.applied && h.how !== 'applies' ? { done: true } : {}) });
   }
   return learnt;
 }
@@ -73,5 +73,5 @@ export async function learntIn(dir: FileSystemDirectoryHandle, script: string): 
 /** Keeps the used swaps of the newest answer not kept yet: before another answer takes its place, or it is discarded. */
 export async function keepUsed(dir: FileSystemDirectoryHandle, rows: Row[], who: string): Promise<void> {
   const used = judge(await latestScreening(dir), rows, await readHides(dir)).filter((f) => f.how === 'used' && !f.end);
-  for (const f of used) await addHide(dir, f.id, f.row, who, undefined, 'used');
+  for (const f of used) await addHide(dir, f.id, f.row, who, new Date(Math.max(Date.now(), (Date.parse(f.applied?.when ?? '') || 0) + 1)), 'used'); // after what was said, whatever the clocks
 }
