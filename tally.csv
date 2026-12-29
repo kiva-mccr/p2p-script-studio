@@ -309,3 +309,4 @@ date,commit,pr,files,lines,functions,tokens_k,sensors,title
 2026-12-29,bb929a0,1002,561,51307,9641,1234,106,"Lock the Published video page while the drive is down (KP-119)"
 2026-12-29,e256f02,1003,561,51307,9641,1234,106,"Lighter footage for the big example (BX-24a)"
 2026-12-29,4bec143,1004,562,51224,9636,1232,106,"Three small examples, and a lighter big one (BX-24b)"
+2026-12-29,acc8af2,1005,563,51267,9640,1233,106,"Each small example has its part of the tour (BX-24c)"
