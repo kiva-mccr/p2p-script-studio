@@ -1,6 +1,6 @@
 # Script Studio: steps, what shipped, and the numbers
 
-Written on every merge to main (newest: PR 1006, 2026-12-29). The numbers are in [tally.csv](tally.csv) (the app's size) and [index.csv](index.csv) (the speed session).
+Written on every merge to main (newest: PR 1010, 2026-12-29). The numbers are in [tally.csv](tally.csv) (the app's size) and [index.csv](index.csv) (the speed session).
 
 ## Steps
 
@@ -22,6 +22,7 @@ A step drops off once a merged PR names its ID.
 
 ## Merged
 
+- 2026-12-29 · [PR 1010](https://github.com/kiva-mccr/p2p-script-studio/pull/1010): The team rulebook: the assistant learns from every comment that ended (WL-6)
 - 2026-12-29 · [PR 1006](https://github.com/kiva-mccr/p2p-script-studio/pull/1006): Docs match the site through PR 1005
 - 2026-12-29 · [PR 1005](https://github.com/kiva-mccr/p2p-script-studio/pull/1005): Each small example has its part of the tour (BX-24c)
 - 2026-12-29 · [PR 1004](https://github.com/kiva-mccr/p2p-script-studio/pull/1004): Three small examples, and a lighter big one (BX-24b)
@@ -61,7 +62,6 @@ A step drops off once a merged PR names its ID.
 - 2026-12-23 · [PR 969](https://github.com/kiva-mccr/p2p-script-studio/pull/969): DR-3a: Sketch's two menus, frames with onion skin, colours, widths and Polygon; the box is told the tab
 - 2026-12-23 · [PR 965](https://github.com/kiva-mccr/p2p-script-studio/pull/965): CM-11: on-hold comments as yellow in the round bar
 - 2026-12-22 · [PR 964](https://github.com/kiva-mccr/p2p-script-studio/pull/964): KP-95: comment headers on one line
-- 2026-12-22 · [PR 962](https://github.com/kiva-mccr/p2p-script-studio/pull/962): KP-94: Reply puts the cursor in its box (no more play-and-scroll on space)
 
 ## The app's size
 

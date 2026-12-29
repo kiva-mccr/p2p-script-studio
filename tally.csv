@@ -311,3 +311,4 @@ date,commit,pr,files,lines,functions,tokens_k,sensors,title
 2026-12-29,4bec143,1004,562,51224,9636,1232,106,"Three small examples, and a lighter big one (BX-24b)"
 2026-12-29,acc8af2,1005,563,51267,9640,1233,106,"Each small example has its part of the tour (BX-24c)"
 2026-12-29,8f2bade,1006,563,51273,9641,1234,106,"Docs match the site through PR 1005"
+2026-12-29,f7bdecc,1010,565,51620,9702,1241,106,"The team rulebook: the assistant learns from every comment that ended (WL-6)"
