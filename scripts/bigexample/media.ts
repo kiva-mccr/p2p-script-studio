@@ -38,37 +38,37 @@ const SOURCES: Record<string, Source> = {
 
 // H.264 (MP4) and VP9 (WebM) at 720p unless said otherwise: the browsers the app supports play both, and the
 // test browser (Chromium without H.264) plays only the WebMs, which is part of what the example tests. Each has a key
-// frame every second (KEYS, BX-11), so reversed and sought clips start fast.
-const h264 = (height = 720, fps = 30) => ['-vf', `scale=-2:${height},fps=${fps}`, '-c:v', 'libx264', '-preset', 'slow', '-crf', '22', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', ...KEYS];
-const vp9 = (height = 720) => ['-vf', `scale=-2:${height}`, '-c:v', 'libvpx-vp9', '-crf', '34', '-b:v', '0', '-row-mt', '1', '-deadline', 'good', '-cpu-used', '2', ...KEYS];
+// frame every second (KEYS, BX-11), so reversed and sought clips start fast. Kept light (BX-24, Kiva 2026-12-29: "can
+// we make the footage more lightweight?"): each clip only as long as its rows use, and no 4K.
+const h264 = (height = 720, fps = 30) => ['-vf', `scale=-2:${height},fps=${fps}`, '-c:v', 'libx264', '-preset', 'slow', '-crf', '27', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', ...KEYS];
+const vp9 = (height = 720) => ['-vf', `scale=-2:${height}`, '-c:v', 'libvpx-vp9', '-crf', '42', '-b:v', '0', '-row-mt', '1', '-deadline', 'good', '-cpu-used', '2', ...KEYS];
 
 type Made = { file: string; from: keyof typeof SOURCES; what: string };
 type Clip = Made & { at: number; seconds: number; encode: string[]; sound?: string[] };
 const CLIPS: Clip[] = [
-  // The one big file: 30 s of 4K straight from NASA's master, not re-encoded (about 40 MB).
-  { file: 'earth-from-orbit-4k.mp4', from: 'earth', what: '30 s from 39:50, as filmed (4096×2160)', at: 2390, seconds: 30, encode: ['-c', 'copy'] },
+  { file: 'earth-from-orbit.mp4', from: 'earth', what: '18 s from 39:59 (1080p)', at: 2399, seconds: 18, encode: h264(1080) },
   { file: 'surf-on-the-beach.mp4', from: 'olympex', what: '1:00.5 to 1:12.5, the waves', at: 60.5, seconds: 12, encode: h264() },
   { file: 'wind-over-the-valley.mp4', from: 'olympex', what: '0:18 to 0:32, with its own sound (raised 18 dB)', at: 18, seconds: 14, encode: h264(),
     sound: ['-c:a', 'aac', '-b:a', '128k', '-af', 'volume=18dB'] },
   { file: 'misty-forest.webm', from: 'olympex', what: '0:21 to 0:37', at: 21, seconds: 16, encode: vp9() },
   { file: 'forest-upright.mp4', from: 'olympex', what: '0:24 to 0:34, cropped upright (9:16) at 60 frames a second', at: 24, seconds: 10,
-    encode: ['-vf', 'crop=ih*9/16:ih,scale=720:1280,fps=60', '-c:v', 'libx264', '-preset', 'slow', '-crf', '22', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', ...KEYS] },
+    encode: ['-vf', 'crop=ih*9/16:ih,scale=720:1280,fps=60', '-c:v', 'libx264', '-preset', 'slow', '-crf', '27', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', ...KEYS] },
   { file: 'clouds-over-forest.mp4', from: 'olympex', what: '0:37.5 to 0:49, at 25 frames a second', at: 37.5, seconds: 11.5, encode: h264(720, 25) },
   { file: 'coast.webm', from: 'olympex', what: '0:49.5 to 1:00, the sea from the hill', at: 49.5, seconds: 10.5, encode: vp9() },
   { file: 'raindrop.mp4', from: 'raindrop', what: '0:00 to 0:20', at: 0, seconds: 20, encode: h264() },
   // Apple ProRes in a .mov: no browser plays it, so the app names it as a file it can't play.
   { file: 'raindrop-camera-original.mov', from: 'raindrop', what: '0:00 to 0:04 as Apple ProRes (no browser plays it)', at: 0, seconds: 4,
     encode: ['-vf', 'scale=640:360', '-c:v', 'prores_ks', '-profile:v', '0'] },
-  { file: 'winter-lake.mp4', from: 'snow', what: '0:43.5 to 0:59.5', at: 43.5, seconds: 16, encode: h264() },
+  { file: 'winter-lake.mp4', from: 'snow', what: '0:43.5 to 0:52.5', at: 43.5, seconds: 9, encode: h264() },
   // One shot, the crossing sign: 0:12 to 0:22 also held a street sign before 0:13.2 and a branch after 0:18.6 (cuts.md).
   { file: 'snow-on-the-sign.webm', from: 'snow', what: '0:13.4 to 0:18.4, the crossing sign', at: 13.4, seconds: 5, encode: vp9() },
   { file: 'snowplough.mp4', from: 'snow', what: '0:29.5 to 0:37.5', at: 29.5, seconds: 8, encode: h264() },
   { file: 'snowy-sunset.mp4', from: 'snow', what: '1:08 to 1:16', at: 68, seconds: 8, encode: h264() },
-  { file: 'harvey-swirl.webm', from: 'harvey', what: '0:03 to 0:18 (1080p)', at: 3, seconds: 15, encode: vp9(1080) },
-  { file: 'harvey-rainfall.mp4', from: 'harvey', what: '0:22 to 1:10 (1080p)', at: 22, seconds: 48, encode: h264(1080) },
+  { file: 'harvey-swirl.webm', from: 'harvey', what: '0:03 to 0:17', at: 3, seconds: 14, encode: vp9() },
+  { file: 'harvey-rainfall.mp4', from: 'harvey', what: '0:22 to 1:10', at: 22, seconds: 48, encode: h264() },
   { file: 'rain-around-the-world.mp4', from: 'rain', what: '0:01 to 0:12, the globe of a week of rain', at: 1, seconds: 11, encode: h264() },
-  { file: 'forest-canopy.mp4', from: 'olympex', what: '1:14 to 1:24, the forest from the hill', at: 74, seconds: 10, encode: h264() },
-  { file: 'columbia-glacier.mp4', from: 'glacier', what: '0:00 to 0:25 (before the closing card)', at: 0, seconds: 25, encode: h264() },
+  { file: 'forest-canopy.mp4', from: 'olympex', what: '1:14 to 1:21, the forest from the hill', at: 74, seconds: 7, encode: h264() },
+  { file: 'columbia-glacier.mp4', from: 'glacier', what: '0:00 to 0:13', at: 0, seconds: 13, encode: h264() },
 ];
 
 type Photo = Made & { encode?: string[] };
@@ -133,7 +133,7 @@ async function main(out: string) {
       rmSync(to);
       throw new Error(`${c.file} holds a shot cut at ${cuts.map((t) => t.toFixed(2)).join(', ')} s: move its start (at) or shorten it`);
     }
-    // A key frame every second (BX-11), except where nothing is encoded: the 4K copy and ProRes (all key frames).
+    // A key frame every second (BX-11), except ProRes (all key frames).
     const gap = c.encode.includes(KEYS[1]) ? keyGap(to) : 0;
     if (gap > 1.1) {
       rmSync(to);

@@ -478,6 +478,18 @@ check) are done: docs/roadmap-done.md.
   and an approval (ap1) in its History, a row with two takes, and a file missing on purpose. (Sketch is in its `plugins/` since Kiva's
   "Yes" of 2026-12-19.)
 
+### Three examples (Kiva, 2026-12-29: "I want only 3 examples that each show different feature sets"; mock-up https://claude.ai/artifact/RbhqP66C3qRZ1VRzSzNuBz, Go 2026-12-29)
+
+One example in place of the small and the big one, its three scripts one per stage (Kiva's pick): How Photosynthesis
+Works (writing and reviewing), Where Does the Rain Go? (pictures, sound and the timeline) and Why Is the Sky Blue?
+(finishing and publishing). The other twelve scripts go; Git keeps them.
+
+- [ ] **BX-24a** Lighter footage (Kiva: "can we make the footage more lightweight?"): 720p, the planet from orbit at 1080p
+  in place of 4K, each clip only as long as its rows use.
+- [ ] **BX-24b** One example, three scripts: the Short in the app, the sea salt script's review story moved into
+  Photosynthesis, the rain script approved, every feature with one home, the rest taken out. How the footage arrives
+  (a button on its row, Settings, or by itself): Kiva's card.
+
 ### The tour and Meet the helpers fixed (the user, 2026-12-18/19: "the tour has issues too", the list in the thread; Go "thats it, go fix" 2026-12-19 22:38Z; mock-ups https://claude.ai/artifact/Kfj47HoWRGsdrPZ9bNfmNi and https://claude.ai/artifact/H8JH5CmRQUiDvhrkgAy5SG)
 
 TR-3 (the card off a tall part, rows clear of the column heads, no slide to the corner, new words), TR-4 (the tours

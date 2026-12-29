@@ -14,7 +14,7 @@
 
 **Before filming**
 - [x] Pick the NASA footage (Sam)
-- [x] Cut the 4K Earth clip (Maya)
+- [x] Cut the Earth clip (Maya)
 - [ ] Title card animation (Maya)
 - [ ] A real well from above (Jordan)
 - [x] Record the interview with Rhea (Jordan)

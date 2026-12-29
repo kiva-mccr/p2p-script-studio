@@ -116,7 +116,7 @@ from `docs/example/`, and its History, comments and visits are written by the ap
   build if a cut falls inside, so a row never ends on the next shot. Move the clip's `at`, don't loosen the check.
 - `.studio/editing/` names the visits by the moment the build runs: the top bar won't say "3 h ago" as the small
   example does.
-- No file over 100 MB (the website serves these files too); the 4K clip is 41 MB.
+- No file over 100 MB (the website serves these files too); the footage is about 50 MB in all since BX-24 (`media.md`).
 - The deploy runs `serve.ts`: it takes the newest `big-example-*` release, unzips it and puts its files at
   `dist/big-example/<tag>/<n>` with `files.json` (`src/lib/bigfiles.md`), for Settings › Big example (BX-2).
   With no release the deploy stops, so deleting every big-example release breaks deploys.

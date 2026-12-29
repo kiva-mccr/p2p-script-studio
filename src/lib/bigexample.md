@@ -17,6 +17,6 @@ opens it in place of the small one (BX-16, `seeExample` in App.svelte) until it 
 - A file already there at its full size is skipped, so a Get cut off (or cancelled) picks up where it stopped.
   `localStorage studio.big-example` holds the tag only once every file is in; a newer tag on the site is not fetched
   by itself.
-- Start over gets the files again from the site (the whole 150 MB): the old copy is kept until the next Start over,
+- Start over gets the files again from the site (all of it): the old copy is kept until the next Start over,
   so Undo brings it back. Removing waits for files being written (`removeWhenFree`, `lib/example.md`).
 - The sealed app has no private storage and can't fetch: BigSettings shows download steps instead.

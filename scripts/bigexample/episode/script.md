@@ -16,7 +16,7 @@ On screen:
 The planet from the space station, clouds sliding past.
 
 Files:
-- assets/earth-from-orbit-4k.mp4 (edit: 0:10 to 0:14.31) [@nasa-earth-4k]
+- assets/earth-from-orbit.mp4 (edit: 0:01 to 0:05.31) [@nasa-earth-4k]
 
 ## 2 <!-- id: wcn02 -->
 Dialogue:
@@ -26,7 +26,7 @@ On screen:
 The whole planet, then a globe of its clouds to fly round, turning. Caption: **1,386,000,000 km³** of water, *96.5%* of it in the oceans. The sunlit sea slides into the corner on "salty".
 
 Files:
-- assets/earth-from-orbit-4k.mp4 (edit: 0:15 to 0:22.48) [@nasa-earth-4k]
+- assets/earth-from-orbit.mp4 (edit: 0:06 to 0:13.48) [@nasa-earth-4k]
 - assets/cloudy-earth.ply (edit: view turn 0° tilt 10° away 3.2 at 0 0 0, moving to turn -70° tilt 15° away 2.6 at 0 0 0) [@nasa-cloudy-earth]
 - assets/sunglint.jpg (timeline)
 
@@ -410,7 +410,7 @@ On screen:
 Back to the planet from orbit, then the sun rising over the clouds.
 
 Files:
-- assets/earth-from-orbit-4k.mp4 (edit: from 0:20)
+- assets/earth-from-orbit.mp4 (edit: from 0:11)
 - assets/sunrise-over-clouds.jpg
 - assets/coast.webm (edit: to 0:01.25) (timeline)
 
