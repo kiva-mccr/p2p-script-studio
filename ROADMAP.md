@@ -542,6 +542,32 @@ how much of each screen is bars and panels against the script itself, and what p
   quoted words, such as a word not to say, are what could match).
 - Idea from WL-2f and WL-2a, unranked: the Past lessons line, the assistant's notes with it, in Review's comments too, and a count of them beside the row.
 
+### Holes in the roadmap (Kiva, 2026-12-29: "go through the roadmap for design or feature holes then mockup ideas for them"; unranked, nothing built)
+
+Gone through against docs/features.md and every open and done step. The research of 2026-12-23 (PP-*) covered
+the start of the work; the holes left are after Approve (the cut, the sign-off) and in what makes a video teach
+well for every viewer. No new library: each reuses what the site has (the Subtitles speech model, Planning, flags,
+Approve).
+
+- [?] **GP-1** Review the edit (mock-up https://claude.ai/artifact/HnWT4u2wDzNShxtUgJDZVg): drop the editor's cut,
+  pause, comment, and the comment lands on the row heard at that moment (lined up by the speech model Subtitles
+  uses, on this computer), with a still of the frame. Today a script's reviews stop at Approve. Medium.
+  Risk: a cut that rewords or reorders lines lines up less well; KP-7 (no real voice here) applies.
+- [?] **GP-2** Learning goals in the rows (mock-up https://claude.ai/artifact/H6xEh5wkamK6fCPUDdhvFR): Planning's
+  goals numbered, a row (or a section) tagged with the goals it teaches, and a goal no row teaches marked in amber.
+  Small-medium. Risk: one more thing on each row (KP-118, busy screens); hidden until a script has goals.
+- [?] **GP-3** Said aloud? (mock-up https://claude.ai/artifact/N1NYYvVZtRfJKdfFc1ZPCb): words and numbers in On
+  screen that the dialogue never says are marked, with Say it, Describe it or Not needed; descriptions export as a
+  .vtt of kind "descriptions". The site has nothing yet for blind and low-vision viewers, which WCAG 2.1 AA (audio
+  description, 1.2.5) asks of many schools. Small-medium. Risk: word matching misses pictures with no text in them.
+- [?] **GP-4** Who must approve (mock-up https://claude.ai/artifact/FXJMAU6CJgZMpUkeWeK3MP): a script names who
+  must approve it (say, facts and production); Approved comes with the last yes. Nobody named works as today.
+  Small. Risk: a settled decision says roles are on trust: names are matched, never checked.
+- [?] **GP-5** Say it like this: a word's pronunciation ("KLOR-uh-plast") kept once, shown in the teleprompter and
+  while recording a take. Tiny. No mock-up yet.
+- [?] **GP-6** Other languages: a script's translation kept beside it, row by row, for subtitles and a dubbed
+  read. Large, and against "minimalist"; listed so it is decided, not forgotten. No mock-up.
+
 ## Last (the user's order: these wait until everything above is done)
 
 - [-] **CC-2** Update the script to match the video (CC-1's choice C; the user: "maybe", 2026-12-02): offer the
