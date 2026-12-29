@@ -495,8 +495,8 @@ Sky Blue? (finish and publish).
 - [x] **BX-24b** The three small examples, the sea salt script's review story moved into Photosynthesis, and the big
   example trimmed to the rain episode with the three beside it, its footage 960 px wide ("still feels like too much"):
   about 45 MB. The other scripts, the archived ones and the template went (Git keeps them). Built 2026-12-29.
-- [ ] **BX-24c** Each small example gets its part of the tour, named under its title on the list, with three new cards on
-  the published one: the video page, why a published script is locked, and the exports.
+- [x] **BX-24c** Each small example has its part of the tour, named under its title on the list, with three new cards on
+  the published one: why a published script is locked, its video page, and the exports. Built 2026-12-29.
 
 ### The tour and Meet the helpers fixed (the user, 2026-12-18/19: "the tour has issues too", the list in the thread; Go "thats it, go fix" 2026-12-19 22:38Z; mock-ups https://claude.ai/artifact/Kfj47HoWRGsdrPZ9bNfmNi and https://claude.ai/artifact/H8JH5CmRQUiDvhrkgAy5SG)
 

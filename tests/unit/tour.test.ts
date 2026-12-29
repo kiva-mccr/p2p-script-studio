@@ -1,8 +1,10 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { expect, test } from 'vitest';
 import { INTROS } from '../../src/lib/intros';
-import { DEMOS, TABS } from '../../src/lib/tour';
-import { DECLARED, MEET, SCREENS, TOURS } from '../toursteps';
+import { DEMOS, inPart, PARTS, TABS, TOURED, type PartNo, type Tab } from '../../src/lib/tour';
+import { SCRIPT } from '../../src/lib/example';
+import { RAINDROP, SKY } from '../../src/lib/exampleparts';
+import { DECLARED, MEET, SCREENS } from '../toursteps';
 
 const DIR = 'src/screens';
 const code = (file: string) => readFileSync(`${DIR}/${file}`, 'utf8');
@@ -29,7 +31,12 @@ test('every card a screen declares is one plain line the tests can read', () => 
 test('no two cards share a place, each tab has a tour, and a tab\'s cards point at a marked part', () => {
   const places = DECLARED.map((d) => `${d.part} ${d.order}`);
   expect(places.filter((p, i) => places.indexOf(p) !== i), 'two cards with one number in the same tour').toEqual([]);
-  for (const [tab, steps] of Object.entries(TOURS)) expect(steps.length, tab).toBeGreaterThan(0);
+  // BX-24c: each part of the tour plays on exactly the tabs TOURED names, and the parts are the three small examples.
+  for (const n of [0, 1, 2, 3] as PartNo[]) {
+    const tabs = (Object.keys(TABS) as Tab[]).filter((tab) => DECLARED.some((d) => d.part === tab && inPart(d.step, n)));
+    expect(tabs, `part ${n}`).toEqual((Object.keys(TABS) as Tab[]).filter((tab) => TOURED[n].includes(tab)));
+  }
+  expect(Object.keys(PARTS)).toEqual([SCRIPT, RAINDROP, SKY]);
   for (const d of DECLARED.filter((d) => d.part !== 'helpers')) expect(d.step.target, `${d.file}: "${d.step.title}"`).toBeTruthy();
 });
 

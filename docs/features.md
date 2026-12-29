@@ -67,7 +67,8 @@ Status: a first working version. What it does today:
   Two more scripts beside it each show another part of the work: "Follow One Raindrop" (approved) is about the timeline,
   with a cut on a word, a hold, a clip played backwards and one on top, and "Why Is the Sky Blue?" is a published, upright Short
   to click around in first; your changes stay in this browser, Start over puts it back as new, and the – folds the
-  offer to one line for good. Inside it, a short guided tour shows each tab the first time you open it, the timeline
+  offer to one line for good. The guided tour comes in three parts, one on each script and named under it on the list: write and review, build the timeline, finish and publish.
+  Inside a script, it shows each tab the first time you open it, the timeline
   included (its drawer opens for that step and folds again after), the side panel's Planning and Comments, the Wiki (its tab opens for that step), Assets' files no row uses, and Write's ends by opening the ? menu and showing
   Feedback mode in use, so everyone knows where to send what they think: Next (or →)
   moves on, Skip tour (or Esc) stops the tours on every tab, and Take the tour in the "Example ▾" tag's menu, beside the script's name, plays it again. A card that explains a gesture shows it:
