@@ -112,7 +112,7 @@ async function sendScript(here: Dir, script: string, edits: Journal, list: Kept 
   if ('video.md' in edits.base) { // from before its page was locked in an outage (KP-119)
     const mine = await readVideo(from);
     const thumbnail = renamed.find(([was]) => was === mine.thumbnail)?.[1] ?? mine.thumbnail;
-    await sendVideo(there, team.name, theirs!, parseVideo(edits.base['video.md']), { ...mine, thumbnail });
+    await sendVideo(there, team.name, theirs!, { base: parseVideo(edits.base['video.md']), mine: { ...mine, thumbnail } });
     count++;
   }
   job.beat();

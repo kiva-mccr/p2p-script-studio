@@ -1,7 +1,8 @@
 import { afterAll, beforeEach, expect, it, vi } from 'vitest';
 import { memFolder } from '../../src/lib/memfolder';
-import { parseVideo } from '../../src/lib/published';
-import { typedOf } from '../../src/lib/videokept';
+import { NO_VIDEO, parseVideo } from '../../src/lib/published';
+import { settleVideo, typedOf, videoPage } from '../../src/lib/videokept';
+vi.hoisted(() => vi.stubGlobal('localStorage', { getItem: (k: string) => (k === 'video-slow' ? '50' : null) })); // read as the module loads
 import { VideoPage } from '../../src/lib/videopage.svelte';
 
 // Typing while Export › Published video saves (KP-119, found by the fresh-eyes review).
@@ -74,4 +75,64 @@ it('a save that ends while newer typing waits its turn leaves that typing kept',
   expect(await title()).toBe('Two');
   expect(page.state).toBe('saved');
   expect(typedOf('Team', dir.name)).toBeNull();
+});
+
+it('a save that fails after the page was left says so to Publish, which waits for it', async () => {
+  const { gate, page } = await folder('Leaves');
+  gate.fails = true;
+  page.video.title = 'Mine';
+  const saving = page.save();
+  page.leave();
+  await saving;
+  expect(page.state).toBe('failed');
+});
+
+it('a save that never ends, the drive there all the same, is given up: the next one saves', async () => {
+  const { gate, page, title } = await folder('Leaves');
+  const go = hold(gate);
+  page.video.title = 'Mine';
+  await page.save();
+  expect(page.state).toBe('failed');
+  gate.held = null;
+  page.video.title = 'Mine, again';
+  await page.save();
+  expect(await title()).toBe('Mine, again');
+  go(); // answers at last
+  await new Promise((done) => setTimeout(done, 50));
+  expect(await title()).toBe('Mine, again');
+});
+
+it('the drive found gone while the page is read: it can be tried again, not left Reading…', async () => {
+  const { gate, page } = await folder('Leaves');
+  const go = hold(gate);
+  const reading = page.read();
+  videoPage.outages++;
+  go();
+  await reading;
+  expect(page.state).toBe('unread');
+  await page.read();
+  expect(page.state).toBe('saved');
+});
+
+it('a title emptied, then typed again as a retry finds a teammate’s: theirs stays', async () => {
+  const { gate, put, page, title } = await folder('Leaves');
+  gate.fails = true;
+  page.video.title = '';
+  await page.save();
+  gate.fails = false;
+  await put('Ana’s');
+  const go = hold(gate);
+  const saving = page.save();
+  page.video.title = 'M';
+  page.changed();
+  go();
+  await saving;
+  await page.save();
+  expect(await title()).toBe('Ana’s');
+  expect(page.lost).toEqual({ title: 'M' });
+});
+
+it('your own save that went through unheard is not taken for a teammate’s', () => {
+  const v = (title: string) => ({ ...NO_VIDEO, title });
+  expect(settleVideo(v('Leaves'), v('Mine and more'), v('Mine'), v('Mine'))).toEqual({ out: v('Mine and more'), lost: {}, won: [] });
 });

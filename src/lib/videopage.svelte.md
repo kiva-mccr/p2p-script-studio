@@ -28,3 +28,6 @@ the saving stands (`state`: reading, saved, saving, failed, unread). `changed()`
   their value even while you type in it, or the next save put yours over theirs.
 - What waits but can't be written while the file can be read is shown as "Couldn't save", never as unread.
 - `stand`: the script is Published already when its date is written, so a lock in between keeps the date to send.
+- A save still pending at the second look, the drive there (`SLOW` twice), is given up too. `sent` is what such a save
+  was writing: found in the file later, it is your own, not a teammate's.
+- A save that fails sets `failed` even once the page was left: Publish waits for it, and went on without its link.

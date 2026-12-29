@@ -5,7 +5,8 @@
 import { mergeVideo, parseVideo, videoNow, videoText, writeVideo, type Video } from './published';
 
 type Dir = FileSystemDirectoryHandle;
-type Kept = { base: Video; mine: Video }; // `base`: the file as it was when the typing began
+// `base`: the file as it was when the typing began. `sent`: what a save that never said how it ended was writing.
+type Kept = { base: Video; mine: Video; sent?: Video };
 const SHOWN = ['title', 'description', 'thumbnail', 'link'] as const; // the person's words, as the page names them
 export type Lost = Partial<Record<(typeof SHOWN)[number], string>>;
 
@@ -37,19 +38,22 @@ export const keepTyped = (folder: string, script: string, kept: Kept | null): vo
 export const lostOf = (folder: string, script: string): Lost => read(lostKey(folder, script)) ?? {};
 export const keepLost = (folder: string, script: string, lost: Lost): void => write(lostKey(folder, script), lost);
 
-/** `mine` over the file as it is now, after a time away: a field someone else changed since `base` stays theirs. */
-export function settleVideo(base: Video, typed: Video, theirs: Video): { out: Video; lost: Lost } {
+/** `mine` over the file as it is now, after a time away: a field someone else changed since `base` stays theirs (`won`).
+ * One that reads as `sent` is your own, saved after all. */
+export function settleVideo(base: Video, typed: Video, theirs: Video, sent = base): { out: Video; lost: Lost; won: (keyof Lost)[] } {
   const mine = parseVideo(videoText(typed)); // as the file would give it back
   const out = mergeVideo(base, mine, theirs);
   const lost: Lost = {};
+  const won: (keyof Lost)[] = [];
   for (const k of SHOWN) {
-    if (mine[k] === base[k] || theirs[k] === base[k] || theirs[k] === mine[k]) continue;
+    if (mine[k] === base[k] || theirs[k] === base[k] || theirs[k] === sent[k] || theirs[k] === mine[k]) continue;
     out[k] = theirs[k];
+    won.push(k);
     if (mine[k]) lost[k] = mine[k];
   }
   // When and from which branch it was published go together, and aren't words to hand back.
   if (theirs.published !== base.published || theirs.branch !== base.branch) [out.published, out.branch] = [theirs.published, theirs.branch];
-  return { out, lost };
+  return { out, lost, won };
 }
 
 /** Whether what is begun now may still write: not once the drive was found gone. */
@@ -59,10 +63,10 @@ export function sinceNow(): () => boolean {
 }
 
 /** Saves `mine` by that rule, and keeps what lost. `folder` and `script` name the team's folder and the script's. */
-export async function sendVideo(dir: Dir, folder: string, script: string, base: Video, mine: Video, still = sinceNow()): Promise<Video> {
+export async function sendVideo(dir: Dir, folder: string, script: string, { base, mine, sent }: Kept, still = sinceNow()): Promise<Video> {
   const theirs = await videoNow(dir);
   if (!still()) throw new Error('The drive went meanwhile');
-  const { out, lost } = settleVideo(base, mine, theirs);
+  const { out, lost } = settleVideo(base, mine, theirs, sent);
   const saved = await writeVideo(dir, out, theirs, still);
   if (Object.keys(lost).length) keepLost(folder, script, { ...lostOf(folder, script), ...lost });
   return saved;
@@ -72,7 +76,7 @@ export async function sendVideo(dir: Dir, folder: string, script: string, base: 
 export async function sendTyped(dir: Dir, folder: string, script: string, still = sinceNow()): Promise<Video | null> {
   const kept = typedOf(folder, script);
   if (!kept) return null;
-  const saved = await sendVideo(dir, folder, script, kept.base, kept.mine, still);
+  const saved = await sendVideo(dir, folder, script, kept, still);
   if (JSON.stringify(typedOf(folder, script)) === JSON.stringify(kept)) keepTyped(folder, script, null);
   return saved;
 }
