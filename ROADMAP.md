@@ -11,7 +11,7 @@ and suggestions, keeps every version, and exports them for production.
 ### Guardrails (promises, not suggestions)
 
 - Minimalist: easy to use and to understand where you are. Navigation is the folder name (back to the list) and
-  one switch: Write · Review · History. No permanent sidebars (Planning, Comments and Wiki are tabs that dock to a
+  one switch: Write · Review · History · Assets. No permanent sidebars (Planning, Comments and Wiki are tabs that dock to a
   side and fold away, DK-1), no nested menus.
 - Free to run: GitHub Pages only. No server, no database, no sign-in, no paid service.
 - Private content: scripts and assets stay in the team's shared folder (a Windows mapped network drive;
@@ -143,98 +143,9 @@ in this order (the user's pick): CR-0, CR-1, CR-3, CR-4, CR-2, CR-5, CR-6.
   land on different things while the just-opened Resolved list settles.
   Also `editor.spec.ts:215` (UX-3), once in 468 under load (2026-12-09): the page was 92 px higher after focusing
   the Review button than just before (the rows were still settling); 96 of 96 on its own. Not traced.
-- [ ] **CR-8** One of each thing (the plan's stage 7; the user, 2026-12-08: "if a type of element in style or function
-  exists more than once then it should get a shared class/system/function"). Parts, each its own PR, in order: one
-  media player; one window; shared styles (near-copies evened out, before/after shots of every screen, these PRs held
-  for the user's review); small helpers (time, escaping, percent, outside clicks, dragging, nudging); one file
-  handler with one cache; one interaction system (each object or view declares its hover, double-click, right-click,
-  scroll, zoom, drag and keys; today's gestures only, plus a table of objects against gestures for the user to tick
-  new ones later); one script session; one `.studio/` record store; one clock for background checks; one keyboard
-  registry; one export pipeline; one undo; one settings list; one way to tell the user things; shared test helpers.
-  Order agreed: CR-0, 1, 3, 4, 2, 8, 5, 6. Models: Opus, Fable for the player, file handler, script session and CR-5.
-  Narrowed (the user, 2026-12-09, from the industry-practice review): CR-8 itself is players, windows (built on the
-  native `<dialog>`), styles, small helpers and the file reader. Undo, the script session and the `.studio/` record
-  store each get their own five-line plan, agreed by the user before building. Agreed 2026-12-09: the script session
-  (one object for an open script's life, its six timers as one clock; built after CR-6) and the record store (one
-  write-once store under `.studio/`, each folder a short spec, files byte for byte as today). Undo: Ctrl+Z already
-  undoes everything in Write; the plan joins the toast's fallback and the People window's own undo into its list
-  (comment cards keep theirs), nothing visible; agreed.
-  Script session built (2026-12-09): `lib/session.svelte.ts` makes the saver, opens the script, runs every background
-  look on one clock (the 5 s check, the 30 s alone pace, takes every 30 s, the "is editing" file every 60 s; one
-  `EVERY` table), knows away, and closes. Editor.svelte has no timer and is 594 lines (819 before CR-6). Nothing
-  visible or on disk changes. No library: a clock that counts in ticks is a dozen lines.
-  Finish (2026-12-09): the rules learnt from earlier steps moved out of `.claude/CLAUDE.md` into six files in
-  `.claude/rules/`, each loaded only when a matching file is worked on (tests, the script's format, screens, the
-  folder, media, security and the build); five rules a look at the files can hold are now tests
-  (`tests/unit/rules.test.ts`: a note beside every code file, no browser dialogs, no AudioWorklet, workers made the
-  one way, no allow-same-origin). The rebuild is complete.
-  Risk: each part touches many screens and is caught only by CI's screenshot tests and the user's review; long PRs
-  collide with feature threads working in the same files.
-  - [x] Part 1, one media player (2026-12-09): `screens/MediaPlayer.svelte` plays every video and sound a screen
-    plays from a file (the file preview, an edited clip, the timeline's preview, Export's video, voice-over and
-    subtitles); `lib/media.ts` holds the length and speed helpers that three files each had. Left out, with the reason
-    in MediaPlayer.md: the Edit window's stage and a take's sound. One small change: the subtitles' video now takes
-    its turn to sound like every other player. `oneplayer.test.ts` fails a screen that draws its own `<video>`.
-  - [x] Part 2, one window (2026-12-09): `screens/Window.svelte`, on the browser's `<dialog>`, draws Settings, People,
-    Credits, Reuse a file, the wiki window, the sealed app's update and Edit clip: the backdrop, title bar, ×, Esc and
-    press outside, once. Opened with `open`, not as a modal: a modal would sit above Feedback and lock it out while a
-    window is open (Window.md). `onewindow.test.ts` fails a screen that draws its own. Feedback now calls the dimmed
-    page around a window "dialog" (was "presentation").
-  - [x] Part 3, shared styles (2026-12-09, agreed by the user from before/after pictures): the dark button, the small button and every
-    window's title written once (`app.css`, `Window.svelte`), and the grey line under a setting once for every Settings
-    section. Evened out: Send back's dark button and the sealed update's small buttons get the same padding as the
-    rest; the sealed update's and Edit clip's titles the size of the other windows'; Credits' Contact details (marked
-    small but drawn full size) now small; Keyboard shortcuts' note 4 px closer. Every other screen unchanged pixel for
-    pixel (the screen pictures). Left as they are, on purpose: `.hint`, `.error` and `.empty` elsewhere, whose look
-    differs by place (page against window).
-  - [x] Part 4, small helpers (2026-12-09): `lib/time.ts` (`clock`, `stamp`, `two`, `hex`), `lib/escape.ts`
-    (`escapeHtml`, five copies before) and `lib/outside.ts` (closing a menu on a press outside, five copies). No library:
-    each is a few lines, smaller than any package for it. Left as they are: dragging and arrow-key nudging (each place
-    moves something different, so a shared helper would be a switch of cases) and percent (one expression).
-  - [x] Part 5, one file reader (2026-12-09): `lib/read.ts` (`readFile`, `readText`, `fileOf`): every read of a file
-    from a folder (over 30 places in 21 files before) passes through it, counted as `sensors.filesRead()`; a guard test
-    holds it. No library: the browser's own File System Access calls are the machinery, and this is a door in front of
-    them. On purpose it keeps nothing: a kept handle does not follow a file that was replaced (the example's folder),
-    and a shared read could hand a reader what was there before a write. The kept media (thumbnails, videos, versions)
-    stay where they are until stage 5 and the record store.
-  - [x] Undo tidy (2026-12-09, agreed plan): one `undo` (lib/undo.svelte.ts) for the script's toast and the People
-    window, its words and button in `screens/UndoMessage.svelte`, and the toast's deletes take back their own Ctrl+Z
-    step: no copy of the blocks is kept (Write, Find and the timeline made one for every delete, paste and Replace
-    all). When other steps came after it, Undo takes that one step back where it is (`Steps.takeBack`), so later
-    changes stay; before, it put back the copy and lost them. Comment cards keep their own Undo. No library: this is
-    the app's own list of steps.
-  - [x] Record store (2026-12-09, agreed plan): `lib/records.ts`, one `shelf` per `.studio/` folder (versions,
-    chapters, comments, changes, editing, notes, summary, people, news) that finds the folder, lists finished files,
-    reads (null while half-written), reads eight at a time, writes and removes. Each module keeps its own names and
-    which record counts. Files on disk are byte for byte as before: `studiofolder.test.ts` writes every kind with a
-    fixed clock and compares with a golden folder made by the app before the change. No library: none works on the
-    browser's folder handles. Left off on purpose (lib/records.md): News' own listing, the list's fingerprint, comment
-    attachments.
-  The local-folder feature ("Work locally and sync to the network folder", approved by the user) waits on the file
-  reader and the record store: tell its thread once both are merged and checked live.
-- [ ] **CR-9** Guards for the rebuild (the user, 2026-12-09, from the industry-practice review):
-  Risk: CI's speed ceilings come from a runner with no graphics card, so a slowdown that shows only with a card is
-  not caught (KP-12).
-  - [x] After CR-4: the slowed-laptop run again (processor 4× slower), to decide whether rows skipped by
-    `content-visibility` are enough or the page must draw only the rows near the screen. 300 rows: a key press went
-    from 7 to 12 s behind to 101 ms (200 ms with the timeline open); work per key 322 to 127 ms; the page still holds
-    64,600 elements. Asked the user whether that is enough.
-  - [x] A lasting speed-guard test: rows worked out again per key and elements drawn, held to a ceiling
-    (`speedguard.spec.ts`, 2026-12-09: 6 row results a key, 2,262 elements, 4,884 with the timeline open; ceilings
-    about twice those).
-  - [x] Before CR-8: picture-comparison tests of every screen (screenshot diffs), their pictures made on the GitHub
-    runner (2026-12-09): `screens.spec.ts`, 16 screens of the example with the clock fixed, pictures in tests/screens/
-    (README there: a failing run prints new pictures in its log, to be looked at and committed). Runs only in CI.
-  - [x] At the end: area rules from CLAUDE.md move into rule files for their folders; the ones a test can catch
-    become tests (done with the rebuild's Finish: `.claude/rules/`, `tests/unit/rules.test.ts`).
-  - [x] A fresh-eyes review of risky PRs before they merge (Kiva, 2026-12-11, plan 1 of tonight-more): a PR
-    touching playback, saving, the folder, branches or the format gets Claude Code's built-in `/code-review high`,
-    run by a fresh agent that sees only the diff and the notes; findings fixed in the PR or answered on it
-    (`.claude/CHECKLIST.md` §4, working-style.md). Looked at: anthropics/claude-code-action (an API key as a repo
-    secret, billed per run), CodeRabbit and Copilot review (paid, outside the project). Tried on PB-21 (#610) and
-    AR-9a (#621): run on the old commits, the skill reviewed everything merged since (hence "on the PR's branch,
-    before merge"); the two runs, independently, agreed on real bugs, listed as CR-12.
-  - Idea only, for the user to rank: recorded sensor sessions from teammates' computers.
+CR-8 (one of each thing) and CR-9 (guards for the rebuild) are done: docs/roadmap-done.md. Idea only, left from CR-9,
+for the user to rank: recorded sensor sessions from teammates' computers.
+
 - [ ] **CR-12** Bugs the first fresh-eyes reviews found on main (2026-12-11; checked in the code). Fixed (2026-12-11,
   each with a test that failed first): the stills after a deploy (`frames.ts`), the stalled take whose restart was
   refused (the rest of its row passes in silence), the sensor's 0 s word times (`hear.ts`) and the merge labels (`readings.ts`; its charts were since redrawn as SVG by RM-3, labelled by commit). Left, each
@@ -394,9 +305,6 @@ were left out.
   19, every switch, speed edits, preview on and off, 1850 px). Lead: that bar is glide's (lib/glide.ts) on `.body`,
   redrawn only when the box or its direct children resize, so a deeper width change can leave it stale. The user
   chose to watch, not fix. If it comes back, note what was done just before. Small once seen.
-- [ ] **IM-6** Delete a branch on GitHub once its PR merges (a repository setting the user switches on, "Automatically
-  delete head branches"): 366 merged branches were left on 2026-12-12, and threads can't delete them. Small, the
-  user's click.
 
 ### Simpler code (survey, 2026-12-13; the user: "any opportunities to simplify the existing codebase without sacrificing functionality?"; ranked, nothing built)
 
@@ -490,13 +398,7 @@ everything in one place but I like idea of different smaller examples for differ
 Go 05:07Z). Small: How Photosynthesis Works (write and review), Follow One Raindrop (build the timeline), Why Is the
 Sky Blue? (finish and publish).
 
-- [x] **BX-24a** Lighter footage (Kiva: "can we make the footage more lightweight?"): 720p, no 4K, each clip only as
-  long as its rows use. Built 2026-12-29: the whole folder 229 MB to about 100 MB.
-- [x] **BX-24b** The three small examples, the sea salt script's review story moved into Photosynthesis, and the big
-  example trimmed to the rain episode with the three beside it, its footage 960 px wide ("still feels like too much"):
-  about 45 MB. The other scripts, the archived ones and the template went (Git keeps them). Built 2026-12-29.
-- [x] **BX-24c** Each small example has its part of the tour, named under its title on the list, with three new cards on
-  the published one: why a published script is locked, its video page, and the exports. Built 2026-12-29.
+BX-24a to BX-24c are done: docs/roadmap-done.md.
 
 ### The tour and Meet the helpers fixed (the user, 2026-12-18/19: "the tour has issues too", the list in the thread; Go "thats it, go fix" 2026-12-19 22:38Z; mock-ups https://claude.ai/artifact/Kfj47HoWRGsdrPZ9bNfmNi and https://claude.ai/artifact/H8JH5CmRQUiDvhrkgAy5SG)
 
@@ -507,7 +409,8 @@ shows the drawing) are done: docs/roadmap-done.md.
 ### More examples, each one kind of work in depth (Kiva 2026-12-19: "All four, cheapest first", "Inside the two we have", "Go, but make sure that it isn't complete ai slop wording"; concepts https://claude.ai/artifact/Th6tbf5KSiv6KdbsC8YHnR)
 
 BX-20 (the script mid-review, "Why Is the Sea Salty?"), BX-21 (the π lesson drawn in code), BX-22 (One-Minute Sky, five
-upright Shorts from one template) and BX-23 (the old maps episode) are done: docs/roadmap-done.md.
+upright Shorts from one template) and BX-23 (the old maps episode) are done: docs/roadmap-done.md. BX-24 has since
+taken these scripts out of the examples.
 
 ### Calmer timeline layouts (Kiva, 2026-12-21: "make things less overwhelming and more discrete steps"; mock-up https://claude.ai/artifact/1RhDRnVkfkgNpnR4fFPhWA, picks and Go 2026-12-21 13:30Z)
 

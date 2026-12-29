@@ -4,8 +4,8 @@ The whole of P2P Script Studio, part by part. The [README](../README.md) is the 
 
 - **Three columns:** dialogue, what's on screen, and images and files, one row per shot.
 - **Your files stay yours:** scripts live in your team's shared folder, not on any server.
-- **Locked down:** a Content Security Policy lets the browser run code only from this site and talk only to this
-  site: even the speech models are served from it, pinned copies checked by their SHA-256. Links to other sites send no Referer,
+- **Locked down:** a Content Security Policy lets the browser run code only from this site and talk only to it
+  and its own files site, which serves the speech models and the big example, pinned copies checked by their SHA-256. Links to other sites send no Referer,
   and a picture linked from another site isn't loaded: its link shows, with no preview. The site also sends the
   standard security headers (HTTPS only, never shown inside another site's frame), checked every day, and the
   browser checks the website's own files against a fingerprint made when they were built. The code is scanned by CodeQL,
@@ -19,7 +19,7 @@ The whole of P2P Script Studio, part by part. The [README](../README.md) is the 
   plan (formatted as you type, the line you are on showing its Markdown) and shown formatted. "What came
   before" in the comment box lists how the selected words, or the whole row, changed: by whom, when and why.
   Write and Review take turns: while a script is in review Write is locked, and a draft has Review locked; a click on
-  the locked tab says why and points at Send back to writer or Send for review (the try-it example never locks). "Make a quick fix" opens Write for a typo
+  the locked tab says why and points at Send back to writer or Send for review (the try-it examples never lock a tab this way). "Make a quick fix" opens Write for a typo
   during review: History names the save, and Review tags the row "Changed during review".
 - **Production:** print, teleprompter, Fountain, Final Draft and subtitle exports, plus captions for YouTube.
 
@@ -46,7 +46,7 @@ GitHub's build attestation, and a daily check compares the live files against it
 [docs/security.md](security.md#se-7-checking-what-the-site-serves).
 
 **For IT:** ? › For IT is one page to read, print or send on: where the data goes, what the website asks permission for,
-the one address it connects to, what the browser keeps, how to check it, the Chrome and Edge policies IT can set, and
+the two addresses it connects to, what the browser keeps, how to check it, the Chrome and Edge policies IT can set, and
 the OWASP ASVS level 1 map. Its contents stay on the left as you scroll. The same text is
 [docs/for-it.md](for-it.md), the full ASVS map is [docs/asvs.md](asvs.md), and problems are reported
 privately as [SECURITY.md](../SECURITY.md) says.
@@ -64,10 +64,10 @@ Status: a first working version. What it does today:
   tick boxes, credits with six made-up people's contacts, a small wiki (three pages, one in a folder with a
   picture, seven sources, a calculator and a major version) that rows cite (a source, a page, a picture's credit), an
   old photo no row uses, and a History with a send back, a suggestion two reviewers disagree on, and a line split off and joined back)
-  Two more scripts beside it each show another part of the work: "Follow One Raindrop" (approved) is about the timeline,
-  with a cut on a word, a hold, a clip played backwards and one on top, and "Why Is the Sky Blue?" is a published, upright Short
   to click around in first; your changes stay in this browser, Start over puts it back as new, and the – folds the
-  offer to one line for good. The guided tour comes in three parts, one on each script and named under it on the list: write and review, build the timeline, finish and publish.
+  offer to one line for good. Two more scripts beside it each show another part of the work: "Follow One Raindrop" (approved) is about the timeline,
+  with a cut on a word, a hold, a clip played backwards and one on top, and "Why Is the Sky Blue?" is a published, upright Short.
+  The guided tour comes in three parts, one on each script and named under it on the list: write and review, build the timeline, finish and publish.
   Inside a script, it shows each tab the first time you open it, the timeline
   included (its drawer opens for that step and folds again after), the side panel's Planning and Comments, the Wiki (its tab opens for that step), Assets' files no row uses, and Write's ends by opening the ? menu and showing
   Feedback mode in use, so everyone knows where to send what they think: Next (or →)
@@ -77,7 +77,7 @@ Status: a first working version. What it does today:
   your computer set to reduce motion, the gesture's end is shown still instead. The tag is in the top bar, which stays at the top of the window as you scroll.
 - **The big example:** a long episode with real NASA footage ("Where Does the Rain Go?", 31 rows, with two small plugins and a wiki tick list, "Try everything", of the tools to try on it) that uses every feature at once, for finding bugs in
   playback and the export, every figure cited to a real NASA, USGS or NOAA page and every NASA picture credited (26 sources in its wiki), including an interview where Ana asks two experts (several speakers, each with their own voice, name tag and clips on top), with the three small examples beside it: Settings › Big example gets it into the browser (about 45 MB), with its progress, then Open
-  glows until clicked; Start over (with Undo) and Remove. Once it is in, See the example opens it instead of the small one. In the sealed download, download `big-example.zip` from the repo's Releases ("Big example"), unzip it and
+  glows until clicked; Start over (with Undo) and Remove. Once it is in, See the example opens it instead of the small ones. In the sealed download, download `big-example.zip` from the repo's Releases ("Big example"), unzip it and
   open the **Water Cycle** folder (scripts/bigexample/build.md).
 - **The list:** every script in the folder, its status, and who last edited it and when. The gear beside ? opens Settings, as ⋯ > Settings does in a script. Settings lists every choice the site remembers, including the ones made on other screens (Print, the teleprompter, Review, the side panels, this list, Assets: the same switches, kept in step), and Find a setting at its top finds one by a word. New script starts one; the arrow beside it starts one from a template, or makes a new template (templates sit at the bottom of the list).
   It opens fast on a network drive: your computer remembers each script's line, looks only at file names and dates,
@@ -178,7 +178,7 @@ Status: a first working version. What it does today:
 - **History's timeline moves like a map:** drag its empty space to move around, turn the wheel (or pinch) to zoom in
   where the pointer is, and − + Fit to step or see it all again. Zoomed in, the dots spread apart and labels that had
   no room show.
-- **History:** Write · History at the top of a script. Every few minutes of editing is kept as a version: who, when
+- **History:** the History tab at the top of a script, beside Write, Review and Assets. Every few minutes of editing is kept as a version: who, when
   and what changed, word for word: only the changed words are marked in the line, struck in red and new in green,
   and a line mostly rewritten shows before and after. Restore any version (Undo at the bottom goes back to what you had). Changes made outside the website (say, in Notepad) are noted. A send's note and the reviewers' notes show formatted, lists and all, as Write shows them.
   At the top, a timeline draws the newest versions: saves as dots on the working line (saves on the same rows share
@@ -272,8 +272,8 @@ Status: a first working version. What it does today:
   Turn helpers off; it blocks nothing and × closes it. With Learning mode on it returns after a long break (a week away when you
   are new, a month after a few weeks, never after months of use). Turn helpers off (also
   the first switch in Settings › Help and helpers) hides every sign at once and keeps each helper's own setting.
-- **Export / Share** at the top right of a script shows the link and a preview of the Teams message, each with Copy, then Print, Fountain, Final Draft,
-  Voice-over, Resolve / Premiere, Video, Subtitles and Published video; **the ⋯ menu** holds Find and replace (in Write), Teleprompter, Credits and Settings. Settings is one page in sections with their names down the left, in groups by where you would look (You and This computer; The tabs; Play and record; Print and sources; Help and debugging, which holds the Speed sensors): click one to go there, and the list shows where you are. **Helpers** are the small signs for people new to the website, each with a tick box and two working pictures, off and on: today the pencils beside names you can edit (a branch in History, a link in Images & files), the ⠿ grip on a file with the rows that light up while you carry one, and the signs for joining versions in History (the filled dot grows under the pointer, with a note, a line that follows it and the other dots glowing). A double-click on such a name always edits it, pencil or not, and so does F2 while it has the keyboard; a single click still does its job a moment later. **Right-click** a row, a file, a timeline block or a comment for a small menu of what it can do, with the keys beside the actions that have one; Shift+right-click gives the browser's own menu, and text boxes always keep it (for Copy and Paste). A small **⋯** shows in the corner of whichever of those the pointer is on (just past the end of a file's line) and opens the same menu; it is a helper, so it can be switched off in Settings › Help and helpers, and the right-click stays. While you type in a row, a grey line under it lists **the row's keys** (a new row, move, row to row, delete); that is a helper too. Settings > Hide
+- **Export / Share** at the top right of a script shows the link and a preview of the Teams message, each with Copy, then Print, Storyboard, Fountain, Final Draft,
+  Voice-over, Resolve / Premiere, Video, Subtitles and Published video, and Screen with an assistant…; **the ⋯ menu** holds Find and replace (in Write), Teleprompter, Credits, Plugins, Settings and Archive script. Settings is one page in sections with their names down the left, in groups by where you would look (You and This computer; The tabs; Play and record; Print and sources; Help and debugging, which holds the helpers, the keyboard shortcuts, the Speed sensors and the big example): click one to go there, and the list shows where you are. **Helpers** are the small signs for people new to the website, each with a tick box and two working pictures, off and on: today the pencils beside names you can edit (a branch in History, a link in Images & files), the ⠿ grip on a file with the rows that light up while you carry one, and the signs for joining versions in History (the filled dot grows under the pointer, with a note, a line that follows it and the other dots glowing). A double-click on such a name always edits it, pencil or not, and so does F2 while it has the keyboard; a single click still does its job a moment later. **Right-click** a row, a file, a timeline block or a comment for a small menu of what it can do, with the keys beside the actions that have one; Shift+right-click gives the browser's own menu, and text boxes always keep it (for Copy and Paste). A small **⋯** shows in the corner of whichever of those the pointer is on (just past the end of a file's line) and opens the same menu; it is a helper, so it can be switched off in Settings › Help and helpers, and the right-click stays. While you type in a row, a grey line under it lists **the row's keys** (a new row, move, row to row, delete); that is a helper too. Settings > Hide
   help text (off to start, kept in this browser) takes away the grey lines that explain how things work, for people
   who know the website.
 - **Credits and contacts:** ⋯ › Credits lists who worked on the script, each with a short blurb on what they did on
@@ -684,7 +684,7 @@ Status: a first working version. What it does today:
   leaf.jpg") and "Change it in Full" opens Full with it picked; Esc or a click on a tile lets it go.
   **Storyboard:** the switch's third choice shows the storyboard (as Export / Share's, with the same ticks, S/M/L and
   Print…) filling the window from side to side, however wide, the frame under the playhead outlined. A click on a frame moves the playhead there; a
-  double click (or Enter) goes to it: back to the drawer, its row picked in the script. The ` key steps through all four.
+  double click (or Enter) goes to it: back to the drawer, its row picked in the script. The ` key steps through all three.
 - **Assets:** the Assets tab is an asset browser: every file and link in the script once, as a tile with its
   picture (a video skims under the pointer and shows its length, a sound shows its waveform) and the rows that use
   it. What needs doing is a band on top: files missing from the folder, then shots still to find or film. The two

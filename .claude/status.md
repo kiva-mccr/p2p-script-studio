@@ -7,6 +7,7 @@ history is in git (`git log -- .claude/status.md`), cut again on 2026-12-28.
 ## Now
 - Nothing half-built. Last landed (2026-12-29): BX-24, three small examples, each with its part of the tour, and a
   lighter big example.
+- The documentation was checked against the site and corrected on 2026-12-29, through PR 1005.
 - Before that (2026-12-28): the pre-screen's lessons and assistant notes (WL-2e to WL-5) and working
   while the drive is down (LF-2). Everything done, with the user's picks and mock-ups: docs/roadmap-done.md.
 - The code audit of 2026-12-28 (PRs 965 to 998) fixed ten bugs and logged KP-119 to KP-121 (KP-119 done 2026-12-29); the next one starts after
