@@ -549,7 +549,7 @@ the start of the work; the holes left are after Approve (the cut, the sign-off) 
 well for every viewer. No new library: each reuses what the site has (the Subtitles speech model, Planning, flags,
 Approve).
 
-- [?] **GP-1** Review the edit (mock-up https://claude.ai/artifact/HnWT4u2wDzNShxtUgJDZVg): drop the editor's cut,
+- [-] **GP-1** Kept for later, not to build (Kiva, 2026-12-29: "a good idea, however it is out of scope currently, please save it but don't do it"). Review the edit (mock-up https://claude.ai/artifact/HnWT4u2wDzNShxtUgJDZVg): drop the editor's cut,
   pause, comment, and the comment lands on the row heard at that moment (lined up by the speech model Subtitles
   uses, on this computer), with a still of the frame. Today a script's reviews stop at Approve. Medium.
   Risk: a cut that rewords or reorders lines lines up less well; KP-7 (no real voice here) applies.
