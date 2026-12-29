@@ -606,19 +606,9 @@ drive (SMB) rather than OneDrive: where a line says "real OneDrive", read "the r
   marks (the stylesheet made for them, under the site's policy), with three made-up people.
 - Upload a thumbnail (YT-2) on Windows: the file picker and a picture dropped from Explorer onto Choose the thumbnail
   were only seen in test Chromium (a made-up picture set on the hidden input, a made-up drop).
-- The sea salt example's two sources (BX-20, 2026-12-19) are real USGS pages whose figures (35 parts per thousand,
-  sodium and chloride over 90 percent, a layer more than 500 feet thick) were checked only through a web search's
-  summary of them: the pages themselves refused the build container (403). They are summed up, never quoted.
-- The old maps episode (BX-23, 2026-12-20): seen in test Chromium from a build made in the container (Write, the
-  storyboard, the crops). Not played through with sound. The made-up voice's way of saying "Waldseemüller",
-  "al-Idrisi" and "Desliens" was not listened to. Whether GitHub's runner can fetch from tile.loc.gov was first
-  tried by the release build itself.
-- One-Minute Sky (BX-22, 2026-12-20): seen in test Chromium from a build made in the container (the list, Write,
-  Review, the timeline with the logo on top, the send-back note, the outdated take). Not played through with sound,
-  not exported as an upright video, and the takes run about 28 s an episode, not a minute.
-- The π lesson (BX-21, 2026-12-19): seen in test Chromium from a build made in the container (its rows, tiles and the
-  timeline's drawer); its playback, the stitched clips on top and the loops' seams were not watched playing, and
-  nothing was seen in Chrome or Edge on Windows. The JPL quote was read from a web search's snippet of the page.
+- The three small examples (BX-24, 2026-12-29): seen only in test Chromium. Follow One Raindrop and Why Is the Sky Blue?
+  were not played through with sound in Chrome or Edge on Windows. The big example's lighter footage (960 px wide) was
+  compared in stills only, not watched playing.
 
 - Shared pictures (TS-4, 2026-12-21): seen only in test Chromium with small made-up pictures; how much faster switching
   feels over the real shared drive, and memory use on a script with hundreds of pictures, were not checked.

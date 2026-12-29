@@ -378,6 +378,10 @@ Found by a code audit (2026-12-28, PRs 965 to 998 read against their notes). Ten
   as Apache (lib/pluginzip.ts `licenceOf`); a plugin whose adding fails halfway leaves its folder behind
   (`putPlugin`). And the yellow line under commented words (`--comment-line`) is 2.0:1 on white, under the 3:1 the
   contrast test holds elsewhere: a look for Kiva.
+- [ ] **KP-122** (low) A row changed only on a line that was split off and joined back isn't in Review's count or
+  its "changed since you last looked" marks: `sinceVisit` (lib/visit.ts) skips the join, since "its changes were made in
+  the versions it joins", but the Review tab hands it only the working line's versions. Found 2026-12-29 by the example's
+  own test (BX-24b), which then moved the example's join; not fixed.
 
 ### Improvement ideas (overnight survey, 2026-12-12; the user: "check for any opportunities to better the UX/UI, functionality, speed"; unranked, nothing built)
 
@@ -480,15 +484,19 @@ check) are done: docs/roadmap-done.md.
 
 ### Three examples (Kiva, 2026-12-29: "I want only 3 examples that each show different feature sets"; mock-up https://claude.ai/artifact/RbhqP66C3qRZ1VRzSzNuBz, Go 2026-12-29)
 
-One example in place of the small and the big one, its three scripts one per stage (Kiva's pick): How Photosynthesis
-Works (writing and reviewing), Where Does the Rain Go? (pictures, sound and the timeline) and Why Is the Sky Blue?
-(finishing and publishing). The other twelve scripts go; Git keeps them.
+Three small examples that come with the app, each for its own part of the work and with its own part of the tour, and
+the big example as one download with everything in one place (Kiva, 2026-12-29: "I like big example download that show
+everything in one place but I like idea of different smaller examples for different things or parts of the tutorial";
+Go 05:07Z). Small: How Photosynthesis Works (write and review), Follow One Raindrop (build the timeline), Why Is the
+Sky Blue? (finish and publish).
 
-- [x] **BX-24a** Lighter footage (Kiva: "can we make the footage more lightweight?"): 720p, the planet from orbit at 1080p
-  in place of 4K, each clip only as long as its rows use. Built 2026-12-29: the whole folder 229 MB to about 100 MB.
-- [ ] **BX-24b** One example, three scripts: the Short in the app, the sea salt script's review story moved into
-  Photosynthesis, the rain script approved, every feature with one home, the rest taken out. How the footage arrives
-  (a button on its row, Settings, or by itself): Kiva's card.
+- [x] **BX-24a** Lighter footage (Kiva: "can we make the footage more lightweight?"): 720p, no 4K, each clip only as
+  long as its rows use. Built 2026-12-29: the whole folder 229 MB to about 100 MB.
+- [x] **BX-24b** The three small examples, the sea salt script's review story moved into Photosynthesis, and the big
+  example trimmed to the rain episode with the three beside it, its footage 960 px wide ("still feels like too much"):
+  about 45 MB. The other scripts, the archived ones and the template went (Git keeps them). Built 2026-12-29.
+- [ ] **BX-24c** Each small example gets its part of the tour, named under its title on the list, with three new cards on
+  the published one: the video page, why a published script is locked, and the exports.
 
 ### The tour and Meet the helpers fixed (the user, 2026-12-18/19: "the tour has issues too", the list in the thread; Go "thats it, go fix" 2026-12-19 22:38Z; mock-ups https://claude.ai/artifact/Kfj47HoWRGsdrPZ9bNfmNi and https://claude.ai/artifact/H8JH5CmRQUiDvhrkgAy5SG)
 

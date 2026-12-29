@@ -13,48 +13,22 @@ of it is in the app),
 (each take heard by the app's pinned Whisper, its words kept in its JSON, PB-16: `words.md`), then
 `build.test.ts` through `vitest.config.ts`, which copies everything into the folder and writes `.studio/` through
 the app's own functions on a folder on disk (`diskfolder.ts`). `episode/` holds the text: script, plan, wiki, drawings.
-Beside it sits the small example's episode, "How Photosynthesis Works", with its template (BX-12): its files come
-from `docs/example/`, and its History, comments and visits are written by the app's own `fillScripts`
-(`src/lib/example.ts`), so the folder holds two scripts for trying Reuse a file, the script list and Find across them.
+Beside it sit the app's three small examples (BX-12, BX-24): their files come from `docs/example/`, and their History,
+comments and visits are written by the app's own `fillScripts` (`src/lib/example.ts`), so the folder holds four scripts
+for trying Reuse a file, the script list and Find across them, one of them published and upright.
 
 ## Rules and pitfalls
 
-- The old maps episode (BX-23, Kiva's Go 2026-12-19; Kiva allowed www.loc.gov and tile.loc.gov on 2026-12-20): `maps/`
-  holds "Who Drew the First Map of the World?" (16 rows, approved), its plan and twelve sources, one per Library of
-  Congress record, their quotes copied from the records' own text on 2026-12-20. `maps.py` fetches thirteen scans from
-  the Library's image server at a set width (and stops the build if one doesn't come whole), and makes the timeline
-  PDF and the scan notes (Word). Nothing is said that a record doesn't say: change a date or a "first" only with the
-  record open. `oldMaps` in `build.test.ts` throws if a picture loses its credit, a year its citation, or a count
-  falls. Learnt: the app writes a collage as `place shares: a, place shares: b` (`layout three columns, ` in front
-  for three), and the test prints the app's own line when ours differs; the same file twice in one row's Files broke
-  the page (duplicate key), so a picture shown as drawn and then turned needs two rows; Wikimedia Commons still
-  answers this container with 429.
+- Taken out by BX-24 (Kiva 2026-12-29: "still feels like too much"; three small examples and one big download): the
+  old maps episode, One-Minute Sky 2 to 5 with its template, the π lesson and the rain Short, each with its script that
+  drew the pictures (`maps.py`, `sky.py`, `pi.py`). They are in Git history up to PR 1003. Learnt from them: a clip on
+  top's box keeps the frame's shape, so a logo is upright in an upright video; a picture on top lasts 3 s unless it is
+  stitched; name a word as Whisper heard it ("day side" came back as "dayside"): read its take's JSON first; the same
+  file twice in one row's Files shows once.
 
-- One-Minute Sky (BX-22, Kiva's Go 2026-12-19): `sky/` holds a template and five upright Shorts started from it, each
-  at a different stage (1 published with `video.md`, 2 in review, 3 sent back, 4 half written, 5 archived), and six
-  real NASA Science pages as sources, their quotes copied on 2026-12-20. `sky.py` draws everything (18 Manim scenes at
-  720 x 1280, the logo and the thumbnail with Pillow); the intro, the outro and the logo are copied into every script,
-  as Reuse a file does. `takes.py` and `words.ts` run for 1 to 3 only, each with the time its takes were made (before
-  its send); 3's row 6 is in OLDER, so it shows Outdated after the send back. `skySeries` in `build.test.ts` writes
-  the folders and throws if a status, a shared file, a take or a stitched word goes. Learnt: a clip on top's box keeps
-  the frame's shape, so the logo is upright too (a square one got black bars); a picture on top lasts 3 s unless it
-  is stitched (`for 3 s from row start to row end`); Whisper hears "day side" as "dayside", so stitch to another word;
-  a loop whose first frame is empty (a new Moon) looks like a broken tile.
-
-- The π lesson (BX-21, Kiva's Go 2026-12-19: more examples, each one kind of work in depth): `pi/` holds its script,
-  plan and wiki page ("Pi by hand", two calculators, one real source); `pi.py` makes every picture (six Manim
-  animations, two that end where they start so `repeats` is seamless, and two pencil sketches drawn with Pillow, not
-  saved from Sketch); `takes.py` and `words.ts` run a second time on `pi/script.md` into `<work>/pi/voice` (Leo is
-  bm_george, Maya af_sarah); `piLesson` in `build.test.ts` writes the folder and throws if a count falls. A clip on
-  top is stitched to a word as Whisper heard it ("NASA" was heard as "NASA's", so row 11 stitches to "spacecraft"):
-  after rewording a row, read its take's JSON before naming a word. A row with nothing in Files shows its On screen
-  text on the timeline, raw LaTeX and all: give an equation's row a picture.
-
-- Review, plugins and the Short (BX-18c): `made.py` also writes `review/` beside `assets/` (a drawn picture per
+- Review and plugins (BX-18c): `made.py` also writes `review/` beside `assets/` (a drawn picture per
   person, two frames with a reviewer's drawing, named as the app names a frame); `plugins/` here is copied whole
-  (two small plugins made for the example, and Sketch: the 3.9 MB build Kiva tried, rebuilt for DR-3a's two menus and frames on 2026-12-23, in the repo since Kiva's "Yes" of 2026-12-19, its SHA-256 held by `build.test.ts`; its source is in the project's files, `drawing-plugin/source`); `short/` is the upright, published Short. Its
-  rows must say word for word what the episode's rows with the same ids say, because their takes are copied
-  (`build.test.ts` throws otherwise), and it takes no row whose take is outdated on purpose (row 5). `vitest.config.ts`
+  (two small plugins made for the example, and Sketch: the 3.9 MB build Kiva tried, rebuilt for DR-3a's two menus and frames on 2026-12-23, in the repo since Kiva's "Yes" of 2026-12-19, its SHA-256 held by `build.test.ts`; its source is in the project's files, `drawing-plugin/source`); `vitest.config.ts`
   carries Svelte's plugin since lessons were saved here: without it, a `.svelte.ts` file the app's code imports fails
   with "$state is not defined". The photosynthesis episode brings a third lesson into the wiki's Lessons folder.
 
@@ -91,9 +65,9 @@ from `docs/example/`, and its History, comments and visits are written by the ap
   "whenever we show one of something that can have multiple we should have more"); `build.test.ts` throws if a
   speaker or the second clip on top goes. The name tags' `for` is a little under each row's take: a longer take moves
   nothing, a much shorter one leaves the tag running into the next row.
-- The photosynthesis episode (BX-12) is the small example's, not a copy: a change in `docs/example/` or
-  `lib/example.ts` reaches it only with the next big-example release, which needs a change under scripts/bigexample/
-  (the release's tag is that folder's tree hash). Its wiki pages share the folder's wiki: the big Style guide must keep
+- The small examples (BX-12) are the app's own, not copies: a change in `docs/example/` or
+  `lib/example.ts` reaches them only with the next big-example release, which needs a change under scripts/bigexample/
+  (the release's tag is that folder's tree hash). Their wiki pages share the folder's wiki: the big Style guide must keep
   "## Chemical formulas" (row 4 cites it) and no big page may share a name with docs/example/wiki's sources or Guides.
 
 - Releases can't be made from a Claude session (403): only the workflow publishes. A zip made by hand goes in the
@@ -116,7 +90,7 @@ from `docs/example/`, and its History, comments and visits are written by the ap
   build if a cut falls inside, so a row never ends on the next shot. Move the clip's `at`, don't loosen the check.
 - `.studio/editing/` names the visits by the moment the build runs: the top bar won't say "3 h ago" as the small
   example does.
-- No file over 100 MB (the website serves these files too); the footage is about 50 MB in all since BX-24 (`media.md`).
+- No file over 100 MB (the website serves these files too); the whole folder is about 45 MB since BX-24 (`media.md`).
 - The deploy runs `serve.ts`: it takes the newest `big-example-*` release, unzips it and puts its files at
   `dist/big-example/<tag>/<n>` with `files.json` (`src/lib/bigfiles.md`), for Settings › Big example (BX-2).
   With no release the deploy stops, so deleting every big-example release breaks deploys.

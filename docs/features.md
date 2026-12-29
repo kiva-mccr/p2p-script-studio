@@ -61,11 +61,11 @@ Status: a first working version. What it does today:
   made-up script (one file of each kind the website previews, a voice-over take on every row in two voices, a storyboard timeline with
   a hold, a placeholder, a clip that runs on under the next row and clips on top, one stitched to Ana's words, comments of each kind with one on hold, one
   resolved, one with a file and a suggestion with a reason, two flags (one "Needs a source"), an equation, a plan with
-  tick boxes, credits with six made-up people's contacts, a template, a small wiki (three pages, one in a folder with a
-  picture, two sources, a calculator and a major version) that rows cite (a source, a page, a picture's credit), an
-  old photo no row uses, and a History with a send back)
-  A second script beside it, "Why Is the Sea Salty?", is caught in the middle of its second review: suggestions
-  accepted, rejected and still open, reviewers who disagree, flags, two lines split off in History and one joined back.
+  tick boxes, credits with six made-up people's contacts, a small wiki (three pages, one in a folder with a
+  picture, seven sources, a calculator and a major version) that rows cite (a source, a page, a picture's credit), an
+  old photo no row uses, and a History with a send back, a suggestion two reviewers disagree on, and a line split off and joined back)
+  Two more scripts beside it each show another part of the work: "Follow One Raindrop" (approved) is about the timeline,
+  with a cut on a word, a hold, a clip played backwards and one on top, and "Why Is the Sky Blue?" is a published, upright Short
   to click around in first; your changes stay in this browser, Start over puts it back as new, and the – folds the
   offer to one line for good. Inside it, a short guided tour shows each tab the first time you open it, the timeline
   included (its drawer opens for that step and folds again after), the side panel's Planning and Comments, the Wiki (its tab opens for that step), Assets' files no row uses, and Write's ends by opening the ? menu and showing
@@ -74,12 +74,10 @@ Status: a first working version. What it does today:
   a ghost pointer acts it out once on a copy over the page (selecting words to comment, holding a row to move it, dragging a file
   to another row, the wheel zooming the timeline), never changing the script, and ↻ Again on the card plays it once more; with
   your computer set to reduce motion, the gesture's end is shown still instead. The tag is in the top bar, which stays at the top of the window as you scroll.
-- **The big example:** a long episode with real NASA footage ("Where Does the Rain Go?", 31 rows, with an upright published Short, two small plugins and a wiki tick list, "Try everything", of the tools to try on it) that uses every feature at once, for finding bugs in
-  playback and the export, every figure cited to a real NASA, USGS or NOAA page and every NASA picture credited (26 sources in its wiki), including an interview where Ana asks two experts (several speakers, each with their own voice, name tag and clips on top), with the small photosynthesis example beside it as a second script: Settings › Big example gets it into the browser (about 150 MB), with its progress, then Open
+- **The big example:** a long episode with real NASA footage ("Where Does the Rain Go?", 31 rows, with two small plugins and a wiki tick list, "Try everything", of the tools to try on it) that uses every feature at once, for finding bugs in
+  playback and the export, every figure cited to a real NASA, USGS or NOAA page and every NASA picture credited (26 sources in its wiki), including an interview where Ana asks two experts (several speakers, each with their own voice, name tag and clips on top), with the three small examples beside it: Settings › Big example gets it into the browser (about 45 MB), with its progress, then Open
   glows until clicked; Start over (with Undo) and Remove. Once it is in, See the example opens it instead of the small one. In the sealed download, download `big-example.zip` from the repo's Releases ("Big example"), unzip it and
   open the **Water Cycle** folder (scripts/bigexample/build.md).
-  Beside it is a maths lesson drawn entirely in code, "Why Does π Turn Up in Every Circle?": chalkboard animations that
-  loop, equations, two voices, pencil sketches, and a wiki page with two calculators to try with a jam jar lid.
 - **The list:** every script in the folder, its status, and who last edited it and when. The gear beside ? opens Settings, as ⋯ > Settings does in a script. Settings lists every choice the site remembers, including the ones made on other screens (Print, the teleprompter, Review, the side panels, this list, Assets: the same switches, kept in step), and Find a setting at its top finds one by a word. New script starts one; the arrow beside it starts one from a template, or makes a new template (templates sit at the bottom of the list).
   It opens fast on a network drive: your computer remembers each script's line, looks only at file names and dates,
   and reads again only the scripts that changed, the ones on screen first. A first visit reads each script's History

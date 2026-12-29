@@ -9,7 +9,7 @@ import { addNote, listNotes, threads } from './comments';
 import { parseVersion, type Row } from './script';
 import { newId, writeBackNote } from './backnotes';
 import { writeEditing } from './editing';
-import { addVersion, ARCHIVED, type Version } from './history';
+import { addVersion, listVersions, type Version } from './history';
 import { creditData, savePerson, type Credit } from './people';
 import { writePlan } from './planning';
 import { memFolder } from './memfolder';
@@ -18,19 +18,9 @@ import { writeFile } from './files';
 import { saveVersion } from './wiki';
 
 export const SCRIPT = 'Episode 03 - How Photosynthesis Works';
-const TEMPLATE = 'Template - Science explainer';
 const NAME = 'Example'; // the folder's name, shown in the top bar ("Example / How Photosynthesis Works")
 const BEFORE = 'Example before start over'; // the copy kept for Undo
 const FOLDED = 'studio.example-folded';
-
-const files = import.meta.glob(['../../docs/example/*/script.md', '../../docs/example/*/plan.md'], { query: '?raw', import: 'default', eager: true });
-// The drawings and other made-up files (one of each kind the app previews, an old photo no row uses for AS-3, and a
-// 6 s clip that runs on past row 1's take, SB-20), and the voice-over takes (AU-1).
-const assets = import.meta.glob(['../../docs/example/*/assets/*', '../../docs/example/*/voice/*', '!../../docs/example/wiki/**'], { query: '?url', import: 'default', eager: true });
-// The team's wiki (AP-69): three pages (one in a folder, titled with characters a file name can't hold, AP-73), a
-// picture, two sources and a calculator, in the folder's wiki/.
-const wikiFiles = import.meta.glob('../../docs/example/wiki/**/*', { query: '?raw', import: 'default', eager: true });
-const raw = (script: string, name: string) => Object.entries(files).find(([path]) => path.endsWith(`/${script}/${name}`))![1] as string;
 
 // The folder's people (AP-31): made-up contacts at example.org, and what each did on the episode.
 const PEOPLE = [
@@ -185,16 +175,16 @@ export function savesBefore(last: string, saves: Save[], what = 'script'): { whe
 
 // The script, its files, takes and plan, the folder's people with their contacts and the script's credits, a History
 // with a send back and a second send (so Review has a count and What's changed), comments of each kind (one with a
-// file, one resolved, one on hold, a suggestion with a reason), two flags (one "Needs a source"), a wiki major version, Ana's last visit and a template, so every tab and the top bar have
+// file, one resolved, one on hold, a suggestion with a reason), two flags (one "Needs a source"), a wiki major version, Ana's last visit and two more scripts, so every tab and the top bar have
 // something to show. Made relative to `now` where it ages: the top bar names someone who was here only up to 7 days back.
 async function fill(folder: FileSystemDirectoryHandle, now = new Date()): Promise<FileSystemDirectoryHandle> {
-  const dir = await folder.getDirectoryHandle(SCRIPT, { create: true });
+  const { assets, wikiFiles } = await import('./examplefiles');
   const blobs = new Map<string, Blob>();
   for (const [path, url] of Object.entries(assets)) {
-    const [sub, name] = path.split('/').slice(-2);
+    const [script, sub, name] = path.split('/').slice(-3);
     const blob = await (await fetch(url as string)).blob();
     blobs.set(name, blob);
-    await writeFile(await dir.getDirectoryHandle(sub, { create: true }), name, blob);
+    await writeFile(await (await folder.getDirectoryHandle(script, { create: true })).getDirectoryHandle(sub, { create: true }), name, blob);
   }
   for (const [path, text] of Object.entries(wikiFiles)) {
     const parts = path.split('/docs/example/wiki/')[1].split('/');
@@ -214,9 +204,10 @@ async function fill(folder: FileSystemDirectoryHandle, now = new Date()): Promis
 }
 
 // The script's own story into a folder that already holds its files (assets/, voice/): its plan, History, comments,
-// flags, back notes and visits, then the template. Also used by the big example (scripts/bigexample/build.test.ts),
-// which keeps the photosynthesis episode beside its own as a second script, with the folder's people as `people`.
+// flags, back notes and visits, then the other two scripts. Also used by the big example (scripts/bigexample/build.test.ts),
+// which keeps the three small scripts beside its own, with the folder's people as `people`.
 export async function fillScripts(folder: FileSystemDirectoryHandle, people: Credit[], leafPhoto: Blob, now: Date): Promise<void> {
+  const { raw } = await import('./examplefiles');
   const dir = await folder.getDirectoryHandle(SCRIPT, { create: true });
   // Ana is the second voice (#221): she says row 4, under the short name "Ana", from Sam's version on. The park shot is
   // given to two people from the start, Jordan to film it and Leo to bring the students (#213).
@@ -242,6 +233,10 @@ export async function fillScripts(folder: FileSystemDirectoryHandle, people: Cre
     text: 'Could the narrator slow down here? It\'s a new word for most students.' }, at('2026-11-09T15:07:00Z'));
   const zoom = await addNote(dir, { kind: 'comment', who: 'Ana', row: 't1q7c', field: 'on_screen', quote: 'leaf to cell to chloroplast',
     text: 'This goes by too fast to follow.' }, at('2026-11-09T15:09:00Z'));
+  // Two reviewers who disagree (BX-24): Leo's word, Ana's answer, and Sam says no.
+  const waste = await addNote(dir, { kind: 'suggestion', who: 'Leo', row: 'z4r5e', field: 'dialogue', quote: 'leftover', replace: 'waste',
+    text: 'In class we call it a waste product.' }, at('2026-11-10T08:40:00Z'));
+  await addNote(dir, { kind: 'reply', who: 'Ana', about: waste.id, text: '"Waste" makes oxygen sound like rubbish. Leftover is right at this age.' }, at('2026-11-10T09:20:00Z'));
   // Two reviewers (#213): Leo adds his note, and Ana sends it back with hers, so the writer gets both.
   const leos = await writeBackNote(dir, { id: newId(), by: 'Leo', who: 'Leo', made: '2026-11-10T08:45:00.000Z',
     text: 'My class tried it: **row 3** lost them. Fine after that.' }, at('2026-11-10T08:45:00Z'));
@@ -249,10 +244,25 @@ export async function fillScripts(folder: FileSystemDirectoryHandle, people: Cre
     message: 'Yes, the zoom is too fast. The filmmakers also asked for a rough storyboard.',
     notes: [{ id: leos.id, by: leos.by, made: leos.made, text: leos.text }] }, at('2026-11-10T09:30:00Z'));
   // Sam's saves (SAMS): the zoom, row 4, the real leaf, then the next morning the timeline's lines.
+  const { branchFolder, closeBranch, splitOff } = await import('./branches'); // as the lesson's below: only when it is made
+  // Maya writes row 4's recipe on a line of her own, and Sam joins it and closes it (BX-24).
   let edit = back;
-  for (const save of samsSaves(draft(sent))) edit = await addVersion(dir, { parents: [edit.id], who: 'Sam', kind: 'edit', text: save.text }, at(save.when));
+  for (const [n, save] of samsSaves(draft(sent)).entries()) {
+    if (n !== 1) {
+      edit = await addVersion(dir, { parents: [edit.id], who: 'Sam', kind: 'edit', text: save.text }, at(save.when));
+      continue;
+    }
+    const line = await splitOff(dir, 'The whole recipe', 'Maya', edit, at('2026-11-10T15:24:00Z'));
+    const split = (await listVersions(dir)).find((v) => v.kind === 'split' && v.branch === line.id)!;
+    const maya = await addVersion(dir, { parents: [split.id], who: 'Maya', kind: 'edit', text: save.text, branch: line.id }, at(save.when));
+    await writeFile((await branchFolder(dir, line.id))!, 'script.md', save.text);
+    edit = await addVersion(dir, { parents: [edit.id, maya.id], who: 'Sam', kind: 'merge', note: 'Joined lines', text: save.text }, at('2026-11-10T15:40:00Z'));
+    await closeBranch(dir, line, true, at('2026-11-10T15:40:01Z'));
+  }
   await addNote(dir, { kind: 'reply', who: 'Sam', about: zoom.id, text: 'Slowed down, a few seconds on each step.' }, at('2026-11-10T15:13:00Z'));
   await addNote(dir, { kind: 'resolve', who: 'Sam', about: zoom.id }, at('2026-11-10T15:13:30Z'));
+  await addNote(dir, { kind: 'reply', who: 'Sam', about: waste.id, text: 'Staying with leftover. The take is already recorded, and Ana has a point.' }, at('2026-11-10T15:17:00Z'));
+  await addNote(dir, { kind: 'reject', who: 'Sam', about: waste.id }, at('2026-11-10T15:17:30Z'));
   // Sam keeps what the zoom taught as a lesson (WL-1): a page in the wiki's Lessons folder, and a + on the bookmark.
   const zoomed = threads(await listNotes(dir)).find((t) => t.comment.id === zoom.id)!;
   const row3 = parseVersion(text).blocks.find((b): b is Row => b.type === 'row' && b.id === 't1q7c') ?? null;
@@ -280,40 +290,11 @@ export async function fillScripts(folder: FileSystemDirectoryHandle, people: Cre
   const came = new Date(now.getTime() - 3.5 * 60 * 60 * 1000).toISOString();
   await writeEditing(dir, { v: 1, who: 'Ana', since: came, seen: left, last_written: '', left });
   await writeFile(dir, 'script.md', text);
-  // A template to start new scripts from (AP-15), crediting who usually works on one.
-  const template = await folder.getDirectoryHandle(TEMPLATE, { create: true });
-  await writeFile(template, 'script.md', credited(raw(TEMPLATE, 'script.md'), people.filter((p) => ['Kiva', 'Ana'].includes(p.name))));
-  await fillArchived(folder, people);
-  // The script mid-review (BX-20), loaded only when the example is made: kept out of the start download.
-  const { fillSalt, SALT } = await import('./examplesalt');
-  await fillSalt(folder, credited(raw(SALT, 'script.md'), people.filter((p) => ['Maya', 'Ana', 'Leo', 'Kiva', 'Jordan'].includes(p.name))), raw(SALT, 'plan.md'), { edited, savesBefore });
-}
-
-// Two scripts put away (AP-80, BX-17: Kiva 2026-12-19, "where archive in example"), so the list's archive icon shows
-// in both examples: Kiva's first draft, archived as a draft, and Sam's episode, archived while in review (r1), so
-// Unarchive puts back a different status in each. History is written as the app writes it (saving.svelte.ts `shelve`).
-export const ARCHIVED_SCRIPTS = ['Episode 01 - How Seeds Sprout', 'Episode 02 - How Bees Make Honey'];
-async function fillArchived(folder: FileSystemDirectoryHandle, people: Credit[]) {
-  const stories: { who: string; saves: string[]; sent?: string; archived: string; was: string }[] = [
-    { who: 'Kiva', saves: ['2026-10-05T10:00:00Z', '2026-10-06T09:30:00Z'], archived: '2026-10-20T16:00:00Z', was: 'draft' },
-    { who: 'Sam', saves: ['2026-10-12T11:00:00Z'], sent: '2026-10-13T14:00:00Z', archived: '2026-10-27T10:15:00Z', was: 'in review' },
-  ];
-  for (const [i, name] of ARCHIVED_SCRIPTS.entries()) {
-    const { who, saves, sent, archived, was } = stories[i];
-    const text = credited(raw(name, 'script.md'), people.filter((p) => p.name === who));
-    const as = (status: string) => text.replace('status: archived', `status: ${status}`);
-    // Every save adds rows, so no dot repeats the one before (BX-15): the first save is the hook alone.
-    const hook = (t: string) => t.slice(0, t.indexOf('# The idea')).trimEnd() + '\n';
-    const dir = await folder.getDirectoryHandle(name, { create: true });
-    let last: Version | null = null;
-    for (const [n, when] of saves.entries()) {
-      const draft = as('draft');
-      last = await addVersion(dir, { parents: last ? [last.id] : [], who, kind: 'edit', text: n < saves.length - 1 ? hook(draft) : draft }, new Date(when));
-    }
-    if (sent) last = await addVersion(dir, { parents: [last!.id], who, kind: 'review', text: as('in review'), note: 'Sent for review', official: true, series: 'r' }, new Date(sent));
-    await addVersion(dir, { parents: [last!.id], who, kind: 'review', text, note: ARCHIVED, was }, new Date(archived));
-    await writeFile(dir, 'script.md', text);
-  }
+  // The other two scripts (BX-24), loaded only when the example is made: kept out of the start download.
+  const { fillRaindrop, fillSky, RAINDROP, SKY } = await import('./exampleparts');
+  const team = (names: string[]) => people.filter((p) => names.includes(p.name)).map((p) => (p.name === 'Ana' ? { ...p, as: 'Ana' } : p));
+  await fillRaindrop(folder, credited(raw(RAINDROP, 'script.md'), team(['Kiva', 'Sam', 'Ana', 'Leo'])), savesBefore);
+  await fillSky(folder, credited(raw(SKY, 'script.md'), team(['Kiva', 'Maya', 'Ana', 'Leo'])), raw(SKY, 'video.md'), savesBefore);
 }
 
 // The open script may be writing a file in the example just then (its 30 s "here" or a History entry): removing a
