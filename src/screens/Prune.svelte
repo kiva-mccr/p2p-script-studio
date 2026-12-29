@@ -2,7 +2,7 @@
   import { tourStep } from '../lib/tour';
 
   // This part's own cards in the guided tour (TR-1, lib/tour.md): the tour is made of what the screens declare.
-  tourStep('assets', 40, { target: 'assets-unused', title: 'Files no row uses', text: 'Files left in assets/ that no row names gather here. Move them out to removed/ in one go; Undo brings them back.' });
+  tourStep('assets', 40, { on: 2, target: 'assets-unused', title: 'Files no row uses', text: 'Files left in assets/ that no row names gather here. Move them out to removed/ in one go; Undo brings them back.' });
 </script>
 
 <script lang="ts">

@@ -1,6 +1,6 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import type { Helper } from '../src/lib/helpers.svelte';
-import type { Part, Step, Tab } from '../src/lib/tour';
+import { inPart, TOURED, type Part, type PartNo, type Step, type Tab } from '../src/lib/tour';
 
 // The guided tour's cards as the screens declare them (TR-1, src/lib/tour.md), read from the screens' own files: a
 // test can't load a screen, so it reads each `tourStep('write', 30, { … });` line. Every call is on one line, a plain
@@ -18,7 +18,9 @@ export const DECLARED: Declared[] = SCREENS.flatMap((file) =>
 
 const of = (part: Part) => DECLARED.filter((d) => d.part === part).sort((a, b) => a.order - b.order).map((d) => d.step);
 
-/** Each tab's tour, in order, as the app puts it together. */
-export const TOURS: Record<Tab, Step[]> = { write: of('write'), review: of('review'), history: of('history'), assets: of('assets') };
+/** The tours of one part (BX-24c), each tab's in order, as the app puts them together; 0 is any other script's. Only the tabs that have one. */
+export const toursOf = (n: PartNo) => Object.fromEntries(TOURED[n].map((tab) => [tab, of(tab).filter((step) => inPart(step, n))])) as Record<Tab, Step[]>;
+/** Part 1's, on How Photosynthesis Works. */
+export const TOURS = toursOf(1);
 /** Meet the helpers: one card per helper. */
 export const MEET = of('helpers') as (Step & { helper: Helper })[];

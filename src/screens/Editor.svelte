@@ -20,7 +20,9 @@
   import { takePlayer } from '../lib/takesound';
   import { playback } from '../lib/speed.svelte';
   import MediaPlayer from './MediaPlayer.svelte';
+  import LockedNote from './LockedNote.svelte';
   import OlderSave from './OlderSave.svelte';
+  import { partOf } from '../lib/tour';
   import { forgetVideos } from '../lib/videokeep.svelte';
   import { clock } from '../lib/time';
   import { keep, recall } from '../lib/remember';
@@ -1059,13 +1061,7 @@
     {/key}
   {:else if script && dir}
     {#if locked}
-      <div class="locked" role="note">
-        <span><b>Published, so the script is locked.</b> It stays as the video was made. The Published video page can still be changed.</span>
-        <span class="acts">
-          <button class="link" onclick={() => openExport('published')}>Open the Published video page</button>
-          <button class="link" onclick={unpublish}>Unpublish to edit</button>
-        </span>
-      </div>
+      <LockedNote onPage={() => openExport('published')} onUnpublish={unpublish} />
     {/if}
     {#if archived}
       <div class="archived" role="note">
@@ -1099,7 +1095,7 @@
 {#if script && dir && !clash && (mode === 'write' || (mode === 'review' && !locked))}
   <Planning {dir} locked={held} looks={session.looks} docks={side} count={noted.read ? noted.open.length : null} comments={mode === 'write' ? comments : undefined} wiki={mode === 'write' ? wikiPanel : undefined} plugins={mode === 'write' && plugs.tabs.length ? pluginsPanel : undefined} />
 {/if}
-{#if (tour !== undefined || meet.asked || meet.playing) && script && dir && !clash && !printing && !exporting}{#await tourScreen() then { default: Tour }}<Tour tab={mode} again={tour} onTab={switchMode} />{:catch}{/await}{/if}
+{#if (tour !== undefined || meet.asked || meet.playing) && script && dir && !clash && !printing && !exporting}{#await tourScreen() then { default: Tour }}<Tour tab={mode} again={tour} part={partOf(path[0])} onTab={switchMode} />{:catch}{/await}{/if}
 {#snippet wikiPanel()}{#await wikiScreen() then { default: Wiki }}<Wiki root={folder} me={name} />{:catch}{/await}{/snippet}
 {#snippet pluginsPanel()}<PluginTab plugged={plugs} />{/snippet}
 {#if plugs.managing}{#await pluginsScreen() then { default: Plugins }}<Plugins plugged={plugs} onOpen={openPlugin} onClose={() => (plugs.managing = false)} />{:catch}{/await}{/if}
@@ -1116,17 +1112,13 @@
     padding: 0 16px; border: 1px solid var(--accent-tint-strong); border-radius: var(--pill); background: var(--ground); color: var(--accent); font-size: var(--text-l);
     font-weight: 500; box-shadow: var(--pop-shadow); }
   .page { display: flex; }
-  .locked { display: flex; align-items: center; gap: 12px 24px; flex-wrap: wrap; margin-bottom: 16px; padding: 10px 16px; border-radius: var(--radius-l);
-    background: color-mix(in srgb, var(--accent) 8%, var(--ground)); color: var(--accent); font-size: var(--text-l); line-height: 1.5; }
-  .locked > span:first-child, .quick > span:first-child, .archived > span:first-child { flex: 1; min-width: 280px; }
+  .quick > span:first-child, .archived > span:first-child { flex: 1; min-width: 280px; }
   /* Archived (the mock-up): grey, quiet, the one way out beside it. */
   .archived { display: flex; align-items: center; gap: 12px 24px; flex-wrap: wrap; margin-bottom: 16px; padding: 8px 16px; border-radius: var(--radius-l);
     border: 1px solid var(--line); background: var(--surface-sunken); color: var(--ink-2); font-size: var(--text-l); line-height: 1.5; }
   /* Quick fix during review (RF-1b): amber like a flag, as the mock-up. */
   .quick { display: flex; align-items: center; gap: 12px 24px; flex-wrap: wrap; margin-bottom: 16px; padding: 10px 16px; border-radius: var(--radius-l);
     border: 1px solid var(--flag-line); background: var(--flag-tint); color: var(--flag); font-size: var(--text-l); line-height: 1.5; }
-  .locked .acts { display: flex; gap: 20px; }
-  .locked .link { border: 0; padding: 0; background: none; color: var(--accent); font-weight: 500; text-decoration: underline; }
   main { flex: 1; max-width: 1180px; margin: 0 auto; padding: 32px 16px 64px; }
   /* With the timeline's drawer (Write, Review), the drawer is the end of the page: no room below it, or scrolled to
      the end it rested 64 px above the window's bottom, as if half open (#187). */
