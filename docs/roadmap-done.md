@@ -4509,3 +4509,8 @@ Live 2026-12-28 (PRs 996 and 997), checked on the live site with a made-up outag
 - [x] **KP-115** The Write, Review, History, Assets switch moves sideways between screens (about 85 px between Write
   and Review) because the buttons beside it change (Send back, Approve, Play). Done 2026-12-23: the buttons' side keeps the room of its widest (lib/keeproom), so the switch stays put.
 - [x] **KP-116** An Undo toast ("Row 1 is now a section") reaches over the comments panel and the small preview. Done 2026-12-23: the toasts sit centred over the script, between the panels.
+- [x] **KP-119** The Published video page is locked while the drive is down (Kiva, 2026-12-29: "Refuse changes"; mock-up
+  https://claude.ai/artifact/VuoCiNN1BpKw2hvC74e71i; picks: the whole page, and keep what was typed as the drive went). Before,
+  a field changed in an outage replaced a teammate's newer one, and `video.md` has no History. Now the page is greyed and
+  says why; what was typed just before is saved after, unless a teammate changed that field: theirs stays and yours is
+  shown to copy (lib/videokept.md). Library check: none needed.

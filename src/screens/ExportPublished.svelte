@@ -20,6 +20,7 @@
   import { VIDEO, videoFrame } from '../lib/video';
   import { VIDEO_FAILED, VideoMake } from '../lib/videomake.svelte';
   import { VIDEO_UNREAD, VIDEO_UNSAVED, type VideoPage } from '../lib/videopage.svelte';
+  import { videoPage, type Lost } from '../lib/videokept';
   import CopyDetails from './CopyDetails.svelte';
   import CopyIcon from './CopyIcon.svelte';
   import ExportFrame from './ExportFrame.svelte';
@@ -40,7 +41,12 @@
   session.needTakes();
 
   const video = $derived(page.video);
-  const open = $derived(page.state !== 'reading' && page.state !== 'unread'); // the fields can be typed in
+  const open = $derived(page.state !== 'reading' && page.state !== 'unread' && page.state !== 'away'); // the fields can be typed in
+  // Closed by the drive's going or coming back, the page is opened again (KP-119).
+  $effect(() => {
+    videoPage.open = dir.name;
+    return () => (videoPage.open = '');
+  });
   const link = $derived(webLink(video.link));
   const fileName = (path: string) => path.split('/').pop() ?? path;
 
@@ -56,9 +62,9 @@
   const length = $derived(session.laid ? clock(session.laid.total) : '');
 
   let copied = $state('');
-  async function copy(what: 'title' | 'description') {
+  async function copy(what: string, text: string) {
     try {
-      await navigator.clipboard.writeText(video[what]);
+      await navigator.clipboard.writeText(text);
       copied = what;
     } catch {
       copied = 'failed';
@@ -71,6 +77,9 @@
   }
 
   let picking = $state(false);
+  $effect(() => {
+    if (!open) picking = false; // locked under the open window: a picture picked now couldn't be saved
+  });
   let busy = $state(false);
   let failed = $state('');
   const NOT_PUBLISHED = "It couldn't be published. If the shared folder is busy, wait a moment and try again.";
@@ -82,11 +91,9 @@
     failed = '';
     try {
       await page.save();
-      if (page.state === 'failed') return;
+      if (page.state === 'failed' || page.state === 'away') return;
       if (!(await (on ? onPublish(link) : onUnpublish()))) return void (failed = on ? NOT_PUBLISHED : NOT_UNPUBLISHED);
-      page.video.published = on ? new Date().toISOString().replace(/\.\d+Z$/, 'Z') : '';
-      page.video.branch = on ? branch : '';
-      await page.save();
+      await page.stand(on ? new Date().toISOString().replace(/\.\d+Z$/, 'Z') : '', on ? branch : '');
     } finally {
       busy = false;
     }
@@ -125,6 +132,7 @@
   {#snippet settings()}
     <div class="saved" role="status">
       {#if page.state === 'failed'}<span class="bad">{VIDEO_UNSAVED}<CopyDetails message={VIDEO_UNSAVED} /></span>
+      {:else if page.state === 'away'}<span>The drive can't be reached, so the video's page can't be changed until it is back.{#if page.waiting}{' '}Your last change is kept and is saved then.{/if}</span>
       {:else if page.state === 'saving'}<span class="saving"><Spin /> Saving…</span>
       {:else if page.state === 'saved'}<span class="ok"><Icon of={IcCheck} size={16} />Saved</span><span class="quiet">for everyone, as you type</span>
       {:else}<span class="saving"><Spin after={300} /> Reading…</span>{/if}
@@ -132,10 +140,12 @@
     <div class="field">
       <div class="head"><label for="video-title">Title</label>{@render count(video.title, 'title')}</div>
       <input id="video-title" disabled={!open} bind:value={page.video.title} oninput={() => page.changed()} data-hide />
+      {@render yours('title')}
     </div>
     <div class="field">
       <div class="head"><label for="video-description">Description</label>{@render count(video.description, 'description')}</div>
       <textarea id="video-description" rows="6" disabled={!open} bind:value={page.video.description} oninput={() => page.changed()} data-hide></textarea>
+      {@render yours('description')}
       <div class="adds">
         <button class="add" disabled={!open || !session.laid?.lanes.length} title={session.laid && !session.laid.lanes.length ? 'This script has no sections' : undefined}
           onclick={() => add(chapterLines(session.laid?.lanes ?? []))}>Add chapters from the sections</button>
@@ -167,11 +177,13 @@
         <span class="how">{#if video.thumbnail}<span data-hide>{fileName(video.thumbnail)}</span>{:else}None chosen{/if}</span>
         <button class="outline small" disabled={!open} onclick={() => (picking = true)}>Choose…</button>
       </div>
+      {@render yours('thumbnail')}
       <p class="kept help">Made with the settings you last used in Video and in Subtitles.</p>
     </div>
     <div class="field">
       <label for="video-link">Link to the video <span class="star" aria-hidden="true">*</span> <span class="needed">needed to publish</span></label>
       <input id="video-link" type="url" inputmode="url" placeholder="Paste it once the video is up" disabled={!open} bind:value={page.video.link} oninput={() => page.changed()} data-hide />
+      {@render yours('link')}
       {#if video.link.trim() && !link}<span class="bad">A link starts with https:// or http://</span>{/if}
     </div>
     {#if failed}<Notice details={failed}>{failed}</Notice>{/if}
@@ -183,13 +195,23 @@
 
 {#snippet count(text: string, what: 'title' | 'description')}
   <span class="count">{text.length === 1 ? '1 character' : `${text.length} characters`}
-    <button class="copy" disabled={!text} title={copied === what ? 'Copied' : 'Copy'} aria-label={copied === what ? `The ${what} is copied` : `Copy the ${what}`} onclick={() => copy(what)}><CopyIcon done={copied === what} /></button>
+    <button class="copy" disabled={!text} title={copied === what ? 'Copied' : 'Copy'} aria-label={copied === what ? `The ${what} is copied` : `Copy the ${what}`} onclick={() => copy(what, text)}><CopyIcon done={copied === what} /></button>
   </span>
+{/snippet}
+{#snippet yours(what: keyof Lost)}
+  {@const text = page.lost[what]}
+  {#if text}
+    <Notice kind="note" row>
+      <p>Someone else changed the {what} while yours couldn't be saved, so theirs stayed. Yours was: <span class="yours" data-hide>{text}</span></p>
+      <button class="outline small" onclick={() => copy(`your ${what}`, text)}>{copied === `your ${what}` ? 'Copied' : 'Copy yours'}</button>
+      <button class="outline small" onclick={() => page.putAway(what)}>Dismiss</button>
+    </Notice>
+  {/if}
 {/snippet}
 {#snippet done()}
   <div class="done">
     <span class="pill">Published{publishedOn(video.published) ? ` · ${publishedOn(video.published)}` : ''}</span>
-    <button class="outline small" disabled={busy} onclick={() => publish(false)}>{busy ? 'Unpublishing…' : 'Unpublish'}</button>
+    <button class="outline small" disabled={busy || !open} onclick={() => publish(false)}>{busy ? 'Unpublishing…' : 'Unpublish'}</button>
   </div>
 {/snippet}
 
@@ -201,7 +223,7 @@
 {/snippet}
 
 {#if picking}
-  <ThumbnailPick {script} {dir} chosen={video.thumbnail} onPick={(path) => ((page.video.thumbnail = path), void page.save())} onClose={() => (picking = false)} />
+  <ThumbnailPick {script} {dir} chosen={video.thumbnail} onPick={(path) => open && ((page.video.thumbnail = path), void page.save())} onClose={() => (picking = false)} />
 {/if}
 
 <style>
@@ -228,6 +250,7 @@
   .ok { display: inline-flex; align-items: center; gap: 6px; font-weight: 500; color: var(--added); }
   .saving { display: inline-flex; align-items: center; gap: 8px; color: var(--muted); }
   .quiet { font-size: var(--text-s); color: var(--muted); }
+  .yours { white-space: pre-wrap; }
   .bad { margin: 0; font-size: var(--text-s); line-height: 1.5; color: var(--danger); }
   .field { display: flex; flex-direction: column; gap: 6px; }
   .field label { min-height: 0; font-weight: 500; }

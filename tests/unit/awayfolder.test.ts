@@ -9,6 +9,8 @@ import { bring, type Kept } from '../../src/lib/mirror';
 import { hasAccess } from '../../src/lib/remember';
 import { Saving, stopSaving } from '../../src/lib/saving.svelte';
 import { sendBack } from '../../src/lib/sendback';
+import { NO_VIDEO, parseVideo } from '../../src/lib/published';
+import { keepTyped, lostOf, sendTyped, settleVideo, typedOf } from '../../src/lib/videokept';
 
 // The drive down and back (LF-2b, LF-2c), against folders in memory: a script kept here, edited here, and sent.
 type Dir = FileSystemDirectoryHandle;
@@ -367,5 +369,36 @@ describe('edits sent when the drive is back (LF-2c)', () => {
     expect(sent.map((one) => [one.script, !!one.failed])).toEqual([['Broken', true], ['One', false]]);
     expect(await read(team, 'One/script.md')).toContain('Hello there.');
     expect(await edited(kept)).toEqual(['Broken']);
+  });
+});
+
+describe('the published video’s page, locked while the drive is down (KP-119)', () => {
+  const base = { ...NO_VIDEO, title: 'Leaves', description: 'How.' };
+  it('keeps a teammate’s field and hands yours back; your other fields are saved', () => {
+    const { out, lost } = settleVideo(base, { ...base, title: 'Mine ', link: 'https://a.example' }, { ...base, title: 'Theirs' });
+    expect(out).toEqual({ ...base, title: 'Theirs', link: 'https://a.example' });
+    expect(lost).toEqual({ title: 'Mine' });
+    expect(settleVideo(base, { ...base, title: 'Same' }, { ...base, title: 'Same' }).lost).toEqual({});
+    const out2 = settleVideo(base, { ...base, published: '2026-12-10T22:40:00Z' }, { ...base, published: '2026-12-11T00:00:00Z', branch: 'b1' }).out;
+    expect([out2.published, out2.branch]).toEqual(['2026-12-11T00:00:00Z', 'b1']);
+  });
+  it('sends what was typed as the drive went once, and lets go of it', async () => {
+    const team = await memFolder(`team-${Math.random()}`);
+    await put(team, 'One/video.md', '---\ntitle: Theirs\n---\n\nHow.\n');
+    const dir = await team.getDirectoryHandle('One');
+    keepTyped('Team', 'One', { base, mine: { ...base, title: 'Mine', link: 'https://a.example' } });
+    await sendTyped(dir, 'Team', 'One');
+    expect(parseVideo(await read(team, 'One/video.md'))).toEqual({ ...base, title: 'Theirs', link: 'https://a.example' });
+    expect(typedOf('Team', 'One')).toBeNull();
+    expect(lostOf('Team', 'One')).toEqual({ title: 'Mine' });
+    expect(await sendTyped(dir, 'Team', 'One')).toBeNull();
+  });
+  it('edits of an outage before the page was locked go by the same rule', async () => {
+    const { team, here, send } = await down({ 'One/video.md': '---\ntitle: Leaves\n---\n' });
+    await put(here, 'One/video.md', '---\ntitle: Mine\nlink: https://a.example\n---\n');
+    await put(team, 'One/video.md', '---\ntitle: Theirs\n---\n');
+    await send();
+    expect(await read(team, 'One/video.md')).toBe('---\ntitle: Theirs\nlink: https://a.example\n---\n');
+    expect(lostOf(team.name, 'One')).toEqual({ title: 'Mine' });
   });
 });

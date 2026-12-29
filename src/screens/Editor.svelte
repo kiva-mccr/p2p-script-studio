@@ -79,6 +79,7 @@
   import { ARCHIVED_LOCK, lock, LOCKED, OLDER } from '../lib/lock.svelte';
   import { closedTab, QUICK, turnsOn } from '../lib/turns';
   import { publishedOn, readVideo, saveVideo, type Video } from '../lib/published';
+  import { sendTyped, videoPage } from '../lib/videokept';
   import { spell } from '../lib/spell.svelte';
   import { lazy } from '../lib/lazy';
 
@@ -349,6 +350,10 @@
         if (mine?.closed || deleted) return void (chooseBranch(folder.name, path, ''), onBranch());
         branchNamed = mine?.name ?? 'Branch';
       }
+      // KP-119: that page was closed as the drive went or came back; or what was typed on it then still waits.
+      if (videoPage.again === file.dir?.name && !clash) void openExport('published');
+      else if (file.dir && !drive.away) void sendTyped(file.dir, folder.name, file.dir.name).catch(() => {});
+      videoPage.again = '';
       const key = visitKey(folder.name, path);
       const before = recall(key);
       keep(key, opened);
@@ -733,6 +738,7 @@
   async function unpublish() {
     const d = dir;
     if (!d) return;
+    if (drive.away) return void (notice = "The drive can't be reached. Unpublishing waits until it is back.");
     try {
       if (!(await file.unpublishVideo())) throw new Error('not saved');
       const now = await readVideo(d);

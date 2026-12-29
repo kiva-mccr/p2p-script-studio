@@ -22,9 +22,14 @@ async function breakable(page: Page) {
     let root: object | undefined;
     const top = navigator.storage.getDirectory.bind(navigator.storage);
     navigator.storage.getDirectory = async () => (root = await top()) as FileSystemDirectoryHandle;
+    // `hang`: no answer at all until the drive is back, and then to all that was asked meanwhile.
+    const hung = async (handle: object) => {
+      while (theirs.has(handle) && localStorage.getItem('drive-down') === 'hang') await new Promise((r) => setTimeout(r, 50));
+    };
     for (const name of ['getDirectoryHandle', 'getFileHandle', 'removeEntry']) {
       const orig = D[name];
       D[name] = async function (this: object, ...args: unknown[]) {
+        await hung(this);
         if (down(this)) throw gone();
         const found = await orig.apply(this, args);
         if (found && (theirs.has(this) || (this === root && args[0] === 'Video Scripts'))) theirs.add(found as object);
@@ -33,6 +38,7 @@ async function breakable(page: Page) {
     }
     const values = D.values as unknown as (this: object) => AsyncGenerator<object>;
     (D as unknown as { values: typeof values }).values = async function* (this: object) {
+      await hung(this);
       if (down(this)) throw gone();
       for await (const entry of values.call(this)) {
         if (theirs.has(this)) theirs.add(entry);
@@ -42,6 +48,7 @@ async function breakable(page: Page) {
     for (const name of ['getFile', 'createWritable']) {
       const orig = F[name];
       F[name] = async function (this: object, ...args: unknown[]) {
+        await hung(this);
         if (down(this)) throw gone();
         return orig.apply(this, args);
       };
@@ -60,7 +67,7 @@ async function breakable(page: Page) {
 }
 const teamFile = (page: Page, path: string, text?: string) =>
   page.evaluate(([path, text]) => (window as unknown as { teamFile: (p: string, t?: string) => Promise<string> }).teamFile(path!, text), [path, text] as const);
-const drive = (page: Page, to: 'down' | 'up') => page.evaluate((to) => localStorage.setItem('drive-down', to === 'down' ? 'yes' : ''), to);
+const drive = (page: Page, to: 'down' | 'hang' | 'up') => page.evaluate((to) => localStorage.setItem('drive-down', { down: 'yes', hang: 'hang', up: '' }[to]), to);
 
 // Whether script One, as the team's folder has it now, is kept here.
 const kept = (page: Page) => page.evaluate(async () => {
@@ -73,17 +80,18 @@ const kept = (page: Page) => page.evaluate(async () => {
   }
 });
 
-async function start(page: Page) {
-  await fakeFolder(page, FILES);
+async function start(page: Page, files: Record<string, string> = {}, local = true) {
+  if (!local) await page.addInitScript(() => localStorage.setItem('local-folder', 'skipped'));
+  await fakeFolder(page, { ...FILES, ...files });
   await breakable(page);
   await page.goto('./');
   await page.getByLabel('Your name').fill('Sam');
   await page.getByRole('button', { name: 'Choose folder' }).click();
-  await page.getByRole('button', { name: 'Choose a folder…' }).click();
+  if (local) await page.getByRole('button', { name: 'Choose a folder…' }).click();
   await expect(page.getByRole('link', { name: /One/ })).toBeVisible();
   await page.goto('./#/One');
   await expect(page.getByLabel('Dialogue, row 1')).toBeVisible();
-  await expect.poll(() => kept(page)).toBe(true);
+  if (local) await expect.poll(() => kept(page)).toBe(true);
 }
 const status = (page: Page) => page.locator('[data-tour=saved]');
 const AWAY = /The drive can't be reached, so you're working from this computer/;
@@ -148,3 +156,100 @@ test('the same place changed by two people is asked about, not picked', async ({
   // Read as it is being replaced, it is missing for a moment.
   await expect.poll(() => teamFile(page, 'One/script.md').catch(() => '')).toContain('Hello from me.');
 });
+
+// The published video's page (KP-119): video.md has no History, so nothing on it can be changed in an outage.
+const LOCKED = /The drive can't be reached, so the video's page can't be changed until it is back/;
+const VIDEO = 'One/video.md';
+const videoText = (title: string) => `---\ntitle: ${title}\nlink: https://videos.example/a\n---\n\nHow leaves eat.\n`;
+const titleBox = (page: Page) => page.getByRole('textbox', { name: 'Title', exact: true });
+async function openVideo(page: Page) {
+  await page.getByRole('button', { name: 'Export / Share' }).click();
+  await page.getByRole('button', { name: 'Published video' }).click();
+}
+
+test('the published video’s page is locked while the drive is down, and says why', async ({ page }) => {
+  await start(page, { [VIDEO]: videoText('Leaves') });
+  await drive(page, 'down');
+  await page.goto('./#/');
+  await expect(page.getByText(AWAY)).toBeVisible({ timeout: 20000 });
+  await page.getByRole('link', { name: /One/ }).click();
+  await openVideo(page);
+  await expect(page.getByText(LOCKED)).toBeVisible();
+  await expect(page.getByText('for everyone, as you type')).toHaveCount(0);
+  await expect(titleBox(page)).toHaveValue('Leaves');
+  await expect(titleBox(page)).toBeDisabled();
+  await expect(page.getByRole('textbox', { name: 'Description' })).toBeDisabled();
+  await expect(page.getByRole('textbox', { name: /Link to the video/ })).toBeDisabled();
+  for (const name of ['Publish', 'Choose…', 'Add chapters from the sections']) await expect(page.getByRole('button', { name, exact: true })).toBeDisabled();
+  await expect(page.getByRole('button', { name: 'Copy the title' })).toBeEnabled();
+  // Back: it unlocks by itself, on the same page, with what a teammate wrote.
+  await teamFile(page, VIDEO, videoText('Leaves, from Ana'));
+  await drive(page, 'up');
+  await expect(titleBox(page)).toBeEnabled({ timeout: 20000 });
+  await expect(titleBox(page)).toHaveValue('Leaves, from Ana');
+});
+
+test('a published script can’t be unpublished while the drive is down', async ({ page }) => {
+  await start(page, { 'One/script.md': script('One').replace('draft', 'published'), [VIDEO]: videoText('Leaves') });
+  await drive(page, 'down');
+  await page.goto('./#/');
+  await expect(page.getByText(AWAY)).toBeVisible({ timeout: 20000 });
+  await page.getByRole('link', { name: /One/ }).click();
+  await page.getByRole('button', { name: 'Unpublish to edit' }).click();
+  await expect(page.getByText("The drive can't be reached. Unpublishing waits until it is back.")).toBeVisible();
+});
+
+test('a title typed as the drive goes is kept, the page locks, and it is saved when the drive is back', async ({ page }) => {
+  await start(page, { [VIDEO]: videoText('Leaves') });
+  await openVideo(page);
+  await expect(titleBox(page)).toHaveValue('Leaves');
+  await drive(page, 'down');
+  await titleBox(page).fill('Leaves, mine');
+  await expect(page.getByText(LOCKED)).toContainText('Your last change is kept and is saved then.', { timeout: 20000 });
+  await expect(titleBox(page)).toHaveValue('Leaves, mine');
+  await expect(titleBox(page)).toBeDisabled();
+  await drive(page, 'up');
+  await expect(titleBox(page)).toBeEnabled({ timeout: 20000 });
+  await expect(titleBox(page)).toHaveValue('Leaves, mine');
+  expect(await teamFile(page, VIDEO)).toBe(videoText('Leaves, mine'));
+});
+
+for (const local of [true, false]) {
+  test(`a teammate changed the title meanwhile: theirs stays and yours is there to copy (${local ? 'scripts kept here' : 'no folder on this computer'})`, async ({ page }) => {
+    await start(page, { [VIDEO]: videoText('Leaves') }, local);
+    await openVideo(page);
+    await expect(titleBox(page)).toHaveValue('Leaves');
+    await drive(page, 'down');
+    await titleBox(page).fill('Leaves, mine');
+    await expect(page.getByText(LOCKED)).toContainText('Your last change is kept', { timeout: 20000 });
+    await teamFile(page, VIDEO, videoText('Leaves, from Ana'));
+    await drive(page, 'up');
+    await expect(titleBox(page)).toBeEnabled({ timeout: 20000 });
+    await expect(titleBox(page)).toHaveValue('Leaves, from Ana');
+    await expect(page.getByText('Someone else changed the title while yours couldn’t be saved'.replace('’', "'"))).toContainText('Leaves, mine');
+    expect(await teamFile(page, VIDEO)).toBe(videoText('Leaves, from Ana'));
+    await page.getByRole('button', { name: 'Dismiss' }).click();
+    await expect(page.getByText('Leaves, mine')).toHaveCount(0);
+  });
+}
+
+for (const local of [true, false]) {
+  test(`a drive that hangs and answers late writes nothing old over a teammate’s title, and the page saves again (${local ? 'scripts kept here' : 'no folder on this computer'})`, async ({ page }) => {
+    await page.addInitScript(() => (localStorage.setItem('video-slow', '500'), localStorage.setItem('video-answer', '1000')));
+    await start(page, { [VIDEO]: videoText('Leaves') }, local);
+    await openVideo(page);
+    await expect(titleBox(page)).toHaveValue('Leaves');
+    await drive(page, 'hang');
+    await titleBox(page).fill('Leaves, mine');
+    await expect(page.getByText(LOCKED)).toContainText('Your last change is kept', { timeout: 30000 });
+    await teamFile(page, VIDEO, videoText('Leaves, from Ana'));
+    await drive(page, 'up');
+    await expect(titleBox(page)).toBeEnabled({ timeout: 30000 });
+    await expect(titleBox(page)).toHaveValue('Leaves, from Ana');
+    await expect(page.getByText(/^Someone else changed the title/)).toContainText('Leaves, mine');
+    expect(await teamFile(page, VIDEO)).toBe(videoText('Leaves, from Ana'));
+    await titleBox(page).fill('Leaves, together');
+    await expect.poll(() => teamFile(page, VIDEO).catch(() => ''), { timeout: 15000 }).toBe(videoText('Leaves, together'));
+    await expect(page.getByText('for everyone, as you type')).toBeVisible();
+  });
+}

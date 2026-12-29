@@ -21,8 +21,8 @@ export const watchDrive = (app: Omit<Host, 'drive'>): void => void (host = { ...
 
 const work = () => import('./driveswap');
 
-/** Something couldn't be read or saved: is it the drive? */
-export const doubt = async (): Promise<void> => (host && !drive.away ? (await work()).doubt(host) : undefined);
+/** Something couldn't be read or saved: is it the drive? True when it doesn't answer. */
+export const doubt = async (): Promise<boolean> => (host && !drive.away ? (await work()).doubt(host) : drive.away);
 /** Opens the scripts kept of `folder`'s in its place. False when none are. */
 export const openAway = async (folder: Dir): Promise<boolean> => (await work()).openAway(host!, folder);
 /** The team's folder is open, and so is the one on this computer: edits left here by an earlier visit are sent. */

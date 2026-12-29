@@ -7,7 +7,7 @@ history is in git (`git log -- .claude/status.md`), cut again on 2026-12-28.
 ## Now
 - Nothing half-built. Last landed (2026-12-28): the pre-screen's lessons and assistant notes (WL-2e to WL-5) and working
   while the drive is down (LF-2). Everything done, with the user's picks and mock-ups: docs/roadmap-done.md.
-- The code audit of 2026-12-28 (PRs 965 to 998) fixed ten bugs and logged KP-119 to KP-121; the next one starts after
+- The code audit of 2026-12-28 (PRs 965 to 998) fixed ten bugs and logged KP-119 to KP-121 (KP-119 done 2026-12-29); the next one starts after
   its PR.
 
 ## Next
@@ -24,7 +24,7 @@ history is in git (`git log -- .claude/status.md`), cut again on 2026-12-28.
   (docs/known-gaps.md).
 - AP-36: which pop-up opened away from where they looked (they don't remember; open until seen again).
 - LF-2: a real outage of the network drive in Edge on Windows.
-- Unranked, all in ROADMAP.md: KP-99 (Photoshop's half), KP-117 to KP-121, WL-2b to WL-2d, SW-3, DR-4, BX-19, PL-2, SM-5,
+- Unranked, all in ROADMAP.md: KP-99 (Photoshop's half), KP-117, KP-118, KP-120, KP-121, WL-2b to WL-2d, SW-3, DR-4, BX-19, PL-2, SM-5,
   TA-1, PF-24 to PF-29, OR-1, OR-2, OR-4, OR-5.
 
 ## Standing notes
