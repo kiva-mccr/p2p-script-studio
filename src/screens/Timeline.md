@@ -17,7 +17,7 @@ a waveform (a dashed "no take" bar for read time). A click picks a block: its ro
   the playhead is outside its time: no outline, no handles then (Kiva 2026-12-19, KP-88).
 - DR-2: the preview's pencil and "Show 0:12" are lib/framedraw.svelte.ts (made here, read its note); the plugins it
   offers are the ones added (`plugging.at.all`), in Write and Review alike.
-- Filling the window (Full, Big preview, Storyboard), a click on the bar or its blue arrow goes back to the drawer
+- Filling the window (Full or Storyboard), a click on the bar or its blue arrow goes back to the drawer
   (Kiva 2026-12-18: it did nothing there); in the drawer it folds and unfolds. Fold itself shows only in the drawer.
 - "Loading videos for smooth playing" sits inside the bar's button, beside the length (KP-44 B), so View, zoom and
   Fold never move when it comes and goes. A status inside a button isn't read out, so the words are said from a
@@ -135,7 +135,7 @@ a waveform (a dashed "no take" bar for read time). A click picks a block: its ro
   `tests/e2e/speed.spec.ts`.
 - Step 7 (AS-30d): the boxes on the preview (`grabs`, lib/grabs.ts) and the one with handles (`grabbed`): a clip on top's place key, kept while its panel is open, or `place:<n>` for the picked collage row's place, let go when another block is picked. The file is at its 400-line ceiling: new preview logic goes in lib/grabs.ts.
 - Use as (AS-31a, Kiva 2026-12-16, lib/swap.ts): `swapClip` is the one place that writes a swap (`swapIn`, then `onFiles` once: one Undo step) and picks the clip where it went: its strip on top, or the row's panel; `swapsFor` gives every menu its ways (none in Review).
-- Picking Full or Big preview clears "opened by scrolling" (`auto`), or ArrowUp, PageUp or Home folded it while Full
+- Picking Full clears "opened by scrolling" (`auto`), or ArrowUp, PageUp or Home folded it while Full
   hides Fold, and only Esc or ` got out (KP-64, `unfold` in `ShownAs`'s hooks).
 - A splat's block shows its view (GS-1, `SplatSmalls`, lib/splatsmall.svelte.md), merged into `small`.
 - Open, the bar's title part (`.foldbar`) takes its width from its words (`flex-basis: auto`), not the folded strip's

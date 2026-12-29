@@ -16,7 +16,7 @@ preview beside them (the Timeline's `docked` snippet) and the picked block's pan
   the first small corner no clip on top of the row plays in then (`spotOf`, lib/addas.ts `spotOnTop`), a notice when
   none is; one file keeps the bottom right, medium. Reuse a file's links are left out (it lists them; a link can't be on top).
 
-- The panel is in Full and Big preview only (TL-2c, Kiva's pick 2026-12-21 "In Full only"). In the drawer (`layout`
+- The panel is in Full only, its preview small or grown (TL-2c, Kiva's pick 2026-12-21 "In Full only"). In the drawer (`layout`
   `drawer`, Write) one line (`DrawerLine.svelte`) stands in its place: what is picked ("Row 4 · 5.3 s · 2 clips on top"), Play
   from here, and "Change it in Full" (`onFull`; the pick carries over); nothing picked, a hint. In Review, nothing.
 - Where the panel is, with nothing picked a hint ("Click a row or a clip on top to change it here.") holds its place,

@@ -8,7 +8,7 @@ place high in the picture, along the bottom for one low, places in one band step
 In the drawer the strips only show (TL-2c, Kiva's pick 2026-12-21 "In Full only"; a strip's hover text names it, its
 length and place): a click (or tap, or Enter) on one picks it, there in the drawer (TL-2d): the drawer's line names it and offers Full,
 and Esc or a press on a row's tile lets it go (`pickedHere` alone is enough for both, the stack not being open). Where the
-timeline fills the window (`always`: Full and Big preview) the stack is open, always (TL-2b, "Lines always there"): a
+timeline fills the window (`always`: Full, its preview small or grown) the stack is open, always (TL-2b, "Lines always there"): a
 room above the track holds a header (Clips on top, Add) and one 26 px line for each place in use (bottom line = first in
 `placeOrder`), named at its left ("Top left · small", "Placed by hand"), and each strip lies on its line as a full
 bar (still, name, length). There a clip is clicked to pick it (its panel is `InsetPanel.svelte`), dragged along its
