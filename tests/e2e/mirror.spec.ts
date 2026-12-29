@@ -75,3 +75,26 @@ test('Clear in Settings removes the scripts kept here, and a limit of 0 keeps no
   await limit.blur();
   await expect.poll(() => kept(page)).toEqual({});
 });
+
+test('a record still being written as a script opens is looked at again soon, not two minutes later (WL-7, drivedown.spec on CI)', async ({ page }) => {
+  const RECORD = 'One/.studio/comments/20261110T090200Z_open0001.json';
+  const upToDate = () => page.evaluate(async () => {
+    try {
+      let dir = await navigator.storage.getDirectory();
+      for (const part of ['On this computer', 'scripts', 'Video Scripts', '.kept']) dir = await dir.getDirectoryHandle(part);
+      return JSON.parse(await (await (await dir.getFileHandle('One.json')).getFile()).text()).when !== '';
+    } catch {
+      return null; // not looked at yet, or the list is being written
+    }
+  });
+  await fakeFolder(page, { ...FILES, [RECORD]: '{"v":1,' });
+  await page.goto('./');
+  await page.getByLabel('Your name').fill('Sam');
+  await page.getByRole('button', { name: 'Choose folder' }).click();
+  await page.getByRole('button', { name: 'Choose a folder…' }).click();
+  await page.goto('./#/One');
+  await expect.poll(() => kept(page).then((files) => Object.keys(files))).toContain('One/script.md');
+  await expect.poll(upToDate).toBe(false); // looked at in full, but for the record
+  await writeFile(page, RECORD, '{"v":1,"id":"open0001","kind":"comment","who":"Ben","when":"2026-11-10T09:02:00Z","row":"aaaa1","field":"dialogue","quote":"","text":"Hi."}');
+  await expect.poll(upToDate, { timeout: 10_000 }).toBe(true);
+});

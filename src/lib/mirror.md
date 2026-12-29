@@ -20,7 +20,9 @@ while the drive is down (`keptOf`, lib/awayfolder.ts). `watchKept` is told the t
 - Big files (64 KB and over) are left to lib/localcopies.svelte.ts and only noted (`big`). `script.md`, other `.md`
   files at the top and `.studio/` records are kept whatever their size.
 - `when` moves on only when a full look read everything: it is what the app says the copy is up to date as of. The open
-  script gets a full look every 2 minutes, so others' new pictures and takes come too.
+  script gets a full look every 2 minutes, so others' new pictures and takes come too. One that missed something (a
+  record still being written as the script opened) is made again after a second, then 2, 4… up to those 2 minutes:
+  before, the copy counted as never up to date for 2 minutes (drivedown.spec failed on it once in CI, 2026-12-29).
 - What is about to be copied is written down first, with '' for its date: a copy cut short by a closed tab would
   otherwise look like an edit made here (found by the fresh-eyes review). '' means the file may not be here.
 - Two folders of one name (two teams' "Video Scripts") are told apart by this browser's memory of the handle
