@@ -1,6 +1,6 @@
 # Script Studio: steps, what shipped, and the numbers
 
-Written on every merge to main (newest: PR 1003, 2026-12-29). The numbers are in [tally.csv](tally.csv) (the app's size) and [index.csv](index.csv) (the speed session).
+Written on every merge to main (newest: PR 1004, 2026-12-29). The numbers are in [tally.csv](tally.csv) (the app's size) and [index.csv](index.csv) (the speed session).
 
 ## Steps
 
@@ -22,6 +22,7 @@ A step drops off once a merged PR names its ID.
 
 ## Merged
 
+- 2026-12-29 · [PR 1004](https://github.com/kiva-mccr/p2p-script-studio/pull/1004): Three small examples, and a lighter big one (BX-24b)
 - 2026-12-29 · [PR 1003](https://github.com/kiva-mccr/p2p-script-studio/pull/1003): Lighter footage for the big example (BX-24a)
 - 2026-12-29 · [PR 1002](https://github.com/kiva-mccr/p2p-script-studio/pull/1002): Lock the Published video page while the drive is down (KP-119)
 - 2026-12-29 · [PR 1001](https://github.com/kiva-mccr/p2p-script-studio/pull/1001): What came before: how words or a row changed, by whom and why (CM-14)
@@ -61,7 +62,6 @@ A step drops off once a merged PR names its ID.
 - 2026-12-22 · [PR 962](https://github.com/kiva-mccr/p2p-script-studio/pull/962): KP-94: Reply puts the cursor in its box (no more play-and-scroll on space)
 - 2026-12-21 · [PR 961](https://github.com/kiva-mccr/p2p-script-studio/pull/961): TL-2d: a clip on top clicked in the drawer stays in the drawer
 - 2026-12-21 · [PR 960](https://github.com/kiva-mccr/p2p-script-studio/pull/960): TL-2c: the drawer only follows along; changing a clip happens in Full
-- 2026-12-21 · [PR 959](https://github.com/kiva-mccr/p2p-script-studio/pull/959): AS-38c: HEIC, Photoshop, Keynote, Illustrator and text thumbnails
 
 ## The app's size
 
