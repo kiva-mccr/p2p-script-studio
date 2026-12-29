@@ -11,7 +11,9 @@ what this browser remembers: which tabs' tours were seen, and whether Take the t
   and the list shows each one's words under its title. A card with `on: 2` or `on: 3` is that part's; without `on` it is
   Part 1's. Any other script of the example (the big example's episode) plays Parts 1 and 2 together. `TOURED` says
   which tabs have cards in each part: `tour.test.ts` fails if a new card makes it wrong. Take the tour on a tab the
-  part has no cards for starts the part on Write. Parts 2 and 3 are remembered as seen apart (`write-2`).
+  part has no cards for starts the part on Write. Each is remembered as seen apart (`write-2`, `write-0` for the big example's).
+- Part 3 is on a locked script (review of BX-24c): its last card doesn't offer Meet the helpers, whose signs (grips,
+  pencils, keys) a locked script doesn't draw; and once unpublished, the cards about the lock are left out from the start.
 - The tour is made of what the screens declare (TR-1; the user, 2026-12-11: "adaptive to the features themselves
   rather than hardcoded"). A screen's cards are in its module script, beside the part they ring:
   `tourStep('write', 30, { target: 'files', title: '…', text: '…' });`, with `data-tour="files"` on the part in the

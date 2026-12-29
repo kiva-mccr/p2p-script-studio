@@ -81,6 +81,20 @@ for (const [n, script, next] of [[2, 'Follow One Raindrop', 'Why Is the Sky Blue
   });
 }
 
+test('Part 3 on the Short once unpublished starts at once on the exports, and never offers the helpers', async ({ page }) => {
+  await openExample(page, 'Why Is the Sky Blue?');
+  await expect(card(page)).toContainText('Write · 1 of 3');
+  await page.keyboard.press('Escape');
+  await page.getByRole('button', { name: 'Unpublish to edit' }).click();
+  await expect(page.getByText('Published, so the script is locked.')).toHaveCount(0);
+  await exampleMenu(page, 'Take the tour');
+  await expect(card(page)).toContainText('Write · 1 of 1', { timeout: 2000 });
+  await expect(card(page).getByRole('heading', { name: 'Export for what comes next' })).toBeVisible();
+  await card(page).getByRole('button', { name: 'Next' }).click();
+  await expect(card(page).getByRole('heading', { name: 'Your turn' })).toBeVisible();
+  await expect(card(page).getByRole('button', { name: 'Meet the helpers' })).toHaveCount(0);
+});
+
 test('Skip tour stops the tours on every tab, and Take the tour plays one again', async ({ page }) => {
   await openExample(page);
   await expect(card(page)).toBeVisible();

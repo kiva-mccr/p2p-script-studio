@@ -72,7 +72,7 @@ const PART_ENDS: Record<PartNo, Partial<Record<Tab, string>>> = {
     write: 'Press Play and watch the pictures change on their words, or try a cut of your own. Assets has a short tour too.',
     assets: 'Part 3 is about finishing: open Why Is the Sky Blue? from the script list.',
   },
-  3: { write: 'That is the whole tour. Take the tour, in the Example menu at the top, plays a tab\'s tour again; Meet the helpers shows the small signs.' },
+  3: { write: 'That is the whole tour. Take the tour, in the Example menu at the top, plays a tab\'s tour again.' },
 };
 export const yourTurn = (tab: Tab, n: PartNo): string => PART_ENDS[n][tab] ?? ENDS[tab];
 
@@ -89,8 +89,8 @@ export function tourSeen(tab: Tab, n: PartNo): void {
   if (!seenTabs().includes(seenAs(tab, n))) keep(SEEN, [...seenTabs(), seenAs(tab, n)].join(' '));
 }
 
-// Parts 2 and 3 are seen on their own; Part 1 keeps the tab's plain name, as browsers have kept it since AP-34.
-const seenAs = (tab: Tab, n: PartNo) => (n > 1 ? `${tab}-${n}` : tab);
+// Each part is seen on its own, and so is the big example's tour (0), which has more cards; Part 1 keeps the tab's plain name, as browsers have kept it since AP-34.
+const seenAs = (tab: Tab, n: PartNo) => (n === 1 ? tab : `${tab}-${n}`);
 
 // Skip tour: no tab plays its tour by itself again (Take the tour still does).
 export function skipTours(): void {

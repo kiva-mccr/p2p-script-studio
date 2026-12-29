@@ -75,10 +75,11 @@
     // The cards are what the tab's screens declare (TR-1, lib/tour.md), read once they are drawn: none, no tour.
     let list = tourSteps(which, part);
     const until = performance.now() + 5000;
-    while (!find(list[0]) && performance.now() < until) {
+    while (!(part === 3 ? list.some(find) : find(list[0])) && performance.now() < until) {
       await frame();
       list = tourSteps(which, part);
     }
+    if (part === 3) list = list.filter(find); // unpublished, the published example has no note to ring
     if (which !== tab || !list.length) return;
     helpers.welcomed(); // a tour is an answer to the welcome (HP-7): its card never sits beside the tour's
     steps = [...list];
@@ -462,7 +463,7 @@
       {#if !end && steps[at].peek === 'replies'}<RepliesPeek />{/if}
       <div class="buttons">
         {#if meeting && !end}<button class="skip link" onclick={turnOff}>Turn this helper off…</button>
-        {:else if end}<button class="skip link" onclick={toHelpers}>Meet the helpers</button>
+        {:else if end}{#if part !== 3}<button class="skip link" onclick={toHelpers}>Meet the helpers</button>{/if}
         {:else}<button class="skip" onclick={skip}>Skip tour</button>{/if}
         {#if at > 0 || (meeting && before)}<button class="outline" onclick={back}>Back</button>{/if}
         <button class="go" bind:this={nextEl} onclick={next}>{end ? 'Start playing' : meeting && at === steps.length - 1 ? 'Finish' : 'Next'}</button>
