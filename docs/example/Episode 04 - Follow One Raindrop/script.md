@@ -40,7 +40,7 @@ Files:
 - assets/misty-forest.webm [@nasa-olympex-broll]
 - assets/clouds.webm [@nasa-olympex-broll]
 
-Timeline: cuts at "air"
+Timeline: place fills: assets/misty-forest.webm then assets/clouds.webm at "air"
 
 # And down
 
@@ -55,7 +55,7 @@ Files:
 - assets/waves.webm [@nasa-olympex-broll]
 - assets/snow-at-sunset.webm (edit: muted) (timeline)
 
-Timeline: clip stops, place on top right small: assets/snow-at-sunset.webm from 3.3 s for 1.3 s from "snow" to row end
+Timeline: place on top right small: assets/snow-at-sunset.webm from 3.3 s for 1.3 s from "snow" to row end
 
 ## 5 <!-- id: wcn31 -->
 Speaker: Ana

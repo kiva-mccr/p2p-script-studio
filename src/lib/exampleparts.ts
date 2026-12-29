@@ -29,8 +29,8 @@ export async function fillRaindrop(folder: FileSystemDirectoryHandle, text: stri
   const dir = await folder.getDirectoryHandle(RAINDROP, { create: true });
   let v = await drafts(dir, 'Sam', as(text, 'draft'), [
     { when: '2026-12-04T11:10:00Z', undo: [['\n\nTimeline: then placeholder 3 s "End card"', ''], ['- End card with the channel name (to find)', '']] },
-    { when: '2026-12-04T10:40:00Z', undo: [['- assets/snow-at-sunset.webm (edit: muted) (timeline)\n\nTimeline: clip stops, place on top right small: assets/snow-at-sunset.webm from 3.3 s for 1.3 s from "snow" to row end\n', '']] },
-    { when: '2026-12-04T10:05:00Z', undo: [['- assets/clouds.webm [@nasa-olympex-broll]\n\nTimeline: cuts at "air"\n', '']] },
+    { when: '2026-12-04T10:40:00Z', undo: [['- assets/snow-at-sunset.webm (edit: muted) (timeline)\n\nTimeline: place on top right small: assets/snow-at-sunset.webm from 3.3 s for 1.3 s from "snow" to row end\n', '']] },
+    { when: '2026-12-04T10:05:00Z', undo: [['- assets/clouds.webm [@nasa-olympex-broll]\n\nTimeline: place fills: assets/misty-forest.webm then assets/clouds.webm at "air"\n', '']] },
     { when: '2026-12-03T15:30:00Z', cut: '# And down' },
     { when: '2026-12-03T14:50:00Z', undo: [['(edit: 0:00.5 to 0:04.65, muted, reversed)\n\nTimeline: then hold 1 s', '(edit: muted)']] },
     { when: '2026-12-03T14:20:00Z' },
