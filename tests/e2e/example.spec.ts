@@ -180,12 +180,14 @@ test('the example shows off the recent features: timeline, a send back, a held c
   await expect.poll(order).toBe('everyday leaf slow');
 });
 
-test('the example has contacts, credits, a plan, a flag, an equation, a file on a comment, a resolved one and a template', async ({ page }) => {
+test('the example has contacts, credits, a plan, a flag, an equation, a file on a comment, resolved ones and two more scripts', async ({ page }) => {
   await page.goto('./');
   await page.getByRole('button', { name: 'Open the example' }).click();
-  // A template sits at the bottom of the list.
-  await expect(page.locator('a.row').last()).toContainText('Science explainer');
-  await expect(page.locator('a.row').last()).toContainText('Template');
+  // Three scripts, each at its own stage (BX-24).
+  await expect(page.locator('a.row')).toHaveCount(3);
+  await expect(page.locator('a.row').filter({ hasText: 'How Photosynthesis Works' })).toContainText('In review');
+  await expect(page.locator('a.row').filter({ hasText: 'Follow One Raindrop' })).toContainText('Approved');
+  await expect(page.locator('a.row').filter({ hasText: 'Why Is the Sky Blue?' })).toContainText('Published');
   // Its made-up dates carry through to Last edited, as History has them (KP-81), not the moment it was made here.
   await expect(page.locator('a.row').filter({ hasText: 'How Photosynthesis Works' }).locator('.when')).toHaveText(/^Sam · Nov 11/);
   await page.getByText('How Photosynthesis Works').click();
@@ -203,7 +205,7 @@ test('the example has contacts, credits, a plan, a flag, an equation, a file on 
   await page.getByRole('button', { name: /^Review/ }).click();
   const aside = page.getByRole('complementary', { name: 'Comments' });
   await expect(aside.getByText('leaf-from-my-garden.jpg')).toBeVisible();
-  await expect(aside.getByRole('button', { name: 'Resolved · 1' })).toBeVisible();
+  await expect(aside.getByRole('button', { name: 'Resolved · 2' })).toBeVisible();
 });
 
 test('several people show wherever several can be: notes for the writer, a missing shot, who was here (#213)', async ({ page }) => {
@@ -239,11 +241,11 @@ test('the example shows the wiki, citations on a picture and a page, a flag to s
   await page.getByText('How Photosynthesis Works').click();
   // Marks are numbered in order of use: row 3's picture credit, row 4's wiki page, row 5's source.
   await expect(page.getByRole('button', { name: 'Credit [1]' })).toBeVisible();
-  // The wiki: six pages (one in a folder, its title more than a file name can hold; three lessons: Sam's from the
-  // resolved zoom comment, Maya's two from the sea salt script, BX-20), four sources, a picture.
+  // The wiki: four pages (one in a folder, its title more than a file name can hold; one a lesson, Sam's from the
+  // resolved zoom comment), a picture, and seven sources: two are this script's, five the other two's (BX-24).
   await page.getByRole('button', { name: 'Open the wiki' }).click();
   const wiki = page.getByRole('complementary', { name: 'Wiki' });
-  await expect(wiki.getByText('3 pages · 3 lessons · 4 sources')).toBeVisible();
+  await expect(wiki.getByText('3 pages · 1 lesson · 7 sources')).toBeVisible();
   await expect(wiki.getByRole('button', { name: /Give a new idea a few seconds on screen/ })).toBeVisible();
   await wiki.getByRole('button', { name: /Recording: tips & checks/ }).click();
   await expect(wiki.getByRole('heading', { name: 'Recording: tips & checks', level: 2 })).toBeVisible();
@@ -268,19 +270,59 @@ test('the example shows the wiki, citations on a picture and a page, a flag to s
   await expect(unused).toContainText('leaf-closeup-old.jpg');
 });
 
-// BX-17 (Kiva 2026-12-19, "where archive in example"): two archived scripts, behind the list's archive icon, each
-// with History's Archived entry, so Unarchive puts back the status it had: a draft, and in review.
-test('the example has two archived scripts behind the archive icon, and Unarchive puts their status back', async ({ page }) => {
+// BX-24 (Kiva 2026-12-29: "different smaller examples for different things or parts of the tutorial").
+test('Follow One Raindrop opens approved with its clips on the timeline, nothing missing and one shot to find', async ({ page }) => {
   await page.goto('./');
   await page.getByRole('button', { name: 'Open the example' }).click();
-  await expect(page.getByText('How Photosynthesis Works')).toBeVisible();
-  await expect(page.getByText('How Seeds Sprout')).toHaveCount(0);
-  await page.getByRole('button', { name: 'Archived scripts · 2' }).click();
-  await expect(page.getByRole('link', { name: /^How Seeds Sprout/ })).toContainText('Archived');
-  await page.getByRole('link', { name: /^How Bees Make Honey/ }).click();
-  const bar = page.getByRole('note').filter({ hasText: 'This script is archived' });
-  await expect(bar).toBeVisible();
-  await bar.getByRole('button', { name: 'Unarchive' }).click();
-  await expect(bar).toHaveCount(0);
-  await expect(page.getByRole('banner').getByText('In review', { exact: true })).toBeVisible();
+  await page.getByText('Follow One Raindrop').click();
+  await expect(page.getByRole('banner').getByText('Approved', { exact: true })).toBeVisible();
+  await expect(page.locator('[data-row]')).toHaveCount(5);
+  await expect(page.getByText('Outdated')).toHaveCount(0);
+  await page.getByRole('button', { name: /^Assets/ }).click();
+  const assets = page.getByRole('region', { name: 'Assets' });
+  await expect(assets.locator('li.find')).toHaveCount(1);
+  await expect(assets.getByText(/missing/i)).toHaveCount(0);
+  await expect(page.getByRole('region', { name: 'Not used in any row' })).toContainText('misty-forest-old.jpg');
 });
+
+test('Why Is the Sky Blue? opens published, with its video page', async ({ page }) => {
+  await page.goto('./');
+  await page.getByRole('button', { name: 'Open the example' }).click();
+  await page.getByText('Why Is the Sky Blue?', { exact: true }).click();
+  await expect(page.getByRole('banner').getByText('Published', { exact: true })).toBeVisible();
+  await expect(page.locator('[data-row]')).toHaveCount(6);
+  await expect(page.getByText('Outdated')).toHaveCount(0);
+});
+
+test("the photosynthesis example's review has a rejected suggestion two reviewers disagreed on, and Maya's line joined back", async ({ page }) => {
+  await page.goto('./');
+  await page.getByRole('button', { name: 'Open the example' }).click();
+  await page.getByText('How Photosynthesis Works').click();
+  await page.getByRole('button', { name: /^Review/ }).click();
+  const aside = page.getByRole('complementary', { name: 'Comments' });
+  await aside.getByRole('button', { name: 'Resolved · 2' }).click();
+  await expect(aside.getByText('makes oxygen sound like rubbish')).toBeVisible();
+  await page.getByRole('button', { name: 'History', exact: true }).click();
+  await page.getByRole('button', { name: /changes since r1/ }).click(); // folded under r2 (BX-15a)
+  await expect(page.getByRole('navigation', { name: 'Versions' }).getByText('Joined lines')).toBeVisible();
+});
+
+// Found in the review of BX-24b: a tab left open over a deploy can't fetch the example's own pieces.
+for (const [what, blocked] of [['its words', /examplefiles/], ['one of its pictures', /leaf-closeup/]] as const) {
+  test(`an example that cannot fetch ${what} leaves nothing behind, and opens whole on the next try`, async ({ page }) => {
+    await page.route(blocked, (route) => route.abort());
+    await page.goto('./');
+    const failed = page.waitForEvent('requestfailed', (request) => blocked.test(request.url()));
+    await page.getByRole('button', { name: 'Open the example' }).click();
+    await failed;
+    await expect.poll(() => page.evaluate(async () => {
+      const names: string[] = [];
+      for await (const name of (await navigator.storage.getDirectory()).keys()) names.push(name);
+      return names.includes('Example');
+    })).toBe(false);
+    await page.unroute(blocked);
+    await page.reload();
+    await page.getByRole('button', { name: 'Open the example' }).click();
+    await expect(page.locator('a.row')).toHaveCount(3);
+  });
+}

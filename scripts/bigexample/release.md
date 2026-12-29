@@ -10,5 +10,5 @@ Outdated); on-screen text, citations and an equation; comments of every kind, fl
 about 30 saves over a fortnight, each changing rows, with two branches and a join; a plan, wiki pages and documents on several rows. Footage and photos: NASA,
 public domain (CREDITS.md). The people, comments and voice are made up.
 
-Beside it: the small example's "How Photosynthesis Works" (5 rows, with its History and comments) and a template,
-so there are two scripts to reuse files and find across.
+Beside it: the app's three small examples, "How Photosynthesis Works", "Follow One Raindrop" and "Why Is the Sky
+Blue?" (published and upright), so there are four scripts to reuse files and find across.

@@ -1,6 +1,6 @@
 import { expect, test, type Page } from './base';
 import { readsDone, exampleTag } from './folder';
-import { globSync, readdirSync, readFileSync } from 'node:fs';
+import { globSync, readFileSync } from 'node:fs';
 import ts from 'typescript';
 
 // Feedback's Cover on every screen (AP-65): it hides only what is marked as the script's or a person's, so the app's
@@ -10,15 +10,15 @@ import ts from 'typescript';
 
 const DIR = 'docs/example/Episode 03 - How Photosynthesis Works';
 const read = (p: string) => readFileSync(p, 'utf8');
-// The example's two story files: the photosynthesis script's, and the script mid-review's (BX-20).
-const exampleTs = read('src/lib/example.ts') + '\n' + read('src/lib/examplesalt.ts');
-const SALT = 'docs/example/Episode 04 - Why Is the Sea Salty';
+// The example's two story files: the photosynthesis script's, and the other two scripts' (BX-24).
+const exampleTs = read('src/lib/example.ts') + '\n' + read('src/lib/exampleparts.ts');
+const PARTS = globSync('docs/example/{Episode 04,Short}*/*.md').map(read);
 
 // Everything the example puts in the folder: its scripts and plan without the format's own words, and the strings
 // src/lib/example.ts writes (comments, notes, people, the changes in Sam's version).
 const wikiDir = 'docs/example/wiki';
 const wiki = globSync(`${wikiDir}/**/*.md`).map(read); // the wiki's pages and source, front matter and all (AP-69)
-const content = [read(`${DIR}/script.md`), read(`${DIR}/plan.md`), read(`${SALT}/script.md`), read(`${SALT}/plan.md`), read('docs/example/Template - Science explainer/script.md'), ...wiki]
+const content = [read(`${DIR}/script.md`), read(`${DIR}/plan.md`), ...PARTS, ...wiki]
   .join('\n')
   .split('\n')
   .filter((l) => !/^(---|## \d|Dialogue:|On screen:|Files:|Timeline:|Speaker:|title:|status:|authors:)/.test(l.trim()))
@@ -28,7 +28,7 @@ const literals: string[] = [];
   if (ts.isStringLiteralLike(node)) literals.push(node.text);
   ts.forEachChild(node, strings);
 })(ts.createSourceFile('example.ts', exampleTs, ts.ScriptTarget.Latest));
-const files = [...readdirSync(`${DIR}/assets`), 'leaf-from-my-garden.jpg', 'reading-time.png']; // the last: the picture Take a picture names after the example's calculator (WK-1)
+const files = [...globSync('docs/example/*/assets/*').map((f) => f.split('/').at(-1)!), 'leaf-from-my-garden.jpg', 'reading-time.png']; // the last: the picture Take a picture names after the example's calculator (WK-1)
 const texts = files.filter((f) => f.endsWith('.txt')).map((f) => read(`${DIR}/assets/${f}`));
 // A file's name shows changed too: an .svg drawn as zoom-sketch.png, a video's leaf-push-in-last-frame.png.
 const stems = files.map((f) => f.replace(/\.[^.]+$/, ''));
@@ -39,7 +39,8 @@ const shownPaths = globSync(`${wikiDir}/**/*.md`).map((f) => [f.slice(wikiDir.le
   .filter(([dirs, title]) => dirs.length && title).map(([dirs, title]) => [...dirs, title].join('/'));
 // A lesson the example saves (WL-1) shows as its folder and title, "Lessons/Give a new idea a few seconds on screen".
 const lessons = literals.map((l) => `Lessons/${l}`);
-const corpus = [content, ...wiki, ...shownPaths, ...lessons, ...globSync(`${wikiDir}/**/*`).map((f) => f.split('/').at(-1)!.replace(/\.[^.]+$/, '')), ...literals, ...files, ...texts, ...people.map((m) => m[2])].join('\n').replace(/\s+/g, ' ').toLowerCase();
+const titles = PARTS.map((t) => /^title: (.+)$/m.exec(t)?.[1] ?? ''); // the published video's own title shows on the list
+const corpus = [content, ...titles, ...wiki, ...shownPaths, ...lessons, ...globSync(`${wikiDir}/**/*`).map((f) => f.split('/').at(-1)!.replace(/\.[^.]+$/, '')), ...literals, ...files, ...texts, ...people.map((m) => m[2])].join('\n').replace(/\s+/g, ' ').toLowerCase();
 
 // Words that give the script away if they show: the people's names, its files, and its longer words that the app
 // never uses itself (the app's own text is everything in src/ but the example).
@@ -195,7 +196,7 @@ test('Cover hides the script and names on every screen, and none of the app\'s o
   await check(page, 'History, rows to join');
   // Split Off (HI-4c): the name typed is the person's, in the box and on the previewed line.
   await page.getByRole('navigation', { name: 'Versions' }).getByRole('button').last().click();
-  await page.getByRole('region', { name: 'Timeline' }).getByRole('button', { name: 'Split Off' }).click();
+  await page.getByRole('region', { name: 'Timeline' }).getByRole('button', { name: 'Split Off', exact: true }).click();
   await page.getByLabel('Name the new branch').fill('Shorter cut');
   await check(page, 'History, Split Off');
   await page.getByRole('button', { name: 'Cancel' }).click();

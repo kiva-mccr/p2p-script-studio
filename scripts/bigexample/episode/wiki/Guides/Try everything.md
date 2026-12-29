@@ -17,8 +17,8 @@ these off. Everything you change stays in this browser.
 - [ ] **Storyboard**: the same window's Storyboard, a picture for every shot.
 - [ ] **Fountain** and **Final Draft**: four speakers (the narrator, Ana, Rhea and Owen) come out as characters.
 - [ ] **Resolve / Premiere**: the whole timeline as an edit, with its clips, cuts and speeds.
-- [ ] **Video**: open the Short (it is upright) and make its MP4.
-- [ ] **Subtitles**: from the Short, to drop on the finished video.
+- [ ] **Video**: open Why Is the Sky Blue? (it is upright) and make its MP4.
+- [ ] **Subtitles**: from the same script, to drop on the finished video.
 - [ ] **Export / Share**: copy the link, and the message for Teams.
 - [ ] **Export screen**: switch the credits on and off and watch the preview follow.
 - [ ] **Production**: the page that gathers all of the above for the people who make the video.
@@ -30,6 +30,7 @@ these off. Everything you change stays in this browser.
 - [ ] **Several files at once**: Add in any row, Reuse a file, and pick files from the other scripts in this folder.
 - [ ] **Side panels on both sides**: drag the Wiki tab to the left and keep Comments on the right.
 - [ ] **History's timeline moves like a map**: open History and zoom into 5 December, where Maya's branch joins the working line.
+- [ ] **Archive a script**: on Follow One Raindrop, ⋯ › Archive script. It moves behind the small box icon on the list; Unarchive brings it back.
 - [ ] **Plugins**: ⋯ › Plugins lists Plain words, Shot list and Sketch from this folder's `plugins/`. Add one and run it.
 - [ ] **Draw on a frame**: add Sketch, unfold the timeline, press the pencil on its preview, draw, press Sketch's Save, then Add to a comment.
 

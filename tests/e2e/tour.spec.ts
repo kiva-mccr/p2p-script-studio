@@ -455,7 +455,7 @@ test('History\'s tour shows the drawing, the ring and Split Off', async ({ page 
   await expect(card(page).getByRole('heading', { name: 'The yellow ring' })).toBeVisible();
   await expect(page.locator('.dot.base[data-tour="ring"].tour-on')).toBeVisible();
   while (!(await card(page).getByRole('heading', { name: 'Split Off' }).isVisible())) await card(page).getByRole('button', { name: 'Next' }).click();
-  await expect(page.getByRole('button', { name: 'Split Off' })).toHaveClass(/tour-on/);
+  await expect(page.getByRole('button', { name: 'Split Off', exact: true })).toHaveClass(/tour-on/);
 });
 
 // TR-5 (Kiva: "Watching it play doesn't show it's playing"): the card plays the script with the sound off, and the

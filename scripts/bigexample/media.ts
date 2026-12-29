@@ -36,24 +36,24 @@ const SOURCES: Record<string, Source> = {
   mississippi: { id: 'iss073e0880658', title: 'The Mississippi River separates Arkansas from Mississippi', kind: 'image' },
 };
 
-// H.264 (MP4) and VP9 (WebM) at 720p unless said otherwise: the browsers the app supports play both, and the
+// H.264 (MP4) and VP9 (WebM), 960 px wide at 24 frames a second unless said otherwise: the browsers the app supports play both, and the
 // test browser (Chromium without H.264) plays only the WebMs, which is part of what the example tests. Each has a key
 // frame every second (KEYS, BX-11), so reversed and sought clips start fast. Kept light (BX-24, Kiva 2026-12-29: "can
-// we make the footage more lightweight?"): each clip only as long as its rows use, and no 4K.
-const h264 = (height = 720, fps = 30) => ['-vf', `scale=-2:${height},fps=${fps}`, '-c:v', 'libx264', '-preset', 'slow', '-crf', '27', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', ...KEYS];
-const vp9 = (height = 720) => ['-vf', `scale=-2:${height}`, '-c:v', 'libvpx-vp9', '-crf', '42', '-b:v', '0', '-row-mt', '1', '-deadline', 'good', '-cpu-used', '2', ...KEYS];
+// we make the footage more lightweight?"): each clip only as long as its rows use, and no 4K; and again when 100 MB "still feels like too much".
+const h264 = (height = 540, fps = 24) => ['-vf', `scale=-2:${height},fps=${fps}`, '-c:v', 'libx264', '-preset', 'slow', '-crf', '30', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', ...KEYS];
+const vp9 = (height = 540) => ['-vf', `scale=-2:${height},fps=24`, '-c:v', 'libvpx-vp9', '-crf', '48', '-b:v', '0', '-row-mt', '1', '-deadline', 'good', '-cpu-used', '2', ...KEYS];
 
 type Made = { file: string; from: keyof typeof SOURCES; what: string };
 type Clip = Made & { at: number; seconds: number; encode: string[]; sound?: string[] };
 const CLIPS: Clip[] = [
-  { file: 'earth-from-orbit.mp4', from: 'earth', what: '18 s from 39:59 (1080p)', at: 2399, seconds: 18, encode: h264(1080) },
+  { file: 'earth-from-orbit.mp4', from: 'earth', what: '18 s from 39:59', at: 2399, seconds: 18, encode: h264() },
   { file: 'surf-on-the-beach.mp4', from: 'olympex', what: '1:00.5 to 1:12.5, the waves', at: 60.5, seconds: 12, encode: h264() },
   { file: 'wind-over-the-valley.mp4', from: 'olympex', what: '0:18 to 0:32, with its own sound (raised 18 dB)', at: 18, seconds: 14, encode: h264(),
     sound: ['-c:a', 'aac', '-b:a', '128k', '-af', 'volume=18dB'] },
   { file: 'misty-forest.webm', from: 'olympex', what: '0:21 to 0:37', at: 21, seconds: 16, encode: vp9() },
   { file: 'forest-upright.mp4', from: 'olympex', what: '0:24 to 0:34, cropped upright (9:16) at 60 frames a second', at: 24, seconds: 10,
-    encode: ['-vf', 'crop=ih*9/16:ih,scale=720:1280,fps=60', '-c:v', 'libx264', '-preset', 'slow', '-crf', '27', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', ...KEYS] },
-  { file: 'clouds-over-forest.mp4', from: 'olympex', what: '0:37.5 to 0:49, at 25 frames a second', at: 37.5, seconds: 11.5, encode: h264(720, 25) },
+    encode: ['-vf', 'crop=ih*9/16:ih,scale=540:960,fps=60', '-c:v', 'libx264', '-preset', 'slow', '-crf', '30', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', ...KEYS] },
+  { file: 'clouds-over-forest.mp4', from: 'olympex', what: '0:37.5 to 0:49, at 25 frames a second', at: 37.5, seconds: 11.5, encode: h264(540, 25) },
   { file: 'coast.webm', from: 'olympex', what: '0:49.5 to 1:00, the sea from the hill', at: 49.5, seconds: 10.5, encode: vp9() },
   { file: 'raindrop.mp4', from: 'raindrop', what: '0:00 to 0:20', at: 0, seconds: 20, encode: h264() },
   // Apple ProRes in a .mov: no browser plays it, so the app names it as a file it can't play.
@@ -147,9 +147,9 @@ async function main(out: string) {
   for (const c of STILL_CLIPS) {
     const to = join(assets, c.file);
     if (existsSync(to)) continue;
-    const frames = c.seconds * 30;
+    const frames = c.seconds * 24;
     ff('-loop', '1', '-i', await photo(SOURCES[c.from]), '-vf',
-      `scale=2560:-2,zoompan=z='1+0.12*on/${frames}':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d=${frames}:s=1280x720:fps=30`,
+      `scale=2560:-2,zoompan=z='1+0.12*on/${frames}':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d=${frames}:s=960x540:fps=24`,
       '-t', String(c.seconds), ...h264().slice(2), to);
   }
   const made: Made[] = [...CLIPS, ...PHOTOS, ...STILL_CLIPS];
