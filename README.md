@@ -1,6 +1,6 @@
 # Script Studio: steps, what shipped, and the numbers
 
-Written on every merge to main (newest: PR 1018, 2026-12-30). The numbers are in [tally.csv](tally.csv) (the app's size) and [index.csv](index.csv) (the speed session).
+Written on every merge to main (newest: PR 1019, 2026-12-30). The numbers are in [tally.csv](tally.csv) (the app's size) and [index.csv](index.csv) (the speed session).
 
 ## Steps
 
@@ -22,6 +22,7 @@ A step drops off once a merged PR names its ID.
 
 ## Merged
 
+- 2026-12-30 · [PR 1019](https://github.com/kiva-mccr/p2p-script-studio/pull/1019): Right-click on a misspelled word is one menu (KP-124)
 - 2026-12-30 · [PR 1018](https://github.com/kiva-mccr/p2p-script-studio/pull/1018): Spell check takes British and American spellings (SP-3)
 - 2026-12-30 · [PR 1017](https://github.com/kiva-mccr/p2p-script-studio/pull/1017): Rules for the rules: what is kept or turned down improves how rules are written (WL-10)
 - 2026-12-30 · [PR 1016](https://github.com/kiva-mccr/p2p-script-studio/pull/1016): Reword a suggested rule in the rulebook's tick list (WL-9)
@@ -61,7 +62,6 @@ A step drops off once a merged PR names its ID.
 - 2026-12-23 · [PR 976](https://github.com/kiva-mccr/p2p-script-studio/pull/976): Fix picture-store bugs KP-96..98 and KP-99's Keynote/PowerPoint half
 - 2026-12-23 · [PR 975](https://github.com/kiva-mccr/p2p-script-studio/pull/975): screens.spec: wait for file pictures; remake the out-of-date write.png
 - 2026-12-23 · [PR 973](https://github.com/kiva-mccr/p2p-script-studio/pull/973): KP-110: Export / Share scrolls inside a short window (+ crawl finds KP-111..118 logged)
-- 2026-12-23 · [PR 971](https://github.com/kiva-mccr/p2p-script-studio/pull/971): Steady meet.spec's Turn this helper off: wait for the first helper card before pressing →
 
 ## The app's size
 
