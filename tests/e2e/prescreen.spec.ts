@@ -441,7 +441,7 @@ test('the team rulebook learns from every comment that ended, and only ticked ch
     'NEW | Leave exclamation marks out of dialogue. | a quote | C2',
     'NEW | Say "everyday", not "simple". | - | C1',
     'NEW | Warmer colours. | - | C9',
-  ].join('\n'));
+  ].join(' ')); // one block, as some assistants answer (WL-8)
   await expect(win).toContainText("2 changes read. 1 line couldn't be read.");
   const save = win.getByRole('button', { name: /^Save/ });
   await expect(save).toBeDisabled(); // nothing is saved until a person ticks it

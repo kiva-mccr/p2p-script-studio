@@ -68,6 +68,26 @@ describe('the copied text', () => {
     ]);
     expect(read.unread).toBe(3);
   });
+
+  // WL-8 (Kiva, 2026-12-30): some assistants give everything as one block; only its first change was read.
+  it('reads an answer given as one block, and one with some line breaks, as it reads separate lines', () => {
+    const code = rules[1].code;
+    const lines = [
+      'NEW | Give every chart a title. | - | C1 C4', `CHANGE | ${code} | Name the source. | a quote | C2`,
+      '**NEW** | Label what is NEW on a map. | - | C3', '- NEW | Spell out short forms. | - | C5',
+    ];
+    const want = readChanges(lines.join('\n'), rules, 5);
+    expect(want.changes.map((c) => c.from)).toEqual([[1, 4], [2], [3], [5]]);
+    for (const gap of [' ', '', '  1. ', ' | ', '; ']) expect(readChanges(lines.join(gap), rules, 5), `between: "${gap}"`).toEqual(want);
+    expect(readChanges(`Here are the changes: ${lines.slice(0, 2).join(' ')}\n${lines.slice(2).join(' ')} Hope that helps.`, rules, 5)).toEqual(want);
+  });
+
+  it('keeps a rule that says "new" whole, and counts a change with no comment in a block as unread', () => {
+    const read = (text: string) => readChanges(text, [], 3);
+    expect(read('NEW | Say which words are new | - | C1 NEW | Mark a word that is NEW | - | C2').changes.map((c) => c.rule)).toEqual(['Say which words are new', 'Mark a word that is NEW']);
+    const got = read('NEW | Warmer colours. | - NEW | Name the place. | - | C3');
+    expect([got.changes.map((c) => c.rule), got.unread]).toEqual([['Name the place.'], 1]);
+  });
 });
 
 describe('saving', () => {
