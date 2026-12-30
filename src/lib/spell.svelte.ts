@@ -2,7 +2,7 @@
 // (spell.worker.ts) checks the words of a field being typed in; the field underlines what it finds and a click on an
 // underlined word offers fixes (screens/SpellMenu.svelte). Until the worker has answered once, and if it ever
 // fails, the browser's own spell check stays on (`ready`), so a field is never left with none.
-import { blank, blankMarkdown, SPELLING, type Answer, type Ask, type Miss } from './spell';
+import { blank, blankMarkdown, SPELLING, USUAL, type Answer, type Ask, type Miss } from './spell';
 import { readWords, addWord } from './words';
 import { recall } from './remember';
 import { watched } from './newversion';
@@ -82,7 +82,7 @@ class Spell {
     }
     if (this.ready === false) return Promise.resolve(null);
     worker ??= start();
-    const ask: Ask = { id: ++asked, text: plain, words: [...this.words], dialect: recall(SPELLING) || 'british' };
+    const ask: Ask = { id: ++asked, text: plain, words: [...this.words], dialect: recall(SPELLING) || USUAL };
     return new Promise((done) => {
       waiting.set(ask.id, (misses) => done(keep(misses)));
       worker!.postMessage(ask);

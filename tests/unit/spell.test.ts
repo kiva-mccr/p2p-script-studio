@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { blank, blankMarkdown } from '../../src/lib/spell';
+import { blank, blankMarkdown, inBoth } from '../../src/lib/spell';
 import { addWord, readWords } from '../../src/lib/words';
 import { memFolder } from '../../src/lib/memfolder';
 
@@ -22,6 +22,13 @@ describe('the spell check (SP-1)', () => {
     expect(out).not.toMatch(/tags|Stlye|qwzzk|zzqx|leaf-qq/);
     expect(out.indexOf('See')).toBe(text.indexOf('See'));
     expect(out.indexOf('real wrods')).toBe(text.indexOf('real wrods'));
+  });
+
+  it('counts a word as misspelled only when both Englishes do, British fixes first (SP-3)', () => {
+    const miss = (start: number, word: string, ...fixes: string[]) => ({ start, end: start + word.length, word, fixes });
+    const british = [miss(0, 'color', 'colour'), miss(10, 'flavr', 'flair', 'fair')];
+    const american = [miss(10, 'flavr', 'flair', 'flavor', 'far'), miss(20, 'centre', 'center')];
+    expect(inBoth(british, american)).toEqual([miss(10, 'flavr', 'flair', 'fair', 'flavor')]);
   });
 
   it("keeps the script's own words in .studio/words/, once each", async () => {
