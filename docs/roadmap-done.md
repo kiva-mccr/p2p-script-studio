@@ -4649,6 +4649,11 @@ Live 2026-12-28 (PRs 996 and 997), checked on the live site with a made-up outag
   "lines aren't highlighted when navigating to them using on hold comments"; Go the same day). Only open comments were
   marked. Now the card picked lights its row and words while it is the one picked, on hold or set aside from a closed
   branch; other held comments stay unmarked, and putting one on hold still takes its mark away. `hold.spec` "KP-123".
+- [x] **KP-124** A right-click while the spelling card was open put the Paste menu under it, and both stayed (Kiva,
+  2026-12-30: "you can right click something while in the spell check and it looks weird"; mock-up
+  https://claude.ai/artifact/8uxDWXsnAKiHGphJGw1enG; pick "Fixes and Paste together", Go the same day). Bits UI leaves a
+  right-click outside an open menu alone. Now a right-click closes any small menu first (lib/menus.md), and on a misspelled
+  word opens one menu: the fixes, Ignore, Add, then Paste and Select all. A left-click's card is as it was.
 
 ### Three examples (Kiva, 2026-12-29: "I want only 3 examples that each show different feature sets"; mock-up https://claude.ai/artifact/RbhqP66C3qRZ1VRzSzNuBz, Go 2026-12-29)
 

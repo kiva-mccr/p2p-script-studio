@@ -6,7 +6,7 @@
   import { DropdownMenu } from 'bits-ui';
   import type { Component } from 'svelte';
   import { tick } from 'svelte';
-  import { keys } from '../lib/keys';
+  import { menuOpen } from '../lib/menus';
   import '../menu.css';
 
   // `of`: a file the way is for, shown before it and hidden in Feedback's pictures (`data-hide`).
@@ -24,9 +24,9 @@
     way.run();
   }
 
-  // While it is open, Esc closes only the menu (lib/keys.md).
+  // While it is open, Esc closes only the menu, and a right-click elsewhere closes it (lib/menus.md).
   $effect(() => {
-    if (open) return keys.on({ Escape: (e) => (e.stopPropagation(), e.preventDefault(), (open = false), true) }, { capture: true });
+    if (open) return menuOpen(() => (open = false));
   });
 </script>
 

@@ -41,3 +41,17 @@ export function actsAt(target: EventTarget | null): (Act | '-')[] | null {
   if (!(target instanceof Element) || target.closest('input, textarea, select, [contenteditable]')) return null;
   return thingAt(target)?.list ?? null;
 }
+
+// A box with our spell check (KP-124): a right-click on a word it has underlined goes to the box, which opens the
+// spelling card with the text actions under the fixes. `take` answers false when no such word is there.
+type Take = (at: { x: number; y: number }, acts: Act[]) => boolean;
+const takers = new WeakMap<Element, Take>();
+export const onWord = (take: Take) => (node: Element) => {
+  takers.set(node, take);
+  return () => void takers.delete(node);
+};
+export const takesWord = (box: Element) => takers.has(box);
+export const wordTaken: (box: Element, ...on: Parameters<Take>) => boolean = (box, at, acts) => takers.get(box)?.(at, acts) ?? false;
+/** Which of the underlined words as drawn is at a place in the window (not the empty space past a line's end). */
+export const markAt = (marks: Iterable<Element>, { x, y }: { x: number; y: number }) =>
+  [...marks].findIndex((el) => [...el.getClientRects()].some((r) => x >= r.left && x <= r.right && y >= r.top && y <= r.bottom));

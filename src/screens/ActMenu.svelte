@@ -16,10 +16,11 @@
   // One for the whole app, in App.svelte.
   import { DropdownMenu } from 'bits-ui';
   import { tick } from 'svelte';
-  import { actsAt, thingAt, type Act } from '../lib/acts';
+  import { actsAt, takesWord, thingAt, wordTaken, type Act } from '../lib/acts';
   import { meet } from '../lib/help.svelte';
   import { helpers } from '../lib/helpers.svelte';
-  import { keys } from '../lib/keys';
+  import { closeMenus, menuOpen } from '../lib/menus';
+  import { textActs } from '../lib/textacts';
   import { show } from '../lib/shortcuts.svelte';
   import '../menu.css';
 
@@ -49,42 +50,22 @@
     }
     if (!on) return;
     e.preventDefault();
+    await closeMenus(); // whichever is open, this one too: only one at a time (lib/menus.md)
     // A text box, or words picked under the pointer: our own text menu (UX-19).
     const sel = getSelection();
     const field = on.closest<HTMLElement>('input, textarea, [contenteditable]:not([contenteditable="false"])');
     const list = field || (sel && !sel.isCollapsed && sel.containsNode(on, true)) ? textActs(field) : actsAt(on);
     if (!list?.length) return;
-    if (open) (open = false), await tick(); // open on another thing: it closes and opens there
+    // On a misspelled word (KP-124, Kiva's pick "Fixes and Paste together"): the spelling card, with these under it.
+    if (field && takesWord(field)) {
+      field.focus({ preventScroll: true }); // the underlines show only while it is typed in
+      await tick();
+      if (wordTaken(field, { x: e.clientX, y: e.clientY }, textActs(field))) return;
+    }
     // From the keyboard's menu key there is no pointer: it opens under the thing itself.
     const box = on.getBoundingClientRect();
     showAt(list, e.clientX || e.clientY ? { x: e.clientX, y: e.clientY } : { x: box.left, y: box.bottom }, on);
   }
-  // UX-19: Cut, Copy, Paste and Select all for a text box (`field`) or words picked on the page (null). The field gets
-  // the focus and its selection back before each runs (the menu took them); Paste reads the clipboard, which Chrome and
-  // Edge ask leave for the first time; insertText keeps the box's own Undo and its input events.
-  function textActs(field: HTMLElement | null): Act[] {
-    const box = field instanceof HTMLInputElement || field instanceof HTMLTextAreaElement ? field : null;
-    const keep = box ? [box.selectionStart, box.selectionEnd] : null;
-    const range = getSelection()?.rangeCount ? getSelection()!.getRangeAt(0).cloneRange() : null;
-    const picked = box ? keep![0] !== keep![1] : !!range && !range.collapsed;
-    const editable = !!field && !(box?.readOnly || box?.disabled) && !(box instanceof HTMLInputElement && /^(checkbox|radio|range|color|file|button|submit)$/.test(box.type));
-    const back = () => {
-      field?.focus();
-      if (box && keep) box.setSelectionRange(keep[0], keep[1]);
-      else if (range) getSelection()?.removeAllRanges(), getSelection()?.addRange(range);
-    };
-    const run = (command: string, text?: string) => () => (back(), document.execCommand(command, false, text));
-    const paste = async () => {
-      const text = await navigator.clipboard.readText().catch(() => null);
-      if (text !== null) run('insertText', text)();
-    };
-    return [
-      ...(editable && picked ? [{ name: 'Cut', key: 'Ctrl+X', run: run('cut') }] : []),
-      ...(picked ? [{ name: 'Copy', key: 'Ctrl+C', run: run('copy') }] : []),
-      ...(editable ? [{ name: 'Paste', key: 'Ctrl+V', run: () => void paste() }, { name: 'Select all', key: 'Ctrl+A', run: run('selectAll') }] : []),
-    ];
-  }
-
   function showAt(list: (Act | '-')[], where: { x: number; y: number }, on: Element) {
     at = where;
     items = list;
@@ -147,10 +128,9 @@
     act.run();
   }
 
-  // While it is open: Esc closes only the menu, and the key goes no further (not to the player, a recording or the
-  // window under it: lib/keys.md, a capture layer stops the key itself).
+  // While it is open: Esc closes only the menu (lib/menus.md).
   $effect(() => {
-    if (open) return keys.on({ Escape: (e) => (e.stopPropagation(), e.preventDefault(), (open = false), true) }, { capture: true });
+    if (open) return menuOpen(() => (open = false));
   });
 </script>
 

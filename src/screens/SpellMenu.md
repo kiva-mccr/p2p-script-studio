@@ -12,5 +12,8 @@ grey line with the word, up to three fixes, then Ignore and Add to the script's 
   takes the keyboard while open, so TextField keeps its `focused` look (`fixing`) and puts the focus back after.
 - It hands back what was picked once it has gone (`onDone`); the field does the change, so a fix is typed through
   the browser (`put`) and Ctrl+Z works as for typing.
-- Esc closes only the card (a `keys` layer, lib/keys.md).
-- Not a right-click menu: a text box keeps the browser's own right-click menu (lib/acts.md).
+- Esc closes only the card, and a right-click elsewhere closes it (lib/menus.md); that waits for `onDone`, or the old
+  card's answer closed the next one.
+- A left-click opens it as it was; a right-click on an underlined word opens it with Paste and the rest under the fixes
+  (`acts`, KP-124, Kiva's pick "Fixes and Paste together", mock-up https://claude.ai/artifact/8uxDWXsnAKiHGphJGw1enG).
+  One of those runs after `onDone(null)`, when the box has the focus again.

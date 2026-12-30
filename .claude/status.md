@@ -5,7 +5,7 @@ step is ticked in ROADMAP.md (search by its ID), not listed here. Rewritten shor
 history is in git (`git log -- .claude/status.md`), cut again on 2026-12-28.
 
 ## Now
-- Nothing half-built. Last landed (2026-12-30): WL-10, rules for the rules (what is kept or turned down improves how rules are written); before it WL-9, suggested rules reworded in the rulebook's tick list, and WL-8, an assistant's answer pasted as one block is read whole; before it WL-7, a lesson applies or doesn't, and why; before it KP-123, an on-hold comment's card lights its row, and WL-6, the team rulebook (Screen with an assistant's second tab), after
+- Nothing half-built. Last landed (2026-12-30): KP-124, a right-click on a misspelled word is one menu (fixes and Paste together); before it WL-10, rules for the rules (what is kept or turned down improves how rules are written); before it WL-9, suggested rules reworded in the rulebook's tick list, and WL-8, an assistant's answer pasted as one block is read whole; before it WL-7, a lesson applies or doesn't, and why; before it KP-123, an on-hold comment's card lights its row, and WL-6, the team rulebook (Screen with an assistant's second tab), after
   research and experiments on how the assistant learns best. Before it, BX-24, three small examples, each with its part of the tour, and a
   lighter big example.
 - The documentation was checked against the site and corrected on 2026-12-29, through PR 1005.

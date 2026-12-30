@@ -25,13 +25,15 @@ click opens that thing's menu. With the helper on the menu ends "Shift+right-cli
   right-click gives the browser's menu.
 - Shift+right-click: the browser's own menu, untouched. Nothing else ever gets it (UX-19, issue #847, Kiva's pick
   "Never", 2026-12-17): anywhere nothing has a list, no menu at all.
-- A text box (input, textarea, contenteditable, so CodeMirror too) gets `textActs`: Cut and Copy when something is
+- A text box (input, textarea, contenteditable, so CodeMirror too) gets `textActs` (lib/textacts.md): Cut and Copy when something is
   picked, Paste and Select all when it can be typed in. Each puts the focus and the selection back first (the menu took
   them, and `choose` blurs), then `document.execCommand` (cut, copy, selectAll, insertText): insertText keeps the box's
   own Undo and input events. Paste reads `navigator.clipboard.readText()`: Chrome and Edge ask leave the first time
   (Ctrl+V never asks); refused, nothing happens. The row's own actions stay on its number and ⋯: with them under the
   text ones the menu was so tall it flipped above the window's top (Bits UI shifts only sideways).
-- Esc is taken by a capture layer of `keys` while it is open, and the layer stops the key itself: without that the
+- One small menu at a time (lib/menus.md, KP-124): `menu` closes whatever is open before it opens. A box with our spell
+  check (`onWord`, lib/acts.ts) is asked first: on a word it underlined, it opens its card with the text actions.
+- Esc is taken by a capture layer of `keys` while it is open (`menuOpen`), and the layer stops the key itself: without that the
   bubble layers heard it too, and Esc on the menu paused the player or threw away a take being recorded (the
   fresh-eyes review, 2026-12-11).
 - While it is open Bits UI's scroll lock puts `pointer-events: none` on `<body>`, so a right-click on a second

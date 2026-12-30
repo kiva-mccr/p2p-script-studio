@@ -4,6 +4,7 @@
   import type { FileView, LiveOptions } from '../lib/livemd';
   import type { Miss, Picked } from '../lib/spell';
   import { spell } from '../lib/spell.svelte';
+  import type { Act } from '../lib/acts';
   import SpellMenu from './SpellMenu.svelte';
   import Notice from './Notice.svelte';
 
@@ -40,7 +41,7 @@
       onEscape: onescape ? () => onescape?.() : undefined,
       onPaste: onpaste ? (text) => onpaste(text) : undefined,
       onFocus: () => onfocus?.(),
-      onMiss: (miss, at, fix) => ((unsaved = ''), (fixing = { miss, at, fix })),
+      onMiss: (miss, at, fix, acts) => ((unsaved = ''), (fixing = { miss, at, fix, acts })),
       onChange: (t) => {
         value = t;
         oninput?.();
@@ -52,7 +53,7 @@
   onDestroy(() => ((gone = true), view?.destroy()));
 
   // Our spell check (SP-1b, lib/spellbox.ts): the card for a clicked word, as in Write's boxes (screens/TextField.md).
-  let fixing = $state<{ miss: Miss; at: { x: number; y: number }; fix: (word: string) => void } | null>(null);
+  let fixing = $state<{ miss: Miss; at: { x: number; y: number }; fix: (word: string) => void; acts?: Act[] } | null>(null);
   let unsaved = $state(''); // a word Add couldn't write to the shared folder
   async function fixed(picked: Picked) {
     const { miss, fix } = fixing!;
@@ -80,7 +81,7 @@
 </script>
 
 <div class="md" bind:this={host} style:--lines={lines || null} onfocusout={() => (unsaved = '')}></div>
-{#if fixing}<SpellMenu miss={fixing.miss} at={fixing.at} canAdd={scriptWords && spell.canAdd} onDone={fixed} />{/if}
+{#if fixing}<SpellMenu miss={fixing.miss} at={fixing.at} canAdd={scriptWords && spell.canAdd} acts={fixing.acts} onDone={fixed} />{/if}
 {#if unsaved}<Notice>“<span data-hide>{unsaved}</span>” couldn't be added to the script's words: the shared folder couldn't be written. It is underlined again once you type; try once the folder is back.</Notice>{/if}
 
 <style>

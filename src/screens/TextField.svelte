@@ -9,6 +9,7 @@
   import { colour, noDollars } from '../lib/equations';
   import { spell } from '../lib/spell.svelte';
   import type { Miss, Picked } from '../lib/spell';
+  import { markAt, onWord, type Act } from '../lib/acts';
   import SpellMenu from './SpellMenu.svelte';
   import Notice from './Notice.svelte';
   import { findQuotes, follow, type Span } from '../lib/quotefollow';
@@ -295,7 +296,7 @@
   // typed in, and drawn under a copy of its text (`.squiggles`). A click on an underlined word in a box already typed
   // in opens SpellMenu under it. The browser's own check is off once ours has answered (`spell.ready`).
   let misses = $state<Miss[]>([]);
-  let fixing = $state<{ miss: Miss; at: { x: number; y: number } } | null>(null);
+  let fixing = $state<{ miss: Miss; at: { x: number; y: number }; acts?: Act[] } | null>(null);
   const shownMisses = $derived(misses.filter((m) => value.slice(m.start, m.end) === m.word));
   $effect(() => {
     if (!focused || locked) return;
@@ -324,15 +325,24 @@
   function clicked(e: MouseEvent) {
     clearTimeout(opening);
     if (!box || !squiggles || locked || e.button !== 0 || e.detail !== 1 || box.selectionStart !== box.selectionEnd || !wasFocused) return;
-    const hit = [...squiggles.querySelectorAll('.miss')].findIndex((el) =>
-      [...el.getClientRects()].some((r) => e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom));
-    const miss = shownMisses[hit];
+    const miss = missAt({ x: e.clientX, y: e.clientY });
     if (!miss) return;
     e.stopPropagation(); // not also a click on a reviewer's quote (WriteRow's `clickQuote`)
-    const spot = caretAt(box, miss.start);
-    const rect = box.getBoundingClientRect();
-    const at = { x: rect.left + spot.left, y: rect.top + spot.top + spot.height };
+    const at = under(box, miss);
     opening = setTimeout(() => focused && (fixing = { miss, at }), DOUBLE_CLICK);
+  }
+  const missAt = (at: { x: number; y: number }) => (squiggles && !locked ? shownMisses[markAt(squiggles.querySelectorAll('.miss'), at)] : undefined);
+  function under(field: HTMLTextAreaElement, miss: Miss) {
+    const spot = caretAt(field, miss.start);
+    const rect = field.getBoundingClientRect();
+    return { x: rect.left + spot.left, y: rect.top + spot.top + spot.height };
+  }
+  // A right-click on one (KP-124, screens/ActMenu.svelte): the card at once, with Paste and the rest under the fixes.
+  function rightClicked(on: { x: number; y: number }, acts: Act[]) {
+    clearTimeout(opening);
+    const miss = missAt(on);
+    if (box && miss) fixing = { miss, at: under(box, miss), acts };
+    return !!miss;
   }
   const DOUBLE_CLICK = 250;
   let wasFocused = false; // the box had the keyboard before this click: the first click only puts the caret in
@@ -416,7 +426,7 @@
     </div>
   {/if}
   <textarea bind:this={box} bind:value aria-label={label} {placeholder} readonly={locked} oninput={input} onkeydown={keydown} onpaste={paste}
-    onmousedown={(e) => ((wasFocused = focused), mousedown(e))} onclick={clicked} spellcheck={spell.ready ? 'false' : undefined}
+    onmousedown={(e) => ((wasFocused = focused), mousedown(e))} onclick={clicked} spellcheck={spell.ready ? 'false' : undefined} {@attach onWord(rightClicked)}
     onfocus={() => ((focused = true), startMarks(), look())} onblur={() => ((focused = false), (selecting = false), (unsaved = ''), (marks = []))}
     onmouseup={look} onkeyup={look} onselect={look}></textarea>
   <div class="shown" aria-hidden="true" data-hide={own ? undefined : ''} use:math={html}>{@html html}</div>
@@ -426,7 +436,7 @@
   {#if (focused || fixing) && shownMisses.length}
     <div class="squiggles" aria-hidden="true" bind:this={squiggles} data-hide={own ? undefined : ''}>{#each pieces as piece, i (i)}{#if piece.miss}<span class="miss">{piece.text}</span>{:else}{piece.text}{/if}{/each}</div>
   {/if}
-  {#if fixing}<SpellMenu miss={fixing.miss} at={fixing.at} canAdd={spell.canAdd} onDone={fixed} />{/if}
+  {#if fixing}<SpellMenu miss={fixing.miss} at={fixing.at} canAdd={spell.canAdd} acts={fixing.acts} onDone={fixed} />{/if}
   {#if unsaved}<div class="pop under"><Notice>“<span data-hide>{unsaved}</span>” couldn't be added to the script's words: the shared folder couldn't be written. It is underlined again; try once the folder is back.</Notice></div>{/if}
 </div>
 
