@@ -8,7 +8,7 @@
   import { DropdownMenu } from 'bits-ui';
   import { onMount } from 'svelte';
   import { helpers } from '../lib/helpers.svelte';
-  import { keys } from '../lib/keys';
+  import { menuOpen } from '../lib/menus';
   import { shown, speakerList } from '../lib/speakerlist.svelte';
   import '../menu.css';
 
@@ -27,9 +27,9 @@
     if (chip?.isConnected) chip.focus();
   }
 
-  // While it is open Esc closes only the list (lib/keys.md: a capture layer stops the key itself), as ActMenu's.
+  // While it is open Esc closes only the list (lib/menus.md), as ActMenu's.
   $effect(() => {
-    if (open) return keys.on({ Escape: (e) => (e.stopPropagation(), e.preventDefault(), close(), true) }, { capture: true });
+    if (open) return menuOpen(close);
   });
 </script>
 

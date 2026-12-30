@@ -273,3 +273,13 @@ test('the top bar\'s ⋯ and ? are menus walked with the arrow keys; Export / Sh
   await expect(bar.getByRole('dialog', { name: 'Export and share' })).toHaveCount(0);
   await expect(share).toBeFocused();
 });
+
+test('KP-124: a right-click with another small menu open closes that one first', async ({ page, studio }) => {
+  await studio.openExample();
+  await page.locator('.add-button').first().click();
+  await expect(page.locator('.add-menu')).toBeVisible();
+  const at = (await page.locator('[data-row]').nth(1).locator('.num').boundingBox())!;
+  await page.mouse.click(at.x + at.width / 2, at.y + at.height / 2, { button: 'right' }); // the open menu holds the page's pointer
+  await expect(menu(page)).toBeVisible();
+  await expect(page.locator('.act-menu')).toHaveCount(1);
+});

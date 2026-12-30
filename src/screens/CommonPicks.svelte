@@ -5,7 +5,7 @@
   // (src/menu.css): arrow keys, Esc, click outside, and it stays on screen.
   import { DropdownMenu } from 'bits-ui';
   import IcInfo from '@lucide/svelte/icons/info';
-  import { keys } from '../lib/keys';
+  import { menuOpen } from '../lib/menus';
   import '../menu.css';
 
   // `shape`: a width and height, drawn as a small outline before the name.
@@ -16,9 +16,9 @@
   // The outline's size: its longer side 20 px.
   const box = ([w, h]: [number, number]) => `width: ${Math.round((w / Math.max(w, h)) * 20)}px; height: ${Math.round((h / Math.max(w, h)) * 20)}px`;
 
-  // While it is open, Esc closes only the menu (lib/keys.md), never the export window behind it.
+  // While it is open, Esc closes only the menu, never the export window behind it (lib/menus.md).
   $effect(() => {
-    if (open) return keys.on({ Escape: (e) => (e.stopPropagation(), e.preventDefault(), (open = false), true) }, { capture: true });
+    if (open) return menuOpen(() => (open = false));
   });
 </script>
 

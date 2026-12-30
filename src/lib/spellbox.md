@@ -12,6 +12,7 @@ same check (lib/spell.md, `blankMarkdown`) and the same card (screens/SpellMenu.
 - Checked only while the box has the focus, and the marks go on blur, as in Write's boxes, except when the focus has
   gone to the card for one of them (`.spell-menu`).
 - A click opens the card after 250 ms (a double-click still selects the word), only with nothing selected.
+- A right-click on one opens the card at once with Paste and the rest under the fixes (KP-124, `onWord`, lib/acts.ts).
 - A fix is one CodeMirror change (`input.spell`), so Ctrl+Z takes it back; it goes in only if the word is still there.
 - Words added or ignored in another box are checked again at this box's next typing; `forget` takes them out of the
   box that asked at once.

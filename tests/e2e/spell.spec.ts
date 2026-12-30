@@ -121,6 +121,88 @@ test('a double-click still selects the word; a click elsewhere only closes the c
   await expect(page.getByLabel('On screen, row 1')).toBeFocused();
 });
 
+// KP-124 (Kiva, 2026-12-30): a right-click with the card open put the Paste menu under it, and both stayed.
+async function rightClickWord(page: Page, word: string) {
+  const at = (await page.locator('.squiggles .miss, .cm-miss', { hasText: word }).boundingBox())!;
+  await page.mouse.click(at.x + at.width / 2, at.y + at.height / 2, { button: 'right' }); // an open card holds the page's pointer
+}
+
+test('KP-124: a right-click on a misspelled word is one menu, the fixes with Paste and Select all under them', async ({ page, studio }) => {
+  await studio.openExample();
+  const box = page.getByLabel(BOX);
+  await box.click();
+  await typeIn(page, 'A leaf makes oxigen and suger.', 'suger');
+  await rightClickWord(page, 'oxigen');
+  const card = page.getByRole('menu', { name: 'Spelling of oxigen' });
+  await expect(card.getByRole('menuitem').last()).toHaveText('Select allCtrl+A');
+  await expect(page.getByRole('menu')).toHaveCount(1);
+  // On another misspelled word: its card instead of this one.
+  await rightClickWord(page, 'suger');
+  await expect(page.getByRole('menu', { name: 'Spelling of suger' })).toBeVisible();
+  await expect(page.getByRole('menu')).toHaveCount(1);
+  // On good words: the text menu alone, whatever was open.
+  await rightClickWord(page, 'oxigen');
+  await expect(card).toBeVisible();
+  const field = (await box.boundingBox())!;
+  await page.mouse.click(field.x + 12, field.y + 12, { button: 'right' });
+  await expect(page.getByRole('menu', { name: 'Actions' })).toBeVisible();
+  await expect(page.getByRole('menu')).toHaveCount(1);
+  // And back from that menu to the word.
+  await box.press('Escape');
+  await box.click({ position: { x: 4, y: 4 } });
+  await rightClickWord(page, 'oxigen');
+  await card.getByRole('menuitem', { name: 'oxygen' }).click();
+  await expect(box).toHaveValue('A leaf makes oxygen and suger.');
+  await expect(box).toBeFocused();
+  // Select all, then Copy: the selection is still the box's own when the menu opened on a word in it.
+  await rightClickWord(page, 'suger');
+  await page.getByRole('menuitem', { name: 'Select all' }).click();
+  await expect.poll(() => box.evaluate((el: HTMLTextAreaElement) => el.value.slice(el.selectionStart, el.selectionEnd))).toBe('A leaf makes oxygen and suger.');
+  // A left-click's card has no Paste, as before.
+  await box.click({ position: { x: 4, y: 4 } });
+  await clickWord(page, 'suger');
+  await expect(page.getByRole('menuitem', { name: 'Ignore' })).toBeVisible();
+  await expect(page.getByRole('menuitem', { name: 'Paste' })).toHaveCount(0);
+  await rightClickWord(page, 'suger'); // the card open: it gives way to the one with Paste
+  await expect(page.getByRole('menuitem', { name: 'Paste' })).toBeVisible();
+  await expect(page.getByRole('menu')).toHaveCount(1);
+});
+
+test('KP-124: in a low window the menu scrolls instead of running off it', async ({ page, studio }) => {
+  await page.setViewportSize({ width: 1280, height: 420 });
+  await studio.openExample();
+  await page.getByLabel(BOX).click();
+  await typeIn(page, 'A leaf makes oxigen.', 'oxigen');
+  await rightClickWord(page, 'oxigen');
+  const card = page.getByRole('menu', { name: 'Spelling of oxigen' });
+  await expect(card).toBeVisible();
+  await expect.poll(async () => { const b = (await card.boundingBox())!; return b.y >= 0 && b.y + b.height <= 420; }).toBe(true);
+  await card.getByRole('menuitem', { name: 'Select all' }).click();
+  await expect(card).toHaveCount(0);
+});
+
+test('KP-124: Planning notes too, and Paste goes in at the click', async ({ page, studio, context }) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  await studio.openExample();
+  await page.getByRole('button', { name: 'Open planning' }).click();
+  const notes = page.getByLabel('Planning notes');
+  await notes.fill('Say how oxigen is made.');
+  await expect(page.locator('.cm-miss', { hasText: 'oxigen' })).toBeVisible({ timeout: 20_000 });
+  await page.evaluate(() => navigator.clipboard.writeText('Pasted.'));
+  await rightClickWord(page, 'oxigen');
+  const card = page.getByRole('menu', { name: 'Spelling of oxigen' });
+  await expect(card.getByRole('menuitem', { name: 'oxygen' })).toBeVisible();
+  await expect(page.getByRole('menu')).toHaveCount(1);
+  await card.getByRole('menuitem', { name: 'oxygen' }).click();
+  await expect.poll(() => lines(notes)).toContain('Say how oxygen is made.');
+  // Paste goes where the right-click put the cursor: in the word.
+  await notes.fill('Say how suger is made.');
+  await expect(page.locator('.cm-miss', { hasText: 'suger' })).toBeVisible();
+  await rightClickWord(page, 'suger');
+  await page.getByRole('menuitem', { name: 'Paste' }).click();
+  await expect.poll(() => lines(notes)).toMatch(/Say how s\w*Pasted\.\w*r is made\./);
+});
+
 // SP-1b: the Markdown boxes (CodeMirror): Planning, comments and the wiki.
 async function clickMiss(page: Page, word: string) {
   const miss = page.locator('.cm-miss', { hasText: word });

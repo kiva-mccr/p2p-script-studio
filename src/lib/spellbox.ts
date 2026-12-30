@@ -5,9 +5,11 @@ import { StateEffect, StateField } from '@codemirror/state';
 import { Decoration, EditorView, ViewPlugin, type DecorationSet, type ViewUpdate } from '@codemirror/view';
 import { spell } from './spell.svelte';
 import type { Miss } from './spell';
+import { markAt, onWord, type Act } from './acts';
 
-/** A click on an underlined word: the word, where to open the card (window coordinates), and how to put a fix in. */
-export type OnMiss = (miss: Miss, at: { x: number; y: number }, fix: (word: string) => void) => void;
+/** A click on an underlined word: the word, where to open the card (window coordinates), how to put a fix in, and from a
+ * right-click the text actions that go under the fixes (KP-124). */
+export type OnMiss = (miss: Miss, at: { x: number; y: number }, fix: (word: string) => void, acts?: Act[]) => void;
 
 const found = StateEffect.define<Miss[]>();
 const missMark = Decoration.mark({ class: 'cm-miss' });
@@ -66,9 +68,32 @@ function checker(markdown: boolean) {
 /** The spell check for a live box. Words added or ignored elsewhere are checked again at the next typing. */
 export function spellChecked(onMiss: OnMiss) {
   let opening: ReturnType<typeof setTimeout> | undefined;
+  // How to open the card for an underlined word; null when it is no longer one.
+  function card(view: EditorView, el: Element, acts?: Act[]): (() => void) | null {
+    const at = view.posAtDOM(el);
+    const miss = view.state.field(misses).list.find((m) => at >= m.start && at < m.end);
+    const spot = miss && view.coordsAtPos(miss.start);
+    if (!miss || !spot) return null;
+    return () => onMiss(miss, { x: spot.left, y: spot.bottom }, (word) => {
+      const now = view.state.field(misses).list.find((m) => m.word === miss.word && m.start === miss.start) ?? miss;
+      if (view.state.doc.sliceString(now.start, now.end) !== now.word) return; // the text moved on under the card
+      view.dispatch({ changes: { from: now.start, to: now.end, insert: word }, selection: { anchor: now.start + word.length }, userEvent: 'input.spell' });
+    }, acts);
+  }
   return [
     misses,
     checker(true),
+    // A right-click on one opens the card at once (KP-124, screens/ActMenu.svelte).
+    ViewPlugin.define((view) => ({
+      destroy: onWord((on, acts) => {
+        clearTimeout(opening);
+        const marks = view.contentDOM.querySelectorAll('.cm-miss');
+        const el = marks[markAt(marks, on)];
+        const open = el && card(view, el, acts);
+        open?.();
+        return !!open;
+      })(view.contentDOM),
+    })),
     // The browser's own check is off once ours has answered (lib/spell.md, `ready`).
     EditorView.contentAttributes.of(() => ({ spellcheck: spell.ready ? 'false' : 'true' })),
     EditorView.domEventHandlers({
@@ -77,16 +102,8 @@ export function spellChecked(onMiss: OnMiss) {
         clearTimeout(opening);
         const el = e.target instanceof Element ? e.target.closest('.cm-miss') : null;
         if (!el || e.button !== 0 || e.detail !== 1 || !view.state.selection.main.empty) return false;
-        const at = view.posAtDOM(el);
-        const miss = view.state.field(misses).list.find((m) => at >= m.start && at < m.end);
-        if (!miss) return false;
-        const spot = view.coordsAtPos(miss.start);
-        if (!spot) return false;
-        opening = setTimeout(() => onMiss(miss, { x: spot.left, y: spot.bottom }, (word) => {
-          const now = view.state.field(misses).list.find((m) => m.word === miss.word && m.start === miss.start) ?? miss;
-          if (view.state.doc.sliceString(now.start, now.end) !== now.word) return; // the text moved on under the card
-          view.dispatch({ changes: { from: now.start, to: now.end, insert: word }, selection: { anchor: now.start + word.length }, userEvent: 'input.spell' });
-        }), DOUBLE_CLICK);
+        const open = card(view, el);
+        if (open) opening = setTimeout(open, DOUBLE_CLICK);
         return false;
       },
     }),

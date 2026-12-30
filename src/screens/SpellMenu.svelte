@@ -7,29 +7,36 @@
   import IcEyeOff from '@lucide/svelte/icons/eye-off';
   import IcBookPlus from '@lucide/svelte/icons/book-plus';
   import Icon from './Icon.svelte';
-  import { keys } from '../lib/keys';
+  import { menuOpen } from '../lib/menus';
+  import type { Act } from '../lib/acts';
+  import { show } from '../lib/shortcuts.svelte';
   import type { Miss, Picked } from '../lib/spell';
   import '../menu.css';
 
   // `at`: where it opens, under the word (window coordinates). `onDone` runs once it has gone, with what was picked:
   // a fix, Ignore, Add, or null (closed with Esc or a click elsewhere).
-  let { miss, at, canAdd, onDone }: {
-    miss: Miss; at: { x: number; y: number }; canAdd: boolean; onDone: (picked: Picked) => void;
+  // `acts`: from a right-click (KP-124), the text actions (Paste…) under the rest; one runs after `onDone(null)`.
+  let { miss, at, canAdd, acts = [], onDone }: {
+    miss: Miss; at: { x: number; y: number }; canAdd: boolean; acts?: Act[]; onDone: (picked: Picked) => void;
   } = $props();
   let open = $state(true);
   let picked: Picked = null;
+  let then: (() => void) | undefined;
+  let gone: (() => void) | undefined;
   const anchor = { getBoundingClientRect: () => DOMRect.fromRect({ x: at.x, y: at.y, width: 0, height: 0 }) };
 
   async function close() {
     await tick();
     onDone(picked);
+    then?.();
+    gone?.();
   }
   $effect(() => {
     if (!open) void close();
   });
-  // While it is open, Esc closes only the card (lib/keys.md).
+  // While it is open, Esc closes only the card ; a right-click elsewhere closes it and waits until it has handed back (lib/menus.md).
   $effect(() => {
-    if (open) return keys.on({ Escape: (e) => (e.stopPropagation(), e.preventDefault(), (open = false), true) }, { capture: true });
+    if (open) return menuOpen(() => new Promise<void>((done) => ((gone = done), (open = false))));
   });
   const choose = (what: Picked) => ((picked = what), (open = false));
 </script>
@@ -49,11 +56,19 @@
       {#if canAdd}
         <DropdownMenu.Item class="act" onSelect={() => choose('add')}><span class="way"><Icon of={IcBookPlus} size={16} />Add to the script's words</span></DropdownMenu.Item>
       {/if}
+      {#if acts.length}
+        <div class="act-line"></div>
+        {#each acts as act (act.name)}
+          <DropdownMenu.Item class="act" onSelect={() => ((then = act.run), choose(null))}>{act.name}{#if act.key}<kbd>{show(act.key)}</kbd>{/if}</DropdownMenu.Item>
+        {/each}
+      {/if}
     </DropdownMenu.Content>
   </DropdownMenu.Portal>
 </DropdownMenu.Root>
 
 <style>
+  /* In a low window it scrolls rather than runs off it: with Paste and Select all it is about 310 px. */
+  :global(.spell-menu) { box-sizing: border-box; max-height: var(--bits-dropdown-menu-content-available-height); overflow-y: auto; }
   :global(.spell-menu .fix) { font-weight: 600; }
   :global(.spell-menu .none) { border: 0; margin: 0; }
   .way { display: inline-flex; align-items: center; gap: 10px; }

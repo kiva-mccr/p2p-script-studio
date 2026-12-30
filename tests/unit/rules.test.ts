@@ -67,6 +67,12 @@ describe('standing rules', () => {
     expect(own, 'add a layer with keys.on (or keys.watch to only see keys): lib/keys.md').toEqual([]);
   });
 
+  it('a menu drawn by Bits UI says it is open (KP-124, lib/menus.md): a right-click then closes it before the next opens', () => {
+    const drawn = [...text].filter(([, t]) => t.includes('<DropdownMenu.Root')).map(([f, t]) => [f, t.includes('return menuOpen(')]);
+    expect(drawn.length).toBeGreaterThan(3);
+    expect(drawn.filter(([, says]) => !says)).toEqual([]);
+  });
+
   it('one right-click menu (AR-7b, lib/acts.md): a thing lists its actions, and only ActMenu hears a right-click', () => {
     // Feedback's picking holds the page's right-clicks back while it is on; it shows no menu.
     expect(using(/contextmenu/i, ['src/screens/ActMenu.svelte', 'src/screens/Feedback.svelte'])).toEqual([]);
