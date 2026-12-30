@@ -1,6 +1,6 @@
 # Script Studio: steps, what shipped, and the numbers
 
-Written on every merge to main (newest: PR 1014, 2026-12-29). The numbers are in [tally.csv](tally.csv) (the app's size) and [index.csv](index.csv) (the speed session).
+Written on every merge to main (newest: PR 1015, 2026-12-30). The numbers are in [tally.csv](tally.csv) (the app's size) and [index.csv](index.csv) (the speed session).
 
 ## Steps
 
@@ -22,6 +22,7 @@ A step drops off once a merged PR names its ID.
 
 ## Merged
 
+- 2026-12-30 · [PR 1015](https://github.com/kiva-mccr/p2p-script-studio/pull/1015): An assistant's answer pasted as one block is read whole (WL-8)
 - 2026-12-29 · [PR 1014](https://github.com/kiva-mccr/p2p-script-studio/pull/1014): A lesson applies or doesn't, and why (WL-7)
 - 2026-12-29 · [PR 1012](https://github.com/kiva-mccr/p2p-script-studio/pull/1012): An on-hold comment's card lights its row and words (KP-123)
 - 2026-12-29 · [PR 1010](https://github.com/kiva-mccr/p2p-script-studio/pull/1010): The team rulebook: the assistant learns from every comment that ended (WL-6)
@@ -61,7 +62,6 @@ A step drops off once a merged PR names its ID.
 - 2026-12-23 · [PR 968](https://github.com/kiva-mccr/p2p-script-studio/pull/968): TL-4: timeline files as small thumbnails in one line in Write
 - 2026-12-23 · [PR 970](https://github.com/kiva-mccr/p2p-script-studio/pull/970): Speed and code-structure survey (PF-23..29, OR-1..5); code audit 2026-12-23 (PRs 880-964)
 - 2026-12-23 · [PR 966](https://github.com/kiva-mccr/p2p-script-studio/pull/966): TL-3: Full and Big preview made one; Full's preview grows
-- 2026-12-23 · [PR 969](https://github.com/kiva-mccr/p2p-script-studio/pull/969): DR-3a: Sketch's two menus, frames with onion skin, colours, widths and Polygon; the box is told the tab
 
 ## The app's size
 
