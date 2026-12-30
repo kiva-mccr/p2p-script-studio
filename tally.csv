@@ -315,3 +315,4 @@ date,commit,pr,files,lines,functions,tokens_k,sensors,title
 2026-12-29,c436c33,1012,565,51623,9702,1241,106,"An on-hold comment's card lights its row and words (KP-123)"
 2026-12-29,7beb6ce,1014,566,51792,9746,1246,106,"A lesson applies or doesn't, and why (WL-7)"
 2026-12-30,27b835c,1015,566,51809,9748,1246,106,"An assistant's answer pasted as one block is read whole (WL-8)"
+2026-12-30,3675f01,1016,567,51951,9780,1249,106,"Reword a suggested rule in the rulebook's tick list (WL-9)"
