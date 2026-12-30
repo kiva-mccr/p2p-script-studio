@@ -120,6 +120,27 @@ ${rows.join('\n\n')}
 const bare = (field: string) => field.replace(/[\u0000-\u001f\u007f]+/g, ' ').trim().replace(/^[*_`"'“”‘’\s]+|[*_`"'“”‘’\s]+$/g, '');
 const count = (text: string) => text.split(/\s+/).filter(Boolean).length;
 
+/** An assistant's answer as lines, one entry on each, also when it came as one block (WL-8). `head` finds where an
+ *  entry starts, up to its first |. A head in the middle of a line starts a new one only where the entry before it is
+ *  whole (it has its fields, or stops at a "-") or where only plain words come before it: a rule that ends in "NEW"
+ *  stays in one piece. */
+export function entries(text: string, head: RegExp): string[] {
+  return text.split(/\r?\n/).flatMap((line) => {
+    const out: string[] = [];
+    let from = 0;
+    for (const m of line.matchAll(head)) {
+      const before = line.slice(from, m.index);
+      const bars = before.split('|').length - 1;
+      if (bars >= 3 || (bars ? /\|[\s*•\-–—]*[\-–—][\s*•\-–—]*$/.test(before) : !/[\p{L}\p{N}]$/u.test(before))) {
+        out.push(before);
+        from = m.index;
+      }
+    }
+    return [...out, line.slice(from)];
+  });
+}
+const FLAG = /\**ROW\s+#?\d+\**\s*\|/g;
+
 /** The assistant's answer as flags. `rules`: every wiki page's, so an answer still reads after the
  *  picks change. `numbers`: the rows' numbers as they were when the text was copied, when known.
  *  Only lines in the asked form are read, as plain words: anything else it wrote
@@ -133,8 +154,8 @@ export function readAnswer(text: string, rows: Row[], numbers: Map<string, numbe
   for (const r of rules) known(r.code, { lesson: r.text, path: r.path, page: r.page });
   const answer: Answer = { notes: [], swaps: 0, unread: 0 };
   const seen = new Set<string>();
-  for (const line of text.split(/\r?\n/)) {
-    if (line.trim() === EXAMPLE) continue; // the instructions pasted back with the answer
+  for (const line of entries(text, FLAG)) {
+    if (line.trim().startsWith(EXAMPLE)) continue; // the instructions pasted back with the answer
     const m = /^[\s>*\-•\d.)`|]*\**ROW\s+#?(\d+)\**\s*\|(.*)$/i.exec(line);
     if (!m) {
       if (/^[\s>*\-•`|]*\**ROW\s*#?\d+\**\s*[-–:,&]/i.test(line)) answer.unread++; // "ROW 1-2 | …", "Row 3: …": a flag in another form

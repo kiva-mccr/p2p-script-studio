@@ -3298,6 +3298,10 @@ One PR each, in this order.
   the front matter is the app's own one-line kind (yaml and js-yaml are kept but more than this needs; gray-matter and
   front-matter have had no release since 2023).
   Then, with LM-1's live box, a lesson's front matter showed on top of its page: hidden like the title line (2026-12-11).
+- [x] **WL-8** An assistant's answer pasted as one block (the user, 2026-12-30: "some agents like giving everything as one
+  block where I then have to go in and and lines before every single "NEW""; Go the same day, for both paste boxes).
+  Only the first change or flag of a block was read. Now each NEW, CHANGE and ROW starts its own, wherever it sits; the
+  pasted text stays as it is (lib/assist.md, `entries`). No library: the answer's form is the app's own.
 - [x] **WL-7** Say whether a lesson applies, and why (the user, 2026-12-29: "a way to say the lesson does or doesn't
   apply and why so it can be used as data to get better"; mock-up https://claude.ai/artifact/DMNi2qzTWGxycS33WNs23u;
   picks: one line you can skip, over ready-made reasons and a required one; the card stays until the row is fixed, over

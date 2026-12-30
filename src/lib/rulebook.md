@@ -27,6 +27,7 @@ every script. `gather` reads the folder, `bookPack` is the text a person copies,
 - A CHANGE is read only for a rule copied (the codes at Copy), and the answer's C numbers only for comments copied: the
   window keeps both per picked folder while the page is open. A change whose rule is no longer on the page (edited
   meanwhile) is added as a new rule, never lost.
+- An answer in one block is read as if each NEW and CHANGE had its own line (WL-8, `entries` in lib/assist.md).
 - At most `MOST` comments go in one copy, oldest first; the rest wait for the next update. Only the ones copied are
   marked taken in.
 - Only the rulebook's top-level list items are rules it changes. Lines indented under an item ("Not when: …") are part

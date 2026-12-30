@@ -95,6 +95,16 @@ describe('an answer that is not quite as asked', () => {
     expect(read('ROW 1 | simple | Plain. | - | EDITOR', then).notes[0]).toMatchObject({ row: 'r2', words: 'simple' });
   });
 
+  // WL-8 (Kiva, 2026-12-30): some assistants give everything as one block; only its first flag was read.
+  it('reads flags given as one block as it reads separate lines', () => {
+    const lines = ['ROW 2 | simple | Plain words, as in row 1. | everyday | L-g0001', '**ROW 1** | food | Vague. | - | EDITOR', 'ROW 2 | kitchen | Shoot it. | - | L-00002'];
+    const want = read(lines.join('\n'));
+    expect(want.notes).toHaveLength(3);
+    for (const gap of [' ', '', ' - ']) expect(read(lines.join(gap)), `between: "${gap}"`).toEqual(want);
+    expect(read(`Here is what I found: ${lines.join(' ')}`)).toEqual(want);
+    expect(read('ROW 1 | food | Vague. | - ROW 2 | simple | Plain. | everyday').notes.map((n) => n.row)).toEqual(['r1', 'r2']);
+  });
+
   it("passes over the instructions' own example, pasted back with the answer", () => {
     const text = pack({ title: 'T', rows, numbers, past: lessons, guide: '', names: false });
     expect(read(text)).toEqual({ notes: [], swaps: 0, unread: 0 });
