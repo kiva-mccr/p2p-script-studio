@@ -9,10 +9,11 @@
   // team rulebook and every comment ended since the last update, paste the assistant's answer back, tick each change
   // that is right, and save it to the wiki page. See AssistantBook.md.
   import Notice from './Notice.svelte';
+  import BookChange from './BookChange.svelte';
   import { glide } from '../lib/glide';
   import Spin from './Spin.svelte';
   import type { Aside } from '../lib/assist';
-  import { BOOK, MOST, addTaken, applyChanges, bookPack, countsOf, gather, readChanges, removeTaken, takenIn, type Change, type Gathered } from '../lib/rulebook';
+  import { BOOK, MOST, addTaken, applyChanges, bookPack, countsOf, exceptionsOf, gather, readChanges, removeTaken, takenIn, type Change, type Gathered } from '../lib/rulebook';
   import { pickPage, rulesOf, type Rule } from '../lib/screenpages';
   import { undo } from '../lib/undo.svelte';
   import { newPageName, readPage, saveVersion, writePage, type Page } from '../lib/wiki';
@@ -29,6 +30,7 @@
   let copied = $state<'' | 'copied' | 'failed'>('');
   let answer = $state('');
   let ticked = $state.raw<Set<number>>(new Set());
+  let edits = $state.raw<Map<number, Pick<Change, 'rule' | 'not'>>>(new Map()); // the rules reworded, by place in the list (WL-9)
   let busy = $state(false);
   let failed = $state(false);
 
@@ -54,7 +56,7 @@
       last = { ids: sending.map((e) => e.id), rules };
       copiedAt.set(root.name, last);
       copied = 'copied';
-      ticked = new Set();
+      restart();
     } catch {
       copied = 'failed';
     }
@@ -63,8 +65,23 @@
   // Read against the rules and the comments as they were copied: an answer names them by those. A rule edited since is
   // still read, and its change is added as a new rule on Save.
   const read = $derived(last ? readChanges(answer, last.rules, last.ids.length) : { changes: [], unread: 0 });
-  const chosen = $derived(read.changes.filter((_, i) => ticked.has(i)));
+  const changes = $derived(read.changes.map((c, i) => ({ ...c, ...edits.get(i) })));
+  const chosen = $derived(changes.filter((_, i) => ticked.has(i)));
+  const restart = () => ((ticked = new Set()), (edits = new Map()));
   const tick = (i: number, on: boolean) => (ticked = new Set([...ticked].filter((n) => n !== i).concat(on ? [i] : [])));
+  // A rule reworded, or its "Not when" changed, ticks itself (Kiva's pick); back to the assistant's words, it is no edit.
+  function edit(i: number, words: Pick<Change, 'rule' | 'not'>) {
+    const c = read.changes[i];
+    const next = new Map(edits);
+    if (words.rule === c.rule && words.not === c.not) next.delete(i);
+    else next.set(i, words);
+    edits = next;
+    tick(i, true);
+  }
+  const putBack = (i: number) => (edits = new Map([...edits].filter(([n]) => n !== i)));
+  const excepts = $derived(exceptionsOf(last?.rules ?? []));
+  const byId = $derived(new Map(found?.ended.map((e) => [e.id, e])));
+  const behind = (from: number[]) => from.flatMap((n) => byId.get(last?.ids[n - 1] ?? '') ?? []);
 
   async function save() {
     if (!last || !chosen.length || busy) return;
@@ -97,7 +114,6 @@
     }
     busy = false;
   }
-  const label = (c: Change) => (c.kind === 'new' ? 'New' : 'Change');
 </script>
 
 <div class="body" data-rulebook>
@@ -126,22 +142,16 @@
   </div>
 
   <h3>2. Paste the changes back</h3>
-  <textarea rows="5" bind:value={answer} oninput={() => (ticked = new Set())} aria-label="The assistant's changes" placeholder="NEW | rule | not when or - | C1 C4" spellcheck="false" disabled={!last}></textarea>
+  <textarea rows="5" bind:value={answer} oninput={restart} aria-label="The assistant's changes" placeholder="NEW | rule | not when or - | C1 C4" spellcheck="false" disabled={!last}></textarea>
   {#if !last}
     <p class="quiet help">Copy first: the answer names the comments as they were copied.</p>
   {:else if answer.trim()}
     {#if read.changes.length}
-      <p class="quiet">Tick the ones that are right. Nothing is saved until you do.</p>
+      <p class="quiet">Tick the ones that are right: only those are saved. Double-click a rule to reword it.</p>
       <ul class="changes" aria-label="Changes the assistant suggests" {@attach glide}>
-        {#each read.changes as c, i (i)}
-          <li>
-            <label>
-              <input type="checkbox" checked={ticked.has(i)} onchange={(e) => tick(i, e.currentTarget.checked)} />
-              <span><span class="tag" class:new={c.kind === 'new'}>{label(c)}</span><span data-hide>{c.rule}</span>
-                <span class="quiet small" data-hide>{#if c.not}Not when: {c.not} · {/if}{#if c.kind === 'change' && c.was !== c.rule}was “{c.was}” · {/if}from {many(c.from.length, 'comment')}</span>
-              </span>
-            </label>
-          </li>
+        {#each changes as c, i (i)}
+          <BookChange change={c} first={read.changes[i]} edited={edits.has(i)} ticked={ticked.has(i)} {excepts} comments={behind(c.from)}
+            onTick={(on) => tick(i, on)} onEdit={(words) => edit(i, words)} onPutBack={() => putBack(i)} />
         {/each}
       </ul>
     {/if}
@@ -160,14 +170,8 @@
   .body { display: flex; flex-direction: column; gap: 8px; padding: 12px 20px 20px; }
   h3 { margin: 8px 0 0; font-size: var(--text-m); }
   .quiet { margin: 0; font-size: var(--text-m); color: var(--muted); }
-  .small { display: block; font-size: var(--text-s); }
   ul { margin: 0; padding-left: 18px; }
   textarea { font: inherit; font-size: var(--text-m); padding: 9px 11px; border: 1px solid var(--line-strong); border-radius: var(--radius-l); resize: vertical; }
   .changes { list-style: none; padding: 0; max-height: 280px; overflow-y: auto; overscroll-behavior: contain; }
-  .changes li { border-top: 1px solid var(--line); padding: 8px 0; font-size: var(--text-m); }
-  .changes label { display: flex; gap: 8px; align-items: flex-start; }
-  .changes input { margin-top: 4px; }
-  .tag { display: inline-block; margin-right: 6px; padding: 0 7px; border: 1px solid var(--line-strong); border-radius: var(--pill); font-size: var(--text-s); color: var(--muted); }
-  .tag.new { color: var(--accent); border-color: var(--accent); }
   .actions { display: flex; justify-content: flex-end; align-items: center; gap: 8px; }
 </style>

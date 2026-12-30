@@ -460,6 +460,94 @@ test('the team rulebook learns from every comment that ended, and only ticked ch
   await expect.poll(() => readFile(page, 'wiki/team-rulebook.md')).toBe('# Team rulebook\n');
 });
 
+// Rules reworded in the tick list, their "Not when" picked or written, and the comments behind them (WL-9, Kiva's picks
+// and Go 2026-12-30).
+test('a suggested rule is reworded and given its exception before it is saved', async ({ page, studio, context }) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  await studio.open({
+    ...files,
+    'wiki/team-rulebook.md': '# Team rulebook\n\n- Cut filler words.\n  Not when: the row ends the film\n',
+    ...note('Episode 03', '20261110T091000Z_done0001', { id: 'done0001', kind: 'comment', who: 'Ben', when: '2026-11-10T09:10:00Z', row: id(3), field: 'dialogue', quote: '', text: 'No exclamation marks, please.', line: 'Wow!' }),
+    ...note('Episode 03', '20261110T092000Z_rslv0001', { id: 'rslv0001', kind: 'resolve', who: 'Ana', when: '2026-11-10T09:20:00Z', about: 'done0001' }),
+  });
+  await page.getByRole('button', { name: 'Export / Share' }).click();
+  await page.getByRole('button', { name: 'Screen with an assistant…' }).click();
+  const win = page.getByRole('dialog', { name: 'Screen with an assistant' });
+  await win.getByRole('button', { name: 'Update the rulebook' }).click();
+  await win.getByRole('button', { name: 'Copy for an assistant' }).click();
+  await expect(win.getByRole('button', { name: 'Copied' })).toBeVisible();
+  const answer = ['NEW | Leave shouting out. | a quote | C2', 'NEW | Say it plainly. | - | C1 C2', 'NEW | Warmer colours. | - | C1'].join('\n');
+  const box = win.getByLabel("The assistant's changes");
+  await box.fill(answer);
+  const items = win.getByRole('list', { name: 'Changes the assistant suggests' }).getByRole('listitem');
+  const [one, two, three] = [items.nth(0), items.nth(1), items.nth(2)];
+  const save = win.getByRole('button', { name: /^Save/ });
+
+  // Esc drops the words and leaves the window open; a double-click ticks nothing by itself.
+  await one.getByText('Leave shouting out.').dblclick();
+  const rule = one.getByLabel('The rule', { exact: true });
+  await expect(rule).toBeFocused();
+  await rule.fill('Something else');
+  await rule.press('Escape');
+  await expect(one.getByText('Leave shouting out.')).toBeFocused();
+  await expect(save).toBeDisabled();
+
+  // Enter keeps them and ticks the rule; Put back brings the assistant's words back.
+  await page.keyboard.press('F2');
+  await rule.fill('Leave exclamation\nmarks out.');
+  await rule.press('Enter');
+  await expect(one.getByText('Leave exclamation marks out.')).toBeVisible();
+  await expect(one.getByRole('checkbox')).toBeChecked();
+  await one.getByRole('button', { name: 'Put back' }).click();
+  await expect(one.getByText('Leave shouting out.')).toBeVisible();
+  await one.hover();
+  await one.getByRole('button', { name: /^Reword/ }).click();
+  await rule.fill('Leave exclamation marks out.');
+  await two.getByText('Say it plainly.').click(); // leaving the box keeps them too
+
+  // "Not when": the assistant's own, the common ones, the rulebook's, or one written here.
+  const not = (item: Locator) => item.getByRole('combobox', { name: 'Not when' });
+  await expect(not(one)).toHaveValue('a quote');
+  await not(one).selectOption("someone else's quoted words");
+  await not(two).selectOption('the row ends the film');
+  await expect(two.getByRole('checkbox')).toBeChecked();
+  await not(three).selectOption('Write your own…');
+  const own = three.getByRole('textbox', { name: 'Not when' });
+  await own.press('Escape');
+  await expect(not(three)).toHaveValue('');
+  await expect(three.getByRole('checkbox')).not.toBeChecked();
+  await not(three).selectOption('Write your own…');
+  await own.fill('it is a map');
+  await own.press('Enter');
+  await expect(not(three)).toHaveValue('it is a map');
+  await three.getByRole('checkbox').uncheck();
+
+  // The comments behind a rule, under the pointer: whole, over the list's edge, never who.
+  await two.getByRole('button', { name: 'from 2 comments' }).hover();
+  const peek = page.getByRole('note', { name: 'The comments behind this rule' });
+  await expect(peek).toContainText('How Volcanoes Erupt');
+  await expect(peek).toContainText('How Photosynthesis Works');
+  await expect(peek).toContainText('No exclamation marks, please.');
+  await expect(peek).not.toContainText(/Ana|Ben|Jo/);
+  await expect(peek).toBeInViewport({ ratio: 1 });
+  await peek.hover(); // the pointer can go into it
+  await page.waitForTimeout(300); // longer than the popup waits to go
+  await expect(peek).toBeVisible();
+  await box.hover();
+  await expect(peek).toHaveCount(0);
+  await two.getByRole('button', { name: 'from 2 comments' }).focus();
+  await expect(peek).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(peek).toHaveCount(0);
+  await expect(win).toBeVisible();
+
+  await expect(save).toHaveText('Save 2 changes');
+  await save.click();
+  await expect(win).toHaveCount(0);
+  await expect.poll(() => readFile(page, 'wiki/team-rulebook.md')).toBe(
+    "# Team rulebook\n\n- Cut filler words.\n  Not when: the row ends the film\n- Leave exclamation marks out.\n  Not when: someone else's quoted words\n- Say it plainly.\n  Not when: the row ends the film\n");
+});
+
 // Applies or doesn't, and why (WL-7, Kiva's picks and Go 2026-12-29): kept at once, one line for why that can be
 // skipped, the card stays until the row is fixed, and both the next copy and the rulebook's update say it.
 test("a lesson is said to apply or not, with why, and the assistant's next copies learn it", async ({ page, studio, context }) => {

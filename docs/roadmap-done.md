@@ -3298,6 +3298,13 @@ One PR each, in this order.
   the front matter is the app's own one-line kind (yaml and js-yaml are kept but more than this needs; gray-matter and
   front-matter have had no release since 2023).
   Then, with LM-1's live box, a lesson's front matter showed on top of its page: hidden like the title line (2026-12-11).
+- [x] **WL-9** Reword a suggested rule in the rulebook's tick list (the user, 2026-12-30: "an option to edit the rules in
+  the tick list", "like double click to edit"; mock-up https://claude.ai/artifact/DvejxfHPRao7FUPvRjjeg5; picks and Go the
+  same day: an edited rule ticks itself; "Not when" is "a dropdown with the common options and then a write in custom
+  space"; hovering "from 3 comments" shows them). Built so (screens/BookChange.md): double-click, F2 or the pencil, Put
+  back for the assistant's words; the dropdown has five common exceptions (Claude's, for the user to change:
+  `EXCEPTIONS` in lib/rulebook.ts) and the rulebook's own. Libraries: the Svelte ones for editing in place had their
+  last release in 2019 and 2020, so the browser's own text box, dropdown and popover.
 - [x] **WL-7** Say whether a lesson applies, and why (the user, 2026-12-29: "a way to say the lesson does or doesn't
   apply and why so it can be used as data to get better"; mock-up https://claude.ai/artifact/DMNi2qzTWGxycS33WNs23u;
   picks: one line you can skip, over ready-made reasons and a required one; the card stays until the row is fixed, over
