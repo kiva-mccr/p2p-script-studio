@@ -3,7 +3,7 @@
 // script of the folder. A person copies the rulebook and the comments ended since the last update, pastes the
 // assistant's answer back, and ticks each change before it is saved. The app sends nothing and writes no script text.
 // See rulebook.md.
-import { loose, type Aside } from './assist';
+import { entries, loose, type Aside } from './assist';
 import { listNotes, threads, type Thread } from './comments';
 import { randomId } from './files';
 import { findScript, listScripts } from './folder';
@@ -129,16 +129,17 @@ function bare(field: string): string {
   }
   return f;
 }
+const CHANGES = /\**(?:NEW|CHANGE)\**\s*\|/g; // capitals only: a rule may say "new"
 const none = (field: string) => /^[-–—]*$|^(none|n\/a)$/i.test(field);
 
-/** The assistant's answer as changes, read as plain words, line by line: only lines in the asked form count. A rule
+/** The assistant's answer as changes, read as plain words, line by line or as one block (`entries`): only lines in the asked form count. A rule
  *  over ${RULE_WORDS} words, a CHANGE naming no rule of the book, or a change from no comment copied isn't read. */
 export function readChanges(text: string, rules: Rule[], copied: number): { changes: Change[]; unread: number } {
   const byCode = new Map(rules.map((r) => [r.code.toLowerCase(), r]));
   const out = { changes: [] as Change[], unread: 0 };
   const seen = new Set<string>();
-  for (const line of text.split(/\r?\n/)) {
-    if (line.trim() === EXAMPLE) continue;
+  for (const line of entries(text, CHANGES)) {
+    if (line.trim().startsWith(EXAMPLE)) continue;
     const m = /^[\s>*\-•\d.)`|]*\**(NEW|CHANGE)\**\s*\|(.*)$/i.exec(line);
     if (!m) continue;
     const fields = m[2].split('|').map(bare);

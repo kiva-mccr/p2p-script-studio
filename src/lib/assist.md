@@ -13,6 +13,9 @@ reads the assistant's answer back as flags (`Note`). No AI in the app and nothin
   "Short swaps, up to 8 words"): the instructions ask for flags only, and `readAnswer` holds it whatever the
   assistant does: a swap over `SWAP_WORDS` is left out (its flag stays, counted in `swaps`), and a note over 60 words
   isn't read. Never loosen the limit in the instructions alone.
+- WL-8: some assistants answer in one block, and only its first entry was read, the rest lost without a word. `entries`
+  puts each ROW (and the rulebook's NEW and CHANGE) on its own line first, whether or not a space is left between
+  them. Only capitals, and only after a whole entry or plain words, so a field that says "new" isn't cut in two.
 - The answer is read as plain words, line by line, only lines in the asked form (`ROW n | words | note | swap |
   lesson`); the rest is passed over. Nothing in it is ever markup, a link or an action: the screens draw it as text.
 - What is copied: rows' dialogue and on screen as plain words, the lessons' one-line titles, the brief, the picked wiki
