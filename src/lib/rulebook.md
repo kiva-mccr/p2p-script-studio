@@ -32,8 +32,12 @@ every script. `gather` reads the folder, `bookPack` is the text a person copies,
   marked taken in.
 - `EXCEPTIONS` are "Not when"s to pick in the tick list (WL-9, Kiva's ask 2026-12-30), five of ours; `exceptionsOf`
   adds the ones the rules copied already have. A rule under another, or with two, gives the last one's words.
-- Only the rulebook's top-level list items are rules it changes. Lines indented under an item ("Not when: …") are part
-  of it, as `rulesOf` reads them.
+- Every list item of the page is a rule it can change, indented ones too, in place (WL-10). The assistant sees a rule
+  with the line it sits under ("Never: …"): those words are taken off its answer, and a new rule never goes under such
+  a line, where it would mean the opposite, but under "More rules". Lines indented under an item ("Not when: …") are
+  part of it, as `rulesOf` reads them.
+- `updatePage` stops when the page's file is there but can't be read, also when the wiki's list left it out: it was
+  written over as if new.
 - A row's words are only its dialogue and on-screen text: never the speaker's name or the files, and a comment on
   the files column copies no words of the row (fresh-eyes review, 2026-12-29).
 - `bare` strips only a pair of marks that wraps the whole field: `Never write "basically"` keeps both quote marks.
@@ -44,3 +48,7 @@ every script. `gather` reads the folder, `bookPack` is the text a person copies,
   (`judgedIn`), so it has a C number a CHANGE can name (its "not when" would not be read without one), is taken in
   once, and lets an update be copied when no comment ended. One without a reason only counts. The page's own counts
   stay "raised · set aside"; how often a rule was said to apply goes in the copy only.
+- WL-10: each update's file also keeps what was done with every suggestion (`picks`: kept, reworded, or left unticked,
+  which is turned down, Kiva's pick), as the assistant worded it; a file with `learnt` names the files the rules for the
+  rules learnt from. `takenIn` reads both at once. A `picks` that can't be read never hides the file's comments.
+- `bookPack`'s part on how to write a rule comes from lib/ruleguide.ts; the answer's form stays here.

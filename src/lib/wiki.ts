@@ -97,6 +97,17 @@ export async function readPage(root: FileSystemDirectoryHandle, path: string): P
   }
 }
 
+/** Whether the page's file is there, also when it can't be read yet (`readPage` says null for both). */
+export async function pageThere(root: FileSystemDirectoryHandle, path: string): Promise<boolean> {
+  const p = parts(path);
+  try {
+    await (await subpath(root, [WIKI, ...p.slice(0, -1)])).getFileHandle(`${p.at(-1)}.md`);
+    return true;
+  } catch (e) {
+    return (e as DOMException)?.name !== 'NotFoundError';
+  }
+}
+
 /** Writes a page over (a page is edited like script.md, not written once). */
 export async function writePage(root: FileSystemDirectoryHandle, path: string, body: string): Promise<void> {
   const p = parts(path);

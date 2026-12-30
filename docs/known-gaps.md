@@ -645,6 +645,8 @@ drive (SMB) rather than OneDrive: where a line says "real OneDrive", read "the r
   seen: Edge on Windows, whose dropdown is drawn by Windows; whether the five common exceptions are the team's.
 - An answer pasted as one block (WL-8, 2026-12-30): seen with made-up answers. Not seen: a real assistant's block, which
   may run its entries together in a way not thought of.
+- Rules for the rules (WL-10, 2026-12-30): seen in the test browser with made-up picks and a made-up answer. Not seen: a
+  real assistant's instructions, whether they lead to rules people keep more often, two people updating them at once.
 - Working while the drive is down (LF-2b, LF-2c, 2026-12-28): seen in the test browser with a folder made to fail. Not
   seen: a real network drive going (Windows may hang for a while before it says so), whether Edge asks for its OK to the
   folder again after an outage or when it opens during one (the first screen may then ask for a folder it can't open),

@@ -18,3 +18,7 @@ pencil), its "Not when" as a dropdown with "Write your own…", and the comments
   bar is in the top layer too.
 - It says the script, the words, the comment and how it ended, never who (as the copy does). A comment deleted since
   the copy is left out.
+- WL-10: also a change to the rules for the rules (`noun="pick"`, no `excepts`: no "Not when" to pick), and "Why not?"
+  on an unticked one where `onWhy` is given. What the popup shows is made by the caller (`Behind`).
+- The "Why not" line is open while `why` is given, so a new answer closes it. The cursor goes in only when the button is
+  pressed: it used to be taken from whoever was typing elsewhere. Esc there drops the reason, never the window.

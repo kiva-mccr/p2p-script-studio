@@ -460,6 +460,101 @@ test('the team rulebook learns from every comment that ended, and only ticked ch
   await expect.poll(() => readFile(page, 'wiki/team-rulebook.md')).toBe('# Team rulebook\n');
 });
 
+// Rules for the rules (WL-10, Kiva's picks and Go 2026-12-30): what was kept, reworded or turned down is remembered, and
+// an assistant improves the instructions from it, ticked by a person.
+test('the picks among suggested rules improve how the next rules are written', async ({ page, studio, context }) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  await studio.open({
+    ...files,
+    ...note('Episode 03', '20261110T091000Z_done0001', { id: 'done0001', kind: 'comment', who: 'Ben', when: '2026-11-10T09:10:00Z', row: id(3), field: 'dialogue', quote: '', text: 'No exclamation marks, please.', line: 'Wow!' }),
+    ...note('Episode 03', '20261110T092000Z_rslv0001', { id: 'rslv0001', kind: 'resolve', who: 'Ana', when: '2026-11-10T09:20:00Z', about: 'done0001' }),
+  });
+  const win = page.getByRole('dialog', { name: 'Screen with an assistant' });
+  const clip = () => page.evaluate(() => navigator.clipboard.readText());
+  const openBook = async () => {
+    await page.getByRole('button', { name: 'Export / Share' }).click();
+    await page.getByRole('button', { name: 'Screen with an assistant…' }).click();
+    await win.getByRole('button', { name: 'Update the rulebook' }).click();
+  };
+  const suggest = async () => {
+    await win.getByRole('button', { name: 'Copy for an assistant' }).click();
+    await expect(win.getByRole('button', { name: 'Copied' })).toBeVisible();
+    await win.getByLabel("The assistant's changes", { exact: true }).fill('NEW | Leave shouting out. | - | C2\nNEW | Warmer colours. | - | C1');
+  };
+  await openBook();
+  await expect(win.getByText('Improve how rules are written', { exact: true })).toBeVisible(); // no picks yet, no count
+  await suggest();
+  expect(await clip()).toContain('HOW THIS TEAM WANTS RULES WRITTEN\n- Word a rule to catch');
+
+  // None are right: no page is written, the picks are kept, and Undo takes them back.
+  await win.getByRole('button', { name: 'None are right' }).click();
+  await expect(win).toHaveCount(0);
+  await expect.poll(() => listFiles(page, '.studio/rulebook')).toHaveLength(1);
+  expect(await listFiles(page, 'wiki')).not.toContain('team-rulebook.md');
+  await page.getByRole('button', { name: 'Undo' }).click();
+  await expect.poll(() => listFiles(page, '.studio/rulebook')).toHaveLength(0);
+
+  // One reworded and kept, one left unticked with why.
+  await openBook();
+  await suggest();
+  const items = win.getByRole('list', { name: 'Changes the assistant suggests' }).getByRole('listitem');
+  await items.nth(0).getByText('Leave shouting out.').dblclick();
+  await items.nth(0).getByRole('textbox').fill('Leave exclamation marks out.');
+  await items.nth(0).getByRole('textbox').press('Enter');
+  await items.nth(1).getByRole('button', { name: /^Why not/ }).click();
+  const why = items.nth(1).getByLabel('Why not', { exact: true });
+  await expect(why).toBeFocused();
+  await why.press('Escape'); // drops the reason, not the window
+  await expect(why).toHaveCount(0);
+  await items.nth(1).getByRole('button', { name: /^Why not/ }).click();
+  await items.nth(1).getByLabel('Why not', { exact: true }).fill('One taste');
+  await win.getByRole('button', { name: 'Save 1 change' }).click();
+  await expect(win).toHaveCount(0);
+
+  await openBook();
+  await win.getByText('Improve how rules are written (2 new picks)').click();
+  await win.getByRole('button', { name: 'Copy the picks' }).click();
+  await expect(win.getByRole('button', { name: 'Picks copied' })).toBeVisible();
+  const copied = await clip();
+  expect(copied).toContain('P1. Suggested a new rule: “Leave shouting out.”\n   From 1 comment: No exclamation marks, please. (resolved)\n   The person reworded it to “Leave exclamation marks out.” and kept it.');
+  expect(copied).toContain('The person turned it down. Why: One taste');
+  for (const name of ['Ana', 'Ben', 'Jo']) expect(copied).not.toContain(name);
+  await win.getByLabel("The assistant's changes to the instructions").fill('NEW | No rule about looks from one comment. | - | P2 NEW | Name the mark. | - | P1');
+  const better = win.getByRole('list', { name: 'Instructions the assistant suggests' }).getByRole('listitem');
+  await better.nth(0).getByRole('button', { name: 'from 1 pick' }).hover();
+  await expect(better.nth(0).getByRole('note')).toContainText('Warmer colours.');
+  await expect(better.nth(0).getByRole('note')).toContainText('turned down: One taste');
+  await better.nth(0).getByRole('checkbox').check();
+  await win.getByRole('button', { name: 'Save 1 instruction' }).click();
+  await expect(win).toHaveCount(0);
+  await expect.poll(() => readFile(page, 'wiki/rules-for-the-rules.md')).toContain('- No rule about looks from one comment.\n');
+  expect(await readFile(page, 'wiki/rules-for-the-rules.md')).not.toContain('Name the mark.');
+
+  // Undo brings the picks and the instructions back.
+  await page.getByRole('button', { name: 'Undo' }).click();
+  await expect.poll(() => readFile(page, 'wiki/rules-for-the-rules.md')).toBe('# Rules for the rules\n');
+  await openBook();
+  await win.getByText('Improve how rules are written (2 new picks)').click();
+  await win.getByRole('button', { name: 'Copy the picks' }).click();
+  await win.getByRole('button', { name: 'Nothing to change' }).click(); // the assistant suggested nothing
+  await expect.poll(() => listFiles(page, '.studio/rulebook')).toHaveLength(2);
+  await page.getByRole('button', { name: 'Undo' }).click();
+  await expect.poll(() => listFiles(page, '.studio/rulebook')).toHaveLength(1);
+  await openBook();
+  await win.getByText('Improve how rules are written (2 new picks)').click();
+  await win.getByRole('button', { name: 'Copy the picks' }).click();
+  await win.getByLabel("The assistant's changes to the instructions").fill('NEW | No rule about looks from one comment. | - | P2');
+  await better.nth(0).getByRole('checkbox').check();
+  await win.getByRole('button', { name: 'Save 1 instruction' }).click();
+  await expect(win).toHaveCount(0);
+
+  // The picks are used up, and the instructions are the team's own.
+  await openBook();
+  await win.getByText('Improve how rules are written', { exact: true }).click();
+  await expect(win).toContainText('No picks since the last time.');
+  await expect(win.locator('[data-rule-guide]')).toContainText('No rule about looks from one comment.');
+});
+
 // Rules reworded in the tick list, their "Not when" picked or written, and the comments behind them (WL-9, Kiva's picks
 // and Go 2026-12-30).
 test('a suggested rule is reworded and given its exception before it is saved', async ({ page, studio, context }) => {

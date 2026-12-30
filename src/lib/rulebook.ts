@@ -12,6 +12,7 @@ import { readHides, type Decided } from './prescreenhides';
 import { shelf } from './records';
 import { notesOf } from './screening';
 import { rulesOf, type Rule } from './screenpages';
+import { newPageName, pageThere, readPage, saveVersion, writePage, type Page } from './wiki';
 
 export const BOOK = 'Team rulebook'; // the wiki page's title
 export const MOST = 150; // comments in one copy: the rest go in the next
@@ -24,6 +25,12 @@ export type Ended = {
   id: string; script: string; quote: string; was: string; text: string;
   how: 'resolved' | 'accepted' | 'rejected' | 'applies' | 'aside'; replace: string; replies: string[]; when: string; rule?: string;
 };
+/** Something behind a suggested change, as the tick list's popup says it (screens/BookChange.svelte). */
+export type Behind = { id: string; head: string; quote: string; said: string[]; end: string; more: string };
+export const behindOf = (e: Ended): Behind => ({
+  id: e.id, head: e.script, quote: e.quote, end: ENDED[e.how], more: e.replies.join(' · '),
+  said: [e.text || e.rule || '', e.replace ? `Suggested “${e.replace}”` : ''].filter(Boolean),
+});
 /** How often the assistant's notes that went by a rule were decided on, and how many of those were set aside
  *  or said to apply. */
 export type Count = { raised: number; aside: number; applied?: number };
@@ -76,11 +83,12 @@ export function exceptionsOf(rules: Rule[]): string[] {
 /** How each comment ended, in the copy and in the tick list's popup. */
 export const ENDED = { resolved: 'resolved', accepted: 'suggestion accepted', rejected: 'suggestion rejected', applies: 'a person said it applies', aside: "a person said it doesn't apply" };
 const judged = (e: Ended) => e.how === 'applies' || e.how === 'aside';
+export const GUIDE_EXAMPLE = 'NEW | Name the kind of row a rule is about. | - | P2 P9'; // lib/ruleguide.ts's
 const EXAMPLE = 'NEW | Give every chart a title that says its point. | - | C2 C9';
 
-/** The text a person copies into the assistant: the instructions, the rulebook with its counts, what was set aside,
+/** The text a person copies into the assistant: the instructions (`guide`: how to write a rule, lib/ruleguide.ts), the rulebook with its counts, what was set aside,
  *  and the comments numbered C1, C2… in the order given. */
-export function bookPack(o: { rules: Rule[]; counts: Map<string, Count>; aside: Aside[]; ended: Ended[] }): string {
+export function bookPack(o: { guide: string[]; rules: Rule[]; counts: Map<string, Count>; aside: Aside[]; ended: Ended[] }): string {
   const rules = o.rules.map((r) => {
     const c = o.counts.get(r.code);
     return `[${r.code}] ${oneLine(r.text)}${c?.raised ? ` (raised ${c.raised}, ${c.applied ? `said to apply ${c.applied}, ` : ''}set aside ${c.aside})` : ''}`;
@@ -103,14 +111,15 @@ export function bookPack(o: { rules: Rule[]; counts: Map<string, Count>; aside: 
 so an assistant can catch the same problems in new scripts before people review them.
 
 Update it with the NEW REVIEWS below, in small edits. Never start over and never drop a rule.
-- NEW: a rule for a kind of problem the team raised that no rule covers. Word it to catch the same problem in other
-  words, but no wider than the reviews show.
+- NEW: a rule for a kind of problem the team raised that no rule covers.
 - CHANGE: a rule the reviews refine, or one that needs a "not when" from comments rejected, set aside or answered
   with a reason. Keep what it means.
 - Some reviews are lessons or the assistant's own notes that a person said apply, or don't, and why. One that doesn't
   apply may need a "not when" on its rule; one that applies with no rule behind it may be a rule that is missing.
-- One person's taste, a picture swapped, praise or a one-off ("warmer colours", "Nice!") is NOT a rule: leave it out.
-- A rule is one sentence about the script's words or what is on screen. Never write script text.
+- Never write script text.
+
+HOW THIS TEAM WANTS RULES WRITTEN
+${o.guide.map((g) => `- ${oneLine(g)}`).join('\n')}
 
 Answer with one line per change and nothing else, in this form:
 NEW | <the rule, one sentence> | <not when, or -> | <the comments it comes from, like C3 C7>
@@ -128,7 +137,7 @@ ${ended.join('\n')}
 }
 
 // What an assistant wraps a field in: quote marks, bold, code.
-const WRAPS: [string, string][] = [['**', '**'], ['*', '*'], ['_', '_'], ['`', '`'], ['"', '"'], ["'", "'"], ['“', '”'], ['‘', '’']];
+const WRAPS: [string, string][] = [['**', '**'], ['*', '*'], ['_', '_'], ['`', '`'], ['"', '"'], ["'", "'"], ['“', '”'], ['‘', '’'], ['<', '>']];
 function bare(field: string): string {
   let f = field.replace(/[\u0000-\u001f\u007f]+/g, ' ').trim();
   for (let again = true; again; ) {
@@ -144,23 +153,25 @@ function bare(field: string): string {
   return f;
 }
 const CHANGES = /\**(?:NEW|CHANGE)\**\s*\|/g; // capitals only: a rule may say "new"
+const FORM = /^the (?:rule|instruction)(?:'s code|, one sentence)$/;
 const none = (field: string) => /^[-–—]*$|^(none|n\/a)$/i.test(field);
 
 /** The assistant's answer as changes, read as plain words, line by line or as one block (`entries`): only lines in the asked form count. A rule
  *  over ${RULE_WORDS} words, a CHANGE naming no rule of the book, or a change from no comment copied isn't read. */
-export function readChanges(text: string, rules: Rule[], copied: number): { changes: Change[]; unread: number } {
+export function readChanges(text: string, rules: Rule[], copied: number, mark: 'C' | 'P' = 'C'): { changes: Change[]; unread: number } {
   const byCode = new Map(rules.map((r) => [r.code.toLowerCase(), r]));
   const out = { changes: [] as Change[], unread: 0 };
   const seen = new Set<string>();
   for (const line of entries(text, CHANGES)) {
-    if (line.trim().startsWith(EXAMPLE)) continue;
+    if (line.trim().startsWith(EXAMPLE) || line.trim().startsWith(GUIDE_EXAMPLE)) continue;
     const m = /^[\s>*\-•\d.)`|]*\**(NEW|CHANGE)\**\s*\|(.*)$/i.exec(line);
     if (!m) continue;
     const fields = m[2].split('|').map(bare);
+    if (FORM.test(fields[0])) continue; // the form itself, when the whole copy is pasted back
     const kind = m[1].toLowerCase() as Change['kind'];
     const [code, rule = '', not = '', from = ''] = kind === 'new' ? ['', ...fields] : fields;
     const by = kind === 'change' ? byCode.get(/\bL-[a-z0-9]{1,5}\b/i.exec(code)?.[0].toLowerCase() ?? '') : undefined;
-    const nums = [...new Set([...from.matchAll(/\bC(\d+)\b/gi)].map((x) => Number(x[1])).filter((n) => n >= 1 && n <= copied))];
+    const nums = [...new Set([...from.matchAll(mark === 'C' ? /\bC(\d+)\b/gi : /\bP(\d+)\b/gi)].map((x) => Number(x[1])).filter((n) => n >= 1 && n <= copied))];
     if (!rule || count(rule) > RULE_WORDS || count(not) > RULE_WORDS || (kind === 'change' && !by) || !nums.length) {
       out.unread++;
       continue;
@@ -173,7 +184,7 @@ export function readChanges(text: string, rules: Rule[], copied: number): { chan
   return out;
 }
 
-const ITEM = /^(?:[-*+]|\d+[.)])\s+/;
+const ITEM = /^\s*(?:[-*+]|\d+[.)])\s+/;
 const SUFFIX = /\s*_\(raised \d+(?: · set aside \d+)?\)_\s*$/;
 const itemText = (c: Pick<Change, 'rule' | 'not'>) => `- ${c.rule}${c.not ? `\n  Not when: ${c.not}` : ''}`;
 const suffix = (c?: Count) => (c?.raised ? ` _(raised ${c.raised} · set aside ${c.aside})_` : '');
@@ -182,11 +193,11 @@ const suffix = (c?: Count) => (c?.raised ? ` _(raised ${c.raised} · set aside $
  *  on the page any more (edited meanwhile) is added as a new one. */
 export function applyChanges(page: string | null, changes: Change[], counts: Map<string, Count>): string {
   const lines = (page ?? `# ${BOOK}\n\nRules learnt from the comments that ended, kept up to date from Export / Share › Screen with an assistant › Update the rulebook. Edit them like any page.\n`).replace(/\s+$/, '').split('\n');
-  // The page's top-level list items, each with the lines that go on from it, and its rule's code as screening sees it.
+  // The page's list items, each with the lines that go on from it, and its rule's code as screening sees it.
   // The code is the whole page's (a lead-in line ending in ":" is part of the rule), found by the item's own words.
   const whole = rulesOf({ path: '', title: BOOK, text: lines.join('\n') }).rules;
   let from = 0;
-  const spans: { at: number; end: number; code: string }[] = [];
+  const spans: { at: number; end: number; code: string; over: string }[] = []; // `over`: the words of the line it sits under
   lines.forEach((line, i) => {
     if (!ITEM.test(line)) return;
     let end = i + 1; // the lines that go on from it, indented or not, as screening reads them
@@ -194,7 +205,7 @@ export function applyChanges(page: string | null, changes: Change[], counts: Map
     const own = rulesOf({ path: '', title: '', text: lines.slice(i, end).join('\n') }).rules[0]?.text ?? '';
     const k = own ? whole.findIndex((r, j) => j >= from && (r.text === own || r.text.endsWith(` ${own}`))) : -1;
     if (k >= 0) from = k + 1;
-    spans.push({ at: i, end, code: whole[k]?.code ?? '' });
+    spans.push({ at: i, end, code: whole[k]?.code ?? '', over: k < 0 ? '' : whole[k].text.slice(0, whole[k].text.length - own.length) });
   });
   const changed = new Map(changes.filter((c) => c.kind === 'change').map((c) => [c.code, c]));
   const out: string[] = [];
@@ -203,33 +214,66 @@ export function applyChanges(page: string | null, changes: Change[], counts: Map
     out.push(...lines.slice(next, s.at));
     const c = changed.get(s.code);
     if (c) changed.delete(s.code);
-    const item = c ? itemText(c).split('\n') : lines.slice(s.at, s.end);
+    // The assistant saw the rule with the words over it: they are on the page already.
+    const rule = c && s.over && c.rule.toLowerCase().startsWith(s.over.toLowerCase()) ? c.rule.slice(s.over.length) : c?.rule;
+    const indent = /^\s*/.exec(lines[s.at])![0];
+    const item = c ? itemText({ rule: rule!, not: c.not }).split('\n').map((l) => indent + l) : lines.slice(s.at, s.end);
     item[0] = item[0].replace(SUFFIX, '') + suffix(counts.get(s.code));
     out.push(...item);
     next = s.end;
   }
   out.push(...lines.slice(next));
   const added = [...changes.filter((c) => c.kind === 'new'), ...changed.values()];
+  // Under a line such as "Never:" a new rule would mean the opposite: it gets a heading of its own.
+  if (added.length && rulesOf({ path: '', title: BOOK, text: `${out.join('\n')}\n- x` }).rules.at(-1)?.text !== 'x') out.push('', '## More rules', '');
   if (added.length) out.push(...(spans.length ? [] : ['']), ...added.flatMap((c) => itemText(c).split('\n')));
   return `${out.join('\n')}\n`;
 }
 
-type Taken = { v: 1; comments: string[]; who: string; when: string };
+/** Saves the ticked changes to a wiki page (the rulebook, or the rules for the rules), its text as it was kept among
+ *  its versions. `next` makes the new text from the old, null when there is no page yet. Gives the page's path, and
+ *  the way back: a new page goes back to its title alone. */
+export async function updatePage(root: FileSystemDirectoryHandle, page: Page | null, title: string, pages: Page[], who: string, next: (was: string | null) => string): Promise<{ path: string; back: () => Promise<void> }> {
+  const path = page?.path ?? newPageName(title, pages.map((p) => p.path));
+  const was = await readPage(root, path);
+  // Never write over a page that couldn't be read: the list leaves one out too, so `page` may be null for it.
+  if (was === null && (page || (await pageThere(root, path)))) throw new Error('unread');
+  if (was !== null) await saveVersion(root, path, was, who);
+  await writePage(root, path, next(was));
+  return { path, back: async () => void (await writePage(root, path, was ?? `# ${title}\n`)) };
+}
+
+/** What a person did with one suggested rule (WL-10): `kept` or turned down, `saved` when they reworded it first,
+ *  `why` they turned it down when they said. `from`: the ids of the comments behind it. */
+export type RulePick = Omit<Change, 'code' | 'from'> & { from: string[]; kept: boolean; saved?: { rule: string; not: string }; why?: string };
+/** A pick with the file it is kept in. */
+export type Picked = RulePick & { file: string };
+// `learnt`: the files whose picks an update of the rules for the rules has taken in.
+type Taken = { v: 1; comments: string[]; picks?: RulePick[]; learnt?: string[]; who: string; when: string };
+const isPick = (p: RulePick) => !!p && typeof p.rule === 'string' && typeof p.kept === 'boolean' && Array.isArray(p.from);
 // `.studio/rulebook/` of the picked folder: one file per update saved, naming the comments it took in.
 const shelved = shelf<Taken>({
   folder: 'rulebook',
   whole: (t) => t.v === 1 && typeof t.when === 'string' && Array.isArray(t.comments) && t.comments.every((c) => typeof c === 'string'),
 });
 
-/** Every comment an update has taken in so far. */
-export async function takenIn(root: FileSystemDirectoryHandle): Promise<Set<string>> {
-  return new Set((await shelved.readAll(root)).flatMap(([, t]) => t.comments));
+/** Every comment an update has taken in so far, and the picks the rules for the rules haven't learnt from yet,
+ *  oldest first. */
+export async function takenIn(root: FileSystemDirectoryHandle): Promise<{ comments: Set<string>; picks: Picked[] }> {
+  const all = await shelved.readAll(root);
+  const learnt = new Set(all.flatMap(([, t]) => (Array.isArray(t.learnt) ? t.learnt : [])));
+  return {
+    comments: new Set(all.flatMap(([, t]) => t.comments)),
+    picks: all.flatMap(([file, t]) => (learnt.has(file) || !Array.isArray(t.picks) ? [] : t.picks.filter(isPick).map((p) => ({ ...p, file })))),
+  };
 }
 
-/** Keeps that these comments were taken into the rulebook. Gives the file's name, for Undo. */
-export async function addTaken(root: FileSystemDirectoryHandle, comments: string[], who: string, now = new Date()): Promise<string> {
+/** Keeps that these comments were taken into the rulebook, and what was picked; or that these files' picks were
+ *  `learnt` from. Gives the file's name, for Undo. */
+export async function addTaken(root: FileSystemDirectoryHandle, took: { comments?: string[]; picks?: RulePick[]; learnt?: string[] }, who: string, now = new Date()): Promise<string> {
   const name = `${now.toISOString().replace(/[-:.]/g, '')}_${randomId()}.json`;
-  await shelved.write(root, name, { v: 1, comments, who, when: now.toISOString() });
+  const { comments = [], picks, learnt } = took;
+  await shelved.write(root, name, { v: 1, comments, ...(picks?.length ? { picks } : {}), ...(learnt ? { learnt } : {}), who, when: now.toISOString() });
   return name;
 }
 export const removeTaken = (root: FileSystemDirectoryHandle, name: string): Promise<void> => shelved.remove(root, name);

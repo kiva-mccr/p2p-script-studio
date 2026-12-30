@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { Note, Thread } from '../../src/lib/comments';
 import { memFolder } from '../../src/lib/memfolder';
 import { BOOK, EXCEPTIONS, addTaken, applyChanges, bookPack, countsOf, endedIn, exceptionsOf, judgedIn, readChanges, removeTaken, takenIn, type Ended } from '../../src/lib/rulebook';
+import { BUILT_IN } from '../../src/lib/ruleguide';
 import { rulesOf } from '../../src/lib/screenpages';
 
 // WL-6 (Kiva's picks and Go 2026-12-29): the team rulebook, learnt from every comment that ended. Made-up rules only.
@@ -42,12 +43,12 @@ describe('the copied text', () => {
   });
 
   it('numbers the comments, gives each rule its code and counts, and what was set aside', () => {
-    const text = bookPack({ rules, counts: new Map([[rules[0].code, { raised: 3, aside: 1 }]]), aside: [{ row: 'r', words: 'wow', note: 'Too loud', lesson: '' }], ended });
+    const text = bookPack({ guide: BUILT_IN, rules, counts: new Map([[rules[0].code, { raised: 3, aside: 1 }]]), aside: [{ row: 'r', words: 'wow', note: 'Too loud', lesson: '' }], ended });
     expect(text).toContain(`[${rules[0].code}] Cut filler words. Not when: a quote (raised 3, set aside 1)`);
     expect(text).toContain(`[${rules[1].code}] Name who says so.\n`);
     expect(text).toContain('- On “wow”: Too loud');
     expect(text).toContain('C1. In “Clouds”, on “basically” in: “It basically works.”\n   Comment: Cut it.\n   Suggested: “” in place of “basically”\n   Ended: suggestion accepted. Replies: “Yes”');
-    expect(bookPack({ rules: [], counts: new Map(), aside: [], ended })).toContain('RULEBOOK (with how often the assistant raised each rule, and how often that was set aside)\n(none yet)');
+    expect(bookPack({ guide: BUILT_IN, rules: [], counts: new Map(), aside: [], ended })).toContain('RULEBOOK (with how often the assistant raised each rule, and how often that was set aside)\n(none yet)');
   });
 
   it('reads the answer as plain lines: new rules, changes to rules there, and nothing else', () => {
@@ -122,11 +123,11 @@ Intro words.
 
   it('remembers which comments were taken in, for everyone in the folder, until Undo', async () => {
     const root = await memFolder('team');
-    const name = await addTaken(root, ['a', 'b'], 'Sam');
-    await addTaken(root, ['c'], 'Ana');
-    expect(await takenIn(root)).toEqual(new Set(['a', 'b', 'c']));
+    const name = await addTaken(root, { comments: ['a', 'b'] }, 'Sam');
+    await addTaken(root, { comments: ['c'] }, 'Ana');
+    expect((await takenIn(root)).comments).toEqual(new Set(['a', 'b', 'c']));
     await removeTaken(root, name);
-    expect(await takenIn(root)).toEqual(new Set(['c']));
+    expect((await takenIn(root)).comments).toEqual(new Set(['c']));
   });
 });
 
@@ -167,7 +168,7 @@ it('takes what was said to apply or not into the update when there is a reason, 
     hide({ why: 'It is a | quote' }), hide({ row: 'r3' }), hide({ row: 'r4', how: 'resolved' }), { ...applies, applied: applies },
   ], new Map([['f#0', flag]]), 'Clouds');
   expect(got.map((e) => [e.how, e.rule, e.replies])).toEqual([['aside', rules[0].text, ['It is a / quote']], ['applies', 'Show it', ['Seen before']]]);
-  const text = bookPack({ rules, counts: new Map([[rules[0].code, { raised: 4, aside: 1, applied: 2 }]]), aside: [{ row: 'r1', words: 'basically', note: 'Filler.', lesson: '', why: 'x' }, { row: 'r1', words: '', note: '', lesson: 'c9' }], ended: got });
+  const text = bookPack({ guide: BUILT_IN, rules, counts: new Map([[rules[0].code, { raised: 4, aside: 1, applied: 2 }]]), aside: [{ row: 'r1', words: 'basically', note: 'Filler.', lesson: '', why: 'x' }, { row: 'r1', words: '', note: '', lesson: 'c9' }], ended: got });
   expect(text).toContain('(raised 4, said to apply 2, set aside 1)');
   expect(text).toContain(`C1. In “Clouds”, on “basically”\n   The assistant's note: Filler.\n   By the rule [${rules[0].code}]\n   Ended: a person said it doesn't apply. Why: It is a / quote`);
   expect(text).not.toContain('SET ASIDE:'); // it is review C1, not said twice
