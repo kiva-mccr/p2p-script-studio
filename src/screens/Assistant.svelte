@@ -19,7 +19,7 @@
   import type { Past } from '../lib/prescreen';
   import { keepUsed } from '../lib/notelearn';
   import { addScreening, removeScreening } from '../lib/screening';
-  import { pickable, readPicked, rulesOf } from '../lib/screenpages';
+  import { RULES_PAGE, pickable, readPicked, rulesOf, titled } from '../lib/screenpages';
   import type { Row } from '../lib/script';
   import { undo } from '../lib/undo.svelte';
   import { listPages, newPageName, readPage, type Page } from '../lib/wiki';
@@ -39,6 +39,7 @@
   let appliedElsewhere = $state.raw<Aside[]>([]);
   let guide = $state('');
   let pages = $state.raw<Page[]>([]); // the wiki's pages that can be picked (WL-2g)
+  let guidePage = $state.raw<Page | null>(null); // the rules for the rules (WL-10)
   let picked = $state.raw<string[]>([]); // the picked ones' paths, the same for everyone in the folder
   let unread = $state(false); // the wiki's pages couldn't be read: said, and none are copied
   let wikiRead = $state(false);
@@ -56,7 +57,7 @@
     const wiki = Promise.all([listPages(root), readPicked(root)]).catch(() => null);
     void Promise.all([readLessons(root).then(() => everyPast(root, dir, title, rows)), brief, wiki]).then(([all, text, found]) => {
       guide = text ?? '';
-      if (found) (pages = pickable(found[0], briefs)), (picked = found[1]);
+      if (found) (pages = pickable(found[0], briefs)), (picked = found[1]), (guidePage = found[0].find((p) => titled(p, RULES_PAGE)) ?? null);
       else unread = true;
       wikiRead = true;
       ({ past, aside, elsewhere, applied, appliedElsewhere } = all);
@@ -105,7 +106,7 @@
     <button type="button" aria-pressed={tab === 'book'} onclick={() => (tab = 'book')} disabled={busy}>Update the rulebook</button>
   </div>
   {#if tab === 'book'}
-    <AssistantBook {root} pages={wikiRead && !unread ? pages : null} wikiUnread={unread} {picked} aside={[...aside, ...elsewhere]} {me} {onClose} />
+    <AssistantBook {root} pages={wikiRead && !unread ? pages : null} {guidePage} wikiUnread={unread} {picked} aside={[...aside, ...elsewhere]} {me} {onClose} />
   {:else}
   <div class="body">
     <h3>1. Copy</h3>

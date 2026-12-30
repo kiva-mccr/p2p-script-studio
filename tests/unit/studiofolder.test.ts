@@ -91,9 +91,16 @@ describe('the .studio folder, byte for byte', () => {
     vi.setSystemTime(tick());
     await addHide(dir, '20261228T100000123Z_k2m9qa7x#0', 'k3f9a', 'Sam', new Date(clock), 'used');
     vi.setSystemTime(tick());
-    await addTaken(root, ['n1', 'n2'], 'Sam', new Date(clock)); // WL-6
+    await addTaken(root, { comments: ['n1', 'n2'] }, 'Sam', new Date(clock)); // WL-6
     vi.setSystemTime(tick());
     await addHide(dir, 'ben00001', 'k3f9a', 'Sam', new Date(clock), 'applies', { why: 'Same mistake', title: 'Say everyday', words: 'simple' }); // WL-7
+    vi.setSystemTime(tick());
+    const picked = await addTaken(root, { comments: ['n3'], picks: [ // WL-10
+      { kind: 'new', was: '', rule: 'Title every chart.', not: '', from: ['n3'], kept: true, saved: { rule: 'Give every chart a title.', not: 'a map' } },
+      { kind: 'new', was: '', rule: 'Warmer colours.', not: '', from: ['n3'], kept: false, why: 'One taste' },
+    ] }, 'Sam', new Date(clock));
+    vi.setSystemTime(tick());
+    await addTaken(root, { learnt: [picked] }, 'Sam', new Date(clock));
 
     const now = { ...(await files(root)) };
     if (process.env.UPDATE_GOLDEN) writeFileSync(GOLDEN, JSON.stringify(now, null, 2) + '\n');

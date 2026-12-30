@@ -499,7 +499,9 @@ Status: a first working version. What it does today:
   replies; never who) and every lesson judged with a reason, for the assistant to suggest new rules and changes. Paste its answer back (one block is fine), tick the ones that
   are right (double-click a rule to reword it, pick its "Not when" or write your own, and hover over "from 3 comments" to see
   them) and Save: the page gets them, with how often each rule was raised and set aside, and screening checks
-  against it from then on (with Undo). The app sends
+  against it from then on (with Undo). What you kept, reworded or left unticked (with why, if you say) is remembered:
+  Improve how rules are written, folded at the bottom, copies those picks for the assistant to suggest better
+  instructions, which you tick onto the wiki page "Rules for the rules", so the next suggested rules are nearer what you keep. The app sends
   nothing itself, the assistant may flag and offer a swap of 8 words at most, and nothing it says changes the
   script.
 - **Flags:** flag a row to come back to it (the flag under its number, shown when you point at the row), with an

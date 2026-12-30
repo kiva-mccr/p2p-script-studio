@@ -81,10 +81,14 @@ export function rulesOf(page: Pick<Page, 'path' | 'title' | 'text'>): RulePage {
   return { title: page.title, path: page.path, lines, rules, words: words(lines.join(' ').replace(/\[L-\w{5}\] /g, '')) };
 }
 
-/** The pages that can be picked: not a saved lesson (all of them are copied already) nor the brief itself. */
+export const RULES_PAGE = 'Rules for the rules'; // the wiki page saying how rules are written (WL-10, lib/ruleguide.ts)
+export const titled = (page: Pick<Page, 'title'>, title: string) => page.title.trim().toLowerCase() === title.toLowerCase();
+
+/** The pages that can be picked: not a saved lesson (all of them are copied already), the brief itself, nor the rules
+ *  for the rules, which are about rules and not scripts. */
 export function pickable(pages: Page[], guide: string[]): Page[] {
   const brief = guide.map((path) => path.toLowerCase()); // Windows opens the brief whatever its capitals
-  return pages.filter((p) => !brief.includes(p.path.toLowerCase()) && !frontValue(frontOf(p.text), 'comment'));
+  return pages.filter((p) => !brief.includes(p.path.toLowerCase()) && !titled(p, RULES_PAGE) && !frontValue(frontOf(p.text), 'comment'));
 }
 
 type Entry = { v: 1; pages: string[]; who: string; when: string };

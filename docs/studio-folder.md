@@ -30,7 +30,7 @@ Video Scripts/
     people/     one file per person added, or change to one: name, usual role, email, LinkedIn, colour, earlier names, picture
     news/       a tiny note for each write in any script, so others know where to look (PF-15)
     screenpages/  the wiki pages Screen with an assistant checks against, one file per change (WL-2g)
-    rulebook/     the comments each team rulebook update took in, one file per update (WL-6)
+    rulebook/     the comments each team rulebook update took in and what was picked, one file per update (WL-6, WL-10)
     layouts/    collage layouts someone saved, for everyone (step 3): one file per save or delete
 ```
 
@@ -204,6 +204,17 @@ the comments it took in, so the next update copies only comments that ended sinc
 ```
 
 `comments` are comment ids (comments/), from any script. Undo removes the file.
+
+Since WL-10 it also says what the person did with each suggested rule, for improving how rules are written:
+
+```json
+"picks": [ { "kind": "new", "was": "", "rule": "Warmer colours.", "not": "", "from": ["k2m9qa"], "kept": false, "why": "One taste" } ]
+```
+
+`rule` and `not` are the assistant's words (`was`: the rule before a `"change"`), `from` the comments behind it. `saved`
+(`rule`, `not`) is there when the person reworded it before keeping it, `why` when they said why they turned it down.
+When the wiki page "Rules for the rules" is updated from the picks, a file with no comments names the files it learnt
+from, `"learnt": ["20261229T140000123Z_k2m9qa7x.json"]`, so the next update has only newer picks.
 
 ## changes/: saving (FX-2)
 

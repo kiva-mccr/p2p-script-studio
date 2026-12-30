@@ -21,3 +21,6 @@ the comments ended since the last update, 2 paste the assistant's answer, tick t
 - Ticks and edits are by place in the list, so editing the answer or copying again clears them. Changes are read against the rules as copied, so
   a rule edited on another computer meanwhile is still read; Save adds that change as a new rule.
 - When the wiki or the comments can't be read, the window says so in this tab too (fresh-eyes review, 2026-12-29).
+- WL-10: what is left unticked at Save is kept as turned down, with why if said; "None are right" does it with no page
+  written, and there a file that can't be written does fail, since nothing else was saved. Typing over a rule and then
+  unticking it is turned down as the assistant worded it.

@@ -3298,6 +3298,14 @@ One PR each, in this order.
   the front matter is the app's own one-line kind (yaml and js-yaml are kept but more than this needs; gray-matter and
   front-matter have had no release since 2023).
   Then, with LM-1's live box, a lesson's front matter showed on top of its page: hidden like the title line (2026-12-11).
+- [x] **WL-10** Rules for the rules (the user, 2026-12-30: "take the rejected and approved comments and allow the user to
+  use an agent to improve the prompt based off that data, rules for the rules, ya know? Allowing a cycle of self
+  improvement"; mock-up https://claude.ai/artifact/JQQnJzZ8RpWbYHFvuoo8bq; picks: how rules are written, not
+  screening's prompt too; left unticked is turned down, over a tick and a cross; a folded line under Update the
+  rulebook, over a third tab). Built so: every suggestion's fate is kept with the update (`.studio/rulebook/`), with a
+  "Why not?" that can be skipped and "None are right"; the folded line copies them, and the ticked answer goes to the
+  wiki page "Rules for the rules", which the rulebook's next copy follows. Libraries: prompt optimisers (GEPA, Promptim)
+  are Python and call a model themselves, so the app's own copy and paste.
 - [x] **WL-9** Reword a suggested rule in the rulebook's tick list (the user, 2026-12-30: "an option to edit the rules in
   the tick list", "like double click to edit"; mock-up https://claude.ai/artifact/DvejxfHPRao7FUPvRjjeg5; picks and Go the
   same day: an edited rule ticks itself; "Not when" is "a dropdown with the common options and then a write in custom
