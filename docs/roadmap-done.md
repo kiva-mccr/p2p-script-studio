@@ -3192,6 +3192,11 @@ only for now; added words go in the script's shared word list; Go.
 - [x] **SP-1b** The same in the Markdown boxes (CodeMirror, lib/livemd.ts): Planning, a comment, a reply and the
   wiki. `[[Page]]` links, code, file lines and front matter are never underlined. A wiki page is the whole team's, so
   its card has Ignore but not Add to the script's words.
+- [x] **SP-3** American spellings accepted too (the user, 2026-12-30: "we should have english versions of the words on
+  there too"; mock-up https://claude.ai/artifact/Eo7tUP8mw2CWudM7XvVh27). Built: "British and American English" is a new
+  first choice in Settings › This computer › Spelling and what everyone gets unless they picked one; a word is
+  underlined only when both call it wrong. The user picked it for everyone, over British staying the default. Still
+  Harper, nothing new to download.
 - [?] **SP-2** Grammar too (Harper's other rules), as a Settings switch. The user picked spelling only for now.
 
 ### Helpers pass (the user, 2026-12-11: 29 objects gone through in a table, https://claude.ai/artifact/C8R9WH421bBs52HV5BzKN8; ten ticked, each tried in its own working mock-up and agreed before building)

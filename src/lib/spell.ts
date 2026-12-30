@@ -12,12 +12,22 @@ export type Ask = { id: number; text: string; words: string[]; dialect: string }
 export type Answer = { id: number; misses: Miss[] | null; broken?: true };
 
 export const DIALECTS = [
+  ['both', 'British and American'],
   ['british', 'British'],
   ['american', 'American'],
   ['australian', 'Australian'],
   ['canadian', 'Canadian'],
 ] as const;
-export const SPELLING = 'spelling'; // the setting's key (Settings › This computer); British unless set
+export const SPELLING = 'spelling'; // the setting's key (Settings › This computer)
+export const USUAL = 'both'; // unless set: "colour" and "color" are both right (SP-3, the user, 2026-12-30)
+
+/** The words both lists call misspelled, each with up to three fixes, the first list's before the second's. */
+export function inBoth(first: Miss[], second: Miss[]): Miss[] {
+  return first.flatMap((m) => {
+    const same = second.find((o) => o.start === m.start && o.end === m.end);
+    return same ? [{ ...m, fixes: [...new Set([...m.fixes, ...same.fixes])].slice(0, 3) }] : [];
+  });
+}
 
 // Not words: a citation tag, a link's address, underline's tags and any bare web address. Equations are found as
 // toHtml finds them (`equationSpans`), so a `$` in a link or a tag isn't taken for one.
