@@ -497,7 +497,8 @@ Status: a first working version. What it does today:
   The same window's second tab, Update the rulebook, keeps the wiki page "Team rulebook": it copies the rulebook and
   every comment that ended since the last update, in every script (the row's words, the comment, how it ended and the
   replies; never who) and every lesson judged with a reason, for the assistant to suggest new rules and changes. Paste its answer back (one block is fine), tick the ones that
-  are right and Save: the page gets them, with how often each rule was raised and set aside, and screening checks
+  are right (double-click a rule to reword it, pick its "Not when" or write your own, and hover over "from 3 comments" to see
+  them) and Save: the page gets them, with how often each rule was raised and set aside, and screening checks
   against it from then on (with Undo). The app sends
   nothing itself, the assistant may flag and offer a swap of 8 words at most, and nothing it says changes the
   script.

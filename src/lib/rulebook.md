@@ -7,7 +7,7 @@ every script. `gather` reads the folder, `bookPack` is the text a person copies,
 `applyChanges` writes the ticked ones to the page, and `addTaken` keeps which comments were taken in
 (`.studio/rulebook/` of the picked folder, docs/studio-folder.md).
 
-- **Used by:** `screens/AssistantBook.svelte`. **Tests:** `tests/unit/rulebook.test.ts`, `tests/unit/studiofolder.test.ts`
+- **Used by:** `screens/AssistantBook.svelte`, `screens/BookChange.svelte`. **Tests:** `tests/unit/rulebook.test.ts`, `tests/unit/studiofolder.test.ts`
   (the file's bytes), `tests/e2e/prescreen.spec.ts`.
 
 ## Rules and pitfalls
@@ -30,6 +30,8 @@ every script. `gather` reads the folder, `bookPack` is the text a person copies,
 - An answer in one block is read as if each NEW and CHANGE had its own line (WL-8, `entries` in lib/assist.md).
 - At most `MOST` comments go in one copy, oldest first; the rest wait for the next update. Only the ones copied are
   marked taken in.
+- `EXCEPTIONS` are "Not when"s to pick in the tick list (WL-9, Kiva's ask 2026-12-30), five of ours; `exceptionsOf`
+  adds the ones the rules copied already have. A rule under another, or with two, gives the last one's words.
 - Only the rulebook's top-level list items are rules it changes. Lines indented under an item ("Not when: …") are part
   of it, as `rulesOf` reads them.
 - A row's words are only its dialogue and on-screen text: never the speaker's name or the files, and a comment on

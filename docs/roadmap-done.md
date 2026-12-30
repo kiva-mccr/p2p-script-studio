@@ -3298,6 +3298,13 @@ One PR each, in this order.
   the front matter is the app's own one-line kind (yaml and js-yaml are kept but more than this needs; gray-matter and
   front-matter have had no release since 2023).
   Then, with LM-1's live box, a lesson's front matter showed on top of its page: hidden like the title line (2026-12-11).
+- [x] **WL-9** Reword a suggested rule in the rulebook's tick list (the user, 2026-12-30: "an option to edit the rules in
+  the tick list", "like double click to edit"; mock-up https://claude.ai/artifact/DvejxfHPRao7FUPvRjjeg5; picks and Go the
+  same day: an edited rule ticks itself; "Not when" is "a dropdown with the common options and then a write in custom
+  space"; hovering "from 3 comments" shows them). Built so (screens/BookChange.md): double-click, F2 or the pencil, Put
+  back for the assistant's words; the dropdown has five common exceptions (Claude's, for the user to change:
+  `EXCEPTIONS` in lib/rulebook.ts) and the rulebook's own. Libraries: the Svelte ones for editing in place had their
+  last release in 2019 and 2020, so the browser's own text box, dropdown and popover.
 - [x] **WL-8** An assistant's answer pasted as one block (the user, 2026-12-30: "some agents like giving everything as one
   block where I then have to go in and and lines before every single "NEW""; Go the same day, for both paste boxes).
   Only the first change or flag of a block was read. Now each NEW, CHANGE and ROW starts its own, wherever it sits; the

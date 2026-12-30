@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Note, Thread } from '../../src/lib/comments';
 import { memFolder } from '../../src/lib/memfolder';
-import { BOOK, addTaken, applyChanges, bookPack, countsOf, endedIn, judgedIn, readChanges, removeTaken, takenIn, type Ended } from '../../src/lib/rulebook';
+import { BOOK, EXCEPTIONS, addTaken, applyChanges, bookPack, countsOf, endedIn, exceptionsOf, judgedIn, readChanges, removeTaken, takenIn, type Ended } from '../../src/lib/rulebook';
 import { rulesOf } from '../../src/lib/screenpages';
 
 // WL-6 (Kiva's picks and Go 2026-12-29): the team rulebook, learnt from every comment that ended. Made-up rules only.
@@ -172,4 +172,9 @@ it('takes what was said to apply or not into the update when there is a reason, 
   expect(text).toContain(`C1. In “Clouds”, on “basically”\n   The assistant's note: Filler.\n   By the rule [${rules[0].code}]\n   Ended: a person said it doesn't apply. Why: It is a / quote`);
   expect(text).not.toContain('SET ASIDE:'); // it is review C1, not said twice
   expect(text).not.toContain('Ana');
+});
+
+it("lists the exceptions the rulebook's rules already have, each once, beside the common ones (WL-9)", () => {
+  const { rules } = rulesOf(page(`# ${BOOK}\n\n- Cut filler.\n  Not when: the row ends the film _(raised 2 · set aside 1)_\n- Say you.\n  Not when: The row ends the film\n- Name it.\n- No shouting.\n  Not when: ${EXCEPTIONS[0]}\n`));
+  expect(exceptionsOf(rules)).toEqual(['The row ends the film']);
 });

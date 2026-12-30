@@ -641,6 +641,8 @@ drive (SMB) rather than OneDrive: where a line says "real OneDrive", read "the r
 - The team rulebook (WL-6, 2026-12-29): seen in the test browser with a made-up answer typed by hand; in the experiments
   a stand-in assistant wrote good rules from made-up comments. Not seen: a real work assistant's answer to the copy,
   the first read of every script's comments on the network drive (not timed), two people updating it at once.
+- Rewording a suggested rule, its "Not when" and the comments' popup (WL-9, 2026-12-30): seen in the test browser only. Not
+  seen: Edge on Windows, whose dropdown is drawn by Windows; whether the five common exceptions are the team's.
 - An answer pasted as one block (WL-8, 2026-12-30): seen with made-up answers. Not seen: a real assistant's block, which
   may run its entries together in a way not thought of.
 - Working while the drive is down (LF-2b, LF-2c, 2026-12-28): seen in the test browser with a folder made to fail. Not

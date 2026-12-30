@@ -60,7 +60,21 @@ export function judgedIn(ends: Iterable<Decided>, notes: Map<string, Flag>, scri
   });
 }
 
-const ENDED = { resolved: 'resolved', accepted: 'suggestion accepted', rejected: 'suggestion rejected', applies: 'a person said it applies', aside: "a person said it doesn't apply" };
+/** The exceptions offered first in a rule's "Not when" (WL-9): most often what a team's "doesn't apply" comes to. */
+export const EXCEPTIONS = ["someone else's quoted words", 'a short line said for effect', 'a comparison, like “just like a sponge”', 'a name or a title', 'the row has no words on screen'];
+
+/** The other exceptions the rulebook's rules already have, each once, as the page reads. */
+export function exceptionsOf(rules: Rule[]): string[] {
+  const had = new Map<string, string>();
+  for (const r of rules) {
+    const not = /\bNot when: (.+)$/.exec(r.text)?.[1].trim();
+    if (not && !EXCEPTIONS.some((e) => loose(e) === loose(not))) had.set(loose(not), not);
+  }
+  return [...had.values()];
+}
+
+/** How each comment ended, in the copy and in the tick list's popup. */
+export const ENDED = { resolved: 'resolved', accepted: 'suggestion accepted', rejected: 'suggestion rejected', applies: 'a person said it applies', aside: "a person said it doesn't apply" };
 const judged = (e: Ended) => e.how === 'applies' || e.how === 'aside';
 const EXAMPLE = 'NEW | Give every chart a title that says its point. | - | C2 C9';
 
