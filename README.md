@@ -1,6 +1,6 @@
 # Script Studio: steps, what shipped, and the numbers
 
-Written on every merge to main (newest: PR 1016, 2026-12-30). The numbers are in [tally.csv](tally.csv) (the app's size) and [index.csv](index.csv) (the speed session).
+Written on every merge to main (newest: PR 1017, 2026-12-30). The numbers are in [tally.csv](tally.csv) (the app's size) and [index.csv](index.csv) (the speed session).
 
 ## Steps
 
@@ -22,6 +22,7 @@ A step drops off once a merged PR names its ID.
 
 ## Merged
 
+- 2026-12-30 · [PR 1017](https://github.com/kiva-mccr/p2p-script-studio/pull/1017): Rules for the rules: what is kept or turned down improves how rules are written (WL-10)
 - 2026-12-30 · [PR 1016](https://github.com/kiva-mccr/p2p-script-studio/pull/1016): Reword a suggested rule in the rulebook's tick list (WL-9)
 - 2026-12-30 · [PR 1015](https://github.com/kiva-mccr/p2p-script-studio/pull/1015): An assistant's answer pasted as one block is read whole (WL-8)
 - 2026-12-29 · [PR 1014](https://github.com/kiva-mccr/p2p-script-studio/pull/1014): A lesson applies or doesn't, and why (WL-7)
@@ -61,7 +62,6 @@ A step drops off once a merged PR names its ID.
 - 2026-12-23 · [PR 973](https://github.com/kiva-mccr/p2p-script-studio/pull/973): KP-110: Export / Share scrolls inside a short window (+ crawl finds KP-111..118 logged)
 - 2026-12-23 · [PR 971](https://github.com/kiva-mccr/p2p-script-studio/pull/971): Steady meet.spec's Turn this helper off: wait for the first helper card before pressing →
 - 2026-12-23 · [PR 968](https://github.com/kiva-mccr/p2p-script-studio/pull/968): TL-4: timeline files as small thumbnails in one line in Write
-- 2026-12-23 · [PR 970](https://github.com/kiva-mccr/p2p-script-studio/pull/970): Speed and code-structure survey (PF-23..29, OR-1..5); code audit 2026-12-23 (PRs 880-964)
 
 ## The app's size
 

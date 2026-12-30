@@ -316,3 +316,4 @@ date,commit,pr,files,lines,functions,tokens_k,sensors,title
 2026-12-29,7beb6ce,1014,566,51792,9746,1246,106,"A lesson applies or doesn't, and why (WL-7)"
 2026-12-30,27b835c,1015,566,51809,9748,1246,106,"An assistant's answer pasted as one block is read whole (WL-8)"
 2026-12-30,3675f01,1016,567,51951,9780,1249,106,"Reword a suggested rule in the rulebook's tick list (WL-9)"
+2026-12-30,67816ff,1017,569,52241,9845,1256,106,"Rules for the rules: what is kept or turned down improves how rules are written (WL-10)"
