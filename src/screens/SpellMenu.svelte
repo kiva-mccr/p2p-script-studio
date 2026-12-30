@@ -67,6 +67,8 @@
 </DropdownMenu.Root>
 
 <style>
+  /* In a low window it scrolls rather than runs off it: with Paste and Select all it is about 310 px. */
+  :global(.spell-menu) { box-sizing: border-box; max-height: var(--bits-dropdown-menu-content-available-height); overflow-y: auto; }
   :global(.spell-menu .fix) { font-weight: 600; }
   :global(.spell-menu .none) { border: 0; margin: 0; }
   .way { display: inline-flex; align-items: center; gap: 10px; }

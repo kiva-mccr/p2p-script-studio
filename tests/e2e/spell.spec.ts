@@ -167,6 +167,19 @@ test('KP-124: a right-click on a misspelled word is one menu, the fixes with Pas
   await expect(page.getByRole('menu')).toHaveCount(1);
 });
 
+test('KP-124: in a low window the menu scrolls instead of running off it', async ({ page, studio }) => {
+  await page.setViewportSize({ width: 1280, height: 420 });
+  await studio.openExample();
+  await page.getByLabel(BOX).click();
+  await typeIn(page, 'A leaf makes oxigen.', 'oxigen');
+  await rightClickWord(page, 'oxigen');
+  const card = page.getByRole('menu', { name: 'Spelling of oxigen' });
+  await expect(card).toBeVisible();
+  await expect.poll(async () => { const b = (await card.boundingBox())!; return b.y >= 0 && b.y + b.height <= 420; }).toBe(true);
+  await card.getByRole('menuitem', { name: 'Select all' }).click();
+  await expect(card).toHaveCount(0);
+});
+
 test('KP-124: Planning notes too, and Paste goes in at the click', async ({ page, studio, context }) => {
   await context.grantPermissions(['clipboard-read', 'clipboard-write']);
   await studio.openExample();

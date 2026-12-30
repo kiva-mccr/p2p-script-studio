@@ -12,6 +12,7 @@ grey line with the word, up to three fixes, then Ignore and Add to the script's 
   takes the keyboard while open, so TextField keeps its `focused` look (`fixing`) and puts the focus back after.
 - It hands back what was picked once it has gone (`onDone`); the field does the change, so a fix is typed through
   the browser (`put`) and Ctrl+Z works as for typing.
+- In a low window it scrolls (`max-height` with `border-box`: without that its padding ran off the window).
 - Esc closes only the card, and a right-click elsewhere closes it (lib/menus.md); that waits for `onDone`, or the old
   card's answer closed the next one.
 - A left-click opens it as it was; a right-click on an underlined word opens it with Paste and the rest under the fixes
