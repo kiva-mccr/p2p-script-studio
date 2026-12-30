@@ -3,10 +3,11 @@
 Our own spell check (SP-1; Kiva, 2026-12-14: Edge's squiggles in our boxes couldn't be clicked, "I would rather use
 ours"). Harper (Automattic, Apache-2.0, `harper.js`) checks a field's words in a worker, on this computer, offline;
 the field underlines what it finds and a click on an underlined word opens `screens/SpellMenu.svelte`. Spelling only
-(Kiva's pick); British unless Settings › This computer › Spelling says otherwise (`SPELLING`). The script's own words
+(Kiva's pick); British and American both count as right (`USUAL`; SP-3, Kiva 2026-12-30) unless Settings › This
+computer › Spelling picks one English (`SPELLING`). The script's own words
 are `lib/words.ts`; Ignore lasts for this tab.
 
-- `spell.ts`: plain parts, the worker's ask and answer (`Ask`, `Answer`, `Miss`) and `blank`.
+- `spell.ts`: plain parts, the worker's ask and answer (`Ask`, `Answer`, `Miss`), `inBoth` and `blank`.
 - `spell.svelte.ts`: `spell`, the one worker, the open script's words, Ignore, and `ready`.
 - `spell.worker.ts`: Harper's `LocalLinter` with the slim binary, made again when the dialect changes. One ask at a
   time, in order (`queue`): asks that come while Harper is being made wait for it, never make a second one.
@@ -16,6 +17,8 @@ are `lib/words.ts`; Ignore lasts for this tab.
 
 ## Rules and pitfalls
 
+- Harper reads one English at a time, so `both` keeps two linters in the worker. A word is a miss only when both say
+  so (`inBoth`); the American one is asked only when the British one found something. Fixes: British first.
 - `blankMarkdown` (a Markdown box) also blanks `[[Page]]` links, inline and fenced code, a picture's or file's line and
   front matter.
 - `blank` turns what isn't words into spaces letter for letter (equations with their dollars, found as `toHtml` finds

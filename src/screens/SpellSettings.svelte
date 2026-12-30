@@ -1,10 +1,10 @@
 <script lang="ts">
   // Settings › This computer › Spelling (SP-1): which English our spell check reads (lib/spell.md). British
-  // unless set: the app's own words are British ("colour").
-  import { DIALECTS, SPELLING } from '../lib/spell';
+  // and American unless set (SP-3).
+  import { DIALECTS, SPELLING, USUAL } from '../lib/spell';
   import { keep, recall } from '../lib/remember';
 
-  let dialect = $state(recall(SPELLING) || 'british');
+  let dialect = $state(recall(SPELLING) || USUAL);
 </script>
 
 <h4>Spelling</h4>

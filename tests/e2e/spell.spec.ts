@@ -83,14 +83,15 @@ test('equation code, a citation and a link\'s address are never underlined (EQ-4
   await expect(page.locator('.squiggles .miss')).toHaveText(['wrogn']);
 });
 
-test('Settings › This computer › Spelling: British by default, American on a change', async ({ page, studio }) => {
+test('British and American both count as right (SP-3); Settings › Spelling can pick one', async ({ page, studio }) => {
   await studio.openExample();
   await page.getByLabel(BOX).click();
-  await typeIn(page, 'The color of a leaf.', 'color');
+  await typeIn(page, 'The color and colour of the center and centre of a lefa.', 'lefa');
+  await expect(page.locator('.squiggles .miss')).toHaveText(['lefa']);
   await page.getByRole('button', { name: 'More', exact: true }).click();
   await page.getByRole('menuitem', { name: 'Settings' }).click();
   const settings = page.getByRole('dialog', { name: 'Settings' });
-  await expect(settings.getByLabel('The spell check reads')).toHaveValue('british');
+  await expect(settings.getByLabel('The spell check reads')).toHaveValue('both');
   await settings.getByLabel('The spell check reads').selectOption('american');
   await settings.getByRole('button', { name: 'Done' }).click();
   await page.getByLabel(BOX).click();

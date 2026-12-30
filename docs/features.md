@@ -130,8 +130,8 @@ Status: a first working version. What it does today:
   **Spell check:** while you type in a Dialogue or On screen box, Planning, a comment or a wiki page, misspelled words get a red wavy line, and a click on
   one offers up to three fixes, Ignore, and Add to the script's words (kept in the script's folder, so nobody who
   opens it sees that word underlined again; not offered in the wiki, which is the whole team's). A right-click on one shows the same with Paste and Select all under it. It is our own (Harper), checked on this computer and never sent anywhere;
-  equation code, citations and link addresses are left alone. Settings › This computer › Spelling picks British,
-  American, Australian or Canadian English.
+  equation code, citations and link addresses are left alone. British and American spellings both count as right;
+  Settings › This computer › Spelling can pick just British, American, Australian or Canadian English.
   Once you change a Dialogue or On screen box, a small "▸ Before you started" under it shows the words as they were
   when you opened the script, to compare as you go; "Put it back" restores them (Undo at the bottom brings yours back).
   Other people's changes don't count as yours, and a box that was empty (a new row, say) has nothing to show.
